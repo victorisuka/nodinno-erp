@@ -91,6 +91,20 @@ CELERY_BEAT_SCHEDULE = {
 }
 SESSION_ENGINE = "django.contrib.sessions.backends.cache"
 
+# Développement sur un poste sans Redis (DJANGO_SANS_REDIS=1), avec un seul serveur lancé :
+# cache en mémoire, sessions en base, temps réel dans le processus, tâches exécutées aussitôt
+# (aucun worker Celery nécessaire). Refusé hors debug : la production garde Redis.
+SANS_REDIS = os.environ.get("DJANGO_SANS_REDIS") == "1"
+if SANS_REDIS:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            "DJANGO_SANS_REDIS est réservé au développement (DJANGO_DEBUG=1)."
+        )
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+    CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
+    SESSION_ENGINE = "django.contrib.sessions.backends.db"
+    CELERY_TASK_ALWAYS_EAGER = True
+
 AUTH_USER_MODEL = "core.User"
 AUTHENTICATION_BACKENDS = ["apps.core.auth_backend.IdentityBackend"]
 

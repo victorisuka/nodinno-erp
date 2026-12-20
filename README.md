@@ -46,6 +46,24 @@ Tâches de fond (Windows exige le pool `solo`), depuis `backend` :
 celery -A config worker --pool=solo -l info
 ```
 
+### Poste sans Docker ni Redis
+
+Avec un PostgreSQL local (base créée par `infra/postgres/init.sql`, ou comptes ajoutés à une
+base existante par `infra/postgres/roles.sql`), le mode `DJANGO_SANS_REDIS` se passe de Redis
+et du worker Celery : cache en mémoire, sessions en base, temps réel et tâches dans le serveur
+lui-même. Un seul serveur à la fois ; refusé hors debug.
+
+```powershell
+cd backend
+$env:DJANGO_DEBUG = "1"
+$env:DJANGO_SANS_REDIS = "1"
+.venv\Scripts\python manage.py runserver
+```
+
+Sans `py` ni `python` dans le PATH, appeler directement `.venv\Scripts\python`. Dans un terminal
+bash (Git Bash, MSYS2), écrire les chemins avec `/` :
+`DJANGO_DEBUG=1 DJANGO_SANS_REDIS=1 .venv/Scripts/python manage.py runserver`.
+
 ## Vérifier
 
 Backend : `ruff check .`, `ruff format --check .`, `pytest`.
