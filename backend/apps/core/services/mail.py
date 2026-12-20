@@ -1,0 +1,39 @@
+"""E-mails transactionnels, mis en file une fois la transaction validée."""
+
+from functools import partial
+
+from django.conf import settings
+from django.db import transaction
+
+from ..tasks import send_email
+
+
+def _queue(recipient: str, subject: str, body: str) -> None:
+    transaction.on_commit(partial(send_email.delay, recipient, subject, body))
+
+
+def invitation(user, organisation, token: str) -> None:
+    _queue(
+        user.email,
+        f"Invitation à rejoindre {organisation.name}",
+        f"Vous êtes invité à rejoindre {organisation.name} sur Nodinno ERP.\n"
+        f"Ce lien est valable 72 heures :\n{settings.FRONTEND_URL}/invitation/{token}\n",
+    )
+
+
+def password_reset(user, token: str) -> None:
+    _queue(
+        user.email,
+        "Réinitialisation de votre mot de passe",
+        f"Ce lien est valable 30 minutes :\n{settings.FRONTEND_URL}/reinitialisation/{token}\n"
+        "Si vous n'avez rien demandé, ignorez ce message.\n",
+    )
+
+
+def password_changed(user) -> None:
+    if user.email:
+        _queue(
+            user.email,
+            "Votre mot de passe a été modifié",
+            "Si vous n'êtes pas à l'origine de ce changement, prévenez votre administrateur.\n",
+        )

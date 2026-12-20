@@ -87,18 +87,47 @@ CELERY_BROKER_URL = f"{REDIS_URL}/2"
 SESSION_ENGINE = "django.contrib.sessions.backends.cache"
 
 AUTH_USER_MODEL = "core.User"
+AUTHENTICATION_BACKENDS = ["apps.core.auth_backend.IdentityBackend"]
+
+# Chiffrement des secrets en base (EN-SEC-05).
+FIELD_ENCRYPTION_KEY = os.environ.get("DJANGO_FIELD_ENCRYPTION_KEY", "")
+if not FIELD_ENCRYPTION_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("DJANGO_FIELD_ENCRYPTION_KEY est obligatoire hors mode debug.")
+    FIELD_ENCRYPTION_KEY = SECRET_KEY
+
+# Adresse de l'interface, pour les liens envoyés par e-mail.
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5173")
+EMAIL_BACKEND = (
+    "django.core.mail.backends.console.EmailBackend"
+    if DEBUG
+    else "django.core.mail.backends.smtp.EmailBackend"
+)
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "localhost")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = True
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "ne-pas-repondre@localhost")
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.Argon2PasswordHasher"]
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": f"django.contrib.auth.password_validation.{name}"}
     for name in (
         "UserAttributeSimilarityValidator",
-        "MinimumLengthValidator",
         "CommonPasswordValidator",
         "NumericPasswordValidator",
     )
+] + [
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 12},
+    }
 ]
 
 SESSION_COOKIE_HTTPONLY = True
+# Expiration après 60 minutes sans activité.
+SESSION_COOKIE_AGE = 60 * 60
+SESSION_SAVE_EVERY_REQUEST = True
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SECURE_SSL_REDIRECT = not DEBUG
@@ -115,6 +144,10 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Limite par adresse IP des routes publiques d'authentification (EN-SEC-07).
+    "DEFAULT_THROTTLE_RATES": {"auth": "20/min"},
+    # Ne pas croire X-Forwarded-For tant qu'aucun proxy de confiance n'est déclaré.
+    "NUM_PROXIES": 0,
     "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.DefaultPagination",
 }
 SPECTACULAR_SETTINGS = {

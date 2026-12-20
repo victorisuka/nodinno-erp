@@ -1,4 +1,5 @@
-from celery import Task
+from celery import Task, shared_task
+from django.core.mail import send_mail
 
 from .context import tenant_context
 
@@ -17,3 +18,9 @@ class TenantTask(Task):
             raise ValueError("Tâche sans organisation.")
         with tenant_context(organisation_id=organisation_id):
             return super().__call__(*args, **kwargs)
+
+
+# Tâche plateforme : ne lit aucune donnée cliente, le message est déjà composé.
+@shared_task(autoretry_for=(OSError,), retry_backoff=True, max_retries=5)
+def send_email(recipient: str, subject: str, body: str) -> None:
+    send_mail(subject, body, None, [recipient])

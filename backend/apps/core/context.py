@@ -53,6 +53,24 @@ def switch_context(*, organisation_id=None, user_id=None) -> None:
     _context.set(context)
 
 
+def _set_lookup(name: str, value: str) -> None:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT set_config(%s, %s, true)", [f"app.lookup_{name}", value])
+
+
+@contextmanager
+def lookup(name: str, value: str):
+    """Rend visible la seule ligne d'identité qui porte cette valeur (e-mail, code, jeton).
+
+    Sert avant que la personne soit connue : connexion, lien reçu par e-mail.
+    """
+    with transaction.atomic():
+        _set_lookup(name, value)
+        yield
+        if not transaction.get_rollback():
+            _set_lookup(name, "")
+
+
 @contextmanager
 def tenant_context(*, organisation_id=None, user_id=None):
     previous = current()

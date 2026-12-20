@@ -90,6 +90,12 @@ class User(AbstractBaseUser):
     email = models.EmailField(null=True, blank=True)  # noqa: DJ001
     phone = models.CharField(max_length=30, null=True, blank=True, unique=True)
     status = models.CharField(max_length=20, choices=Status, default=Status.PENDING)
+    email_verified = models.BooleanField(default=False)
+    must_change_password = models.BooleanField(default=False)
+    provisional_expires_at = models.DateTimeField(null=True, blank=True)
+    # Verrouillage temporaire après des échecs (RG-USR-07).
+    failed_attempts = models.PositiveSmallIntegerField(default=0)
+    locked_until = models.DateTimeField(null=True, blank=True)
     is_platform_staff = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -224,3 +230,45 @@ class AuditLog(models.Model):
 
     def __str__(self):
         return f"{self.action} {self.object_id}"
+
+
+class Invitation(TenantModel):
+    """Lien à usage unique, valable 72 heures. Seule l'empreinte du jeton est conservée."""
+
+    membership = models.ForeignKey(Membership, on_delete=models.PROTECT, related_name="+")
+    token_hash = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="invitation_org_id")
+        ]
+
+    def __str__(self):
+        return f"invitation {self.membership_id}"
+
+
+class PasswordResetToken(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    token_hash = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"réinitialisation {self.user_id}"
+
+
+class UserMfa(models.Model):
+    """Second facteur TOTP. Le secret est chiffré, les codes de secours sont hachés."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.OneToOneField(User, on_delete=models.PROTECT, related_name="+")
+    secret = models.TextField()
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    last_used_step = models.BigIntegerField(default=0)
+    recovery_hashes = models.JSONField(default=list)
+
+    def __str__(self):
+        return f"second facteur {self.user_id}"

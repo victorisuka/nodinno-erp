@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 
 from .context import switch_context, tenant_context
 from .errors import NotFound, OrganisationSuspended, format_error
+from .errors_identity import PasswordRequired
 from .models import Membership, Organisation
 
 HEADER = "X-Organisation-Id"
@@ -57,6 +58,8 @@ class TenantAPIView(APIView):
 
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
+        if request.user.must_change_password:
+            raise PasswordRequired
         enter_organisation(request.user, request.headers.get(HEADER))
 
     def handle_exception(self, exc):

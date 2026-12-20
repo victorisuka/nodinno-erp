@@ -1,9 +1,77 @@
 {
   "app": { "name": "Nodinno ERP" },
-  "health": {
-    "loading": "Vérification du serveur…",
-    "ok": "Serveur disponible",
-    "error": "Serveur injoignable",
-    "retry": "Réessayer"
+  "common": {
+    "loading": "Chargement…",
+    "retry": "Réessayer",
+    "back": "Retour",
+    "backToLogin": "Retour à la connexion",
+    "newPassword": "Nouveau mot de passe (12 caractères au moins)"
+  },
+  "errors": {
+    "network": "Connexion au serveur impossible. Vérifiez le réseau puis réessayez.",
+    "unknown": "Une erreur est survenue. Réessayez."
+  },
+  "login": {
+    "title": "Connexion",
+    "email": "Adresse e-mail",
+    "organisationCode": "Code de l'organisation",
+    "username": "Identifiant",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "useLocal": "Me connecter avec un identifiant",
+    "useEmail": "Me connecter avec un e-mail",
+    "forgot": "Mot de passe oublié ?"
+  },
+  "forgot": {
+    "title": "Mot de passe oublié",
+    "submit": "Recevoir un lien",
+    "sent": "Si un compte correspond à cette adresse, un lien valable 30 minutes vient d'être envoyé."
+  },
+  "reset": {
+    "title": "Nouveau mot de passe",
+    "submit": "Enregistrer",
+    "done": "Mot de passe modifié. Vous pouvez vous connecter."
+  },
+  "invitation": {
+    "title": "Invitation",
+    "intro": "Rejoindre {{organisation}} avec l'adresse {{email}}.",
+    "submit": "Accepter",
+    "done": "Invitation acceptée. Vous pouvez vous connecter."
+  },
+  "forced": {
+    "title": "Changez votre mot de passe",
+    "intro": "Le mot de passe provisoire doit être remplacé avant de continuer."
+  },
+  "home": {
+    "chooseOrganisation": "Choisissez une organisation",
+    "noOrganisation": "Aucune organisation ne vous est ouverte.",
+    "signedIn": "Connecté : {{name}}",
+    "switchOrganisation": "Changer d'organisation",
+    "logout": "Se déconnecter"
+  },
+  "profile": {
+    "title": "Mon profil",
+    "identity": "Identité",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "save": "Enregistrer",
+    "saved": "Profil enregistré.",
+    "password": "Mot de passe",
+    "currentPassword": "Mot de passe actuel",
+    "changePassword": "Changer le mot de passe",
+    "passwordChanged": "Mot de passe modifié."
+  },
+  "mfa": {
+    "title": "Double authentification",
+    "code": "Code à 6 chiffres",
+    "codeOrRecovery": "Code à 6 chiffres ou code de secours",
+    "enable": "Activer",
+    "disable": "Désactiver",
+    "enabled": "La double authentification est active.",
+    "addSecret": "Ajoutez cette clé dans votre application d'authentification, puis saisissez le code affiché.",
+    "openApp": "Ouvrir l'application d'authentification",
+    "confirm": "Confirmer",
+    "recovery": "Notez ces codes de secours : ils ne seront plus affichés. Chacun sert une fois.",
+    "saved": "J'ai noté les codes"
   }
 }

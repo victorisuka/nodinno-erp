@@ -11,6 +11,7 @@ from config.celery import app as celery_app
 pytestmark = pytest.mark.django_db
 
 CLIENT_TABLES = ["core_organisation", "core_membership", "core_legalentity", "core_auditlog"]
+IDENTITY_TABLES = ["core_user", "core_usermfa", "core_passwordresettoken", "core_invitation"]
 
 
 def sql(query, params=None):
@@ -22,6 +23,20 @@ def sql(query, params=None):
 @pytest.mark.parametrize("table", CLIENT_TABLES)
 def test_raw_query_without_context_returns_nothing(tenants, table):
     assert sql(f"SELECT * FROM {table}") == []  # noqa: S608
+
+
+@pytest.mark.parametrize("table", IDENTITY_TABLES)
+def test_identity_tables_show_nothing_without_context(tenants, table):
+    assert sql(f"SELECT * FROM {table}") == []  # noqa: S608
+    assert sql(
+        "SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE relname = %s", [table]
+    ) == [(True, True)]
+
+
+def test_an_organisation_sees_only_its_members(tenants):
+    alpha, _ = tenants
+    with tenant_context(organisation_id=alpha.organisation.id):
+        assert sql("SELECT id FROM core_user") == [(alpha.user.id,)]
 
 
 def test_every_client_table_forces_rls():

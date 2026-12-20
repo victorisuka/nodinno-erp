@@ -4,6 +4,141 @@
  */
 
 export interface paths {
+    "/api/v1/auth/csrf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["auth_csrf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/invitations/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Accessible sans session : CSRF exigé et débit limité par adresse IP. */
+        get: operations["auth_invitations_retrieve"];
+        put?: never;
+        /** @description Accessible sans session : CSRF exigé et débit limité par adresse IP. */
+        post: operations["auth_invitations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Accessible sans session : CSRF exigé et débit limité par adresse IP. */
+        post: operations["auth_login_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_logout_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Accessible sans session : CSRF exigé et débit limité par adresse IP. */
+        post: operations["auth_mfa_verify_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description N'agit que sur la personne connectée ; aucun identifiant d'autrui n'est accepté. */
+        post: operations["auth_password_change_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Accessible sans session : CSRF exigé et débit limité par adresse IP. */
+        post: operations["auth_password_forgot_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Accessible sans session : CSRF exigé et débit limité par adresse IP. */
+        post: operations["auth_password_reset_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/": {
         parameters: {
             query?: never;
@@ -63,6 +198,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description N'agit que sur la personne connectée ; aucun identifiant d'autrui n'est accepté. */
+        get: operations["me_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description N'agit que sur la personne connectée ; aucun identifiant d'autrui n'est accepté. */
+        patch: operations["me_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/me/mfa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Avec le mot de passe : prépare le secret. Avec un code : active. */
+        post: operations["me_mfa_create"];
+        /** @description N'agit que sur la personne connectée ; aucun identifiant d'autrui n'est accepté. */
+        delete: operations["me_mfa_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organisation": {
         parameters: {
             query?: never;
@@ -88,6 +259,21 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Accept: {
+            password?: string;
+            first_name?: string;
+            last_name?: string;
+        };
+        Change: {
+            current_password: string;
+            password: string;
+        };
+        Code: {
+            code: string;
+        };
+        Email: {
+            email: string;
+        };
         Health: {
             status: components["schemas"]["HealthStatusEnum"];
         };
@@ -97,6 +283,19 @@ export interface components {
          * @enum {string}
          */
         HealthStatusEnum: "ok" | "unavailable";
+        Invitation: {
+            organisation: string;
+            /** Format: email */
+            email: string;
+            first_name: string;
+            last_name: string;
+            needs_password: boolean;
+        };
+        /**
+         * @description * `fr` - fr
+         * @enum {string}
+         */
+        LanguageEnum: "fr";
         LegalEntity: {
             /** Format: uuid */
             readonly id: string;
@@ -116,6 +315,48 @@ export interface components {
          * @enum {string}
          */
         LegalEntityStatusEnum: "active" | "archivee";
+        Login: {
+            email?: string;
+            organisation_code?: string;
+            username?: string;
+            password: string;
+        };
+        LoginResult: {
+            status: components["schemas"]["LoginResultStatusEnum"];
+        };
+        /**
+         * @description * `ok` - ok
+         *     * `mfa_required` - mfa_required
+         *     * `password_change_required` - password_change_required
+         * @enum {string}
+         */
+        LoginResultStatusEnum: "ok" | "mfa_required" | "password_change_required";
+        Me: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: email */
+            readonly email: string | null;
+            first_name: string;
+            last_name: string;
+            language: components["schemas"]["LanguageEnum"];
+            readonly mfa_enabled: boolean;
+            readonly must_change_password: boolean;
+            readonly organisations: components["schemas"]["MembershipSummary"][];
+        };
+        MembershipSummary: {
+            /** Format: uuid */
+            organisation_id: string;
+            organisation_name: string;
+        };
+        MfaSetup: {
+            password?: string;
+            code?: string;
+        };
+        MfaSetupResult: {
+            secret?: string;
+            uri?: string;
+            recovery_codes?: string[];
+        };
         Organisation: {
             /** Format: uuid */
             readonly id: string;
@@ -150,6 +391,22 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["LegalEntity"][];
         };
+        PatchedMe: {
+            /** Format: uuid */
+            readonly id?: string;
+            /** Format: email */
+            readonly email?: string | null;
+            first_name?: string;
+            last_name?: string;
+            language?: components["schemas"]["LanguageEnum"];
+            readonly mfa_enabled?: boolean;
+            readonly must_change_password?: boolean;
+            readonly organisations?: components["schemas"]["MembershipSummary"][];
+        };
+        Reset: {
+            token: string;
+            password: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -159,6 +416,211 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    auth_csrf_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auth_invitations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invitation"];
+                };
+            };
+        };
+    };
+    auth_invitations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Accept"];
+                "application/x-www-form-urlencoded": components["schemas"]["Accept"];
+                "multipart/form-data": components["schemas"]["Accept"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auth_login_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Login"];
+                "application/x-www-form-urlencoded": components["schemas"]["Login"];
+                "multipart/form-data": components["schemas"]["Login"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResult"];
+                };
+            };
+        };
+    };
+    auth_logout_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auth_mfa_verify_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Code"];
+                "application/x-www-form-urlencoded": components["schemas"]["Code"];
+                "multipart/form-data": components["schemas"]["Code"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResult"];
+                };
+            };
+        };
+    };
+    auth_password_change_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Change"];
+                "application/x-www-form-urlencoded": components["schemas"]["Change"];
+                "multipart/form-data": components["schemas"]["Change"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auth_password_forgot_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Email"];
+                "application/x-www-form-urlencoded": components["schemas"]["Email"];
+                "multipart/form-data": components["schemas"]["Email"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auth_password_reset_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reset"];
+                "application/x-www-form-urlencoded": components["schemas"]["Reset"];
+                "multipart/form-data": components["schemas"]["Reset"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     health_retrieve: {
         parameters: {
             query?: never;
@@ -232,6 +694,93 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LegalEntity"];
                 };
+            };
+        };
+    };
+    me_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    me_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedMe"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMe"];
+                "multipart/form-data": components["schemas"]["PatchedMe"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    me_mfa_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MfaSetup"];
+                "application/x-www-form-urlencoded": components["schemas"]["MfaSetup"];
+                "multipart/form-data": components["schemas"]["MfaSetup"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaSetupResult"];
+                };
+            };
+        };
+    };
+    me_mfa_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

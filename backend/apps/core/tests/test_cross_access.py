@@ -8,13 +8,27 @@ from django.urls import URLPattern, get_resolver, reverse
 from django.utils import timezone
 
 from apps.core.context import current, tenant_context
-from apps.core.models import Membership, Organisation
+from apps.core.models import Membership, Organisation, User
 from apps.core.tenant import TenantAPIView
 
 # Toute nouvelle route cliente s'inscrit ici : sinon le test d'inventaire échoue (RG-TEN-05).
 # Valeur : l'attribut du client qui fournit l'identifiant de l'URL, ou None.
 CLIENT_ROUTES = {"organisation": None, "legal-entity-list": None, "legal-entity-detail": "entity"}
-PUBLIC_ROUTES = {"health", None}  # None : schéma OpenAPI, exposé en debug seulement.
+# Routes sans organisation : publiques, ou limitées à la personne connectée (test_identity.py).
+IDENTITY_ROUTES = {
+    "auth-csrf",
+    "auth-login",
+    "auth-mfa-verify",
+    "auth-logout",
+    "auth-password-forgot",
+    "auth-password-reset",
+    "auth-password-change",
+    "auth-invitation",
+    "me",
+    "me-mfa",
+}
+# None : schéma OpenAPI, exposé en debug seulement.
+PUBLIC_ROUTES = IDENTITY_ROUTES | {"health", None}
 
 
 def url_for(name, tenant):
@@ -124,6 +138,6 @@ def test_suspended_organisation_is_blocked(client, tenants):
 def test_disabled_identity_loses_access(client, tenants):
     alpha, _ = tenants
     client.force_login(alpha.user)
-    alpha.user.status = "desactive"
-    alpha.user.save()
+    with tenant_context(user_id=alpha.user.id):
+        User.objects.filter(pk=alpha.user.id).update(status="desactive")
     assert get(client, reverse("organisation"), alpha.organisation.id).status_code == 403

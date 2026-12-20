@@ -1,0 +1,33 @@
+from rest_framework.exceptions import APIException
+
+
+class InvalidCredentials(APIException):
+    """Réponse unique : elle ne dit pas si le compte existe ou est verrouillé (RG-USR-08)."""
+
+    status_code = 400
+    default_code = "IDENTIFIANTS_INVALIDES"
+    default_detail = "Identifiants invalides, ou compte temporairement verrouillé."
+
+
+class InvalidCode(APIException):
+    status_code = 400
+    default_code = "CODE_INVALIDE"
+    default_detail = "Code invalide ou expiré."
+
+
+class InvalidLink(APIException):
+    status_code = 404
+    default_code = "LIEN_INVALIDE"
+    default_detail = "Ce lien n'est plus valable. Demandez-en un nouveau."
+
+
+class PasswordRequired(APIException):
+    status_code = 403
+    default_code = "MOT_DE_PASSE_A_CHANGER"
+    default_detail = "Changez votre mot de passe provisoire pour continuer."
+
+
+class Refused(APIException):
+    status_code = 409
+    default_code = "ACTION_REFUSEE"
+    default_detail = "Action impossible."

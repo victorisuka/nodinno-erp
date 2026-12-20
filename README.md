@@ -53,3 +53,16 @@ Frontend : `npm run lint`, `npm test`, `npm run build`.
 
 Après un changement d'API : `python manage.py spectacular --file schema.yml --validate`
 dans `backend`, puis `npm run gen:api` dans `frontend`.
+
+## Créer un premier compte (développement)
+
+Depuis `backend`, avec `DJANGO_DEBUG=1`. Sans SMTP, les e-mails s'affichent dans la console du
+worker Celery, qui doit tourner pour que le lien d'invitation parte.
+
+```powershell
+python manage.py creer_organisation --code DEMO --nom "Groupe Démo" --pays CD --fuseau Africa/Kinshasa --devise USD --contact "Contact" --email contact@example.test --telephone "+243000000000"
+python manage.py creer_utilisateur --organisation DEMO --prenom Marie --nom Test --email marie@example.test
+python manage.py creer_utilisateur --organisation DEMO --prenom Jean --nom Test --identifiant jean.test
+```
+
+Hors debug, définir aussi `DJANGO_FIELD_ENCRYPTION_KEY`, `FRONTEND_URL` et les variables `EMAIL_*`.

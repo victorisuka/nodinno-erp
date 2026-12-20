@@ -1,3 +1,6 @@
+import os
+import subprocess
+import sys
 from unittest.mock import patch
 
 import pytest
@@ -45,3 +48,14 @@ def test_email_is_unique_whatever_the_case_and_optional():
     User.objects.create_user(first_name="E", last_name="F")
     with pytest.raises(DatabaseError):
         User.objects.create_user(first_name="G", last_name="H", email="a@example.TEST")
+
+
+def test_worker_discovers_the_email_task():
+    """Dans un processus neuf, comme un worker : rien d'autre n'a importé les modules."""
+    script = (
+        "import django; django.setup();"
+        "from config import celery_app as app; app.loader.import_default_modules();"
+        "assert 'apps.core.tasks.send_email' in app.tasks"
+    )
+    env = {**os.environ, "DJANGO_SETTINGS_MODULE": "config.settings_test"}
+    subprocess.run([sys.executable, "-c", script], check=True, env=env)  # noqa: S603
