@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { request } from '@/api/client'
 import { Button, Field, Form } from '@/components/ui'
 import { post, type MfaSetup } from '@/features/auth/api'
+import { QrCode } from './QrCode'
 
 export function MfaSection({ enabled }: { enabled: boolean }) {
   const { t } = useTranslation()
@@ -69,11 +70,16 @@ export function MfaSection({ enabled }: { enabled: boolean }) {
   if (start.data?.secret) {
     return (
       <>
-        <p>{t('mfa.addSecret')}</p>
-        <p className="font-mono break-all">{start.data.secret}</p>
-        <a href={start.data.uri} className="underline">
-          {t('mfa.openApp')}
-        </a>
+        <p>{t('mfa.scan')}</p>
+        {start.data.uri && <QrCode value={start.data.uri} label={t('mfa.qrLabel')} />}
+        <details>
+          <summary className="cursor-pointer text-sm underline">{t('mfa.cannotScan')}</summary>
+          <p className="mt-1 text-sm">{t('mfa.addSecret')}</p>
+          <p className="font-mono break-all">{start.data.secret}</p>
+          <a href={start.data.uri} className="underline">
+            {t('mfa.openApp')}
+          </a>
+        </details>
         <Form
           key="confirm"
           onSubmit={confirm.mutate}

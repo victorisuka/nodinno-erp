@@ -228,3 +228,16 @@ test('la console est fermée à qui n’est pas du personnel Nodinno', async () 
   expect(await screen.findByRole('heading', { name: 'Groupe A' })).toBeTruthy()
   expect(screen.queryByText('Console Nodinno')).toBeNull()
 })
+
+test('l’activation de la double authentification affiche un QR code', async () => {
+  const uri = 'otpauth://totp/Nodinno%20ERP:Jean?secret=JBSWY3DPEHPK3PXP&issuer=Nodinno%20ERP'
+  open('/profil', {
+    'GET /api/v1/me': [200, solo],
+    'POST /api/v1/me/mfa': [200, { secret: 'JBSWY3DPEHPK3PXP', uri }],
+  })
+  const passwords = await screen.findAllByLabelText('Mot de passe')
+  fireEvent.change(passwords[passwords.length - 1], { target: { value: 'secret-de-test' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Activer' }))
+  const image = await screen.findByAltText('QR code de la double authentification')
+  expect(image.getAttribute('src')).toMatch(/^data:image\/svg\+xml/)
+})

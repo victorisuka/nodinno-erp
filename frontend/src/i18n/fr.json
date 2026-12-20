@@ -79,7 +79,10 @@
     "openApp": "Ouvrir l'application d'authentification",
     "confirm": "Confirmer",
     "recovery": "Notez ces codes de secours : ils ne seront plus affichés. Chacun sert une fois.",
-    "saved": "J'ai noté les codes"
+    "saved": "J'ai noté les codes",
+    "scan": "Scannez ce QR code avec votre application d'authentification (Google Authenticator, Microsoft Authenticator…), puis saisissez le code affiché.",
+    "qrLabel": "QR code de la double authentification",
+    "cannotScan": "Impossible de scanner ? Saisir la clé à la main"
   },
   "status": {
     "invitee": "Invitation en attente",
