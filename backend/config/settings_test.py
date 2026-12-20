@@ -3,6 +3,9 @@
 import os
 
 os.environ.setdefault("DJANGO_DEBUG", "1")
+# La base de test est créée et migrée par le propriétaire ; les tests passent ensuite
+# sous nodinno_app (voir conftest.py).
+os.environ["DJANGO_DB_ROLE"] = "owner"
 
 from .settings import *
 

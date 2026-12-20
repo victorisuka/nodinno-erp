@@ -1,8 +1,9 @@
 from unittest.mock import patch
 
 import pytest
-from django.contrib.auth import get_user_model
 from django.db import DatabaseError, connection
+
+from apps.core.models import User
 
 
 @pytest.mark.django_db
@@ -20,13 +21,27 @@ def test_health_reports_database_failure(client):
 
 
 @pytest.mark.django_db
-def test_database_role_cannot_bypass_rls():
+def test_database_roles_cannot_bypass_rls():
     with connection.cursor() as cursor:
-        cursor.execute("SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user")
-        assert cursor.fetchone() == (False, False)
+        cursor.execute("SELECT current_user")
+        assert cursor.fetchone() == ("nodinno_app",)
+        cursor.execute(
+            "SELECT bool_or(rolsuper OR rolbypassrls), count(*) FROM pg_roles"
+            " WHERE rolname IN ('nodinno_app', 'nodinno_owner')"
+        )
+        assert cursor.fetchone() == (False, 2)
 
 
 @pytest.mark.django_db
 def test_passwords_are_hashed_with_argon2():
-    user = get_user_model().objects.create_user(username="demo", password="mot-de-passe-test")
+    user = User.objects.create_user(password="mot-de-passe-test", first_name="A", last_name="B")
     assert user.password.startswith("argon2$")
+
+
+@pytest.mark.django_db
+def test_email_is_unique_whatever_the_case_and_optional():
+    User.objects.create_user(first_name="A", last_name="B", email="A@Example.test")
+    User.objects.create_user(first_name="C", last_name="D", email="")
+    User.objects.create_user(first_name="E", last_name="F")
+    with pytest.raises(DatabaseError):
+        User.objects.create_user(first_name="G", last_name="H", email="a@example.TEST")

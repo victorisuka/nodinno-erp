@@ -13,6 +13,10 @@ définir `$env:POSTGRES_PORT = "5433"` dans chaque terminal avant de continuer.
 docker compose -f infra/docker-compose.yml up -d
 ```
 
+Deux comptes PostgreSQL : `nodinno_owner` migre, `nodinno_app` fait tourner l'application.
+Si un volume Docker existe déjà d'une version précédente, le recréer avec
+`docker compose -f infra/docker-compose.yml down -v` (efface les données de développement).
+
 API :
 
 ```powershell
@@ -22,7 +26,9 @@ py -3.15 -m venv .venv
 $env:AUTOBAHN_USE_NVX = "0"
 pip install -r requirements-dev.txt
 $env:DJANGO_DEBUG = "1"
+$env:DJANGO_DB_ROLE = "owner"
 python manage.py migrate
+Remove-Item Env:DJANGO_DB_ROLE
 python manage.py runserver
 ```
 

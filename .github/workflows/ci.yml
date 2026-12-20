@@ -43,6 +43,10 @@ jobs:
       - run: ruff format --check .
       - run: python manage.py makemigrations --check --dry-run
       - run: pytest
+      - name: Les migrations s'appliquent avec le compte propriétaire
+        run: python manage.py migrate
+        env:
+          DJANGO_DB_ROLE: owner
       - name: Le schéma OpenAPI versionné est à jour
         run: |
           python manage.py spectacular --file schema.yml --validate

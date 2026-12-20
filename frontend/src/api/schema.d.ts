@@ -21,19 +21,135 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/legal-entities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     Les droits (ressource.action) arrivent au lot 3 ; d'ici là, lecture seule uniquement.
+         */
+        get: operations["legal_entities_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/legal-entities/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     Les droits (ressource.action) arrivent au lot 3 ; d'ici là, lecture seule uniquement.
+         */
+        get: operations["legal_entities_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     Les droits (ressource.action) arrivent au lot 3 ; d'ici là, lecture seule uniquement.
+         */
+        get: operations["organisation_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         Health: {
-            status: components["schemas"]["StatusEnum"];
+            status: components["schemas"]["HealthStatusEnum"];
         };
         /**
          * @description * `ok` - ok
          *     * `unavailable` - unavailable
          * @enum {string}
          */
-        StatusEnum: "ok" | "unavailable";
+        HealthStatusEnum: "ok" | "unavailable";
+        LegalEntity: {
+            /** Format: uuid */
+            readonly id: string;
+            legal_name: string;
+            legal_form: string;
+            legal_identifiers?: unknown;
+            head_office_address: string;
+            accounting_currency: string;
+            fiscal_year_start_month?: number;
+            fiscal_year_start_day?: number;
+            status?: components["schemas"]["LegalEntityStatusEnum"];
+            version?: number;
+        };
+        /**
+         * @description * `active` - Active
+         *     * `archivee` - Archived
+         * @enum {string}
+         */
+        LegalEntityStatusEnum: "active" | "archivee";
+        Organisation: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            name: string;
+            status?: components["schemas"]["OrganisationStatusEnum"];
+            country: string;
+            language?: string;
+            timezone: string;
+            base_currency: string;
+        };
+        /**
+         * @description * `en_preparation` - Setup
+         *     * `active` - Active
+         *     * `suspendue` - Suspended
+         *     * `resiliee` - Terminated
+         * @enum {string}
+         */
+        OrganisationStatusEnum: "en_preparation" | "active" | "suspendue" | "resiliee";
+        PaginatedLegalEntityList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["LegalEntity"][];
+        };
     };
     responses: never;
     parameters: never;
@@ -66,6 +182,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    legal_entities_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedLegalEntityList"];
+                };
+            };
+        };
+    };
+    legal_entities_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalEntity"];
+                };
+            };
+        };
+    };
+    organisation_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organisation"];
                 };
             };
         };

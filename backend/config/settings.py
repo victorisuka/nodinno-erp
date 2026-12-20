@@ -34,6 +34,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "apps.core.middleware.CorrelationIdMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -49,13 +50,21 @@ TEMPLATES = [
     {"BACKEND": "django.template.backends.django.DjangoTemplates", "APP_DIRS": True},
 ]
 
-# Le rôle applicatif n'est ni superutilisateur ni BYPASSRLS : indispensable à la RLS (EN-SEC-01).
+# Deux comptes PostgreSQL (infra/postgres/init.sql) : l'application ne possède aucune table.
+# DJANGO_DB_ROLE=owner sert uniquement aux migrations.
+if os.environ.get("DJANGO_DB_ROLE") == "owner":
+    DB_USER = os.environ.get("POSTGRES_OWNER_USER", "nodinno_owner")
+    DB_PASSWORD = os.environ.get("POSTGRES_OWNER_PASSWORD", "nodinno_owner_dev" if DEBUG else "")
+else:
+    DB_USER = os.environ.get("POSTGRES_USER", "nodinno_app")
+    DB_PASSWORD = os.environ.get("POSTGRES_PASSWORD", "nodinno_dev" if DEBUG else "")
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": os.environ.get("POSTGRES_DB", "nodinno"),
-        "USER": os.environ.get("POSTGRES_USER", "nodinno_app"),
-        "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "nodinno_dev" if DEBUG else ""),
+        "USER": DB_USER,
+        "PASSWORD": DB_PASSWORD,
         "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
         "PORT": os.environ.get("POSTGRES_PORT", "5432"),
     }
@@ -106,6 +115,7 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.DefaultPagination",
 }
 SPECTACULAR_SETTINGS = {
     "TITLE": "Nodinno ERP API",
