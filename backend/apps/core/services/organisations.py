@@ -2,7 +2,7 @@ from uuid import uuid4
 
 from ..context import current, tenant_context
 from ..models import Organisation
-from . import audit
+from . import audit, roles
 
 
 def create_organisation(**fields) -> Organisation:
@@ -12,4 +12,5 @@ def create_organisation(**fields) -> Organisation:
         organisation.full_clean(validate_unique=False, validate_constraints=False)
         organisation.save(force_insert=True)
         audit.record("organisation.create", organisation, after=audit.snapshot(organisation))
+        roles.copy_templates()
     return organisation

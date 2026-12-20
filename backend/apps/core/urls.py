@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import admin_views as admin
 from . import auth_views as auth
 from . import views
 
@@ -15,6 +16,43 @@ urlpatterns = [
     path("auth/invitations/<str:token>", auth.InvitationView.as_view(), name="auth-invitation"),
     path("me", auth.MeView.as_view(), name="me"),
     path("me/mfa", auth.MfaView.as_view(), name="me-mfa"),
+    path("me/context", admin.ContextView.as_view(), name="me-context"),
+    path("establishments", admin.EstablishmentListView.as_view(), name="establishment-list"),
+    path("users", admin.UserListView.as_view(), name="user-list"),
+    path("users/<uuid:pk>", admin.UserDetailView.as_view(), name="user-detail"),
+    path("users/<uuid:pk>/suspend", admin.SuspendUserView.as_view(), name="user-suspend"),
+    path("users/<uuid:pk>/reactivate", admin.ReactivateUserView.as_view(), name="user-reactivate"),
+    path("users/<uuid:pk>/revoke", admin.RevokeUserView.as_view(), name="user-revoke"),
+    path(
+        "users/<uuid:pk>/resend-invitation",
+        admin.ResendInvitationView.as_view(),
+        name="user-resend",
+    ),
+    path(
+        "users/<uuid:pk>/reset-password",
+        admin.ResetUserPasswordView.as_view(),
+        name="user-reset-password",
+    ),
+    path(
+        "users/<uuid:pk>/effective-permissions",
+        admin.EffectivePermissionsView.as_view(),
+        name="user-effective",
+    ),
+    path(
+        "users/<uuid:pk>/role-assignments",
+        admin.UserAssignmentsView.as_view(),
+        name="user-assignments",
+    ),
+    path(
+        "role-assignments/<uuid:pk>", admin.AssignmentDetailView.as_view(), name="assignment-detail"
+    ),
+    path("roles", admin.RoleListView.as_view(), name="role-list"),
+    path("roles/assignable", admin.AssignableRolesView.as_view(), name="role-assignable"),
+    path("roles/<uuid:pk>", admin.RoleDetailView.as_view(), name="role-detail"),
+    path("roles/<uuid:pk>/impact", admin.RoleImpactView.as_view(), name="role-impact"),
+    path("roles/<uuid:pk>/archive", admin.RoleArchiveView.as_view(), name="role-archive"),
+    path("permissions", admin.PermissionCatalogueView.as_view(), name="permission-list"),
+    path("permission-groups", admin.PermissionGroupView.as_view(), name="permission-group-list"),
     path("organisation", views.OrganisationView.as_view(), name="organisation"),
     path("legal-entities", views.LegalEntityListView.as_view(), name="legal-entity-list"),
     path(

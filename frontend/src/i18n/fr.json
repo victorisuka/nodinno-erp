@@ -1,11 +1,16 @@
 {
-  "app": { "name": "Nodinno ERP" },
+  "app": {
+    "name": "Nodinno ERP"
+  },
   "common": {
     "loading": "Chargement…",
     "retry": "Réessayer",
     "back": "Retour",
     "backToLogin": "Retour à la connexion",
-    "newPassword": "Nouveau mot de passe (12 caractères au moins)"
+    "newPassword": "Nouveau mot de passe (12 caractères au moins)",
+    "cancel": "Annuler",
+    "previous": "Précédent",
+    "next": "Suivant"
   },
   "errors": {
     "network": "Connexion au serveur impossible. Vérifiez le réseau puis réessayez.",
@@ -47,7 +52,8 @@
     "noOrganisation": "Aucune organisation ne vous est ouverte.",
     "signedIn": "Connecté : {{name}}",
     "switchOrganisation": "Changer d'organisation",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "mfaRequired": "La double authentification est obligatoire pour votre rôle : activez-la dans votre profil."
   },
   "profile": {
     "title": "Mon profil",
@@ -73,5 +79,80 @@
     "confirm": "Confirmer",
     "recovery": "Notez ces codes de secours : ils ne seront plus affichés. Chacun sert une fois.",
     "saved": "J'ai noté les codes"
+  },
+  "status": {
+    "invitee": "Invitation en attente",
+    "active": "Actif",
+    "suspendue": "Suspendu",
+    "revoquee": "Révoqué"
+  },
+  "actions": {
+    "suspend": "Suspendre",
+    "reactivate": "Réactiver",
+    "revoke": "Révoquer",
+    "resend-invitation": "Renvoyer l'invitation",
+    "reset-password": "Nouveau mot de passe provisoire",
+    "archive": "Archiver"
+  },
+  "confirm": {
+    "suspend": "Suspendre {{name}} ? Son accès à cette organisation est coupé immédiatement.",
+    "reactivate": "Réactiver l'accès de {{name}} ?",
+    "revoke": "Révoquer {{name}} ? Ses rôles sont retirés et une nouvelle invitation sera nécessaire.",
+    "resend-invitation": "Renvoyer une invitation à {{name}} ? Le lien précédent ne fonctionnera plus.",
+    "reset-password": "Générer un mot de passe provisoire pour {{name}} ? L'actuel cessera de fonctionner.",
+    "archive": "Archiver le rôle {{name}} ? Il ne pourra plus être affecté."
+  },
+  "modules": {
+    "core": "Administration",
+    "pms": "Hébergement",
+    "socle": "Facturation",
+    "pos": "Point de vente",
+    "inventory": "Stock",
+    "purchasing": "Achats",
+    "maintenance": "Maintenance"
+  },
+  "admin": {
+    "users": "Utilisateurs",
+    "newUser": "Nouvel utilisateur",
+    "search": "Rechercher",
+    "noUser": "Aucun utilisateur.",
+    "kind": "Type de compte",
+    "byEmail": "Invitation par e-mail",
+    "local": "Compte local (sans e-mail)",
+    "jobTitle": "Fonction",
+    "create": "Créer",
+    "another": "Créer un autre utilisateur",
+    "invited": "Invitation envoyée.",
+    "accountCreated": "Compte créé. Mot de passe provisoire, valable 24 heures et affiché une seule fois :",
+    "newProvisional": "Mot de passe provisoire, affiché une seule fois :",
+    "role": "Rôle",
+    "roles": "Rôles",
+    "chooseRole": "Choisissez un rôle",
+    "scope": "Périmètre",
+    "someEstablishments": "Établissements choisis",
+    "wholeOrganisation": "Toute l'organisation",
+    "establishments": "Établissements",
+    "noEstablishment": "Aucun établissement.",
+    "includeChildren": "Inclure les établissements rattachés",
+    "addRole": "Ajouter le rôle",
+    "remove": "Retirer",
+    "noRole": "Aucun rôle.",
+    "effective": "Droits effectifs",
+    "noRight": "Aucun droit.",
+    "limit": "plafond {{value}}",
+    "limitFor": "Plafond de {{permission}}",
+    "noLimit": "Sans plafond",
+    "risk": "Cumul à risque : {{pair}}",
+    "people": "Personnes : {{count}}",
+    "locked": "verrouillé",
+    "lockedRole": "Ce rôle est verrouillé : il contient tous les droits.",
+    "archived": "archivé",
+    "newRole": "Créer le rôle",
+    "roleName": "Nom du rôle",
+    "groups": "Groupes de permissions",
+    "preview": "Voir l'impact",
+    "gained": "Droits gagnés : {{list}}",
+    "lost": "Droits perdus : {{list}}",
+    "roleSaved": "Rôle enregistré."
   }
 }

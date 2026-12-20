@@ -10,8 +10,8 @@ from django.utils import timezone
 
 from ..context import tenant_context
 from ..errors_identity import InvalidCode, Refused
-from ..models import UserMfa
-from . import audit
+from ..models import Membership, UserMfa
+from . import audit, rights
 from .tokens import digest
 
 
@@ -86,9 +86,23 @@ def confirm_setup(user, code: str) -> list[str]:
     return codes
 
 
+def _is_organisation_admin(user) -> bool:
+    with tenant_context(user_id=user.pk):
+        organisation_ids = list(
+            Membership.unscoped.filter(status=Membership.Status.ACTIVE).values_list(
+                "organisation_id", flat=True
+            )
+        )
+    for organisation_id in organisation_ids:
+        with tenant_context(organisation_id=organisation_id, user_id=user.pk):
+            membership = Membership.objects.get(user=user)
+            if rights.for_membership(membership.pk).is_admin:
+                return True
+    return False
+
+
 def disable(user) -> None:
-    # RG-USR-09 pour les administrateurs d'organisation : à ajouter avec les rôles (lot 3).
-    if user.is_platform_staff:
+    if user.is_platform_staff or _is_organisation_admin(user):  # RG-USR-09
         raise Refused("La double authentification est obligatoire pour ce compte.")
     with tenant_context(user_id=user.pk):
         UserMfa.objects.filter(user=user).delete()

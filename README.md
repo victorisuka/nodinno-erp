@@ -61,8 +61,13 @@ worker Celery, qui doit tourner pour que le lien d'invitation parte.
 
 ```powershell
 python manage.py creer_organisation --code DEMO --nom "Groupe Démo" --pays CD --fuseau Africa/Kinshasa --devise USD --contact "Contact" --email contact@example.test --telephone "+243000000000"
-python manage.py creer_utilisateur --organisation DEMO --prenom Marie --nom Test --email marie@example.test
-python manage.py creer_utilisateur --organisation DEMO --prenom Jean --nom Test --identifiant jean.test
+python manage.py creer_etablissement --organisation DEMO --code KIN --nom "Hôtel Kinshasa"
+python manage.py creer_utilisateur --organisation DEMO --prenom Marie --nom Test --email marie@example.test --role administrateur_organisation
+python manage.py creer_utilisateur --organisation DEMO --prenom Jean --nom Test --identifiant jean.test --role receptionniste --etablissement KIN
 ```
+
+Un administrateur doit activer la double authentification (dans « Mon profil »)
+avant d'accéder à l'administration. Une organisation créée avant le lot 3 n'a pas de rôles :
+repartir d'une base vide.
 
 Hors debug, définir aussi `DJANGO_FIELD_ENCRYPTION_KEY`, `FRONTEND_URL` et les variables `EMAIL_*`.

@@ -207,6 +207,33 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/establishments:
+    get:
+      operationId: establishments_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - establishments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Establishment'
+          description: ''
   /api/v1/health/:
     get:
       operationId: health_retrieve
@@ -234,7 +261,8 @@ paths:
       description: |-
         Base de toute route cliente : une transaction et une organisation par requête.
 
-        Les droits (ressource.action) arrivent au lot 3 ; d'ici là, lecture seule uniquement.
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -270,7 +298,8 @@ paths:
       description: |-
         Base de toute route cliente : une transaction et une organisation par requête.
 
-        Les droits (ressource.action) arrivent au lot 3 ; d'ici là, lecture seule uniquement.
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -336,6 +365,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/Me'
           description: ''
+  /api/v1/me/context:
+    get:
+      operationId: me_context_retrieve
+      description: Droits de la personne dans l'organisation, pour adapter l'interface.
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Context'
+          description: ''
   /api/v1/me/mfa:
     post:
       operationId: me_mfa_create
@@ -379,7 +429,8 @@ paths:
       description: |-
         Base de toute route cliente : une transaction et une organisation par requête.
 
-        Les droits (ressource.action) arrivent au lot 3 ; d'ici là, lecture seule uniquement.
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -397,6 +448,706 @@ paths:
               schema:
                 $ref: '#/components/schemas/Organisation'
           description: ''
+  /api/v1/permission-groups:
+    get:
+      operationId: permission_groups_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - permission-groups
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Group'
+          description: ''
+  /api/v1/permissions:
+    get:
+      operationId: permissions_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - permissions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Permission'
+          description: ''
+  /api/v1/role-assignments/{id}:
+    delete:
+      operationId: role_assignments_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - role-assignments
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/roles:
+    get:
+      operationId: roles_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - roles
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Role'
+          description: ''
+    post:
+      operationId: roles_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - roles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoleInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoleInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleDetail'
+          description: ''
+  /api/v1/roles/{id}:
+    get:
+      operationId: roles_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - roles
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleDetail'
+          description: ''
+    patch:
+      operationId: roles_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - roles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRoleInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRoleInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRoleInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleDetail'
+          description: ''
+  /api/v1/roles/{id}/archive:
+    post:
+      operationId: roles_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - roles
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/roles/{id}/impact:
+    post:
+      operationId: roles_impact_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - roles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoleInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoleInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Impact'
+          description: ''
+  /api/v1/roles/assignable:
+    get:
+      operationId: roles_assignable_list
+      description: Rôles proposés à qui peut affecter, sans exiger role.view (décision
+        0002).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - roles
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Role'
+          description: ''
+  /api/v1/users:
+    get:
+      operationId: users_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+          description: ''
+    post:
+      operationId: users_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserCreated'
+          description: ''
+  /api/v1/users/{id}:
+    get:
+      operationId: users_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: users_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/users/{id}/effective-permissions:
+    get:
+      operationId: users_effective_permissions_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Effective'
+          description: ''
+  /api/v1/users/{id}/reactivate:
+    post:
+      operationId: users_reactivate_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/users/{id}/resend-invitation:
+    post:
+      operationId: users_resend_invitation_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/users/{id}/reset-password:
+    post:
+      operationId: users_reset_password_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Password'
+          description: ''
+  /api/v1/users/{id}/revoke:
+    post:
+      operationId: users_revoke_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/users/{id}/role-assignments:
+    get:
+      operationId: users_role_assignments_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Assignment'
+          description: ''
+    post:
+      operationId: users_role_assignments_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssignmentInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssignmentInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentCreated'
+          description: ''
+  /api/v1/users/{id}/suspend:
+    post:
+      operationId: users_suspend_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
 components:
   schemas:
     Accept:
@@ -411,6 +1162,82 @@ components:
         last_name:
           type: string
           maxLength: 150
+    Assignment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        role_id:
+          type: string
+          format: uuid
+        role_name:
+          type: string
+        scope:
+          type: string
+        establishment_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        include_children:
+          type: boolean
+        valid_from:
+          type: string
+          format: date-time
+          nullable: true
+        valid_to:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - establishment_ids
+      - id
+      - include_children
+      - role_id
+      - role_name
+      - scope
+      - valid_from
+      - valid_to
+    AssignmentCreated:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        warnings:
+          type: array
+          items:
+            type: string
+      required:
+      - id
+      - warnings
+    AssignmentInput:
+      type: object
+      properties:
+        role_id:
+          type: string
+          format: uuid
+        scope:
+          $ref: '#/components/schemas/ScopeEnum'
+        establishment_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        include_children:
+          type: boolean
+        valid_from:
+          type: string
+          format: date-time
+          nullable: true
+        valid_to:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - role_id
+      - scope
     Change:
       type: object
       properties:
@@ -431,6 +1258,42 @@ components:
           maxLength: 32
       required:
       - code
+    Context:
+      type: object
+      properties:
+        membership_id:
+          type: string
+          format: uuid
+        permissions:
+          type: array
+          items:
+            type: string
+      required:
+      - membership_id
+      - permissions
+    Effective:
+      type: object
+      properties:
+        permission:
+          type: string
+        role:
+          type: string
+        everywhere:
+          type: boolean
+        establishment_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        limit:
+          type: string
+          nullable: true
+      required:
+      - establishment_ids
+      - everywhere
+      - limit
+      - permission
+      - role
     Email:
       type: object
       properties:
@@ -439,6 +1302,38 @@ components:
           maxLength: 254
       required:
       - email
+    Establishment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+      required:
+      - code
+      - id
+      - name
+    Group:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        module:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+      required:
+      - code
+      - module
+      - name
+      - permissions
     Health:
       type: object
       properties:
@@ -454,6 +1349,23 @@ components:
       description: |-
         * `ok` - ok
         * `unavailable` - unavailable
+    Impact:
+      type: object
+      properties:
+        people:
+          type: integer
+        gained:
+          type: array
+          items:
+            type: string
+        lost:
+          type: array
+          items:
+            type: string
+      required:
+      - gained
+      - lost
+      - people
     Invitation:
       type: object
       properties:
@@ -697,6 +1609,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/LegalEntity'
+    Password:
+      type: object
+      properties:
+        provisional_password:
+          type: string
+      required:
+      - provisional_password
     PatchedMe:
       type: object
       properties:
@@ -728,6 +1647,50 @@ components:
           items:
             $ref: '#/components/schemas/MembershipSummary'
           readOnly: true
+    PatchedRoleInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        description:
+          type: string
+        permissions:
+          type: object
+          additionalProperties:
+            type: string
+            format: decimal
+            pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+            nullable: true
+        groups:
+          type: array
+          items:
+            type: string
+    PatchedUserEdit:
+      type: object
+      properties:
+        job_title:
+          type: string
+          maxLength: 150
+    Permission:
+      type: object
+      properties:
+        code:
+          type: string
+        module:
+          type: string
+        scope:
+          type: string
+        sensitive:
+          type: boolean
+        accepts_limit:
+          type: boolean
+      required:
+      - accepts_limit
+      - code
+      - module
+      - scope
+      - sensitive
     Reset:
       type: object
       properties:
@@ -740,6 +1703,169 @@ components:
       required:
       - password
       - token
+    Role:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        is_locked:
+          type: boolean
+        status:
+          type: string
+        people:
+          type: integer
+      required:
+      - description
+      - id
+      - is_locked
+      - name
+      - status
+    RoleDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        is_locked:
+          type: boolean
+        status:
+          type: string
+        people:
+          type: integer
+        permissions:
+          type: object
+          additionalProperties:
+            type: string
+            nullable: true
+        groups:
+          type: array
+          items:
+            type: string
+      required:
+      - description
+      - groups
+      - id
+      - is_locked
+      - name
+      - permissions
+      - status
+    RoleInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        description:
+          type: string
+        permissions:
+          type: object
+          additionalProperties:
+            type: string
+            format: decimal
+            pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+            nullable: true
+        groups:
+          type: array
+          items:
+            type: string
+      required:
+      - name
+      - permissions
+    ScopeEnum:
+      enum:
+      - organisation
+      - etablissements
+      type: string
+      description: |-
+        * `organisation` - organisation
+        * `etablissements` - etablissements
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type: string
+          format: email
+          nullable: true
+        local_username:
+          type: string
+          nullable: true
+        job_title:
+          type: string
+        status:
+          $ref: '#/components/schemas/UserStatusEnum'
+      required:
+      - email
+      - first_name
+      - id
+      - job_title
+      - last_name
+      - local_username
+      - status
+    UserCreate:
+      type: object
+      properties:
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        job_title:
+          type: string
+          maxLength: 150
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        username:
+          type: string
+          maxLength: 150
+        assignment:
+          $ref: '#/components/schemas/AssignmentInput'
+      required:
+      - assignment
+      - first_name
+      - last_name
+    UserCreated:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        provisional_password:
+          type: string
+      required:
+      - id
+    UserStatusEnum:
+      enum:
+      - invitee
+      - active
+      - suspendue
+      - revoquee
+      type: string
+      description: |-
+        * `invitee` - invitee
+        * `active` - active
+        * `suspendue` - suspendue
+        * `revoquee` - revoquee
   securitySchemes:
     cookieAuth:
       type: apiKey

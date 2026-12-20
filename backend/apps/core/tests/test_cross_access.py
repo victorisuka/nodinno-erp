@@ -7,13 +7,47 @@ import pytest
 from django.urls import URLPattern, get_resolver, reverse
 from django.utils import timezone
 
+from apps.core.catalogue import PERMISSIONS
 from apps.core.context import current, tenant_context
 from apps.core.models import Membership, Organisation, User
 from apps.core.tenant import TenantAPIView
 
+ROLE_BODY = {"name": "x", "permissions": {}}
+ASSIGNMENT_BODY = {"role_id": str(uuid4()), "scope": "organisation"}
+
 # Toute nouvelle route cliente s'inscrit ici : sinon le test d'inventaire échoue (RG-TEN-05).
-# Valeur : l'attribut du client qui fournit l'identifiant de l'URL, ou None.
-CLIENT_ROUTES = {"organisation": None, "legal-entity-list": None, "legal-entity-detail": "entity"}
+# nom : (attribut du client qui fournit l'identifiant de l'URL, {méthode: corps}).
+CLIENT_ROUTES = {
+    "organisation": (None, {"get": None}),
+    "legal-entity-list": (None, {"get": None}),
+    "legal-entity-detail": ("entity", {"get": None}),
+    "me-context": (None, {"get": None}),
+    "establishment-list": (None, {"get": None}),
+    "user-list": (None, {"get": None, "post": None}),
+    "user-detail": ("membership", {"get": None, "patch": {"job_title": "x"}}),
+    "user-suspend": ("membership", {"post": {}}),
+    "user-reactivate": ("membership", {"post": {}}),
+    "user-revoke": ("membership", {"post": {}}),
+    "user-resend": ("membership", {"post": {}}),
+    "user-reset-password": ("membership", {"post": {}}),
+    "user-effective": ("membership", {"get": None}),
+    "user-assignments": ("membership", {"get": None, "post": ASSIGNMENT_BODY}),
+    "assignment-detail": ("assignment", {"delete": {}}),
+    "role-list": (None, {"get": None, "post": None}),
+    "role-assignable": (None, {"get": None}),
+    "role-detail": ("role", {"get": None, "patch": ROLE_BODY}),
+    "role-impact": ("role", {"post": ROLE_BODY}),
+    "role-archive": ("role", {"post": {}}),
+    "permission-list": (None, {"get": None}),
+    "permission-group-list": (None, {"get": None}),
+}
+READS = [name for name, (_, methods) in CLIENT_ROUTES.items() if "get" in methods]
+FOREIGN = [
+    (name, method)
+    for name, (attribute, methods) in CLIENT_ROUTES.items()
+    if attribute
+    for method in methods
+]
 # Routes sans organisation : publiques, ou limitées à la personne connectée (test_identity.py).
 IDENTITY_ROUTES = {
     "auth-csrf",
@@ -32,8 +66,8 @@ PUBLIC_ROUTES = IDENTITY_ROUTES | {"health", None}
 
 
 def url_for(name, tenant):
-    attribute = CLIENT_ROUTES[name]
-    return reverse(name, args=[getattr(tenant, attribute).id] if attribute else [])
+    attribute = CLIENT_ROUTES[name][0]
+    return reverse(name, args=[getattr(tenant, attribute).pk] if attribute else [])
 
 
 def get(client, url, organisation_id):
@@ -53,24 +87,33 @@ def test_every_route_is_declared():
         if pattern.name in PUBLIC_ROUTES:
             continue
         assert pattern.name in CLIENT_ROUTES, f"Route sans test d'accès croisé : {pattern}"
-        assert issubclass(pattern.callback.view_class, TenantAPIView), pattern
+        view = pattern.callback.view_class
+        assert issubclass(view, TenantAPIView), pattern
+        # Spécifications 6.5 : chaque méthode déclare sa permission.
+        implemented = {m.upper() for m in view.http_method_names if hasattr(view, m)}
+        implemented -= {"OPTIONS", "HEAD"}
+        assert implemented == set(view.required), pattern
+        assert implemented == {m.upper() for m in CLIENT_ROUTES[pattern.name][1]}, pattern
+        for code in view.required.values():
+            assert code is None or code in PERMISSIONS, code
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("name", CLIENT_ROUTES)
+@pytest.mark.parametrize("name", READS)
 def test_own_data_only(client, tenants, name):
     alpha, beta = tenants
     client.force_login(alpha.user)
     response = get(client, url_for(name, alpha), alpha.organisation.id)
     assert response.status_code == 200
     body = response.content.decode()
-    assert "ALPHA" in body
     assert "BETA" not in body
+    for foreign in (beta.entity, beta.membership, beta.establishment, beta.role, beta.user):
+        assert str(foreign.pk) not in body
     assert current().organisation_id is None
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("name", CLIENT_ROUTES)
+@pytest.mark.parametrize("name", READS)
 def test_foreign_organisation_header_is_not_found(client, tenants, name):
     alpha, beta = tenants
     client.force_login(alpha.user)
@@ -80,12 +123,16 @@ def test_foreign_organisation_header_is_not_found(client, tenants, name):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("name", [n for n, attribute in CLIENT_ROUTES.items() if attribute])
-def test_foreign_object_is_not_found(client, tenants, name):
+@pytest.mark.parametrize(("name", "method"), FOREIGN)
+def test_foreign_object_is_not_found(client, tenants, name, method):
     alpha, beta = tenants
     client.force_login(alpha.user)
-    response = get(client, url_for(name, beta), alpha.organisation.id)
-    assert response.status_code == 404
+    body = CLIENT_ROUTES[name][1][method]
+    extra = {} if method == "get" else {"data": body, "content_type": "application/json"}
+    response = getattr(client, method)(
+        url_for(name, beta), headers={"X-Organisation-Id": str(alpha.organisation.id)}, **extra
+    )
+    assert response.status_code == 404, response.content
     assert response.json()["code"] == "INTROUVABLE"
 
 

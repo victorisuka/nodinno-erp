@@ -77,3 +77,42 @@ test('fait choisir l’organisation quand il y en a plusieurs', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'Groupe B' }))
   expect(await screen.findByRole('heading', { name: 'Groupe B' })).toBeTruthy()
 })
+
+const solo = { ...me, organisations: [me.organisations[0]] }
+const context = (...permissions: string[]) => ({ membership_id: 'm1', permissions })
+
+test('ne propose que les écrans permis', async () => {
+  open('/', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context('user.view')],
+  })
+  expect(await screen.findByRole('link', { name: 'Utilisateurs' })).toBeTruthy()
+  expect(screen.queryByRole('link', { name: 'Rôles' })).toBeNull()
+})
+
+test('signale qu’il faut activer la double authentification', async () => {
+  open('/', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [403, { code: 'MFA_REQUISE', message: 'x' }],
+  })
+  expect((await screen.findByRole('alert')).textContent).toContain('double authentification')
+})
+
+test('liste les utilisateurs sans proposer la création si elle est interdite', async () => {
+  const user = {
+    id: 'u1',
+    first_name: 'Ana',
+    last_name: 'K',
+    email: null,
+    local_username: 'ana',
+    job_title: '',
+    status: 'active',
+  }
+  open('/utilisateurs', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context('user.view')],
+    'GET /api/v1/users?search=&page=1': [200, { count: 1, next: null, results: [user] }],
+  })
+  expect(await screen.findByRole('link', { name: 'Ana K' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Nouvel utilisateur' })).toBeNull()
+})

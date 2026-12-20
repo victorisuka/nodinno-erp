@@ -1,20 +1,27 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { Button, ErrorMessage, Page } from '@/components/ui'
+import { ApiError, request } from '@/api/client'
+import type { Context } from '@/features/admin/api'
 import { post, type Me } from '@/features/auth/api'
-import { useActiveOrganisation } from './store'
+import { useActiveOrganisation, useChosen } from './store'
 
 /** Accueil provisoire, avec E06 (choix de l'organisation) s'il y a plusieurs adhésions. */
 export function HomePage({ me }: { me: Me }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const { organisationId, choose } = useActiveOrganisation()
-  const active =
-    me.organisations.length === 1
-      ? me.organisations[0]
-      : me.organisations.find((o) => o.organisation_id === organisationId)
+  const { choose } = useActiveOrganisation()
+  const active = useChosen(me)
+  const context = useQuery({
+    queryKey: ['org', active?.organisation_id, 'me/context'],
+    queryFn: () =>
+      request<Context>('me/context', { organisationId: active?.organisation_id }),
+    enabled: !!active,
+  })
+  const can = (permission: string) => !!context.data?.permissions.includes(permission)
+  const needsMfa = context.error instanceof ApiError && context.error.code === 'MFA_REQUISE'
 
   const logout = useMutation({
     mutationFn: () => post('auth/logout'),
@@ -44,6 +51,17 @@ export function HomePage({ me }: { me: Me }) {
         <button type="button" className="block underline" onClick={() => choose(null)}>
           {t('home.switchOrganisation')}
         </button>
+      )}
+      {needsMfa ? <p role="alert">{t('home.mfaRequired')}</p> : <ErrorMessage error={context.error} />}
+      {can('user.view') && (
+        <Link to="/utilisateurs" className="block underline">
+          {t('admin.users')}
+        </Link>
+      )}
+      {can('role.view') && (
+        <Link to="/roles" className="block underline">
+          {t('admin.roles')}
+        </Link>
       )}
       <Link to="/profil" className="block underline">
         {t('profile.title')}

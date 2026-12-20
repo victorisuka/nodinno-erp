@@ -31,3 +31,15 @@ class Refused(APIException):
     status_code = 409
     default_code = "ACTION_REFUSEE"
     default_detail = "Action impossible."
+
+
+class PermissionRefused(APIException):
+    status_code = 403
+    default_code = "PERMISSION_REFUSEE"
+    default_detail = "Vous n'avez pas le droit d'effectuer cette action."
+
+
+class MfaRequired(APIException):
+    status_code = 403
+    default_code = "MFA_REQUISE"
+    default_detail = "Activez la double authentification dans votre profil pour continuer."

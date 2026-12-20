@@ -121,13 +121,13 @@ def test_local_account_path_end_to_end(client, alpha):
     assert response.json() == {"status": "password_change_required"}
     # Rien d'autre n'est accessible avant le changement.
     header = {"X-Organisation-Id": str(alpha.organisation.id)}
-    blocked = client.get("/api/v1/organisation", headers=header)
+    blocked = client.get("/api/v1/me/context", headers=header)
     assert blocked.json()["code"] == "MOT_DE_PASSE_A_CHANGER"
     assert api(client, "patch", "me", {"first_name": "X"}).status_code == 403
 
     change = {"current_password": provisional, "password": PASSWORD}
     assert api(client, "post", "auth/password/change", change).status_code == 204
-    assert client.get("/api/v1/organisation", headers=header).status_code == 200
+    assert client.get("/api/v1/me/context", headers=header).status_code == 200
     with in_org(alpha):
         assert Membership.objects.get(pk=membership.pk).status == "active"
 

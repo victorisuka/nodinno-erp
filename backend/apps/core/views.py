@@ -43,6 +43,7 @@ organisation_header = extend_schema(
 
 @organisation_header
 class OrganisationView(TenantAPIView, generics.RetrieveAPIView):
+    required = {"GET": "organisation.view"}
     serializer_class = OrganisationSerializer
 
     def get_object(self):
@@ -59,9 +60,9 @@ class LegalEntityQueryset:
 
 @organisation_header
 class LegalEntityListView(LegalEntityQueryset, TenantAPIView, generics.ListAPIView):
-    pass
+    required = {"GET": "legal_entity.view"}
 
 
 @organisation_header
 class LegalEntityDetailView(LegalEntityQueryset, TenantAPIView, generics.RetrieveAPIView):
-    pass
+    required = {"GET": "legal_entity.view"}

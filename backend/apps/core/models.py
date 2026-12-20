@@ -136,7 +136,8 @@ class Organisation(UUIDModel):
     contact_phone = models.CharField(max_length=30)
     max_establishments = models.PositiveIntegerField(null=True, blank=True)
     max_users = models.PositiveIntegerField(null=True, blank=True)
-    permissions_version = models.PositiveIntegerField(default=1)
+    # Jeton jamais réutilisé, même après une transaction annulée : clé du cache des droits.
+    permissions_version = models.UUIDField(default=uuid.uuid4)
 
     def __str__(self):
         return self.code
@@ -272,3 +273,125 @@ class UserMfa(models.Model):
 
     def __str__(self):
         return f"second facteur {self.user_id}"
+
+
+def _org_id_unique(name: str):
+    """Cible des clés étrangères composées (organisation_id, id)."""
+    return models.UniqueConstraint(fields=["organisation", "id"], name=f"{name}_org_id")
+
+
+class Establishment(TenantModel):
+    """Version minimale : le cycle de vie et les modules arrivent au lot 4."""
+
+    code = models.CharField(max_length=20)
+    name = models.CharField(max_length=200)
+    legal_entity = models.ForeignKey(LegalEntity, on_delete=models.PROTECT, related_name="+")
+    parent = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    class Meta:
+        constraints = [
+            _org_id_unique("establishment"),
+            models.UniqueConstraint(fields=["organisation", "code"], name="establishment_code"),
+            models.CheckConstraint(
+                condition=~models.Q(parent=models.F("id")), name="establishment_not_own_parent"
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class Role(TenantModel):
+    class Status(models.TextChoices):
+        ACTIVE = "actif"
+        ARCHIVED = "archive"
+
+    code = models.CharField(max_length=60)
+    name = models.CharField(max_length=150)
+    description = models.TextField(blank=True)
+    template_code = models.CharField(max_length=60, blank=True)
+    template_version = models.PositiveIntegerField(null=True, blank=True)
+    is_locked = models.BooleanField(default=False)
+    is_modified = models.BooleanField(default=False)
+    status = models.CharField(max_length=20, choices=Status, default=Status.ACTIVE)
+
+    class Meta:
+        constraints = [
+            _org_id_unique("role"),
+            models.UniqueConstraint(fields=["organisation", "code"], name="role_code"),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class RolePermission(TenantModel):
+    role = models.ForeignKey(Role, on_delete=models.PROTECT, related_name="permissions")
+    code = models.CharField(max_length=100)
+    limit_value = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["role", "code"], name="role_permission")]
+
+    def __str__(self):
+        return self.code
+
+
+class RoleGroup(TenantModel):
+    role = models.ForeignKey(Role, on_delete=models.PROTECT, related_name="groups")
+    group_code = models.CharField(max_length=60)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["role", "group_code"], name="role_group")]
+
+    def __str__(self):
+        return self.group_code
+
+
+class RoleAssignment(TenantModel):
+    """Un rôle donné à une adhésion sur un périmètre (D5). Retirée, elle reste en historique."""
+
+    class Scope(models.TextChoices):
+        ORGANISATION = "organisation"
+        ESTABLISHMENTS = "etablissements"
+
+    membership = models.ForeignKey(Membership, on_delete=models.PROTECT, related_name="+")
+    role = models.ForeignKey(Role, on_delete=models.PROTECT, related_name="+")
+    scope = models.CharField(max_length=20, choices=Scope)
+    include_children = models.BooleanField(default=False)
+    valid_from = models.DateTimeField(null=True, blank=True)
+    valid_to = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            _org_id_unique("role_assignment"),
+            models.CheckConstraint(
+                condition=models.Q(valid_to__gt=models.F("valid_from"))
+                | models.Q(valid_from__isnull=True)
+                | models.Q(valid_to__isnull=True),
+                name="role_assignment_validity",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.membership_id} : {self.role_id}"
+
+
+class RoleAssignmentEstablishment(TenantModel):
+    assignment = models.ForeignKey(
+        RoleAssignment, on_delete=models.PROTECT, related_name="establishments"
+    )
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["assignment", "establishment"], name="assignment_establishment"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.assignment_id} : {self.establishment_id}"

@@ -2,11 +2,13 @@ from types import SimpleNamespace
 
 import pytest
 from django.db import connection
+from django.utils import timezone
 
 from apps.core.context import tenant_context
-from apps.core.models import Membership, User
+from apps.core.models import Establishment, Membership, Role, User, UserMfa
 from apps.core.services.legal_entities import create_legal_entity
 from apps.core.services.organisations import create_organisation
+from apps.core.services.roles import assign
 
 
 @pytest.fixture(autouse=True)
@@ -34,6 +36,9 @@ def make_tenant(code: str):
     user = User.objects.create_user(
         password="mot-de-passe-de-test", first_name="Test", last_name=code, status="actif"
     )
+    with tenant_context(user_id=user.id):
+        # Un administrateur a toujours un second facteur (RG-USR-09).
+        UserMfa.objects.create(user=user, secret="inutilise", confirmed_at=timezone.now())
     with tenant_context(organisation_id=organisation.id):
         membership = Membership.objects.create(user=user, status="active")
         entity = create_legal_entity(
@@ -43,8 +48,21 @@ def make_tenant(code: str):
             head_office_address="Adresse de test",
             accounting_currency="USD",
         )
+        establishment = Establishment.objects.create(
+            code=f"H-{code}", name=f"Hôtel {code}", legal_entity=entity
+        )
+        role = Role.objects.get(code="administrateur_organisation")
+        assignment = assign(
+            actor=None, membership_id=membership.pk, role_id=role.pk, scope="organisation"
+        )
     return SimpleNamespace(
-        organisation=organisation, user=user, membership=membership, entity=entity
+        organisation=organisation,
+        user=user,
+        membership=membership,
+        entity=entity,
+        establishment=establishment,
+        role=role,
+        assignment=assignment,
     )
 
 

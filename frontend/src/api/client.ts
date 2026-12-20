@@ -15,9 +15,14 @@ const csrfToken = () => /(?:^|; )csrftoken=([^;]+)/.exec(document.cookie)?.[1] ?
 
 export async function request<T>(
   path: string,
-  { method = 'GET', body }: { method?: string; body?: unknown } = {},
+  {
+    method = 'GET',
+    body,
+    organisationId,
+  }: { method?: string; body?: unknown; organisationId?: string } = {},
 ): Promise<T> {
   const headers: Record<string, string> = {}
+  if (organisationId) headers['X-Organisation-Id'] = organisationId
   if (method !== 'GET') {
     if (!csrfToken()) await fetch('/api/v1/auth/csrf')
     headers['X-CSRFToken'] = csrfToken()

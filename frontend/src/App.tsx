@@ -3,6 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { Navigate, Route, Routes } from 'react-router'
 import { ApiError } from '@/api/client'
 import { Button, ErrorMessage, Page } from '@/components/ui'
+import { RequireOrganisation } from '@/features/admin/RequireOrganisation'
+import { RolePage, RolesPage } from '@/features/admin/RolesPages'
+import { UserPage } from '@/features/admin/UserPage'
+import { UsersPage } from '@/features/admin/UsersPage'
 import { ChangePasswordForm } from '@/features/account/ChangePasswordForm'
 import { HomePage } from '@/features/account/HomePage'
 import { ProfilePage } from '@/features/account/ProfilePage'
@@ -48,6 +52,54 @@ export default function App() {
       <Route path="/invitation/:token" element={<InvitationPage />} />
       <Route path="/" element={<Private render={(me) => <HomePage me={me} />} />} />
       <Route path="/profil" element={<Private render={(me) => <ProfilePage me={me} />} />} />
+      <Route
+        path="/utilisateurs"
+        element={
+          <Private
+            render={(me) => (
+              <RequireOrganisation me={me}>
+                <UsersPage />
+              </RequireOrganisation>
+            )}
+          />
+        }
+      />
+      <Route
+        path="/utilisateurs/:id"
+        element={
+          <Private
+            render={(me) => (
+              <RequireOrganisation me={me}>
+                <UserPage />
+              </RequireOrganisation>
+            )}
+          />
+        }
+      />
+      <Route
+        path="/roles"
+        element={
+          <Private
+            render={(me) => (
+              <RequireOrganisation me={me}>
+                <RolesPage />
+              </RequireOrganisation>
+            )}
+          />
+        }
+      />
+      <Route
+        path="/roles/:id"
+        element={
+          <Private
+            render={(me) => (
+              <RequireOrganisation me={me}>
+                <RolePage />
+              </RequireOrganisation>
+            )}
+          />
+        }
+      />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
