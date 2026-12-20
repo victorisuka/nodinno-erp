@@ -15,13 +15,28 @@ export type Group = Schemas['Group']
 export type Impact = Schemas['Impact']
 export type Establishment = Schemas['Establishment']
 export type Context = Schemas['Context']
+export type Place = Schemas['Place']
+export type MenuGroup = Schemas['Menu']
+export type LegalEntity = Schemas['LegalEntity']
+export type Module = Schemas['Module']
+export type ModuleState = Schemas['ModuleState']
+export type Setup = Schemas['Setup']
+export type Note = Schemas['Note']
+export type EstablishmentCreated = Schemas['EstablishmentCreated']
+export type Paginated<T> = { count: number; next: string | null; results: T[] }
 export type UserPage = { count: number; next: string | null; results: User[] }
 
-/** Organisation active et droits de la personne. Le serveur revérifie chaque appel. */
+/** Organisation et établissement actifs, droits de la personne. Le serveur revérifie tout. */
 export const Organisation = createContext<{
   organisationId: string
   membershipId: string
+  /** Détenu quelque part dans l'organisation : sert à montrer les écrans d'administration. */
   can: (permission: string) => boolean
+  establishmentId: string | null
+  establishments: Place[]
+  menus: MenuGroup[]
+  /** Droit effectif dans l'établissement actif, module compris. */
+  canHere: (permission: string) => boolean
 } | null>(null)
 
 export function useOrganisation() {
@@ -40,16 +55,31 @@ export function useOrgQuery<T>(path: string, enabled = true) {
   })
 }
 
+/** Ressource de l'établissement actif : sa clé de cache le contient aussi. */
+export function useHereQuery<T>(path: string) {
+  const { organisationId, establishmentId } = useOrganisation()
+  return useQuery({
+    queryKey: ['org', organisationId, 'here', establishmentId, path],
+    queryFn: () => request<T>(path, { organisationId, establishmentId }),
+    enabled: !!establishmentId,
+  })
+}
+
 export function useOrgMutation<T = void, V = unknown>(
-  call: (values: V) => { path: string; method?: string; body?: unknown },
+  call: (values: V) => { path: string; method?: string; body?: unknown; here?: boolean },
   onSuccess?: (data: T) => void,
 ) {
-  const { organisationId } = useOrganisation()
+  const { organisationId, establishmentId } = useOrganisation()
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (values: V) => {
-      const { path, method = 'POST', body = {} } = call(values)
-      return request<T>(path, { method, body, organisationId })
+      const { path, method = 'POST', body = {}, here = false } = call(values)
+      return request<T>(path, {
+        method,
+        body,
+        organisationId,
+        establishmentId: here ? establishmentId : null,
+      })
     },
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ['org', organisationId] })
@@ -73,3 +103,6 @@ export function readAssignment(values: Record<string, string>, ids: string[]): A
     include_children: values.include_children === 'on',
   }
 }
+
+export const TYPES = ['hotel', 'restaurant', 'bar', 'evenementiel']
+export const STATUSES = ['brouillon', 'actif', 'suspendu', 'ferme']

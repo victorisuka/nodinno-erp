@@ -43,3 +43,21 @@ class MfaRequired(APIException):
     status_code = 403
     default_code = "MFA_REQUISE"
     default_detail = "Activez la double authentification dans votre profil pour continuer."
+
+
+class ModuleInactive(APIException):
+    status_code = 403
+    default_code = "MODULE_INACTIF"
+    default_detail = "Ce module n'est pas actif dans cet établissement."
+
+
+class ModuleReadOnly(APIException):
+    status_code = 403
+    default_code = "MODULE_LECTURE_SEULE"
+    default_detail = "Ce module est en lecture seule dans cet établissement."
+
+
+class EstablishmentInactive(APIException):
+    status_code = 403
+    default_code = "ETABLISSEMENT_INACTIF"
+    default_detail = "Cet établissement n'accepte pas cette action dans son statut actuel."

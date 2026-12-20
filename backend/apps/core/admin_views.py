@@ -12,24 +12,45 @@ from . import catalogue
 from .errors_identity import Refused
 from .models import Establishment, Membership, Role, RoleAssignment, User
 from .pagination import DefaultPagination
-from .services import accounts, rights, roles, users
+from .services import accounts, modules, rights, roles, users
 from .services.rights import EVERYWHERE
-from .tenant import HEADER, TenantAPIView
+from .tenant import ESTABLISHMENT_HEADER, HEADER, TenantAPIView
 
 header = extend_schema(
     parameters=[OpenApiParameter(HEADER, str, OpenApiParameter.HEADER, required=True)]
 )
 
 
-class EstablishmentSerializer(serializers.Serializer):
+class PlaceSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     code = serializers.CharField()
     name = serializers.CharField()
+    type = serializers.CharField()
+    status = serializers.CharField()
+
+
+class MenuItemSerializer(serializers.Serializer):
+    label = serializers.CharField()
+    route = serializers.CharField()
+
+
+class MenuSerializer(serializers.Serializer):
+    module = serializers.CharField()
+    items = MenuItemSerializer(many=True)
+
+
+class EstablishmentContextSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    permissions = serializers.ListField(child=serializers.CharField())
+    modules = serializers.DictField(child=serializers.CharField())
 
 
 class ContextSerializer(serializers.Serializer):
     membership_id = serializers.UUIDField()
     permissions = serializers.ListField(child=serializers.CharField())
+    establishments = PlaceSerializer(many=True)
+    menus = MenuSerializer(many=True)
+    establishment = EstablishmentContextSerializer(allow_null=True)
 
 
 class UserSerializer(serializers.Serializer):
@@ -192,28 +213,57 @@ def role_data(role, *, detail=False):
 
 @header
 class ContextView(TenantAPIView):
-    """Droits de la personne dans l'organisation, pour adapter l'interface."""
+    """Établissements, menus et droits du contexte, pour adapter l'interface (12.2).
+
+    Avec l'en-tête X-Establishment-Id, ajoute les droits effectifs et les modules de cet
+    établissement. Le serveur revérifie chaque appel : ces listes ne protègent rien.
+    """
 
     required = {"GET": None}
 
-    @extend_schema(responses=ContextSerializer)
-    def get(self, request):
-        return Response(
-            {"membership_id": self.rights.membership_id, "permissions": self.rights.codes()}
-        )
-
-
-@header
-class EstablishmentListView(TenantAPIView):
-    required = {"GET": "establishment.view"}
-
-    @extend_schema(responses=EstablishmentSerializer(many=True))
-    def get(self, request):
-        scope = self.rights.scope("establishment.view")
+    def places(self):
+        perimeter = self.rights.perimeter()
         queryset = Establishment.objects.order_by("name", "id")
-        if scope != EVERYWHERE:
-            queryset = queryset.filter(pk__in=scope)
-        return Response(EstablishmentSerializer(queryset, many=True).data)
+        if perimeter != EVERYWHERE:
+            queryset = queryset.filter(pk__in=perimeter)
+        for establishment in queryset:
+            # Brouillon : administrateurs seulement ; fermé : en lecture pour qui contrôle.
+            if establishment.status == Establishment.Status.DRAFT:
+                needed = ["establishment.edit"]
+            elif establishment.status == Establishment.Status.CLOSED:
+                needed = ["establishment.edit", "audit.view"]
+            else:
+                needed = []
+            if not needed or any(self.rights.has(c, establishment.pk) for c in needed):
+                yield establishment
+
+    @extend_schema(
+        parameters=[OpenApiParameter(ESTABLISHMENT_HEADER, str, OpenApiParameter.HEADER)],
+        responses=ContextSerializer,
+    )
+    def get(self, request):
+        places = list(self.places())
+        situation = modules.situation()
+        chosen = None
+        raw = request.headers.get(ESTABLISHMENT_HEADER)
+        if raw:
+            chosen = next((p for p in places if str(p.pk) == raw), None)
+            if chosen is None:
+                raise Establishment.DoesNotExist
+        data = {
+            "membership_id": self.rights.membership_id,
+            "permissions": self.rights.codes(),
+            "establishments": PlaceSerializer(places, many=True).data,
+            "menus": modules.menus(self.rights, situation, chosen and chosen.pk),
+            "establishment": None,
+        }
+        if chosen:
+            data["establishment"] = {
+                "id": chosen.pk,
+                "permissions": modules.effective_codes(self.rights, chosen.pk, situation),
+                "modules": {code: situation.state(chosen.pk, code) for code in catalogue.MODULES},
+            }
+        return Response(ContextSerializer(data).data)
 
 
 @header

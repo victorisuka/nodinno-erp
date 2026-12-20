@@ -207,6 +207,85 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/demo/notes:
+    get:
+      operationId: demo_notes_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - demo
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Note'
+          description: ''
+    post:
+      operationId: demo_notes_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - demo
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Note'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Note'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Note'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+          description: ''
   /api/v1/establishments:
     get:
       operationId: establishments_list
@@ -215,12 +294,23 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
         schema:
           type: string
         required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+      - in: query
+        name: type
+        schema:
+          type: string
       tags:
       - establishments
       security:
@@ -233,6 +323,483 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Establishment'
+          description: ''
+    post:
+      operationId: establishments_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - establishments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EstablishmentInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EstablishmentInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EstablishmentInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstablishmentCreated'
+          description: ''
+  /api/v1/establishments/{id}:
+    get:
+      operationId: establishments_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - establishments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Establishment'
+          description: ''
+    patch:
+      operationId: establishments_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - establishments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEstablishmentEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEstablishmentEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEstablishmentEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Establishment'
+          description: ''
+    delete:
+      operationId: establishments_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - establishments
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/establishments/{id}/activate:
+    post:
+      operationId: establishments_activate_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - establishments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Establishment'
+          description: ''
+  /api/v1/establishments/{id}/close:
+    post:
+      operationId: establishments_close_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - establishments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Establishment'
+          description: ''
+  /api/v1/establishments/{id}/closure-check:
+    get:
+      operationId: establishments_closure_check_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - establishments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Blockers'
+          description: ''
+  /api/v1/establishments/{id}/modules:
+    get:
+      operationId: establishments_modules_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - establishments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModuleState'
+          description: ''
+  /api/v1/establishments/{id}/modules/{code}/activate:
+    post:
+      operationId: establishments_modules_activate_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - establishments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ActivateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ActivateInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activated'
+          description: ''
+  /api/v1/establishments/{id}/modules/{code}/check:
+    get:
+      operationId: establishments_modules_check_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - establishments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleCheck'
+          description: ''
+  /api/v1/establishments/{id}/modules/{code}/deactivate:
+    post:
+      operationId: establishments_modules_deactivate_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - establishments
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/establishments/{id}/modules/{code}/read-only:
+    post:
+      operationId: establishments_modules_read_only_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - establishments
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/establishments/{id}/suspend:
+    post:
+      operationId: establishments_suspend_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - establishments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Establishment'
           description: ''
   /api/v1/health/:
     get:
@@ -263,6 +830,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -292,6 +862,45 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedLegalEntityList'
           description: ''
+    post:
+      operationId: legal_entities_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - legal-entities
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LegalEntityInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LegalEntityInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LegalEntityInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LegalEntity'
+          description: ''
   /api/v1/legal-entities/{id}:
     get:
       operationId: legal_entities_retrieve
@@ -300,6 +909,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -314,6 +926,96 @@ paths:
         required: true
       tags:
       - legal-entities
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LegalEntity'
+          description: ''
+    patch:
+      operationId: legal_entities_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - legal-entities
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLegalEntityEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLegalEntityEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLegalEntityEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LegalEntity'
+          description: ''
+  /api/v1/legal-entities/{id}/archive:
+    post:
+      operationId: legal_entities_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - legal-entities
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Version'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Version'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Version'
+        required: true
       security:
       - cookieAuth: []
       responses:
@@ -368,8 +1070,16 @@ paths:
   /api/v1/me/context:
     get:
       operationId: me_context_retrieve
-      description: Droits de la personne dans l'organisation, pour adapter l'interface.
+      description: |-
+        Établissements, menus et droits du contexte, pour adapter l'interface (12.2).
+
+        Avec l'en-tête X-Establishment-Id, ajoute les droits effectifs et les modules de cet
+        établissement. Le serveur revérifie chaque appel : ces listes ne protègent rien.
       parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
       - in: header
         name: X-Organisation-Id
         schema:
@@ -423,6 +1133,36 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/modules:
+    get:
+      operationId: modules_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - modules
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Module'
+          description: ''
   /api/v1/organisation:
     get:
       operationId: organisation_retrieve
@@ -431,6 +1171,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -448,6 +1191,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/Organisation'
           description: ''
+  /api/v1/organisation/setup-status:
+    get:
+      operationId: organisation_setup_status_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - organisation
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Setup'
+          description: ''
   /api/v1/permission-groups:
     get:
       operationId: permission_groups_list
@@ -456,6 +1227,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -483,6 +1257,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -510,6 +1287,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -537,6 +1317,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -563,6 +1346,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -600,6 +1386,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -630,6 +1419,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -672,6 +1464,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -699,6 +1494,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -766,6 +1564,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -800,6 +1601,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -837,6 +1641,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -867,6 +1674,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -909,6 +1719,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -942,6 +1755,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -969,6 +1785,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -996,6 +1815,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -1027,6 +1849,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -1054,6 +1879,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -1086,6 +1914,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -1129,6 +1960,9 @@ paths:
 
         `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
         refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
       parameters:
       - in: header
         name: X-Organisation-Id
@@ -1162,6 +1996,21 @@ components:
         last_name:
           type: string
           maxLength: 150
+    ActivateInput:
+      type: object
+      properties:
+        with_dependencies:
+          type: boolean
+          default: false
+    Activated:
+      type: object
+      properties:
+        activated:
+          type: array
+          items:
+            type: string
+      required:
+      - activated
     Assignment:
       type: object
       properties:
@@ -1238,6 +2087,15 @@ components:
       required:
       - role_id
       - scope
+    Blockers:
+      type: object
+      properties:
+        blockers:
+          type: array
+          items:
+            type: string
+      required:
+      - blockers
     Change:
       type: object
       properties:
@@ -1268,8 +2126,23 @@ components:
           type: array
           items:
             type: string
+        establishments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Place'
+        menus:
+          type: array
+          items:
+            $ref: '#/components/schemas/Menu'
+        establishment:
+          allOf:
+          - $ref: '#/components/schemas/EstablishmentContext'
+          nullable: true
       required:
+      - establishment
+      - establishments
       - membership_id
+      - menus
       - permissions
     Effective:
       type: object
@@ -1308,14 +2181,204 @@ components:
         id:
           type: string
           format: uuid
+          readOnly: true
         code:
           type: string
+          maxLength: 20
         name:
           type: string
+          maxLength: 200
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        status:
+          $ref: '#/components/schemas/EstablishmentStatusEnum'
+        legal_entity_id:
+          type: string
+          format: uuid
+        parent_id:
+          type: string
+          format: uuid
+          nullable: true
+        address:
+          type: string
+        phone:
+          type: string
+          maxLength: 30
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        timezone:
+          type: string
+          maxLength: 64
+        language:
+          type: string
+          maxLength: 10
+        main_currency:
+          type: string
+          maxLength: 3
+        accepted_currencies: {}
+        cutover_time:
+          type: string
+          format: time
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
       required:
       - code
       - id
+      - legal_entity_id
       - name
+      - parent_id
+    EstablishmentContext:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        permissions:
+          type: array
+          items:
+            type: string
+        modules:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - id
+      - modules
+      - permissions
+    EstablishmentCreated:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 200
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        status:
+          $ref: '#/components/schemas/EstablishmentStatusEnum'
+        legal_entity_id:
+          type: string
+          format: uuid
+        parent_id:
+          type: string
+          format: uuid
+          nullable: true
+        address:
+          type: string
+        phone:
+          type: string
+          maxLength: 30
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        timezone:
+          type: string
+          maxLength: 64
+        language:
+          type: string
+          maxLength: 10
+        main_currency:
+          type: string
+          maxLength: 3
+        accepted_currencies: {}
+        cutover_time:
+          type: string
+          format: time
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        suggested_modules:
+          type: array
+          items:
+            type: string
+      required:
+      - code
+      - id
+      - legal_entity_id
+      - name
+      - parent_id
+      - suggested_modules
+    EstablishmentInput:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 200
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        legal_entity_id:
+          type: string
+          format: uuid
+        parent_id:
+          type: string
+          format: uuid
+          nullable: true
+        address:
+          type: string
+        phone:
+          type: string
+          maxLength: 30
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        timezone:
+          type: string
+          maxLength: 64
+        language:
+          type: string
+          maxLength: 10
+        main_currency:
+          type: string
+          maxLength: 3
+        accepted_currencies:
+          type: array
+          items:
+            type: string
+            maxLength: 3
+        cutover_time:
+          type: string
+          format: time
+      required:
+      - code
+      - legal_entity_id
+      - name
+      - type
+    EstablishmentStatusEnum:
+      enum:
+      - brouillon
+      - actif
+      - suspendu
+      - ferme
+      type: string
+      description: |-
+        * `brouillon` - Draft
+        * `actif` - Active
+        * `suspendu` - Suspended
+        * `ferme` - Closed
     Group:
       type: object
       properties:
@@ -1349,6 +2412,18 @@ components:
       description: |-
         * `ok` - ok
         * `unavailable` - unavailable
+    Identifier:
+      type: object
+      properties:
+        type:
+          type: string
+          maxLength: 50
+        value:
+          type: string
+          maxLength: 100
+      required:
+      - type
+      - value
     Impact:
       type: object
       properties:
@@ -1429,6 +2504,38 @@ components:
       - head_office_address
       - id
       - legal_form
+      - legal_name
+    LegalEntityInput:
+      type: object
+      properties:
+        legal_name:
+          type: string
+          maxLength: 200
+        legal_form:
+          type: string
+          maxLength: 100
+        legal_identifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Identifier'
+        head_office_address:
+          type: string
+        accounting_currency:
+          type: string
+          maxLength: 3
+        fiscal_year_start_month:
+          type: integer
+          maximum: 12
+          minimum: 1
+        fiscal_year_start_day:
+          type: integer
+          maximum: 31
+          minimum: 1
+      required:
+      - accounting_currency
+      - head_office_address
+      - legal_form
+      - legal_identifiers
       - legal_name
     LegalEntityStatusEnum:
       enum:
@@ -1520,6 +2627,28 @@ components:
       required:
       - organisation_id
       - organisation_name
+    Menu:
+      type: object
+      properties:
+        module:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuItem'
+      required:
+      - items
+      - module
+    MenuItem:
+      type: object
+      properties:
+        label:
+          type: string
+        route:
+          type: string
+      required:
+      - label
+      - route
     MfaSetup:
       type: object
       properties:
@@ -1540,6 +2669,115 @@ components:
           type: array
           items:
             type: string
+    Module:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        version:
+          type: string
+        status:
+          type: string
+        requires:
+          type: array
+          items:
+            type: string
+        optional:
+          type: array
+          items:
+            type: string
+        types:
+          type: array
+          items:
+            type: string
+        subscribed:
+          type: boolean
+        starts_on:
+          type: string
+          format: date
+          nullable: true
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - code
+      - ends_on
+      - name
+      - optional
+      - requires
+      - starts_on
+      - status
+      - subscribed
+      - types
+      - version
+    ModuleCheck:
+      type: object
+      properties:
+        code:
+          type: string
+        state:
+          type: string
+        subscribed:
+          type: boolean
+        compatible:
+          type: boolean
+        missing:
+          type: array
+          items:
+            type: string
+        dependents:
+          type: array
+          items:
+            type: string
+        blockers:
+          type: array
+          items:
+            type: string
+      required:
+      - blockers
+      - code
+      - compatible
+      - dependents
+      - missing
+      - state
+      - subscribed
+    ModuleState:
+      type: object
+      properties:
+        code:
+          type: string
+        state:
+          type: string
+        subscribed:
+          type: boolean
+        compatible:
+          type: boolean
+      required:
+      - code
+      - compatible
+      - state
+      - subscribed
+    Note:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        text:
+          type: string
+          maxLength: 500
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - text
     Organisation:
       type: object
       properties:
@@ -1616,6 +2854,82 @@ components:
           type: string
       required:
       - provisional_password
+    PatchedEstablishmentEdit:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 200
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        legal_entity_id:
+          type: string
+          format: uuid
+        parent_id:
+          type: string
+          format: uuid
+          nullable: true
+        address:
+          type: string
+        phone:
+          type: string
+          maxLength: 30
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        timezone:
+          type: string
+          maxLength: 64
+        language:
+          type: string
+          maxLength: 10
+        main_currency:
+          type: string
+          maxLength: 3
+        accepted_currencies:
+          type: array
+          items:
+            type: string
+            maxLength: 3
+        cutover_time:
+          type: string
+          format: time
+        version:
+          type: integer
+    PatchedLegalEntityEdit:
+      type: object
+      properties:
+        legal_name:
+          type: string
+          maxLength: 200
+        legal_form:
+          type: string
+          maxLength: 100
+        legal_identifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Identifier'
+        head_office_address:
+          type: string
+        accounting_currency:
+          type: string
+          maxLength: 3
+        fiscal_year_start_month:
+          type: integer
+          maximum: 12
+          minimum: 1
+        fiscal_year_start_day:
+          type: integer
+          maximum: 31
+          minimum: 1
+        version:
+          type: integer
     PatchedMe:
       type: object
       properties:
@@ -1691,6 +3005,26 @@ components:
       - module
       - scope
       - sensitive
+    Place:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+      required:
+      - code
+      - id
+      - name
+      - status
+      - type
     Reset:
       type: object
       properties:
@@ -1788,6 +3122,40 @@ components:
       description: |-
         * `organisation` - organisation
         * `etablissements` - etablissements
+    Setup:
+      type: object
+      properties:
+        status:
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/Step'
+      required:
+      - status
+      - steps
+    Step:
+      type: object
+      properties:
+        code:
+          type: string
+        done:
+          type: boolean
+      required:
+      - code
+      - done
+    TypeEnum:
+      enum:
+      - hotel
+      - restaurant
+      - bar
+      - evenementiel
+      type: string
+      description: |-
+        * `hotel` - hotel
+        * `restaurant` - restaurant
+        * `bar` - bar
+        * `evenementiel` - evenementiel
     User:
       type: object
       properties:
@@ -1866,6 +3234,13 @@ components:
         * `active` - active
         * `suspendue` - suspendue
         * `revoquee` - revoquee
+    Version:
+      type: object
+      properties:
+        version:
+          type: integer
+      required:
+      - version
   securitySchemes:
     cookieAuth:
       type: apiKey

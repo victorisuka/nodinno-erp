@@ -1,7 +1,9 @@
 """Calcul du droit effectif (spécifications CORE, 9.5 et 9.6).
 
-Les statuts de l'identité, de l'adhésion et de l'organisation sont vérifiés à l'entrée de la
-requête (tenant.py). L'état des modules et des établissements s'ajoutera au lot 4.
+Ce module dit quels droits une personne détient par ses rôles : c'est sur eux que portent la
+délégation et le contrôle d'élévation. Le droit effectif y ajoute l'état des modules et de
+l'établissement (modules.allows). Les statuts de l'identité, de l'adhésion et de l'organisation
+sont vérifiés à l'entrée de la requête (tenant.py).
 """
 
 import logging
@@ -114,6 +116,15 @@ class Rights:
             result = higher(result, value)
         return result
 
+    def perimeter(self):
+        """Établissements couverts par au moins une affectation, ou EVERYWHERE."""
+        result = set()
+        for grant in self.grants:
+            if grant.establishments == EVERYWHERE:
+                return EVERYWHERE
+            result |= grant.establishments
+        return result
+
     def codes(self):
         return sorted({c for c in catalogue.PERMISSIONS if self.scope(c)})
 
@@ -181,5 +192,5 @@ def for_membership(membership_id) -> Rights:
 
 
 def invalidate() -> None:
-    """À appeler à chaque changement de rôle, d'affectation ou d'établissement."""
+    """À appeler à chaque changement de rôle, d'affectation, d'établissement ou de module."""
     Organisation.objects.filter(pk=current().organisation_id).update(permissions_version=uuid4())

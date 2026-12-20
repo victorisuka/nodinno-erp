@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "apps.core",
+    "apps.demo",
 ]
 
 MIDDLEWARE = [
@@ -154,4 +155,7 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "Nodinno ERP API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "ENUM_NAME_OVERRIDES": {
+        "EstablishmentStatusEnum": "apps.core.models.Establishment.Status",
+    },
 }

@@ -1,43 +1,91 @@
 import { useQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate } from 'react-router'
-import { request } from '@/api/client'
+import { ApiError, request } from '@/api/client'
 import { ErrorMessage, Page } from '@/components/ui'
-import { useChosen } from '@/features/account/store'
+import { useActiveEstablishment, useChosen } from '@/features/account/store'
 import type { Me } from '@/features/auth/api'
 import { Organisation, type Context } from './api'
+import { Select } from './shared'
 
-/** Fournit aux écrans d'administration l'organisation active et les droits. */
-export function RequireOrganisation({ me, children }: { me: Me; children: ReactNode }) {
+/** Fournit aux écrans l'organisation, l'établissement actif, les menus et les droits. */
+export function RequireOrganisation({
+  me,
+  embedded = false,
+  children,
+}: {
+  me: Me
+  embedded?: boolean
+  children: ReactNode
+}) {
   const { t } = useTranslation()
   const organisationId = useChosen(me)?.organisation_id
+  const { byOrganisation, chooseEstablishment } = useActiveEstablishment()
+  const establishmentId = organisationId ? (byOrganisation[organisationId] ?? null) : null
   const context = useQuery({
-    queryKey: ['org', organisationId, 'me/context'],
-    queryFn: () => request<Context>('me/context', { organisationId }),
+    queryKey: ['org', organisationId, 'me/context', establishmentId],
+    queryFn: () => request<Context>('me/context', { organisationId, establishmentId }),
     enabled: !!organisationId,
   })
+  const lost = context.error instanceof ApiError && context.error.status === 404
+  useEffect(() => {
+    // L'établissement choisi n'est plus accessible : on revient à l'organisation seule.
+    if (lost && organisationId && establishmentId) chooseEstablishment(organisationId, null)
+  }, [lost, organisationId, establishmentId, chooseEstablishment])
 
   if (!organisationId) return <Navigate to="/" replace />
   if (context.isPending) return <p role="status">{t('common.loading')}</p>
   if (!context.data) {
-    return (
-      <Page title={t('app.name')}>
-        <ErrorMessage error={context.error} />
-        <Link to="/profil" className="underline">
-          {t('profile.title')}
-        </Link>
-      </Page>
+    const needsMfa = context.error instanceof ApiError && context.error.code === 'MFA_REQUISE'
+    const content = (
+      <>
+        {needsMfa ? (
+          <p role="alert">{t('home.mfaRequired')}</p>
+        ) : (
+          <ErrorMessage error={context.error} />
+        )}
+        {!embedded && (
+          <Link to="/profil" className="underline">
+            {t('profile.title')}
+          </Link>
+        )}
+      </>
     )
+    return embedded ? content : <Page title={t('app.name')}>{content}</Page>
   }
+  const data = context.data
+  const here = data.establishment?.permissions ?? []
   return (
     <Organisation
       value={{
         organisationId,
-        membershipId: context.data.membership_id,
-        can: (permission) => context.data.permissions.includes(permission),
+        membershipId: data.membership_id,
+        can: (permission) => data.permissions.includes(permission),
+        establishmentId: data.establishment?.id ?? null,
+        establishments: data.establishments,
+        menus: data.menus,
+        canHere: (permission) => here.includes(permission),
       }}
     >
+      {/* L'établissement actif reste visible en permanence (spécifications 11.5). */}
+      {data.establishments.length > 0 && (
+        <div className="mx-auto max-w-md px-6 pt-4">
+          <Select
+            label={t('context.establishment')}
+            value={establishmentId ?? ''}
+            onChange={(event) => chooseEstablishment(organisationId, event.target.value || null)}
+          >
+            <option value="">{t('context.none')}</option>
+            {data.establishments.map((place) => (
+              <option key={place.id} value={place.id}>
+                {place.name}
+                {place.status !== 'actif' && ` (${t(`establishmentStatus.${place.status}`)})`}
+              </option>
+            ))}
+          </Select>
+        </div>
+      )}
       {children}
     </Organisation>
   )

@@ -1,3 +1,4 @@
+from datetime import date
 from types import SimpleNamespace
 
 import pytest
@@ -6,6 +7,7 @@ from django.utils import timezone
 
 from apps.core.context import tenant_context
 from apps.core.models import Establishment, Membership, Role, User, UserMfa
+from apps.core.services import establishments, modules
 from apps.core.services.legal_entities import create_legal_entity
 from apps.core.services.organisations import create_organisation
 from apps.core.services.roles import assign
@@ -49,8 +51,18 @@ def make_tenant(code: str):
             accounting_currency="USD",
         )
         establishment = Establishment.objects.create(
-            code=f"H-{code}", name=f"Hôtel {code}", legal_entity=entity
+            code=f"H-{code}",
+            name=f"Hôtel {code}",
+            legal_entity=entity,
+            address="Adresse de test",
+            timezone="Africa/Kinshasa",
+            main_currency="USD",
         )
+        # Un hôtel en service, avec le module fictif actif.
+        modules.subscribe("demo", starts_on=date(2020, 1, 1))
+        modules.activate(establishment.pk, "demo")
+        establishments.activate(establishment.pk)
+        establishment.refresh_from_db()
         role = Role.objects.get(code="administrateur_organisation")
         assignment = assign(
             actor=None, membership_id=membership.pk, role_id=role.pk, scope="organisation"

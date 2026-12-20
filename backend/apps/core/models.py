@@ -1,10 +1,11 @@
+import datetime
 import uuid
 
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.db import models
 from django.db.models.functions import Lower
 
-from . import context
+from . import context, manifest
 
 
 class UUIDModel(models.Model):
@@ -281,14 +282,34 @@ def _org_id_unique(name: str):
 
 
 class Establishment(TenantModel):
-    """Version minimale : le cycle de vie et les modules arrivent au lot 4."""
+    """Lieu d'exploitation : contexte de travail et périmètre des droits (spécifications 3.3)."""
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillon"
+        ACTIVE = "actif"
+        SUSPENDED = "suspendu"
+        CLOSED = "ferme"
 
     code = models.CharField(max_length=20)
     name = models.CharField(max_length=200)
+    type = models.CharField(
+        max_length=20, choices=[(t, t) for t in manifest.TYPES], default=manifest.HOTEL
+    )
+    status = models.CharField(max_length=20, choices=Status, default=Status.DRAFT)
     legal_entity = models.ForeignKey(LegalEntity, on_delete=models.PROTECT, related_name="+")
     parent = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
+    address = models.TextField(blank=True)
+    phone = models.CharField(max_length=30, blank=True)
+    email = models.EmailField(blank=True)
+    timezone = models.CharField(max_length=64, blank=True)
+    language = models.CharField(max_length=10, blank=True)
+    main_currency = models.CharField(max_length=3, blank=True)
+    accepted_currencies = models.JSONField(default=list, blank=True)
+    # Début de la journée d'exploitation (RG-ETB-09).
+    cutover_time = models.TimeField(default=datetime.time(6, 0))
+    version = models.PositiveIntegerField(default=1)
 
     class Meta:
         constraints = [
@@ -301,6 +322,53 @@ class Establishment(TenantModel):
 
     def __str__(self):
         return self.name
+
+
+class OrganisationModule(TenantModel):
+    """Souscription d'un module par l'organisation, décidée par la plateforme (RG-MOD-01)."""
+
+    module_code = models.CharField(max_length=40)
+    starts_on = models.DateField()
+    ends_on = models.DateField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "module_code"], name="organisation_module"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(ends_on__gt=models.F("starts_on"))
+                | models.Q(ends_on__isnull=True),
+                name="organisation_module_dates",
+            ),
+        ]
+
+    def __str__(self):
+        return self.module_code
+
+
+class EstablishmentModule(TenantModel):
+    """État d'un module dans un établissement. La ligne reste quand le module est désactivé."""
+
+    class State(models.TextChoices):
+        INACTIVE = "inactif"
+        ACTIVATING = "en_activation"
+        ACTIVE = "actif"
+        READ_ONLY = "lecture_seule"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    module_code = models.CharField(max_length=40)
+    state = models.CharField(max_length=20, choices=State, default=State.INACTIVE)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["establishment", "module_code"], name="establishment_module"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.module_code} : {self.state}"
 
 
 class Role(TenantModel):

@@ -4,9 +4,12 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from './App'
+import { useActiveEstablishment } from './features/account/store'
 import './i18n'
 
 afterEach(() => {
+  // Le contexte actif vit dans un store propre à l'onglet : on le vide entre deux tests.
+  useActiveEstablishment.setState({ byOrganisation: {} })
   cleanup()
   vi.unstubAllGlobals()
 })
@@ -15,7 +18,10 @@ type Reply = [status: number, body: unknown]
 
 function open(path: string, replies: Record<string, Reply>) {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    const [status, body] = replies[`${init?.method ?? 'GET'} ${url}`] ?? [204, null]
+    // Une réponse peut dépendre de l'établissement actif : « GET url @id ».
+    const key = `${init?.method ?? 'GET'} ${url}`
+    const place = (init?.headers as Record<string, string> | undefined)?.['X-Establishment-Id']
+    const [status, body] = replies[`${key} @${place}`] ?? replies[key] ?? [204, null]
     return status === 204 ? new Response(null, { status }) : Response.json(body, { status })
   })
   vi.stubGlobal('fetch', fetchMock)
@@ -79,7 +85,19 @@ test('fait choisir l’organisation quand il y en a plusieurs', async () => {
 })
 
 const solo = { ...me, organisations: [me.organisations[0]] }
-const context = (...permissions: string[]) => ({ membership_id: 'm1', permissions })
+const menu = (module: string, ...items: [string, string][]) => ({
+  module,
+  items: items.map(([label, route]) => ({ label, route })),
+})
+const context = (...permissions: string[]) => ({
+  membership_id: 'm1',
+  permissions,
+  establishments: [{ id: 'e1', code: 'KIN', name: 'Hôtel Kinshasa', type: 'hotel', status: 'actif' }],
+  menus: permissions.includes('user.view')
+    ? [menu('core', ['menu.users', '/utilisateurs'])]
+    : [],
+  establishment: null,
+})
 
 test('ne propose que les écrans permis', async () => {
   open('/', {
@@ -115,4 +133,38 @@ test('liste les utilisateurs sans proposer la création si elle est interdite', 
   })
   expect(await screen.findByRole('link', { name: 'Ana K' })).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Nouvel utilisateur' })).toBeNull()
+})
+
+test('le choix d’un établissement fait paraître les menus de ses modules', async () => {
+  const here = {
+    ...context('user.view'),
+    menus: [menu('core', ['menu.users', '/utilisateurs']), menu('demo', ['menu.demo.notes', '/demo'])],
+    establishment: { id: 'e1', permissions: ['demo_note.view'], modules: { demo: 'actif' } },
+  }
+  open('/', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context('user.view')],
+    'GET /api/v1/me/context @e1': [200, here],
+  })
+  const select = await screen.findByLabelText('Établissement actif')
+  expect(screen.queryByRole('link', { name: 'Notes de démonstration' })).toBeNull()
+  fireEvent.change(select, { target: { value: 'e1' } })
+  expect(await screen.findByRole('link', { name: 'Notes de démonstration' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Démonstration' })).toBeTruthy()
+})
+
+test('un module inactif affiche le refus du serveur', async () => {
+  const here = {
+    ...context(),
+    establishment: { id: 'e1', permissions: [], modules: { demo: 'inactif' } },
+  }
+  open('/demo', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context()],
+    'GET /api/v1/me/context @e1': [200, here],
+    'GET /api/v1/demo/notes @e1': [403, { code: 'MODULE_INACTIF', message: 'Module inactif.' }],
+  })
+  expect(await screen.findByText(/Choisissez d'abord un établissement/)).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Établissement actif'), { target: { value: 'e1' } })
+  expect((await screen.findByRole('alert')).textContent).toBe('Module inactif.')
 })

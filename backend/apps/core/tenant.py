@@ -12,11 +12,26 @@ from rest_framework.views import APIView
 
 from .context import current, switch_context, tenant_context
 from .errors import NotFound, OrganisationSuspended, format_error
-from .errors_identity import MfaRequired, PasswordRequired, PermissionRefused
-from .models import Membership, Organisation
-from .services import audit, mfa, rights
+from .errors_identity import (
+    EstablishmentInactive,
+    MfaRequired,
+    ModuleInactive,
+    ModuleReadOnly,
+    PasswordRequired,
+    PermissionRefused,
+    Refused,
+)
+from .models import Establishment, Membership, Organisation
+from .services import audit, mfa, modules, rights
+from .services.legal_entities import VersionConflict
 
 HEADER = "X-Organisation-Id"
+ESTABLISHMENT_HEADER = "X-Establishment-Id"
+REFUSALS = {
+    "MODULE_INACTIF": ModuleInactive,
+    "MODULE_LECTURE_SEULE": ModuleReadOnly,
+    "ETABLISSEMENT_INACTIF": EstablishmentInactive,
+}
 
 
 def enter_organisation(user, raw_organisation_id) -> Membership:
@@ -50,10 +65,14 @@ class TenantAPIView(APIView):
 
     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+    `module` désigne le module métier d'une route d'établissement : l'en-tête
+    X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
     """
 
     permission_classes = [IsAuthenticated]
     required: dict[str, str | None] = {}
+    module: str | None = None
 
     def dispatch(self, request, *args, **kwargs):
         self._denied = None
@@ -73,6 +92,7 @@ class TenantAPIView(APIView):
         if request.user.must_change_password:
             raise PasswordRequired
         membership = enter_organisation(request.user, request.headers.get(HEADER))
+        self.membership = membership
         self.rights = rights.for_membership(membership.pk)
         if self.rights.is_admin and not mfa.is_enabled(request.user):  # RG-USR-09
             raise MfaRequired
@@ -80,13 +100,50 @@ class TenantAPIView(APIView):
         if method == "OPTIONS":
             raise exceptions.MethodNotAllowed(method)
         code = self.required.get(method, "")
-        if code is not None and not self.rights.scope(code):
-            self._denied = (current().organisation_id, membership, code or method)
-            raise PermissionRefused
+        if self.module is not None:
+            self.enter_establishment(membership, code)
+        elif code is not None and not self.rights.scope(code):
+            self.deny(membership, code or method)
+
+    def deny(self, membership, code):
+        self._denied = (current().organisation_id, membership, code)
+        raise PermissionRefused
+
+    def enter_establishment(self, membership, code):
+        """Périmètre (404), puis module et statut (403), puis permission (workflow 10.6)."""
+        if not code:
+            self.deny(membership, code or self.request.method)
+        try:
+            establishment_id = UUID(self.request.headers.get(ESTABLISHMENT_HEADER) or "")
+        except ValueError:
+            raise NotFound from None
+        situation = modules.situation()
+        perimeter = self.rights.perimeter()
+        if establishment_id not in situation.places or (
+            perimeter != rights.EVERYWHERE and establishment_id not in perimeter
+        ):
+            raise NotFound
+        refusal = situation.refusal(code, establishment_id)
+        if refusal:
+            raise REFUSALS[refusal]
+        if not self.rights.has(code, establishment_id):
+            self.deny(membership, code)
+        self.establishment_id = establishment_id
+
+    def in_perimeter(self, establishment_id, code):
+        """Établissement d'une route du CORE : hors périmètre 404, sans le droit 403."""
+        perimeter = self.rights.perimeter()
+        if perimeter != rights.EVERYWHERE and establishment_id not in perimeter:
+            raise NotFound
+        if not self.rights.has(code, establishment_id):
+            self.deny(self.membership, code)
+        return Establishment.objects.get(pk=establishment_id)
 
     def handle_exception(self, exc):
         if isinstance(exc, ObjectDoesNotExist):
             exc = NotFound()
+        elif isinstance(exc, VersionConflict):
+            exc = Refused("Modifié entre-temps : rechargez la page.", code="VERSION_DEPASSEE")
         elif isinstance(exc, DjangoValidationError):
             exc = exceptions.ValidationError(getattr(exc, "message_dict", exc.messages))
         return format_error(super().handle_exception(exc))

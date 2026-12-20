@@ -7,7 +7,7 @@ import pytest
 from django.urls import URLPattern, get_resolver, reverse
 from django.utils import timezone
 
-from apps.core.catalogue import PERMISSIONS
+from apps.core.catalogue import MODULES, PERMISSIONS
 from apps.core.context import current, tenant_context
 from apps.core.models import Membership, Organisation, User
 from apps.core.tenant import TenantAPIView
@@ -16,13 +16,33 @@ ROLE_BODY = {"name": "x", "permissions": {}}
 ASSIGNMENT_BODY = {"role_id": str(uuid4()), "scope": "organisation"}
 
 # Toute nouvelle route cliente s'inscrit ici : sinon le test d'inventaire échoue (RG-TEN-05).
-# nom : (attribut du client qui fournit l'identifiant de l'URL, {méthode: corps}).
+# nom : (attribut du client qui fournit l'identifiant de l'URL, ou fonction qui donne les
+# arguments, {méthode: corps}).
+MODULE = lambda tenant: [tenant.establishment.pk, "demo"]  # noqa: E731
+ESTABLISHMENT_BODY = {"name": "x", "version": 1}
 CLIENT_ROUTES = {
     "organisation": (None, {"get": None}),
-    "legal-entity-list": (None, {"get": None}),
-    "legal-entity-detail": ("entity", {"get": None}),
+    "setup-status": (None, {"get": None}),
+    "legal-entity-list": (None, {"get": None, "post": None}),
+    "legal-entity-detail": ("entity", {"get": None, "patch": {"version": 1}}),
+    "legal-entity-archive": ("entity", {"post": {"version": 1}}),
     "me-context": (None, {"get": None}),
-    "establishment-list": (None, {"get": None}),
+    "establishment-list": (None, {"get": None, "post": None}),
+    "establishment-detail": (
+        "establishment",
+        {"get": None, "patch": ESTABLISHMENT_BODY, "delete": {}},
+    ),
+    "establishment-activate": ("establishment", {"post": {}}),
+    "establishment-suspend": ("establishment", {"post": {}}),
+    "establishment-closure-check": ("establishment", {"get": None}),
+    "establishment-close": ("establishment", {"post": {}}),
+    "module-list": (None, {"get": None}),
+    "establishment-modules": ("establishment", {"get": None}),
+    "module-check": (MODULE, {"get": None}),
+    "module-activate": (MODULE, {"post": {}}),
+    "module-read-only": (MODULE, {"post": {}}),
+    "module-deactivate": (MODULE, {"post": {}}),
+    "demo-note-list": (None, {"get": None, "post": None}),
     "user-list": (None, {"get": None, "post": None}),
     "user-detail": ("membership", {"get": None, "patch": {"job_title": "x"}}),
     "user-suspend": ("membership", {"post": {}}),
@@ -67,7 +87,16 @@ PUBLIC_ROUTES = IDENTITY_ROUTES | {"health", None}
 
 def url_for(name, tenant):
     attribute = CLIENT_ROUTES[name][0]
+    if callable(attribute):
+        return reverse(name, args=attribute(tenant))
     return reverse(name, args=[getattr(tenant, attribute).pk] if attribute else [])
+
+
+def headers_for(tenant, organisation_id=None):
+    return {
+        "X-Organisation-Id": str(organisation_id or tenant.organisation.id),
+        "X-Establishment-Id": str(tenant.establishment.pk),
+    }
 
 
 def get(client, url, organisation_id):
@@ -96,6 +125,19 @@ def test_every_route_is_declared():
         assert implemented == {m.upper() for m in CLIENT_ROUTES[pattern.name][1]}, pattern
         for code in view.required.values():
             assert code is None or code in PERMISSIONS, code
+        # Une route de module déclare sa permission, de ce module, sous son préfixe (6.5).
+        if view.module is not None:
+            assert view.module in MODULES, pattern
+            for code in view.required.values():
+                assert code is not None and PERMISSIONS[code].module == view.module, pattern
+
+
+def test_module_routes_share_their_prefix():
+    for pattern in get_resolver().url_patterns:
+        for inner in walk(getattr(pattern, "url_patterns", [])):
+            view = getattr(inner.callback, "view_class", None)
+            if view is not None and getattr(view, "module", None):
+                assert str(pattern.pattern) == f"api/v1/{view.module}/", inner
 
 
 @pytest.mark.django_db
@@ -103,8 +145,8 @@ def test_every_route_is_declared():
 def test_own_data_only(client, tenants, name):
     alpha, beta = tenants
     client.force_login(alpha.user)
-    response = get(client, url_for(name, alpha), alpha.organisation.id)
-    assert response.status_code == 200
+    response = client.get(url_for(name, alpha), headers=headers_for(alpha))
+    assert response.status_code == 200, response.content
     body = response.content.decode()
     assert "BETA" not in body
     for foreign in (beta.entity, beta.membership, beta.establishment, beta.role, beta.user):
@@ -117,7 +159,7 @@ def test_own_data_only(client, tenants, name):
 def test_foreign_organisation_header_is_not_found(client, tenants, name):
     alpha, beta = tenants
     client.force_login(alpha.user)
-    response = get(client, url_for(name, beta), beta.organisation.id)
+    response = client.get(url_for(name, beta), headers=headers_for(beta))
     assert response.status_code == 404
     assert response.json()["code"] == "INTROUVABLE"
 
@@ -129,11 +171,21 @@ def test_foreign_object_is_not_found(client, tenants, name, method):
     client.force_login(alpha.user)
     body = CLIENT_ROUTES[name][1][method]
     extra = {} if method == "get" else {"data": body, "content_type": "application/json"}
-    response = getattr(client, method)(
-        url_for(name, beta), headers={"X-Organisation-Id": str(alpha.organisation.id)}, **extra
-    )
+    response = getattr(client, method)(url_for(name, beta), headers=headers_for(alpha), **extra)
     assert response.status_code == 404, response.content
     assert response.json()["code"] == "INTROUVABLE"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("method", ["get", "post"])
+def test_foreign_establishment_header_is_not_found(client, tenants, method):
+    alpha, beta = tenants
+    client.force_login(alpha.user)
+    headers = {**headers_for(alpha), "X-Establishment-Id": str(beta.establishment.pk)}
+    response = getattr(client, method)(reverse("demo-note-list"), headers=headers)
+    assert response.status_code == 404
+    response = client.get(reverse("me-context"), headers=headers)
+    assert response.status_code == 404
 
 
 @pytest.mark.django_db

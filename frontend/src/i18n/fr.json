@@ -10,7 +10,8 @@
     "newPassword": "Nouveau mot de passe (12 caractères au moins)",
     "cancel": "Annuler",
     "previous": "Précédent",
-    "next": "Suivant"
+    "next": "Suivant",
+    "all": "Tous"
   },
   "errors": {
     "network": "Connexion au serveur impossible. Vérifiez le réseau puis réessayez.",
@@ -109,7 +110,13 @@
     "pos": "Point de vente",
     "inventory": "Stock",
     "purchasing": "Achats",
-    "maintenance": "Maintenance"
+    "maintenance": "Maintenance",
+    "accounting": "Comptabilité",
+    "events": "Événements",
+    "laundry": "Blanchisserie",
+    "hr": "Ressources humaines",
+    "crm": "Relation client",
+    "demo": "Démonstration"
   },
   "admin": {
     "users": "Utilisateurs",
@@ -154,5 +161,111 @@
     "gained": "Droits gagnés : {{list}}",
     "lost": "Droits perdus : {{list}}",
     "roleSaved": "Rôle enregistré."
+  },
+  "menu": {
+    "establishments": "Établissements",
+    "modules": "Modules",
+    "users": "Utilisateurs",
+    "roles": "Rôles",
+    "legalEntities": "Entités juridiques",
+    "demo": {
+      "notes": "Notes de démonstration"
+    }
+  },
+  "context": {
+    "establishment": "Établissement actif",
+    "none": "Aucun (organisation)",
+    "chooseEstablishment": "Choisissez d'abord un établissement en haut de la page."
+  },
+  "setup": {
+    "title": "Pour terminer la mise en place :",
+    "legal_entity": "créer une entité juridique",
+    "establishment": "mettre en service un établissement",
+    "module": "activer un module dans un établissement",
+    "administrator": "garder un administrateur actif"
+  },
+  "establishmentType": {
+    "hotel": "Hôtel",
+    "restaurant": "Restaurant",
+    "bar": "Bar",
+    "evenementiel": "Centre événementiel"
+  },
+  "establishmentStatus": {
+    "brouillon": "Brouillon",
+    "actif": "Actif",
+    "suspendu": "Suspendu",
+    "ferme": "Fermé"
+  },
+  "establishment": {
+    "new": "Nouvel établissement",
+    "name": "Nom",
+    "code": "Code (repris dans la numérotation)",
+    "type": "Type",
+    "status": "Statut",
+    "entity": "Entité juridique",
+    "parent": "Rattaché à",
+    "noParent": "Aucun",
+    "attachedTo": "rattaché à {{name}}",
+    "address": "Adresse",
+    "phone": "Téléphone",
+    "timezone": "Fuseau horaire",
+    "currency": "Devise",
+    "cutover": "Heure de bascule de la journée",
+    "saved": "Établissement enregistré.",
+    "needEntity": "Créez d'abord une entité juridique :",
+    "lifecycle": "Cycle de vie",
+    "blockers": "La fermeture est impossible pour l'instant :",
+    "suggested": "Modules proposés pour ce type : {{list}}.",
+    "actions": {
+      "activate": "Mettre en service",
+      "suspend": "Suspendre",
+      "close": "Fermer",
+      "delete": "Supprimer le brouillon"
+    },
+    "confirm": {
+      "activate": "Mettre {{name}} en service ? La saisie y devient possible.",
+      "suspend": "Suspendre {{name}} ? Il reste consultable, mais plus aucune saisie n'y sera possible.",
+      "close": "Fermer {{name}} ? C'est définitif : il ne restera consultable qu'en lecture.",
+      "delete": "Supprimer le brouillon {{name}} ? Cette action est définitive."
+    }
+  },
+  "moduleState": {
+    "inactif": "Inactif",
+    "en_activation": "En activation",
+    "actif": "Actif",
+    "lecture_seule": "Lecture seule",
+    "incompatible": "incompatible avec ce type",
+    "noneSubscribed": "Votre organisation n'a souscrit aucun module. Contactez Nodinno.",
+    "requires": "exige : {{list}}",
+    "until": "souscrit jusqu'au {{date}}"
+  },
+  "moduleActions": {
+    "activate": "Activer",
+    "read-only": "Passer en lecture seule",
+    "deactivate": "Désactiver"
+  },
+  "moduleConfirm": {
+    "read-only": "Passer {{name}} en lecture seule ? Plus aucune saisie ne sera possible, les données restent consultables.",
+    "deactivate": "Désactiver {{name}} ? Ses menus disparaissent ; ses données sont conservées et reviendront à la réactivation.",
+    "dependencies": "Les activer aussi ?"
+  },
+  "entity": {
+    "none": "Aucune entité juridique.",
+    "new": "Nouvelle entité juridique",
+    "created": "Entité créée.",
+    "name": "Raison sociale",
+    "form": "Forme juridique",
+    "identifierType": "Type d'identifiant (RCCM, numéro fiscal…)",
+    "identifierValue": "Numéro",
+    "address": "Adresse du siège",
+    "status": {
+      "active": "Active",
+      "archivee": "Archivée"
+    }
+  },
+  "demo": {
+    "none": "Aucune note.",
+    "add": "Ajouter la note",
+    "text": "Note"
   }
 }

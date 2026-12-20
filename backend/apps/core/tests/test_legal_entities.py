@@ -25,10 +25,18 @@ def test_update_is_audited_with_before_and_after(alpha):
 
 
 def test_stale_version_is_refused(alpha):
-    service.archive_legal_entity(alpha.entity.id, expected_version=1)
+    # L'entité du fixture porte un hôtel en service : on archive une entité libre.
+    free = service.create_legal_entity(
+        legal_name="Libre",
+        legal_form="SA",
+        legal_identifiers=[{"type": "RCCM", "value": "1"}],
+        head_office_address="Rue",
+        accounting_currency="USD",
+    )
+    service.archive_legal_entity(free.id, expected_version=1)
     with pytest.raises(service.VersionConflict):
-        service.update_legal_entity(alpha.entity.id, expected_version=1, legal_name="x")
-    assert LegalEntity.objects.get().status == "archivee"
+        service.update_legal_entity(free.id, expected_version=1, legal_name="x")
+    assert LegalEntity.objects.get(pk=free.pk).status == "archivee"
 
 
 def test_foreign_entity_cannot_be_changed(alpha, tenants):

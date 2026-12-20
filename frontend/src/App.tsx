@@ -3,6 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { Navigate, Route, Routes } from 'react-router'
 import { ApiError } from '@/api/client'
 import { Button, ErrorMessage, Page } from '@/components/ui'
+import { EstablishmentPage } from '@/features/admin/EstablishmentPage'
+import { EstablishmentsPage } from '@/features/admin/EstablishmentsPage'
+import { LegalEntitiesPage } from '@/features/admin/LegalEntitiesPage'
+import { ModulesPage } from '@/features/admin/ModulesPage'
 import { RequireOrganisation } from '@/features/admin/RequireOrganisation'
 import { RolePage, RolesPage } from '@/features/admin/RolesPages'
 import { UserPage } from '@/features/admin/UserPage'
@@ -11,6 +15,7 @@ import { ChangePasswordForm } from '@/features/account/ChangePasswordForm'
 import { HomePage } from '@/features/account/HomePage'
 import { ProfilePage } from '@/features/account/ProfilePage'
 import { useMe, type Me } from '@/features/auth/api'
+import { DemoPage } from '@/features/demo/DemoPage'
 import { InvitationPage } from '@/features/auth/InvitationPage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { ForgotPasswordPage, ResetPasswordPage } from '@/features/auth/PasswordPages'
@@ -43,6 +48,18 @@ function Private({ render }: { render: (me: Me) => ReactNode }) {
   return render(me.data)
 }
 
+const ADMIN_PAGES: [string, () => ReactNode][] = [
+  ['/utilisateurs', UsersPage],
+  ['/utilisateurs/:id', UserPage],
+  ['/roles', RolesPage],
+  ['/roles/:id', RolePage],
+  ['/etablissements', EstablishmentsPage],
+  ['/etablissements/:id', EstablishmentPage],
+  ['/modules', ModulesPage],
+  ['/entites', LegalEntitiesPage],
+  ['/demo', DemoPage],
+]
+
 export default function App() {
   return (
     <Routes>
@@ -52,54 +69,21 @@ export default function App() {
       <Route path="/invitation/:token" element={<InvitationPage />} />
       <Route path="/" element={<Private render={(me) => <HomePage me={me} />} />} />
       <Route path="/profil" element={<Private render={(me) => <ProfilePage me={me} />} />} />
-      <Route
-        path="/utilisateurs"
-        element={
-          <Private
-            render={(me) => (
-              <RequireOrganisation me={me}>
-                <UsersPage />
-              </RequireOrganisation>
-            )}
-          />
-        }
-      />
-      <Route
-        path="/utilisateurs/:id"
-        element={
-          <Private
-            render={(me) => (
-              <RequireOrganisation me={me}>
-                <UserPage />
-              </RequireOrganisation>
-            )}
-          />
-        }
-      />
-      <Route
-        path="/roles"
-        element={
-          <Private
-            render={(me) => (
-              <RequireOrganisation me={me}>
-                <RolesPage />
-              </RequireOrganisation>
-            )}
-          />
-        }
-      />
-      <Route
-        path="/roles/:id"
-        element={
-          <Private
-            render={(me) => (
-              <RequireOrganisation me={me}>
-                <RolePage />
-              </RequireOrganisation>
-            )}
-          />
-        }
-      />
+      {ADMIN_PAGES.map(([path, Screen]) => (
+        <Route
+          key={path}
+          path={path}
+          element={
+            <Private
+              render={(me) => (
+                <RequireOrganisation me={me}>
+                  <Screen />
+                </RequireOrganisation>
+              )}
+            />
+          }
+        />
+      ))}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

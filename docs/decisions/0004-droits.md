@@ -26,7 +26,7 @@ réinitialiser le mot de passe d'un administrateur et prendre son compte.
 
 | Sujet | Lot |
 |---|---|
-| Module activé et statut de l'établissement dans le droit effectif | 4 |
+| Module activé et statut de l'établissement dans le droit effectif | 4 (fait, décision 0005) |
 | Mise à jour des écrans ouverts en moins de 5 s (RG-ROL-06) | 5 |
 | Blocage réglable des cumuls à risque (aujourd'hui : signalement) | 5 |
 | Alerte sur les refus répétés (RG-PER-07, seuls les refus sont journalisés) | 5 |

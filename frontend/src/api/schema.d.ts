@@ -139,6 +139,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/demo/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["demo_notes_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["demo_notes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/establishments": {
         parameters: {
             query?: never;
@@ -151,10 +185,290 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         get: operations["establishments_list"];
         put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["establishments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/establishments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["establishments_retrieve"];
+        put?: never;
         post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["establishments_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["establishments_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/establishments/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["establishments_activate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/establishments/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["establishments_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/establishments/{id}/closure-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["establishments_closure_check_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/establishments/{id}/modules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["establishments_modules_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/establishments/{id}/modules/{code}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["establishments_modules_activate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/establishments/{id}/modules/{code}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["establishments_modules_check_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/establishments/{id}/modules/{code}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["establishments_modules_deactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/establishments/{id}/modules/{code}/read-only": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["establishments_modules_read_only_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/establishments/{id}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["establishments_suspend_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -190,10 +504,22 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         get: operations["legal_entities_list"];
         put?: never;
-        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["legal_entities_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -212,10 +538,47 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         get: operations["legal_entities_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["legal_entities_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/legal-entities/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["legal_entities_archive_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -247,7 +610,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Droits de la personne dans l'organisation, pour adapter l'interface. */
+        /**
+         * @description Établissements, menus et droits du contexte, pour adapter l'interface (12.2).
+         *
+         *     Avec l'en-tête X-Establishment-Id, ajoute les droits effectifs et les modules de cet
+         *     établissement. Le serveur revérifie chaque appel : ces listes ne protègent rien.
+         */
         get: operations["me_context_retrieve"];
         put?: never;
         post?: never;
@@ -275,6 +643,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/modules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["modules_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organisation": {
         parameters: {
             query?: never;
@@ -287,8 +680,36 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         get: operations["organisation_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisation/setup-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["organisation_setup_status_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -309,6 +730,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         get: operations["permission_groups_list"];
         put?: never;
@@ -331,6 +755,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         get: operations["permissions_list"];
         put?: never;
@@ -356,6 +783,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         delete: operations["role_assignments_destroy"];
         options?: never;
@@ -375,6 +805,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         get: operations["roles_list"];
         put?: never;
@@ -383,6 +816,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["roles_create"];
         delete?: never;
@@ -403,6 +839,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         get: operations["roles_retrieve"];
         put?: never;
@@ -415,6 +854,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         patch: operations["roles_partial_update"];
         trace?: never;
@@ -433,6 +875,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["roles_archive_create"];
         delete?: never;
@@ -455,6 +900,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["roles_impact_create"];
         delete?: never;
@@ -492,6 +940,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         get: operations["users_list"];
         put?: never;
@@ -500,6 +951,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["users_create"];
         delete?: never;
@@ -520,6 +974,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         get: operations["users_retrieve"];
         put?: never;
@@ -532,6 +989,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         patch: operations["users_partial_update"];
         trace?: never;
@@ -548,6 +1008,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         get: operations["users_effective_permissions_list"];
         put?: never;
@@ -572,6 +1035,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["users_reactivate_create"];
         delete?: never;
@@ -594,6 +1060,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["users_resend_invitation_create"];
         delete?: never;
@@ -616,6 +1085,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["users_reset_password_create"];
         delete?: never;
@@ -638,6 +1110,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["users_revoke_create"];
         delete?: never;
@@ -658,6 +1133,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         get: operations["users_role_assignments_list"];
         put?: never;
@@ -666,6 +1144,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["users_role_assignments_create"];
         delete?: never;
@@ -688,6 +1169,9 @@ export interface paths {
          *
          *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
          *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["users_suspend_create"];
         delete?: never;
@@ -704,6 +1188,13 @@ export interface components {
             password?: string;
             first_name?: string;
             last_name?: string;
+        };
+        ActivateInput: {
+            /** @default false */
+            with_dependencies: boolean;
+        };
+        Activated: {
+            activated: string[];
         };
         Assignment: {
             /** Format: uuid */
@@ -735,6 +1226,9 @@ export interface components {
             /** Format: date-time */
             valid_to?: string | null;
         };
+        Blockers: {
+            blockers: string[];
+        };
         Change: {
             current_password: string;
             password: string;
@@ -746,6 +1240,9 @@ export interface components {
             /** Format: uuid */
             membership_id: string;
             permissions: string[];
+            establishments: components["schemas"]["Place"][];
+            menus: components["schemas"]["Menu"][];
+            establishment: components["schemas"]["EstablishmentContext"] | null;
         };
         Effective: {
             permission: string;
@@ -759,10 +1256,83 @@ export interface components {
         };
         Establishment: {
             /** Format: uuid */
-            id: string;
+            readonly id: string;
             code: string;
             name: string;
+            type?: components["schemas"]["TypeEnum"];
+            status?: components["schemas"]["EstablishmentStatusEnum"];
+            /** Format: uuid */
+            legal_entity_id: string;
+            /** Format: uuid */
+            parent_id: string | null;
+            address?: string;
+            phone?: string;
+            email?: string;
+            timezone?: string;
+            language?: string;
+            main_currency?: string;
+            accepted_currencies?: unknown;
+            /** Format: time */
+            cutover_time?: string;
+            version?: number;
         };
+        EstablishmentContext: {
+            /** Format: uuid */
+            id: string;
+            permissions: string[];
+            modules: {
+                [key: string]: string;
+            };
+        };
+        EstablishmentCreated: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            name: string;
+            type?: components["schemas"]["TypeEnum"];
+            status?: components["schemas"]["EstablishmentStatusEnum"];
+            /** Format: uuid */
+            legal_entity_id: string;
+            /** Format: uuid */
+            parent_id: string | null;
+            address?: string;
+            phone?: string;
+            email?: string;
+            timezone?: string;
+            language?: string;
+            main_currency?: string;
+            accepted_currencies?: unknown;
+            /** Format: time */
+            cutover_time?: string;
+            version?: number;
+            suggested_modules: string[];
+        };
+        EstablishmentInput: {
+            code: string;
+            name: string;
+            type: components["schemas"]["TypeEnum"];
+            /** Format: uuid */
+            legal_entity_id: string;
+            /** Format: uuid */
+            parent_id?: string | null;
+            address?: string;
+            phone?: string;
+            email?: string;
+            timezone?: string;
+            language?: string;
+            main_currency?: string;
+            accepted_currencies?: string[];
+            /** Format: time */
+            cutover_time?: string;
+        };
+        /**
+         * @description * `brouillon` - Draft
+         *     * `actif` - Active
+         *     * `suspendu` - Suspended
+         *     * `ferme` - Closed
+         * @enum {string}
+         */
+        EstablishmentStatusEnum: "brouillon" | "actif" | "suspendu" | "ferme";
         Group: {
             code: string;
             name: string;
@@ -778,6 +1348,10 @@ export interface components {
          * @enum {string}
          */
         HealthStatusEnum: "ok" | "unavailable";
+        Identifier: {
+            type: string;
+            value: string;
+        };
         Impact: {
             people: number;
             gained: string[];
@@ -808,6 +1382,15 @@ export interface components {
             fiscal_year_start_day?: number;
             status?: components["schemas"]["LegalEntityStatusEnum"];
             version?: number;
+        };
+        LegalEntityInput: {
+            legal_name: string;
+            legal_form: string;
+            legal_identifiers: components["schemas"]["Identifier"][];
+            head_office_address: string;
+            accounting_currency: string;
+            fiscal_year_start_month?: number;
+            fiscal_year_start_day?: number;
         };
         /**
          * @description * `active` - Active
@@ -848,6 +1431,14 @@ export interface components {
             organisation_id: string;
             organisation_name: string;
         };
+        Menu: {
+            module: string;
+            items: components["schemas"]["MenuItem"][];
+        };
+        MenuItem: {
+            label: string;
+            route: string;
+        };
         MfaSetup: {
             password?: string;
             code?: string;
@@ -856,6 +1447,42 @@ export interface components {
             secret?: string;
             uri?: string;
             recovery_codes?: string[];
+        };
+        Module: {
+            code: string;
+            name: string;
+            version: string;
+            status: string;
+            requires: string[];
+            optional: string[];
+            types: string[];
+            subscribed: boolean;
+            /** Format: date */
+            starts_on: string | null;
+            /** Format: date */
+            ends_on: string | null;
+        };
+        ModuleCheck: {
+            code: string;
+            state: string;
+            subscribed: boolean;
+            compatible: boolean;
+            missing: string[];
+            dependents: string[];
+            blockers: string[];
+        };
+        ModuleState: {
+            code: string;
+            state: string;
+            subscribed: boolean;
+            compatible: boolean;
+        };
+        Note: {
+            /** Format: uuid */
+            readonly id: string;
+            text: string;
+            /** Format: date-time */
+            readonly created_at: string;
         };
         Organisation: {
             /** Format: uuid */
@@ -894,6 +1521,35 @@ export interface components {
         Password: {
             provisional_password: string;
         };
+        PatchedEstablishmentEdit: {
+            code?: string;
+            name?: string;
+            type?: components["schemas"]["TypeEnum"];
+            /** Format: uuid */
+            legal_entity_id?: string;
+            /** Format: uuid */
+            parent_id?: string | null;
+            address?: string;
+            phone?: string;
+            email?: string;
+            timezone?: string;
+            language?: string;
+            main_currency?: string;
+            accepted_currencies?: string[];
+            /** Format: time */
+            cutover_time?: string;
+            version?: number;
+        };
+        PatchedLegalEntityEdit: {
+            legal_name?: string;
+            legal_form?: string;
+            legal_identifiers?: components["schemas"]["Identifier"][];
+            head_office_address?: string;
+            accounting_currency?: string;
+            fiscal_year_start_month?: number;
+            fiscal_year_start_day?: number;
+            version?: number;
+        };
         PatchedMe: {
             /** Format: uuid */
             readonly id?: string;
@@ -923,6 +1579,14 @@ export interface components {
             scope: string;
             sensitive: boolean;
             accepts_limit: boolean;
+        };
+        Place: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            type: string;
+            status: string;
         };
         Reset: {
             token: string;
@@ -964,6 +1628,22 @@ export interface components {
          * @enum {string}
          */
         ScopeEnum: "organisation" | "etablissements";
+        Setup: {
+            status: string;
+            steps: components["schemas"]["Step"][];
+        };
+        Step: {
+            code: string;
+            done: boolean;
+        };
+        /**
+         * @description * `hotel` - hotel
+         *     * `restaurant` - restaurant
+         *     * `bar` - bar
+         *     * `evenementiel` - evenementiel
+         * @enum {string}
+         */
+        TypeEnum: "hotel" | "restaurant" | "bar" | "evenementiel";
         User: {
             /** Format: uuid */
             id: string;
@@ -996,6 +1676,9 @@ export interface components {
          * @enum {string}
          */
         UserStatusEnum: "invitee" | "active" | "suspendue" | "revoquee";
+        Version: {
+            version: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -1210,9 +1893,62 @@ export interface operations {
             };
         };
     };
-    establishments_list: {
+    demo_notes_list: {
         parameters: {
             query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Note"][];
+                };
+            };
+        };
+    };
+    demo_notes_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Note"];
+                "application/x-www-form-urlencoded": components["schemas"]["Note"];
+                "multipart/form-data": components["schemas"]["Note"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Note"];
+                };
+            };
+        };
+    };
+    establishments_list: {
+        parameters: {
+            query?: {
+                status?: string;
+                type?: string;
+            };
             header: {
                 "X-Organisation-Id": string;
             };
@@ -1227,6 +1963,322 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Establishment"][];
+                };
+            };
+        };
+    };
+    establishments_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstablishmentInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EstablishmentInput"];
+                "multipart/form-data": components["schemas"]["EstablishmentInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstablishmentCreated"];
+                };
+            };
+        };
+    };
+    establishments_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Establishment"];
+                };
+            };
+        };
+    };
+    establishments_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    establishments_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEstablishmentEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEstablishmentEdit"];
+                "multipart/form-data": components["schemas"]["PatchedEstablishmentEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Establishment"];
+                };
+            };
+        };
+    };
+    establishments_activate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Establishment"];
+                };
+            };
+        };
+    };
+    establishments_close_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Establishment"];
+                };
+            };
+        };
+    };
+    establishments_closure_check_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Blockers"];
+                };
+            };
+        };
+    };
+    establishments_modules_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleState"][];
+                };
+            };
+        };
+    };
+    establishments_modules_activate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                code: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ActivateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ActivateInput"];
+                "multipart/form-data": components["schemas"]["ActivateInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Activated"];
+                };
+            };
+        };
+    };
+    establishments_modules_check_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                code: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleCheck"];
+                };
+            };
+        };
+    };
+    establishments_modules_deactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                code: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    establishments_modules_read_only_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                code: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    establishments_suspend_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Establishment"];
                 };
             };
         };
@@ -1284,6 +2336,33 @@ export interface operations {
             };
         };
     };
+    legal_entities_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LegalEntityInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LegalEntityInput"];
+                "multipart/form-data": components["schemas"]["LegalEntityInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalEntity"];
+                };
+            };
+        };
+    };
     legal_entities_retrieve: {
         parameters: {
             query?: never;
@@ -1296,6 +2375,64 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalEntity"];
+                };
+            };
+        };
+    };
+    legal_entities_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedLegalEntityEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedLegalEntityEdit"];
+                "multipart/form-data": components["schemas"]["PatchedLegalEntityEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalEntity"];
+                };
+            };
+        };
+    };
+    legal_entities_archive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Version"];
+                "application/x-www-form-urlencoded": components["schemas"]["Version"];
+                "multipart/form-data": components["schemas"]["Version"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -1355,6 +2492,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                "X-Establishment-Id"?: string;
                 "X-Organisation-Id": string;
             };
             path?: never;
@@ -1415,6 +2553,27 @@ export interface operations {
             };
         };
     };
+    modules_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Module"][];
+                };
+            };
+        };
+    };
     organisation_retrieve: {
         parameters: {
             query?: never;
@@ -1432,6 +2591,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Organisation"];
+                };
+            };
+        };
+    };
+    organisation_setup_status_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Setup"];
                 };
             };
         };

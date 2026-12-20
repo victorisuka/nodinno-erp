@@ -19,10 +19,17 @@ export async function request<T>(
     method = 'GET',
     body,
     organisationId,
-  }: { method?: string; body?: unknown; organisationId?: string } = {},
+    establishmentId,
+  }: {
+    method?: string
+    body?: unknown
+    organisationId?: string
+    establishmentId?: string | null
+  } = {},
 ): Promise<T> {
   const headers: Record<string, string> = {}
   if (organisationId) headers['X-Organisation-Id'] = organisationId
+  if (establishmentId) headers['X-Establishment-Id'] = establishmentId
   if (method !== 'GET') {
     if (!csrfToken()) await fetch('/api/v1/auth/csrf')
     headers['X-CSRFToken'] = csrfToken()

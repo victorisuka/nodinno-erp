@@ -2,6 +2,7 @@ from django.urls import path
 
 from . import admin_views as admin
 from . import auth_views as auth
+from . import establishment_views as places
 from . import views
 
 urlpatterns = [
@@ -17,7 +18,6 @@ urlpatterns = [
     path("me", auth.MeView.as_view(), name="me"),
     path("me/mfa", auth.MfaView.as_view(), name="me-mfa"),
     path("me/context", admin.ContextView.as_view(), name="me-context"),
-    path("establishments", admin.EstablishmentListView.as_view(), name="establishment-list"),
     path("users", admin.UserListView.as_view(), name="user-list"),
     path("users/<uuid:pk>", admin.UserDetailView.as_view(), name="user-detail"),
     path("users/<uuid:pk>/suspend", admin.SuspendUserView.as_view(), name="user-suspend"),
@@ -59,5 +59,63 @@ urlpatterns = [
         "legal-entities/<uuid:pk>",
         views.LegalEntityDetailView.as_view(),
         name="legal-entity-detail",
+    ),
+    path("organisation/setup-status", places.SetupStatusView.as_view(), name="setup-status"),
+    path("establishments", places.EstablishmentListView.as_view(), name="establishment-list"),
+    path(
+        "establishments/<uuid:pk>",
+        places.EstablishmentDetailView.as_view(),
+        name="establishment-detail",
+    ),
+    path(
+        "establishments/<uuid:pk>/activate",
+        places.ActivateEstablishmentView.as_view(),
+        name="establishment-activate",
+    ),
+    path(
+        "establishments/<uuid:pk>/suspend",
+        places.SuspendEstablishmentView.as_view(),
+        name="establishment-suspend",
+    ),
+    path(
+        "establishments/<uuid:pk>/closure-check",
+        places.ClosureCheckView.as_view(),
+        name="establishment-closure-check",
+    ),
+    path(
+        "establishments/<uuid:pk>/close",
+        places.CloseEstablishmentView.as_view(),
+        name="establishment-close",
+    ),
+    path("modules", places.ModuleCatalogueView.as_view(), name="module-list"),
+    path(
+        "establishments/<uuid:pk>/modules",
+        places.EstablishmentModulesView.as_view(),
+        name="establishment-modules",
+    ),
+    path(
+        "establishments/<uuid:pk>/modules/<slug:code>/check",
+        places.ModuleCheckView.as_view(),
+        name="module-check",
+    ),
+    path(
+        "establishments/<uuid:pk>/modules/<slug:code>/activate",
+        places.ActivateModuleView.as_view(),
+        name="module-activate",
+    ),
+    path(
+        "establishments/<uuid:pk>/modules/<slug:code>/read-only",
+        places.ReadOnlyModuleView.as_view(),
+        name="module-read-only",
+    ),
+    path(
+        "establishments/<uuid:pk>/modules/<slug:code>/deactivate",
+        places.DeactivateModuleView.as_view(),
+        name="module-deactivate",
+    ),
+    path(
+        "legal-entities/<uuid:pk>/archive",
+        views.LegalEntityArchiveView.as_view(),
+        name="legal-entity-archive",
     ),
 ]

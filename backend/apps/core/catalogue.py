@@ -1,75 +1,178 @@
-"""Catalogue des permissions, groupes et rôles modèles (spécifications CORE, 9 et 8.1).
+"""Catalogue des modules, permissions, groupes et rôles modèles (spécifications CORE, 6, 8 et 9).
 
 Le catalogue vit dans le code, comme les manifestes (RG-PER-01) : un client n'en crée pas.
-Les permissions des modules métier sont les premiers exemples de la section 9.3 ; chaque module
-fixera sa liste dans ses propres spécifications. Un code publié ne change plus (RG-PER-03).
+Les modules métier qui n'existent pas encore sont déclarés ici ; un module livré comme
+application Django fournit son propre `manifest.py`, lu au démarrage. Les permissions métier
+sont les premiers exemples de la section 9.3. Un code publié ne change plus (RG-PER-03).
 """
 
-from dataclasses import dataclass
+import importlib
+import importlib.util
 
-ORGANISATION = "organisation"
-ESTABLISHMENT = "etablissement"
+from django.conf import settings
 
+from .manifest import (
+    BAR,
+    ESTABLISHMENT,
+    EVENTS,
+    HOTEL,
+    ORGANISATION,
+    RESTAURANT,
+    Manifest,
+    Permission,
+    declare,
+)
 
-@dataclass(frozen=True)
-class Permission:
-    code: str
-    module: str
-    scope: str
-    sensitive: bool = False
-    accepts_limit: bool = False
+__all__ = ["ESTABLISHMENT", "ORGANISATION", "Permission"]
 
+CORE = "core"
+SHARED = "socle"
 
-def _declare(module, scope, resource, actions, sensitive=(), limits=()):
-    return [
-        Permission(f"{resource}.{action}", module, scope, action in sensitive, action in limits)
-        for action in actions.split()
-    ]
-
-
-_ALL = [
-    *_declare("core", ORGANISATION, "organisation", "view edit", sensitive=("edit",)),
-    *_declare(
-        "core", ORGANISATION, "legal_entity", "view create edit archive", ("edit", "archive")
-    ),
-    *_declare("core", ORGANISATION, "establishment", "create close", ("close",)),
-    *_declare("core", ESTABLISHMENT, "establishment", "view edit suspend", ("suspend",)),
-    *_declare(
-        "core", ESTABLISHMENT, "module", "view activate deactivate", ("activate", "deactivate")
-    ),
-    *_declare(
-        "core",
+_CORE = [
+    *declare(CORE, ORGANISATION, "organisation", "view edit", sensitive=("edit",)),
+    *declare(CORE, ORGANISATION, "legal_entity", "view create edit archive", ("edit", "archive")),
+    *declare(CORE, ORGANISATION, "establishment", "create close", ("close",)),
+    *declare(CORE, ESTABLISHMENT, "establishment", "view edit suspend", ("suspend",)),
+    *declare(CORE, ESTABLISHMENT, "module", "view activate deactivate", ("activate", "deactivate")),
+    *declare(
+        CORE,
         ESTABLISHMENT,
         "user",
         "view create edit suspend reset_password",
         ("suspend", "reset_password"),
     ),
-    *_declare(
-        "core", ORGANISATION, "role", "view create edit archive", ("create", "edit", "archive")
+    *declare(CORE, ORGANISATION, "role", "view create edit archive", ("create", "edit", "archive")),
+    *declare(CORE, ESTABLISHMENT, "role", "assign", ("assign",)),
+    *declare(CORE, ORGANISATION, "organisation_setting", "view edit", ("edit",)),
+    *declare(CORE, ESTABLISHMENT, "setting", "view edit", ("edit",)),
+    *declare(CORE, ESTABLISHMENT, "sequence", "view edit", ("edit",)),
+    *declare(CORE, ESTABLISHMENT, "audit", "view export", ("export",)),
+    *declare(CORE, ORGANISATION, "session", "view revoke", ("revoke",)),
+    *declare(CORE, ORGANISATION, "support_access", "grant revoke", ("grant", "revoke")),
+    *declare(SHARED, ESTABLISHMENT, "invoice", "view create cancel discount", (), ("discount",)),
+]
+
+# Menus du CORE : des écrans d'organisation, sans contrôle de module.
+CORE_MENUS = [
+    ("menu.establishments", "/etablissements", "establishment.view", 10),
+    ("menu.modules", "/modules", "module.view", 20),
+    ("menu.users", "/utilisateurs", "user.view", 30),
+    ("menu.roles", "/roles", "role.view", 40),
+    ("menu.legalEntities", "/entites", "legal_entity.view", 50),
+]
+
+E = ESTABLISHMENT
+_BUILT_IN = [
+    Manifest(
+        "pms",
+        "Hébergement",
+        "0.1.0",
+        optional=("pos", "maintenance"),
+        types=(HOTEL,),
+        suggested_for=(HOTEL,),
+        bills=True,
+        permissions=(
+            *declare("pms", E, "reservation", "view create edit cancel delete"),
+            *declare("pms", E, "room", "view create edit"),
+            *declare("pms", E, "stay", "check_in check_out"),
+        ),
     ),
-    *_declare("core", ESTABLISHMENT, "role", "assign", ("assign",)),
-    *_declare("core", ORGANISATION, "organisation_setting", "view edit", ("edit",)),
-    *_declare("core", ESTABLISHMENT, "setting", "view edit", ("edit",)),
-    *_declare("core", ESTABLISHMENT, "sequence", "view edit", ("edit",)),
-    *_declare("core", ESTABLISHMENT, "audit", "view export", ("export",)),
-    *_declare("core", ORGANISATION, "session", "view revoke", ("revoke",)),
-    *_declare("core", ORGANISATION, "support_access", "grant revoke", ("grant", "revoke")),
-    *_declare("pms", ESTABLISHMENT, "reservation", "view create edit cancel delete"),
-    *_declare("pms", ESTABLISHMENT, "room", "view create edit"),
-    *_declare("pms", ESTABLISHMENT, "stay", "check_in check_out"),
-    *_declare("socle", ESTABLISHMENT, "invoice", "view create cancel discount", (), ("discount",)),
-    *_declare("pos", ESTABLISHMENT, "order", "view create cancel", (), ("cancel",)),
-    *_declare("pos", ESTABLISHMENT, "cash_session", "open close"),
-    *_declare("inventory", ESTABLISHMENT, "stock_movement", "create"),
-    *_declare("inventory", ESTABLISHMENT, "stock_count", "validate"),
-    *_declare(
-        "purchasing", ESTABLISHMENT, "purchase_order", "view create approve", (), ("approve",)
+    Manifest(
+        "pos",
+        "Point de vente",
+        "0.1.0",
+        optional=("pms", "inventory"),
+        suggested_for=(RESTAURANT, BAR, EVENTS),
+        bills=True,
+        permissions=(
+            *declare("pos", E, "order", "view create cancel", (), ("cancel",)),
+            *declare("pos", E, "cash_session", "open close"),
+        ),
     ),
-    *_declare("maintenance", ESTABLISHMENT, "work_order", "view create close"),
+    Manifest(
+        "inventory",
+        "Stock",
+        "0.1.0",
+        optional=("accounting",),
+        suggested_for=(HOTEL, RESTAURANT, BAR),
+        permissions=(
+            *declare("inventory", E, "stock_movement", "create"),
+            *declare("inventory", E, "stock_count", "validate"),
+        ),
+    ),
+    Manifest(
+        "purchasing",
+        "Achats",
+        "0.1.0",
+        requires=("inventory",),
+        optional=("accounting",),
+        suggested_for=(RESTAURANT,),
+        permissions=declare(
+            "purchasing", E, "purchase_order", "view create approve", (), ("approve",)
+        ),
+    ),
+    Manifest("accounting", "Comptabilité", "0.1.0"),
+    Manifest(
+        "events",
+        "Événements",
+        "0.1.0",
+        optional=("pms", "pos"),
+        suggested_for=(EVENTS,),
+        bills=True,
+    ),
+    Manifest(
+        "laundry",
+        "Blanchisserie",
+        "0.1.0",
+        optional=("pms", "inventory"),
+        suggested_for=(HOTEL,),
+        bills=True,
+    ),
+    Manifest(
+        "maintenance",
+        "Maintenance",
+        "0.1.0",
+        optional=("pms", "inventory"),
+        suggested_for=(HOTEL, EVENTS),
+        permissions=declare("maintenance", E, "work_order", "view create close"),
+    ),
+    Manifest("hr", "Ressources humaines", "0.1.0", optional=("accounting",)),
+    Manifest("crm", "Relation client", "0.1.0", optional=("pms", "pos", "events")),
 ]
 
 
-def _index(permissions):
+def _app_manifests():
+    found = []
+    for app in settings.INSTALLED_APPS:
+        if app.startswith("apps.") and app != "apps.core":
+            if importlib.util.find_spec(f"{app}.manifest"):
+                found.append(importlib.import_module(f"{app}.manifest").MANIFEST)
+    return found
+
+
+def _check_graph(modules):
+    """Dépendances connues et sans cycle (RG-MOD-08)."""
+    for module in modules.values():
+        for other in (*module.requires, *module.optional):
+            if other not in modules:
+                raise RuntimeError(f"{module.code} dépend d'un module inconnu : {other}")
+    state = {}
+
+    def visit(code, path):
+        if state.get(code) == "fait":
+            return
+        if state.get(code) == "en_cours":
+            raise RuntimeError(f"Cycle de dépendances : {' -> '.join([*path, code])}")
+        state[code] = "en_cours"
+        for other in modules[code].requires:
+            visit(other, [*path, code])
+        state[code] = "fait"
+
+    for code in modules:
+        visit(code, [])
+
+
+def _index(permissions, modules):
     """Un doublon, ou une ressource partagée entre modules, bloque le démarrage (RG-PER-02)."""
     by_code, owners = {}, {}
     for permission in permissions:
@@ -79,10 +182,33 @@ def _index(permissions):
         ):
             raise RuntimeError(f"Permission en doublon : {permission.code}")
         by_code[permission.code] = permission
+    for module in modules.values():
+        for menu in module.menus:
+            if by_code.get(menu.permission, Permission("", "", "")).module != module.code:
+                raise RuntimeError(f"Menu de {module.code} sur une permission étrangère")
     return by_code
 
 
-PERMISSIONS = _index(_ALL)
+def _build():
+    modules = {}
+    for manifest in [*_BUILT_IN, *_app_manifests()]:
+        if manifest.code in modules or manifest.code in (CORE, SHARED):
+            raise RuntimeError(f"Module en doublon : {manifest.code}")
+        if any(p.module != manifest.code for p in manifest.permissions):
+            raise RuntimeError(f"{manifest.code} déclare une permission d'un autre module")
+        modules[manifest.code] = manifest
+    _check_graph(modules)
+    permissions = [*_CORE, *(p for m in modules.values() for p in m.permissions)]
+    return modules, _index(permissions, modules)
+
+
+MODULES, PERMISSIONS = _build()
+
+
+def is_reading(code: str) -> bool:
+    """Consultation et export restent permis en lecture seule (spécifications 6.3)."""
+    return code.split(".")[1] in {"view", "export"}
+
 
 # Lots de permissions d'un même module, non modifiables par un client (RG-GRP-01 à 04).
 GROUPS = {

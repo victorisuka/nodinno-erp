@@ -1,6 +1,7 @@
 from django.db import transaction
 
-from ..models import LegalEntity
+from ..errors_identity import Refused
+from ..models import Establishment, LegalEntity
 from . import audit
 
 
@@ -59,9 +60,13 @@ def update_legal_entity(entity_id, *, expected_version, **changes) -> LegalEntit
 
 
 def archive_legal_entity(entity_id, *, expected_version) -> LegalEntity:
-    # RG-ENT-03 (établissement actif rattaché) : à contrôler quand les établissements existeront.
     with transaction.atomic():
         entity = _locked(entity_id, expected_version)
+        in_use = Establishment.objects.filter(legal_entity=entity).exclude(
+            status__in=[Establishment.Status.DRAFT, Establishment.Status.CLOSED]
+        )
+        if in_use.exists():  # RG-ENT-03
+            raise Refused("Un établissement en service dépend de cette entité.")
         before = audit.snapshot(entity)
         entity.status = LegalEntity.Status.ARCHIVED
         entity.version += 1
