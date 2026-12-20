@@ -79,3 +79,30 @@ ouverts soient prévenus. Le module `demo` est fictif : il sert à vérifier
 l'activation et la désactivation (décision 0005).
 
 Hors debug, définir aussi `DJANGO_FIELD_ENCRYPTION_KEY`, `FRONTEND_URL` et les variables `EMAIL_*`.
+
+## Console Nodinno et recette
+
+Premier membre de l'équipe Nodinno (droits complets ; il changera son mot de passe provisoire
+et activera la double authentification avant d'ouvrir `/console`) :
+
+```powershell
+python manage.py creer_personnel_plateforme --email prenom@nodinno.example --prenom Prénom --nom Nom
+```
+
+Relance périodique des événements temps réel restés en attente :
+
+```powershell
+celery -A config beat -l info
+```
+
+Vérifier qu'une sauvegarde se restaure sur une base vierge, puis mesurer les temps de lecture
+(décision 0007) :
+
+```powershell
+python ..\infra\backup\verifier_sauvegarde.py --base nodinno --port 5432 --utilisateur postgres
+```
+
+```powershell
+python ..\infra\charge\charge.py --url http://127.0.0.1:8000 --organisation DEMO --identifiant admin --mot-de-passe "..." --clients 10 --requetes 500
+```
+

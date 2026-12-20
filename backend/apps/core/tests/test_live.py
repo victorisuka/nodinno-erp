@@ -295,7 +295,7 @@ async def _receive_within(layer, channel, seconds):
 
 
 def test_authorise_applies_the_access_rules(alpha, tenants):
-    assert realtime.authorise(alpha.user, alpha.organisation.id) == alpha.membership.pk
+    assert realtime.authorise(alpha.user, alpha.organisation.id) == str(alpha.membership.pk)
     assert realtime.authorise(alpha.user, tenants[1].organisation.id) is None
     Membership.objects.filter(pk=alpha.membership.pk).update(status="suspendue")
     assert realtime.authorise(alpha.user, alpha.organisation.id) is None
@@ -361,3 +361,13 @@ def test_rights_change_reaches_an_open_screen_within_five_seconds(
             assert (await communicator.receive_output(timeout=5))["code"] == realtime.FORBIDDEN
 
     async_to_sync(run)()
+
+
+def test_pending_events_are_sent_again_by_the_sweep(alpha):
+    from apps.core.tasks import redispatch_pending
+
+    layer = get_channel_layer()
+    async_to_sync(layer.group_add)(events.group_for(alpha.organisation.id, "org"), "test.sweep")
+    events.emit("permissions.changed")  # Sans validation : la diffusion immédiate n'a pas lieu.
+    assert redispatch_pending() == 2
+    assert async_to_sync(layer.receive)("test.sweep")["payload"]["type"] == "permissions.changed"

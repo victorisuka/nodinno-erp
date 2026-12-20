@@ -12,11 +12,11 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from .context import tenant_context
+from .context import platform_context, tenant_context
 from .errors import format_error
 from .errors_identity import InvalidCode, InvalidCredentials, PasswordRequired
-from .models import Membership, Organisation, User
-from .services import accounts, identity, mfa
+from .models import Membership, Organisation, SupportAccess, User
+from .services import accounts, identity, mfa, platform
 
 MFA_PENDING = "mfa_pending"
 MFA_PENDING_SECONDS = 300
@@ -75,6 +75,7 @@ class InvitationSerializer(serializers.Serializer):
 class MembershipSummarySerializer(serializers.Serializer):
     organisation_id = serializers.UUIDField()
     organisation_name = serializers.CharField()
+    via_support = serializers.BooleanField(default=False)
 
 
 class MeSerializer(serializers.Serializer):
@@ -86,6 +87,8 @@ class MeSerializer(serializers.Serializer):
     mfa_enabled = serializers.BooleanField(read_only=True)
     must_change_password = serializers.BooleanField(read_only=True)
     organisations = MembershipSummarySerializer(many=True, read_only=True)
+    is_platform_staff = serializers.BooleanField(default=False)
+    platform_permissions = serializers.ListField(child=serializers.CharField(), default=list)
 
 
 class MfaSetupSerializer(serializers.Serializer):
@@ -241,7 +244,27 @@ def profile(user) -> dict:
             id__in=[m.organisation_id for m in memberships],
             status__in=[Organisation.Status.ACTIVE, Organisation.Status.SETUP],
         ).order_by("name")
-        summaries = [{"organisation_id": o.id, "organisation_name": o.name} for o in organisations]
+        summaries = [
+            {"organisation_id": o.id, "organisation_name": o.name, "via_support": False}
+            for o in organisations
+        ]
+    staff = platform.staff_permissions(user)
+    if user.is_platform_staff:
+        # Organisations ouvertes par un accès support en cours (spécifications 4.4).
+        with platform_context(user.pk):
+            granted = SupportAccess.unscoped.filter(
+                requested_by=user, status="accordee", ends_at__gt=timezone.now()
+            ).values_list("organisation_id", flat=True)
+            known = {s["organisation_id"] for s in summaries}
+            for organisation in Organisation.objects.filter(id__in=list(granted)).order_by("name"):
+                if organisation.id not in known:
+                    summaries.append(
+                        {
+                            "organisation_id": organisation.id,
+                            "organisation_name": organisation.name,
+                            "via_support": True,
+                        }
+                    )
     return MeSerializer(
         {
             "id": user.pk,
@@ -252,6 +275,8 @@ def profile(user) -> dict:
             "mfa_enabled": mfa.is_enabled(user),
             "must_change_password": user.must_change_password,
             "organisations": summaries,
+            "is_platform_staff": user.is_platform_staff,
+            "platform_permissions": sorted(staff),
         }
     ).data
 

@@ -171,7 +171,10 @@
     "demo": {
       "notes": "Notes de démonstration"
     },
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "organisation": "Organisation",
+    "audit": "Journal d'audit",
+    "support": "Accès support"
   },
   "context": {
     "establishment": "Établissement actif",
@@ -309,7 +312,92 @@
     "markRead": "Tout marquer comme lu",
     "kinds": {
       "role.assigned": "Le rôle {{role}} vous a été attribué.",
-      "role.removed": "Le rôle {{role}} vous a été retiré."
+      "role.removed": "Le rôle {{role}} vous a été retiré.",
+      "support.requested": "L'équipe Nodinno demande un accès support ({{level}})."
+    }
+  },
+  "organisationStatus": {
+    "en_preparation": "En préparation",
+    "active": "Active",
+    "suspendue": "Suspendue",
+    "resiliee": "Résiliée"
+  },
+  "organisation": {
+    "language": "Langue",
+    "saved": "Organisation enregistrée."
+  },
+  "journal": {
+    "action": "Action (début du code)",
+    "from": "Du",
+    "to": "Au",
+    "export": "Exporter (CSV)",
+    "none": "Aucune entrée.",
+    "system": "Système",
+    "before": "Avant :",
+    "after": "Après :"
+  },
+  "support": {
+    "none": "Aucune demande d'accès.",
+    "level": {
+      "lecture": "Lecture seule",
+      "ecriture": "Lecture et écriture"
+    },
+    "status": {
+      "demandee": "En attente",
+      "accordee": "Accordé",
+      "refusee": "Refusé",
+      "revoquee": "Retiré"
+    },
+    "hours_one": "{{count}} heure",
+    "hours_other": "{{count}} heures",
+    "until": "jusqu'au {{date}}",
+    "grant": "Accorder",
+    "refuse": "Refuser",
+    "revoke": "Retirer l'accès",
+    "confirmGrant_one": "Accorder l'accès à l'équipe Nodinno pendant {{count}} heure ? Chacune de ses actions sera inscrite dans le journal.",
+    "confirmGrant_other": "Accorder l'accès à l'équipe Nodinno pendant {{count}} heures ? Chacune de ses actions sera inscrite dans le journal.",
+    "banner": "Intervention de l'équipe Nodinno en cours ({{level}}), jusqu'au {{date}}. Chaque action est inscrite au journal.",
+    "viaSupport": "accès support"
+  },
+  "console": {
+    "title": "Console Nodinno",
+    "banner": "Console de l'équipe Nodinno : vos actions sont inscrites à l'audit de la plateforme.",
+    "organisations": "Organisations",
+    "staff": "Personnel Nodinno",
+    "catalogue": "Catalogue",
+    "settings": "Paramètres de la plateforme",
+    "audit": "Audit de la plateforme",
+    "counts": "{{establishments}} établissement(s), {{users}} utilisateur(s)",
+    "newOrganisation": "Nouvelle organisation",
+    "created": "Organisation {{name}} créée ; l'invitation est partie vers son administrateur.",
+    "code": "Code",
+    "country": "Pays (ISO, 2 lettres)",
+    "contactName": "Contact",
+    "contactEmail": "E-mail du contact",
+    "adminFirstName": "Prénom du premier administrateur",
+    "adminLastName": "Nom du premier administrateur",
+    "adminEmail": "E-mail du premier administrateur",
+    "modules": "Modules souscrits (codes séparés par des virgules)",
+    "subscriptions": "Souscriptions",
+    "confirmOpen": "Ouvrir le module {{module}} à cette organisation ?",
+    "confirmClose": "Fermer le module {{module}} ? Il passe en lecture seule 30 jours, puis devient inactif.",
+    "supportRequest": "Demander un accès support",
+    "supportSent": "Demande envoyée : l'administrateur du client doit l'accorder.",
+    "send": "Envoyer la demande",
+    "reason": "Motif",
+    "level": "Niveau",
+    "hours": "Durée (heures)",
+    "newStaff": "Nouveau membre du personnel",
+    "rights": "Droits",
+    "actions": {
+      "suspend": "Suspendre",
+      "reactivate": "Réactiver",
+      "terminate": "Résilier"
+    },
+    "confirm": {
+      "suspend": "Suspendre {{name}} ? Plus personne ne pourra s'y connecter ; les données sont conservées.",
+      "reactivate": "Réactiver {{name}} ?",
+      "terminate": "Résilier {{name}} ? L'accès est fermé définitivement ; les données sont conservées pour l'export."
     }
   }
 }

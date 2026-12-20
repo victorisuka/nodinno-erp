@@ -179,9 +179,10 @@ def archive_role(role_id, *, actor) -> None:
         role = _editable(role_id, actor)
         if RoleAssignment.objects.filter(role=role, revoked_at=None).exists():  # RG-ROL-04
             raise Refused("Retirez d'abord ce rôle aux personnes qui l'ont.")
+        before = {"status": role.status}
         role.status = Role.Status.ARCHIVED
         role.save()
-        audit.record("role.archive", role)
+        audit.record("role.archive", role, before=before, after={"status": role.status})
         rights.invalidate()
 
 

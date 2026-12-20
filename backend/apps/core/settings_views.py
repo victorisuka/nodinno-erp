@@ -140,7 +140,10 @@ class NotificationListView(TenantAPIView):
 
     @extend_schema(parameters=[OpenApiParameter("page", int)], responses=NotificationPageSerializer)
     def get(self, request):
-        queryset = Notification.objects.filter(membership_id=self.membership.pk)
+        # Un technicien en accès support n'a pas de notifications dans l'organisation.
+        queryset = Notification.objects.filter(
+            membership_id=self.membership.pk if self.membership else None
+        )
         paginator = DefaultPagination()
         page = paginator.paginate_queryset(
             queryset.order_by("-created_at", "id"), request, view=self
@@ -157,5 +160,6 @@ class NotificationReadView(TenantAPIView):
     @extend_schema(request=ReadInput, responses={204: None})
     def post(self, request):
         ids = valid(ReadInput, request).get("ids")
-        notifications.mark_read(self.membership.pk, ids)
+        if self.membership:
+            notifications.mark_read(self.membership.pk, ids)
         return Response(status=204)

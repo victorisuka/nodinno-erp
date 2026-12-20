@@ -16,6 +16,17 @@ import { HomePage } from '@/features/account/HomePage'
 import { ProfilePage } from '@/features/account/ProfilePage'
 import { useMe, type Me } from '@/features/auth/api'
 import { DemoPage } from '@/features/demo/DemoPage'
+import {
+  ConsoleAuditPage,
+  ConsoleCataloguePage,
+  ConsoleHome,
+  ConsoleOrganisationPage,
+  ConsoleOrganisationsPage,
+  ConsoleSettingsPage,
+  ConsoleStaffPage,
+  RequireStaff,
+} from '@/features/platform/ConsolePages'
+import { JournalPage, OrganisationPage, SupportPage } from '@/features/settings/JournalPages'
 import { NotificationsPage } from '@/features/settings/NotificationsPage'
 import { OrganisationSettingsPage } from '@/features/settings/SettingsPages'
 import { InvitationPage } from '@/features/auth/InvitationPage'
@@ -50,6 +61,16 @@ function Private({ render }: { render: (me: Me) => ReactNode }) {
   return render(me.data)
 }
 
+const CONSOLE_PAGES: [string, (props: { me: Me }) => ReactNode][] = [
+  ['/console', ConsoleHome],
+  ['/console/organisations', ConsoleOrganisationsPage],
+  ['/console/organisations/:id', ConsoleOrganisationPage],
+  ['/console/personnel', ConsoleStaffPage],
+  ['/console/catalogue', ConsoleCataloguePage],
+  ['/console/parametres', ConsoleSettingsPage],
+  ['/console/audit', ConsoleAuditPage],
+]
+
 const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/utilisateurs', UsersPage],
   ['/utilisateurs/:id', UserPage],
@@ -62,6 +83,9 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/demo', DemoPage],
   ['/parametres', OrganisationSettingsPage],
   ['/notifications', NotificationsPage],
+  ['/journal', JournalPage],
+  ['/support', SupportPage],
+  ['/organisation', OrganisationPage],
 ]
 
 export default function App() {
@@ -83,6 +107,21 @@ export default function App() {
                 <RequireOrganisation me={me}>
                   <Screen />
                 </RequireOrganisation>
+              )}
+            />
+          }
+        />
+      ))}
+      {CONSOLE_PAGES.map(([path, Screen]) => (
+        <Route
+          key={path}
+          path={path}
+          element={
+            <Private
+              render={(me) => (
+                <RequireStaff me={me}>
+                  <Screen me={me} />
+                </RequireStaff>
               )}
             />
           }

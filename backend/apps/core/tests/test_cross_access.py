@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from apps.core.catalogue import MODULES, PERMISSIONS
 from apps.core.context import current, tenant_context
-from apps.core.models import Membership, Organisation, User
+from apps.core.models import AuditLog, Membership, Organisation, SupportAccess, User
 from apps.core.tenant import TenantAPIView
 
 ROLE_BODY = {"name": "x", "permissions": {}}
@@ -20,8 +20,23 @@ ASSIGNMENT_BODY = {"role_id": str(uuid4()), "scope": "organisation"}
 # arguments, {méthode: corps}).
 MODULE = lambda tenant: [tenant.establishment.pk, "demo"]  # noqa: E731
 ESTABLISHMENT_BODY = {"name": "x", "version": 1}
+
+
+def AUDIT(tenant):  # noqa: N802
+    with tenant_context(organisation_id=tenant.organisation.id):
+        return [AuditLog.objects.filter(organisation_id=tenant.organisation.id).first().pk]
+
+
+def SUPPORT(tenant):  # noqa: N802
+    with tenant_context(organisation_id=tenant.organisation.id):
+        access = SupportAccess.objects.first() or SupportAccess.objects.create(
+            requested_by=tenant.user, reason="test", level="lecture"
+        )
+        return [access.pk]
+
+
 CLIENT_ROUTES = {
-    "organisation": (None, {"get": None}),
+    "organisation": (None, {"get": None, "patch": {}}),
     "setup-status": (None, {"get": None}),
     "legal-entity-list": (None, {"get": None, "post": None}),
     "legal-entity-detail": ("entity", {"get": None, "patch": {"version": 1}}),
@@ -47,6 +62,12 @@ CLIENT_ROUTES = {
     "me-notifications-read": (None, {"post": {}}),
     "settings-organisation": (None, {"get": None, "patch": {}}),
     "settings-establishment": ("establishment", {"get": None, "patch": {}}),
+    "audit-list": (None, {"get": None}),
+    "audit-export": (None, {"post": {}}),
+    "audit-detail": (AUDIT, {"get": None}),
+    "support-list": (None, {"get": None}),
+    "support-grant": (SUPPORT, {"post": {}}),
+    "support-revoke": (SUPPORT, {"post": {}}),
     "establishment-sequences": (
         "establishment",
         {"get": None, "patch": {"document_type": "demo_note", "pattern": "{N}", "padding": 3}},
@@ -121,8 +142,8 @@ def walk(patterns):
 
 def test_every_route_is_declared():
     for pattern in walk(get_resolver().url_patterns):
-        if pattern.name in PUBLIC_ROUTES:
-            continue
+        if pattern.name in PUBLIC_ROUTES or str(pattern.name).startswith("platform-"):
+            continue  # La console a son propre inventaire (test_platform.py).
         assert pattern.name in CLIENT_ROUTES, f"Route sans test d'accès croisé : {pattern}"
         view = pattern.callback.view_class
         assert issubclass(view, TenantAPIView), pattern

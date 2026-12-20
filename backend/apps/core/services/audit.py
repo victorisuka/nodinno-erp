@@ -24,5 +24,6 @@ def record(action: str, instance, *, before=None, after=None) -> None:
         before=before,
         after=after,
         ip_address=context.client_ip.get(),
+        support_access_id=context.support_access_id.get(),
         correlation_id=context.get_correlation_id(),
     )

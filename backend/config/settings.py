@@ -85,6 +85,10 @@ CHANNEL_LAYERS = {
     }
 }
 CELERY_BROKER_URL = f"{REDIS_URL}/2"
+# celery -A config beat : relance chaque minute les événements restés en attente.
+CELERY_BEAT_SCHEDULE = {
+    "redispatch-pending": {"task": "apps.core.tasks.redispatch_pending", "schedule": 60.0}
+}
 SESSION_ENGINE = "django.contrib.sessions.backends.cache"
 
 AUTH_USER_MODEL = "core.User"
@@ -132,6 +136,14 @@ SESSION_SAVE_EVERY_REQUEST = True
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SECURE_SSL_REDIRECT = not DEBUG
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+# HTTPS uniquement (spécifications 14.3) : le navigateur refuse ensuite tout accès en clair.
+SECURE_HSTS_SECONDS = 0 if DEBUG else 60 * 60 * 24 * 365
+SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
 
 LANGUAGE_CODE = "fr"
 TIME_ZONE = "UTC"

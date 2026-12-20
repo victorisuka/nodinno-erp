@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import admin_views as admin
+from . import audit_views as journal
 from . import auth_views as auth
 from . import establishment_views as places
 from . import settings_views as config
@@ -137,5 +138,17 @@ urlpatterns = [
         "establishments/<uuid:pk>/sequences",
         config.SequencesView.as_view(),
         name="establishment-sequences",
+    ),
+    path("audit-logs", journal.AuditListView.as_view(), name="audit-list"),
+    path("audit-logs/exports", journal.AuditExportView.as_view(), name="audit-export"),
+    path("audit-logs/<uuid:pk>", journal.AuditDetailView.as_view(), name="audit-detail"),
+    path("support-access", journal.SupportAccessListView.as_view(), name="support-list"),
+    path(
+        "support-access/<uuid:pk>/grant", journal.SupportGrantView.as_view(), name="support-grant"
+    ),
+    path(
+        "support-access/<uuid:pk>/revoke",
+        journal.SupportRevokeView.as_view(),
+        name="support-revoke",
     ),
 ]

@@ -208,3 +208,23 @@ test('un accès retiré en direct ramène à l’accueil', async () => {
   FakeSocket.last?.onclose?.({ code: 4403 })
   expect(await screen.findByRole('heading', { name: 'Groupe A' })).toBeTruthy()
 })
+
+test('une intervention de l’équipe Nodinno reste signalée par un bandeau', async () => {
+  const support = { level: 'lecture', ends_at: '2026-12-20T18:00:00Z' }
+  open('/', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, { ...context('user.view'), membership_id: null, support }],
+  })
+  expect((await screen.findByText(/Intervention de l'équipe Nodinno en cours/)).textContent).toContain(
+    'Lecture seule',
+  )
+})
+
+test('la console est fermée à qui n’est pas du personnel Nodinno', async () => {
+  open('/console', {
+    'GET /api/v1/me': [200, { ...solo, is_platform_staff: false }],
+    'GET /api/v1/me/context': [200, context()],
+  })
+  expect(await screen.findByRole('heading', { name: 'Groupe A' })).toBeTruthy()
+  expect(screen.queryByText('Console Nodinno')).toBeNull()
+})

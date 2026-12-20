@@ -109,7 +109,13 @@ def reset_local_password(membership_id) -> str:
         user.failed_attempts = 0
         user.locked_until = None
         user.save()
-        audit.record("user.password_provisional", user)
+        # RG-PER-06 : le mot de passe n'apparaît jamais, seul son état change.
+        audit.record(
+            "user.password_provisional",
+            user,
+            before={"must_change_password": False},
+            after={"must_change_password": True},
+        )
     return password
 
 

@@ -34,6 +34,7 @@ export function HomePage({ me }: { me: Me }) {
             <li key={organisation.organisation_id}>
               <Button onClick={() => choose(organisation.organisation_id)}>
                 {organisation.organisation_name}
+                {organisation.via_support && ` (${t('support.viaSupport')})`}
               </Button>
             </li>
           ))}
@@ -51,6 +52,11 @@ export function HomePage({ me }: { me: Me }) {
           <NotificationsLink />
           <Menus />
         </RequireOrganisation>
+      )}
+      {me.is_platform_staff && (
+        <Link to="/console" className="block underline">
+          {t('console.title')}
+        </Link>
       )}
       <Link to="/profil" className="block underline">
         {t('profile.title')}

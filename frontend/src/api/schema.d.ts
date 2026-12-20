@@ -4,6 +4,57 @@
  */
 
 export interface paths {
+    "/api/v1/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Le journal couvre toute l'organisation : il exige audit.view sur toute l'organisation. */
+        get: operations["audit_logs_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Le journal couvre toute l'organisation : il exige audit.view sur toute l'organisation. */
+        get: operations["audit_logs_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Export CSV, synchrone et plafonné : la tâche de fond suivra avec le stockage de fichiers. */
+        post: operations["audit_logs_exports_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/csrf": {
         parameters: {
             query?: never;
@@ -766,7 +817,16 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["organisation_partial_update"];
         trace?: never;
     };
     "/api/v1/organisation/setup-status": {
@@ -838,6 +898,266 @@ export interface paths {
         get: operations["permissions_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        get: operations["platform_audit_logs_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        get: operations["platform_health_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/modules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        get: operations["platform_modules_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/organisations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        get: operations["platform_organisations_list"];
+        put?: never;
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        post: operations["platform_organisations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/organisations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        get: operations["platform_organisations_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        patch: operations["platform_organisations_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/platform/organisations/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        post: operations["platform_organisations_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/organisations/{id}/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        get: operations["platform_organisations_subscriptions_list"];
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        put: operations["platform_organisations_subscriptions_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/organisations/{id}/support-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        post: operations["platform_organisations_support_access_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/organisations/{id}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        post: operations["platform_organisations_suspend_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/organisations/{id}/terminate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        post: operations["platform_organisations_terminate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        get: operations["platform_permissions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        get: operations["platform_settings_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        patch: operations["platform_settings_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/platform/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        get: operations["platform_staff_list"];
+        put?: never;
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        post: operations["platform_staff_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/staff/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        patch: operations["platform_staff_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/platform/users/{id}/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Base de toute route de la console : une transaction, le contexte plateforme. */
+        post: operations["platform_users_disable_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1070,6 +1390,81 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         patch: operations["settings_organisation_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/support-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["support_access_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support-access/{id}/grant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["support_access_grant_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support-access/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["support_access_revoke_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/users": {
@@ -1340,6 +1735,12 @@ export interface components {
         Activated: {
             activated: string[];
         };
+        AdminInput: {
+            /** Format: email */
+            email: string;
+            first_name: string;
+            last_name: string;
+        };
         Assignment: {
             /** Format: uuid */
             id: string;
@@ -1370,8 +1771,54 @@ export interface components {
             /** Format: date-time */
             valid_to?: string | null;
         };
+        Audit: {
+            /** Format: uuid */
+            readonly id: string;
+            action: string;
+            object_type: string;
+            /** Format: uuid */
+            object_id: string;
+            /** Format: uuid */
+            readonly actor_id: string | null;
+            readonly actor: string;
+            before?: unknown;
+            after?: unknown;
+            /** Format: uuid */
+            support_access_id?: string | null;
+            ip_address?: string | null;
+            /** Format: uuid */
+            correlation_id: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        AuditRow: {
+            /** Format: uuid */
+            readonly id: string;
+            action: string;
+            object_type: string;
+            /** Format: uuid */
+            object_id: string;
+            /** Format: uuid */
+            readonly actor_id: string | null;
+            before?: unknown;
+            after?: unknown;
+            /** Format: uuid */
+            support_access_id?: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         Blockers: {
             blockers: string[];
+        };
+        CatalogueModule: {
+            code: string;
+            name: string;
+            version: string;
+            status: string;
+            requires: string[];
+            optional: string[];
+            types: string[];
+            permissions: string[];
         };
         Change: {
             current_password: string;
@@ -1382,7 +1829,8 @@ export interface components {
         };
         Context: {
             /** Format: uuid */
-            membership_id: string;
+            membership_id: string | null;
+            support: components["schemas"]["SupportBanner"] | null;
             permissions: string[];
             establishments: components["schemas"]["Place"][];
             menus: components["schemas"]["Menu"][];
@@ -1569,11 +2017,16 @@ export interface components {
             readonly mfa_enabled: boolean;
             readonly must_change_password: boolean;
             readonly organisations: components["schemas"]["MembershipSummary"][];
+            /** @default false */
+            is_platform_staff: boolean;
+            platform_permissions?: string[];
         };
         MembershipSummary: {
             /** Format: uuid */
             organisation_id: string;
             organisation_name: string;
+            /** @default false */
+            via_support: boolean;
         };
         Menu: {
             module: string;
@@ -1615,6 +2068,21 @@ export interface components {
             dependents: string[];
             blockers: string[];
         };
+        /**
+         * @description * `accounting` - accounting
+         *     * `crm` - crm
+         *     * `demo` - demo
+         *     * `events` - events
+         *     * `hr` - hr
+         *     * `inventory` - inventory
+         *     * `laundry` - laundry
+         *     * `maintenance` - maintenance
+         *     * `pms` - pms
+         *     * `pos` - pos
+         *     * `purchasing` - purchasing
+         * @enum {string}
+         */
+        ModuleEnum: "accounting" | "crm" | "demo" | "events" | "hr" | "inventory" | "laundry" | "maintenance" | "pms" | "pos" | "purchasing";
         ModuleState: {
             code: string;
             state: string;
@@ -1656,6 +2124,42 @@ export interface components {
             language?: string;
             timezone: string;
             base_currency: string;
+        };
+        OrganisationCreate: {
+            name: string;
+            country: string;
+            language?: string;
+            timezone: string;
+            contact_name: string;
+            /** Format: email */
+            contact_email: string;
+            contact_phone: string;
+            max_establishments?: number | null;
+            max_users?: number | null;
+            code: string;
+            base_currency: string;
+            admin: components["schemas"]["AdminInput"];
+            modules?: string[];
+        };
+        OrganisationRow: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            status: string;
+            country: string;
+            language: string;
+            timezone: string;
+            base_currency: string;
+            contact_name: string;
+            /** Format: email */
+            contact_email: string;
+            contact_phone: string;
+            max_establishments: number | null;
+            max_users: number | null;
+            establishments: number;
+            users: number;
+            modules: string[];
         };
         /**
          * @description * `en_preparation` - Setup
@@ -1723,6 +2227,38 @@ export interface components {
             readonly mfa_enabled?: boolean;
             readonly must_change_password?: boolean;
             readonly organisations?: components["schemas"]["MembershipSummary"][];
+            /** @default false */
+            is_platform_staff: boolean;
+            platform_permissions?: string[];
+        };
+        PatchedOrganisationEdit: {
+            name?: string;
+            language?: string;
+            timezone?: string;
+            contact_name?: string;
+            /** Format: email */
+            contact_email?: string;
+            contact_phone?: string;
+        };
+        PatchedPlatformOrganisationEdit: {
+            name?: string;
+            country?: string;
+            language?: string;
+            timezone?: string;
+            contact_name?: string;
+            /** Format: email */
+            contact_email?: string;
+            contact_phone?: string;
+            max_establishments?: number | null;
+            max_users?: number | null;
+        };
+        PatchedPlatformSettingsInput: {
+            values?: {
+                [key: string]: unknown;
+            };
+            locks?: {
+                [key: string]: boolean;
+            };
         };
         PatchedRoleInput: {
             name?: string;
@@ -1745,6 +2281,9 @@ export interface components {
                 [key: string]: boolean;
             };
         };
+        PatchedStaffEdit: {
+            permissions?: string[];
+        };
         PatchedUserEdit: {
             job_title?: string;
         };
@@ -1762,6 +2301,16 @@ export interface components {
             name: string;
             type: string;
             status: string;
+        };
+        PlatformHealth: {
+            database: string;
+            cache: string;
+            organisations: number;
+            date: string;
+        };
+        PlatformPermission: {
+            code: string;
+            label: string;
         };
         ReadInput: {
             ids?: string[];
@@ -1837,10 +2386,99 @@ export interface components {
             status: string;
             steps: components["schemas"]["Step"][];
         };
+        Staff: {
+            /** Format: uuid */
+            id: string;
+            /** Format: email */
+            email: string | null;
+            first_name: string;
+            last_name: string;
+            status: string;
+            permissions: string[];
+        };
+        StaffCreated: {
+            /** Format: uuid */
+            id: string;
+            provisional_password: string;
+        };
+        StaffInput: {
+            /** Format: email */
+            email: string;
+            first_name: string;
+            last_name: string;
+            permissions: string[];
+        };
         Step: {
             code: string;
             done: boolean;
         };
+        Subscription: {
+            module: string;
+            name: string;
+            status: string;
+            /** Format: date */
+            starts_on: string | null;
+            /** Format: date */
+            ends_on: string | null;
+            subscribed: boolean;
+        };
+        SubscriptionInput: {
+            module: components["schemas"]["ModuleEnum"];
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on?: string | null;
+        };
+        SupportAccess: {
+            /** Format: uuid */
+            readonly id: string;
+            reason: string;
+            level?: components["schemas"]["SupportAccessLevelEnum"];
+            duration_hours?: number;
+            status?: components["schemas"]["SupportAccessStatusEnum"];
+            /** Format: date-time */
+            granted_at?: string | null;
+            /** Format: date-time */
+            ends_at?: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly active: boolean;
+        };
+        /**
+         * @description * `lecture` - Read
+         *     * `ecriture` - Write
+         * @enum {string}
+         */
+        SupportAccessLevelEnum: "lecture" | "ecriture";
+        /**
+         * @description * `demandee` - Requested
+         *     * `accordee` - Granted
+         *     * `refusee` - Refused
+         *     * `revoquee` - Revoked
+         * @enum {string}
+         */
+        SupportAccessStatusEnum: "demandee" | "accordee" | "refusee" | "revoquee";
+        SupportBanner: {
+            level: string;
+            /** Format: date-time */
+            ends_at: string;
+        };
+        SupportCreated: {
+            /** Format: uuid */
+            id: string;
+        };
+        SupportRequestInput: {
+            reason: string;
+            level: components["schemas"]["SupportRequestInputLevelEnum"];
+            /** @default 4 */
+            duration_hours: number;
+        };
+        /**
+         * @description * `lecture` - lecture
+         *     * `ecriture` - ecriture
+         * @enum {string}
+         */
+        SupportRequestInputLevelEnum: "lecture" | "ecriture";
         /**
          * @description * `hotel` - hotel
          *     * `restaurant` - restaurant
@@ -1893,6 +2531,85 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    audit_logs_list: {
+        parameters: {
+            query?: {
+                action?: string;
+                actor?: string;
+                from?: string;
+                object_type?: string;
+                page?: number;
+                to?: string;
+            };
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Audit"][];
+                };
+            };
+        };
+    };
+    audit_logs_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Audit"];
+                };
+            };
+        };
+    };
+    audit_logs_exports_create: {
+        parameters: {
+            query?: {
+                action?: string;
+                actor?: string;
+                from?: string;
+                object_type?: string;
+                page?: number;
+                to?: string;
+            };
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
     auth_csrf_retrieve: {
         parameters: {
             query?: never;
@@ -2901,6 +3618,33 @@ export interface operations {
             };
         };
     };
+    organisation_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedOrganisationEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedOrganisationEdit"];
+                "multipart/form-data": components["schemas"]["PatchedOrganisationEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organisation"];
+                };
+            };
+        };
+    };
     organisation_setup_status_retrieve: {
         parameters: {
             query?: never;
@@ -2961,6 +3705,449 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Permission"][];
                 };
+            };
+        };
+    };
+    platform_audit_logs_list: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditRow"][];
+                };
+            };
+        };
+    };
+    platform_health_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformHealth"];
+                };
+            };
+        };
+    };
+    platform_modules_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogueModule"][];
+                };
+            };
+        };
+    };
+    platform_organisations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganisationRow"][];
+                };
+            };
+        };
+    };
+    platform_organisations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrganisationCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrganisationCreate"];
+                "multipart/form-data": components["schemas"]["OrganisationCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganisationRow"];
+                };
+            };
+        };
+    };
+    platform_organisations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganisationRow"];
+                };
+            };
+        };
+    };
+    platform_organisations_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPlatformOrganisationEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPlatformOrganisationEdit"];
+                "multipart/form-data": components["schemas"]["PatchedPlatformOrganisationEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganisationRow"];
+                };
+            };
+        };
+    };
+    platform_organisations_reactivate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganisationRow"];
+                };
+            };
+        };
+    };
+    platform_organisations_subscriptions_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subscription"][];
+                };
+            };
+        };
+    };
+    platform_organisations_subscriptions_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubscriptionInput"][];
+                "application/x-www-form-urlencoded": components["schemas"]["SubscriptionInput"][];
+                "multipart/form-data": components["schemas"]["SubscriptionInput"][];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subscription"][];
+                };
+            };
+        };
+    };
+    platform_organisations_support_access_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportRequestInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SupportRequestInput"];
+                "multipart/form-data": components["schemas"]["SupportRequestInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportCreated"];
+                };
+            };
+        };
+    };
+    platform_organisations_suspend_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganisationRow"];
+                };
+            };
+        };
+    };
+    platform_organisations_terminate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganisationRow"];
+                };
+            };
+        };
+    };
+    platform_permissions_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformPermission"][];
+                };
+            };
+        };
+    };
+    platform_settings_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Setting"][];
+                };
+            };
+        };
+    };
+    platform_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPlatformSettingsInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPlatformSettingsInput"];
+                "multipart/form-data": components["schemas"]["PatchedPlatformSettingsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Setting"][];
+                };
+            };
+        };
+    };
+    platform_staff_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Staff"][];
+                };
+            };
+        };
+    };
+    platform_staff_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["StaffInput"];
+                "multipart/form-data": components["schemas"]["StaffInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffCreated"];
+                };
+            };
+        };
+    };
+    platform_staff_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedStaffEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedStaffEdit"];
+                "multipart/form-data": components["schemas"]["PatchedStaffEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Staff"][];
+                };
+            };
+        };
+    };
+    platform_users_disable_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3254,6 +4441,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Setting"][];
+                };
+            };
+        };
+    };
+    support_access_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportAccess"][];
+                };
+            };
+        };
+    };
+    support_access_grant_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportAccess"];
+                };
+            };
+        };
+    };
+    support_access_revoke_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportAccess"];
                 };
             };
         };

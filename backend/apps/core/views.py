@@ -7,6 +7,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .audit_views import OrganisationEdit as OrganisationEditSerializer
 from .context import current
 from .models import LegalEntity, Organisation
 from .serializers import LegalEntitySerializer, OrganisationSerializer
@@ -44,7 +45,14 @@ organisation_header = extend_schema(
 
 @organisation_header
 class OrganisationView(TenantAPIView, generics.RetrieveAPIView):
-    required = {"GET": "organisation.view"}
+    required = {"GET": "organisation.view", "PATCH": "organisation.edit"}
+
+    @extend_schema(request=OrganisationEditSerializer, responses=OrganisationSerializer)
+    def patch(self, request):
+        from .audit_views import edit_organisation
+
+        return Response(edit_organisation(request))
+
     serializer_class = OrganisationSerializer
 
     def get_object(self):

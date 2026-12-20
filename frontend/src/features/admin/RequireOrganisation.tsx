@@ -70,6 +70,15 @@ export function RequireOrganisation({
         canHere: (permission) => here.includes(permission),
       }}
     >
+      {data.support && (
+        // Bandeau permanent pendant une intervention de l'équipe Nodinno (spécifications 4.4).
+        <p role="status" className="bg-amber-200 px-6 py-2 text-center text-sm font-medium">
+          {t('support.banner', {
+            level: t(`support.level.${data.support.level}`),
+            date: new Date(data.support.ends_at).toLocaleString(),
+          })}
+        </p>
+      )}
       {/* L'établissement actif reste visible en permanence (spécifications 11.5). */}
       {data.establishments.length > 0 && (
         <div className="mx-auto max-w-md px-6 pt-4">

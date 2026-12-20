@@ -1,5 +1,6 @@
 """Contrôle d'accès des routes clientes (spécifications CORE, workflow 10.6)."""
 
+from dataclasses import dataclass
 from uuid import UUID
 
 from django.core.exceptions import ObjectDoesNotExist
@@ -10,7 +11,7 @@ from rest_framework import exceptions
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
-from .context import current, switch_context, tenant_context
+from .context import current, support_access_id, switch_context, tenant_context
 from .errors import NotFound, OrganisationSuspended, format_error
 from .errors_identity import (
     EstablishmentInactive,
@@ -20,10 +21,12 @@ from .errors_identity import (
     PasswordRequired,
     PermissionRefused,
     Refused,
+    SupportReadOnly,
 )
-from .models import Establishment, Membership, Organisation
+from .models import Establishment, Membership, Organisation, SupportAccess
 from .services import audit, mfa, modules, rights
 from .services.legal_entities import VersionConflict
+from .services.support import active_for as active_support
 
 HEADER = "X-Organisation-Id"
 ESTABLISHMENT_HEADER = "X-Establishment-Id"
@@ -34,7 +37,19 @@ REFUSALS = {
 }
 
 
-def enter_organisation(user, raw_organisation_id) -> Membership:
+@dataclass(frozen=True)
+class Access:
+    """Une adhésion, ou un accès support accordé à un membre de l'équipe Nodinno."""
+
+    membership: Membership | None
+    support: SupportAccess | None
+
+    @property
+    def key(self) -> str:
+        return f"support-{self.support.pk}" if self.support else str(self.membership.pk)
+
+
+def enter_organisation(user, raw_organisation_id) -> Access:
     """Vérifie l'adhésion puis pose le contexte. Tout échec d'appartenance donne 404."""
     try:
         organisation_id = UUID(raw_organisation_id or "")
@@ -46,18 +61,24 @@ def enter_organisation(user, raw_organisation_id) -> Membership:
     membership = Membership.unscoped.filter(
         organisation_id=organisation_id, user_id=user.pk, status=Membership.Status.ACTIVE
     ).first()
+    support = None
     if (
         membership is None
         or (membership.valid_from and membership.valid_from > now)
         or (membership.valid_to and membership.valid_to <= now)
     ):
-        raise NotFound
+        membership = None
+        if user.is_platform_staff:
+            switch_context(organisation_id=organisation_id, user_id=user.pk)
+            support = active_support(user.pk)
+        if support is None:
+            raise NotFound
 
+    switch_context(organisation_id=organisation_id, user_id=user.pk)
     status = Organisation.objects.values_list("status", flat=True).get(pk=organisation_id)
     if status not in (Organisation.Status.ACTIVE, Organisation.Status.SETUP):
         raise OrganisationSuspended
-    switch_context(organisation_id=organisation_id, user_id=user.pk)
-    return membership
+    return Access(membership, support)
 
 
 class TenantAPIView(APIView):
@@ -76,6 +97,7 @@ class TenantAPIView(APIView):
 
     def dispatch(self, request, *args, **kwargs):
         self._denied = None
+        self._support_token = None
         with tenant_context():
             response = super().dispatch(request, *args, **kwargs)
             # DRF convertit les exceptions en réponses : sans cela, on validerait l'erreur.
@@ -83,17 +105,28 @@ class TenantAPIView(APIView):
                 transaction.set_rollback(True)
         if self._denied:  # RG-PER-07 : le refus est gardé malgré l'annulation.
             organisation_id, membership, code = self._denied
-            with tenant_context(organisation_id=organisation_id, user_id=membership.user_id):
-                audit.record("access.denied", membership, after={"permission": code})
+            with tenant_context(organisation_id=organisation_id, user_id=request.user.pk):
+                target = membership or Organisation.objects.get(pk=organisation_id)
+                audit.record("access.denied", target, after={"permission": code})
+        if self._support_token is not None:
+            support_access_id.reset(self._support_token)
         return response
 
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
         if request.user.must_change_password:
             raise PasswordRequired
-        membership = enter_organisation(request.user, request.headers.get(HEADER))
-        self.membership = membership
-        self.rights = rights.for_membership(membership.pk)
+        access = enter_organisation(request.user, request.headers.get(HEADER))
+        membership = self.membership = access.membership
+        self.support = access.support
+        if self.support is not None:
+            # Chaque action du technicien porte la mention de l'accès dans l'audit.
+            self._support_token = support_access_id.set(self.support.pk)
+            self.rights = rights.for_support(self.support)
+            if self.support.level == "lecture" and request.method not in ("GET", "HEAD"):
+                raise SupportReadOnly
+        else:
+            self.rights = rights.for_membership(membership.pk)
         if self.rights.is_admin and not mfa.is_enabled(request.user):  # RG-USR-09
             raise MfaRequired
         method = "GET" if request.method == "HEAD" else request.method

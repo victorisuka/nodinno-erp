@@ -31,3 +31,16 @@ def dispatch_events() -> int:
     from .services import events
 
     return events.dispatch()
+
+
+# Tâche plateforme : relance la diffusion là où un worker arrêté a laissé des événements.
+@shared_task
+def redispatch_pending() -> int:
+    from .context import platform_context
+    from .models import Organisation
+
+    with platform_context(None):
+        organisation_ids = list(Organisation.objects.values_list("id", flat=True))
+    for organisation_id in organisation_ids:
+        dispatch_events.delay(organisation_id=str(organisation_id))
+    return len(organisation_ids)

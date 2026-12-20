@@ -61,3 +61,9 @@ class EstablishmentInactive(APIException):
     status_code = 403
     default_code = "ETABLISSEMENT_INACTIF"
     default_detail = "Cet établissement n'accepte pas cette action dans son statut actuel."
+
+
+class SupportReadOnly(APIException):
+    status_code = 403
+    default_code = "SUPPORT_LECTURE_SEULE"
+    default_detail = "Cet accès support est en lecture seule."

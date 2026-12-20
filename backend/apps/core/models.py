@@ -224,6 +224,8 @@ class AuditLog(models.Model):
     before = models.JSONField(null=True)
     after = models.JSONField(null=True)
     ip_address = models.GenericIPAddressField(null=True)
+    # Accès support pendant lequel l'action a eu lieu ; l'auteur est alors un technicien.
+    support_access_id = models.UUIDField(null=True, blank=True)
     correlation_id = models.UUIDField()
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -562,3 +564,53 @@ class OutboxEvent(TenantModel):
 
     def __str__(self):
         return self.kind
+
+
+class PlatformStaffPermission(UUIDModel):
+    """Droit d'un membre de l'équipe Nodinno sur la console (catalogue.PLATFORM_PERMISSIONS)."""
+
+    user = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    code = models.CharField(max_length=60)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "code"], name="platform_staff_permission")
+        ]
+
+    def __str__(self):
+        return self.code
+
+
+class SupportAccess(TenantModel):
+    """Intervention de l'équipe Nodinno, accordée par le client pour une durée limitée."""
+
+    class Level(models.TextChoices):
+        READ = "lecture"
+        WRITE = "ecriture"
+
+    class Status(models.TextChoices):
+        REQUESTED = "demandee"
+        GRANTED = "accordee"
+        REFUSED = "refusee"
+        REVOKED = "revoquee"
+
+    requested_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    reason = models.TextField()
+    level = models.CharField(max_length=20, choices=Level, default=Level.READ)
+    duration_hours = models.PositiveSmallIntegerField(default=4)
+    status = models.CharField(max_length=20, choices=Status, default=Status.REQUESTED)
+    decided_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    granted_at = models.DateTimeField(null=True, blank=True)
+    ends_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(duration_hours__range=(1, 24)), name="support_access_duration"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.level} {self.status}"

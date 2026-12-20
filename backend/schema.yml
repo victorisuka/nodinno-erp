@@ -3,6 +3,128 @@ info:
   title: Nodinno ERP API
   version: 1.0.0
 paths:
+  /api/v1/audit-logs:
+    get:
+      operationId: audit_logs_list
+      description: 'Le journal couvre toute l''organisation : il exige audit.view
+        sur toute l''organisation.'
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: action
+        schema:
+          type: string
+      - in: query
+        name: actor
+        schema:
+          type: string
+      - in: query
+        name: from
+        schema:
+          type: string
+      - in: query
+        name: object_type
+        schema:
+          type: string
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: to
+        schema:
+          type: string
+      tags:
+      - audit-logs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Audit'
+          description: ''
+  /api/v1/audit-logs/{id}:
+    get:
+      operationId: audit_logs_retrieve
+      description: 'Le journal couvre toute l''organisation : il exige audit.view
+        sur toute l''organisation.'
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - audit-logs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Audit'
+          description: ''
+  /api/v1/audit-logs/exports:
+    post:
+      operationId: audit_logs_exports_create
+      description: 'Export CSV, synchrone et plafonné : la tâche de fond suivra avec
+        le stockage de fichiers.'
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: action
+        schema:
+          type: string
+      - in: query
+        name: actor
+        schema:
+          type: string
+      - in: query
+        name: from
+        schema:
+          type: string
+      - in: query
+        name: object_type
+        schema:
+          type: string
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: to
+        schema:
+          type: string
+      tags:
+      - audit-logs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
   /api/v1/auth/csrf:
     get:
       operationId: auth_csrf_retrieve
@@ -1333,6 +1455,44 @@ paths:
               schema:
                 $ref: '#/components/schemas/Organisation'
           description: ''
+    patch:
+      operationId: organisation_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - organisation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganisationEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganisationEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganisationEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organisation'
+          description: ''
   /api/v1/organisation/setup-status:
     get:
       operationId: organisation_setup_status_retrieve
@@ -1421,6 +1581,499 @@ paths:
                 items:
                   $ref: '#/components/schemas/Permission'
           description: ''
+  /api/v1/platform/audit-logs:
+    get:
+      operationId: platform_audit_logs_list
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      tags:
+      - platform
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditRow'
+          description: ''
+  /api/v1/platform/health:
+    get:
+      operationId: platform_health_retrieve
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      tags:
+      - platform
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformHealth'
+          description: ''
+  /api/v1/platform/modules:
+    get:
+      operationId: platform_modules_list
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      tags:
+      - platform
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CatalogueModule'
+          description: ''
+  /api/v1/platform/organisations:
+    get:
+      operationId: platform_organisations_list
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      tags:
+      - platform
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrganisationRow'
+          description: ''
+    post:
+      operationId: platform_organisations_create
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganisationCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrganisationCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrganisationCreate'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganisationRow'
+          description: ''
+  /api/v1/platform/organisations/{id}:
+    get:
+      operationId: platform_organisations_retrieve
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganisationRow'
+          description: ''
+    patch:
+      operationId: platform_organisations_partial_update
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPlatformOrganisationEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPlatformOrganisationEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPlatformOrganisationEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganisationRow'
+          description: ''
+  /api/v1/platform/organisations/{id}/reactivate:
+    post:
+      operationId: platform_organisations_reactivate_create
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganisationRow'
+          description: ''
+  /api/v1/platform/organisations/{id}/subscriptions:
+    get:
+      operationId: platform_organisations_subscriptions_list
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Subscription'
+          description: ''
+    put:
+      operationId: platform_organisations_subscriptions_update
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/SubscriptionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/SubscriptionInput'
+          multipart/form-data:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/SubscriptionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Subscription'
+          description: ''
+  /api/v1/platform/organisations/{id}/support-access:
+    post:
+      operationId: platform_organisations_support_access_create
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportRequestInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupportRequestInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupportRequestInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportCreated'
+          description: ''
+  /api/v1/platform/organisations/{id}/suspend:
+    post:
+      operationId: platform_organisations_suspend_create
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganisationRow'
+          description: ''
+  /api/v1/platform/organisations/{id}/terminate:
+    post:
+      operationId: platform_organisations_terminate_create
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganisationRow'
+          description: ''
+  /api/v1/platform/permissions:
+    get:
+      operationId: platform_permissions_list
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      tags:
+      - platform
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlatformPermission'
+          description: ''
+  /api/v1/platform/settings:
+    get:
+      operationId: platform_settings_list
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      tags:
+      - platform
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Setting'
+          description: ''
+    patch:
+      operationId: platform_settings_partial_update
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPlatformSettingsInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPlatformSettingsInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPlatformSettingsInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Setting'
+          description: ''
+  /api/v1/platform/staff:
+    get:
+      operationId: platform_staff_list
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      tags:
+      - platform
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Staff'
+          description: ''
+    post:
+      operationId: platform_staff_create
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StaffInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffCreated'
+          description: ''
+  /api/v1/platform/staff/{id}:
+    patch:
+      operationId: platform_staff_partial_update
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Staff'
+          description: ''
+  /api/v1/platform/users/{id}/disable:
+    post:
+      operationId: platform_users_disable_create
+      description: 'Base de toute route de la console : une transaction, le contexte
+        plateforme.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/role-assignments/{id}:
     delete:
       operationId: role_assignments_destroy
@@ -1849,6 +2502,104 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Setting'
+          description: ''
+  /api/v1/support-access:
+    get:
+      operationId: support_access_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - support-access
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SupportAccess'
+          description: ''
+  /api/v1/support-access/{id}/grant:
+    post:
+      operationId: support_access_grant_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - support-access
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportAccess'
+          description: ''
+  /api/v1/support-access/{id}/revoke:
+    post:
+      operationId: support_access_revoke_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - support-access
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportAccess'
           description: ''
   /api/v1/users:
     get:
@@ -2305,6 +3056,22 @@ components:
             type: string
       required:
       - activated
+    AdminInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+      required:
+      - email
+      - first_name
+      - last_name
     Assignment:
       type: object
       properties:
@@ -2381,6 +3148,97 @@ components:
       required:
       - role_id
       - scope
+    Audit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        action:
+          type: string
+          maxLength: 100
+        object_type:
+          type: string
+          maxLength: 100
+        object_id:
+          type: string
+          format: uuid
+        actor_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        actor:
+          type: string
+          readOnly: true
+        before:
+          nullable: true
+        after:
+          nullable: true
+        support_access_id:
+          type: string
+          format: uuid
+          nullable: true
+        ip_address:
+          type: string
+          nullable: true
+        correlation_id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - actor
+      - actor_id
+      - correlation_id
+      - created_at
+      - id
+      - object_id
+      - object_type
+    AuditRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        action:
+          type: string
+          maxLength: 100
+        object_type:
+          type: string
+          maxLength: 100
+        object_id:
+          type: string
+          format: uuid
+        actor_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        before:
+          nullable: true
+        after:
+          nullable: true
+        support_access_id:
+          type: string
+          format: uuid
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - actor_id
+      - created_at
+      - id
+      - object_id
+      - object_type
     Blockers:
       type: object
       properties:
@@ -2390,6 +3248,42 @@ components:
             type: string
       required:
       - blockers
+    CatalogueModule:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        version:
+          type: string
+        status:
+          type: string
+        requires:
+          type: array
+          items:
+            type: string
+        optional:
+          type: array
+          items:
+            type: string
+        types:
+          type: array
+          items:
+            type: string
+        permissions:
+          type: array
+          items:
+            type: string
+      required:
+      - code
+      - name
+      - optional
+      - permissions
+      - requires
+      - status
+      - types
+      - version
     Change:
       type: object
       properties:
@@ -2416,6 +3310,11 @@ components:
         membership_id:
           type: string
           format: uuid
+          nullable: true
+        support:
+          allOf:
+          - $ref: '#/components/schemas/SupportBanner'
+          nullable: true
         permissions:
           type: array
           items:
@@ -2438,6 +3337,7 @@ components:
       - membership_id
       - menus
       - permissions
+      - support
     Effective:
       type: object
       properties:
@@ -2901,6 +3801,13 @@ components:
           items:
             $ref: '#/components/schemas/MembershipSummary'
           readOnly: true
+        is_platform_staff:
+          type: boolean
+          default: false
+        platform_permissions:
+          type: array
+          items:
+            type: string
       required:
       - email
       - first_name
@@ -2918,6 +3825,9 @@ components:
           format: uuid
         organisation_name:
           type: string
+        via_support:
+          type: boolean
+          default: false
       required:
       - organisation_id
       - organisation_name
@@ -3038,6 +3948,32 @@ components:
       - missing
       - state
       - subscribed
+    ModuleEnum:
+      enum:
+      - accounting
+      - crm
+      - demo
+      - events
+      - hr
+      - inventory
+      - laundry
+      - maintenance
+      - pms
+      - pos
+      - purchasing
+      type: string
+      description: |-
+        * `accounting` - accounting
+        * `crm` - crm
+        * `demo` - demo
+        * `events` - events
+        * `hr` - hr
+        * `inventory` - inventory
+        * `laundry` - laundry
+        * `maintenance` - maintenance
+        * `pms` - pms
+        * `pos` - pos
+        * `purchasing` - purchasing
     ModuleState:
       type: object
       properties:
@@ -3156,6 +4092,118 @@ components:
       - id
       - name
       - timezone
+    OrganisationCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        country:
+          type: string
+          maxLength: 2
+        language:
+          type: string
+          maxLength: 10
+        timezone:
+          type: string
+          maxLength: 64
+        contact_name:
+          type: string
+          maxLength: 200
+        contact_email:
+          type: string
+          format: email
+        contact_phone:
+          type: string
+          maxLength: 30
+        max_establishments:
+          type: integer
+          minimum: 1
+          nullable: true
+        max_users:
+          type: integer
+          minimum: 1
+          nullable: true
+        code:
+          type: string
+          maxLength: 20
+        base_currency:
+          type: string
+          maxLength: 3
+        admin:
+          $ref: '#/components/schemas/AdminInput'
+        modules:
+          type: array
+          items:
+            type: string
+      required:
+      - admin
+      - base_currency
+      - code
+      - contact_email
+      - contact_name
+      - contact_phone
+      - country
+      - name
+      - timezone
+    OrganisationRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+        country:
+          type: string
+        language:
+          type: string
+        timezone:
+          type: string
+        base_currency:
+          type: string
+        contact_name:
+          type: string
+        contact_email:
+          type: string
+          format: email
+        contact_phone:
+          type: string
+        max_establishments:
+          type: integer
+          nullable: true
+        max_users:
+          type: integer
+          nullable: true
+        establishments:
+          type: integer
+        users:
+          type: integer
+        modules:
+          type: array
+          items:
+            type: string
+      required:
+      - base_currency
+      - code
+      - contact_email
+      - contact_name
+      - contact_phone
+      - country
+      - establishments
+      - id
+      - language
+      - max_establishments
+      - max_users
+      - modules
+      - name
+      - status
+      - timezone
+      - users
     OrganisationStatusEnum:
       enum:
       - en_preparation
@@ -3305,6 +4353,77 @@ components:
           items:
             $ref: '#/components/schemas/MembershipSummary'
           readOnly: true
+        is_platform_staff:
+          type: boolean
+          default: false
+        platform_permissions:
+          type: array
+          items:
+            type: string
+    PatchedOrganisationEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        language:
+          type: string
+          maxLength: 10
+        timezone:
+          type: string
+          maxLength: 64
+        contact_name:
+          type: string
+          maxLength: 200
+        contact_email:
+          type: string
+          format: email
+        contact_phone:
+          type: string
+          maxLength: 30
+    PatchedPlatformOrganisationEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        country:
+          type: string
+          maxLength: 2
+        language:
+          type: string
+          maxLength: 10
+        timezone:
+          type: string
+          maxLength: 64
+        contact_name:
+          type: string
+          maxLength: 200
+        contact_email:
+          type: string
+          format: email
+        contact_phone:
+          type: string
+          maxLength: 30
+        max_establishments:
+          type: integer
+          minimum: 1
+          nullable: true
+        max_users:
+          type: integer
+          minimum: 1
+          nullable: true
+    PatchedPlatformSettingsInput:
+      type: object
+      properties:
+        values:
+          type: object
+          additionalProperties:
+            nullable: true
+        locks:
+          type: object
+          additionalProperties:
+            type: boolean
     PatchedRoleInput:
       type: object
       properties:
@@ -3347,6 +4466,13 @@ components:
           type: object
           additionalProperties:
             type: boolean
+    PatchedStaffEdit:
+      type: object
+      properties:
+        permissions:
+          type: array
+          items:
+            type: string
     PatchedUserEdit:
       type: object
       properties:
@@ -3392,6 +4518,32 @@ components:
       - name
       - status
       - type
+    PlatformHealth:
+      type: object
+      properties:
+        database:
+          type: string
+        cache:
+          type: string
+        organisations:
+          type: integer
+        date:
+          type: string
+      required:
+      - cache
+      - database
+      - date
+      - organisations
+    PlatformPermission:
+      type: object
+      properties:
+        code:
+          type: string
+        label:
+          type: string
+      required:
+      - code
+      - label
     ReadInput:
       type: object
       properties:
@@ -3593,6 +4745,65 @@ components:
       required:
       - status
       - steps
+    Staff:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+          nullable: true
+        first_name:
+          type: string
+        last_name:
+          type: string
+        status:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+      required:
+      - email
+      - first_name
+      - id
+      - last_name
+      - permissions
+      - status
+    StaffCreated:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        provisional_password:
+          type: string
+      required:
+      - id
+      - provisional_password
+    StaffInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        permissions:
+          type: array
+          items:
+            type: string
+      required:
+      - email
+      - first_name
+      - last_name
+      - permissions
     Step:
       type: object
       properties:
@@ -3603,6 +4814,147 @@ components:
       required:
       - code
       - done
+    Subscription:
+      type: object
+      properties:
+        module:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+        starts_on:
+          type: string
+          format: date
+          nullable: true
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        subscribed:
+          type: boolean
+      required:
+      - ends_on
+      - module
+      - name
+      - starts_on
+      - status
+      - subscribed
+    SubscriptionInput:
+      type: object
+      properties:
+        module:
+          $ref: '#/components/schemas/ModuleEnum'
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - module
+      - starts_on
+    SupportAccess:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        reason:
+          type: string
+        level:
+          $ref: '#/components/schemas/SupportAccessLevelEnum'
+        duration_hours:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/SupportAccessStatusEnum'
+        granted_at:
+          type: string
+          format: date-time
+          nullable: true
+        ends_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        active:
+          type: boolean
+          readOnly: true
+      required:
+      - active
+      - created_at
+      - id
+      - reason
+    SupportAccessLevelEnum:
+      enum:
+      - lecture
+      - ecriture
+      type: string
+      description: |-
+        * `lecture` - Read
+        * `ecriture` - Write
+    SupportAccessStatusEnum:
+      enum:
+      - demandee
+      - accordee
+      - refusee
+      - revoquee
+      type: string
+      description: |-
+        * `demandee` - Requested
+        * `accordee` - Granted
+        * `refusee` - Refused
+        * `revoquee` - Revoked
+    SupportBanner:
+      type: object
+      properties:
+        level:
+          type: string
+        ends_at:
+          type: string
+          format: date-time
+      required:
+      - ends_at
+      - level
+    SupportCreated:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+      required:
+      - id
+    SupportRequestInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 1000
+        level:
+          $ref: '#/components/schemas/SupportRequestInputLevelEnum'
+        duration_hours:
+          type: integer
+          maximum: 24
+          minimum: 1
+          default: 4
+      required:
+      - level
+      - reason
+    SupportRequestInputLevelEnum:
+      enum:
+      - lecture
+      - ecriture
+      type: string
+      description: |-
+        * `lecture` - lecture
+        * `ecriture` - ecriture
     TypeEnum:
       enum:
       - hotel

@@ -191,6 +191,32 @@ def for_membership(membership_id) -> Rights:
     return Rights(membership_id, grants)
 
 
+SUPPORT_EXCLUDED = {"support_access.grant", "support_access.revoke"}
+
+
+def for_support(access) -> Rights:
+    """Droits d'un technicien : ceux d'un administrateur, en lecture seule si l'accès l'est.
+
+    Il ne peut jamais accorder ni prolonger lui-même son accès.
+    """
+    codes = [
+        code
+        for code in catalogue.PERMISSIONS
+        if code not in SUPPORT_EXCLUDED
+        and (access.level == "ecriture" or catalogue.is_reading(code))
+    ]
+    grant = Grant(
+        role_id=access.pk,
+        role_name="Accès support Nodinno",
+        template_code=catalogue.ADMIN,
+        establishments=EVERYWHERE,
+        valid_from=access.granted_at,
+        valid_to=access.ends_at,
+        permissions=dict.fromkeys(codes),
+    )
+    return Rights(None, [grant])
+
+
 def invalidate() -> None:
     """À appeler à chaque changement de rôle, d'affectation, d'établissement ou de module."""
     Organisation.objects.filter(pk=current().organisation_id).update(permissions_version=uuid4())

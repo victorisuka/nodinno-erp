@@ -21,6 +21,8 @@ class Context:
 _context: ContextVar[Context] = ContextVar("context", default=Context())  # noqa: B039 (figé)
 correlation_id: ContextVar[UUID] = ContextVar("correlation_id")
 client_ip: ContextVar[str | None] = ContextVar("client_ip", default=None)
+# Accès support en cours : chaque action l'inscrit dans l'audit (spécifications 4.4).
+support_access_id: ContextVar[UUID | None] = ContextVar("support_access_id", default=None)
 
 
 def current() -> Context:
@@ -85,3 +87,21 @@ def tenant_context(*, organisation_id=None, user_id=None):
                 _apply(previous)
     finally:
         _context.reset(token)
+
+
+@contextmanager
+def platform_context(user_id):
+    """Console plateforme : lecture des organisations et identités, jamais des données métier.
+
+    Le drapeau app.platform n'ouvre que les tables listées dans la migration 0011
+    (organisations, adhésions, identités, accès support, audit de la plateforme).
+    """
+    with tenant_context(user_id=user_id):
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT set_config('app.platform', 'on', true)")
+        try:
+            yield
+        finally:
+            if not transaction.get_rollback():
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT set_config('app.platform', '', true)")

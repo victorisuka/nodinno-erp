@@ -29,7 +29,8 @@ export type UserPage = { count: number; next: string | null; results: User[] }
 /** Organisation et établissement actifs, droits de la personne. Le serveur revérifie tout. */
 export const Organisation = createContext<{
   organisationId: string
-  membershipId: string
+  // null pendant un accès support : le technicien n'est pas membre.
+  membershipId: string | null
   /** Détenu quelque part dans l'organisation : sert à montrer les écrans d'administration. */
   can: (permission: string) => boolean
   establishmentId: string | null

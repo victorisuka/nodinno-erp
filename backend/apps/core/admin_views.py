@@ -3,7 +3,8 @@
 Dans ces routes, {id} d'un utilisateur désigne l'adhésion, jamais l'identité globale.
 """
 
-from django.db.models import Q
+from django.db.models import Count, OuterRef, Q, Subquery
+from django.db.models.functions import Coalesce
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
 from rest_framework.response import Response
@@ -45,8 +46,14 @@ class EstablishmentContextSerializer(serializers.Serializer):
     modules = serializers.DictField(child=serializers.CharField())
 
 
+class SupportBannerSerializer(serializers.Serializer):
+    level = serializers.CharField()
+    ends_at = serializers.DateTimeField()
+
+
 class ContextSerializer(serializers.Serializer):
-    membership_id = serializers.UUIDField()
+    membership_id = serializers.UUIDField(allow_null=True)
+    support = SupportBannerSerializer(allow_null=True)
     permissions = serializers.ListField(child=serializers.CharField())
     establishments = PlaceSerializer(many=True)
     menus = MenuSerializer(many=True)
@@ -193,7 +200,9 @@ def role_data(role, *, detail=False):
         "description": role.description,
         "is_locked": role.is_locked,
         "status": role.status,
-        "people": RoleAssignment.objects.filter(role=role, revoked_at=None)
+        "people": role.people
+        if hasattr(role, "people")
+        else RoleAssignment.objects.filter(role=role, revoked_at=None)
         .values("membership_id")
         .distinct()
         .count(),
@@ -252,6 +261,10 @@ class ContextView(TenantAPIView):
                 raise Establishment.DoesNotExist
         data = {
             "membership_id": self.rights.membership_id,
+            # Bandeau permanent pendant une intervention de l'équipe Nodinno (4.4).
+            "support": None
+            if self.support is None
+            else {"level": self.support.level, "ends_at": self.support.ends_at},
             "permissions": self.rights.codes(),
             "establishments": PlaceSerializer(places, many=True).data,
             "menus": modules.menus(self.rights, situation, chosen and chosen.pk),
@@ -502,7 +515,15 @@ class RoleListView(TenantAPIView):
 
     @extend_schema(responses=RoleSerializer(many=True))
     def get(self, request):
-        return Response([role_data(r) for r in Role.objects.order_by("name", "id")])
+        # Une seule requête : le décompte des personnes est fait par la base.
+        people = (
+            RoleAssignment.objects.filter(role=OuterRef("pk"), revoked_at=None)
+            .values("role")
+            .annotate(total=Count("membership", distinct=True))
+            .values("total")
+        )
+        roles_ = Role.objects.annotate(people=Coalesce(Subquery(people), 0)).order_by("name", "id")
+        return Response([role_data(r) for r in roles_])
 
     @extend_schema(request=RoleInput, responses={201: RoleDetailSerializer})
     def post(self, request):

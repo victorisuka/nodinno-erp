@@ -27,11 +27,14 @@ def authorise(user, organisation_id):
         return None
     try:
         with tenant_context():
-            membership = enter_organisation(user, str(organisation_id))
-            held = rights.for_membership(membership.pk)
+            access = enter_organisation(user, str(organisation_id))
+            if access.support is not None:
+                held = rights.for_support(access.support)
+            else:
+                held = rights.for_membership(access.membership.pk)
             if held.is_admin and not mfa.is_enabled(user):
                 return None
-            return membership.pk
+            return access.key
     except Exception:  # Introuvable, suspendue : même réponse, sans détail.
         return None
 
@@ -51,10 +54,9 @@ class EventsConsumer(JsonWebsocketConsumer):
             self.close(code=NOT_FOUND)
             return
         self.membership_id = membership_id
-        self.joined = [
-            events.group_for(self.organisation_id, events.ORGANISATION),
-            events.group_for(self.organisation_id, events.member(membership_id)),
-        ]
+        self.joined = [events.group_for(self.organisation_id, events.ORGANISATION)]
+        if not str(membership_id).startswith("support-"):
+            self.joined.append(events.group_for(self.organisation_id, events.member(membership_id)))
         for group in self.joined:
             async_to_sync(self.channel_layer.group_add)(group, self.channel_name)
 
@@ -66,7 +68,8 @@ class EventsConsumer(JsonWebsocketConsumer):
         """Le navigateur n'envoie rien : ce canal est en lecture seule."""
 
     def event(self, message):
-        if authorise(_fresh(self.scope.get("user")), self.organisation_id) != self.membership_id:
+        key = authorise(_fresh(self.scope.get("user")), self.organisation_id)
+        if key is None or str(key) != str(self.membership_id):
             self.send_json({"type": "access.revoked"})
             self.close(code=FORBIDDEN)
             return

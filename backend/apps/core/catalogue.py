@@ -126,6 +126,9 @@ CORE_MENUS = [
     ("menu.roles", "/roles", "role.view", 40),
     ("menu.legalEntities", "/entites", "legal_entity.view", 50),
     ("menu.settings", "/parametres", "organisation_setting.view", 60),
+    ("menu.organisation", "/organisation", "organisation.view", 5),
+    ("menu.audit", "/journal", "audit.view", 70),
+    ("menu.support", "/support", "support_access.grant", 80),
 ]
 
 E = ESTABLISHMENT
@@ -292,6 +295,20 @@ def _build():
 
 
 MODULES, PERMISSIONS, SETTINGS, SEQUENCES = _build()
+
+
+# Droits de l'équipe Nodinno, distincts du catalogue client : aucun rôle client ne peut les
+# contenir (spécifications 4.4 et table platform_staff_permission).
+PLATFORM_PERMISSIONS = {
+    "platform_organisation.view": "Voir les organisations",
+    "platform_organisation.manage": "Créer, modifier, suspendre ou résilier une organisation",
+    "platform_subscription.manage": "Ouvrir ou fermer des modules",
+    "platform_support.request": "Demander un accès support",
+    "platform_staff.manage": "Gérer le personnel Nodinno",
+    "platform_user.disable": "Désactiver une identité",
+    "platform_setting.manage": "Régler les valeurs de la plateforme",
+    "platform_audit.view": "Consulter l'audit de la plateforme",
+}
 
 
 def is_reading(code: str) -> bool:
