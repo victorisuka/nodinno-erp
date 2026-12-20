@@ -73,7 +73,9 @@ avant d'accéder à l'administration. Une organisation créée avant le lot 3 n'
 repartir d'une base vide.
 
 L'établissement est créé en brouillon. L'administrateur active ensuite ses modules et le met en
-service depuis l'écran Établissements. Le module `demo` est fictif : il sert à vérifier
+service depuis l'écran Établissements. Le temps réel (menus et droits mis à jour sans
+recharger) passe par le worker Celery : il doit tourner, avec Redis, pour que les écrans
+ouverts soient prévenus. Le module `demo` est fictif : il sert à vérifier
 l'activation et la désactivation (décision 0005).
 
 Hors debug, définir aussi `DJANGO_FIELD_ENCRYPTION_KEY`, `FRONTEND_URL` et les variables `EMAIL_*`.

@@ -24,3 +24,10 @@ class TenantTask(Task):
 @shared_task(autoretry_for=(OSError,), retry_backoff=True, max_retries=5)
 def send_email(recipient: str, subject: str, body: str) -> None:
     send_mail(subject, body, None, [recipient])
+
+
+@shared_task(base=TenantTask)
+def dispatch_events() -> int:
+    from .services import events
+
+    return events.dispatch()

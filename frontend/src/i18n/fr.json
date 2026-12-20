@@ -170,7 +170,8 @@
     "legalEntities": "Entités juridiques",
     "demo": {
       "notes": "Notes de démonstration"
-    }
+    },
+    "settings": "Paramètres"
   },
   "context": {
     "establishment": "Établissement actif",
@@ -267,5 +268,48 @@
     "none": "Aucune note.",
     "add": "Ajouter la note",
     "text": "Note"
+  },
+  "settings": {
+    "passwordMinLength": "Longueur minimale des mots de passe",
+    "maxLoginAttempts": "Tentatives de connexion avant verrouillage",
+    "sessionTimeout": "Déconnexion après inactivité (minutes)",
+    "dateFormat": "Format des dates",
+    "auditRetention": "Conservation du journal d'audit (mois)",
+    "demoWelcome": "Texte de la note de bienvenue (démonstration)",
+    "demoApiKey": "Clé d'accès (démonstration, secrète)",
+    "inherit": "Hérité : {{value}}",
+    "lock": "Verrouiller pour les établissements",
+    "effective": "Valeur appliquée : {{value}} ({{origin}})",
+    "lockedAbove": "verrouillé par un niveau supérieur",
+    "stricter": "règle de sécurité : se durcit, ne s'assouplit pas",
+    "none": "Aucun paramètre à ce niveau.",
+    "saved": "Paramètres enregistrés.",
+    "origin": {
+      "defaut": "valeur par défaut",
+      "plateforme": "plateforme",
+      "organisation": "organisation",
+      "etablissement": "établissement"
+    }
+  },
+  "sequences": {
+    "title": "Numérotation",
+    "none": "Aucun module actif ne numérote de pièces ici.",
+    "invoice": "Factures",
+    "demoNote": "Notes de démonstration",
+    "detail": "Exercice {{period}} · {{used}} numéro(s) attribué(s)",
+    "fiscal": "pièce fiscale : continue et sans trou",
+    "type": "Type de pièce",
+    "pattern": "Format ({ETB}, {YYYY}, {YY}, {N})",
+    "padding": "Nombre de chiffres"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "link": "Notifications ({{count}} non lues)",
+    "none": "Aucune notification.",
+    "markRead": "Tout marquer comme lu",
+    "kinds": {
+      "role.assigned": "Le rôle {{role}} vous a été attribué.",
+      "role.removed": "Le rôle {{role}} vous a été retiré."
+    }
   }
 }

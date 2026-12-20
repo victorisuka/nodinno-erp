@@ -9,6 +9,10 @@ import {
   type Establishment,
   type ModuleState,
 } from './api'
+import {
+  EstablishmentSequences,
+  EstablishmentSettings,
+} from '@/features/settings/EstablishmentSections'
 import { AdminPage } from './shared'
 
 /** E17 : fiche établissement (général, cycle de vie, modules). */
@@ -28,6 +32,8 @@ export function EstablishmentPage() {
           <General key={establishment.data.version} establishment={establishment.data} />
           <Lifecycle establishment={establishment.data} />
           <Modules establishment={establishment.data} />
+          <EstablishmentSettings id={establishment.data.id} />
+          <EstablishmentSequences id={establishment.data.id} />
         </>
       )}
     </AdminPage>

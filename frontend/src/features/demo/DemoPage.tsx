@@ -27,6 +27,7 @@ export function DemoPage() {
       <ul className="divide-y">
         {notes.data?.map((note) => (
           <li key={note.id} className="py-2">
+            <code className="mr-2 text-sm">{note.number}</code>
             {note.text}
           </li>
         ))}

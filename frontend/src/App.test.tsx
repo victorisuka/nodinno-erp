@@ -168,3 +168,43 @@ test('un module inactif affiche le refus du serveur', async () => {
   fireEvent.change(screen.getByLabelText('Établissement actif'), { target: { value: 'e1' } })
   expect((await screen.findByRole('alert')).textContent).toBe('Module inactif.')
 })
+
+class FakeSocket {
+  static last: FakeSocket | null = null
+  url: string
+  onopen: (() => void) | null = null
+  onmessage: ((message: { data: string }) => void) | null = null
+  onclose: ((closing: { code: number }) => void) | null = null
+  constructor(url: string) {
+    this.url = url
+    FakeSocket.last = this
+  }
+  close() {}
+}
+
+test('un changement de droit annoncé en direct met l’écran à jour sans recharger', async () => {
+  vi.stubGlobal('WebSocket', FakeSocket)
+  const replies: Record<string, Reply> = {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context()],
+  }
+  open('/', replies)
+  await screen.findByLabelText('Établissement actif')
+  expect(screen.queryByRole('link', { name: 'Utilisateurs' })).toBeNull()
+  expect(FakeSocket.last?.url).toContain('/ws/v1/events?organisation=a')
+  replies['GET /api/v1/me/context'] = [200, context('user.view')]
+  FakeSocket.last?.onmessage?.({ data: JSON.stringify({ type: 'permissions.changed' }) })
+  expect(await screen.findByRole('link', { name: 'Utilisateurs' })).toBeTruthy()
+})
+
+test('un accès retiré en direct ramène à l’accueil', async () => {
+  vi.stubGlobal('WebSocket', FakeSocket)
+  open('/utilisateurs', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context('user.view')],
+    'GET /api/v1/users?search=&page=1': [200, { count: 0, next: null, results: [] }],
+  })
+  await screen.findByText('Aucun utilisateur.')
+  FakeSocket.last?.onclose?.({ code: 4403 })
+  expect(await screen.findByRole('heading', { name: 'Groupe A' })).toBeTruthy()
+})

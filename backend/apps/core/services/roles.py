@@ -23,7 +23,7 @@ from ..models import (
     RoleGroup,
     RolePermission,
 )
-from . import audit, rights
+from . import audit, notifications, rights
 from .rights import EVERYWHERE
 
 
@@ -247,6 +247,7 @@ def assign(
                 "establishments": sorted(str(i) for i in ids),
             },
         )
+        notifications.notify(membership.pk, "role.assigned", role=role.name)
         rights.invalidate()
     return assignment
 
@@ -294,4 +295,5 @@ def revoke_assignment(assignment_id, *, actor) -> None:
         assignment.revoked_at = timezone.now()
         assignment.save()
         audit.record("role.unassign", assignment, before=audit.snapshot(assignment))
+        notifications.notify(assignment.membership_id, "role.removed", role=assignment.role.name)
         rights.invalidate()

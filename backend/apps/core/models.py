@@ -463,3 +463,102 @@ class RoleAssignmentEstablishment(TenantModel):
 
     def __str__(self):
         return f"{self.assignment_id} : {self.establishment_id}"
+
+
+class PlatformSetting(UUIDModel):
+    """Valeur fixée par la plateforme pour tous les clients ; ne contient aucune donnée cliente."""
+
+    key = models.CharField(max_length=100, unique=True)
+    value = models.JSONField()
+    is_locked = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.key
+
+
+class SettingValue(TenantModel):
+    """Valeur d'organisation (établissement vide) ou d'établissement (RG-PAR-01)."""
+
+    key = models.CharField(max_length=100)
+    establishment = models.ForeignKey(
+        Establishment, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    value = models.JSONField()
+    is_locked = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "key"],
+                condition=models.Q(establishment__isnull=True),
+                name="setting_value_organisation",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "key", "establishment"],
+                condition=models.Q(establishment__isnull=False),
+                name="setting_value_establishment",
+            ),
+        ]
+
+    def __str__(self):
+        return self.key
+
+
+class NumberSequence(TenantModel):
+    """Compteur d'un type de pièce, par établissement et par exercice."""
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    document_type = models.CharField(max_length=60)
+    period = models.CharField(max_length=20, blank=True)
+    pattern = models.CharField(max_length=60)
+    padding = models.PositiveSmallIntegerField(default=5)
+    last_number = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["establishment", "document_type", "period"], name="number_sequence"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(padding__range=(1, 12)), name="number_sequence_padding"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.document_type} {self.period}"
+
+
+class Notification(TenantModel):
+    """Message pour une personne, toujours dans une organisation ; texte traduit à l'écran."""
+
+    membership = models.ForeignKey(Membership, on_delete=models.PROTECT, related_name="+")
+    kind = models.CharField(max_length=60)
+    params = models.JSONField(default=dict)
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["organisation", "membership", "-created_at"], name="notification_member"
+            )
+        ]
+
+    def __str__(self):
+        return self.kind
+
+
+class OutboxEvent(TenantModel):
+    """Événement écrit avec l'action métier : ni perdu, ni émis pour une action annulée."""
+
+    kind = models.CharField(max_length=60)
+    # "org" pour toute l'organisation, ou "member.<adhésion>" pour une personne.
+    audience = models.CharField(max_length=80)
+    payload = models.JSONField(default=dict)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        indexes = [models.Index(fields=["organisation", "sent_at"], name="outbox_pending")]
+
+    def __str__(self):
+        return self.kind

@@ -91,11 +91,33 @@ def complete_login(user: User) -> None:
         audit.record("user.login", user)
 
 
+def required_length(user: User) -> int:
+    """security.password_min_length le plus strict parmi les organisations de la personne."""
+    from . import parameters
+
+    with tenant_context(user_id=user.pk):
+        organisation_ids = list(
+            Membership.unscoped.filter(
+                status__in=[Membership.Status.ACTIVE, Membership.Status.INVITED]
+            ).values_list("organisation_id", flat=True)
+        )
+    lengths = [parameters.definition("security.password_min_length").default]
+    for organisation_id in organisation_ids:
+        with tenant_context(organisation_id=organisation_id, user_id=user.pk):
+            lengths.append(parameters.get("security.password_min_length"))
+    return max(lengths)
+
+
 def check_new_password(password: str, user: User) -> None:
     try:
         validate_password(password, user)
     except DjangoValidationError as error:
         raise ValidationError({"password": error.messages}) from None
+    minimum = required_length(user)
+    if len(password) < minimum:
+        raise ValidationError(
+            {"password": [f"Votre organisation exige au moins {minimum} caractères."]}
+        )
 
 
 def _store_password(user: User, password: str) -> None:

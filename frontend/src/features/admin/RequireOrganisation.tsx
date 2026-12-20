@@ -6,6 +6,7 @@ import { ApiError, request } from '@/api/client'
 import { ErrorMessage, Page } from '@/components/ui'
 import { useActiveEstablishment, useChosen } from '@/features/account/store'
 import type { Me } from '@/features/auth/api'
+import { useLiveEvents } from '@/features/live/useLiveEvents'
 import { Organisation, type Context } from './api'
 import { Select } from './shared'
 
@@ -29,6 +30,7 @@ export function RequireOrganisation({
     enabled: !!organisationId,
   })
   const lost = context.error instanceof ApiError && context.error.status === 404
+  useLiveEvents(context.data ? organisationId : undefined)
   useEffect(() => {
     // L'établissement choisi n'est plus accessible : on revient à l'organisation seule.
     if (lost && organisationId && establishmentId) chooseEstablishment(organisationId, null)

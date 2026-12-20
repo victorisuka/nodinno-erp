@@ -14,12 +14,17 @@ from django.conf import settings
 from .manifest import (
     BAR,
     ESTABLISHMENT,
+    ESTABLISHMENT_LEVEL,
     EVENTS,
     HOTEL,
     ORGANISATION,
+    ORGANISATION_LEVEL,
+    PLATFORM_LEVEL,
     RESTAURANT,
     Manifest,
     Permission,
+    SequenceType,
+    Setting,
     declare,
 )
 
@@ -52,6 +57,67 @@ _CORE = [
     *declare(SHARED, ESTABLISHMENT, "invoice", "view create cancel discount", (), ("discount",)),
 ]
 
+PLA, ORG, EST = PLATFORM_LEVEL, ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL
+# Paramètres du CORE (spécifications 3.9). La plateforme fixe ses valeurs par commande.
+_CORE_SETTINGS = [
+    Setting(
+        "security.password_min_length",
+        CORE,
+        "settings.passwordMinLength",
+        "integer",
+        12,
+        (PLA, ORG),
+        minimum=12,
+        maximum=128,
+        stricter="higher",
+    ),
+    Setting(
+        "security.max_login_attempts",
+        CORE,
+        "settings.maxLoginAttempts",
+        "integer",
+        5,
+        (PLA, ORG),
+        minimum=3,
+        maximum=20,
+        stricter="lower",
+    ),
+    Setting(
+        "security.session_timeout_minutes",
+        CORE,
+        "settings.sessionTimeout",
+        "integer",
+        60,
+        (PLA, ORG, EST),
+        minimum=5,
+        maximum=1440,
+        stricter="lower",
+    ),
+    Setting(
+        "locale.date_format",
+        CORE,
+        "settings.dateFormat",
+        "choice",
+        "DD/MM/YYYY",
+        (PLA, ORG, EST),
+        choices=("DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"),
+    ),
+    Setting(
+        "audit.retention_months",
+        CORE,
+        "settings.auditRetention",
+        "integer",
+        24,
+        (PLA, ORG),
+        minimum=12,
+        maximum=120,
+        stricter="higher",
+    ),
+]
+_SHARED_SEQUENCES = [
+    SequenceType("invoice", SHARED, "sequences.invoice", "FAC-{ETB}-{YYYY}-{N}", 6, fiscal=True),
+]
+
 # Menus du CORE : des écrans d'organisation, sans contrôle de module.
 CORE_MENUS = [
     ("menu.establishments", "/etablissements", "establishment.view", 10),
@@ -59,6 +125,7 @@ CORE_MENUS = [
     ("menu.users", "/utilisateurs", "user.view", 30),
     ("menu.roles", "/roles", "role.view", 40),
     ("menu.legalEntities", "/entites", "legal_entity.view", 50),
+    ("menu.settings", "/parametres", "organisation_setting.view", 60),
 ]
 
 E = ESTABLISHMENT
@@ -189,6 +256,17 @@ def _index(permissions, modules):
     return by_code
 
 
+def _keyed(items, kind, modules):
+    """Une clé appartient à un seul module déclaré (même règle que les permissions)."""
+    result = {}
+    for item in items:
+        key = getattr(item, "key", None) or item.code
+        if key in result or item.module not in (CORE, SHARED, *modules):
+            raise RuntimeError(f"{kind} en doublon ou de module inconnu : {key}")
+        result[key] = item
+    return result
+
+
 def _build():
     modules = {}
     for manifest in [*_BUILT_IN, *_app_manifests()]:
@@ -198,11 +276,22 @@ def _build():
             raise RuntimeError(f"{manifest.code} déclare une permission d'un autre module")
         modules[manifest.code] = manifest
     _check_graph(modules)
+    for manifest in modules.values():
+        if any(i.module != manifest.code for i in (*manifest.settings, *manifest.sequences)):
+            raise RuntimeError(f"{manifest.code} déclare un élément d'un autre module")
     permissions = [*_CORE, *(p for m in modules.values() for p in m.permissions)]
-    return modules, _index(permissions, modules)
+    settings_ = _keyed(
+        [*_CORE_SETTINGS, *(s for m in modules.values() for s in m.settings)], "Paramètre", modules
+    )
+    sequences = _keyed(
+        [*_SHARED_SEQUENCES, *(s for m in modules.values() for s in m.sequences)],
+        "Numérotation",
+        modules,
+    )
+    return modules, _index(permissions, modules), settings_, sequences
 
 
-MODULES, PERMISSIONS = _build()
+MODULES, PERMISSIONS, SETTINGS, SEQUENCES = _build()
 
 
 def is_reading(code: str) -> bool:

@@ -8,5 +8,10 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   // changeOrigin désactivé : Django compare l'origine à l'hôte pour le contrôle CSRF.
-  server: { proxy: { '/api': { target: 'http://127.0.0.1:8000', changeOrigin: false } } },
+  server: {
+    proxy: {
+      '/api': { target: 'http://127.0.0.1:8000', changeOrigin: false },
+      '/ws': { target: 'ws://127.0.0.1:8000', ws: true, changeOrigin: false },
+    },
+  },
 })

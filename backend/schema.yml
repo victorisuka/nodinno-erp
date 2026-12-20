@@ -767,6 +767,88 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/establishments/{id}/sequences:
+    get:
+      operationId: establishments_sequences_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - establishments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Sequence'
+          description: ''
+    patch:
+      operationId: establishments_sequences_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - establishments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSequenceInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSequenceInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSequenceInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Sequence'
+          description: ''
   /api/v1/establishments/{id}/suspend:
     post:
       operationId: establishments_suspend_create
@@ -1128,6 +1210,66 @@ paths:
         n'est accepté.
       tags:
       - me
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/me/notifications:
+    get:
+      operationId: me_notifications_retrieve
+      description: Notifications de la personne dans l'organisation du contexte.
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPage'
+          description: ''
+  /api/v1/me/notifications/read:
+    post:
+      operationId: me_notifications_read_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReadInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReadInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReadInput'
       security:
       - cookieAuth: []
       responses:
@@ -1555,6 +1697,158 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Role'
+          description: ''
+  /api/v1/settings/establishments/{id}:
+    get:
+      operationId: settings_establishments_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - settings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Setting'
+          description: ''
+    patch:
+      operationId: settings_establishments_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - settings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSettingsInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSettingsInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSettingsInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Setting'
+          description: ''
+  /api/v1/settings/organisation:
+    get:
+      operationId: settings_organisation_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - settings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Setting'
+          description: ''
+    patch:
+      operationId: settings_organisation_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - settings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSettingsInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSettingsInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSettingsInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Setting'
           description: ''
   /api/v1/users:
     get:
@@ -2767,6 +3061,9 @@ components:
           type: string
           format: uuid
           readOnly: true
+        number:
+          type: string
+          readOnly: true
         text:
           type: string
           maxLength: 500
@@ -2777,7 +3074,54 @@ components:
       required:
       - created_at
       - id
+      - number
       - text
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          type: string
+          maxLength: 60
+        params: {}
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - kind
+    NotificationPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        unread:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+      required:
+      - count
+      - next
+      - previous
+      - results
+      - unread
     Organisation:
       type: object
       properties:
@@ -2980,6 +3324,29 @@ components:
           type: array
           items:
             type: string
+    PatchedSequenceInput:
+      type: object
+      properties:
+        document_type:
+          type: string
+        pattern:
+          type: string
+          maxLength: 60
+        padding:
+          type: integer
+          maximum: 12
+          minimum: 1
+    PatchedSettingsInput:
+      type: object
+      properties:
+        values:
+          type: object
+          additionalProperties:
+            nullable: true
+        locks:
+          type: object
+          additionalProperties:
+            type: boolean
     PatchedUserEdit:
       type: object
       properties:
@@ -3025,6 +3392,14 @@ components:
       - name
       - status
       - type
+    ReadInput:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
     Reset:
       type: object
       properties:
@@ -3122,6 +3497,90 @@ components:
       description: |-
         * `organisation` - organisation
         * `etablissements` - etablissements
+    Sequence:
+      type: object
+      properties:
+        document_type:
+          type: string
+        label:
+          type: string
+        fiscal:
+          type: boolean
+        period:
+          type: string
+        pattern:
+          type: string
+        padding:
+          type: integer
+        last_number:
+          type: integer
+        next:
+          type: string
+      required:
+      - document_type
+      - fiscal
+      - label
+      - last_number
+      - next
+      - padding
+      - pattern
+      - period
+    Setting:
+      type: object
+      properties:
+        key:
+          type: string
+        module:
+          type: string
+        label:
+          type: string
+        type:
+          type: string
+        default:
+          nullable: true
+        minimum:
+          type: integer
+          nullable: true
+        maximum:
+          type: integer
+          nullable: true
+        choices:
+          type: array
+          items:
+            type: string
+        stricter:
+          type: string
+          nullable: true
+        levels:
+          type: array
+          items:
+            type: string
+        value:
+          nullable: true
+        origin:
+          type: string
+        own:
+          nullable: true
+        locked:
+          type: boolean
+        locked_above:
+          type: boolean
+      required:
+      - choices
+      - default
+      - key
+      - label
+      - levels
+      - locked
+      - locked_above
+      - maximum
+      - minimum
+      - module
+      - origin
+      - own
+      - stricter
+      - type
+      - value
     Setup:
       type: object
       properties:

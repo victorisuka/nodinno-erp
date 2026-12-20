@@ -16,7 +16,7 @@ from .. import catalogue
 from ..context import current
 from ..errors_identity import Refused
 from ..models import Establishment, EstablishmentModule, Organisation, OrganisationModule
-from . import audit, rights
+from . import audit, events, rights
 
 logger = logging.getLogger(__name__)
 
@@ -227,6 +227,10 @@ def _set(row, state, action) -> None:
     row.state = state
     row.save()
     audit.record(action, row, before=before, after={"state": state})
+    events.emit(
+        "module.state_changed",
+        payload={"establishment_id": str(row.establishment_id), "module": row.module_code},
+    )
 
 
 def activate(establishment_id, code: str, *, with_dependencies=False) -> list[str]:

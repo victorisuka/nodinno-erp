@@ -38,6 +38,45 @@ class Menu:
     order: int = 100
 
 
+# Niveaux d'un paramètre (spécifications 3.9).
+PLATFORM_LEVEL = "plateforme"
+ORGANISATION_LEVEL = "organisation"
+ESTABLISHMENT_LEVEL = "etablissement"
+
+
+@dataclass(frozen=True)
+class Setting:
+    """Définition d'un paramètre ; `label` est une clé de traduction.
+
+    `stricter` vaut "higher" ou "lower" pour une règle de sécurité : un niveau inférieur peut la
+    durcir, jamais l'assouplir (RG-PAR-05).
+    """
+
+    key: str
+    module: str
+    label: str
+    type: str  # integer, boolean, text, choice, secret
+    default: object
+    levels: tuple
+    minimum: int | None = None
+    maximum: int | None = None
+    choices: tuple = ()
+    stricter: str | None = None
+
+
+@dataclass(frozen=True)
+class SequenceType:
+    """Type de pièce numérotée. Une pièce fiscale est continue et sans trou."""
+
+    code: str
+    module: str
+    label: str
+    pattern: str = "{ETB}-{YYYY}-{N}"
+    padding: int = 5
+    fiscal: bool = False
+    yearly: bool = True
+
+
 @dataclass(frozen=True)
 class Manifest:
     code: str
@@ -52,6 +91,8 @@ class Manifest:
     bills: bool = False
     permissions: tuple = ()
     menus: tuple = ()
+    settings: tuple = ()
+    sequences: tuple = ()
     # Prépare les données par défaut d'un établissement ; doit pouvoir être rejoué.
     initialise: Callable | None = field(default=None, compare=False)
     # Opérations en cours qui empêchent de désactiver le module ou de fermer l'établissement.

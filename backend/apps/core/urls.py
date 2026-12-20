@@ -3,6 +3,7 @@ from django.urls import path
 from . import admin_views as admin
 from . import auth_views as auth
 from . import establishment_views as places
+from . import settings_views as config
 from . import views
 
 urlpatterns = [
@@ -117,5 +118,24 @@ urlpatterns = [
         "legal-entities/<uuid:pk>/archive",
         views.LegalEntityArchiveView.as_view(),
         name="legal-entity-archive",
+    ),
+    path("me/notifications", config.NotificationListView.as_view(), name="me-notifications"),
+    path(
+        "me/notifications/read", config.NotificationReadView.as_view(), name="me-notifications-read"
+    ),
+    path(
+        "settings/organisation",
+        config.OrganisationSettingsView.as_view(),
+        name="settings-organisation",
+    ),
+    path(
+        "settings/establishments/<uuid:pk>",
+        config.EstablishmentSettingsView.as_view(),
+        name="settings-establishment",
+    ),
+    path(
+        "establishments/<uuid:pk>/sequences",
+        config.SequencesView.as_view(),
+        name="establishment-sequences",
     ),
 ]

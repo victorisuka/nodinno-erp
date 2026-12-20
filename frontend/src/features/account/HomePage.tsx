@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router'
 import { Button, ErrorMessage, Page } from '@/components/ui'
 import { useOrganisation, useOrgQuery, type Setup } from '@/features/admin/api'
 import { RequireOrganisation } from '@/features/admin/RequireOrganisation'
+import { NotificationsLink } from '@/features/settings/NotificationsPage'
 import { post, type Me } from '@/features/auth/api'
 import { useActiveOrganisation, useChosen } from './store'
 
@@ -47,6 +48,7 @@ export function HomePage({ me }: { me: Me }) {
       {active && (
         <RequireOrganisation me={me} embedded>
           <SetupSteps />
+          <NotificationsLink />
           <Menus />
         </RequireOrganisation>
       )}

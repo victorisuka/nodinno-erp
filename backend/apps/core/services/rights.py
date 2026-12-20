@@ -194,3 +194,7 @@ def for_membership(membership_id) -> Rights:
 def invalidate() -> None:
     """À appeler à chaque changement de rôle, d'affectation, d'établissement ou de module."""
     Organisation.objects.filter(pk=current().organisation_id).update(permissions_version=uuid4())
+    # Les écrans ouverts rechargent leur contexte après validation (RG-ROL-06).
+    from . import events
+
+    events.emit("permissions.changed")

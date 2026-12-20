@@ -16,6 +16,8 @@ import { HomePage } from '@/features/account/HomePage'
 import { ProfilePage } from '@/features/account/ProfilePage'
 import { useMe, type Me } from '@/features/auth/api'
 import { DemoPage } from '@/features/demo/DemoPage'
+import { NotificationsPage } from '@/features/settings/NotificationsPage'
+import { OrganisationSettingsPage } from '@/features/settings/SettingsPages'
 import { InvitationPage } from '@/features/auth/InvitationPage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { ForgotPasswordPage, ResetPasswordPage } from '@/features/auth/PasswordPages'
@@ -58,6 +60,8 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/modules', ModulesPage],
   ['/entites', LegalEntitiesPage],
   ['/demo', DemoPage],
+  ['/parametres', OrganisationSettingsPage],
+  ['/notifications', NotificationsPage],
 ]
 
 export default function App() {

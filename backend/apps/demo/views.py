@@ -4,14 +4,15 @@ from rest_framework.response import Response
 
 from apps.core.tenant import ESTABLISHMENT_HEADER, HEADER, TenantAPIView
 
+from . import services
 from .models import Note
 
 
 class NoteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Note
-        fields = ["id", "text", "created_at"]
-        read_only_fields = ["id", "created_at"]
+        fields = ["id", "number", "text", "created_at"]
+        read_only_fields = ["id", "number", "created_at"]
 
 
 @extend_schema(
@@ -35,5 +36,5 @@ class NoteListView(TenantAPIView):
     def post(self, request):
         serializer = NoteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        note = serializer.save(establishment_id=self.establishment_id)
+        note = services.add_note(self.establishment_id, serializer.validated_data["text"])
         return Response(NoteSerializer(note).data, status=201)
