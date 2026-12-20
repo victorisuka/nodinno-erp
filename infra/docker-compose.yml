@@ -10,7 +10,7 @@ services:
       - pgdata:/var/lib/postgresql
       - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d nodinno"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d nodinno_erp_db"]
       interval: 5s
       retries: 10
 

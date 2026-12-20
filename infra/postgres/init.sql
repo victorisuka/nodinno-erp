@@ -5,4 +5,4 @@ CREATE ROLE nodinno_owner LOGIN PASSWORD 'nodinno_owner_dev' CREATEDB NOSUPERUSE
 CREATE ROLE nodinno_app LOGIN PASSWORD 'nodinno_dev' NOSUPERUSER NOBYPASSRLS;
 -- Permet aux tests de prendre l'identité de l'application, sans hériter de ses droits.
 GRANT nodinno_app TO nodinno_owner WITH INHERIT FALSE, SET TRUE;
-CREATE DATABASE nodinno OWNER nodinno_owner;
+CREATE DATABASE nodinno_erp_db OWNER nodinno_owner;

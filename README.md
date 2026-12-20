@@ -99,7 +99,7 @@ Vérifier qu'une sauvegarde se restaure sur une base vierge, puis mesurer les te
 (décision 0007) :
 
 ```powershell
-python ..\infra\backup\verifier_sauvegarde.py --base nodinno --port 5432 --utilisateur postgres
+python ..\infra\backup\verifier_sauvegarde.py --base nodinno_erp_db --port 5432 --utilisateur postgres
 ```
 
 ```powershell

@@ -63,7 +63,7 @@ else:
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("POSTGRES_DB", "nodinno"),
+        "NAME": os.environ.get("POSTGRES_DB", "nodinno_erp_db"),
         "USER": DB_USER,
         "PASSWORD": DB_PASSWORD,
         "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
