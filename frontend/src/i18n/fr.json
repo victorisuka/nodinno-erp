@@ -1,0 +1,9 @@
+{
+  "app": { "name": "Nodinno ERP" },
+  "health": {
+    "loading": "Vérification du serveur…",
+    "ok": "Serveur disponible",
+    "error": "Serveur injoignable",
+    "retry": "Réessayer"
+  }
+}

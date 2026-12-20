@@ -1,0 +1,49 @@
+# Nodinno ERP
+
+Cahier des charges : `docs/specs/`. Décisions techniques : `docs/decisions/`.
+
+## Démarrer (PowerShell, depuis la racine)
+
+Prérequis : Python 3.15, Node 26, Docker Desktop démarré.
+
+Services PostgreSQL et Redis. Si le port 5432 est déjà pris par un PostgreSQL local,
+définir `$env:POSTGRES_PORT = "5433"` dans chaque terminal avant de continuer.
+
+```powershell
+docker compose -f infra/docker-compose.yml up -d
+```
+
+API :
+
+```powershell
+cd backend
+py -3.15 -m venv .venv
+.venv\Scripts\Activate.ps1
+$env:AUTOBAHN_USE_NVX = "0"
+pip install -r requirements-dev.txt
+$env:DJANGO_DEBUG = "1"
+python manage.py migrate
+python manage.py runserver
+```
+
+Interface, dans un second terminal : <http://localhost:5173>
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Tâches de fond (Windows exige le pool `solo`), depuis `backend` :
+
+```powershell
+celery -A config worker --pool=solo -l info
+```
+
+## Vérifier
+
+Backend : `ruff check .`, `ruff format --check .`, `pytest`.
+Frontend : `npm run lint`, `npm test`, `npm run build`.
+
+Après un changement d'API : `python manage.py spectacular --file schema.yml --validate`
+dans `backend`, puis `npm run gen:api` dans `frontend`.

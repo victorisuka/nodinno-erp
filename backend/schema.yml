@@ -1,0 +1,43 @@
+openapi: 3.0.3
+info:
+  title: Nodinno ERP API
+  version: 1.0.0
+paths:
+  /api/v1/health/:
+    get:
+      operationId: health_retrieve
+      description: État de l'API et de sa base, sans authentification ni détail interne.
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+components:
+  schemas:
+    Health:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+      required:
+      - status
+    StatusEnum:
+      enum:
+      - ok
+      - unavailable
+      type: string
+      description: |-
+        * `ok` - ok
+        * `unavailable` - unavailable
