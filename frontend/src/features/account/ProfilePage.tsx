@@ -6,6 +6,7 @@ import { Field, Form, Page } from '@/components/ui'
 import type { Me } from '@/features/auth/api'
 import { ChangePasswordForm } from './ChangePasswordForm'
 import { MfaSection } from './MfaSection'
+import { SessionsSection } from './SessionsSection'
 
 /** E07 : mon profil. */
 export function ProfilePage({ me }: { me: Me }) {
@@ -51,6 +52,10 @@ export function ProfilePage({ me }: { me: Me }) {
       <section className="space-y-3">
         <h2 className="text-lg font-medium">{t('mfa.title')}</h2>
         <MfaSection enabled={me.mfa_enabled} />
+      </section>
+      <section className="space-y-3">
+        <h2 className="text-lg font-medium">{t('sessions.title')}</h2>
+        <SessionsSection />
       </section>
     </Page>
   )

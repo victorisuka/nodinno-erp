@@ -11,6 +11,7 @@ from datetime import date
 import pytest
 from django.conf import settings
 from django.test import Client, override_settings
+from django.utils import timezone
 
 from apps.core import catalogue, realtime
 from apps.core.context import platform_context, tenant_context
@@ -23,6 +24,7 @@ from apps.core.services import (
     parameters,
     roles,
     sequences,
+    sessions,
     support,
     users,
 )
@@ -96,7 +98,7 @@ SENSITIVE_ACTIONS = {
     "setting.edit": "setting.edit",
     "sequence.edit": "sequence.edit",
     "audit.export": "audit.export",
-    "session.revoke": None,
+    "session.revoke": "session.revoke",
     "support_access.grant": "support_access.grant",
     "support_access.revoke": "support_access.revoke",
 }
@@ -156,6 +158,10 @@ def test_every_sensitive_action_is_audited_with_before_and_after(tenants, client
         access = _support_request(alpha)
         support.grant(access.pk)
         support.revoke(access.pk)
+        from apps.core.models import UserSession
+
+        UserSession.objects.create(user=alpha.user, key_hash="x" * 64, last_seen_at=timezone.now())
+        sessions.revoke(alpha.user.pk)
         establishments.suspend(hotel.pk)
         establishments.close(hotel.pk)
 

@@ -614,3 +614,22 @@ class SupportAccess(TenantModel):
 
     def __str__(self):
         return f"{self.level} {self.status}"
+
+
+class UserSession(models.Model):
+    """Connexion d'une personne (spécifications 3.10). Seule l'empreinte de la clé est gardée."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    key_hash = models.CharField(max_length=64, unique=True)
+    user_agent = models.CharField(max_length=300, blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_seen_at = models.DateTimeField()
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "-last_seen_at"], name="user_session_recent")]
+
+    def __str__(self):
+        return f"session {self.user_id}"

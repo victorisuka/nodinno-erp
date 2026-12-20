@@ -37,6 +37,9 @@ export function RequireOrganisation({
   }, [lost, organisationId, establishmentId, chooseEstablishment])
 
   if (!organisationId) return <Navigate to="/" replace />
+  if (context.error instanceof ApiError && context.error.code === 'SESSION_EXPIREE') {
+    return <Navigate to="/connexion" replace />
+  }
   if (context.isPending) return <p role="status">{t('common.loading')}</p>
   if (!context.data) {
     const needsMfa = context.error instanceof ApiError && context.error.code === 'MFA_REQUISE'

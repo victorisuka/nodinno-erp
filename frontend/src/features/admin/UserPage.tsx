@@ -144,6 +144,44 @@ export function UserPage() {
           ))}
         </ul>
       </section>
+      {can('session.view') && <MemberSessions id={id} self={self} />}
     </AdminPage>
+  )
+}
+
+function MemberSessions({ id, self }: { id: string; self: boolean }) {
+  const { t } = useTranslation()
+  const { can } = useOrganisation()
+  const sessions = useOrgQuery<{ id: string; user_agent: string; last_seen_at: string }[]>(
+    `users/${id}/sessions`,
+  )
+  const revoke = useOrgMutation<{ revoked: number }, void>(() => ({
+    path: `users/${id}/sessions/revoke`,
+  }))
+  return (
+    <section className="space-y-2">
+      <h2 className="text-lg font-medium">{t('sessions.title')}</h2>
+      {sessions.data?.length === 0 && <p>{t('sessions.none')}</p>}
+      <ul className="divide-y text-sm">
+        {sessions.data?.map((session) => (
+          <li key={session.id} className="py-1">
+            {session.user_agent || t('sessions.unknownDevice')} ·{' '}
+            {t('sessions.lastSeen', { date: new Date(session.last_seen_at).toLocaleString() })}
+          </li>
+        ))}
+      </ul>
+      {!self && can('session.revoke') && !!sessions.data?.length && (
+        <Button
+          className="bg-red-800"
+          disabled={revoke.isPending}
+          onClick={() => {
+            if (window.confirm(t('sessions.confirmAll'))) revoke.mutate()
+          }}
+        >
+          {t('sessions.closeAll')}
+        </Button>
+      )}
+      <ErrorMessage error={sessions.error ?? revoke.error} />
+    </section>
   )
 }

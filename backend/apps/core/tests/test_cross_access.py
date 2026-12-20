@@ -80,6 +80,8 @@ CLIENT_ROUTES = {
     "user-resend": ("membership", {"post": {}}),
     "user-reset-password": ("membership", {"post": {}}),
     "user-effective": ("membership", {"get": None}),
+    "user-sessions": ("membership", {"get": None}),
+    "user-sessions-revoke": ("membership", {"post": {}}),
     "user-assignments": ("membership", {"get": None, "post": ASSIGNMENT_BODY}),
     "assignment-detail": ("assignment", {"delete": {}}),
     "role-list": (None, {"get": None, "post": None}),
@@ -109,6 +111,8 @@ IDENTITY_ROUTES = {
     "auth-invitation",
     "me",
     "me-mfa",
+    "me-sessions",
+    "me-session",
 }
 # None : schéma OpenAPI, exposé en debug seulement.
 PUBLIC_ROUTES = IDENTITY_ROUTES | {"health", None}

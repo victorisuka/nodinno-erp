@@ -14,7 +14,7 @@ from ..models import Membership, Organisation, PasswordResetToken, User
 from . import audit, mail
 from .tokens import digest, new_token
 
-MAX_ATTEMPTS = 5
+MAX_ATTEMPTS = 5  # Valeur par défaut ; chaque organisation peut l'abaisser.
 LOCK_DURATION = timedelta(minutes=15)
 RESET_LIFETIME = timedelta(minutes=30)
 
@@ -51,7 +51,7 @@ def register_failure(user: User) -> None:
     with tenant_context(user_id=user.pk):
         locked = User.objects.select_for_update().get(pk=user.pk)
         locked.failed_attempts += 1
-        if locked.failed_attempts >= MAX_ATTEMPTS:
+        if locked.failed_attempts >= strictest(locked, "security.max_login_attempts"):
             locked.failed_attempts = 0
             locked.locked_until = timezone.now() + LOCK_DURATION
             audit.record("user.lock", locked)
@@ -91,21 +91,29 @@ def complete_login(user: User) -> None:
         audit.record("user.login", user)
 
 
-def required_length(user: User) -> int:
-    """security.password_min_length le plus strict parmi les organisations de la personne."""
+def strictest(user: User, key: str):
+    """Règle de sécurité la plus stricte parmi les organisations de la personne.
+
+    L'identité est commune à toutes ses organisations (D4) : chacune peut durcir la règle.
+    """
     from . import parameters
 
+    definition = parameters.definition(key)
     with tenant_context(user_id=user.pk):
         organisation_ids = list(
             Membership.unscoped.filter(
                 status__in=[Membership.Status.ACTIVE, Membership.Status.INVITED]
             ).values_list("organisation_id", flat=True)
         )
-    lengths = [parameters.definition("security.password_min_length").default]
+    values = [definition.default]
     for organisation_id in organisation_ids:
         with tenant_context(organisation_id=organisation_id, user_id=user.pk):
-            lengths.append(parameters.get("security.password_min_length"))
-    return max(lengths)
+            values.append(parameters.get(key))
+    return max(values) if definition.stricter == "higher" else min(values)
+
+
+def required_length(user: User) -> int:
+    return strictest(user, "security.password_min_length")
 
 
 def check_new_password(password: str, user: User) -> None:

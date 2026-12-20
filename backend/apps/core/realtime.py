@@ -12,14 +12,14 @@ from asgiref.sync import async_to_sync
 from channels.generic.websocket import JsonWebsocketConsumer
 
 from .context import tenant_context
-from .services import events, mfa, rights
+from .services import events, mfa, rights, sessions
 
 # Codes de fermeture lus par l'interface.
 NOT_FOUND = 4404
 FORBIDDEN = 4403
 
 
-def authorise(user, organisation_id):
+def authorise(user, organisation_id, session_key=None):
     """Adhésion active à cette organisation, ou None (mêmes règles qu'une requête d'API)."""
     from .tenant import enter_organisation
 
@@ -33,6 +33,8 @@ def authorise(user, organisation_id):
             else:
                 held = rights.for_membership(access.membership.pk)
             if held.is_admin and not mfa.is_enabled(user):
+                return None
+            if sessions.is_revoked(session_key):  # Session fermée à distance.
                 return None
             return access.key
     except Exception:  # Introuvable, suspendue : même réponse, sans détail.
@@ -48,7 +50,7 @@ class EventsConsumer(JsonWebsocketConsumer):
             self.organisation_id = None
         self.accept()
         membership_id = self.organisation_id and authorise(
-            self.scope.get("user"), self.organisation_id
+            self.scope.get("user"), self.organisation_id, self.session_key()
         )
         if not membership_id:
             self.close(code=NOT_FOUND)
@@ -60,6 +62,10 @@ class EventsConsumer(JsonWebsocketConsumer):
         for group in self.joined:
             async_to_sync(self.channel_layer.group_add)(group, self.channel_name)
 
+    def session_key(self):
+        session = self.scope.get("session")
+        return getattr(session, "session_key", None)
+
     def disconnect(self, code):
         for group in getattr(self, "joined", []):
             async_to_sync(self.channel_layer.group_discard)(group, self.channel_name)
@@ -68,7 +74,7 @@ class EventsConsumer(JsonWebsocketConsumer):
         """Le navigateur n'envoie rien : ce canal est en lecture seule."""
 
     def event(self, message):
-        key = authorise(_fresh(self.scope.get("user")), self.organisation_id)
+        key = authorise(_fresh(self.scope.get("user")), self.organisation_id, self.session_key())
         if key is None or str(key) != str(self.membership_id):
             self.send_json({"type": "access.revoked"})
             self.close(code=FORBIDDEN)

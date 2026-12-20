@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from uuid import UUID
 
+from django.contrib.auth import logout
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
@@ -21,10 +22,11 @@ from .errors_identity import (
     PasswordRequired,
     PermissionRefused,
     Refused,
+    SessionExpired,
     SupportReadOnly,
 )
 from .models import Establishment, Membership, Organisation, SupportAccess
-from .services import audit, mfa, modules, rights
+from .services import audit, mfa, modules, parameters, rights, sessions
 from .services.legal_entities import VersionConflict
 from .services.support import active_for as active_support
 
@@ -117,6 +119,7 @@ class TenantAPIView(APIView):
         if request.user.must_change_password:
             raise PasswordRequired
         access = enter_organisation(request.user, request.headers.get(HEADER))
+        self.check_inactivity(request)
         membership = self.membership = access.membership
         self.support = access.support
         if self.support is not None:
@@ -137,6 +140,24 @@ class TenantAPIView(APIView):
             self.enter_establishment(membership, code)
         elif code is not None and not self.rights.scope(code):
             self.deny(membership, code or method)
+
+    def check_inactivity(self, request):
+        """security.session_timeout_minutes de l'organisation (ou de l'établissement)."""
+        previous = getattr(request._request, "previous_activity", None)
+        if previous is None:
+            return
+        establishment = request.headers.get(ESTABLISHMENT_HEADER)
+        try:
+            establishment_id = UUID(establishment) if establishment else None
+        except ValueError:
+            establishment_id = None
+        if establishment_id and not Establishment.objects.filter(pk=establishment_id).exists():
+            establishment_id = None
+        minutes = parameters.get("security.session_timeout_minutes", establishment_id)
+        if timezone.now().timestamp() - previous > minutes * 60:
+            sessions.close_current(request._request)
+            logout(request._request)
+            raise SessionExpired
 
     def deny(self, membership, code):
         self._denied = (current().organisation_id, membership, code)

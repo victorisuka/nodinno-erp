@@ -1397,6 +1397,42 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/me/sessions:
+    get:
+      operationId: me_sessions_list
+      description: 'E08 : appareils connectés.'
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Session'
+          description: ''
+  /api/v1/me/sessions/{id}:
+    delete:
+      operationId: me_sessions_destroy
+      description: N'agit que sur la personne connectée ; aucun identifiant d'autrui
+        n'est accepté.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/modules:
     get:
       operationId: modules_list
@@ -2997,6 +3033,70 @@ paths:
               schema:
                 $ref: '#/components/schemas/AssignmentCreated'
           description: ''
+  /api/v1/users/{id}/sessions:
+    get:
+      operationId: users_sessions_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MemberSession'
+          description: ''
+  /api/v1/users/{id}/sessions/revoke:
+    post:
+      operationId: users_sessions_revoke_create
+      description: Ferme toutes les connexions d'un membre, dans toutes ses organisations
+        (identité unique).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revoked'
+          description: ''
   /api/v1/users/{id}/suspend:
     post:
       operationId: users_suspend_create
@@ -3817,6 +3917,29 @@ components:
       - mfa_enabled
       - must_change_password
       - organisations
+    MemberSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_agent:
+          type: string
+        ip_address:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        last_seen_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - id
+      - ip_address
+      - last_seen_at
+      - user_agent
     MembershipSummary:
       type: object
       properties:
@@ -4564,6 +4687,13 @@ components:
       required:
       - password
       - token
+    Revoked:
+      type: object
+      properties:
+        revoked:
+          type: integer
+      required:
+      - revoked
     Role:
       type: object
       properties:
@@ -4677,6 +4807,32 @@ components:
       - padding
       - pattern
       - period
+    Session:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_agent:
+          type: string
+        ip_address:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        last_seen_at:
+          type: string
+          format: date-time
+        current:
+          type: boolean
+      required:
+      - created_at
+      - current
+      - id
+      - ip_address
+      - last_seen_at
+      - user_agent
     Setting:
       type: object
       properties:

@@ -67,3 +67,9 @@ class SupportReadOnly(APIException):
     status_code = 403
     default_code = "SUPPORT_LECTURE_SEULE"
     default_detail = "Cet accès support est en lecture seule."
+
+
+class SessionExpired(APIException):
+    status_code = 401
+    default_code = "SESSION_EXPIREE"
+    default_detail = "Votre session a expiré après une période d'inactivité. Reconnectez-vous."

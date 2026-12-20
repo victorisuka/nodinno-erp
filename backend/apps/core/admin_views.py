@@ -13,7 +13,7 @@ from . import catalogue
 from .errors_identity import Refused
 from .models import Establishment, Membership, Role, RoleAssignment, User
 from .pagination import DefaultPagination
-from .services import accounts, modules, rights, roles, users
+from .services import accounts, modules, rights, roles, sessions, users
 from .services.rights import EVERYWHERE
 from .tenant import ESTABLISHMENT_HEADER, HEADER, TenantAPIView
 
@@ -584,3 +584,40 @@ class PermissionGroupView(TenantAPIView):
     def get(self, request):
         data = [{"code": code, **group} for code, group in catalogue.GROUPS.items()]
         return Response(GroupSerializer(data, many=True).data)
+
+
+class MemberSessionSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    user_agent = serializers.CharField()
+    ip_address = serializers.IPAddressField(allow_null=True)
+    created_at = serializers.DateTimeField()
+    last_seen_at = serializers.DateTimeField()
+
+
+class RevokedSerializer(serializers.Serializer):
+    revoked = serializers.IntegerField()
+
+
+@header
+class UserSessionsView(TenantAPIView):
+    required = {"GET": "session.view"}
+
+    @extend_schema(responses=MemberSessionSerializer(many=True))
+    def get(self, request, pk):
+        membership = users.visible(self.rights, "session.view").get(pk=pk)
+        rows = sessions.listing(membership.user_id)
+        return Response(MemberSessionSerializer(rows, many=True).data)
+
+
+@header
+class RevokeUserSessionsView(TenantAPIView):
+    """Ferme toutes les connexions d'un membre, dans toutes ses organisations (identité unique)."""
+
+    required = {"POST": "session.revoke"}
+
+    @extend_schema(request=None, responses=RevokedSerializer)
+    def post(self, request, pk):
+        membership = users.manageable(self.rights, pk, "session.revoke")
+        count = sessions.revoke(membership.user_id)
+        sessions.announce(membership.user_id)
+        return Response({"revoked": count})

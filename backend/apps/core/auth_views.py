@@ -13,10 +13,10 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from .context import platform_context, tenant_context
-from .errors import format_error
+from .errors import NotFound, format_error
 from .errors_identity import InvalidCode, InvalidCredentials, PasswordRequired
 from .models import Membership, Organisation, SupportAccess, User
-from .services import accounts, identity, mfa, platform
+from .services import accounts, identity, mfa, platform, sessions
 
 MFA_PENDING = "mfa_pending"
 MFA_PENDING_SECONDS = 300
@@ -141,6 +141,7 @@ class PersonalAPIView(BaseAPIView):
 def open_session(request, user) -> str:
     login(request, user)
     identity.complete_login(user)
+    sessions.track(request, user)
     return "password_change_required" if user.must_change_password else "ok"
 
 
@@ -194,6 +195,7 @@ class LogoutView(BaseAPIView):
 
     @extend_schema(request=None, responses={204: None})
     def post(self, request):
+        sessions.close_current(request)
         logout(request)
         return Response(status=204)
 
@@ -318,4 +320,35 @@ class MfaView(PersonalAPIView):
     def delete(self, request):
         identity.authenticate(request.user, valid(MfaSetupSerializer, request).get("password", ""))
         mfa.disable(request.user)
+        return Response(status=204)
+
+
+class SessionSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    user_agent = serializers.CharField()
+    ip_address = serializers.IPAddressField(allow_null=True)
+    created_at = serializers.DateTimeField()
+    last_seen_at = serializers.DateTimeField()
+    current = serializers.BooleanField()
+
+
+class MySessionsView(PersonalAPIView):
+    """E08 : appareils connectés."""
+
+    @extend_schema(responses=SessionSerializer(many=True))
+    def get(self, request):
+        with tenant_context(user_id=request.user.pk):
+            rows = sessions.listing(request.user.pk, request.session.session_key)
+        return Response(SessionSerializer(rows, many=True).data)
+
+
+class MySessionView(PersonalAPIView):
+    @extend_schema(responses={204: None})
+    def delete(self, request, pk):
+        with tenant_context(user_id=request.user.pk):
+            if not sessions.revoke(request.user.pk, [pk]):
+                raise NotFound
+            sessions.announce(request.user.pk)
+        if sessions.is_revoked_for(request.user.pk, request.session.session_key):
+            logout(request)
         return Response(status=204)

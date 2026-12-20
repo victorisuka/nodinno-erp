@@ -32,7 +32,10 @@ export function useLiveEvents(organisationId: string | undefined) {
       }
       socket.onmessage = (message) => {
         const event = JSON.parse(message.data) as { type: string }
-        if (event.type === 'notification.created') {
+        if (event.type === 'session.revoked') {
+          // Session fermée à distance : /me échoue et l'écran revient à la connexion.
+          void queryClient.invalidateQueries({ queryKey: ['me'] })
+        } else if (event.type === 'notification.created') {
           void queryClient.invalidateQueries({ queryKey: ['org', organisationId, 'notifications'] })
         } else {
           // permissions.changed, module.state_changed : contexte, menus et écrans à jour.

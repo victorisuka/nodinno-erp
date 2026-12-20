@@ -40,7 +40,7 @@
 | Achats exige Stock | `test_establishments`, navigateur (lot 4) | OK |
 | Suspension coupe les écrans en moins de 5 s | `test_live`, `test_recette` ; 620 ms mesurés (lot 5) | OK |
 | Compte local : mot de passe changé à la 1re connexion | `test_identity`, navigateur (lot 2) | OK |
-| Action sensible auditée avec avant et après | `test_recette` (chaque permission sensible) | OK, sauf `session.revoke` : pas encore de sessions (E08) |
+| Action sensible auditée avec avant et après | `test_recette` (chaque permission sensible) | OK |
 | Sauvegarde restaurée sur une base vierge | `infra/backup/verifier_sauvegarde.py` : 28 tables, 276 lignes identiques, 4,8 s | OK (local) |
 
 `test_recette.py` échoue si une preuve disparaît.
@@ -63,8 +63,19 @@ SQL utiles par lecture ; la liste des rôles en faisait une par rôle, c'est cor
 
 | Sujet | Quand |
 |---|---|
-| Mes sessions (E08), révocation à distance, `session.revoke` | priorité 2 |
-| Délai de session et tentatives de connexion par organisation | avec les sessions |
 | Export d'audit en tâche de fond, stockage de fichiers | avec `stored_file` |
 | Test de charge sur l'hébergement cible ; test d'intrusion externe | avant la mise en service |
 | CI GitHub et conteneurs : jamais exécutés dans cette session | à vérifier |
+
+## Compléments après le lot 6
+
+- **Sessions (E08)** : chaque connexion est suivie dans `core_usersession` (empreinte de la clé,
+  appareil, adresse, dernière activité). La personne ferme une de ses sessions depuis son
+  profil ; un administrateur (`session.view`, `session.revoke`) ferme toutes celles d'un membre,
+  dans toutes ses organisations puisque l'identité est commune. Une session révoquée est refusée
+  à la requête suivante et la connexion temps réel se ferme (`session.revoked`).
+- **Délai d'inactivité par organisation** : `security.session_timeout_minutes` est appliqué à
+  chaque requête d'organisation (valeur de l'établissement si l'en-tête est présent). Au-delà,
+  la session est fermée (401 `SESSION_EXPIREE`). Le cookie garde sa durée maximale de 60 minutes.
+- **Tentatives de connexion** : le verrouillage suit la valeur la plus stricte
+  de `security.max_login_attempts` parmi les organisations de la personne.

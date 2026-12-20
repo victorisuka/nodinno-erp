@@ -399,5 +399,16 @@
       "reactivate": "Réactiver {{name}} ?",
       "terminate": "Résilier {{name}} ? L'accès est fermé définitivement ; les données sont conservées pour l'export."
     }
+  },
+  "sessions": {
+    "title": "Sessions ouvertes",
+    "current": "cet appareil",
+    "close": "Déconnecter",
+    "closeAll": "Fermer toutes ses sessions",
+    "confirm": "Déconnecter cet appareil ? Il devra se reconnecter.",
+    "confirmAll": "Fermer toutes les sessions de cette personne ? Elle sera déconnectée partout, y compris dans ses autres organisations.",
+    "none": "Aucune session ouverte.",
+    "unknownDevice": "Appareil inconnu",
+    "lastSeen": "dernière activité {{date}}"
   }
 }
