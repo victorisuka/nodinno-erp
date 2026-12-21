@@ -1,0 +1,500 @@
+"""Factures : brouillon, émission, numérotation et figement (spécifications du Socle, 5 et 9.1).
+
+L'émission se fait dans une seule transaction : numéro, copie figée, état et événement.
+Si elle échoue, ni le numéro ni l'événement ne subsistent (RG-FAC-07, S8).
+"""
+
+import datetime
+from decimal import Decimal
+from zoneinfo import ZoneInfo
+
+from django.db import IntegrityError, transaction
+from django.utils import timezone
+
+from apps.core.errors_identity import Refused
+from apps.core.models import Establishment, LegalEntity
+from apps.core.services import audit, events, parameters, sequences
+from apps.core.services.legal_entities import VersionConflict
+
+from ..models import (
+    ApprovalRequest,
+    Currency,
+    Customer,
+    DocumentTemplate,
+    Invoice,
+    InvoiceLine,
+    InvoiceLineTax,
+)
+from . import customers, money, taxes
+
+Status = Invoice.Status
+HUNDRED = Decimal(100)
+LINE_FIELDS = (
+    "label",
+    "quantity",
+    "unit",
+    "unit_price",
+    "discount_percent",
+    "discount_amount",
+    "family",
+)
+DISCOUNT = "invoice_discount"
+# Adaptateur de facturation certifiée (EF-TRA-46) : branché quand le profil pays l'exige.
+CERTIFICATION_ADAPTER = None
+
+
+def _locked(invoice_id, expected_version=None) -> Invoice:
+    invoice = Invoice.objects.select_for_update().get(pk=invoice_id)
+    if expected_version is not None and invoice.version != expected_version:
+        raise VersionConflict
+    return invoice
+
+
+def _draft(invoice):
+    if invoice.status != Status.DRAFT:
+        raise Refused(
+            "Une facture émise ne change plus : corrigez-la par un avoir.",
+            code="FACTURE_IMMUABLE",
+        )
+
+
+def _customer(customer_id) -> Customer:
+    customer = customers.resolve(customer_id)
+    if customer.status == Customer.Status.ANONYMISED:
+        raise Refused("Ce client est anonymisé.", code="CLIENT_INACTIF")
+    return customer
+
+
+def _currency(establishment, code) -> str:
+    code = (code or establishment.main_currency).upper()
+    money.currency(code)
+    accepted = establishment.accepted_currencies or [establishment.main_currency]
+    if code not in accepted:
+        raise Refused(
+            f"L'établissement n'accepte pas la devise {code}.", code="DEVISE_NON_ACCEPTEE"
+        )
+    return code
+
+
+def _lines(raw_lines):
+    lines = []
+    for index, raw in enumerate(raw_lines):
+        if not str(raw.get("label", "")).strip():
+            raise Refused(f"La ligne {index + 1} n'a pas de libellé.")
+        lines.append({name: raw.get(name) for name in LINE_FIELDS if raw.get(name) is not None})
+    return lines
+
+
+def _write_lines(invoice, lines) -> None:
+    InvoiceLineTax.objects.filter(line__invoice=invoice).delete()
+    InvoiceLine.objects.filter(invoice=invoice).delete()
+    for position, line in enumerate(lines, start=1):
+        InvoiceLine.objects.create(invoice=invoice, position=position, **line)
+
+
+def _compute(invoice, on_date) -> None:
+    """Totaux et taxes de chaque ligne, par le service de calcul unique (risque 16.2)."""
+    rows = list(invoice.lines.order_by("position"))
+    InvoiceLineTax.objects.filter(line__invoice=invoice).delete()
+    if not rows:
+        invoice.total_ht = invoice.total_tax = invoice.total = Decimal(0)
+        return
+    result = taxes.calculate(
+        [
+            taxes.Line(
+                quantity=row.quantity,
+                unit_price=row.unit_price,
+                family=row.family,
+                discount_percent=row.discount_percent,
+                discount_amount=row.discount_amount,
+                label=row.label,
+            )
+            for row in rows
+        ],
+        establishment_id=invoice.establishment_id,
+        currency=invoice.currency,
+        on_date=on_date,
+        customer_id=invoice.customer_id,
+    )
+    for row, computed in zip(rows, result["lines"], strict=True):
+        row.total_ht = computed["total_ht"]
+        row.total = computed["total"]
+        row.total_tax = computed["total"] - computed["total_ht"]
+        row.save(update_fields=["total_ht", "total_tax", "total", "updated_at"])
+        for tax in computed["taxes"]:
+            InvoiceLineTax.objects.create(
+                line=row,
+                tax_code=tax["code"],
+                tax_name=tax["name"],
+                kind=tax["kind"],
+                mode=tax["mode"],
+                rate=tax["rate"],
+                amount=tax["amount"],
+            )
+    invoice.total_ht = result["total_ht"]
+    invoice.total_tax = result["total_tax"]
+    invoice.total = result["total"]
+
+
+def _today(establishment) -> datetime.date:
+    return sequences.operating_date(establishment)
+
+
+def create_draft(
+    *,
+    establishment_id,
+    customer_id,
+    currency="",
+    lines=(),
+    language="",
+    origin_type="",
+    origin_id="",
+    internal_notes="",
+) -> Invoice:
+    """Brouillon sans numéro ; une origine (séjour, addition) ne se facture qu'une fois."""
+    establishment = Establishment.objects.get(pk=establishment_id)
+    customer = _customer(customer_id)
+    with transaction.atomic():
+        invoice = Invoice(
+            establishment=establishment,
+            legal_entity_id=establishment.legal_entity_id,
+            customer=customer,
+            currency=_currency(establishment, currency),
+            language=language or customer.language or establishment.language or "fr",
+            origin_type=origin_type,
+            origin_id=str(origin_id or ""),
+            internal_notes=internal_notes,
+        )
+        try:
+            with transaction.atomic():
+                invoice.save()
+        except IntegrityError:
+            raise Refused(
+                "Cet objet a déjà une facture en cours ou émise.", code="ORIGINE_DEJA_FACTUREE"
+            ) from None
+        _write_lines(invoice, _lines(lines))
+        _compute(invoice, _today(establishment))
+        invoice.save()
+        audit.record("invoice.create", invoice, after={"customer": customer.number})
+    return invoice
+
+
+def update_draft(invoice_id, *, expected_version, lines=None, **changes) -> Invoice:
+    allowed = {"customer_id", "currency", "language", "internal_notes"}
+    unknown = set(changes) - allowed
+    if unknown:
+        raise ValueError(f"Champs non modifiables : {sorted(unknown)}")
+    with transaction.atomic():
+        invoice = _locked(invoice_id, expected_version)
+        if set(changes) - {"internal_notes"} or lines is not None:
+            _draft(invoice)
+        if "customer_id" in changes:
+            invoice.customer = _customer(changes.pop("customer_id"))
+        if "currency" in changes:
+            invoice.currency = _currency(invoice.establishment, changes.pop("currency"))
+        for name, value in changes.items():
+            setattr(invoice, name, value)
+        if lines is not None:
+            _write_lines(invoice, _lines(lines))
+        if invoice.status == Status.DRAFT:
+            _compute(invoice, _today(invoice.establishment))
+        invoice.version += 1
+        invoice.save()
+    return invoice
+
+
+def delete_draft(invoice_id) -> None:
+    """Un brouillon supprimé ne consomme aucun numéro (RG-FAC-07)."""
+    with transaction.atomic():
+        invoice = _locked(invoice_id)
+        _draft(invoice)
+        audit.record("invoice.delete", invoice, before={"total": str(invoice.total)})
+        InvoiceLineTax.objects.filter(line__invoice=invoice).delete()
+        InvoiceLine.objects.filter(invoice=invoice).delete()
+        ApprovalRequest.objects.filter(object_id=invoice.pk).delete()
+        invoice.delete()
+
+
+# Remises et approbation (RG-FAC-02, décision A4).
+
+
+def required_discount(invoice) -> Decimal:
+    """Plus forte remise de la facture, en pourcentage du montant brut d'une ligne."""
+    highest = Decimal(0)
+    for line in invoice.lines.all():
+        gross = line.quantity * line.unit_price
+        if gross <= 0:
+            continue
+        discount = line.discount_amount + gross * line.discount_percent / HUNDRED
+        highest = max(highest, discount * HUNDRED / gross)
+    return highest.quantize(Decimal("0.01"))
+
+
+def discount_cap(held, establishment_id):
+    """Plafond de remise de la personne ; None : sans plafond, 0 : aucune remise seule."""
+    try:
+        return held.limit("invoice.discount", establishment_id)
+    except KeyError:
+        return Decimal(0)
+
+
+def _approved(invoice, needed) -> ApprovalRequest | None:
+    return (
+        ApprovalRequest.objects.filter(
+            kind=DISCOUNT,
+            object_id=invoice.pk,
+            status=ApprovalRequest.Status.APPROVED,
+            value__gte=needed,
+        )
+        .order_by("-decided_at")
+        .first()
+    )
+
+
+def request_approval(invoice_id, *, user_id, held, reason="") -> ApprovalRequest:
+    with transaction.atomic():
+        invoice = _locked(invoice_id)
+        _draft(invoice)
+        needed = required_discount(invoice)
+        cap = discount_cap(held, invoice.establishment_id)
+        if needed == 0 or cap is None or needed <= cap:
+            raise Refused("Cette remise ne demande aucune approbation.")
+        if ApprovalRequest.objects.filter(
+            kind=DISCOUNT, object_id=invoice.pk, status=ApprovalRequest.Status.PENDING
+        ).exists():
+            raise Refused("Une demande est déjà en attente.")
+        request = ApprovalRequest.objects.create(
+            kind=DISCOUNT,
+            object_id=invoice.pk,
+            requested_by_id=user_id,
+            value=needed,
+            reason=reason,
+        )
+        audit.record("approval.request", request, after={"value": str(needed)})
+    return request
+
+
+def decide(request_id, *, user_id, held, approve: bool, note="") -> ApprovalRequest:
+    with transaction.atomic():
+        request = ApprovalRequest.objects.select_for_update().get(pk=request_id)
+        if request.status != ApprovalRequest.Status.PENDING:
+            raise Refused("Cette demande a déjà été traitée.")
+        if str(request.requested_by_id) == str(user_id):
+            raise Refused(
+                "Vous ne pouvez pas approuver votre propre demande.", code="SEPARATION_DES_TACHES"
+            )
+        invoice = Invoice.objects.get(pk=request.object_id)
+        cap = discount_cap(held, invoice.establishment_id)
+        if approve and cap is not None and request.value > cap:
+            raise Refused(
+                "Cette remise dépasse aussi votre plafond.", code="REMISE_AU_DELA_PLAFOND"
+            )
+        before = {"status": request.status}
+        request.status = (
+            ApprovalRequest.Status.APPROVED if approve else ApprovalRequest.Status.REFUSED
+        )
+        request.decided_by_id = user_id
+        request.decided_at = timezone.now()
+        request.note = note
+        request.save()
+        audit.record("approval.decide", request, before=before, after={"status": request.status})
+    return request
+
+
+# Émission.
+
+
+def _snapshot_customer(customer) -> dict:
+    billing = customer.addresses.filter(kind="facturation").first() or customer.addresses.first()
+    primary = {c.channel: c.value for c in customer.contacts.filter(is_primary=True)}
+    return {
+        "number": customer.number,
+        "name": customer.display_name,
+        "kind": customer.kind,
+        "address": None
+        if billing is None
+        else {
+            "lines": billing.lines,
+            "city": billing.city,
+            "postal_code": billing.postal_code,
+            "country": billing.country,
+        },
+        "tax_identifiers": customer.tax_identifiers,
+        "email": primary.get("email"),
+        "phone": primary.get("telephone"),
+    }
+
+
+def _snapshot_entity(entity) -> dict:
+    return {
+        "legal_name": entity.legal_name,
+        "legal_form": entity.legal_form,
+        "identifiers": entity.legal_identifiers,
+        "address": entity.head_office_address,
+        "accounting_currency": entity.accounting_currency,
+    }
+
+
+def _issue_date(invoice, requested, reason, may_backdate) -> datetime.date:
+    """Date du jour de l'établissement ; antidater exige le droit, un motif, et l'ordre."""
+    today = _today(invoice.establishment)
+    if requested is None or requested == today:
+        return today
+    if requested > today:
+        raise Refused("Une facture ne s'émet pas à une date future.")
+    if not may_backdate:
+        raise Refused(
+            "Antidater une facture exige le droit correspondant.", code="ANTIDATAGE_REFUSE"
+        )
+    if not reason.strip():
+        raise Refused("Antidater exige un motif.", code="MOTIF_OBLIGATOIRE")
+    latest = (
+        Invoice.objects.filter(
+            establishment=invoice.establishment, kind=invoice.kind, number_value__isnull=False
+        )
+        .order_by("-issue_date")
+        .values_list("issue_date", flat=True)
+        .first()
+    )
+    if latest and requested < latest:
+        raise Refused(
+            "Une facture ne peut pas précéder la dernière facture émise de la série.",
+            code="ORDRE_CHRONOLOGIQUE",
+        )
+    return requested
+
+
+def issue(invoice_id, *, held, issue_date=None, backdate_reason="", may_backdate=False) -> Invoice:
+    """Workflow 9.1 : contrôles, numéro, copie figée, état, événement, puis PDF en tâche."""
+    with transaction.atomic():
+        invoice = _locked(invoice_id)
+        _draft(invoice)
+        day = _issue_date(invoice, issue_date, backdate_reason, may_backdate)
+        if not invoice.lines.exists():
+            raise Refused("Une facture sans ligne ne s'émet pas.", code="FACTURE_VIDE")
+        customer = _customer(invoice.customer_id)
+        entity = LegalEntity.objects.get(pk=invoice.legal_entity_id)
+        if entity.status != LegalEntity.Status.ACTIVE:
+            raise Refused("L'entité juridique de l'établissement est archivée.")
+        needed = required_discount(invoice)
+        cap = discount_cap(held, invoice.establishment_id)
+        if cap is not None and needed > cap and _approved(invoice, needed) is None:
+            raise Refused(
+                f"Remise de {needed} % au-delà de votre plafond : demandez une approbation.",
+                code="REMISE_AU_DELA_PLAFOND",
+            )
+        # Taux de taxe en vigueur à la date d'émission (RG-TAX-02).
+        _compute(invoice, day)
+        if invoice.total <= 0:
+            raise Refused("Le total d'une facture est strictement positif.", code="FACTURE_VIDE")
+        establishment = invoice.establishment
+        invoice.main_currency = establishment.main_currency or invoice.currency
+        zone = ZoneInfo(establishment.timezone or "UTC")
+        end_of_day = datetime.datetime.combine(day, datetime.time(23, 59, 59), tzinfo=zone)
+        invoice.exchange_rate = money.rate(invoice.currency, invoice.main_currency, end_of_day)
+        number, value, period = sequences.take(establishment.pk, "invoice", day=day)
+        invoice.number, invoice.number_value, invoice.series_period = number, value, period
+        invoice.issue_date = day
+        invoice.backdate_reason = backdate_reason if day != _today(establishment) else ""
+        days = customer.payment_days
+        if days is None:
+            days = parameters.get("socle.payment_days")
+        invoice.due_date = day + datetime.timedelta(days=days)
+        invoice.customer_snapshot = _snapshot_customer(customer)
+        invoice.legal_snapshot = _snapshot_entity(entity)
+        template = (
+            DocumentTemplate.objects.filter(
+                legal_entity=entity, doc_type=invoice.kind, language=invoice.language
+            )
+            .order_by("-version")
+            .first()
+        )
+        invoice.template_version = template.version if template else None
+        invoice.certification_status = (
+            Invoice.Certification.PENDING
+            if CERTIFICATION_ADAPTER
+            else Invoice.Certification.NOT_REQUIRED
+        )
+        invoice.status = Status.ISSUED
+        invoice.pdf_status = Invoice.PdfStatus.PENDING
+        invoice.version += 1
+        invoice.save()
+        # La règle d'arrondi des devises de la pièce est désormais figée (RG-FAC-05).
+        Currency.objects.filter(code__in={invoice.currency, invoice.main_currency}).update(
+            locked=True
+        )
+        audit.record(
+            "invoice.issue",
+            invoice,
+            before={"status": Status.DRAFT},
+            after={
+                "number": number,
+                "total": str(invoice.total),
+                "currency": invoice.currency,
+                "issue_date": day.isoformat(),
+            },
+        )
+        events.emit("invoice.issued", payload={"invoice_id": str(invoice.pk), "number": number})
+        organisation_id = str(invoice.organisation_id)
+        invoice_id = str(invoice.pk)
+
+        def render_later():
+            from ..tasks import render_invoice_pdf
+
+            render_invoice_pdf.delay(invoice_id, organisation_id=organisation_id)
+
+        transaction.on_commit(render_later)
+    return invoice
+
+
+def render_pdf(invoice_id) -> Invoice:
+    """Généré une fois puis conservé : réimprimer renvoie ce fichier (RG-DOC-01)."""
+    from apps.core.services import files
+
+    from .. import pdf
+
+    with transaction.atomic():
+        invoice = Invoice.objects.select_for_update().get(pk=invoice_id)
+        if invoice.pdf_id:
+            return invoice
+        template = DocumentTemplate.objects.filter(
+            legal_entity_id=invoice.legal_entity_id,
+            doc_type=invoice.kind,
+            language=invoice.language,
+            version=invoice.template_version,
+        ).first()
+        content = pdf.render_invoice(invoice, template.content if template else {})
+        stored = files.store(content, name=f"{invoice.number}.pdf", content_type="application/pdf")
+        invoice.pdf = stored
+        invoice.pdf_status = Invoice.PdfStatus.READY
+        invoice.save(update_fields=["pdf", "pdf_status", "updated_at"])
+    return invoice
+
+
+def continuity(establishment_id=None) -> list[dict]:
+    """Rapport de continuité : premier et dernier numéro, trous éventuels (section 5.4)."""
+    rows = Invoice.objects.filter(number_value__isnull=False)
+    if establishment_id:
+        rows = rows.filter(establishment_id=establishment_id)
+    series = {}
+    for establishment, kind, period, value in rows.values_list(
+        "establishment_id", "kind", "series_period", "number_value"
+    ):
+        series.setdefault((establishment, kind, period), set()).add(value)
+    report = []
+    for (establishment, kind, period), values in sorted(
+        series.items(), key=lambda item: str(item[0])
+    ):
+        missing = sorted(set(range(1, max(values) + 1)) - values)
+        report.append(
+            {
+                "establishment_id": establishment,
+                "kind": kind,
+                "period": period,
+                "count": len(values),
+                "first": min(values),
+                "last": max(values),
+                "missing": missing[:100],
+            }
+        )
+    return report

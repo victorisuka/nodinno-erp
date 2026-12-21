@@ -1,0 +1,181 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useNavigate, useParams } from 'react-router'
+import { ApiError } from '@/api/client'
+import type { components } from '@/api/schema'
+import { Button, ErrorMessage, Field, Form } from '@/components/ui'
+import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
+import { AdminPage } from '@/features/admin/shared'
+import { amount, openPdf } from './billing'
+import { LinesEditor, type EditableLine } from './LinesEditor'
+
+type Invoice = components['schemas']['Invoice']
+
+/** E46 : facture ; brouillon modifiable, puis émise et figée (spécifications 5.2 et 5.3). */
+export function InvoicePage() {
+  const { t } = useTranslation()
+  const { id = '' } = useParams()
+  const { establishmentId } = useOrganisation()
+  const invoice = useHereQuery<Invoice>(`socle/invoices/${id}`)
+  if (!establishmentId) {
+    return (
+      <AdminPage title={t('menu.socle.invoices')} back="/factures">
+        <p>{t('context.chooseEstablishment')}</p>
+      </AdminPage>
+    )
+  }
+  return (
+    <AdminPage
+      title={invoice.data ? invoice.data.number || t('invoices.draft') : t('menu.socle.invoices')}
+      back="/factures"
+      loading={invoice.isPending}
+      error={invoice.error}
+    >
+      {invoice.data && <Sheet key={invoice.data.version} invoice={invoice.data} />}
+    </AdminPage>
+  )
+}
+
+function Sheet({ invoice }: { invoice: Invoice }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { canHere, organisationId, establishmentId } = useOrganisation()
+  const draft = invoice.status === 'brouillon'
+  const [lines, setLines] = useState<EditableLine[]>(
+    invoice.lines.map((l) => ({
+      label: l.label,
+      quantity: l.quantity,
+      unit_price: l.unit_price,
+      family: l.family ?? '',
+      discount_percent: Number(l.discount_percent) ? l.discount_percent : undefined,
+    })),
+  )
+  const [pdfError, setPdfError] = useState<unknown>(null)
+  const path = `socle/invoices/${invoice.id}`
+  const save = useOrgMutation<Invoice, Record<string, unknown>>((changes) => ({
+    path,
+    method: 'PATCH',
+    body: { ...changes, version: invoice.version },
+    here: true,
+  }))
+  const issue = useOrgMutation<Invoice, Record<string, string>>((values) => ({
+    path: `${path}/issue`,
+    body: values.issue_date ? values : {},
+    here: true,
+  }))
+  const approval = useOrgMutation<unknown, void>(() => ({ path: `${path}/approval`, here: true }))
+  const remove = useOrgMutation<void, void>(
+    () => ({ path, method: 'DELETE', here: true }),
+    () => navigate('/factures'),
+  )
+  const needsApproval = issue.error instanceof ApiError && issue.error.code === 'REMISE_AU_DELA_PLAFOND'
+  const currency = invoice.currency
+  const taxes = new Map<string, number>()
+  invoice.lines.forEach((l) => l.taxes.forEach((tax) => taxes.set(tax.tax_name, (taxes.get(tax.tax_name) ?? 0) + Number(tax.amount))))
+
+  return (
+    <div className="space-y-5">
+      <p>
+        <strong>{t(`invoices.statuses.${invoice.status}`)}</strong> · {invoice.customer_name}
+        {invoice.issue_date && ` · ${t('invoices.issuedOn', { date: invoice.issue_date })}`}
+        {invoice.due_date && ` · ${t('invoices.dueOn', { date: invoice.due_date })}`}
+        {invoice.overdue && <strong className="text-red-700"> · {t('invoices.overdue')}</strong>}
+      </p>
+      {invoice.backdate_reason && <p className="text-sm">{t('invoices.backdated', { reason: invoice.backdate_reason })}</p>}
+
+      {draft && canHere('invoice.create') ? (
+        <section className="space-y-2">
+          <LinesEditor lines={lines} onChange={setLines} />
+          <Button disabled={save.isPending} onClick={() => save.mutate({ lines: lines.filter((l) => l.label.trim()) })}>
+            {t('invoices.saveDraft')}
+          </Button>
+          <ErrorMessage error={save.error} />
+        </section>
+      ) : (
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left">
+              <th>{t('invoices.label')}</th><th>{t('taxes.quantity')}</th><th>{t('taxes.unitPrice')}</th><th>{t('taxes.totalHt')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {invoice.lines.map((l) => (
+              <tr key={l.position} className="border-t">
+                <td>{l.label}</td><td>{Number(l.quantity)}</td><td>{amount(l.unit_price, currency)}</td><td>{amount(l.total_ht, currency)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      <table className="text-sm">
+        <tbody>
+          <tr><td className="pr-4">{t('taxes.totalHt')}</td><td>{amount(invoice.total_ht, currency)}</td></tr>
+          {[...taxes.entries()].map(([name, value]) => (
+            <tr key={name}><td className="pr-4">{name}</td><td>{amount(value, currency)}</td></tr>
+          ))}
+          <tr className="font-medium"><td className="pr-4">{t('taxes.total')}</td><td>{amount(invoice.total, currency)}</td></tr>
+          {invoice.main_currency && invoice.main_currency !== currency && invoice.exchange_rate && (
+            <tr><td className="pr-4">{t('invoices.counterValue', { currency: invoice.main_currency })}</td>
+              <td>{amount(Number(invoice.total) * Number(invoice.exchange_rate), invoice.main_currency)}</td></tr>
+          )}
+        </tbody>
+      </table>
+
+      {draft && canHere('invoice.issue') && (
+        <section className="space-y-2">
+          <h2 className="text-lg font-medium">{t('invoices.issue')}</h2>
+          {Number(invoice.discount_needed) > 0 && (
+            <p className="text-sm">{t('invoices.discountInfo', { value: invoice.discount_needed, approval: invoice.approval ? t(`invoices.approvals.${invoice.approval}`) : '—' })}</p>
+          )}
+          <Form
+            onSubmit={(values) => { if (window.confirm(t('invoices.confirmIssue'))) issue.mutate(values) }}
+            pending={issue.isPending}
+            error={needsApproval ? null : issue.error}
+            submit={t('invoices.issueNow')}
+          >
+            {canHere('invoice.backdate') && (
+              <>
+                <Field name="issue_date" type="date" label={t('invoices.backdate')} />
+                <Field name="backdate_reason" label={t('invoices.backdateReason')} />
+              </>
+            )}
+          </Form>
+          {needsApproval && (
+            <div role="alert" className="space-y-2 rounded border border-amber-400 bg-amber-50 p-3">
+              <p>{(issue.error as ApiError).message}</p>
+              {approval.isSuccess ? <p>{t('invoices.approvalSent')}</p> : (
+                <Button onClick={() => approval.mutate()}>{t('invoices.requestApproval')}</Button>
+              )}
+              <ErrorMessage error={approval.error} />
+            </div>
+          )}
+        </section>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        {!draft && (
+          <Button
+            disabled={invoice.pdf_status !== 'pret'}
+            onClick={() => openPdf(`${path}/pdf`, { organisationId, establishmentId }).catch(setPdfError)}
+          >
+            {invoice.pdf_status === 'pret' ? t('invoices.pdf') : t('invoices.pdfPending')}
+          </Button>
+        )}
+        {draft && canHere('invoice.create') && (
+          <Button className="bg-red-800" onClick={() => { if (window.confirm(t('invoices.confirmDelete'))) remove.mutate() }}>
+            {t('invoices.deleteDraft')}
+          </Button>
+        )}
+      </div>
+      <ErrorMessage error={pdfError ?? remove.error} />
+
+      {!draft && canHere('invoice.create') && (
+        <Form onSubmit={(values) => save.mutate({ internal_notes: values.internal_notes })} pending={save.isPending}
+          error={save.error} submit={t('profile.save')}>
+          <Field name="internal_notes" label={t('invoices.internalNotes')} defaultValue={invoice.internal_notes} />
+        </Form>
+      )}
+    </div>
+  )
+}

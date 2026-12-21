@@ -8,9 +8,12 @@ customer = client, invoice = facture.
 from apps.core.manifest import (
     ESTABLISHMENT,
     ORGANISATION,
+    ORGANISATION_LEVEL,
+    PLATFORM_LEVEL,
     Manifest,
     Menu,
     SequenceType,
+    Setting,
     declare,
 )
 
@@ -32,13 +35,31 @@ MANIFEST = Manifest(
             SHARED, ESTABLISHMENT, "invoice", "view create cancel discount", (), ("discount",)
         ),
         # Paramétrage commun à toute l'organisation : taxes, devises et taux de change.
+        # Émettre fige et numérote une pièce fiscale ; antidater exige un motif (RG-FAC-08).
+        *declare(SHARED, ESTABLISHMENT, "invoice", "issue backdate", ("issue", "backdate")),
+        *declare(SHARED, ORGANISATION, "document_template", "manage", ("manage",)),
         *declare(SHARED, ORGANISATION, "tax", "manage", sensitive=("manage",)),
         *declare(SHARED, ORGANISATION, "currency", "manage", sensitive=("manage",)),
     ),
     menus=(
         Menu("menu.socle.customers", "/clients", "customer.view", 10),
+        Menu("menu.socle.invoices", "/factures", "invoice.view", 20),
+        Menu("menu.socle.approvals", "/approbations", "invoice.discount", 30),
+        Menu("menu.socle.templates", "/modeles-documents", "document_template.manage", 70),
         Menu("menu.socle.taxes", "/taxes", "tax.manage", 80),
         Menu("menu.socle.currencies", "/devises", "currency.manage", 90),
+    ),
+    settings=(
+        Setting(
+            "socle.payment_days",
+            SHARED,
+            "settings.paymentDays",
+            "integer",
+            30,
+            (PLATFORM_LEVEL, ORGANISATION_LEVEL),
+            minimum=0,
+            maximum=365,
+        ),
     ),
     sequences=(
         SequenceType(

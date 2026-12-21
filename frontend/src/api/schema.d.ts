@@ -1426,6 +1426,73 @@ export interface paths {
         patch: operations["settings_organisation_partial_update"];
         trace?: never;
     };
+    "/api/v1/socle/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Demandes en attente sur les factures de l'établissement. */
+        get: operations["socle_approvals_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/approvals/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_approvals_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/approvals/{id}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_approvals_refuse_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/socle/conversions": {
         parameters: {
             query?: never;
@@ -1748,6 +1815,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/socle/document-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Chaque enregistrement crée une version ; une pièce émise garde la sienne. */
+        get: operations["socle_document_templates_list"];
+        put?: never;
+        /** @description Chaque enregistrement crée une version ; une pièce émise garde la sienne. */
+        post: operations["socle_document_templates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/document-templates/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Aperçu avec des données d'exemple, avant publication (section 8.1). */
+        post: operations["socle_document_templates_preview_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/socle/exchange-rates": {
         parameters: {
             query?: never;
@@ -1801,6 +1903,167 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["socle_exemptions_end_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_invoices_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_invoices_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/invoices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_invoices_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["socle_invoices_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["socle_invoices_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/socle/invoices/{id}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_invoices_approval_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/invoices/{id}/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_invoices_issue_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/invoices/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Le fichier conservé, jamais un nouveau rendu (RG-DOC-01). */
+        get: operations["socle_invoices_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/invoices/continuity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Rapport de continuité des numéros de l'établissement (section 5.4). */
+        get: operations["socle_invoices_continuity_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2373,6 +2636,30 @@ export interface components {
             first_name: string;
             last_name: string;
         };
+        Approval: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: string;
+            /** Format: uuid */
+            object_id: string;
+            /** Format: decimal */
+            value: string;
+            reason?: string;
+            status?: components["schemas"]["ApprovalStatusEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly invoice: string;
+        };
+        ApprovalInput: {
+            reason?: string;
+        };
+        /**
+         * @description * `en_attente` - Pending
+         *     * `approuvee` - Approved
+         *     * `refusee` - Refused
+         * @enum {string}
+         */
+        ApprovalStatusEnum: "en_attente" | "approuvee" | "refusee";
         Assignment: {
             /** Format: uuid */
             id: string;
@@ -2477,6 +2764,14 @@ export interface components {
             types: string[];
             permissions: string[];
         };
+        /**
+         * @description * `non_requise` - Not Required
+         *     * `en_attente` - Pending
+         *     * `certifiee` - Certified
+         *     * `echec` - Failed
+         * @enum {string}
+         */
+        CertificationStatusEnum: "non_requise" | "en_attente" | "certifiee" | "echec";
         Change: {
             current_password: string;
             password: string;
@@ -2508,6 +2803,16 @@ export interface components {
             establishments: components["schemas"]["Place"][];
             menus: components["schemas"]["Menu"][];
             establishment: components["schemas"]["EstablishmentContext"] | null;
+        };
+        Continuity: {
+            /** Format: uuid */
+            establishment_id: string;
+            kind: string;
+            period: string;
+            count: number;
+            first: number;
+            last: number;
+            missing: number[];
         };
         Conversion: {
             amount: string;
@@ -2629,6 +2934,9 @@ export interface components {
          * @enum {string}
          */
         CustomerStatusEnum: "actif" | "archive" | "fusionne" | "anonymise";
+        DecisionInput: {
+            note?: string;
+        };
         Document: {
             doc_type: string;
             number: string;
@@ -2798,6 +3106,144 @@ export interface components {
             first_name: string;
             last_name: string;
             needs_password: boolean;
+        };
+        Invoice: {
+            /** Format: uuid */
+            readonly id: string;
+            kind?: components["schemas"]["InvoiceKindEnum"];
+            status?: components["schemas"]["InvoiceStatusEnum"];
+            number?: string;
+            /** Format: uuid */
+            readonly customer_id: string;
+            readonly customer_name: string;
+            currency: string;
+            /** Format: decimal */
+            total?: string;
+            /** Format: date */
+            issue_date?: string | null;
+            /** Format: date */
+            due_date?: string | null;
+            /** @description En retard : un calcul, pas un état (section 5.2). */
+            readonly overdue: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: uuid */
+            readonly establishment_id: string;
+            /** Format: uuid */
+            readonly legal_entity_id: string;
+            language?: string;
+            main_currency?: string;
+            /** Format: decimal */
+            exchange_rate?: string | null;
+            /** Format: decimal */
+            total_ht?: string;
+            /** Format: decimal */
+            total_tax?: string;
+            customer_snapshot?: unknown;
+            legal_snapshot?: unknown;
+            template_version?: number | null;
+            certification_status?: components["schemas"]["CertificationStatusEnum"];
+            pdf_status?: components["schemas"]["PdfStatusEnum"];
+            backdate_reason?: string;
+            origin_type?: string;
+            origin_id?: string;
+            internal_notes?: string;
+            version?: number;
+            readonly lines: components["schemas"]["InvoiceLine"][];
+            readonly discount_needed: string;
+            readonly approval: string | null;
+        };
+        InvoiceInput: {
+            /** Format: uuid */
+            customer_id: string;
+            currency?: string;
+            language?: string;
+            internal_notes?: string;
+            lines?: components["schemas"]["InvoiceLineInput"][];
+        };
+        /**
+         * @description * `facture` - Invoice
+         *     * `avoir` - Credit Note
+         * @enum {string}
+         */
+        InvoiceKindEnum: "facture" | "avoir";
+        InvoiceLine: {
+            position: number;
+            label: string;
+            /** Format: decimal */
+            quantity: string;
+            unit?: string;
+            /** Format: decimal */
+            unit_price: string;
+            /** Format: decimal */
+            discount_percent?: string;
+            /** Format: decimal */
+            discount_amount?: string;
+            family?: string;
+            /** Format: decimal */
+            total_ht?: string;
+            /** Format: decimal */
+            total_tax?: string;
+            /** Format: decimal */
+            total?: string;
+            taxes: components["schemas"]["InvoiceLineTax"][];
+        };
+        InvoiceLineInput: {
+            label: string;
+            /** Format: decimal */
+            quantity: string;
+            unit?: string;
+            /** Format: decimal */
+            unit_price: string;
+            /** Format: decimal */
+            discount_percent?: string;
+            /** Format: decimal */
+            discount_amount?: string;
+            family?: string;
+        };
+        InvoiceLineTax: {
+            tax_code: string;
+            tax_name: string;
+            mode: string;
+            /** Format: decimal */
+            rate: string;
+            /** Format: decimal */
+            amount: string;
+        };
+        InvoiceRow: {
+            /** Format: uuid */
+            readonly id: string;
+            kind?: components["schemas"]["InvoiceKindEnum"];
+            status?: components["schemas"]["InvoiceStatusEnum"];
+            number?: string;
+            /** Format: uuid */
+            readonly customer_id: string;
+            readonly customer_name: string;
+            currency: string;
+            /** Format: decimal */
+            total?: string;
+            /** Format: date */
+            issue_date?: string | null;
+            /** Format: date */
+            due_date?: string | null;
+            /** @description En retard : un calcul, pas un état (section 5.2). */
+            readonly overdue: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `brouillon` - Draft
+         *     * `emise` - Issued
+         *     * `partiellement_reglee` - Partially Paid
+         *     * `soldee` - Paid
+         *     * `annulee` - Cancelled
+         * @enum {string}
+         */
+        InvoiceStatusEnum: "brouillon" | "emise" | "partiellement_reglee" | "soldee" | "annulee";
+        IssueInput: {
+            /** Format: date */
+            issue_date?: string;
+            backdate_reason?: string;
         };
         /**
          * @description * `fr` - fr
@@ -3137,6 +3583,15 @@ export interface components {
             cutover_time?: string;
             version?: number;
         };
+        PatchedInvoiceEdit: {
+            version?: number;
+            /** Format: uuid */
+            customer_id?: string;
+            currency?: string;
+            language?: string;
+            internal_notes?: string;
+            lines?: components["schemas"]["InvoiceLineInput"][];
+        };
         PatchedLegalEntityEdit: {
             legal_name?: string;
             legal_form?: string;
@@ -3224,6 +3679,14 @@ export interface components {
         PatchedUserEdit: {
             job_title?: string;
         };
+        /**
+         * @description * `aucun` - None
+         *     * `en_cours` - Pending
+         *     * `pret` - Ready
+         *     * `echec` - Failed
+         * @enum {string}
+         */
+        PdfStatusEnum: "aucun" | "en_cours" | "pret" | "echec";
         Permission: {
             code: string;
             module: string;
@@ -3533,6 +3996,33 @@ export interface components {
             rate: string;
             base: string;
             amount: string;
+        };
+        Template: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly legal_entity_id: string;
+            doc_type?: string;
+            language?: string;
+            version: number;
+            content: components["schemas"]["TemplateContent"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        TemplateContent: {
+            header?: string;
+            footer?: string;
+            bank_details?: string;
+            conditions?: string;
+            thanks?: string;
+            color?: string;
+        };
+        TemplateInput: {
+            /** Format: uuid */
+            legal_entity_id: string;
+            doc_type?: components["schemas"]["InvoiceKindEnum"];
+            language?: string;
+            content: components["schemas"]["TemplateContent"];
         };
         /**
          * @description * `hotel` - hotel
@@ -5539,6 +6029,88 @@ export interface operations {
             };
         };
     };
+    socle_approvals_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Approval"][];
+                };
+            };
+        };
+    };
+    socle_approvals_approve_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DecisionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DecisionInput"];
+                "multipart/form-data": components["schemas"]["DecisionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Approval"];
+                };
+            };
+        };
+    };
+    socle_approvals_refuse_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DecisionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DecisionInput"];
+                "multipart/form-data": components["schemas"]["DecisionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Approval"];
+                };
+            };
+        };
+    };
     socle_conversions_create: {
         parameters: {
             query?: never;
@@ -6025,6 +6597,84 @@ export interface operations {
             };
         };
     };
+    socle_document_templates_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Template"][];
+                };
+            };
+        };
+    };
+    socle_document_templates_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TemplateInput"];
+                "multipart/form-data": components["schemas"]["TemplateInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Template"];
+                };
+            };
+        };
+    };
+    socle_document_templates_preview_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TemplateInput"];
+                "multipart/form-data": components["schemas"]["TemplateInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
     socle_exchange_rates_list: {
         parameters: {
             query?: {
@@ -6104,6 +6754,247 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Exemption"];
+                };
+            };
+        };
+    };
+    socle_invoices_list: {
+        parameters: {
+            query?: {
+                customer?: string;
+                from?: string;
+                overdue?: boolean;
+                page?: number;
+                q?: string;
+                status?: string;
+                to?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceRow"][];
+                };
+            };
+        };
+    };
+    socle_invoices_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["InvoiceInput"];
+                "multipart/form-data": components["schemas"]["InvoiceInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    socle_invoices_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    socle_invoices_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    socle_invoices_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedInvoiceEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedInvoiceEdit"];
+                "multipart/form-data": components["schemas"]["PatchedInvoiceEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    socle_invoices_approval_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApprovalInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApprovalInput"];
+                "multipart/form-data": components["schemas"]["ApprovalInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Approval"];
+                };
+            };
+        };
+    };
+    socle_invoices_issue_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["IssueInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["IssueInput"];
+                "multipart/form-data": components["schemas"]["IssueInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    socle_invoices_pdf_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    socle_invoices_continuity_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Continuity"][];
                 };
             };
         };

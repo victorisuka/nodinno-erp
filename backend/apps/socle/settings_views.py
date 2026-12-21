@@ -318,7 +318,8 @@ class ConversionView(SocleView):
 
 @headers
 class FamilyListView(SocleView):
-    required = {"GET": "tax.manage", "POST": "tax.manage"}
+    # La liste sert aussi à saisir les lignes de facture : lisible avec invoice.view.
+    required = {"GET": "invoice.view", "POST": "tax.manage"}
 
     @extend_schema(responses=FamilySerializer(many=True))
     def get(self, request):

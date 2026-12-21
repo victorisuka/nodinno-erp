@@ -11,3 +11,4 @@ psycopg[binary]==3.3.10
 pyotp==2.12.5
 cryptography==51.0.1
 phonenumbers==9.0.45
+reportlab==5.1.3

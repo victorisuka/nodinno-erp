@@ -180,11 +180,8 @@ def test_a_cancelled_document_gives_its_number_back(alpha):
 
 def test_fiscal_numbering_is_frozen_once_used(alpha):
     hotel = alpha.establishment
-    modules.subscribe("pos", starts_on=datetime.date(2020, 1, 1))
-    modules.activate(hotel.pk, "pos")
-    sequences.update(hotel, "invoice", pattern="F-{ETB}-{N}", padding=4)
-    with transaction.atomic():
-        assert sequences.next_number(hotel.pk, "invoice") == f"F-{hotel.code}-0001"
+    # La facture émise par la fixture a déjà consommé le n° 1 de la série.
+    assert NumberSequence.objects.get(establishment=hotel, document_type="invoice").last_number == 1
     refused("NUMEROTATION_FIGEE", sequences.update, hotel, "invoice", pattern="X-{N}", padding=4)
     sequences.update(hotel, "demo_note", pattern="N{YY}-{N}", padding=3)
 
@@ -210,7 +207,7 @@ def test_numbering_rows_stay_in_their_organisation(alpha, tenants):
         sequences.next_number(alpha.establishment.pk, "demo_note")
     with pytest.raises(Establishment.DoesNotExist), transaction.atomic():
         sequences.next_number(tenants[1].establishment.pk, "demo_note")
-    assert NumberSequence.objects.count() == 1
+    assert NumberSequence.objects.filter(document_type="demo_note").count() == 1
 
 
 # Notifications.

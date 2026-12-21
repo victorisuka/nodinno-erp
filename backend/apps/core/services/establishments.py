@@ -15,7 +15,7 @@ from ..models import (
     RoleAssignment,
     RoleAssignmentEstablishment,
 )
-from . import audit, modules, rights
+from . import audit, modules, rights, sequences
 from .legal_entities import VersionConflict
 
 Status = Establishment.Status
@@ -145,6 +145,11 @@ def update(establishment_id, *, expected_version, **changes) -> Establishment:
             _check_entity(changes["legal_entity_id"])
         if "parent_id" in changed:
             _check_parent(changes["parent_id"], establishment)
+        if "main_currency" in changed and sequences.has_issued_fiscal(establishment.pk):
+            raise Refused(
+                "La devise principale est figée depuis la première pièce financière.",
+                code="DEVISE_FIGEE",
+            )
         before = audit.snapshot(establishment)
         for name, value in changes.items():
             setattr(establishment, name, value)

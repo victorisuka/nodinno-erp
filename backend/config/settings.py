@@ -116,6 +116,9 @@ if not FIELD_ENCRYPTION_KEY:
         raise ImproperlyConfigured("DJANGO_FIELD_ENCRYPTION_KEY est obligatoire hors mode debug.")
     FIELD_ENCRYPTION_KEY = SECRET_KEY
 
+# Fichiers chiffrés (PDF des pièces, justificatifs) ; hors du dépôt et hors du site public.
+FILE_STORAGE_ROOT = os.environ.get("DJANGO_FILE_STORAGE_ROOT", str(BASE_DIR / "var" / "files"))
+
 # Adresse de l'interface, pour les liens envoyés par e-mail.
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5173")
 EMAIL_BACKEND = (
@@ -189,5 +192,8 @@ SPECTACULAR_SETTINGS = {
         "CustomerCategoryEnum": "apps.socle.models.Customer.Category",
         "CustomerStatusEnum": "apps.socle.models.Customer.Status",
         "TaxKindEnum": "apps.socle.models.Tax.Kind",
+        "InvoiceKindEnum": "apps.socle.models.Invoice.Kind",
+        "InvoiceStatusEnum": "apps.socle.models.Invoice.Status",
+        "ApprovalStatusEnum": "apps.socle.models.ApprovalRequest.Status",
     },
 }

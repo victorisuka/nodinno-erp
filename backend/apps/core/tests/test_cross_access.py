@@ -34,6 +34,19 @@ def EXEMPTION(tenant):  # noqa: N802
         return [taxes.add_exemption(customer_id=tenant.customer.pk, reason="ONG").pk]
 
 
+def APPROVAL(tenant):  # noqa: N802
+    from apps.socle.models import ApprovalRequest
+
+    with tenant_context(organisation_id=tenant.organisation.id):
+        request = ApprovalRequest.objects.create(
+            kind="invoice_discount",
+            object_id=tenant.invoice.pk,
+            requested_by=tenant.user,
+            value=50,
+        )
+        return [request.pk]
+
+
 def SUPPORT(tenant):  # noqa: N802
     with tenant_context(organisation_id=tenant.organisation.id):
         access = SupportAccess.objects.first() or SupportAccess.objects.create(
@@ -89,6 +102,17 @@ CLIENT_ROUTES = {
     "socle-country-profile": (None, {"post": {}}),
     "socle-exemption-list": ("customer", {"get": None, "post": {"reason": "x"}}),
     "socle-exemption-end": (EXEMPTION, {"post": {}}),
+    "socle-invoice-list": (None, {"get": None, "post": None}),
+    "socle-invoice-continuity": (None, {"get": None}),
+    "socle-invoice": ("invoice", {"get": None, "patch": {"version": 1}, "delete": {}}),
+    "socle-invoice-issue": ("invoice", {"post": {}}),
+    "socle-invoice-pdf": ("invoice", {"get": None}),
+    "socle-invoice-approval": ("invoice", {"post": {}}),
+    "socle-approval-list": (None, {"get": None}),
+    "socle-approval-approve": (APPROVAL, {"post": {}}),
+    "socle-approval-refuse": (APPROVAL, {"post": {}}),
+    "socle-template-list": (None, {"get": None, "post": None}),
+    "socle-template-preview": (None, {"post": None}),
     "me-notifications": (None, {"get": None}),
     "me-notifications-read": (None, {"post": {}}),
     "settings-organisation": (None, {"get": None, "patch": {}}),
@@ -211,7 +235,7 @@ def test_own_data_only(client, tenants, name):
     client.force_login(alpha.user)
     response = client.get(url_for(name, alpha), headers=headers_for(alpha))
     assert response.status_code == 200, response.content
-    body = response.content.decode()
+    body = response.content.decode(errors="replace")  # Un PDF est binaire.
     assert "BETA" not in body
     for foreign in (
         beta.entity,
@@ -222,6 +246,7 @@ def test_own_data_only(client, tenants, name):
         beta.customer,
         beta.tax,
         beta.currency,
+        beta.invoice,
     ):
         assert str(foreign.pk) not in body
     assert current().organisation_id is None

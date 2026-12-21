@@ -16,7 +16,10 @@ import { HomePage } from '@/features/account/HomePage'
 import { ProfilePage } from '@/features/account/ProfilePage'
 import { useMe, type Me } from '@/features/auth/api'
 import { DemoPage } from '@/features/demo/DemoPage'
+import { ApprovalsPage, TemplatesPage } from '@/features/socle/BillingAdminPages'
 import { CurrenciesPage } from '@/features/socle/CurrenciesPage'
+import { InvoicePage } from '@/features/socle/InvoicePage'
+import { InvoicesPage } from '@/features/socle/InvoicesPage'
 import { CustomerPage } from '@/features/socle/CustomerPage'
 import { TaxesPage } from '@/features/socle/TaxesPage'
 import { CustomersPage } from '@/features/socle/CustomersPage'
@@ -88,6 +91,10 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/clients', CustomersPage],
   ['/clients/:id', CustomerPage],
   ['/taxes', TaxesPage],
+  ['/factures', InvoicesPage],
+  ['/factures/:id', InvoicePage],
+  ['/approbations', ApprovalsPage],
+  ['/modeles-documents', TemplatesPage],
   ['/devises', CurrenciesPage],
   ['/parametres', OrganisationSettingsPage],
   ['/notifications', NotificationsPage],

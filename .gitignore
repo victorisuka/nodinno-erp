@@ -8,3 +8,4 @@ node_modules/
 dist/
 *.log
 .claude/settings.local.json
+backend/var/

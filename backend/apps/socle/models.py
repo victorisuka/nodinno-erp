@@ -309,3 +309,182 @@ class TaxExemption(TenantModel):
 
     def __str__(self):
         return self.reason
+
+
+# Factures (spécifications du Socle, section 5, lot L3).
+
+
+class Invoice(TenantModel):
+    """Facture (ou avoir, lot L5) : brouillon modifiable, puis émise, numérotée et figée."""
+
+    class Kind(models.TextChoices):
+        INVOICE = "facture"
+        CREDIT_NOTE = "avoir"
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillon"
+        ISSUED = "emise"
+        PARTIALLY_PAID = "partiellement_reglee"
+        PAID = "soldee"
+        CANCELLED = "annulee"
+
+    class Certification(models.TextChoices):
+        NOT_REQUIRED = "non_requise"
+        PENDING = "en_attente"
+        CERTIFIED = "certifiee"
+        FAILED = "echec"
+
+    class PdfStatus(models.TextChoices):
+        NONE = "aucun"
+        PENDING = "en_cours"
+        READY = "pret"
+        FAILED = "echec"
+
+    kind = models.CharField(max_length=20, choices=Kind, default=Kind.INVOICE)
+    status = models.CharField(max_length=30, choices=Status, default=Status.DRAFT)
+    # Vides tant que la facture est un brouillon (RG-FAC-07).
+    number = models.CharField(max_length=60, blank=True)
+    number_value = models.PositiveBigIntegerField(null=True, blank=True)
+    series_period = models.CharField(max_length=20, blank=True)
+    legal_entity = models.ForeignKey("core.LegalEntity", on_delete=models.PROTECT, related_name="+")
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name="+")
+    currency = models.CharField(max_length=3)
+    # Taux vers la devise principale de l'établissement, copié à l'émission (section 4.2).
+    main_currency = models.CharField(max_length=3, blank=True)
+    exchange_rate = models.DecimalField(max_digits=24, decimal_places=10, null=True, blank=True)
+    language = models.CharField(max_length=10, blank=True)
+    issue_date = models.DateField(null=True, blank=True)
+    due_date = models.DateField(null=True, blank=True)
+    backdate_reason = models.CharField(max_length=200, blank=True)
+    # Objet d'origine (séjour, addition, devis) : facturé une seule fois (RG-FAC-12).
+    origin_type = models.CharField(max_length=40, blank=True)
+    origin_id = models.CharField(max_length=64, blank=True)
+    original_invoice = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    total_ht = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+    total_tax = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+    total = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+    # Copie figée à l'émission : identité du client, mentions légales (S5, RG-CLI-05).
+    customer_snapshot = models.JSONField(default=dict, blank=True)
+    legal_snapshot = models.JSONField(default=dict, blank=True)
+    template_version = models.PositiveIntegerField(null=True, blank=True)
+    certification_status = models.CharField(
+        max_length=20, choices=Certification, default=Certification.NOT_REQUIRED
+    )
+    certification_id = models.CharField(max_length=100, blank=True)
+    pdf = models.ForeignKey(
+        "core.StoredFile", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    pdf_status = models.CharField(max_length=20, choices=PdfStatus, default=PdfStatus.NONE)
+    # Zone modifiable après émission (RG-FAC-06).
+    internal_notes = models.TextField(blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="invoice_org_id"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "kind", "series_period", "number_value"],
+                condition=models.Q(number_value__isnull=False),
+                name="invoice_number",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "origin_type", "origin_id"],
+                condition=~models.Q(origin_type="") & ~models.Q(status="annulee"),
+                name="invoice_origin",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "status", "-issue_date"], name="invoice_status"),
+            models.Index(fields=["organisation", "customer"], name="invoice_customer"),
+        ]
+
+    def __str__(self):
+        return self.number or f"brouillon {self.pk}"
+
+
+class InvoiceLine(TenantModel):
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="lines")
+    position = models.PositiveSmallIntegerField()
+    label = models.CharField(max_length=200)
+    quantity = models.DecimalField(max_digits=18, decimal_places=4)
+    unit = models.CharField(max_length=20, blank=True)
+    unit_price = models.DecimalField(max_digits=18, decimal_places=4)
+    discount_percent = models.DecimalField(max_digits=7, decimal_places=4, default=0)
+    discount_amount = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    family = models.CharField(max_length=40, blank=True)
+    total_ht = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+    total_tax = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+    total = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="invoice_line_org_id")
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class InvoiceLineTax(TenantModel):
+    """Taxe d'une ligne, avec le taux copié : un changement de taux ne la touche pas."""
+
+    line = models.ForeignKey(InvoiceLine, on_delete=models.PROTECT, related_name="taxes")
+    tax_code = models.CharField(max_length=40)
+    tax_name = models.CharField(max_length=120)
+    kind = models.CharField(max_length=20)
+    mode = models.CharField(max_length=20)
+    rate = models.DecimalField(max_digits=18, decimal_places=4)
+    amount = models.DecimalField(max_digits=20, decimal_places=4)
+
+    def __str__(self):
+        return self.tax_code
+
+
+class DocumentTemplate(TenantModel):
+    """Mise en page d'une pièce, par entité juridique, type et langue ; chaque version reste."""
+
+    legal_entity = models.ForeignKey("core.LegalEntity", on_delete=models.PROTECT, related_name="+")
+    doc_type = models.CharField(max_length=30, default="facture")
+    language = models.CharField(max_length=10, default="fr")
+    version = models.PositiveIntegerField()
+    # En-tête, pied de page, coordonnées bancaires, remerciements, conditions, couleur.
+    content = models.JSONField(default=dict)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "legal_entity", "doc_type", "language", "version"],
+                name="document_template_version",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.doc_type} v{self.version}"
+
+
+class ApprovalRequest(TenantModel):
+    """Accord d'un responsable : qui demande n'approuve jamais (décision A4)."""
+
+    class Status(models.TextChoices):
+        PENDING = "en_attente"
+        APPROVED = "approuvee"
+        REFUSED = "refusee"
+
+    kind = models.CharField(max_length=40)
+    object_id = models.UUIDField()
+    requested_by = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
+    # Remise la plus élevée demandée, en pourcentage du montant de ligne.
+    value = models.DecimalField(max_digits=18, decimal_places=4)
+    reason = models.CharField(max_length=300, blank=True)
+    status = models.CharField(max_length=20, choices=Status, default=Status.PENDING)
+    decided_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    note = models.CharField(max_length=300, blank=True)
+
+    def __str__(self):
+        return f"{self.kind} {self.status}"

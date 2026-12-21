@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import invoice_views as billing
 from . import settings_views as config
 from . import views
 
@@ -49,4 +50,27 @@ urlpatterns = [
         name="socle-exemption-list",
     ),
     path("exemptions/<uuid:pk>/end", config.ExemptionEndView.as_view(), name="socle-exemption-end"),
+    path("invoices", billing.InvoiceListView.as_view(), name="socle-invoice-list"),
+    path("invoices/continuity", billing.ContinuityView.as_view(), name="socle-invoice-continuity"),
+    path("invoices/<uuid:pk>", billing.InvoiceDetailView.as_view(), name="socle-invoice"),
+    path(
+        "invoices/<uuid:pk>/issue", billing.IssueInvoiceView.as_view(), name="socle-invoice-issue"
+    ),
+    path("invoices/<uuid:pk>/pdf", billing.InvoicePdfView.as_view(), name="socle-invoice-pdf"),
+    path(
+        "invoices/<uuid:pk>/approval",
+        billing.RequestApprovalView.as_view(),
+        name="socle-invoice-approval",
+    ),
+    path("approvals", billing.ApprovalListView.as_view(), name="socle-approval-list"),
+    path(
+        "approvals/<uuid:pk>/approve", billing.ApproveView.as_view(), name="socle-approval-approve"
+    ),
+    path("approvals/<uuid:pk>/refuse", billing.RefuseView.as_view(), name="socle-approval-refuse"),
+    path("document-templates", billing.TemplateListView.as_view(), name="socle-template-list"),
+    path(
+        "document-templates/preview",
+        billing.TemplatePreviewView.as_view(),
+        name="socle-template-preview",
+    ),
 ]

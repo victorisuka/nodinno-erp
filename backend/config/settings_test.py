@@ -12,3 +12,8 @@ from .settings import *
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
 CELERY_TASK_ALWAYS_EAGER = True
+
+# Fichiers des tests : un dossier temporaire, jamais celui du développement.
+import tempfile  # noqa: E402
+
+FILE_STORAGE_ROOT = tempfile.mkdtemp(prefix="nodinno-fichiers-")

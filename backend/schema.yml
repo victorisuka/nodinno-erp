@@ -2539,6 +2539,134 @@ paths:
                 items:
                   $ref: '#/components/schemas/Setting'
           description: ''
+  /api/v1/socle/approvals:
+    get:
+      operationId: socle_approvals_list
+      description: Demandes en attente sur les factures de l'établissement.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Approval'
+          description: ''
+  /api/v1/socle/approvals/{id}/approve:
+    post:
+      operationId: socle_approvals_approve_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DecisionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DecisionInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Approval'
+          description: ''
+  /api/v1/socle/approvals/{id}/refuse:
+    post:
+      operationId: socle_approvals_refuse_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DecisionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DecisionInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Approval'
+          description: ''
   /api/v1/socle/conversions:
     post:
       operationId: socle_conversions_create
@@ -3281,6 +3409,112 @@ paths:
               schema:
                 $ref: '#/components/schemas/Customer'
           description: ''
+  /api/v1/socle/document-templates:
+    get:
+      operationId: socle_document_templates_list
+      description: Chaque enregistrement crée une version ; une pièce émise garde
+        la sienne.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Template'
+          description: ''
+    post:
+      operationId: socle_document_templates_create
+      description: Chaque enregistrement crée une version ; une pièce émise garde
+        la sienne.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TemplateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TemplateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Template'
+          description: ''
+  /api/v1/socle/document-templates/preview:
+    post:
+      operationId: socle_document_templates_preview_create
+      description: Aperçu avec des données d'exemple, avant publication (section 8.1).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TemplateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TemplateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/socle/exchange-rates:
     get:
       operationId: socle_exchange_rates_list
@@ -3414,6 +3648,396 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Exemption'
+          description: ''
+  /api/v1/socle/invoices:
+    get:
+      operationId: socle_invoices_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: customer
+        schema:
+          type: string
+      - in: query
+        name: from
+        schema:
+          type: string
+      - in: query
+        name: overdue
+        schema:
+          type: boolean
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      - in: query
+        name: to
+        schema:
+          type: string
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InvoiceRow'
+          description: ''
+    post:
+      operationId: socle_invoices_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InvoiceInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InvoiceInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+  /api/v1/socle/invoices/{id}:
+    get:
+      operationId: socle_invoices_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+    patch:
+      operationId: socle_invoices_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedInvoiceEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedInvoiceEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedInvoiceEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+    delete:
+      operationId: socle_invoices_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/socle/invoices/{id}/approval:
+    post:
+      operationId: socle_invoices_approval_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApprovalInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApprovalInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Approval'
+          description: ''
+  /api/v1/socle/invoices/{id}/issue:
+    post:
+      operationId: socle_invoices_issue_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/IssueInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IssueInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
+  /api/v1/socle/invoices/{id}/pdf:
+    get:
+      operationId: socle_invoices_pdf_retrieve
+      description: Le fichier conservé, jamais un nouveau rendu (RG-DOC-01).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/socle/invoices/continuity:
+    get:
+      operationId: socle_invoices_continuity_list
+      description: Rapport de continuité des numéros de l'établissement (section 5.4).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Continuity'
           description: ''
   /api/v1/socle/sales-families:
     get:
@@ -4457,6 +5081,58 @@ components:
       - email
       - first_name
       - last_name
+    Approval:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          type: string
+          maxLength: 40
+        object_id:
+          type: string
+          format: uuid
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        reason:
+          type: string
+          maxLength: 300
+        status:
+          $ref: '#/components/schemas/ApprovalStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        invoice:
+          type: string
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - invoice
+      - kind
+      - object_id
+      - value
+    ApprovalInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+    ApprovalStatusEnum:
+      enum:
+      - en_attente
+      - approuvee
+      - refusee
+      type: string
+      description: |-
+        * `en_attente` - Pending
+        * `approuvee` - Approved
+        * `refusee` - Refused
     Assignment:
       type: object
       properties:
@@ -4738,6 +5414,18 @@ components:
       - status
       - types
       - version
+    CertificationStatusEnum:
+      enum:
+      - non_requise
+      - en_attente
+      - certifiee
+      - echec
+      type: string
+      description: |-
+        * `non_requise` - Not Required
+        * `en_attente` - Pending
+        * `certifiee` - Certified
+        * `echec` - Failed
     Change:
       type: object
       properties:
@@ -4820,6 +5508,34 @@ components:
       - menus
       - permissions
       - support
+    Continuity:
+      type: object
+      properties:
+        establishment_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        period:
+          type: string
+        count:
+          type: integer
+        first:
+          type: integer
+        last:
+          type: integer
+        missing:
+          type: array
+          items:
+            type: integer
+      required:
+      - count
+      - establishment_id
+      - first
+      - kind
+      - last
+      - missing
+      - period
     Conversion:
       type: object
       properties:
@@ -5134,6 +5850,12 @@ components:
         * `archive` - Archived
         * `fusionne` - Merged
         * `anonymise` - Anonymised
+    DecisionInput:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 300
     Document:
       type: object
       properties:
@@ -5577,6 +6299,338 @@ components:
       - last_name
       - needs_password
       - organisation
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/InvoiceKindEnum'
+        status:
+          $ref: '#/components/schemas/InvoiceStatusEnum'
+        number:
+          type: string
+          maxLength: 60
+        customer_id:
+          type: string
+          format: uuid
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        issue_date:
+          type: string
+          format: date
+          nullable: true
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        overdue:
+          type: boolean
+          description: 'En retard : un calcul, pas un état (section 5.2).'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        establishment_id:
+          type: string
+          format: uuid
+          readOnly: true
+        legal_entity_id:
+          type: string
+          format: uuid
+          readOnly: true
+        language:
+          type: string
+          maxLength: 10
+        main_currency:
+          type: string
+          maxLength: 3
+        exchange_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,10})?$
+          nullable: true
+        total_ht:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        total_tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        customer_snapshot: {}
+        legal_snapshot: {}
+        template_version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        certification_status:
+          $ref: '#/components/schemas/CertificationStatusEnum'
+        pdf_status:
+          $ref: '#/components/schemas/PdfStatusEnum'
+        backdate_reason:
+          type: string
+          maxLength: 200
+        origin_type:
+          type: string
+          maxLength: 40
+        origin_id:
+          type: string
+          maxLength: 64
+        internal_notes:
+          type: string
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceLine'
+          readOnly: true
+        discount_needed:
+          type: string
+          readOnly: true
+        approval:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - approval
+      - created_at
+      - currency
+      - customer_id
+      - customer_name
+      - discount_needed
+      - establishment_id
+      - id
+      - legal_entity_id
+      - lines
+      - overdue
+    InvoiceInput:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        currency:
+          type: string
+          maxLength: 3
+        language:
+          type: string
+          maxLength: 10
+        internal_notes:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceLineInput'
+      required:
+      - customer_id
+    InvoiceKindEnum:
+      enum:
+      - facture
+      - avoir
+      type: string
+      description: |-
+        * `facture` - Invoice
+        * `avoir` - Credit Note
+    InvoiceLine:
+      type: object
+      properties:
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        label:
+          type: string
+          maxLength: 200
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        unit:
+          type: string
+          maxLength: 20
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        discount_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        family:
+          type: string
+          maxLength: 40
+        total_ht:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        total_tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        taxes:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceLineTax'
+      required:
+      - label
+      - position
+      - quantity
+      - taxes
+      - unit_price
+    InvoiceLineInput:
+      type: object
+      properties:
+        label:
+          type: string
+          maxLength: 200
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        unit:
+          type: string
+          maxLength: 20
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        discount_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        family:
+          type: string
+          maxLength: 40
+      required:
+      - label
+      - quantity
+      - unit_price
+    InvoiceLineTax:
+      type: object
+      properties:
+        tax_code:
+          type: string
+        tax_name:
+          type: string
+        mode:
+          type: string
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+      required:
+      - amount
+      - mode
+      - rate
+      - tax_code
+      - tax_name
+    InvoiceRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/InvoiceKindEnum'
+        status:
+          $ref: '#/components/schemas/InvoiceStatusEnum'
+        number:
+          type: string
+          maxLength: 60
+        customer_id:
+          type: string
+          format: uuid
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        issue_date:
+          type: string
+          format: date
+          nullable: true
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        overdue:
+          type: boolean
+          description: 'En retard : un calcul, pas un état (section 5.2).'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - currency
+      - customer_id
+      - customer_name
+      - id
+      - overdue
+    InvoiceStatusEnum:
+      enum:
+      - brouillon
+      - emise
+      - partiellement_reglee
+      - soldee
+      - annulee
+      type: string
+      description: |-
+        * `brouillon` - Draft
+        * `emise` - Issued
+        * `partiellement_reglee` - Partially Paid
+        * `soldee` - Paid
+        * `annulee` - Cancelled
+    IssueInput:
+      type: object
+      properties:
+        issue_date:
+          type: string
+          format: date
+        backdate_reason:
+          type: string
+          maxLength: 200
     LanguageEnum:
       enum:
       - fr
@@ -6421,6 +7475,26 @@ components:
           format: time
         version:
           type: integer
+    PatchedInvoiceEdit:
+      type: object
+      properties:
+        version:
+          type: integer
+        customer_id:
+          type: string
+          format: uuid
+        currency:
+          type: string
+          maxLength: 3
+        language:
+          type: string
+          maxLength: 10
+        internal_notes:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceLineInput'
     PatchedLegalEntityEdit:
       type: object
       properties:
@@ -6625,6 +7699,18 @@ components:
         job_title:
           type: string
           maxLength: 150
+    PdfStatusEnum:
+      enum:
+      - aucun
+      - en_cours
+      - pret
+      - echec
+      type: string
+      description: |-
+        * `aucun` - None
+        * `en_cours` - Pending
+        * `pret` - Ready
+        * `echec` - Failed
     Permission:
       type: object
       properties:
@@ -7413,6 +8499,79 @@ components:
       - code
       - name
       - rate
+    Template:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        legal_entity_id:
+          type: string
+          format: uuid
+          readOnly: true
+        doc_type:
+          type: string
+          maxLength: 30
+        language:
+          type: string
+          maxLength: 10
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        content:
+          $ref: '#/components/schemas/TemplateContent'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - content
+      - created_at
+      - id
+      - legal_entity_id
+      - version
+    TemplateContent:
+      type: object
+      properties:
+        header:
+          type: string
+          maxLength: 500
+        footer:
+          type: string
+          maxLength: 500
+        bank_details:
+          type: string
+          maxLength: 500
+        conditions:
+          type: string
+          maxLength: 1000
+        thanks:
+          type: string
+          maxLength: 300
+        color:
+          oneOf:
+          - type: string
+            pattern: ^#[0-9a-fA-F]{6}$
+          - type: string
+            maxLength: 0
+    TemplateInput:
+      type: object
+      properties:
+        legal_entity_id:
+          type: string
+          format: uuid
+        doc_type:
+          $ref: '#/components/schemas/InvoiceKindEnum'
+        language:
+          type: string
+          maxLength: 10
+        content:
+          $ref: '#/components/schemas/TemplateContent'
+      required:
+      - content
+      - legal_entity_id
     TypeEnum:
       enum:
       - hotel

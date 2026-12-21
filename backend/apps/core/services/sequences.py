@@ -80,18 +80,25 @@ def _row(sequence_type, establishment, period, *, lock):
         return queryset.get(period=period)
 
 
-def next_number(establishment_id, document_type, at=None) -> str:
+def take(establishment_id, document_type, *, day=None, at=None) -> tuple[str, int, str]:
+    """Numéro formaté, sa valeur et sa période. `day` impose la date d'exploitation."""
     sequence_type = _type(document_type)
     if not transaction.get_connection().in_atomic_block:
         raise RuntimeError("Un numéro se prend dans la transaction de la pièce.")
     establishment = Establishment.objects.get(pk=establishment_id)
-    day = operating_date(establishment, at)
-    row = _row(sequence_type, establishment, _period(sequence_type, establishment, day), lock=True)
+    day = day or operating_date(establishment, at)
+    period = _period(sequence_type, establishment, day)
+    row = _row(sequence_type, establishment, period, lock=True)
     row.last_number += 1
     row.save(update_fields=["last_number", "updated_at"])
-    return render(
+    formatted = render(
         row.pattern, row.padding, row.last_number, establishment, fiscal_year(establishment, day)
     )
+    return formatted, row.last_number, period
+
+
+def next_number(establishment_id, document_type, at=None) -> str:
+    return take(establishment_id, document_type, at=at)[0]
 
 
 def _usable(establishment):
@@ -165,4 +172,12 @@ def has_issued(establishment_id) -> bool:
     """Une pièce numérotée fige le code de l'établissement (RG-ETB-01)."""
     return NumberSequence.objects.filter(
         establishment_id=establishment_id, last_number__gt=0
+    ).exists()
+
+
+def has_issued_fiscal(establishment_id) -> bool:
+    """Une pièce fiscale émise fige la devise principale de l'établissement (RG-DEV-05)."""
+    fiscal = [code for code, kind in catalogue.SEQUENCES.items() if kind.fiscal]
+    return NumberSequence.objects.filter(
+        establishment_id=establishment_id, document_type__in=fiscal, last_number__gt=0
     ).exists()

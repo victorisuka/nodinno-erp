@@ -7,12 +7,12 @@ from django.utils import timezone
 
 from apps.core.context import tenant_context
 from apps.core.models import Establishment, Membership, Role, User, UserMfa
-from apps.core.services import establishments, modules
+from apps.core.services import establishments, modules, rights
 from apps.core.services.legal_entities import create_legal_entity
 from apps.core.services.organisations import create_organisation
 from apps.core.services.roles import assign
 from apps.socle.models import Currency, Tax
-from apps.socle.services import customers, profiles
+from apps.socle.services import customers, invoices, profiles
 
 
 @pytest.fixture(autouse=True)
@@ -70,6 +70,9 @@ def make_tenant(code: str):
         establishment.refresh_from_db()
         profiles.apply_profile("CD")
         tax, currency = Tax.objects.get(code="TVA16"), Currency.objects.get(code="USD")
+        establishment.main_currency = "USD"
+        establishment.accepted_currencies = ["USD", "CDF"]
+        establishment.save()
         customer = customers.create(
             kind="personne",
             first_name="Client",
@@ -80,6 +83,14 @@ def make_tenant(code: str):
         assignment = assign(
             actor=None, membership_id=membership.pk, role_id=role.pk, scope="organisation"
         )
+    with tenant_context(organisation_id=organisation.id, user_id=user.id):
+        invoice = invoices.create_draft(
+            establishment_id=establishment.pk,
+            customer_id=customer.pk,
+            lines=[{"label": "Nuitée", "quantity": 1, "unit_price": 100, "family": "hebergement"}],
+        )
+        invoices.issue(invoice.pk, held=rights.for_membership(membership.pk))
+        invoice = invoices.render_pdf(invoice.pk)
     return SimpleNamespace(
         organisation=organisation,
         user=user,
@@ -91,6 +102,7 @@ def make_tenant(code: str):
         customer=customer,
         tax=tax,
         currency=currency,
+        invoice=invoice,
     )
 
 

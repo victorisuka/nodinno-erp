@@ -633,3 +633,21 @@ class UserSession(models.Model):
 
     def __str__(self):
         return f"session {self.user_id}"
+
+
+class StoredFile(TenantModel):
+    """Fichier d'une organisation, chiffré sur disque ; l'empreinte porte sur le contenu clair."""
+
+    name = models.CharField(max_length=200)
+    content_type = models.CharField(max_length=100)
+    size = models.PositiveBigIntegerField()
+    sha256 = models.CharField(max_length=64)
+    path = models.CharField(max_length=300)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="stored_file_org_id")
+        ]
+
+    def __str__(self):
+        return self.name

@@ -181,7 +181,10 @@
     "socle": {
       "customers": "Clients",
       "taxes": "Taxes",
-      "currencies": "Devises et taux de change"
+      "currencies": "Devises et taux de change",
+      "invoices": "Factures",
+      "approvals": "Approbations de remise",
+      "templates": "Modèles de documents"
     }
   },
   "context": {
@@ -300,7 +303,8 @@
       "plateforme": "plateforme",
       "organisation": "organisation",
       "etablissement": "établissement"
-    }
+    },
+    "paymentDays": "Délai de paiement par défaut (jours)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -569,5 +573,82 @@
     "symbol": "Symbole",
     "decimalsLabel": "Décimales",
     "roundingLabel": "Règle d'arrondi"
+  },
+  "invoices": {
+    "new": "Nouvelle facture",
+    "none": "Aucune facture.",
+    "draft": "Brouillon",
+    "number": "Numéro",
+    "onlyOverdue": "En retard seulement",
+    "overdue": "en retard",
+    "issuedOn": "émise le {{date}}",
+    "dueOn": "échéance le {{date}}",
+    "statuses": {
+      "brouillon": "Brouillon",
+      "emise": "Émise",
+      "partiellement_reglee": "Partiellement réglée",
+      "soldee": "Soldée",
+      "annulee": "Annulée"
+    },
+    "kinds": {
+      "facture": "Factures",
+      "avoir": "Avoirs"
+    },
+    "continuity": "Continuité de la numérotation",
+    "series": "{{kind}} {{period}} : n° {{first}} à {{last}}",
+    "noGap": "aucun trou",
+    "gaps": "numéros manquants : {{list}}",
+    "customer": "Client",
+    "change": "changer",
+    "findCustomer": "Rechercher le client",
+    "createDraft": "Créer le brouillon",
+    "lines": "Lignes",
+    "label": "Libellé",
+    "discountPercent": "Remise en %",
+    "addLine": "Ajouter une ligne",
+    "saveDraft": "Enregistrer le brouillon",
+    "counterValue": "Contre-valeur en {{currency}}",
+    "issue": "Émission",
+    "discountInfo": "Remise la plus forte : {{value}} % · approbation : {{approval}}",
+    "approvals": {
+      "en_attente": "en attente",
+      "approuvee": "accordée",
+      "refusee": "refusée"
+    },
+    "confirmIssue": "Émettre cette facture ? Elle recevra son numéro et ne pourra plus être modifiée ; une erreur se corrigera par un avoir.",
+    "issueNow": "Émettre la facture",
+    "backdate": "Date d'émission antérieure (facultatif)",
+    "backdateReason": "Motif de l'antidatage",
+    "backdated": "Antidatée : {{reason}}",
+    "requestApproval": "Demander l'approbation d'un responsable",
+    "approvalSent": "Demande envoyée. Émettez de nouveau une fois la remise approuvée.",
+    "pdf": "Ouvrir le PDF",
+    "pdfPending": "PDF en cours de génération…",
+    "deleteDraft": "Supprimer le brouillon",
+    "confirmDelete": "Supprimer ce brouillon ? Aucun numéro n'est consommé.",
+    "internalNotes": "Notes internes (modifiables après émission)"
+  },
+  "approvals": {
+    "none": "Aucune demande en attente.",
+    "discount": "Remise de {{value}} %",
+    "open": "ouvrir la facture",
+    "approve": "Approuver",
+    "refuse": "Refuser"
+  },
+  "templates": {
+    "version": "Version publiée : {{version}}. Une nouvelle publication crée la version suivante ; les factures déjà émises gardent la leur.",
+    "none": "Aucun modèle publié : les factures utilisent la mise en page par défaut.",
+    "mandatory": "Les mentions légales de l'entité (raison sociale, forme, identifiants, siège) figurent toujours sur la facture et ne peuvent pas être retirées.",
+    "publish": "Publier une nouvelle version",
+    "preview": "Aperçu PDF",
+    "published": "Version publiée.",
+    "fields": {
+      "header": "En-tête",
+      "bank_details": "Coordonnées bancaires",
+      "conditions": "Conditions",
+      "thanks": "Remerciements",
+      "footer": "Pied de page",
+      "color": "Couleur (#rrggbb)"
+    }
   }
 }
