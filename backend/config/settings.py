@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "apps.core",
+    "apps.socle",
     "apps.demo",
 ]
 
@@ -183,5 +184,9 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "ENUM_NAME_OVERRIDES": {
         "EstablishmentStatusEnum": "apps.core.models.Establishment.Status",
+        "CustomerKindEnum": "apps.socle.models.Customer.Kind",
+        "AddressKindEnum": "apps.socle.models.CustomerAddress.Kind",
+        "CustomerCategoryEnum": "apps.socle.models.Customer.Category",
+        "CustomerStatusEnum": "apps.socle.models.Customer.Status",
     },
 }

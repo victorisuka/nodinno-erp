@@ -241,3 +241,23 @@ test('l’activation de la double authentification affiche un QR code', async ()
   const image = await screen.findByAltText('QR code de la double authentification')
   expect(image.getAttribute('src')).toMatch(/^data:image\/svg\+xml/)
 })
+
+test('une création de client propose la fiche proche au lieu d’un doublon', async () => {
+  useActiveEstablishment.setState({ byOrganisation: { a: 'e1' } })
+  const here = {
+    ...context(),
+    establishment: { id: 'e1', permissions: ['customer.view', 'customer.create'], modules: { pms: 'actif' } },
+  }
+  const candidate = { id: 'c1', number: 'C000001', name: 'Jean Mukendi', reasons: ['telephone'] }
+  open('/clients', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context @e1': [200, here],
+    'GET /api/v1/socle/customers?q=&kind=&status=&page=1 @e1': [200, { count: 0, next: null, results: [] }],
+    'POST /api/v1/socle/customers @e1': [409, { code: 'DOUBLON_PROBABLE', message: 'x', candidates: [candidate] }],
+  })
+  fireEvent.change(await screen.findByLabelText('Nom'), { target: { value: 'Mukendi' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Créer' }))
+  expect(await screen.findByRole('link', { name: 'Jean Mukendi (C000001)' })).toBeTruthy()
+  expect(screen.getByText(/même téléphone/)).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Créer quand même' })).toBeTruthy()
+})

@@ -23,7 +23,6 @@ from .manifest import (
     RESTAURANT,
     Manifest,
     Permission,
-    SequenceType,
     Setting,
     declare,
 )
@@ -54,7 +53,6 @@ _CORE = [
     *declare(CORE, ESTABLISHMENT, "audit", "view export", ("export",)),
     *declare(CORE, ORGANISATION, "session", "view revoke", ("revoke",)),
     *declare(CORE, ORGANISATION, "support_access", "grant revoke", ("grant", "revoke")),
-    *declare(SHARED, ESTABLISHMENT, "invoice", "view create cancel discount", (), ("discount",)),
 ]
 
 PLA, ORG, EST = PLATFORM_LEVEL, ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL
@@ -113,9 +111,6 @@ _CORE_SETTINGS = [
         maximum=120,
         stricter="higher",
     ),
-]
-_SHARED_SEQUENCES = [
-    SequenceType("invoice", SHARED, "sequences.invoice", "FAC-{ETB}-{YYYY}-{N}", 6, fiscal=True),
 ]
 
 # Menus du CORE : des écrans d'organisation, sans contrôle de module.
@@ -271,30 +266,34 @@ def _keyed(items, kind, modules):
 
 
 def _build():
-    modules = {}
+    """Le Socle partagé (code « socle ») fournit un manifeste sans être un module du catalogue :
+    il s'active avec le premier module qui facture (spécifications CORE, 6.1)."""
+    modules, shared = {}, []
     for manifest in [*_BUILT_IN, *_app_manifests()]:
+        if manifest.code == SHARED and not shared:
+            shared.append(manifest)
+            continue
         if manifest.code in modules or manifest.code in (CORE, SHARED):
             raise RuntimeError(f"Module en doublon : {manifest.code}")
         if any(p.module != manifest.code for p in manifest.permissions):
             raise RuntimeError(f"{manifest.code} déclare une permission d'un autre module")
         modules[manifest.code] = manifest
     _check_graph(modules)
-    for manifest in modules.values():
-        if any(i.module != manifest.code for i in (*manifest.settings, *manifest.sequences)):
+    owners = [*modules.values(), *shared]
+    for manifest in owners:
+        items = (*manifest.permissions, *manifest.settings, *manifest.sequences)
+        if any(i.module != manifest.code for i in items):
             raise RuntimeError(f"{manifest.code} déclare un élément d'un autre module")
-    permissions = [*_CORE, *(p for m in modules.values() for p in m.permissions)]
+    permissions = [*_CORE, *(p for m in owners for p in m.permissions)]
     settings_ = _keyed(
-        [*_CORE_SETTINGS, *(s for m in modules.values() for s in m.settings)], "Paramètre", modules
+        [*_CORE_SETTINGS, *(s for m in owners for s in m.settings)], "Paramètre", modules
     )
-    sequences = _keyed(
-        [*_SHARED_SEQUENCES, *(s for m in modules.values() for s in m.sequences)],
-        "Numérotation",
-        modules,
-    )
-    return modules, _index(permissions, modules), settings_, sequences
+    sequences = _keyed([s for m in owners for s in m.sequences], "Numérotation", modules)
+    by_code = _index(permissions, {**modules, **{m.code: m for m in shared}})
+    return modules, (shared[0] if shared else None), by_code, settings_, sequences
 
 
-MODULES, PERMISSIONS, SETTINGS, SEQUENCES = _build()
+MODULES, SHARED_MANIFEST, PERMISSIONS, SETTINGS, SEQUENCES = _build()
 
 
 # Droits de l'équipe Nodinno, distincts du catalogue client : aucun rôle client ne peut les
@@ -371,9 +370,15 @@ _DIRECTOR = [
     ("purchase_order.approve", NEEDS_APPROVAL),
     "work_order.create",
     "work_order.close",
+    "customer.create",
+    "customer.edit",
+    "customer.sensitive",
+    "customer.merge",
+    "customer.anonymise",
 ]
 
-TEMPLATE_VERSION = 1
+# Version 2 : permissions clients du Socle (spécifications du Socle, 13.1).
+TEMPLATE_VERSION = 2
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -387,16 +392,27 @@ TEMPLATES = {
             "invoice.create",
             ("invoice.discount", NEEDS_APPROVAL),
             "work_order.create",
+            "customer.create",
+            "customer.edit",
+            "customer.sensitive",
         ],
     ),
-    "comptable": ("Comptable", ["audit.view", "invoice.create", "invoice.cancel"]),
+    "comptable": (
+        "Comptable",
+        ["audit.view", "invoice.create", "invoice.cancel", "customer.view"],
+    ),
     "magasinier": (
         "Magasinier",
         ["stock_movement.create", "purchase_order.create", "work_order.create"],
     ),
     "serveur": (
         "Serveur",
-        ["order.create", ("order.cancel", NEEDS_APPROVAL), "work_order.create"],
+        [
+            "order.create",
+            ("order.cancel", NEEDS_APPROVAL),
+            "work_order.create",
+            "customer.create",
+        ],
     ),
     "technicien": ("Technicien", ["work_order.create", "work_order.close"]),
 }

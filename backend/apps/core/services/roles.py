@@ -27,6 +27,11 @@ from . import audit, notifications, rights
 from .rights import EVERYWHERE
 
 
+def _template_grants(entries) -> dict:
+    grants = dict(e if isinstance(e, tuple) else (e, None) for e in entries)
+    return catalogue.with_implied_views(grants)
+
+
 def copy_templates() -> None:
     """Copie les rôles modèles dans une nouvelle organisation."""
     for code, (name, entries) in catalogue.TEMPLATES.items():
@@ -37,9 +42,41 @@ def copy_templates() -> None:
             template_version=catalogue.TEMPLATE_VERSION,
             is_locked=code == catalogue.ADMIN,
         )
-        grants = dict(e if isinstance(e, tuple) else (e, None) for e in entries)
-        for permission, limit in catalogue.with_implied_views(grants).items():
+        for permission, limit in _template_grants(entries).items():
             RolePermission.objects.create(role=role, code=permission, limit_value=limit)
+
+
+def refresh_templates() -> list[str]:
+    """Met à jour les rôles modèles restés tels quels (RG-PER-04).
+
+    Un rôle modifié par le client n'est jamais touché : il garde son contenu, et
+    l'administrateur ajoute lui-même les nouvelles permissions s'il le souhaite.
+    """
+    updated = []
+    with transaction.atomic():
+        roles_ = Role.objects.filter(
+            is_locked=False, is_modified=False, status=Role.Status.ACTIVE
+        ).exclude(template_code="")
+        for role in roles_.select_for_update():
+            template = catalogue.TEMPLATES.get(role.template_code)
+            if template is None or (role.template_version or 0) >= catalogue.TEMPLATE_VERSION:
+                continue
+            before = rights.role_permissions(role)
+            role.permissions.all().delete()
+            for permission, limit in _template_grants(template[1]).items():
+                RolePermission.objects.create(role=role, code=permission, limit_value=limit)
+            role.template_version = catalogue.TEMPLATE_VERSION
+            role.save()
+            audit.record(
+                "role.template_update",
+                role,
+                before=_serialise(before),
+                after=_serialise(rights.role_permissions(role)),
+            )
+            updated.append(role.code)
+        if updated:
+            rights.invalidate()
+    return updated
 
 
 def _serialise(grants: dict) -> dict:

@@ -2,12 +2,21 @@ export class ApiError extends Error {
   status: number
   code: string
   fields: Record<string, string[]>
+  /** Corps complet de la réponse, pour les erreurs qui portent des données (doublons…). */
+  data: Record<string, unknown>
 
-  constructor(status: number, code: string, message: string, fields: Record<string, string[]> = {}) {
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    fields: Record<string, string[]> = {},
+    data: Record<string, unknown> = {},
+  ) {
     super(message)
     this.status = status
     this.code = code
     this.fields = fields
+    this.data = data
   }
 }
 
@@ -43,7 +52,7 @@ export async function request<T>(
   if (response.status === 204) return undefined as T
   const data = await response.json().catch(() => ({}))
   if (!response.ok) {
-    throw new ApiError(response.status, data.code ?? 'ERREUR', data.message ?? '', data.fields)
+    throw new ApiError(response.status, data.code ?? 'ERREUR', data.message ?? '', data.fields, data)
   }
   return data as T
 }

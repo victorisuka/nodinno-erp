@@ -2539,6 +2539,463 @@ paths:
                 items:
                   $ref: '#/components/schemas/Setting'
           description: ''
+  /api/v1/socle/customers:
+    get:
+      operationId: socle_customers_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: kind
+        schema:
+          type: string
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomerRow'
+          description: ''
+    post:
+      operationId: socle_customers_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CustomerCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CustomerCreate'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DuplicateError'
+          description: ''
+  /api/v1/socle/customers/{id}:
+    get:
+      operationId: socle_customers_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: ''
+    patch:
+      operationId: socle_customers_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomerEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomerEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomerEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: ''
+  /api/v1/socle/customers/{id}/anonymise:
+    post:
+      operationId: socle_customers_anonymise_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: ''
+  /api/v1/socle/customers/{id}/archive:
+    post:
+      operationId: socle_customers_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: ''
+  /api/v1/socle/customers/{id}/reactivate:
+    post:
+      operationId: socle_customers_reactivate_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: ''
+  /api/v1/socle/customers/{id}/sensitive:
+    get:
+      operationId: socle_customers_sensitive_retrieve
+      description: 'Pièce d''identité, date de naissance, nationalité : lecture journalisée.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sensitive'
+          description: ''
+    put:
+      operationId: socle_customers_sensitive_update
+      description: 'Pièce d''identité, date de naissance, nationalité : lecture journalisée.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SensitiveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SensitiveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SensitiveInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sensitive'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DuplicateError'
+          description: ''
+  /api/v1/socle/customers/duplicates:
+    post:
+      operationId: socle_customers_duplicates_create
+      description: Doublons probables avant la création, pour les proposer à l'écran
+        (section 3.2).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DuplicateCheckInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DuplicateCheckInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DuplicateCheckInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Candidate'
+          description: ''
+  /api/v1/socle/customers/walk-in:
+    get:
+      operationId: socle_customers_walk_in_retrieve
+      description: Client de passage de l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+          description: ''
   /api/v1/support-access:
     get:
       operationId: support_access_list
@@ -3156,6 +3613,35 @@ components:
             type: string
       required:
       - activated
+    Address:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/AddressKindEnum'
+        lines:
+          type: string
+        city:
+          type: string
+          maxLength: 120
+        postal_code:
+          type: string
+          maxLength: 20
+        country:
+          type: string
+          maxLength: 2
+      required:
+      - kind
+      - lines
+    AddressKindEnum:
+      enum:
+      - facturation
+      - domicile
+      - livraison
+      type: string
+      description: |-
+        * `facturation` - Billing
+        * `domicile` - Home
+        * `livraison` - Delivery
     AdminInput:
       type: object
       properties:
@@ -3348,6 +3834,25 @@ components:
             type: string
       required:
       - blockers
+    Candidate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        name:
+          type: string
+        reasons:
+          type: array
+          items:
+            type: string
+      required:
+      - id
+      - name
+      - number
+      - reasons
     CatalogueModule:
       type: object
       properties:
@@ -3396,6 +3901,14 @@ components:
       required:
       - current_password
       - password
+    ChannelEnum:
+      enum:
+      - telephone
+      - email
+      type: string
+      description: |-
+        * `telephone` - Phone
+        * `email` - Email
     Code:
       type: object
       properties:
@@ -3404,6 +3917,20 @@ components:
           maxLength: 32
       required:
       - code
+    Contact:
+      type: object
+      properties:
+        channel:
+          $ref: '#/components/schemas/ChannelEnum'
+        value:
+          type: string
+          maxLength: 254
+        is_primary:
+          type: boolean
+          default: false
+      required:
+      - channel
+      - value
     Context:
       type: object
       properties:
@@ -3438,6 +3965,271 @@ components:
       - menus
       - permissions
       - support
+    Customer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: string
+          maxLength: 20
+        kind:
+          $ref: '#/components/schemas/CustomerKindEnum'
+        category:
+          $ref: '#/components/schemas/CustomerCategoryEnum'
+        name:
+          type: string
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        company_name:
+          type: string
+          maxLength: 200
+        company_id:
+          type: string
+          format: uuid
+          nullable: true
+        company_name_linked:
+          type: string
+          nullable: true
+          readOnly: true
+        language:
+          type: string
+          maxLength: 10
+        currency:
+          type: string
+          maxLength: 3
+        tax_identifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxIdentifier'
+        credit_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        payment_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        notes:
+          type: string
+        status:
+          $ref: '#/components/schemas/CustomerStatusEnum'
+        merged_into_id:
+          type: string
+          format: uuid
+          nullable: true
+        is_walk_in:
+          type: boolean
+          readOnly: true
+        has_sensitive:
+          type: boolean
+          readOnly: true
+        origin_module:
+          type: string
+          maxLength: 40
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Contact'
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/Address'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - addresses
+      - company_id
+      - company_name_linked
+      - contacts
+      - created_at
+      - has_sensitive
+      - id
+      - is_walk_in
+      - kind
+      - merged_into_id
+      - name
+      - number
+      - tax_identifiers
+    CustomerCategoryEnum:
+      enum:
+      - individuel
+      - societe
+      - agence
+      - institution
+      type: string
+      description: |-
+        * `individuel` - Individual
+        * `societe` - Company
+        * `agence` - Agency
+        * `institution` - Institution
+    CustomerCreate:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/CustomerKindEnum'
+        category:
+          $ref: '#/components/schemas/CustomerCategoryEnum'
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        company_name:
+          type: string
+          maxLength: 200
+        company_id:
+          type: string
+          format: uuid
+          nullable: true
+        language:
+          type: string
+          maxLength: 10
+        currency:
+          type: string
+          maxLength: 3
+        tax_identifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxIdentifier'
+        credit_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        payment_days:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+        notes:
+          type: string
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Contact'
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/Address'
+        force:
+          type: boolean
+          default: false
+      required:
+      - kind
+    CustomerKindEnum:
+      enum:
+      - personne
+      - societe
+      type: string
+      description: |-
+        * `personne` - Person
+        * `societe` - Company
+    CustomerRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: string
+          maxLength: 20
+        kind:
+          $ref: '#/components/schemas/CustomerKindEnum'
+        category:
+          $ref: '#/components/schemas/CustomerCategoryEnum'
+        name:
+          type: string
+        phone:
+          type: string
+          nullable: true
+          readOnly: true
+        email:
+          type: string
+          nullable: true
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/CustomerStatusEnum'
+      required:
+      - email
+      - id
+      - kind
+      - name
+      - number
+      - phone
+    CustomerStatusEnum:
+      enum:
+      - actif
+      - archive
+      - fusionne
+      - anonymise
+      type: string
+      description: |-
+        * `actif` - Active
+        * `archive` - Archived
+        * `fusionne` - Merged
+        * `anonymise` - Anonymised
+    Document:
+      type: object
+      properties:
+        doc_type:
+          type: string
+          maxLength: 30
+        number:
+          type: string
+          maxLength: 100
+        valid_until:
+          type: string
+          format: date
+          nullable: true
+        country:
+          type: string
+          maxLength: 2
+      required:
+      - doc_type
+      - number
+    DuplicateCheckInput:
+      type: object
+      properties:
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Contact'
+    DuplicateError:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/Candidate'
+        correlation_id:
+          type: string
+          format: uuid
+      required:
+      - candidates
+      - code
+      - correlation_id
+      - message
     Effective:
       type: object
       properties:
@@ -4369,6 +5161,58 @@ components:
           type: string
       required:
       - provisional_password
+    PatchedCustomerEdit:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/CustomerKindEnum'
+        category:
+          $ref: '#/components/schemas/CustomerCategoryEnum'
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        company_name:
+          type: string
+          maxLength: 200
+        company_id:
+          type: string
+          format: uuid
+          nullable: true
+        language:
+          type: string
+          maxLength: 10
+        currency:
+          type: string
+          maxLength: 3
+        tax_identifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxIdentifier'
+        credit_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        payment_days:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+        notes:
+          type: string
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Contact'
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/Address'
+        version:
+          type: integer
     PatchedEstablishmentEdit:
       type: object
       properties:
@@ -4779,6 +5623,45 @@ components:
       description: |-
         * `organisation` - organisation
         * `etablissements` - etablissements
+    Sensitive:
+      type: object
+      properties:
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        nationality:
+          type: string
+          maxLength: 2
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/Document'
+      required:
+      - birth_date
+      - documents
+      - nationality
+    SensitiveInput:
+      type: object
+      properties:
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        nationality:
+          type: string
+          maxLength: 2
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/Document'
+        force:
+          type: boolean
+          default: false
+      required:
+      - birth_date
+      - documents
+      - nationality
     Sequence:
       type: object
       properties:
@@ -5111,6 +5994,18 @@ components:
       description: |-
         * `lecture` - lecture
         * `ecriture` - ecriture
+    TaxIdentifier:
+      type: object
+      properties:
+        type:
+          type: string
+          maxLength: 50
+        value:
+          type: string
+          maxLength: 100
+      required:
+      - type
+      - value
     TypeEnum:
       enum:
       - hotel

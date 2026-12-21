@@ -109,7 +109,7 @@
   "modules": {
     "core": "Administration",
     "pms": "Hébergement",
-    "socle": "Facturation",
+    "socle": "Clients et facturation",
     "pos": "Point de vente",
     "inventory": "Stock",
     "purchasing": "Achats",
@@ -177,7 +177,10 @@
     "settings": "Paramètres",
     "organisation": "Organisation",
     "audit": "Journal d'audit",
-    "support": "Accès support"
+    "support": "Accès support",
+    "socle": {
+      "customers": "Clients"
+    }
   },
   "context": {
     "establishment": "Établissement actif",
@@ -413,5 +416,81 @@
     "none": "Aucune session ouverte.",
     "unknownDevice": "Appareil inconnu",
     "lastSeen": "dernière activité {{date}}"
+  },
+  "customers": {
+    "search": "Rechercher un client",
+    "searchHint": "Nom, téléphone, e-mail, numéro client ou de pièce",
+    "kind": "Type",
+    "kinds": {
+      "personne": "Personne",
+      "societe": "Société"
+    },
+    "status": "Statut",
+    "statuses": {
+      "actif": "Actif",
+      "archive": "Archivé",
+      "fusionne": "Fusionné",
+      "anonymise": "Anonymisé"
+    },
+    "category": "Catégorie",
+    "categories": {
+      "individuel": "Individuel",
+      "societe": "Société",
+      "agence": "Agence",
+      "institution": "Institution"
+    },
+    "none": "Aucun client.",
+    "new": "Nouveau client",
+    "companyName": "Dénomination",
+    "duplicate": "Une fiche proche existe déjà. Ouvrez-la pour l'utiliser, ou créez quand même une nouvelle fiche.",
+    "createAnyway": "Créer quand même",
+    "reasons": {
+      "telephone": "même téléphone",
+      "email": "même e-mail",
+      "piece_identite": "même pièce d'identité",
+      "nom_naissance": "même nom et date de naissance"
+    },
+    "walkIn": "client de passage",
+    "employeeOf": "rattaché à {{name}}",
+    "identity": "Identité",
+    "creditLimit": "Plafond de crédit",
+    "paymentDays": "Délai de paiement (jours)",
+    "notes": "Notes internes",
+    "contacts": "Téléphones et e-mails",
+    "noContact": "Aucun contact.",
+    "channels": {
+      "telephone": "Téléphone",
+      "email": "E-mail"
+    },
+    "addPhone": "Ajouter un téléphone",
+    "addEmail": "Ajouter un e-mail",
+    "addresses": "Adresses",
+    "noAddress": "Aucune adresse.",
+    "addressKind": "Type d'adresse",
+    "addressKinds": {
+      "facturation": "Facturation",
+      "domicile": "Domicile",
+      "livraison": "Livraison"
+    },
+    "addAddress": "Ajouter l'adresse",
+    "city": "Ville",
+    "sensitive": "Données sensibles",
+    "sensitiveHidden": "Pièce d'identité, date de naissance et nationalité sont masquées. Leur affichage est inscrit au journal d'audit.",
+    "sensitiveEmpty": "Aucune donnée sensible enregistrée. Leur affichage et leur saisie sont inscrits au journal d'audit.",
+    "reveal": "Afficher les données sensibles",
+    "birthDate": "Date de naissance",
+    "nationality": "Nationalité (code pays, 2 lettres)",
+    "docType": "Type de pièce",
+    "docTypeHint": "passeport, carte d'identité…",
+    "docNumber": "Numéro de la pièce",
+    "validUntil": "valable jusqu'au {{date}}",
+    "validUntilLabel": "Valable jusqu'au",
+    "duplicateDocument": "Cette pièce ou ce nom avec cette date de naissance appartient déjà à une autre fiche. Vérifiez, puis enregistrez quand même si c'est voulu.",
+    "saveAnyway": "Enregistrer quand même",
+    "archive": "Archiver",
+    "reactivate": "Réactiver",
+    "anonymise": "Anonymiser",
+    "confirmArchive": "Archiver la fiche de {{name}} ? Elle disparaît des recherches, sans être supprimée.",
+    "confirmAnonymise": "Anonymiser {{name}} ? Son identité et ses coordonnées seront effacées définitivement ; les pièces déjà émises gardent le nom figé. Cette action est irréversible."
   }
 }

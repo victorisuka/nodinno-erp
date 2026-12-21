@@ -1426,6 +1426,201 @@ export interface paths {
         patch: operations["settings_organisation_partial_update"];
         trace?: never;
     };
+    "/api/v1/socle/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_customers_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_customers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/customers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_customers_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["socle_customers_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/socle/customers/{id}/anonymise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_customers_anonymise_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/customers/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_customers_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/customers/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_customers_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/customers/{id}/sensitive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Pièce d'identité, date de naissance, nationalité : lecture journalisée. */
+        get: operations["socle_customers_sensitive_retrieve"];
+        /** @description Pièce d'identité, date de naissance, nationalité : lecture journalisée. */
+        put: operations["socle_customers_sensitive_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/customers/duplicates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Doublons probables avant la création, pour les proposer à l'écran (section 3.2). */
+        post: operations["socle_customers_duplicates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/customers/walk-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Client de passage de l'établissement de l'en-tête. */
+        get: operations["socle_customers_walk_in_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/support-access": {
         parameters: {
             query?: never;
@@ -1811,6 +2006,20 @@ export interface components {
         Activated: {
             activated: string[];
         };
+        Address: {
+            kind: components["schemas"]["AddressKindEnum"];
+            lines: string;
+            city?: string;
+            postal_code?: string;
+            country?: string;
+        };
+        /**
+         * @description * `facturation` - Billing
+         *     * `domicile` - Home
+         *     * `livraison` - Delivery
+         * @enum {string}
+         */
+        AddressKindEnum: "facturation" | "domicile" | "livraison";
         AdminInput: {
             /** Format: email */
             email: string;
@@ -1886,6 +2095,13 @@ export interface components {
         Blockers: {
             blockers: string[];
         };
+        Candidate: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            name: string;
+            reasons: string[];
+        };
         CatalogueModule: {
             code: string;
             name: string;
@@ -1900,8 +2116,20 @@ export interface components {
             current_password: string;
             password: string;
         };
+        /**
+         * @description * `telephone` - Phone
+         *     * `email` - Email
+         * @enum {string}
+         */
+        ChannelEnum: "telephone" | "email";
         Code: {
             code: string;
+        };
+        Contact: {
+            channel: components["schemas"]["ChannelEnum"];
+            value: string;
+            /** @default false */
+            is_primary: boolean;
         };
         Context: {
             /** Format: uuid */
@@ -1911,6 +2139,108 @@ export interface components {
             establishments: components["schemas"]["Place"][];
             menus: components["schemas"]["Menu"][];
             establishment: components["schemas"]["EstablishmentContext"] | null;
+        };
+        Customer: {
+            /** Format: uuid */
+            readonly id: string;
+            number: string;
+            kind: components["schemas"]["CustomerKindEnum"];
+            category?: components["schemas"]["CustomerCategoryEnum"];
+            name: string;
+            first_name?: string;
+            last_name?: string;
+            company_name?: string;
+            /** Format: uuid */
+            company_id: string | null;
+            readonly company_name_linked: string | null;
+            language?: string;
+            currency?: string;
+            tax_identifiers: components["schemas"]["TaxIdentifier"][];
+            /** Format: decimal */
+            credit_limit?: string | null;
+            payment_days?: number | null;
+            notes?: string;
+            status?: components["schemas"]["CustomerStatusEnum"];
+            /** Format: uuid */
+            merged_into_id: string | null;
+            readonly is_walk_in: boolean;
+            readonly has_sensitive: boolean;
+            origin_module?: string;
+            contacts: components["schemas"]["Contact"][];
+            addresses: components["schemas"]["Address"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            version?: number;
+        };
+        /**
+         * @description * `individuel` - Individual
+         *     * `societe` - Company
+         *     * `agence` - Agency
+         *     * `institution` - Institution
+         * @enum {string}
+         */
+        CustomerCategoryEnum: "individuel" | "societe" | "agence" | "institution";
+        CustomerCreate: {
+            kind: components["schemas"]["CustomerKindEnum"];
+            category?: components["schemas"]["CustomerCategoryEnum"];
+            first_name?: string;
+            last_name?: string;
+            company_name?: string;
+            /** Format: uuid */
+            company_id?: string | null;
+            language?: string;
+            currency?: string;
+            tax_identifiers?: components["schemas"]["TaxIdentifier"][];
+            /** Format: decimal */
+            credit_limit?: string | null;
+            payment_days?: number | null;
+            notes?: string;
+            contacts?: components["schemas"]["Contact"][];
+            addresses?: components["schemas"]["Address"][];
+            /** @default false */
+            force: boolean;
+        };
+        /**
+         * @description * `personne` - Person
+         *     * `societe` - Company
+         * @enum {string}
+         */
+        CustomerKindEnum: "personne" | "societe";
+        CustomerRow: {
+            /** Format: uuid */
+            readonly id: string;
+            number: string;
+            kind: components["schemas"]["CustomerKindEnum"];
+            category?: components["schemas"]["CustomerCategoryEnum"];
+            name: string;
+            readonly phone: string | null;
+            readonly email: string | null;
+            status?: components["schemas"]["CustomerStatusEnum"];
+        };
+        /**
+         * @description * `actif` - Active
+         *     * `archive` - Archived
+         *     * `fusionne` - Merged
+         *     * `anonymise` - Anonymised
+         * @enum {string}
+         */
+        CustomerStatusEnum: "actif" | "archive" | "fusionne" | "anonymise";
+        Document: {
+            doc_type: string;
+            number: string;
+            /** Format: date */
+            valid_until?: string | null;
+            country?: string;
+        };
+        DuplicateCheckInput: {
+            contacts?: components["schemas"]["Contact"][];
+        };
+        DuplicateError: {
+            code: string;
+            message: string;
+            candidates: components["schemas"]["Candidate"][];
+            /** Format: uuid */
+            correlation_id: string;
         };
         Effective: {
             permission: string;
@@ -2273,6 +2603,25 @@ export interface components {
         Password: {
             provisional_password: string;
         };
+        PatchedCustomerEdit: {
+            kind?: components["schemas"]["CustomerKindEnum"];
+            category?: components["schemas"]["CustomerCategoryEnum"];
+            first_name?: string;
+            last_name?: string;
+            company_name?: string;
+            /** Format: uuid */
+            company_id?: string | null;
+            language?: string;
+            currency?: string;
+            tax_identifiers?: components["schemas"]["TaxIdentifier"][];
+            /** Format: decimal */
+            credit_limit?: string | null;
+            payment_days?: number | null;
+            notes?: string;
+            contacts?: components["schemas"]["Contact"][];
+            addresses?: components["schemas"]["Address"][];
+            version?: number;
+        };
         PatchedEstablishmentEdit: {
             code?: string;
             name?: string;
@@ -2444,6 +2793,20 @@ export interface components {
          * @enum {string}
          */
         ScopeEnum: "organisation" | "etablissements";
+        Sensitive: {
+            /** Format: date */
+            birth_date: string | null;
+            nationality: string;
+            documents: components["schemas"]["Document"][];
+        };
+        SensitiveInput: {
+            /** Format: date */
+            birth_date: string | null;
+            nationality: string;
+            documents: components["schemas"]["Document"][];
+            /** @default false */
+            force: boolean;
+        };
         Sequence: {
             document_type: string;
             label: string;
@@ -2579,6 +2942,10 @@ export interface components {
          * @enum {string}
          */
         SupportRequestInputLevelEnum: "lecture" | "ecriture";
+        TaxIdentifier: {
+            type: string;
+            value: string;
+        };
         /**
          * @description * `hotel` - hotel
          *     * `restaurant` - restaurant
@@ -4580,6 +4947,308 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Setting"][];
+                };
+            };
+        };
+    };
+    socle_customers_list: {
+        parameters: {
+            query?: {
+                category?: string;
+                kind?: string;
+                page?: number;
+                q?: string;
+                status?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerRow"][];
+                };
+            };
+        };
+    };
+    socle_customers_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["CustomerCreate"];
+                "multipart/form-data": components["schemas"]["CustomerCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuplicateError"];
+                };
+            };
+        };
+    };
+    socle_customers_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
+                };
+            };
+        };
+    };
+    socle_customers_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCustomerEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCustomerEdit"];
+                "multipart/form-data": components["schemas"]["PatchedCustomerEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
+                };
+            };
+        };
+    };
+    socle_customers_anonymise_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
+                };
+            };
+        };
+    };
+    socle_customers_archive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
+                };
+            };
+        };
+    };
+    socle_customers_reactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
+                };
+            };
+        };
+    };
+    socle_customers_sensitive_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sensitive"];
+                };
+            };
+        };
+    };
+    socle_customers_sensitive_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SensitiveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SensitiveInput"];
+                "multipart/form-data": components["schemas"]["SensitiveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sensitive"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuplicateError"];
+                };
+            };
+        };
+    };
+    socle_customers_duplicates_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DuplicateCheckInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DuplicateCheckInput"];
+                "multipart/form-data": components["schemas"]["DuplicateCheckInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"][];
+                };
+            };
+        };
+    };
+    socle_customers_walk_in_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
                 };
             };
         };

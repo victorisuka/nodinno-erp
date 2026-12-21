@@ -58,6 +58,17 @@ CLIENT_ROUTES = {
     "module-read-only": (MODULE, {"post": {}}),
     "module-deactivate": (MODULE, {"post": {}}),
     "demo-note-list": (None, {"get": None, "post": None}),
+    "socle-customer-list": (None, {"get": None, "post": None}),
+    "socle-customer-duplicates": (None, {"post": {}}),
+    "socle-customer-walk-in": (None, {"get": None}),
+    "socle-customer": ("customer", {"get": None, "patch": {"version": 1}}),
+    "socle-customer-archive": ("customer", {"post": {}}),
+    "socle-customer-reactivate": ("customer", {"post": {}}),
+    "socle-customer-anonymise": ("customer", {"post": {}}),
+    "socle-customer-sensitive": (
+        "customer",
+        {"get": None, "put": {"birth_date": None, "nationality": "", "documents": []}},
+    ),
     "me-notifications": (None, {"get": None}),
     "me-notifications-read": (None, {"post": {}}),
     "settings-organisation": (None, {"get": None, "patch": {}}),
@@ -160,7 +171,7 @@ def test_every_route_is_declared():
             assert code is None or code in PERMISSIONS, code
         # Une route de module déclare sa permission, de ce module, sous son préfixe (6.5).
         if view.module is not None:
-            assert view.module in MODULES, pattern
+            assert view.module in (*MODULES, "socle"), pattern
             for code in view.required.values():
                 assert code is not None and PERMISSIONS[code].module == view.module, pattern
 
@@ -182,7 +193,14 @@ def test_own_data_only(client, tenants, name):
     assert response.status_code == 200, response.content
     body = response.content.decode()
     assert "BETA" not in body
-    for foreign in (beta.entity, beta.membership, beta.establishment, beta.role, beta.user):
+    for foreign in (
+        beta.entity,
+        beta.membership,
+        beta.establishment,
+        beta.role,
+        beta.user,
+        beta.customer,
+    ):
         assert str(foreign.pk) not in body
     assert current().organisation_id is None
 

@@ -161,7 +161,8 @@ def menus(held, current_situation, establishment_id=None) -> list[dict]:
         groups.append({"module": catalogue.CORE, "items": core})
     if establishment_id is None:
         return groups
-    for module in catalogue.MODULES.values():
+    shared = [catalogue.SHARED_MANIFEST] if catalogue.SHARED_MANIFEST else []
+    for module in [*shared, *catalogue.MODULES.values()]:
         items = [
             {"label": m.label, "route": m.route}
             for m in sorted(module.menus, key=lambda m: m.order)
