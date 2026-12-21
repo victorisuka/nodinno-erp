@@ -1005,6 +1005,82 @@ paths:
               schema:
                 $ref: '#/components/schemas/Establishment'
           description: ''
+  /api/v1/events:
+    get:
+      operationId: events_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: kind
+        schema:
+          type: string
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: pending
+        schema:
+          type: boolean
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DomainEvent'
+          description: ''
+  /api/v1/events/{id}:
+    get:
+      operationId: events_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DomainEvent'
+          description: ''
   /api/v1/health/:
     get:
       operationId: health_retrieve
@@ -2667,6 +2743,118 @@ paths:
               schema:
                 $ref: '#/components/schemas/Approval'
           description: ''
+  /api/v1/socle/bank-statements:
+    get:
+      operationId: socle_bank_statements_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BankStatement'
+          description: ''
+    post:
+      operationId: socle_bank_statements_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BankImportInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankStatementDetail'
+          description: ''
+  /api/v1/socle/bank-statements/{id}:
+    get:
+      operationId: socle_bank_statements_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankStatementDetail'
+          description: ''
   /api/v1/socle/cash-registers:
     get:
       operationId: socle_cash_registers_list
@@ -3925,6 +4113,35 @@ paths:
                 items:
                   $ref: '#/components/schemas/StatementLine'
           description: ''
+  /api/v1/socle/customers/duplicate-pairs:
+    get:
+      operationId: socle_customers_duplicate_pairs_list
+      description: 'Paires suggérées : même téléphone, e-mail, pièce, ou nom et date
+        de naissance.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DuplicatePair'
+          description: ''
   /api/v1/socle/customers/duplicates:
     post:
       operationId: socle_customers_duplicates_create
@@ -3964,6 +4181,51 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Candidate'
+          description: ''
+  /api/v1/socle/customers/merge:
+    post:
+      operationId: socle_customers_merge_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MergeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MergeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MergeInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
           description: ''
   /api/v1/socle/customers/walk-in:
     get:
@@ -4679,6 +4941,38 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Approval'
+          description: ''
+  /api/v1/socle/invoices/{id}/certify:
+    post:
+      operationId: socle_invoices_certify_create
+      description: Relance une certification échouée (RG-FAC-13).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
           description: ''
   /api/v1/socle/invoices/{id}/credit-notes:
     post:
@@ -5589,6 +5883,130 @@ paths:
               schema:
                 $ref: '#/components/schemas/Family'
           description: ''
+  /api/v1/socle/statement-lines/{id}/match:
+    post:
+      operationId: socle_statement_lines_match_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BankMatchInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BankMatchInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BankMatchInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankStatementLine'
+          description: ''
+  /api/v1/socle/statement-lines/{id}/suggestions:
+    get:
+      operationId: socle_statement_lines_suggestions_list
+      description: Encaissements non pointés du même moyen, les plus proches d'abord.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PaymentRow'
+          description: ''
+  /api/v1/socle/statement-lines/{id}/unmatch:
+    post:
+      operationId: socle_statement_lines_unmatch_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankStatementLine'
+          description: ''
   /api/v1/socle/taxes:
     get:
       operationId: socle_taxes_list
@@ -5889,6 +6307,38 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Calculation'
+          description: ''
+  /api/v1/socle/unmatched-payments:
+    get:
+      operationId: socle_unmatched_payments_list
+      description: Encaissements d'un moyen encore absents de tout relevé.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: method
+        schema:
+          type: string
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PaymentRow'
           description: ''
   /api/v1/support-access:
     get:
@@ -6856,6 +7306,151 @@ components:
       - id
       - object_id
       - object_type
+    BankImportInput:
+      type: object
+      properties:
+        method_id:
+          type: string
+          format: uuid
+        file:
+          type: string
+          format: uri
+      required:
+      - file
+      - method_id
+    BankMatchInput:
+      type: object
+      properties:
+        payment_id:
+          type: string
+          format: uuid
+      required:
+      - payment_id
+    BankStatement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        method_id:
+          type: string
+          format: uuid
+          readOnly: true
+        method_name:
+          type: string
+        currency:
+          type: string
+          maxLength: 3
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+          readOnly: true
+      required:
+      - counts
+      - created_at
+      - currency
+      - id
+      - method_id
+      - method_name
+      - name
+    BankStatementDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        method_id:
+          type: string
+          format: uuid
+          readOnly: true
+        method_name:
+          type: string
+        currency:
+          type: string
+          maxLength: 3
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+          readOnly: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/BankStatementLine'
+          readOnly: true
+      required:
+      - counts
+      - created_at
+      - currency
+      - id
+      - lines
+      - method_id
+      - method_name
+      - name
+    BankStatementLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        position:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        date:
+          type: string
+          format: date
+        amount:
+          type: string
+          readOnly: true
+        reference:
+          type: string
+          maxLength: 200
+        label:
+          type: string
+          maxLength: 300
+        status:
+          $ref: '#/components/schemas/StatementLineStatusEnum'
+        payment_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        payment_number:
+          type: string
+        difference:
+          type: string
+          nullable: true
+          readOnly: true
+        matched_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - amount
+      - date
+      - difference
+      - id
+      - payment_id
+      - position
     Blockers:
       type: object
       properties:
@@ -7836,6 +8431,28 @@ components:
         note:
           type: string
           maxLength: 300
+    Delivery:
+      type: object
+      properties:
+        reader:
+          type: string
+        acknowledged_at:
+          type: string
+          format: date-time
+          nullable: true
+        attempts:
+          type: integer
+        next_attempt_at:
+          type: string
+          format: date-time
+        last_error:
+          type: string
+      required:
+      - acknowledged_at
+      - attempts
+      - last_error
+      - next_attempt_at
+      - reader
     Document:
       type: object
       properties:
@@ -7855,6 +8472,41 @@ components:
       required:
       - doc_type
       - number
+    DomainEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          type: string
+          maxLength: 60
+        schema_version:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        producer:
+          type: string
+          maxLength: 30
+        occurred_at:
+          type: string
+          format: date-time
+        correlation_id:
+          type: string
+          format: uuid
+          nullable: true
+        payload: {}
+        deliveries:
+          type: array
+          items:
+            $ref: '#/components/schemas/Delivery'
+      required:
+      - deliveries
+      - id
+      - kind
+      - occurred_at
+      - producer
     Due:
       type: object
       properties:
@@ -7910,6 +8562,21 @@ components:
       - code
       - correlation_id
       - message
+    DuplicatePair:
+      type: object
+      properties:
+        first:
+          $ref: '#/components/schemas/CustomerRow'
+        second:
+          $ref: '#/components/schemas/CustomerRow'
+        reasons:
+          type: array
+          items:
+            type: string
+      required:
+      - first
+      - reasons
+      - second
     Effective:
       type: object
       properties:
@@ -8547,6 +9214,9 @@ components:
           nullable: true
         certification_status:
           $ref: '#/components/schemas/CertificationStatusEnum'
+        certification_id:
+          type: string
+          maxLength: 100
         pdf_status:
           $ref: '#/components/schemas/PdfStatusEnum'
         backdate_reason:
@@ -9148,6 +9818,28 @@ components:
       required:
       - label
       - route
+    MergeInput:
+      type: object
+      properties:
+        keep_id:
+          type: string
+          format: uuid
+        drop_id:
+          type: string
+          format: uuid
+        choices:
+          type: object
+          additionalProperties:
+            enum:
+            - keep
+            - drop
+            type: string
+            description: |-
+              * `keep` - keep
+              * `drop` - drop
+      required:
+      - drop_id
+      - keep_id
     MfaSetup:
       type: object
       properties:
@@ -10897,6 +11589,16 @@ components:
       - date
       - debit
       - reference
+    StatementLineStatusEnum:
+      enum:
+      - non_pointe
+      - pointe
+      - ecart
+      type: string
+      description: |-
+        * `non_pointe` - Open
+        * `pointe` - Matched
+        * `ecart` - Gap
     Step:
       type: object
       properties:

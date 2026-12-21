@@ -93,6 +93,42 @@ def GIFT_CARD(tenant):  # noqa: N802
         return [card.pk]
 
 
+def _statement(tenant):
+    from apps.socle.services import payments, reconciliation
+
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        method = payments.add_method(
+            establishment_id=tenant.establishment.pk,
+            code="VIR",
+            name="Virement",
+            kind="virement",
+            currency="USD",
+        )
+        return reconciliation.import_statement(
+            establishment_id=tenant.establishment.pk,
+            method_id=method.pk,
+            name="releve.csv",
+            content=b"date;montant;reference\n01/12/2026;10;X\n",
+        )
+
+
+def STATEMENT(tenant):  # noqa: N802
+    return [_statement(tenant).pk]
+
+
+def STATEMENT_LINE(tenant):  # noqa: N802
+    statement = _statement(tenant)
+    with tenant_context(organisation_id=tenant.organisation.id):
+        return [statement.lines.get().pk]
+
+
+def DOMAIN_EVENT(tenant):  # noqa: N802
+    from apps.core.models import DomainEvent
+
+    with tenant_context(organisation_id=tenant.organisation.id):
+        return [DomainEvent.objects.filter(kind="invoice.issued").first().pk]
+
+
 def SUPPORT(tenant):  # noqa: N802
     with tenant_context(organisation_id=tenant.organisation.id):
         access = SupportAccess.objects.first() or SupportAccess.objects.create(
@@ -161,6 +197,17 @@ CLIENT_ROUTES = {
     "socle-refund-approve": (REFUND_REQUEST, {"post": {}}),
     "socle-refund-refuse": (REFUND_REQUEST, {"post": {}}),
     "socle-invoice-credit": ("invoice", {"post": {"reason": "x"}}),
+    "socle-customer-duplicate-pairs": (None, {"get": None}),
+    "socle-customer-merge": (None, {"post": None}),
+    "socle-invoice-certify": ("invoice", {"post": {}}),
+    "socle-statement-list": (None, {"get": None, "post": None}),
+    "socle-statement": (STATEMENT, {"get": None}),
+    "socle-line-suggestions": (STATEMENT_LINE, {"get": None}),
+    "socle-line-match": (STATEMENT_LINE, {"post": {"payment_id": str(uuid4())}}),
+    "socle-line-unmatch": (STATEMENT_LINE, {"post": {}}),
+    "socle-unmatched-payments": (None, {"get": None}),
+    "event-list": (None, {"get": None}),
+    "event-detail": (DOMAIN_EVENT, {"get": None}),
     "socle-cash-register-list": (None, {"get": None, "post": None}),
     "socle-cash-register": (REGISTER, {"patch": {"name": "x"}}),
     "socle-cash-open": (REGISTER, {"post": {}}),

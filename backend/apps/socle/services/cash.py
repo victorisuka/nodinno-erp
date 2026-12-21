@@ -17,7 +17,7 @@ from apps.core.models import Establishment, User
 from apps.core.services import audit, events, parameters
 
 from ..models import CashCount, CashMovement, CashRegister, CashSession, Payment
-from . import money
+from . import money, published
 
 Status = CashSession.Status
 Move = CashMovement.Kind
@@ -390,6 +390,7 @@ def validate(session_id, *, user_id, note="") -> CashSession:
             after={"status": Status.VALIDATED, "note": session.validation_note},
         )
         events.emit("cash_session.validated", payload={"session_id": str(session.pk)})
+        published.cash_session_validated(session)
     return session
 
 

@@ -16,6 +16,7 @@ from apps.core.models import Establishment, LegalEntity
 from apps.core.services import audit, events, parameters, sequences
 from apps.core.services.legal_entities import VersionConflict
 
+from .. import certification
 from ..models import (
     ApprovalRequest,
     Currency,
@@ -25,7 +26,7 @@ from ..models import (
     InvoiceLine,
     InvoiceLineTax,
 )
-from . import customers, money, taxes
+from . import customers, money, published, taxes
 
 Status = Invoice.Status
 HUNDRED = Decimal(100)
@@ -39,8 +40,6 @@ LINE_FIELDS = (
     "family",
 )
 DISCOUNT = "invoice_discount"
-# Adaptateur de facturation certifiée (EF-TRA-46) : branché quand le profil pays l'exige.
-CERTIFICATION_ADAPTER = None
 
 
 def _locked(invoice_id, expected_version=None) -> Invoice:
@@ -412,7 +411,7 @@ def issue(invoice_id, *, held, issue_date=None, backdate_reason="", may_backdate
         invoice.template_version = template.version if template else None
         invoice.certification_status = (
             Invoice.Certification.PENDING
-            if CERTIFICATION_ADAPTER
+            if certification.enabled()
             else Invoice.Certification.NOT_REQUIRED
         )
         invoice.status = Status.ISSUED
@@ -435,15 +434,71 @@ def issue(invoice_id, *, held, issue_date=None, backdate_reason="", may_backdate
             },
         )
         events.emit("invoice.issued", payload={"invoice_id": str(invoice.pk), "number": number})
-        organisation_id = str(invoice.organisation_id)
-        invoice_id = str(invoice.pk)
+        published.invoice_issued(invoice)
+        _after_issue(invoice)
+    return invoice
 
-        def render_later():
-            from ..tasks import render_invoice_pdf
 
-            render_invoice_pdf.delay(invoice_id, organisation_id=organisation_id)
+def _after_issue(piece) -> None:
+    """Après validation : certification d'abord si elle est exigée, puis le PDF (9.1)."""
+    organisation_id, piece_id = str(piece.organisation_id), str(piece.pk)
+    pending = piece.certification_status == Invoice.Certification.PENDING
 
-        transaction.on_commit(render_later)
+    def later():
+        from ..tasks import certify_invoice, render_invoice_pdf
+
+        task = certify_invoice if pending else render_invoice_pdf
+        task.delay(piece_id, organisation_id=organisation_id)
+
+    transaction.on_commit(later)
+
+
+def certify(invoice_id) -> Invoice:
+    """Transmet la pièce à l'adaptateur ; une panne passagère remonte pour être rejouée."""
+    adapter = certification.adapter()
+    with transaction.atomic():
+        invoice = Invoice.objects.select_for_update().get(pk=invoice_id)
+        if invoice.certification_status == Invoice.Certification.CERTIFIED:
+            return invoice
+        if adapter is None:
+            raise Refused("Aucun adaptateur de certification n'est configuré.")
+        try:
+            result = adapter.certify(invoice)
+        except certification.CertificationRefused as error:
+            invoice.certification_status = Invoice.Certification.FAILED
+            invoice.save(update_fields=["certification_status", "updated_at"])
+            audit.record("invoice.certification_refused", invoice, after={"reason": str(error)})
+            return invoice
+        invoice.certification_status = Invoice.Certification.CERTIFIED
+        invoice.certification_id = result.identifier[:100]
+        invoice.save(update_fields=["certification_status", "certification_id", "updated_at"])
+        audit.record(
+            "invoice.certify",
+            invoice,
+            after={"certification_id": invoice.certification_id, "adapter": adapter.name},
+        )
+        events.emit("invoice.certified", payload={"invoice_id": str(invoice.pk)})
+        _after_issue(invoice)  # Le PDF, avec l'identifiant officiel.
+    return invoice
+
+
+def certification_failed(invoice_id) -> None:
+    """Toutes les tentatives ont échoué : l'état le signale, l'utilisateur peut relancer."""
+    Invoice.objects.filter(
+        pk=invoice_id, certification_status=Invoice.Certification.PENDING
+    ).update(certification_status=Invoice.Certification.FAILED)
+    events.emit("invoice.certification_failed", payload={"invoice_id": str(invoice_id)})
+
+
+def retry_certification(invoice_id) -> Invoice:
+    with transaction.atomic():
+        invoice = Invoice.objects.select_for_update().get(pk=invoice_id)
+        if invoice.certification_status != Invoice.Certification.FAILED:
+            raise Refused("Rien à relancer : la certification n'a pas échoué.")
+        invoice.certification_status = Invoice.Certification.PENDING
+        invoice.save(update_fields=["certification_status", "updated_at"])
+        audit.record("invoice.certification_retry", invoice, after={})
+        _after_issue(invoice)
     return invoice
 
 
@@ -630,7 +685,7 @@ def credit(invoice_id, *, reason, lines=None) -> Invoice:
         note.template_version = template.version if template else None
         note.certification_status = (
             Invoice.Certification.PENDING
-            if CERTIFICATION_ADAPTER
+            if certification.enabled()
             else Invoice.Certification.NOT_REQUIRED
         )
         note.status = Status.ISSUED
@@ -657,12 +712,6 @@ def credit(invoice_id, *, reason, lines=None) -> Invoice:
             "credit_note.issued",
             payload={"invoice_id": str(original.pk), "credit_note_id": str(note.pk)},
         )
-        organisation_id, note_id = str(note.organisation_id), str(note.pk)
-
-        def render_later():
-            from ..tasks import render_invoice_pdf
-
-            render_invoice_pdf.delay(note_id, organisation_id=organisation_id)
-
-        transaction.on_commit(render_later)
+        published.credit_note_issued(note, max(excess, Decimal(0)))
+        _after_issue(note)
     return note

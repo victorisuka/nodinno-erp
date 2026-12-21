@@ -287,6 +287,9 @@ def create(*, contacts=(), addresses=(), force=False, origin_module="", **fields
         customer.save()
         _write_children(customer, contacts, addresses)
         audit.record("customer.create", customer, after=snapshot(customer))
+        from . import published
+
+        published.customer_created(customer)
     return customer
 
 
@@ -495,3 +498,157 @@ def anonymise(customer_id) -> Customer:
             "customer.anonymise", customer, before=before, after={"status": customer.status}
         )
     return customer
+
+
+# Fusion (section 3.3, workflow 9.6).
+
+# Autres modules (réservations du PMS…) : fonctions (conservée, fusionnée) appelées pendant la
+# fusion pour reporter leurs propres références, comme ANONYMISATION_BLOCKERS.
+MERGE_HANDLERS = []
+MERGE_FIELDS = sorted(EDITABLE - {"kind"})
+
+
+def duplicate_pairs(limit=50) -> list[dict]:
+    """Paires suggérées : même téléphone, e-mail ou pièce, ou même nom et date de naissance."""
+    from django.db.models import Count
+
+    base = Customer.objects.filter(walk_in_establishment=None).exclude(
+        status__in=[Status.MERGED, Status.ANONYMISED]
+    )
+    pairs = {}
+
+    def add(ids, reason):
+        ids = sorted({str(i) for i in ids})
+        for index, first in enumerate(ids):
+            for second in ids[index + 1 :]:
+                entry = pairs.setdefault((first, second), set())
+                entry.add(reason)
+
+    shared = (
+        CustomerContact.objects.filter(customer__in=base)
+        .values("channel", "value")
+        .annotate(n=Count("customer", distinct=True))
+        .filter(n__gt=1)
+    )
+    for row in shared:
+        ids = CustomerContact.objects.filter(
+            customer__in=base, channel=row["channel"], value=row["value"]
+        ).values_list("customer_id", flat=True)
+        add(ids, "telephone" if row["channel"] == Channel.PHONE else "email")
+    documents = (
+        CustomerIdentityDocument.objects.filter(customer__in=base)
+        .values("number_hash")
+        .annotate(n=Count("customer", distinct=True))
+        .filter(n__gt=1)
+    )
+    for row in documents:
+        ids = CustomerIdentityDocument.objects.filter(
+            customer__in=base, number_hash=row["number_hash"]
+        ).values_list("customer_id", flat=True)
+        add(ids, "piece_identite")
+    people = (
+        base.exclude(birth_date=None)
+        .values("search_text", "birth_date")
+        .annotate(n=Count("id"))
+        .filter(n__gt=1)
+    )
+    for row in people:
+        ids = base.filter(search_text=row["search_text"], birth_date=row["birth_date"])
+        add(ids.values_list("id", flat=True), "nom_naissance")
+    by_id = {str(c.pk): c for c in base.filter(pk__in={i for pair in pairs for i in pair})}
+    return [
+        {"first": by_id[a], "second": by_id[b], "reasons": sorted(reasons)}
+        for (a, b), reasons in list(pairs.items())[:limit]
+        if a in by_id and b in by_id
+    ]
+
+
+def merge(keep_id, drop_id, *, choices=None) -> Customer:
+    """Deux fiches deviennent une ; la fusionnée reste lisible avec un renvoi (RG-CLI-08).
+
+    `choices` : {champ: "drop"} pour garder la valeur de la fiche fusionnée ; par défaut,
+    celle de la fiche conservée, ou celle de l'autre si la conservée est vide. Factures,
+    encaissements, bons, contacts, adresses, pièces et exonérations passent à la fiche
+    conservée ; les pièces émises gardent le nom figé à leur émission (RG-CLI-05).
+    """
+    from ..models import GiftCard, Invoice, Payment, TaxExemption
+
+    choices = choices or {}
+    unknown = set(choices) - set(MERGE_FIELDS)
+    if unknown:
+        raise Refused(f"Champ non fusionnable : {', '.join(sorted(unknown))}.")
+    if str(keep_id) == str(drop_id):
+        raise Refused("Choisissez deux fiches différentes.", code="FUSION_IMPOSSIBLE")
+    with transaction.atomic():
+        rows = {
+            str(c.pk): c
+            for c in Customer.objects.select_for_update().filter(pk__in=[keep_id, drop_id])
+        }
+        keep, drop = rows.get(str(keep_id)), rows.get(str(drop_id))
+        if keep is None or drop is None:
+            raise Customer.DoesNotExist
+        for customer in (keep, drop):
+            if customer.walk_in_establishment_id:
+                raise Refused("Le client de passage ne se fusionne pas.", code="FUSION_IMPOSSIBLE")
+            if customer.status in (Status.MERGED, Status.ANONYMISED):
+                raise Refused(
+                    f"La fiche {customer.number} est déjà fusionnée ou anonymisée.",
+                    code="FUSION_IMPOSSIBLE",
+                )
+        if keep.kind != drop.kind:
+            raise Refused(
+                "Une personne et une société ne se fusionnent pas.", code="FUSION_IMPOSSIBLE"
+            )
+        before = {"kept": snapshot(keep), "merged": snapshot(drop)}
+        for field in MERGE_FIELDS:
+            mine, theirs = getattr(keep, field), getattr(drop, field)
+            if choices.get(field) == "drop" or (choices.get(field) is None and not mine):
+                setattr(keep, field, theirs)
+        if str(keep.company_id) == str(keep.pk) or str(keep.company_id) == str(drop.pk):
+            keep.company_id = None
+        # Données sensibles : celles de la fiche conservée, complétées par l'autre.
+        keep.birth_date = keep.birth_date or drop.birth_date
+        keep.nationality = keep.nationality or drop.nationality
+        # D'abord la fiche fusionnée : la base n'accepte de déplacer une pièce émise que vers
+        # la fiche dans laquelle son client a été fusionné.
+        drop.status = Status.MERGED
+        drop.merged_into = keep
+        drop.version += 1
+        drop.save()
+        existing = set(keep.contacts.values_list("channel", "value"))
+        for contact in drop.contacts.all():
+            if (contact.channel, contact.value) in existing:
+                contact.delete()
+            else:
+                contact.customer = keep
+                contact.is_primary = False
+                contact.save()
+        drop.addresses.update(customer=keep)
+        drop.documents.update(customer=keep)
+        TaxExemption.objects.filter(customer=drop).update(customer=keep)
+        Customer.objects.filter(company=drop).exclude(pk=keep.pk).update(company=keep)
+        moved = {
+            "invoices": Invoice.objects.filter(customer=drop).update(customer=keep),
+            "payments": Payment.objects.filter(customer=drop).update(customer=keep),
+            "gift_cards": GiftCard.objects.filter(customer=drop).update(customer=keep),
+        }
+        for handler in MERGE_HANDLERS:
+            handler(keep, drop)
+        keep.search_text = _search_text(keep)
+        keep.version += 1
+        keep.save()
+        audit.record(
+            "customer.merge",
+            keep,
+            before=before,
+            after={
+                "kept": keep.number,
+                "merged_number": drop.number,  # L'ancien numéro reste dans la trace.
+                "choices": choices,
+                "moved": moved,
+            },
+        )
+        from . import published
+
+        published.customer_merged(keep, drop)
+    return keep

@@ -93,10 +93,25 @@ class Manifest:
     menus: tuple = ()
     settings: tuple = ()
     sequences: tuple = ()
+    # Lecteurs d'événements métier : Subscription(événement, lecteur, fonction).
+    subscriptions: tuple = ()
     # Prépare les données par défaut d'un établissement ; doit pouvoir être rejoué.
     initialise: Callable | None = field(default=None, compare=False)
     # Opérations en cours qui empêchent de désactiver le module ou de fermer l'établissement.
     blockers: Callable | None = field(default=None, compare=False)
+
+
+@dataclass(frozen=True)
+class Subscription:
+    """Un lecteur reçoit chaque événement `event` jusqu'à ce qu'il l'accepte sans erreur.
+
+    `handler` est un chemin « module:fonction » appelé avec l'événement ; il doit être
+    idempotent, par l'identifiant de l'événement, car une livraison peut se rejouer.
+    """
+
+    event: str
+    reader: str
+    handler: str
 
 
 def declare(module, scope, resource, actions, sensitive=(), limits=()):

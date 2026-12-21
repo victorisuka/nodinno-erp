@@ -33,6 +33,14 @@ def dispatch_events() -> int:
     return events.dispatch()
 
 
+@shared_task(base=TenantTask)
+def deliver_events() -> int:
+    """Livre les événements métier dus aux lecteurs abonnés (Socle, 11.3)."""
+    from .services import domain_events
+
+    return domain_events.deliver()
+
+
 # Tâche plateforme : relance la diffusion là où un worker arrêté a laissé des événements.
 @shared_task
 def redispatch_pending() -> int:
@@ -43,4 +51,6 @@ def redispatch_pending() -> int:
         organisation_ids = list(Organisation.objects.values_list("id", flat=True))
     for organisation_id in organisation_ids:
         dispatch_events.delay(organisation_id=str(organisation_id))
+        # Et les événements métier dont la livraison est due (rejeu jusqu'à accusé).
+        deliver_events.delay(organisation_id=str(organisation_id))
     return len(organisation_ids)

@@ -855,3 +855,59 @@ class GiftCardUse(TenantModel):
 
     def __str__(self):
         return f"{self.card_id} {self.amount}"
+
+
+class BankStatement(TenantModel):
+    """Relevé importé (banque, opérateur mobile money) pour un moyen de paiement (6.5)."""
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    method = models.ForeignKey(PaymentMethod, on_delete=models.PROTECT, related_name="+")
+    name = models.CharField(max_length=200)  # Nom du fichier ou référence du relevé.
+    currency = models.CharField(max_length=3)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="bank_statement_org_id")
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class StatementLine(TenantModel):
+    """Ligne de relevé ; pointée contre un encaissement, avec l'écart éventuel (EF-SOC-11)."""
+
+    class Status(models.TextChoices):
+        OPEN = "non_pointe"
+        MATCHED = "pointe"
+        GAP = "ecart"
+
+    statement = models.ForeignKey(BankStatement, on_delete=models.PROTECT, related_name="lines")
+    position = models.PositiveIntegerField()
+    date = models.DateField()
+    amount = models.DecimalField(max_digits=18, decimal_places=4)
+    reference = models.CharField(max_length=200, blank=True)
+    label = models.CharField(max_length=300, blank=True)
+    status = models.CharField(max_length=20, choices=Status, default=Status.OPEN)
+    payment = models.ForeignKey(
+        Payment, null=True, blank=True, on_delete=models.PROTECT, related_name="statement_lines"
+    )
+    # Relevé moins encaissement, quand ils diffèrent.
+    difference = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    matched_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    matched_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            # Un encaissement n'est pointé qu'une fois.
+            models.UniqueConstraint(
+                fields=["organisation", "payment"],
+                condition=models.Q(payment__isnull=False),
+                name="statement_line_payment_once",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.date} {self.amount}"

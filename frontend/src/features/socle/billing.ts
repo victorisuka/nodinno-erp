@@ -1,4 +1,4 @@
-import { request } from '@/api/client'
+import { ApiError, request } from '@/api/client'
 
 /** Ouvre un PDF servi par l'API : il faut les en-têtes du contexte, pas un simple lien. */
 export async function openPdf(
@@ -31,4 +31,22 @@ export function amount(value: string | number | null | undefined, currency: stri
   if (value === null || value === undefined || value === '') return '—'
   const number = Number(value)
   return `${number.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`
+}
+
+/** Envoie un fichier (relevé…) avec les en-têtes du contexte et le jeton CSRF. */
+export async function upload<T>(
+  path: string,
+  context: { organisationId: string; establishmentId: string | null },
+  form: FormData,
+): Promise<T> {
+  if (!/(?:^|; )csrftoken=/.test(document.cookie)) await request('auth/csrf')
+  const headers: Record<string, string> = {
+    'X-Organisation-Id': context.organisationId,
+    'X-CSRFToken': /(?:^|; )csrftoken=([^;]+)/.exec(document.cookie)?.[1] ?? '',
+  }
+  if (context.establishmentId) headers['X-Establishment-Id'] = context.establishmentId
+  const response = await fetch(`/api/v1/${path}`, { method: 'POST', headers, body: form })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) throw new ApiError(response.status, data.code ?? 'ERREUR', data.message ?? '', data.fields, data)
+  return data as T
 }

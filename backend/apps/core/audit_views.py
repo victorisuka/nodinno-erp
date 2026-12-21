@@ -10,7 +10,7 @@ from rest_framework.response import Response
 
 from .context import current
 from .errors_identity import Refused
-from .models import AuditLog, Organisation, SupportAccess, User
+from .models import AuditLog, DomainEvent, Organisation, SupportAccess, User
 from .pagination import DefaultPagination
 from .serializers import OrganisationSerializer
 from .services import audit, support
@@ -218,3 +218,71 @@ def edit_organisation(request) -> dict:
         "organisation.edit", organisation, before=before, after=dict(serializer.validated_data)
     )
     return OrganisationSerializer(organisation).data
+
+
+# Événements métier publiés (Socle, 11.3) : lecture seule, avec l'état de leurs livraisons.
+
+
+class DeliverySerializer(serializers.Serializer):
+    reader = serializers.CharField()
+    acknowledged_at = serializers.DateTimeField(allow_null=True)
+    attempts = serializers.IntegerField()
+    next_attempt_at = serializers.DateTimeField()
+    last_error = serializers.CharField()
+
+
+class DomainEventSerializer(serializers.ModelSerializer):
+    deliveries = DeliverySerializer(many=True)
+
+    class Meta:
+        model = DomainEvent
+        fields = [
+            "id",
+            "kind",
+            "schema_version",
+            "producer",
+            "occurred_at",
+            "correlation_id",
+            "payload",
+            "deliveries",
+        ]
+
+
+class EventQuery(TenantAPIView):
+    def events(self):
+        if self.rights.scope("audit.view") != EVERYWHERE:
+            self.deny(self.membership, "audit.view")
+        rows = DomainEvent.objects.prefetch_related("deliveries")
+        params = self.request.query_params
+        if params.get("kind"):
+            rows = rows.filter(kind__startswith=params["kind"])
+        if params.get("pending") in ("1", "true"):
+            rows = rows.filter(deliveries__acknowledged_at=None).distinct()
+        return rows.order_by("-occurred_at", "id")
+
+
+@header
+class DomainEventListView(EventQuery):
+    required = {"GET": "audit.view"}
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("kind", str),
+            OpenApiParameter("pending", bool),
+            OpenApiParameter("page", int),
+        ],
+        responses=DomainEventSerializer(many=True),
+    )
+    def get(self, request):
+        paginator = DefaultPagination()
+        page = paginator.paginate_queryset(self.events(), request, view=self)
+        return paginator.get_paginated_response(DomainEventSerializer(page, many=True).data)
+
+
+@header
+class DomainEventDetailView(EventQuery):
+    required = {"GET": "audit.view"}
+
+    @extend_schema(responses=DomainEventSerializer)
+    def get(self, request, pk):
+        return Response(DomainEventSerializer(self.events().get(pk=pk)).data)

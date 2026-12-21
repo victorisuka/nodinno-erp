@@ -118,6 +118,8 @@ if not FIELD_ENCRYPTION_KEY:
 
 # Fichiers chiffrés (PDF des pièces, justificatifs) ; hors du dépôt et hors du site public.
 FILE_STORAGE_ROOT = os.environ.get("DJANGO_FILE_STORAGE_ROOT", str(BASE_DIR / "var" / "files"))
+# Facturation certifiée (Socle, RG-FAC-13) : chemin de l'adaptateur, vide = désactivée.
+SOCLE_CERTIFICATION_ADAPTER = os.environ.get("DJANGO_CERTIFICATION_ADAPTER", "")
 
 # Adresse de l'interface, pour les liens envoyés par e-mail.
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5173")
@@ -198,5 +200,6 @@ SPECTACULAR_SETTINGS = {
         "PaymentMethodKindEnum": "apps.socle.models.PaymentMethod.Kind",
         "PaymentStatusEnum": "apps.socle.models.Payment.Status",
         "CashSessionStatusEnum": "apps.socle.models.CashSession.Status",
+        "StatementLineStatusEnum": "apps.socle.models.StatementLine.Status",
     },
 }

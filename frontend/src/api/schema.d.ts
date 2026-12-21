@@ -560,6 +560,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["events_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["events_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/": {
         parameters: {
             query?: never;
@@ -1493,6 +1543,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/socle/bank-statements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_bank_statements_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_bank_statements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/bank-statements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_bank_statements_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/socle/cash-registers": {
         parameters: {
             query?: never;
@@ -2067,6 +2176,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/socle/customers/duplicate-pairs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Paires suggérées : même téléphone, e-mail, pièce, ou nom et date de naissance. */
+        get: operations["socle_customers_duplicate_pairs_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/socle/customers/duplicates": {
         parameters: {
             query?: never;
@@ -2078,6 +2204,31 @@ export interface paths {
         put?: never;
         /** @description Doublons probables avant la création, pour les proposer à l'écran (section 3.2). */
         post: operations["socle_customers_duplicates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/customers/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_customers_merge_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2367,6 +2518,23 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["socle_invoices_approval_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/invoices/{id}/certify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Relance une certification échouée (RG-FAC-13). */
+        post: operations["socle_invoices_certify_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2778,6 +2946,73 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/socle/statement-lines/{id}/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_statement_lines_match_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/statement-lines/{id}/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Encaissements non pointés du même moyen, les plus proches d'abord. */
+        get: operations["socle_statement_lines_suggestions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/statement-lines/{id}/unmatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_statement_lines_unmatch_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/socle/taxes": {
         parameters: {
             query?: never;
@@ -2899,6 +3134,23 @@ export interface paths {
         put?: never;
         /** @description Simulation d'un panier dans l'établissement de l'en-tête (service calculer_taxes). */
         post: operations["socle_taxes_calculate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/unmatched-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Encaissements d'un moyen encore absents de tout relevé. */
+        get: operations["socle_unmatched_payments_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3431,6 +3683,62 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        BankImportInput: {
+            /** Format: uuid */
+            method_id: string;
+            /** Format: uri */
+            file: string;
+        };
+        BankMatchInput: {
+            /** Format: uuid */
+            payment_id: string;
+        };
+        BankStatement: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** Format: uuid */
+            readonly method_id: string;
+            method_name: string;
+            currency: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly counts: {
+                [key: string]: number;
+            };
+        };
+        BankStatementDetail: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** Format: uuid */
+            readonly method_id: string;
+            method_name: string;
+            currency: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly counts: {
+                [key: string]: number;
+            };
+            readonly lines: components["schemas"]["BankStatementLine"][];
+        };
+        BankStatementLine: {
+            /** Format: uuid */
+            readonly id: string;
+            position: number;
+            /** Format: date */
+            date: string;
+            readonly amount: string;
+            reference?: string;
+            label?: string;
+            status?: components["schemas"]["StatementLineStatusEnum"];
+            /** Format: uuid */
+            readonly payment_id: string | null;
+            payment_number?: string;
+            readonly difference: string | null;
+            /** Format: date-time */
+            matched_at?: string | null;
+        };
         Blockers: {
             blockers: string[];
         };
@@ -3809,12 +4117,34 @@ export interface components {
         DecisionNote: {
             note?: string;
         };
+        Delivery: {
+            reader: string;
+            /** Format: date-time */
+            acknowledged_at: string | null;
+            attempts: number;
+            /** Format: date-time */
+            next_attempt_at: string;
+            last_error: string;
+        };
         Document: {
             doc_type: string;
             number: string;
             /** Format: date */
             valid_until?: string | null;
             country?: string;
+        };
+        DomainEvent: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: string;
+            schema_version?: number;
+            producer: string;
+            /** Format: date-time */
+            occurred_at: string;
+            /** Format: uuid */
+            correlation_id?: string | null;
+            payload?: unknown;
+            deliveries: components["schemas"]["Delivery"][];
         };
         Due: {
             /** Format: uuid */
@@ -3837,6 +4167,11 @@ export interface components {
             candidates: components["schemas"]["Candidate"][];
             /** Format: uuid */
             correlation_id: string;
+        };
+        DuplicatePair: {
+            first: components["schemas"]["CustomerRow"];
+            second: components["schemas"]["CustomerRow"];
+            reasons: string[];
         };
         Effective: {
             permission: string;
@@ -4084,6 +4419,7 @@ export interface components {
             legal_snapshot?: unknown;
             template_version?: number | null;
             certification_status?: components["schemas"]["CertificationStatusEnum"];
+            certification_id?: string;
             pdf_status?: components["schemas"]["PdfStatusEnum"];
             backdate_reason?: string;
             origin_type?: string;
@@ -4325,6 +4661,15 @@ export interface components {
         MenuItem: {
             label: string;
             route: string;
+        };
+        MergeInput: {
+            /** Format: uuid */
+            keep_id: string;
+            /** Format: uuid */
+            drop_id: string;
+            choices?: {
+                [key: string]: "keep" | "drop";
+            };
         };
         MfaSetup: {
             password?: string;
@@ -5020,6 +5365,13 @@ export interface components {
             credit: string;
             balance: string;
         };
+        /**
+         * @description * `non_pointe` - Open
+         *     * `pointe` - Matched
+         *     * `ecart` - Gap
+         * @enum {string}
+         */
+        StatementLineStatusEnum: "non_pointe" | "pointe" | "ecart";
         Step: {
             code: string;
             done: boolean;
@@ -5950,6 +6302,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Establishment"];
+                };
+            };
+        };
+    };
+    events_list: {
+        parameters: {
+            query?: {
+                kind?: string;
+                page?: number;
+                pending?: boolean;
+            };
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DomainEvent"][];
+                };
+            };
+        };
+    };
+    events_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DomainEvent"];
                 };
             };
         };
@@ -7263,6 +7663,78 @@ export interface operations {
             };
         };
     };
+    socle_bank_statements_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankStatement"][];
+                };
+            };
+        };
+    };
+    socle_bank_statements_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["BankImportInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankStatementDetail"];
+                };
+            };
+        };
+    };
+    socle_bank_statements_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankStatementDetail"];
+                };
+            };
+        };
+    };
     socle_cash_registers_list: {
         parameters: {
             query?: {
@@ -8078,6 +8550,28 @@ export interface operations {
             };
         };
     };
+    socle_customers_duplicate_pairs_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuplicatePair"][];
+                };
+            };
+        };
+    };
     socle_customers_duplicates_create: {
         parameters: {
             query?: never;
@@ -8102,6 +8596,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Candidate"][];
+                };
+            };
+        };
+    };
+    socle_customers_merge_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["MergeInput"];
+                "multipart/form-data": components["schemas"]["MergeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
                 };
             };
         };
@@ -8567,6 +9089,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Approval"];
+                };
+            };
+        };
+    };
+    socle_invoices_certify_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
                 };
             };
         };
@@ -9155,6 +9701,84 @@ export interface operations {
             };
         };
     };
+    socle_statement_lines_match_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankMatchInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["BankMatchInput"];
+                "multipart/form-data": components["schemas"]["BankMatchInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankStatementLine"];
+                };
+            };
+        };
+    };
+    socle_statement_lines_suggestions_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentRow"][];
+                };
+            };
+        };
+    };
+    socle_statement_lines_unmatch_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankStatementLine"];
+                };
+            };
+        };
+    };
     socle_taxes_list: {
         parameters: {
             query?: never;
@@ -9343,6 +9967,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Calculation"];
+                };
+            };
+        };
+    };
+    socle_unmatched_payments_list: {
+        parameters: {
+            query?: {
+                method?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentRow"][];
                 };
             };
         };

@@ -18,7 +18,7 @@ from apps.core.errors_identity import Refused
 from apps.core.services import audit, events, sequences
 
 from ..models import GiftCard, GiftCardUse, Payment, PaymentMethod
-from . import payments
+from . import payments, published
 
 GIFT = payments.GIFT_SALE
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # Sans O, 0, I ni 1 : lisible au téléphone.
@@ -112,6 +112,7 @@ def sell(
             },
         )
         events.emit("gift_card.sold", payload={"gift_card_id": str(card.pk)})
+        published.gift_card_sold(card)
     return card, True
 
 
@@ -146,6 +147,7 @@ def redeem(payment, code) -> GiftCardUse:
     events.emit(
         "gift_card.used", payload={"gift_card_id": str(card.pk), "payment_id": str(payment.pk)}
     )
+    published.gift_card_used(card, payment)
     return use
 
 

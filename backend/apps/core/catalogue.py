@@ -123,6 +123,7 @@ CORE_MENUS = [
     ("menu.settings", "/parametres", "organisation_setting.view", 60),
     ("menu.organisation", "/organisation", "organisation.view", 5),
     ("menu.audit", "/journal", "audit.view", 70),
+    ("menu.events", "/evenements", "audit.view", 75),
     ("menu.support", "/support", "support_access.grant", 80),
 ]
 
@@ -296,6 +297,12 @@ def _build():
 MODULES, SHARED_MANIFEST, PERMISSIONS, SETTINGS, SEQUENCES = _build()
 
 
+def subscriptions(kind: str) -> list:
+    """Lecteurs abonnés à un type d'événement, tous modules confondus."""
+    owners = [*MODULES.values(), *([SHARED_MANIFEST] if SHARED_MANIFEST else [])]
+    return [s for m in owners for s in m.subscriptions if s.event == kind]
+
+
 # Droits de l'équipe Nodinno, distincts du catalogue client : aucun rôle client ne peut les
 # contenir (spécifications 4.4 et table platform_staff_permission).
 PLATFORM_PERMISSIONS = {
@@ -357,6 +364,7 @@ _DIRECTOR = [
     "cash.use",
     "cash.validate",
     "gift_card.manage",
+    "customer.merge",
     "user.create",
     "user.edit",
     "user.suspend",
@@ -388,8 +396,8 @@ _DIRECTOR = [
 
 # Version 2 : clients du Socle ; 3 : taxes et devises ; 4 : émission des factures ;
 # 5 : encaissements ; 6 : avoirs, contrepassations, remboursements ;
-# 7 : caisses et bons cadeaux (Socle, 13.1).
-TEMPLATE_VERSION = 7
+# 7 : caisses et bons cadeaux ; 8 : rapprochement et fusion de clients (Socle, 13.1).
+TEMPLATE_VERSION = 8
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -429,6 +437,7 @@ TEMPLATES = {
             "payment.reverse",
             "payment.refund",
             "cash.validate",
+            "payment.reconcile",
         ],
     ),
     "magasinier": (

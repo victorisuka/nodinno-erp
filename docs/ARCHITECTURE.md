@@ -104,6 +104,12 @@ version optimiste (`VersionConflict`) devient 409 `VERSION_DEPASSEE`.
 - Les messages WebSocket ne portent aucune donnée : l'écran recharge par l'API, qui revérifie
   les droits. L'accès est revérifié à chaque message (fermeture 4403 si révoqué).
 
+### Événements métier
+
+`core_domainevent` (et `core_eventdelivery`) : faits métier publiés dans leur transaction,
+conservés, livrés aux lecteurs déclarés dans les manifestes jusqu'à accusé (décision 0014).
+À ne pas confondre avec `core_outboxevent`, qui ne sert qu'à rafraîchir les écrans.
+
 ## Fichiers
 
 `apps/core/services/files.py` : contenu chiffré (Fernet) sous `FILE_STORAGE_ROOT/<organisation>/`

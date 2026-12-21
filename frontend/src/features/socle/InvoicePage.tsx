@@ -84,6 +84,9 @@ function Sheet({ invoice }: { invoice: Invoice }) {
         {invoice.overdue && <strong className="text-red-700"> · {t('invoices.overdue')}</strong>}
       </p>
       {invoice.backdate_reason && <p className="text-sm">{t('invoices.backdated', { reason: invoice.backdate_reason })}</p>}
+      {invoice.certification_status && invoice.certification_status !== 'non_requise' && (
+        <Certification invoice={invoice} canRetry={canHere('invoice.issue')} />
+      )}
       {invoice.kind === 'avoir' && invoice.original_invoice_id && (
         <p>
           {t('creditNotes.on')}{' '}
@@ -242,5 +245,22 @@ function Settle({ invoice }: { invoice: Invoice }) {
         />
       )}
     </section>
+  )
+}
+
+/** RG-FAC-13 : la pièce ne part chez le client qu'après certification ; un échec se relance. */
+function Certification({ invoice, canRetry }: { invoice: Invoice; canRetry: boolean }) {
+  const { t } = useTranslation()
+  const retry = useOrgMutation<Invoice, void>(() => ({ path: `socle/invoices/${invoice.id}/certify`, here: true }))
+  const failed = invoice.certification_status === 'echec'
+  return (
+    <div className={failed ? 'space-y-2 rounded border border-red-300 bg-red-50 p-3' : 'text-sm'}>
+      <p>
+        {t(`certification.statuses.${invoice.certification_status}`)}
+        {invoice.certification_id && ` · ${t('certification.id', { id: invoice.certification_id })}`}
+      </p>
+      {failed && canRetry && <Button onClick={() => retry.mutate()}>{t('certification.retry')}</Button>}
+      <ErrorMessage error={retry.error} />
+    </div>
   )
 }

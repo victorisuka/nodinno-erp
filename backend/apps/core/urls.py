@@ -150,6 +150,8 @@ urlpatterns = [
     path("audit-logs", journal.AuditListView.as_view(), name="audit-list"),
     path("audit-logs/exports", journal.AuditExportView.as_view(), name="audit-export"),
     path("audit-logs/<uuid:pk>", journal.AuditDetailView.as_view(), name="audit-detail"),
+    path("events", journal.DomainEventListView.as_view(), name="event-list"),
+    path("events/<uuid:pk>", journal.DomainEventDetailView.as_view(), name="event-detail"),
     path("support-access", journal.SupportAccessListView.as_view(), name="support-list"),
     path(
         "support-access/<uuid:pk>/grant", journal.SupportGrantView.as_view(), name="support-grant"

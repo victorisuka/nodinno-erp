@@ -46,6 +46,8 @@ MANIFEST = Manifest(
         # Caisses et bons cadeaux (lot L6) ; les caisses se paramètrent avec les moyens.
         *declare(SHARED, ESTABLISHMENT, "cash", "use validate", ("validate",)),
         *declare(SHARED, ESTABLISHMENT, "gift_card", "manage"),
+        # Rapprochement avec les relevés (lot L7).
+        *declare(SHARED, ESTABLISHMENT, "payment", "reconcile", ("reconcile",)),
         *declare(SHARED, ESTABLISHMENT, "payment_method", "manage", ("manage",)),
         *declare(SHARED, ORGANISATION, "tax", "manage", sensitive=("manage",)),
         *declare(SHARED, ORGANISATION, "currency", "manage", sensitive=("manage",)),
@@ -60,6 +62,8 @@ MANIFEST = Manifest(
         Menu("menu.socle.cash", "/caisse", "cash.use", 22),
         Menu("menu.socle.cashValidation", "/caisses-a-valider", "cash.validate", 36),
         Menu("menu.socle.giftCards", "/bons-cadeaux", "gift_card.manage", 40),
+        Menu("menu.socle.reconciliation", "/rapprochement", "payment.reconcile", 45),
+        Menu("menu.socle.duplicates", "/clients/doublons", "customer.merge", 15),
         Menu("menu.socle.templates", "/modeles-documents", "document_template.manage", 70),
         Menu("menu.socle.taxes", "/taxes", "tax.manage", 80),
         Menu("menu.socle.currencies", "/devises", "currency.manage", 90),

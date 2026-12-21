@@ -190,8 +190,11 @@
       "refunds": "Remboursements à approuver",
       "cash": "Ma caisse",
       "cashValidation": "Caisses à valider",
-      "giftCards": "Bons cadeaux"
-    }
+      "giftCards": "Bons cadeaux",
+      "reconciliation": "Rapprochement",
+      "duplicates": "Doublons de clients"
+    },
+    "events": "Événements publiés"
   },
   "context": {
     "establishment": "Établissement actif",
@@ -869,5 +872,71 @@
     "buyer": "Acheteur",
     "findBuyer": "Rechercher l'acheteur",
     "validUntil": "Valable jusqu'au (par défaut : un an)"
+  },
+  "events": {
+    "intro": "Chaque pièce émise publie un événement, dans la même transaction. Les modules lecteurs (Comptabilité, CRM) le reçoivent jusqu'à leur accusé de réception.",
+    "kind": "Type d'événement",
+    "onlyPending": "Livraisons en attente seulement",
+    "none": "Aucun événement.",
+    "noReader": "aucun lecteur abonné",
+    "delivered": "livré ({{count}})",
+    "waiting": "en attente de {{count}} lecteur(s)",
+    "ackAt": "accusé le {{date}}",
+    "retry": "{{attempts}} tentative(s), prochaine le {{date}}"
+  },
+  "merge": {
+    "intro": "Fiches qui se ressemblent : même téléphone, même e-mail, même pièce d'identité, ou même nom et date de naissance.",
+    "none": "Aucun doublon probable.",
+    "reasons": {
+      "telephone": "même téléphone",
+      "email": "même e-mail",
+      "piece_identite": "même pièce d'identité",
+      "nom_naissance": "même nom et date de naissance"
+    },
+    "title": "Fusionner",
+    "keeping": "Fiche conservée : {{keep}} ; fiche fusionnée : {{drop}}.",
+    "swap": "inverser",
+    "field": "Champ",
+    "fields": {
+      "first_name": "Prénom",
+      "last_name": "Nom",
+      "company_name": "Raison sociale",
+      "category": "Catégorie",
+      "language": "Langue",
+      "currency": "Devise",
+      "credit_limit": "Plafond de crédit",
+      "payment_days": "Délai de paiement",
+      "notes": "Notes"
+    },
+    "effect": "Factures, encaissements, bons, contacts, adresses et pièces de {{drop}} passent à la fiche conservée. Les pièces émises gardent le nom figé à leur émission. {{drop}} reste lisible avec un renvoi. La fusion ne s'annule pas.",
+    "confirm": "Fusionner {{drop}} dans {{keep}} ? Cette opération est définitive.",
+    "do": "Fusionner les deux fiches"
+  },
+  "reconciliation": {
+    "intro": "Importez le relevé (CSV : date ; montant ; référence ; libellé) du moyen choisi. Les lignes dont la référence et le montant concordent sont pointées d'office.",
+    "file": "Relevé CSV",
+    "counts": "{{matched}} pointée(s), {{gap}} en écart, {{open}} non pointée(s)",
+    "label": "Libellé",
+    "state": "État",
+    "statuses": {
+      "non_pointe": "Non pointée",
+      "pointe": "Pointée",
+      "ecart": "Écart"
+    },
+    "difference": "écart {{value}}",
+    "match": "pointer",
+    "unmatch": "dépointer",
+    "noCandidate": "Aucun encaissement non pointé pour ce moyen.",
+    "unmatchedPayments": "Encaissements absents des relevés"
+  },
+  "certification": {
+    "statuses": {
+      "non_requise": "Certification non requise",
+      "en_attente": "En attente de certification : la facture ne peut pas encore partir.",
+      "certifiee": "Facture certifiée",
+      "echec": "La certification a échoué après plusieurs tentatives."
+    },
+    "id": "identifiant officiel {{id}}",
+    "retry": "Relancer la certification"
   }
 }

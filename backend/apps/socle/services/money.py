@@ -139,4 +139,7 @@ def add_rate(*, source, target, rate, valid_at=None) -> ExchangeRate:
                 "at": row.valid_at.isoformat(),
             },
         )
+        from . import published
+
+        published.exchange_rate_changed(row)
     return row

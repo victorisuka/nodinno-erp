@@ -2,11 +2,19 @@ from django.urls import path
 
 from . import cash_views as till
 from . import invoice_views as billing
+from . import merge_views as merging
 from . import payment_views as cash
+from . import reconciliation_views as matching
 from . import settings_views as config
 from . import views
 
 urlpatterns = [
+    path(
+        "customers/duplicate-pairs",
+        merging.DuplicateListView.as_view(),
+        name="socle-customer-duplicate-pairs",
+    ),
+    path("customers/merge", merging.MergeView.as_view(), name="socle-customer-merge"),
     path("customers", views.CustomerListView.as_view(), name="socle-customer-list"),
     path(
         "customers/duplicates",
@@ -163,4 +171,31 @@ urlpatterns = [
     path("gift-cards", till.GiftCardListView.as_view(), name="socle-gift-card-list"),
     path("gift-cards/lookup", till.GiftCardLookupView.as_view(), name="socle-gift-card-lookup"),
     path("gift-cards/<uuid:pk>", till.GiftCardDetailView.as_view(), name="socle-gift-card"),
+    path(
+        "invoices/<uuid:pk>/certify",
+        billing.RetryCertificationView.as_view(),
+        name="socle-invoice-certify",
+    ),
+    path("bank-statements", matching.StatementListView.as_view(), name="socle-statement-list"),
+    path(
+        "bank-statements/<uuid:pk>", matching.StatementDetailView.as_view(), name="socle-statement"
+    ),
+    path(
+        "statement-lines/<uuid:pk>/suggestions",
+        matching.LineSuggestionsView.as_view(),
+        name="socle-line-suggestions",
+    ),
+    path(
+        "statement-lines/<uuid:pk>/match", matching.MatchLineView.as_view(), name="socle-line-match"
+    ),
+    path(
+        "statement-lines/<uuid:pk>/unmatch",
+        matching.UnmatchLineView.as_view(),
+        name="socle-line-unmatch",
+    ),
+    path(
+        "unmatched-payments",
+        matching.UnmatchedPaymentsView.as_view(),
+        name="socle-unmatched-payments",
+    ),
 ]

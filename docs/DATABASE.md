@@ -95,6 +95,8 @@ Les modules, permissions et rôles modèles ne sont **pas** en base : ils vivent
 | `core_platformstaffpermission` | Droits du personnel Nodinno (catalogue séparé) |
 | `core_supportaccess` | Accès support demandé, accordé ou refusé par le client, limité dans le temps |
 | `core_storedfile` | Fichier chiffré : nom, type, taille, SHA-256, chemin |
+| `core_domainevent` | Événement métier publié : type, version de schéma, producteur, date, contenu, corrélation ; immuable |
+| `core_eventdelivery` | Livraison d'un événement à un lecteur : accusé, tentatives, prochaine tentative, dernière erreur |
 
 ## Tables du Socle partagé (`apps/socle`)
 
@@ -151,6 +153,17 @@ Les modules, permissions et rôles modèles ne sont **pas** en base : ils vivent
 | `socle_giftcarduse` | Usage d'un bon par un encaissement | → giftcard, → payment |
 
 `socle_payment.cash_session` rattache un encaissement à la session du caissier (figé).
+
+### Rapprochement (lot L7)
+
+| Table | Rôle | Relations |
+|---|---|---|
+| `socle_bankstatement` | Relevé importé : nom, moyen, devise | → establishment, → paymentmethod |
+| `socle_statementline` | Ligne : date, montant, référence, libellé (figés), état, encaissement pointé, écart | → bankstatement, → payment |
+
+`statement_line_payment_once` : un encaissement n'est pointé qu'une fois. Fusion de clients :
+les déclencheurs des factures et encaissements n'acceptent un changement de client que vers
+la fiche dans laquelle l'ancien client a été fusionné.
 
 Contraintes notables :
 - `cash_session_one_per_register`, `cash_session_one_per_cashier` : index uniques partiels

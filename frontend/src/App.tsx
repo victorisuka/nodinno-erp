@@ -19,7 +19,9 @@ import { DemoPage } from '@/features/demo/DemoPage'
 import { ApprovalsPage, TemplatesPage } from '@/features/socle/BillingAdminPages'
 import { CashPage, CashValidationPage } from '@/features/socle/CashPages'
 import { CurrenciesPage } from '@/features/socle/CurrenciesPage'
+import { DuplicatesPage } from '@/features/socle/DuplicatesPage'
 import { GiftCardsPage } from '@/features/socle/GiftCardsPage'
+import { ReconciliationPage } from '@/features/socle/ReconciliationPage'
 import { InvoicePage } from '@/features/socle/InvoicePage'
 import { InvoicesPage } from '@/features/socle/InvoicesPage'
 import {
@@ -41,6 +43,7 @@ import {
   ConsoleStaffPage,
   RequireStaff,
 } from '@/features/platform/ConsolePages'
+import { EventsPage } from '@/features/settings/EventsPage'
 import { JournalPage, OrganisationPage, SupportPage } from '@/features/settings/JournalPages'
 import { NotificationsPage } from '@/features/settings/NotificationsPage'
 import { OrganisationSettingsPage } from '@/features/settings/SettingsPages'
@@ -107,6 +110,8 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/caisse', CashPage],
   ['/caisses-a-valider', CashValidationPage],
   ['/bons-cadeaux', GiftCardsPage],
+  ['/rapprochement', ReconciliationPage],
+  ['/clients/doublons', DuplicatesPage],
   ['/factures/:id', InvoicePage],
   ['/approbations', ApprovalsPage],
   ['/modeles-documents', TemplatesPage],
@@ -114,6 +119,7 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/parametres', OrganisationSettingsPage],
   ['/notifications', NotificationsPage],
   ['/journal', JournalPage],
+  ['/evenements', EventsPage],
   ['/support', SupportPage],
   ['/organisation', OrganisationPage],
 ]

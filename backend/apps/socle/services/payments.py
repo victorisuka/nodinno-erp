@@ -26,7 +26,7 @@ from ..models import (
     PaymentMethod,
     PaymentOperation,
 )
-from . import customers, money
+from . import customers, money, published
 
 Status = Payment.Status
 Kind = PaymentMethod.Kind
@@ -480,6 +480,7 @@ def _validated_event(payment) -> None:
         "payment.validated",
         payload={"payment_id": str(payment.pk), "number": payment.number},
     )
+    published.payment_validated(payment)
 
 
 def validate(payment_id, *, user_id) -> Payment:
@@ -611,6 +612,7 @@ def allocate(payment_id, items, *, oldest_first=False) -> list[PaymentAllocation
             },
         )
         events.emit("payment.allocated", payload={"payment_id": str(payment.pk)})
+        published.payment_allocated(payment, created)
     return created
 
 
@@ -858,6 +860,7 @@ def reverse(payment_id, *, reason, idempotency_key, unpaid_cheque=False) -> Paym
         events.emit(
             "payment.reversed", payload={"payment_id": str(payment.pk), "number": payment.number}
         )
+        published.payment_reversed(payment, operation, unpaid_cheque)
     return operation
 
 
@@ -916,6 +919,7 @@ def _refund(payment, amount, reason, key, reference="", approval=None) -> Paymen
         "payment.refunded",
         payload={"payment_id": str(payment.pk), "amount": str(amount)},
     )
+    published.payment_refunded(payment, operation)
     return operation
 
 

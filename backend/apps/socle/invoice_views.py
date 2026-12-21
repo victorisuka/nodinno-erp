@@ -136,6 +136,7 @@ class InvoiceSerializer(InvoiceRowSerializer):
             "legal_snapshot",
             "template_version",
             "certification_status",
+            "certification_id",
             "pdf_status",
             "backdate_reason",
             "origin_type",
@@ -386,6 +387,18 @@ class InvoicePdfView(SocleView):
     @extend_schema(responses={(200, "application/pdf"): OpenApiTypes.BINARY})
     def get(self, request, pk):
         invoice = scoped(self).get(pk=pk)
+        if invoice.certification_status in (
+            Invoice.Certification.PENDING,
+            Invoice.Certification.FAILED,
+        ):
+            # RG-FAC-13 : la pièce ne part chez le client qu'après certification.
+            return Response(
+                {
+                    "code": "FACTURE_NON_CERTIFIEE",
+                    "message": "La facture n'est pas encore certifiée : elle ne peut pas partir.",
+                },
+                status=409,
+            )
         if invoice.pdf_id is None:
             return Response(
                 {"code": "PDF_EN_COURS", "message": "Le PDF est en cours de génération."},
@@ -574,3 +587,16 @@ class CreditNoteView(SocleView):
             lines=None if lines is None else [dict(line) for line in lines],
         )
         return Response(InvoiceSerializer(note).data, status=201)
+
+
+@headers
+class RetryCertificationView(SocleView):
+    """Relance une certification échouée (RG-FAC-13)."""
+
+    required = {"POST": "invoice.issue"}
+
+    @extend_schema(request=None, responses=InvoiceSerializer)
+    def post(self, request, pk):
+        scoped(self).get(pk=pk)
+        invoice = invoices.retry_certification(pk)
+        return Response(InvoiceSerializer(invoice).data)

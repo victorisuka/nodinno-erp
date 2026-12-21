@@ -651,3 +651,57 @@ class StoredFile(TenantModel):
 
     def __str__(self):
         return self.name
+
+
+class DomainEvent(TenantModel):
+    """Événement métier publié dans la transaction du fait (spécifications du Socle, S8).
+
+    L'identifiant est celui de l'événement : un lecteur s'en sert pour ne le traiter qu'une
+    fois. Conservé, contrairement aux événements d'affichage (`OutboxEvent`).
+    """
+
+    kind = models.CharField(max_length=60)
+    schema_version = models.PositiveSmallIntegerField(default=1)
+    producer = models.CharField(max_length=30)
+    occurred_at = models.DateTimeField()
+    payload = models.JSONField(default=dict)
+    correlation_id = models.UUIDField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="domain_event_org_id")
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "kind", "occurred_at"], name="domain_event_kind")
+        ]
+
+    def __str__(self):
+        return self.kind
+
+
+class EventDelivery(TenantModel):
+    """Livraison d'un événement à un lecteur, rejouée jusqu'à l'accusé de réception."""
+
+    event = models.ForeignKey(DomainEvent, on_delete=models.CASCADE, related_name="deliveries")
+    reader = models.CharField(max_length=60)
+    handler = models.CharField(max_length=200)
+    acknowledged_at = models.DateTimeField(null=True, blank=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField()
+    last_error = models.TextField(blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "event", "reader"], name="event_delivery_once"
+            )
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "acknowledged_at", "next_attempt_at"],
+                name="event_delivery_due",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.reader} {self.event_id}"
