@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { ApiError, request } from '@/api/client'
 import type { components } from '@/api/schema'
 import { Button, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
+import { amount } from './billing'
 
 type Customer = components['schemas']['Customer']
 type Contact = Customer['contacts'][number]
@@ -182,6 +183,8 @@ function Sheet({ customer }: { customer: Customer }) {
 
       {canHere('customer.sensitive') && !customer.is_walk_in && !locked && <SensitivePart customer={customer} />}
 
+      <CustomerAccount customerId={customer.id} />
+
       <section className="space-y-2">
         <h2 className="text-lg font-medium">{t('establishment.lifecycle')}</h2>
         <div className="flex flex-wrap gap-2">
@@ -265,6 +268,76 @@ function SensitivePart({ customer }: { customer: Customer }) {
             <Field name="doc_country" label={t('console.country')} maxLength={2} />
           </Form>
         </>
+      )}
+    </section>
+  )
+}
+
+/** E51 Compte client : crédits, factures dues, solde net par devise, relevé. */
+function CustomerAccount({ customerId }: { customerId: string }) {
+  const { t } = useTranslation()
+  const [showStatement, setShowStatement] = useState(false)
+  const account = useHereQuery<components['schemas']['Account']>(`socle/customers/${customerId}/account`)
+  const statement = useHereQuery<components['schemas']['StatementLine'][]>(
+    `socle/customers/${customerId}/statement`,
+    showStatement,
+  )
+  const data = account.data
+  return (
+    <section className="space-y-2">
+      <h2 className="text-lg font-medium">{t('account.title')}</h2>
+      {data && data.totals.length === 0 && <p className="text-sm">{t('account.empty')}</p>}
+      {data?.totals.map((total) => (
+        <p key={total.currency}>
+          {t('account.totals', { due: amount(total.due, total.currency), credit: amount(total.credit, total.currency) })}{' '}
+          · <strong>{Number(total.net) > 0
+            ? t('account.owes', { value: amount(total.net, total.currency) })
+            : Number(total.net) < 0
+              ? t('account.hasCredit', { value: amount(-Number(total.net), total.currency) })
+              : t('account.balanced')}</strong>
+        </p>
+      ))}
+      {data && data.invoices.length > 0 && (
+        <ul className="text-sm">
+          {data.invoices.map((i) => (
+            <li key={i.invoice_id}>
+              <Link className="underline" to={`/factures/${i.invoice_id}`}>{i.number}</Link>
+              {' '}· {t('payments.due', { value: amount(i.balance_due, i.currency) })}
+              {i.due_date && ` · ${t('invoices.dueOn', { date: i.due_date })}`}
+            </li>
+          ))}
+        </ul>
+      )}
+      {data && data.credits.length > 0 && (
+        <ul className="text-sm">
+          {data.credits.map((c) => (
+            <li key={c.payment_id}>
+              <Link className="underline" to={`/encaissements/${c.payment_id}`}>{c.number}</Link>
+              {' '}· {t('payments.available', { value: amount(c.available, c.currency) })}
+            </li>
+          ))}
+        </ul>
+      )}
+      <Button onClick={() => setShowStatement(!showStatement)}>{t(showStatement ? 'account.hideStatement' : 'account.statement')}</Button>
+      {showStatement && statement.data && (
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left">
+              <th>{t('account.date')}</th><th>{t('account.reference')}</th><th>{t('account.debit')}</th>
+              <th>{t('account.credit')}</th><th>{t('account.balance')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {statement.data.map((line) => (
+              <tr key={`${line.reference}-${line.date}`} className="border-t">
+                <td>{line.date}</td><td>{line.reference}</td>
+                <td>{Number(line.debit) ? amount(line.debit, line.currency) : ''}</td>
+                <td>{Number(line.credit) ? amount(line.credit, line.currency) : ''}</td>
+                <td>{amount(line.balance, line.currency)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </section>
   )

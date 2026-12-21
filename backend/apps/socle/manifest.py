@@ -38,6 +38,9 @@ MANIFEST = Manifest(
         # Émettre fige et numérote une pièce fiscale ; antidater exige un motif (RG-FAC-08).
         *declare(SHARED, ESTABLISHMENT, "invoice", "issue backdate", ("issue", "backdate")),
         *declare(SHARED, ORGANISATION, "document_template", "manage", ("manage",)),
+        # Encaissements (lot L4) ; contrepasser et rembourser arriveront avec le lot L5.
+        *declare(SHARED, ESTABLISHMENT, "payment", "view create"),
+        *declare(SHARED, ESTABLISHMENT, "payment_method", "manage", ("manage",)),
         *declare(SHARED, ORGANISATION, "tax", "manage", sensitive=("manage",)),
         *declare(SHARED, ORGANISATION, "currency", "manage", sensitive=("manage",)),
     ),
@@ -45,6 +48,8 @@ MANIFEST = Manifest(
         Menu("menu.socle.customers", "/clients", "customer.view", 10),
         Menu("menu.socle.invoices", "/factures", "invoice.view", 20),
         Menu("menu.socle.approvals", "/approbations", "invoice.discount", 30),
+        Menu("menu.socle.payments", "/encaissements", "payment.view", 25),
+        Menu("menu.socle.paymentMethods", "/moyens-paiement", "payment_method.manage", 75),
         Menu("menu.socle.templates", "/modeles-documents", "document_template.manage", 70),
         Menu("menu.socle.taxes", "/taxes", "tax.manage", 80),
         Menu("menu.socle.currencies", "/devises", "currency.manage", 90),
@@ -65,5 +70,6 @@ MANIFEST = Manifest(
         SequenceType(
             "invoice", SHARED, "sequences.invoice", "FAC-{ETB}-{YYYY}-{N}", 6, fiscal=True
         ),
+        SequenceType("payment", SHARED, "sequences.payment", "ENC-{ETB}-{YYYY}-{N}", 6),
     ),
 )

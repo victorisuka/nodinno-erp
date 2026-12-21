@@ -8,6 +8,7 @@ import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/
 import { AdminPage } from '@/features/admin/shared'
 import { amount, openPdf } from './billing'
 import { LinesEditor, type EditableLine } from './LinesEditor'
+import { PaymentForm } from './PaymentForm'
 
 type Invoice = components['schemas']['Invoice']
 
@@ -119,8 +120,16 @@ function Sheet({ invoice }: { invoice: Invoice }) {
             <tr><td className="pr-4">{t('invoices.counterValue', { currency: invoice.main_currency })}</td>
               <td>{amount(Number(invoice.total) * Number(invoice.exchange_rate), invoice.main_currency)}</td></tr>
           )}
+          {!draft && (
+            <>
+              <tr><td className="pr-4">{t('invoices.paid')}</td><td>{amount(invoice.paid, currency)}</td></tr>
+              <tr className="font-medium"><td className="pr-4">{t('invoices.balanceDue')}</td><td>{amount(invoice.balance_due, currency)}</td></tr>
+            </>
+          )}
         </tbody>
       </table>
+
+      {Number(invoice.balance_due) > 0 && canHere('payment.create') && <Settle invoice={invoice} />}
 
       {draft && canHere('invoice.issue') && (
         <section className="space-y-2">
@@ -177,5 +186,47 @@ function Sheet({ invoice }: { invoice: Invoice }) {
         </Form>
       )}
     </div>
+  )
+}
+
+/** Régler la facture : affecter un crédit existant (acompte) ou encaisser (section 6.3). */
+function Settle({ invoice }: { invoice: Invoice }) {
+  const { t } = useTranslation()
+  const [paying, setPaying] = useState(false)
+  const account = useHereQuery<components['schemas']['Account']>(`socle/customers/${invoice.customer_id}/account`)
+  const allocate = useOrgMutation<unknown, string>((paymentId) => ({
+    path: `socle/payments/${paymentId}/allocations`,
+    body: { allocations: [{ invoice_id: invoice.id }] },
+    here: true,
+  }))
+  const credits = account.data?.credits ?? []
+  return (
+    <section className="space-y-2">
+      <h2 className="text-lg font-medium">{t('invoices.settle')}</h2>
+      {credits.length > 0 && (
+        <div className="space-y-1 rounded border border-emerald-300 bg-emerald-50 p-3 text-sm">
+          <p>{t('invoices.creditsAvailable')}</p>
+          {credits.map((c) => (
+            <p key={c.payment_id}>
+              {c.number} · {amount(c.available, c.currency)}
+              {c.origin_id && ` · ${t('payments.depositFor')} ${c.origin_id}`}{' '}
+              <button type="button" className="underline" onClick={() => allocate.mutate(c.payment_id)}>
+                {t('payments.allocateHere')}
+              </button>
+            </p>
+          ))}
+          <ErrorMessage error={allocate.error} />
+        </div>
+      )}
+      <Button onClick={() => setPaying(!paying)}>{t(paying ? 'common.cancel' : 'invoices.collect')}</Button>
+      {paying && (
+        <PaymentForm
+          customer={{ id: invoice.customer_id, name: invoice.customer_name }}
+          invoiceId={invoice.id}
+          amount={invoice.balance_due}
+          onDone={() => setPaying(false)}
+        />
+      )}
+    </section>
   )
 }

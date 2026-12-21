@@ -48,4 +48,4 @@
 ## Points ouverts
 
 - Facture normalisée et certification en RDC, durée légale de conservation : à confirmer.
-- Avoirs, règlements et annulation : lot L4.
+- Encaissements : lot L4 (décision 0011) ; avoirs et annulation : lot L5.

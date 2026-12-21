@@ -1,0 +1,442 @@
+"""Encaissements, moyens de paiement et compte client : /api/v1/socle/… (Socle, 11.1, lot L4).
+
+Un encaissement appartient à un établissement : on n'y accède que depuis celui-ci.
+Les créations portent l'en-tête Idempotency-Key (RG-PAI-10).
+"""
+
+from django.http import HttpResponse
+from drf_spectacular.utils import OpenApiParameter, OpenApiTypes, extend_schema
+from rest_framework import serializers
+from rest_framework.response import Response
+
+from apps.core.pagination import DefaultPagination
+from apps.core.services import files
+
+from .models import Payment, PaymentAllocation, PaymentMethod
+from .services import money, payments
+from .views import SocleView, headers, valid
+
+
+def text(value, currency) -> str:
+    """Montant en texte, à la précision de sa devise (comme les taxes, lot L2)."""
+    return str(money.quantize(value, currency))
+
+
+class PaymentMethodSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PaymentMethod
+        fields = [
+            "id",
+            "code",
+            "name",
+            "kind",
+            "currency",
+            "accounting_account",
+            "needs_validation",
+            "comment_required",
+            "max_amount",
+            "active",
+        ]
+
+
+class PaymentMethodInput(serializers.Serializer):
+    code = serializers.RegexField(r"^[A-Za-z0-9_-]{1,30}$")
+    name = serializers.CharField(max_length=100)
+    kind = serializers.ChoiceField(choices=PaymentMethod.Kind.choices)
+    currency = serializers.CharField(max_length=3)
+    accounting_account = serializers.CharField(max_length=30, required=False, allow_blank=True)
+    needs_validation = serializers.BooleanField(required=False, allow_null=True, default=None)
+    comment_required = serializers.BooleanField(required=False)
+    max_amount = serializers.DecimalField(
+        max_digits=18, decimal_places=4, required=False, allow_null=True, min_value=0
+    )
+
+
+class PaymentMethodEdit(serializers.Serializer):
+    name = serializers.CharField(max_length=100, required=False)
+    accounting_account = serializers.CharField(max_length=30, required=False, allow_blank=True)
+    needs_validation = serializers.BooleanField(required=False)
+    comment_required = serializers.BooleanField(required=False)
+    max_amount = serializers.DecimalField(
+        max_digits=18, decimal_places=4, required=False, allow_null=True, min_value=0
+    )
+    active = serializers.BooleanField(required=False)
+
+
+class AllocationSerializer(serializers.ModelSerializer):
+    invoice_number = serializers.CharField(source="invoice.number")
+    invoice_currency = serializers.CharField(source="invoice.currency")
+    amount = serializers.SerializerMethodField()
+    invoice_amount = serializers.SerializerMethodField()
+
+    class Meta:
+        model = PaymentAllocation
+        fields = [
+            "invoice_id",
+            "invoice_number",
+            "invoice_currency",
+            "amount",
+            "invoice_amount",
+            "created_at",
+        ]
+
+    def get_amount(self, allocation) -> str:
+        return text(allocation.amount, allocation.payment.currency)
+
+    def get_invoice_amount(self, allocation) -> str:
+        return text(allocation.invoice_amount, allocation.invoice.currency)
+
+
+class PaymentRowSerializer(serializers.ModelSerializer):
+    customer_name = serializers.CharField(source="customer.display_name")
+    method_name = serializers.CharField(source="method.name")
+    method_kind = serializers.CharField(source="method.kind")
+    amount = serializers.SerializerMethodField()
+    available = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Payment
+        fields = [
+            "id",
+            "number",
+            "status",
+            "customer_id",
+            "customer_name",
+            "method_id",
+            "method_name",
+            "method_kind",
+            "amount",
+            "currency",
+            "available",
+            "received_at",
+            "reference",
+            "origin_type",
+            "origin_id",
+        ]
+
+    def get_amount(self, payment) -> str:
+        return text(payment.amount, payment.currency)
+
+    def get_available(self, payment) -> str:
+        return text(payments.available(payment), payment.currency)
+
+
+class PaymentSerializer(PaymentRowSerializer):
+    allocations = AllocationSerializer(many=True)
+
+    class Meta(PaymentRowSerializer.Meta):
+        fields = [
+            *PaymentRowSerializer.Meta.fields,
+            "establishment_id",
+            "main_currency",
+            "exchange_rate",
+            "value_date",
+            "details",
+            "comment",
+            "validated_at",
+            "allocations",
+        ]
+
+
+class AllocationInput(serializers.Serializer):
+    invoice_id = serializers.UUIDField()
+    amount = serializers.DecimalField(
+        max_digits=18, decimal_places=4, required=False, allow_null=True, min_value=0
+    )
+
+
+class PaymentDetails(serializers.Serializer):
+    last4 = serializers.CharField(max_length=4, required=False, allow_blank=True)
+    terminal = serializers.CharField(max_length=60, required=False, allow_blank=True)
+    bank = serializers.CharField(max_length=100, required=False, allow_blank=True)
+    cheque_date = serializers.DateField(required=False, allow_null=True)
+    operator = serializers.CharField(max_length=60, required=False, allow_blank=True)
+    phone = serializers.CharField(max_length=30, required=False, allow_blank=True)
+
+
+class PaymentInput(serializers.Serializer):
+    customer_id = serializers.UUIDField()
+    method_id = serializers.UUIDField()
+    amount = serializers.DecimalField(max_digits=18, decimal_places=4, min_value=0)
+    reference = serializers.CharField(max_length=100, required=False, allow_blank=True)
+    details = PaymentDetails(required=False)
+    comment = serializers.CharField(max_length=300, required=False, allow_blank=True)
+    value_date = serializers.DateField(required=False, allow_null=True)
+    origin_type = serializers.CharField(max_length=40, required=False, allow_blank=True)
+    origin_id = serializers.CharField(max_length=64, required=False, allow_blank=True)
+    allocations = AllocationInput(many=True, required=False)
+    oldest_first = serializers.BooleanField(required=False)
+
+
+class AllocateInput(serializers.Serializer):
+    allocations = AllocationInput(many=True, required=False)
+    oldest_first = serializers.BooleanField(required=False)
+
+
+class CreditSerializer(serializers.Serializer):
+    payment_id = serializers.UUIDField()
+    number = serializers.CharField()
+    received_at = serializers.DateTimeField()
+    currency = serializers.CharField()
+    available = serializers.CharField()
+    origin_type = serializers.CharField()
+    origin_id = serializers.CharField()
+
+
+class DueSerializer(serializers.Serializer):
+    invoice_id = serializers.UUIDField()
+    number = serializers.CharField()
+    issue_date = serializers.DateField()
+    due_date = serializers.DateField(allow_null=True)
+    currency = serializers.CharField()
+    total = serializers.CharField()
+    balance_due = serializers.CharField()
+
+
+class AccountTotalSerializer(serializers.Serializer):
+    currency = serializers.CharField()
+    credit = serializers.CharField()
+    due = serializers.CharField()
+    net = serializers.CharField()
+
+
+class AccountSerializer(serializers.Serializer):
+    credits = CreditSerializer(many=True)
+    invoices = DueSerializer(many=True)
+    totals = AccountTotalSerializer(many=True)
+
+
+class StatementLineSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    reference = serializers.CharField()
+    currency = serializers.CharField()
+    debit = serializers.CharField()
+    credit = serializers.CharField()
+    balance = serializers.CharField()
+
+
+def scoped(view):
+    return Payment.objects.filter(establishment_id=view.establishment_id).select_related(
+        "customer", "method"
+    )
+
+
+@headers
+class PaymentMethodListView(SocleView):
+    """Tout encaisseur voit les moyens ; seul payment_method.manage les paramètre."""
+
+    required = {"GET": "payment.view", "POST": "payment_method.manage"}
+
+    @extend_schema(
+        parameters=[OpenApiParameter("all", bool)],
+        responses=PaymentMethodSerializer(many=True),
+    )
+    def get(self, request):
+        rows = PaymentMethod.objects.filter(establishment_id=self.establishment_id)
+        if request.query_params.get("all") not in ("1", "true"):
+            rows = rows.filter(active=True)
+        return Response(PaymentMethodSerializer(rows.order_by("code"), many=True).data)
+
+    @extend_schema(request=PaymentMethodInput, responses={201: PaymentMethodSerializer})
+    def post(self, request):
+        method = payments.add_method(
+            establishment_id=self.establishment_id, **valid(PaymentMethodInput, request)
+        )
+        return Response(PaymentMethodSerializer(method).data, status=201)
+
+
+@headers
+class PaymentMethodDetailView(SocleView):
+    required = {"PATCH": "payment_method.manage"}
+
+    @extend_schema(request=PaymentMethodEdit, responses=PaymentMethodSerializer)
+    def patch(self, request, pk):
+        PaymentMethod.objects.get(pk=pk, establishment_id=self.establishment_id)
+        method = payments.update_method(pk, **valid(PaymentMethodEdit, request, partial=True))
+        return Response(PaymentMethodSerializer(method).data)
+
+
+@headers
+class PaymentListView(SocleView):
+    required = {"GET": "payment.view", "POST": "payment.create"}
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("status", str),
+            OpenApiParameter("method", str),
+            OpenApiParameter("customer", str),
+            OpenApiParameter("q", str),
+            OpenApiParameter("page", int),
+        ],
+        responses=PaymentRowSerializer(many=True),
+    )
+    def get(self, request):
+        params = request.query_params
+        rows = scoped(self)
+        if params.get("status"):
+            rows = rows.filter(status=params["status"])
+        if params.get("method"):
+            rows = rows.filter(method_id=params["method"])
+        if params.get("customer"):
+            rows = rows.filter(customer_id=params["customer"])
+        if params.get("q"):
+            rows = rows.filter(number__icontains=params["q"])
+        paginator = DefaultPagination()
+        page = paginator.paginate_queryset(rows.order_by("-received_at"), request, view=self)
+        return paginator.get_paginated_response(PaymentRowSerializer(page, many=True).data)
+
+    @extend_schema(
+        request=PaymentInput,
+        parameters=[
+            OpenApiParameter("Idempotency-Key", str, OpenApiParameter.HEADER, required=True)
+        ],
+        responses={201: PaymentSerializer, 200: PaymentSerializer},
+    )
+    def post(self, request):
+        data = valid(PaymentInput, request)
+        data["details"] = {k: v for k, v in dict(data.get("details") or {}).items() if v}
+        data["allocations"] = [dict(a) for a in data.get("allocations", [])]
+        payment, created = payments.record(
+            establishment_id=self.establishment_id,
+            idempotency_key=request.headers.get("Idempotency-Key", ""),
+            **data,
+        )
+        return Response(
+            PaymentSerializer(scoped(self).get(pk=payment.pk)).data, status=201 if created else 200
+        )
+
+
+@headers
+class PaymentDetailView(SocleView):
+    required = {"GET": "payment.view"}
+
+    @extend_schema(responses=PaymentSerializer)
+    def get(self, request, pk):
+        return Response(PaymentSerializer(scoped(self).get(pk=pk)).data)
+
+
+@headers
+class ValidatePaymentView(SocleView):
+    required = {"POST": "payment.create"}
+
+    @extend_schema(request=None, responses=PaymentSerializer)
+    def post(self, request, pk):
+        scoped(self).get(pk=pk)
+        payments.validate(pk, user_id=request.user.pk)
+        return Response(PaymentSerializer(scoped(self).get(pk=pk)).data)
+
+
+@headers
+class AllocatePaymentView(SocleView):
+    required = {"POST": "payment.create"}
+
+    @extend_schema(request=AllocateInput, responses=PaymentSerializer)
+    def post(self, request, pk):
+        scoped(self).get(pk=pk)
+        data = valid(AllocateInput, request)
+        payments.allocate(
+            pk,
+            [dict(a) for a in data.get("allocations", [])],
+            oldest_first=data.get("oldest_first", False),
+        )
+        return Response(PaymentSerializer(scoped(self).get(pk=pk)).data)
+
+
+@headers
+class ReceiptView(SocleView):
+    """Produit au premier affichage, puis conservé et renvoyé tel quel."""
+
+    required = {"GET": "payment.view"}
+
+    @extend_schema(responses={(200, "application/pdf"): OpenApiTypes.BINARY})
+    def get(self, request, pk):
+        scoped(self).get(pk=pk)
+        payment = payments.receipt(pk)
+        response = HttpResponse(files.read(payment.receipt), content_type="application/pdf")
+        response["Content-Disposition"] = f'inline; filename="{payment.number}.pdf"'
+        return response
+
+
+@headers
+class CustomerAccountView(SocleView):
+    """Compte client (E51) dans l'établissement : crédits, factures dues, solde net."""
+
+    required = {"GET": "customer.view"}
+
+    @extend_schema(responses=AccountSerializer)
+    def get(self, request, pk):
+        self.get_customer(pk)
+        data = payments.account(pk, self.establishment_id)
+        return Response(
+            {
+                "credits": [
+                    {
+                        "payment_id": p.pk,
+                        "number": p.number,
+                        "received_at": p.received_at,
+                        "currency": p.currency,
+                        "available": text(amount, p.currency),
+                        "origin_type": p.origin_type,
+                        "origin_id": p.origin_id,
+                    }
+                    for p, amount in data["credits"]
+                ],
+                "invoices": [
+                    {
+                        "invoice_id": i.pk,
+                        "number": i.number,
+                        "issue_date": i.issue_date,
+                        "due_date": i.due_date,
+                        "currency": i.currency,
+                        "total": text(i.total, i.currency),
+                        "balance_due": text(due, i.currency),
+                    }
+                    for i, due in data["invoices"]
+                ],
+                "totals": [
+                    {
+                        "currency": t["currency"],
+                        **{k: text(t[k], t["currency"]) for k in ("credit", "due", "net")},
+                    }
+                    for t in data["totals"]
+                ],
+            }
+        )
+
+
+@headers
+class CustomerStatementView(SocleView):
+    """Relevé de compte : débits, crédits et solde cumulé par devise."""
+
+    required = {"GET": "customer.view"}
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("from", OpenApiTypes.DATE),
+            OpenApiParameter("to", OpenApiTypes.DATE),
+        ],
+        responses=StatementLineSerializer(many=True),
+    )
+    def get(self, request, pk):
+        self.get_customer(pk)
+        dates = serializers.DateField(required=False, allow_null=True)
+        start = (
+            dates.to_internal_value(request.query_params["from"])
+            if request.query_params.get("from")
+            else None
+        )
+        end = (
+            dates.to_internal_value(request.query_params["to"])
+            if request.query_params.get("to")
+            else None
+        )
+        lines = payments.statement(pk, self.establishment_id, start, end)
+        return Response(
+            [
+                {
+                    **line,
+                    **{k: text(line[k], line["currency"]) for k in ("debit", "credit", "balance")},
+                }
+                for line in lines
+            ]
+        )

@@ -23,7 +23,7 @@ from apps.core.services import audit, files
 
 from . import pdf
 from .models import ApprovalRequest, DocumentTemplate, Invoice, InvoiceLine
-from .services import invoices
+from .services import invoices, money, payments
 from .views import SocleView, headers, valid
 
 
@@ -59,6 +59,8 @@ class InvoiceLineSerializer(serializers.ModelSerializer):
 class InvoiceRowSerializer(serializers.ModelSerializer):
     customer_name = serializers.SerializerMethodField()
     overdue = serializers.SerializerMethodField()
+    paid = serializers.SerializerMethodField()
+    balance_due = serializers.SerializerMethodField()
 
     class Meta:
         model = Invoice
@@ -74,11 +76,19 @@ class InvoiceRowSerializer(serializers.ModelSerializer):
             "issue_date",
             "due_date",
             "overdue",
+            "paid",
+            "balance_due",
             "created_at",
         ]
 
     def get_customer_name(self, invoice) -> str:
         return invoice.customer_snapshot.get("name") or invoice.customer.display_name
+
+    def get_paid(self, invoice) -> str:
+        return str(money.quantize(payments.paid(invoice), invoice.currency))
+
+    def get_balance_due(self, invoice) -> str:
+        return str(money.quantize(payments.balance_due(invoice), invoice.currency))
 
     def get_overdue(self, invoice) -> bool:
         """En retard : un calcul, pas un état (section 5.2)."""

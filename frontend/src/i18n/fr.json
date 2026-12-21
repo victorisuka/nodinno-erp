@@ -184,7 +184,9 @@
       "currencies": "Devises et taux de change",
       "invoices": "Factures",
       "approvals": "Approbations de remise",
-      "templates": "Modèles de documents"
+      "templates": "Modèles de documents",
+      "payments": "Encaissements",
+      "paymentMethods": "Moyens de paiement"
     }
   },
   "context": {
@@ -315,7 +317,8 @@
     "fiscal": "pièce fiscale : continue et sans trou",
     "type": "Type de pièce",
     "pattern": "Format ({ETB}, {YYYY}, {YY}, {N})",
-    "padding": "Nombre de chiffres"
+    "padding": "Nombre de chiffres",
+    "payment": "Encaissements"
   },
   "notifications": {
     "title": "Notifications",
@@ -626,7 +629,12 @@
     "pdfPending": "PDF en cours de génération…",
     "deleteDraft": "Supprimer le brouillon",
     "confirmDelete": "Supprimer ce brouillon ? Aucun numéro n'est consommé.",
-    "internalNotes": "Notes internes (modifiables après émission)"
+    "internalNotes": "Notes internes (modifiables après émission)",
+    "paid": "Déjà réglé",
+    "balanceDue": "Reste à payer",
+    "settle": "Règlement",
+    "creditsAvailable": "Ce client a un crédit disponible (acompte, trop-perçu) : l'affecter à cette facture ?",
+    "collect": "Encaisser"
   },
   "approvals": {
     "none": "Aucune demande en attente.",
@@ -650,5 +658,85 @@
       "footer": "Pied de page",
       "color": "Couleur (#rrggbb)"
     }
+  },
+  "payments": {
+    "new": "Nouvel encaissement",
+    "none": "Aucun encaissement.",
+    "noMethod": "Aucun moyen de paiement n'est paramétré pour cet établissement.",
+    "method": "Moyen de paiement",
+    "amount": "Montant",
+    "amountIn": "Montant en {{currency}}",
+    "reference": "Référence (n° de chèque, de virement, de transaction)",
+    "comment": "Commentaire",
+    "depositFor": "Acompte pour (réservation, devis)",
+    "oldestFirst": "Régler les factures dues, les plus anciennes d'abord",
+    "cardWarning": "Ne saisissez jamais le numéro complet de la carte : seulement ses 4 derniers chiffres.",
+    "record": "Enregistrer l'encaissement",
+    "received": "Reçu le",
+    "available": "disponible : {{value}}",
+    "availableLabel": "Disponible (crédit du client)",
+    "allocations": "Factures réglées",
+    "noAllocation": "Pas encore affecté : c'est un crédit sur le compte du client.",
+    "toValidate": "Chèque ou virement à vérifier : il ne règle aucune facture tant qu'il n'est pas validé.",
+    "validate": "Valider l'encaissement",
+    "allocate": "Affecter à une facture",
+    "nothingDue": "Aucune facture due pour ce client dans cet établissement.",
+    "due": "reste {{value}}",
+    "allocateHere": "affecter",
+    "receipt": "Reçu PDF",
+    "statuses": {
+      "saisi": "Saisi (à valider)",
+      "valide": "Validé",
+      "partiellement_affecte": "Partiellement affecté",
+      "affecte": "Affecté",
+      "contrepasse": "Contrepassé",
+      "rembourse": "Remboursé"
+    },
+    "details": {
+      "last4": "4 derniers chiffres de la carte",
+      "terminal": "Référence du terminal",
+      "bank": "Banque",
+      "cheque_date": "Date du chèque",
+      "operator": "Opérateur",
+      "phone": "Numéro du payeur"
+    }
+  },
+  "paymentMethods": {
+    "intro": "Chaque moyen a une devise : pour encaisser des francs et des dollars par mobile money, créez deux moyens. Les espèces exigent une session de caisse ouverte (lot à venir).",
+    "add": "Ajouter un moyen",
+    "code": "Code",
+    "name": "Nom",
+    "kind": "Type",
+    "currency": "Devise",
+    "account": "Compte comptable",
+    "maxAmount": "Plafond par encaissement (facultatif)",
+    "commentRequired": "Commentaire obligatoire",
+    "validated": "à valider après vérification",
+    "cap": "plafond {{value}}",
+    "inactive": "inactif",
+    "disable": "Désactiver",
+    "enable": "Réactiver",
+    "kinds": {
+      "especes": "Espèces",
+      "carte": "Carte",
+      "virement": "Virement",
+      "cheque": "Chèque",
+      "mobile_money": "Mobile money"
+    }
+  },
+  "account": {
+    "title": "Compte client",
+    "empty": "Aucune facture due ni crédit dans cet établissement.",
+    "totals": "Dû : {{due}} · crédit : {{credit}}",
+    "owes": "le client doit {{value}}",
+    "hasCredit": "crédit en faveur du client : {{value}}",
+    "balanced": "compte soldé",
+    "statement": "Afficher le relevé",
+    "hideStatement": "Masquer le relevé",
+    "date": "Date",
+    "reference": "Pièce",
+    "debit": "Débit",
+    "credit": "Crédit",
+    "balance": "Solde"
   }
 }

@@ -29,14 +29,17 @@ export async function request<T>(
     body,
     organisationId,
     establishmentId,
+    extraHeaders = {},
   }: {
     method?: string
     body?: unknown
     organisationId?: string
     establishmentId?: string | null
+    /** Par exemple Idempotency-Key sur la création d'un encaissement. */
+    extraHeaders?: Record<string, string>
   } = {},
 ): Promise<T> {
-  const headers: Record<string, string> = {}
+  const headers: Record<string, string> = { ...extraHeaders }
   if (organisationId) headers['X-Organisation-Id'] = organisationId
   if (establishmentId) headers['X-Establishment-Id'] = establishmentId
   if (method !== 'GET') {

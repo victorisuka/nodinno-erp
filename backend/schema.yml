@@ -3054,6 +3054,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/Customer'
           description: ''
+  /api/v1/socle/customers/{id}/account:
+    get:
+      operationId: socle_customers_account_retrieve
+      description: 'Compte client (E51) dans l''établissement : crédits, factures
+        dues, solde net.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          description: ''
   /api/v1/socle/customers/{id}/anonymise:
     post:
       operationId: socle_customers_anonymise_create
@@ -3342,6 +3375,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DuplicateError'
+          description: ''
+  /api/v1/socle/customers/{id}/statement:
+    get:
+      operationId: socle_customers_statement_list
+      description: 'Relevé de compte : débits, crédits et solde cumulé par devise.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StatementLine'
           description: ''
   /api/v1/socle/customers/duplicates:
     post:
@@ -4038,6 +4115,398 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Continuity'
+          description: ''
+  /api/v1/socle/payment-methods:
+    get:
+      operationId: socle_payment_methods_list
+      description: Tout encaisseur voit les moyens ; seul payment_method.manage les
+        paramètre.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: all
+        schema:
+          type: boolean
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PaymentMethod'
+          description: ''
+    post:
+      operationId: socle_payment_methods_create
+      description: Tout encaisseur voit les moyens ; seul payment_method.manage les
+        paramètre.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentMethodInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentMethodInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentMethodInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentMethod'
+          description: ''
+  /api/v1/socle/payment-methods/{id}:
+    patch:
+      operationId: socle_payment_methods_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPaymentMethodEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPaymentMethodEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPaymentMethodEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentMethod'
+          description: ''
+  /api/v1/socle/payments:
+    get:
+      operationId: socle_payments_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: customer
+        schema:
+          type: string
+      - in: query
+        name: method
+        schema:
+          type: string
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PaymentRow'
+          description: ''
+    post:
+      operationId: socle_payments_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/v1/socle/payments/{id}:
+    get:
+      operationId: socle_payments_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/v1/socle/payments/{id}/allocations:
+    post:
+      operationId: socle_payments_allocations_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AllocateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AllocateInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/v1/socle/payments/{id}/receipt:
+    get:
+      operationId: socle_payments_receipt_retrieve
+      description: Produit au premier affichage, puis conservé et renvoyé tel quel.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/socle/payments/{id}/validate:
+    post:
+      operationId: socle_payments_validate_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
           description: ''
   /api/v1/socle/sales-families:
     get:
@@ -5021,6 +5490,41 @@ components:
         last_name:
           type: string
           maxLength: 150
+    Account:
+      type: object
+      properties:
+        credits:
+          type: array
+          items:
+            $ref: '#/components/schemas/Credit'
+        invoices:
+          type: array
+          items:
+            $ref: '#/components/schemas/Due'
+        totals:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountTotal'
+      required:
+      - credits
+      - invoices
+      - totals
+    AccountTotal:
+      type: object
+      properties:
+        currency:
+          type: string
+        credit:
+          type: string
+        due:
+          type: string
+        net:
+          type: string
+      required:
+      - credit
+      - currency
+      - due
+      - net
     ActivateInput:
       type: object
       properties:
@@ -5081,6 +5585,56 @@ components:
       - email
       - first_name
       - last_name
+    AllocateInput:
+      type: object
+      properties:
+        allocations:
+          type: array
+          items:
+            $ref: '#/components/schemas/AllocationInput'
+        oldest_first:
+          type: boolean
+    Allocation:
+      type: object
+      properties:
+        invoice_id:
+          type: string
+          format: uuid
+          readOnly: true
+        invoice_number:
+          type: string
+        invoice_currency:
+          type: string
+        amount:
+          type: string
+          readOnly: true
+        invoice_amount:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - invoice_amount
+      - invoice_currency
+      - invoice_id
+      - invoice_number
+    AllocationInput:
+      type: object
+      properties:
+        invoice_id:
+          type: string
+          format: uuid
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+      required:
+      - invoice_id
     Approval:
       type: object
       properties:
@@ -5571,6 +6125,33 @@ components:
       - amount
       - source
       - target
+    Credit:
+      type: object
+      properties:
+        payment_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        received_at:
+          type: string
+          format: date-time
+        currency:
+          type: string
+        available:
+          type: string
+        origin_type:
+          type: string
+        origin_id:
+          type: string
+      required:
+      - available
+      - currency
+      - number
+      - origin_id
+      - origin_type
+      - payment_id
+      - received_at
     Currency:
       type: object
       properties:
@@ -5875,6 +6456,35 @@ components:
       required:
       - doc_type
       - number
+    Due:
+      type: object
+      properties:
+        invoice_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        issue_date:
+          type: string
+          format: date
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        currency:
+          type: string
+        total:
+          type: string
+        balance_due:
+          type: string
+      required:
+      - balance_due
+      - currency
+      - due_date
+      - invoice_id
+      - issue_date
+      - number
+      - total
     DuplicateCheckInput:
       type: object
       properties:
@@ -6339,6 +6949,12 @@ components:
           type: boolean
           description: 'En retard : un calcul, pas un état (section 5.2).'
           readOnly: true
+        paid:
+          type: string
+          readOnly: true
+        balance_due:
+          type: string
+          readOnly: true
         created_at:
           type: string
           format: date-time
@@ -6410,6 +7026,7 @@ components:
           readOnly: true
       required:
       - approval
+      - balance_due
       - created_at
       - currency
       - customer_id
@@ -6420,6 +7037,7 @@ components:
       - legal_entity_id
       - lines
       - overdue
+      - paid
     InvoiceInput:
       type: object
       properties:
@@ -6597,17 +7215,25 @@ components:
           type: boolean
           description: 'En retard : un calcul, pas un état (section 5.2).'
           readOnly: true
+        paid:
+          type: string
+          readOnly: true
+        balance_due:
+          type: string
+          readOnly: true
         created_at:
           type: string
           format: date-time
           readOnly: true
       required:
+      - balance_due
       - created_at
       - currency
       - customer_id
       - customer_name
       - id
       - overdue
+      - paid
     InvoiceStatusEnum:
       enum:
       - brouillon
@@ -7582,6 +8208,26 @@ components:
         contact_phone:
           type: string
           maxLength: 30
+    PatchedPaymentMethodEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        accounting_account:
+          type: string
+          maxLength: 30
+        needs_validation:
+          type: boolean
+        comment_required:
+          type: boolean
+        max_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        active:
+          type: boolean
     PatchedPlatformOrganisationEdit:
       type: object
       properties:
@@ -7699,6 +8345,320 @@ components:
         job_title:
           type: string
           maxLength: 150
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: string
+          maxLength: 40
+        status:
+          $ref: '#/components/schemas/PaymentStatusEnum'
+        customer_id:
+          type: string
+          format: uuid
+          readOnly: true
+        customer_name:
+          type: string
+        method_id:
+          type: string
+          format: uuid
+          readOnly: true
+        method_name:
+          type: string
+        method_kind:
+          type: string
+        amount:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        available:
+          type: string
+          readOnly: true
+        received_at:
+          type: string
+          format: date-time
+        reference:
+          type: string
+          maxLength: 100
+        origin_type:
+          type: string
+          maxLength: 40
+        origin_id:
+          type: string
+          maxLength: 64
+        establishment_id:
+          type: string
+          format: uuid
+          readOnly: true
+        main_currency:
+          type: string
+          maxLength: 3
+        exchange_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,10})?$
+        value_date:
+          type: string
+          format: date
+          nullable: true
+        details: {}
+        comment:
+          type: string
+          maxLength: 300
+        validated_at:
+          type: string
+          format: date-time
+          nullable: true
+        allocations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Allocation'
+      required:
+      - allocations
+      - amount
+      - available
+      - currency
+      - customer_id
+      - customer_name
+      - establishment_id
+      - exchange_rate
+      - id
+      - main_currency
+      - method_id
+      - method_kind
+      - method_name
+      - number
+      - received_at
+      - status
+    PaymentDetails:
+      type: object
+      properties:
+        last4:
+          type: string
+          maxLength: 4
+        terminal:
+          type: string
+          maxLength: 60
+        bank:
+          type: string
+          maxLength: 100
+        cheque_date:
+          type: string
+          format: date
+          nullable: true
+        operator:
+          type: string
+          maxLength: 60
+        phone:
+          type: string
+          maxLength: 30
+    PaymentInput:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        method_id:
+          type: string
+          format: uuid
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        reference:
+          type: string
+          maxLength: 100
+        details:
+          $ref: '#/components/schemas/PaymentDetails'
+        comment:
+          type: string
+          maxLength: 300
+        value_date:
+          type: string
+          format: date
+          nullable: true
+        origin_type:
+          type: string
+          maxLength: 40
+        origin_id:
+          type: string
+          maxLength: 64
+        allocations:
+          type: array
+          items:
+            $ref: '#/components/schemas/AllocationInput'
+        oldest_first:
+          type: boolean
+      required:
+      - amount
+      - customer_id
+      - method_id
+    PaymentMethod:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 30
+        name:
+          type: string
+          maxLength: 100
+        kind:
+          $ref: '#/components/schemas/PaymentMethodKindEnum'
+        currency:
+          type: string
+          maxLength: 3
+        accounting_account:
+          type: string
+          maxLength: 30
+        needs_validation:
+          type: boolean
+        comment_required:
+          type: boolean
+        max_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        active:
+          type: boolean
+      required:
+      - code
+      - currency
+      - id
+      - kind
+      - name
+    PaymentMethodInput:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,30}$
+        name:
+          type: string
+          maxLength: 100
+        kind:
+          $ref: '#/components/schemas/PaymentMethodKindEnum'
+        currency:
+          type: string
+          maxLength: 3
+        accounting_account:
+          type: string
+          maxLength: 30
+        needs_validation:
+          type: boolean
+          nullable: true
+        comment_required:
+          type: boolean
+        max_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+      required:
+      - code
+      - currency
+      - kind
+      - name
+    PaymentMethodKindEnum:
+      enum:
+      - especes
+      - carte
+      - virement
+      - cheque
+      - mobile_money
+      type: string
+      description: |-
+        * `especes` - Cash
+        * `carte` - Card
+        * `virement` - Transfer
+        * `cheque` - Cheque
+        * `mobile_money` - Mobile Money
+    PaymentRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: string
+          maxLength: 40
+        status:
+          $ref: '#/components/schemas/PaymentStatusEnum'
+        customer_id:
+          type: string
+          format: uuid
+          readOnly: true
+        customer_name:
+          type: string
+        method_id:
+          type: string
+          format: uuid
+          readOnly: true
+        method_name:
+          type: string
+        method_kind:
+          type: string
+        amount:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        available:
+          type: string
+          readOnly: true
+        received_at:
+          type: string
+          format: date-time
+        reference:
+          type: string
+          maxLength: 100
+        origin_type:
+          type: string
+          maxLength: 40
+        origin_id:
+          type: string
+          maxLength: 64
+      required:
+      - amount
+      - available
+      - currency
+      - customer_id
+      - customer_name
+      - id
+      - method_id
+      - method_kind
+      - method_name
+      - number
+      - received_at
+      - status
+    PaymentStatusEnum:
+      enum:
+      - saisi
+      - valide
+      - partiellement_affecte
+      - affecte
+      - contrepasse
+      - rembourse
+      type: string
+      description: |-
+        * `saisi` - Recorded
+        * `valide` - Validated
+        * `partiellement_affecte` - Partially Allocated
+        * `affecte` - Allocated
+        * `contrepasse` - Reversed
+        * `rembourse` - Refunded
     PdfStatusEnum:
       enum:
       - aucun
@@ -8188,6 +9148,29 @@ components:
       - first_name
       - last_name
       - permissions
+    StatementLine:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        reference:
+          type: string
+        currency:
+          type: string
+        debit:
+          type: string
+        credit:
+          type: string
+        balance:
+          type: string
+      required:
+      - balance
+      - credit
+      - currency
+      - date
+      - debit
+      - reference
     Step:
       type: object
       properties:

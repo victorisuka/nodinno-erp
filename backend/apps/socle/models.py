@@ -488,3 +488,114 @@ class ApprovalRequest(TenantModel):
 
     def __str__(self):
         return f"{self.kind} {self.status}"
+
+
+class PaymentMethod(TenantModel):
+    """Moyen de paiement d'un établissement, dans une devise (spécifications du Socle, 6.1)."""
+
+    class Kind(models.TextChoices):
+        CASH = "especes"
+        CARD = "carte"
+        TRANSFER = "virement"
+        CHEQUE = "cheque"
+        MOBILE_MONEY = "mobile_money"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    code = models.CharField(max_length=30)
+    name = models.CharField(max_length=100)
+    kind = models.CharField(max_length=20, choices=Kind)
+    currency = models.CharField(max_length=3)
+    accounting_account = models.CharField(max_length=30, blank=True)
+    # Saisi puis validé après vérification (chèque, virement), sinon validé d'emblée.
+    needs_validation = models.BooleanField(default=False)
+    comment_required = models.BooleanField(default=False)
+    max_amount = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="payment_method_org_id"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "code"], name="payment_method_code"
+            ),
+        ]
+
+    def __str__(self):
+        return self.code
+
+
+class Payment(TenantModel):
+    """Entrée d'argent ; ne se supprime ni ne se modifie, seules des lignes s'ajoutent."""
+
+    class Status(models.TextChoices):
+        RECORDED = "saisi"
+        VALIDATED = "valide"
+        PARTIALLY_ALLOCATED = "partiellement_affecte"
+        ALLOCATED = "affecte"
+        REVERSED = "contrepasse"
+        REFUNDED = "rembourse"
+
+    number = models.CharField(max_length=40)
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name="payments")
+    method = models.ForeignKey(PaymentMethod, on_delete=models.PROTECT, related_name="+")
+    amount = models.DecimalField(max_digits=18, decimal_places=4)
+    currency = models.CharField(max_length=3)
+    # Contre-valeur en devise principale de l'établissement au moment de l'encaissement.
+    main_currency = models.CharField(max_length=3)
+    exchange_rate = models.DecimalField(max_digits=20, decimal_places=10)
+    status = models.CharField(max_length=30, choices=Status)
+    received_at = models.DateTimeField()
+    value_date = models.DateField(null=True, blank=True)
+    # Numéro de chèque, référence de virement, transaction mobile, référence du terminal.
+    reference = models.CharField(max_length=100, blank=True)
+    details = models.JSONField(default=dict, blank=True)  # Banque, opérateur, 4 derniers chiffres.
+    comment = models.CharField(max_length=300, blank=True)
+    # Acompte : réservation, devis… qui l'a motivé (section 6.3).
+    origin_type = models.CharField(max_length=40, blank=True)
+    origin_id = models.CharField(max_length=64, blank=True)
+    idempotency_key = models.CharField(max_length=100)
+    validated_at = models.DateTimeField(null=True, blank=True)
+    validated_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    receipt = models.ForeignKey(
+        "core.StoredFile", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="payment_org_id"),
+            models.UniqueConstraint(
+                fields=["organisation", "idempotency_key"], name="payment_idempotency"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(amount__gt=0), name="payment_amount_positive"
+            ),
+        ]
+        indexes = [models.Index(fields=["organisation", "customer"], name="payment_customer")]
+
+    def __str__(self):
+        return self.number
+
+
+class PaymentAllocation(TenantModel):
+    """Part d'un encaissement imputée à une facture (décision S6) ; jamais modifiée."""
+
+    payment = models.ForeignKey(Payment, on_delete=models.PROTECT, related_name="allocations")
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="allocations")
+    # Dans la devise de l'encaissement, puis dans celle de la facture, au taux appliqué.
+    amount = models.DecimalField(max_digits=18, decimal_places=4)
+    invoice_amount = models.DecimalField(max_digits=18, decimal_places=4)
+    rate = models.DecimalField(max_digits=20, decimal_places=10)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(amount__gt=0, invoice_amount__gt=0),
+                name="payment_allocation_positive",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.payment_id} → {self.invoice_id}"

@@ -195,5 +195,7 @@ SPECTACULAR_SETTINGS = {
         "InvoiceKindEnum": "apps.socle.models.Invoice.Kind",
         "InvoiceStatusEnum": "apps.socle.models.Invoice.Status",
         "ApprovalStatusEnum": "apps.socle.models.ApprovalRequest.Status",
+        "PaymentMethodKindEnum": "apps.socle.models.PaymentMethod.Kind",
+        "PaymentStatusEnum": "apps.socle.models.Payment.Status",
     },
 }

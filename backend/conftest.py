@@ -12,7 +12,7 @@ from apps.core.services.legal_entities import create_legal_entity
 from apps.core.services.organisations import create_organisation
 from apps.core.services.roles import assign
 from apps.socle.models import Currency, Tax
-from apps.socle.services import customers, invoices, profiles
+from apps.socle.services import customers, invoices, payments, profiles
 
 
 @pytest.fixture(autouse=True)
@@ -91,6 +91,18 @@ def make_tenant(code: str):
         )
         invoices.issue(invoice.pk, held=rights.for_membership(membership.pk))
         invoice = invoices.render_pdf(invoice.pk)
+        # Un acompte par carte, non affecté : un crédit sur le compte du client.
+        method = payments.add_method(
+            establishment_id=establishment.pk, code="CB", name="Carte", kind="carte", currency="USD"
+        )
+        payment, _ = payments.record(
+            establishment_id=establishment.pk,
+            customer_id=customer.pk,
+            method_id=method.pk,
+            amount=50,
+            idempotency_key=f"fixture-{code}",
+            details={"last4": "4242"},
+        )
     return SimpleNamespace(
         organisation=organisation,
         user=user,
@@ -103,6 +115,8 @@ def make_tenant(code: str):
         tax=tax,
         currency=currency,
         invoice=invoice,
+        payment_method=method,
+        payment=payment,
     )
 
 

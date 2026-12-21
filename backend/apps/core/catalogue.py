@@ -349,6 +349,8 @@ NEEDS_APPROVAL = 0
 
 _DIRECTOR = [
     "establishment.edit",
+    "payment.create",
+    "payment_method.manage",
     "user.create",
     "user.edit",
     "user.suspend",
@@ -378,8 +380,9 @@ _DIRECTOR = [
     "invoice.issue",
 ]
 
-# Version 2 : clients du Socle ; 3 : taxes et devises ; 4 : émission des factures (Socle, 13.1).
-TEMPLATE_VERSION = 4
+# Version 2 : clients du Socle ; 3 : taxes et devises ; 4 : émission des factures ;
+# 5 : encaissements (Socle, 13.1).
+TEMPLATE_VERSION = 5
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -393,6 +396,7 @@ TEMPLATES = {
             "invoice.create",
             ("invoice.discount", NEEDS_APPROVAL),
             "invoice.issue",
+            "payment.create",
             "work_order.create",
             "customer.create",
             "customer.edit",
@@ -410,6 +414,8 @@ TEMPLATES = {
             "currency.manage",
             "invoice.issue",
             "invoice.backdate",
+            "payment.view",
+            "payment_method.manage",
         ],
     ),
     "magasinier": (
@@ -421,6 +427,7 @@ TEMPLATES = {
         [
             "order.create",
             ("order.cancel", NEEDS_APPROVAL),
+            "payment.create",
             "work_order.create",
             "customer.create",
         ],

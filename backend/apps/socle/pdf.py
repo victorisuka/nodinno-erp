@@ -6,6 +6,7 @@ le régénérer donnerait le même contenu (RG-DOC-01).
 
 import io
 from decimal import Decimal
+from zoneinfo import ZoneInfo
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -165,5 +166,106 @@ def render_invoice(invoice, template: dict, *, sample: bool = False) -> bytes:
     if invoice.certification_id:
         story.append(Paragraph(f"Identifiant de certification : {invoice.certification_id}", small))
 
+    document.build(story)
+    return buffer.getvalue()
+
+
+KIND_LABELS = {
+    "especes": "Espèces",
+    "carte": "Carte",
+    "virement": "Virement",
+    "cheque": "Chèque",
+    "mobile_money": "Mobile money",
+}
+
+
+def render_receipt(payment) -> bytes:
+    """Reçu d'encaissement (section 8) : émetteur, client, moyen, montant, affectations."""
+    from apps.core.models import LegalEntity
+
+    from .services import invoices
+
+    styles = getSampleStyleSheet()
+    small = styles["BodyText"].clone("small", fontSize=8, leading=10)
+    entity = LegalEntity.objects.get(pk=payment.establishment.legal_entity_id)
+    legal = invoices._snapshot_entity(entity)
+    buffer = io.BytesIO()
+    document = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+        topMargin=16 * mm,
+        bottomMargin=16 * mm,
+        title=payment.number,
+    )
+    issuer = [f"<b>{legal.get('legal_name', '')}</b> – {legal.get('legal_form', '')}"]
+    issuer.append(legal.get("address", ""))
+    issuer += [f"{i.get('type')} : {i.get('value')}" for i in legal.get("identifiers", [])]
+    story = [Paragraph("<br/>".join(issuer), styles["BodyText"]), Spacer(1, 6 * mm)]
+    story.append(
+        Paragraph(f'<font size="16"><b>REÇU N° {payment.number}</b></font>', styles["BodyText"])
+    )
+    # Heure locale de l'établissement, comme à l'écran.
+    zone = ZoneInfo(payment.establishment.timezone or "UTC")
+    received = payment.received_at.astimezone(zone)
+    story.append(Paragraph(f"Le {received:%d/%m/%Y à %H:%M}", styles["BodyText"]))
+    story.append(Spacer(1, 4 * mm))
+    customer = payment.customer
+    story.append(
+        Paragraph(
+            f"<b>Reçu de {customer.number}</b><br/>{customer.display_name}", styles["BodyText"]
+        )
+    )
+    story.append(Spacer(1, 6 * mm))
+
+    method = f"{KIND_LABELS.get(payment.method.kind, payment.method.kind)} – {payment.method.name}"
+    rows = [
+        ["Moyen de paiement", method],
+        ["Montant reçu", _amount(payment.amount, payment.currency)],
+    ]
+    if payment.reference:
+        rows.append(["Référence", payment.reference])
+    if payment.details.get("last4"):
+        rows.append(["Carte", f"•••• {payment.details['last4']}"])
+    if payment.main_currency != payment.currency:
+        rate = f"{payment.exchange_rate.normalize():f}"
+        rows.append(
+            [
+                f"Contre-valeur ({payment.main_currency}, taux {rate})",
+                _amount(payment.amount * payment.exchange_rate, payment.main_currency),
+            ]
+        )
+    table = Table(rows, colWidths=[60 * mm, 100 * mm], hAlign="LEFT")
+    table.setStyle(TableStyle([("FONTSIZE", (0, 0), (-1, -1), 9)]))
+    story += [table, Spacer(1, 6 * mm)]
+
+    allocations = list(payment.allocations.select_related("invoice").order_by("created_at"))
+    if allocations:
+        lines = [["Facture réglée", "Montant"]]
+        for allocation in allocations:
+            invoice = allocation.invoice
+            lines.append([invoice.number, _amount(allocation.invoice_amount, invoice.currency)])
+        settled = Table(lines, colWidths=[60 * mm, 40 * mm], hAlign="LEFT")
+        settled.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("ALIGN", (1, 0), (1, -1), "RIGHT"),
+                ]
+            )
+        )
+        story += [settled, Spacer(1, 4 * mm)]
+    free = payment.amount - sum((a.amount for a in allocations), Decimal(0))
+    if free > 0:
+        story.append(
+            Paragraph(
+                f"Montant non affecté, disponible en crédit : {_amount(free, payment.currency)}",
+                styles["BodyText"],
+            )
+        )
+    story.append(Spacer(1, 8 * mm))
+    story.append(Paragraph("Ce reçu atteste la réception du paiement.", small))
     document.build(story)
     return buffer.getvalue()

@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import invoice_views as billing
+from . import payment_views as cash
 from . import settings_views as config
 from . import views
 
@@ -72,5 +73,34 @@ urlpatterns = [
         "document-templates/preview",
         billing.TemplatePreviewView.as_view(),
         name="socle-template-preview",
+    ),
+    path("payment-methods", cash.PaymentMethodListView.as_view(), name="socle-payment-method-list"),
+    path(
+        "payment-methods/<uuid:pk>",
+        cash.PaymentMethodDetailView.as_view(),
+        name="socle-payment-method",
+    ),
+    path("payments", cash.PaymentListView.as_view(), name="socle-payment-list"),
+    path("payments/<uuid:pk>", cash.PaymentDetailView.as_view(), name="socle-payment"),
+    path(
+        "payments/<uuid:pk>/validate",
+        cash.ValidatePaymentView.as_view(),
+        name="socle-payment-validate",
+    ),
+    path(
+        "payments/<uuid:pk>/allocations",
+        cash.AllocatePaymentView.as_view(),
+        name="socle-payment-allocate",
+    ),
+    path("payments/<uuid:pk>/receipt", cash.ReceiptView.as_view(), name="socle-payment-receipt"),
+    path(
+        "customers/<uuid:pk>/account",
+        cash.CustomerAccountView.as_view(),
+        name="socle-customer-account",
+    ),
+    path(
+        "customers/<uuid:pk>/statement",
+        cash.CustomerStatementView.as_view(),
+        name="socle-customer-statement",
     ),
 ]

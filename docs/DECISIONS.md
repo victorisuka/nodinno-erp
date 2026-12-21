@@ -21,6 +21,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0008](decisions/0008-socle-clients.md) | Socle : A1 à A7 et clients (L1) | Codes en anglais ; socle actif avec le premier module qui facture ; numéro client `C000001` ; téléphones E.164 ; recherche sans accents ; données sensibles chiffrées et auditées ; anonymisation irréversible |
 | [0009](decisions/0009-socle-taxes-devises.md) | Socle : devises et taxes (L2) | Profil RDC (USD, CDF, TVA 16 %) ; `Decimal` partout ; arrondi par devise et par ligne de taxe ; jamais de taux de change inventé ; taux datés sans chevauchement ; service de calcul unique |
 | [0010](decisions/0010-socle-factures.md) | Socle : factures (L3) | Émission en une transaction ; facture émise immuable (service + déclencheurs SQL) ; antidatage encadré ; remises au-delà du plafond approuvées par une autre personne ; PDF unique et chiffré ; modèles versionnés ; certification prévue, non branchée |
+| [0011](decisions/0011-socle-encaissements.md) | Socle : encaissements (L4) | Moyens par établissement et par devise ; encaissement jamais supprimé ni modifié ; clé d'idempotence obligatoire ; affectations plafonnées par la base ; acomptes et compte client ; reçu PDF ; espèces refusées jusqu'aux caisses (L6) |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
@@ -65,6 +66,4 @@ Les décisions S1 à S9 des spécifications du Socle sont reprises telles quelle
 | Test de charge sur l'hébergement cible, test d'intrusion externe | 0007, avant la mise en service |
 | Hébergement, environnements de recette et de production, protection de `main` | 0001 |
 | Taille du paquet frontend (avertissement de Vite au-delà de 500 kB) | Constaté au build |
-
-Note : la décision 0010 renvoie les avoirs « au lot L4 » ; selon le plan des spécifications du
-Socle, L4 couvre les encaissements et L5 les avoirs (voir [MODULES.md](MODULES.md)).
+| Règlement de factures de plusieurs établissements par un seul encaissement | 0011 |

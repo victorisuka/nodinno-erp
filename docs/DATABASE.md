@@ -130,7 +130,21 @@ Les modules, permissions et rôles modèles ne sont **pas** en base : ils vivent
 | `socle_documenttemplate` | Modèle de document versionné par entité juridique, type et langue | → legalentity |
 | `socle_approvalrequest` | Demande d'approbation (remise…) : demandeur, valeur, décision | → user |
 
+### Encaissements (lot L4)
+
+| Table | Rôle | Relations |
+|---|---|---|
+| `socle_paymentmethod` | Moyen de paiement d'un établissement : type, devise, compte comptable, validation, commentaire obligatoire, plafond, actif | → establishment |
+| `socle_payment` | Encaissement : numéro, montant, devise, taux vers la devise principale, état, référence, détails (4 derniers chiffres…), origine d'un acompte, clé d'idempotence (unique par organisation), reçu | → establishment, → customer, → paymentmethod, → storedfile, → user (validation) |
+| `socle_paymentallocation` | Affectation : montant pris sur l'encaissement, montant porté sur la facture, taux | → payment, → invoice |
+
 Contraintes notables :
+- `payment_idempotency` : une clé d'idempotence par organisation.
+- Déclencheur `socle_payment_immutable` : un encaissement ne se supprime pas ; montant,
+  devise, taux, client, moyen, référence, détails et clé ne changent plus.
+- Déclencheur `socle_allocation_check` : une affectation ne se modifie ni ne se supprime ;
+  elle exige un encaissement validé et une facture due, et refuse tout dépassement du montant
+  encaissé ou du total de la facture.
 - `invoice_number` : numéro unique par (organisation, établissement, type, période, valeur).
 - `invoice_origin` : une même origine (`origin_type`, `origin_id`) n'est facturée qu'une fois
   hors factures annulées.

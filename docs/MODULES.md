@@ -50,7 +50,7 @@ Fin de souscription : 30 jours de lecture seule, puis inactif (calculé à la le
 | Fichiers | Stockage chiffré, empreinte SHA-256 | `files` |
 | E-mails | Envoi par Celery | `mail` |
 
-Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 4`) : Administrateur Organisation
+Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 5`) : Administrateur Organisation
 (tout le catalogue, verrouillé), Directeur, Réceptionniste, Comptable, Magasinier, Serveur,
 Technicien. `manage.py mettre_a_jour_roles_modeles` met à jour les rôles non modifiés.
 
@@ -70,7 +70,7 @@ français (`customer` = client, `invoice` = facture).
 | L1 | Clients : fiche, contacts, adresses, données sensibles chiffrées, doublons, client de passage, archivage, anonymisation | Livré |
 | L2 | Devises, taux de change, familles de vente, taxes datées, exonérations, calcul des taxes, profil pays RDC | Livré |
 | L3 | Factures : brouillon, émission, numérotation, immuabilité, antidatage, remises et approbation, PDF, modèles de documents | Livré |
-| L4 | Encaissements, affectations, acomptes, compte client (clé d'idempotence, décision A7) | À faire |
+| L4 | Encaissements, affectations, acomptes, compte client, reçu, clé d'idempotence | Livré (espèces refusées jusqu'à L6) |
 | L5 | Avoirs, remboursements, contrepassations | À faire |
 | L6 | Sessions de caisse, espèces multi-devises, bons cadeaux | À faire |
 | L7 | Événements publiés, rapprochement, fusion de clients, adaptateur de certification | À faire |
@@ -83,11 +83,16 @@ Services exposés aux modules :
 - `services/taxes.py` : `calculate` (service de calcul unique), `applicable`.
 - `services/invoices.py` : `create_draft`, `update_draft`, `issue`, `request_approval`,
   `decide`, `render_pdf`, `continuity`.
+- `services/payments.py` : `record` (enregistrer_paiement, poster_acompte), `validate`,
+  `allocate`, `account`, `statement`, `cash_session_open` (session_ouverte, branché en L6).
 
 Permissions : `customer.*` (view, create, edit, sensitive, merge, anonymise), `invoice.*`
 (view, create, cancel, discount à plafond, issue, backdate), `document_template.manage`,
-`tax.manage`, `currency.manage`. Paramètre : `socle.payment_days` (30 par défaut).
-Écrans : `/clients`, `/factures`, `/approbations`, `/modeles-documents`, `/taxes`, `/devises`.
+`tax.manage`, `currency.manage`, `payment.*` (view, create), `payment_method.manage`.
+Paramètre : `socle.payment_days` (30 par défaut). Numérotations : `invoice` (fiscale),
+`payment` (`ENC-…`).
+Écrans : `/clients`, `/factures`, `/encaissements`, `/approbations`, `/modeles-documents`,
+`/moyens-paiement`, `/taxes`, `/devises`.
 
 ## Module fictif `demo` (`apps/demo`)
 

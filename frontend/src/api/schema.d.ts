@@ -1654,6 +1654,23 @@ export interface paths {
         patch: operations["socle_customers_partial_update"];
         trace?: never;
     };
+    "/api/v1/socle/customers/{id}/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Compte client (E51) dans l'établissement : crédits, factures dues, solde net. */
+        get: operations["socle_customers_account_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/socle/customers/{id}/anonymise": {
         parameters: {
             query?: never;
@@ -1774,6 +1791,23 @@ export interface paths {
         get: operations["socle_customers_sensitive_retrieve"];
         /** @description Pièce d'identité, date de naissance, nationalité : lecture journalisée. */
         put: operations["socle_customers_sensitive_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/customers/{id}/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Relevé de compte : débits, crédits et solde cumulé par devise. */
+        get: operations["socle_customers_statement_list"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2064,6 +2098,175 @@ export interface paths {
         get: operations["socle_invoices_continuity_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/payment-methods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Tout encaisseur voit les moyens ; seul payment_method.manage les paramètre. */
+        get: operations["socle_payment_methods_list"];
+        put?: never;
+        /** @description Tout encaisseur voit les moyens ; seul payment_method.manage les paramètre. */
+        post: operations["socle_payment_methods_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/payment-methods/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["socle_payment_methods_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/socle/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_payments_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_payments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_payments_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/payments/{id}/allocations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_payments_allocations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/payments/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Produit au premier affichage, puis conservé et renvoyé tel quel. */
+        get: operations["socle_payments_receipt_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/payments/{id}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_payments_validate_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2609,6 +2812,17 @@ export interface components {
             first_name?: string;
             last_name?: string;
         };
+        Account: {
+            credits: components["schemas"]["Credit"][];
+            invoices: components["schemas"]["Due"][];
+            totals: components["schemas"]["AccountTotal"][];
+        };
+        AccountTotal: {
+            currency: string;
+            credit: string;
+            due: string;
+            net: string;
+        };
         ActivateInput: {
             /** @default false */
             with_dependencies: boolean;
@@ -2635,6 +2849,26 @@ export interface components {
             email: string;
             first_name: string;
             last_name: string;
+        };
+        AllocateInput: {
+            allocations?: components["schemas"]["AllocationInput"][];
+            oldest_first?: boolean;
+        };
+        Allocation: {
+            /** Format: uuid */
+            readonly invoice_id: string;
+            invoice_number: string;
+            invoice_currency: string;
+            readonly amount: string;
+            readonly invoice_amount: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        AllocationInput: {
+            /** Format: uuid */
+            invoice_id: string;
+            /** Format: decimal */
+            amount?: string | null;
         };
         Approval: {
             /** Format: uuid */
@@ -2828,6 +3062,17 @@ export interface components {
             /** Format: date-time */
             at?: string;
         };
+        Credit: {
+            /** Format: uuid */
+            payment_id: string;
+            number: string;
+            /** Format: date-time */
+            received_at: string;
+            currency: string;
+            available: string;
+            origin_type: string;
+            origin_id: string;
+        };
         Currency: {
             /** Format: uuid */
             readonly id: string;
@@ -2943,6 +3188,18 @@ export interface components {
             /** Format: date */
             valid_until?: string | null;
             country?: string;
+        };
+        Due: {
+            /** Format: uuid */
+            invoice_id: string;
+            number: string;
+            /** Format: date */
+            issue_date: string;
+            /** Format: date */
+            due_date: string | null;
+            currency: string;
+            total: string;
+            balance_due: string;
         };
         DuplicateCheckInput: {
             contacts?: components["schemas"]["Contact"][];
@@ -3125,6 +3382,8 @@ export interface components {
             due_date?: string | null;
             /** @description En retard : un calcul, pas un état (section 5.2). */
             readonly overdue: boolean;
+            readonly paid: string;
+            readonly balance_due: string;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: uuid */
@@ -3228,6 +3487,8 @@ export interface components {
             due_date?: string | null;
             /** @description En retard : un calcul, pas un état (section 5.2). */
             readonly overdue: boolean;
+            readonly paid: string;
+            readonly balance_due: string;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -3626,6 +3887,15 @@ export interface components {
             contact_email?: string;
             contact_phone?: string;
         };
+        PatchedPaymentMethodEdit: {
+            name?: string;
+            accounting_account?: string;
+            needs_validation?: boolean;
+            comment_required?: boolean;
+            /** Format: decimal */
+            max_amount?: string | null;
+            active?: boolean;
+        };
         PatchedPlatformOrganisationEdit: {
             name?: string;
             country?: string;
@@ -3679,6 +3949,130 @@ export interface components {
         PatchedUserEdit: {
             job_title?: string;
         };
+        Payment: {
+            /** Format: uuid */
+            readonly id: string;
+            number: string;
+            status: components["schemas"]["PaymentStatusEnum"];
+            /** Format: uuid */
+            readonly customer_id: string;
+            customer_name: string;
+            /** Format: uuid */
+            readonly method_id: string;
+            method_name: string;
+            method_kind: string;
+            readonly amount: string;
+            currency: string;
+            readonly available: string;
+            /** Format: date-time */
+            received_at: string;
+            reference?: string;
+            origin_type?: string;
+            origin_id?: string;
+            /** Format: uuid */
+            readonly establishment_id: string;
+            main_currency: string;
+            /** Format: decimal */
+            exchange_rate: string;
+            /** Format: date */
+            value_date?: string | null;
+            details?: unknown;
+            comment?: string;
+            /** Format: date-time */
+            validated_at?: string | null;
+            allocations: components["schemas"]["Allocation"][];
+        };
+        PaymentDetails: {
+            last4?: string;
+            terminal?: string;
+            bank?: string;
+            /** Format: date */
+            cheque_date?: string | null;
+            operator?: string;
+            phone?: string;
+        };
+        PaymentInput: {
+            /** Format: uuid */
+            customer_id: string;
+            /** Format: uuid */
+            method_id: string;
+            /** Format: decimal */
+            amount: string;
+            reference?: string;
+            details?: components["schemas"]["PaymentDetails"];
+            comment?: string;
+            /** Format: date */
+            value_date?: string | null;
+            origin_type?: string;
+            origin_id?: string;
+            allocations?: components["schemas"]["AllocationInput"][];
+            oldest_first?: boolean;
+        };
+        PaymentMethod: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            name: string;
+            kind: components["schemas"]["PaymentMethodKindEnum"];
+            currency: string;
+            accounting_account?: string;
+            needs_validation?: boolean;
+            comment_required?: boolean;
+            /** Format: decimal */
+            max_amount?: string | null;
+            active?: boolean;
+        };
+        PaymentMethodInput: {
+            code: string;
+            name: string;
+            kind: components["schemas"]["PaymentMethodKindEnum"];
+            currency: string;
+            accounting_account?: string;
+            needs_validation?: boolean | null;
+            comment_required?: boolean;
+            /** Format: decimal */
+            max_amount?: string | null;
+        };
+        /**
+         * @description * `especes` - Cash
+         *     * `carte` - Card
+         *     * `virement` - Transfer
+         *     * `cheque` - Cheque
+         *     * `mobile_money` - Mobile Money
+         * @enum {string}
+         */
+        PaymentMethodKindEnum: "especes" | "carte" | "virement" | "cheque" | "mobile_money";
+        PaymentRow: {
+            /** Format: uuid */
+            readonly id: string;
+            number: string;
+            status: components["schemas"]["PaymentStatusEnum"];
+            /** Format: uuid */
+            readonly customer_id: string;
+            customer_name: string;
+            /** Format: uuid */
+            readonly method_id: string;
+            method_name: string;
+            method_kind: string;
+            readonly amount: string;
+            currency: string;
+            readonly available: string;
+            /** Format: date-time */
+            received_at: string;
+            reference?: string;
+            origin_type?: string;
+            origin_id?: string;
+        };
+        /**
+         * @description * `saisi` - Recorded
+         *     * `valide` - Validated
+         *     * `partiellement_affecte` - Partially Allocated
+         *     * `affecte` - Allocated
+         *     * `contrepasse` - Reversed
+         *     * `rembourse` - Refunded
+         * @enum {string}
+         */
+        PaymentStatusEnum: "saisi" | "valide" | "partiellement_affecte" | "affecte" | "contrepasse" | "rembourse";
         /**
          * @description * `aucun` - None
          *     * `en_cours` - Pending
@@ -3867,6 +4261,15 @@ export interface components {
             first_name: string;
             last_name: string;
             permissions: string[];
+        };
+        StatementLine: {
+            /** Format: date */
+            date: string;
+            reference: string;
+            currency: string;
+            debit: string;
+            credit: string;
+            balance: string;
         };
         Step: {
             code: string;
@@ -6359,6 +6762,30 @@ export interface operations {
             };
         };
     };
+    socle_customers_account_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+        };
+    };
     socle_customers_anonymise_create: {
         parameters: {
             query?: never;
@@ -6543,6 +6970,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DuplicateError"];
+                };
+            };
+        };
+    };
+    socle_customers_statement_list: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementLine"][];
                 };
             };
         };
@@ -6995,6 +7449,255 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Continuity"][];
+                };
+            };
+        };
+    };
+    socle_payment_methods_list: {
+        parameters: {
+            query?: {
+                all?: boolean;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethod"][];
+                };
+            };
+        };
+    };
+    socle_payment_methods_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentMethodInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentMethodInput"];
+                "multipart/form-data": components["schemas"]["PaymentMethodInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethod"];
+                };
+            };
+        };
+    };
+    socle_payment_methods_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPaymentMethodEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPaymentMethodEdit"];
+                "multipart/form-data": components["schemas"]["PatchedPaymentMethodEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethod"];
+                };
+            };
+        };
+    };
+    socle_payments_list: {
+        parameters: {
+            query?: {
+                customer?: string;
+                method?: string;
+                page?: number;
+                q?: string;
+                status?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentRow"][];
+                };
+            };
+        };
+    };
+    socle_payments_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentInput"];
+                "multipart/form-data": components["schemas"]["PaymentInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    socle_payments_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    socle_payments_allocations_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AllocateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AllocateInput"];
+                "multipart/form-data": components["schemas"]["AllocateInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    socle_payments_receipt_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    socle_payments_validate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
                 };
             };
         };

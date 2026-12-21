@@ -102,6 +102,15 @@ CLIENT_ROUTES = {
     "socle-country-profile": (None, {"post": {}}),
     "socle-exemption-list": ("customer", {"get": None, "post": {"reason": "x"}}),
     "socle-exemption-end": (EXEMPTION, {"post": {}}),
+    "socle-payment-method-list": (None, {"get": None, "post": None}),
+    "socle-payment-method": ("payment_method", {"patch": {"name": "x"}}),
+    "socle-payment-list": (None, {"get": None, "post": None}),
+    "socle-payment": ("payment", {"get": None}),
+    "socle-payment-validate": ("payment", {"post": {}}),
+    "socle-payment-allocate": ("payment", {"post": {"oldest_first": True}}),
+    "socle-payment-receipt": ("payment", {"get": None}),
+    "socle-customer-account": ("customer", {"get": None}),
+    "socle-customer-statement": ("customer", {"get": None}),
     "socle-invoice-list": (None, {"get": None, "post": None}),
     "socle-invoice-continuity": (None, {"get": None}),
     "socle-invoice": ("invoice", {"get": None, "patch": {"version": 1}, "delete": {}}),
@@ -247,6 +256,8 @@ def test_own_data_only(client, tenants, name):
         beta.tax,
         beta.currency,
         beta.invoice,
+        beta.payment,
+        beta.payment_method,
     ):
         assert str(foreign.pk) not in body
     assert current().organisation_id is None

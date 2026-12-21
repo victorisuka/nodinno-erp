@@ -57,29 +57,36 @@ export function useOrgQuery<T>(path: string, enabled = true) {
 }
 
 /** Ressource de l'établissement actif : sa clé de cache le contient aussi. */
-export function useHereQuery<T>(path: string) {
+export function useHereQuery<T>(path: string, enabled = true) {
   const { organisationId, establishmentId } = useOrganisation()
   return useQuery({
     queryKey: ['org', organisationId, 'here', establishmentId, path],
     queryFn: () => request<T>(path, { organisationId, establishmentId }),
-    enabled: !!establishmentId,
+    enabled: !!establishmentId && enabled,
   })
 }
 
 export function useOrgMutation<T = void, V = unknown>(
-  call: (values: V) => { path: string; method?: string; body?: unknown; here?: boolean },
+  call: (values: V) => {
+    path: string
+    method?: string
+    body?: unknown
+    here?: boolean
+    headers?: Record<string, string>
+  },
   onSuccess?: (data: T) => void,
 ) {
   const { organisationId, establishmentId } = useOrganisation()
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (values: V) => {
-      const { path, method = 'POST', body = {}, here = false } = call(values)
+      const { path, method = 'POST', body = {}, here = false, headers } = call(values)
       return request<T>(path, {
         method,
         body,
         organisationId,
         establishmentId: here ? establishmentId : null,
+        extraHeaders: headers,
       })
     },
     onSuccess: async (data) => {
