@@ -31,6 +31,7 @@ nodinno-erp/
 │   │   ├── core/          CORE : tenant, identité, droits, établissements, modules,
 │   │   │                  paramètres, numérotation, audit, temps réel, console, fichiers
 │   │   ├── socle/         Socle partagé : clients, devises, taxes, factures, PDF
+│   │   ├── pms/           PMS, la réception : parc de chambres (lot P-L1)
 │   │   └── demo/          Module fictif « demo » (preuve d'activation des modules)
 │   ├── conftest.py        Fixtures pytest (organisations de test « alpha » et « beta »)
 │   ├── schema.yml         Schéma OpenAPI versionné (généré)
@@ -48,7 +49,7 @@ nodinno-erp/
 │   ├── backup/            verifier_sauvegarde.py (restauration sur base vierge)
 │   └── charge/            charge.py (mesure des temps de lecture)
 └── docs/
-    ├── specs/             Cahier des charges, spécifications CORE et Socle (.docx)
+    ├── specs/             Cahier des charges, spécifications CORE, Socle, PMS (.docx)
     └── decisions/         Décisions numérotées 0001 à 0010
 ```
 

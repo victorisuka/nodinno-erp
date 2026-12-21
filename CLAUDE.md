@@ -8,7 +8,7 @@ Documentation détaillée :
 - [docs/DATABASE.md](docs/DATABASE.md) : tables, relations, isolation, migrations
 - [docs/MODULES.md](docs/MODULES.md) : CORE, Socle partagé, modules, dépendances, état des lots
 - [docs/DECISIONS.md](docs/DECISIONS.md) : registre des décisions (détail dans `docs/decisions/`)
-- Spécifications : `docs/specs/` (cahier des charges, CORE, Socle) — démarrage : `README.md`
+- Spécifications : `docs/specs/` (cahier des charges, CORE, Socle, PMS) — démarrage : `README.md`
 
 ## Langue et collaboration
 

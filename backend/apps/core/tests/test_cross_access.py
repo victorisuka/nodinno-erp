@@ -61,6 +61,37 @@ def REFUND_REQUEST(tenant):  # noqa: N802
         return [request.pk]
 
 
+def _room(tenant):
+    from apps.pms.services import rooms
+
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        room_type = rooms.create_type(
+            establishment_id=tenant.establishment.pk, code="DBL", name="Double", max_adults=2
+        )
+        return rooms.create_room(
+            establishment_id=tenant.establishment.pk, number="101", room_type_id=room_type.pk
+        )
+
+
+def ROOM_TYPE(tenant):  # noqa: N802
+    return [_room(tenant).room_type_id]
+
+
+def ROOM(tenant):  # noqa: N802
+    return [_room(tenant).pk]
+
+
+def ROOM_BLOCK(tenant):  # noqa: N802
+    import datetime
+
+    from apps.pms.services import rooms
+
+    room = _room(tenant)
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        start = rooms.today(tenant.establishment.pk) + datetime.timedelta(days=3)
+        return [rooms.block(room.pk, reason="Travaux", start_date=start).pk]
+
+
 def REGISTER(tenant):  # noqa: N802
     from apps.socle.services import cash
 
@@ -210,6 +241,23 @@ CLIENT_ROUTES = {
     "socle-unmatched-payments": (None, {"get": None}),
     "event-list": (None, {"get": None}),
     "event-detail": (DOMAIN_EVENT, {"get": None}),
+    "pms-amenity-list": (None, {"get": None, "post": None}),
+    "pms-room-type-list": (None, {"get": None, "post": None}),
+    "pms-room-type": (ROOM_TYPE, {"get": None, "patch": {"version": 1}}),
+    "pms-room-type-archive": (ROOM_TYPE, {"post": {}}),
+    "pms-room-type-reactivate": (ROOM_TYPE, {"post": {}}),
+    "pms-room-list": (None, {"get": None, "post": None}),
+    "pms-room": (ROOM, {"get": None, "patch": {"version": 1}}),
+    "pms-room-archive": (ROOM, {"post": {}}),
+    "pms-room-reactivate": (ROOM, {"post": {}}),
+    "pms-room-change-type": (
+        ROOM,
+        {"post": {"room_type_id": str(uuid4()), "effective_from": "2030-01-01"}},
+    ),
+    "pms-room-connect": (ROOM, {"post": {"other_id": str(uuid4())}}),
+    "pms-room-disconnect": (ROOM, {"post": {"other_id": str(uuid4())}}),
+    "pms-room-block": (ROOM, {"post": {"reason": "x", "start_date": "2030-01-01"}}),
+    "pms-block-release": (ROOM_BLOCK, {"post": {}}),
     "socle-cash-register-list": (None, {"get": None, "post": None}),
     "socle-cash-register": (REGISTER, {"patch": {"name": "x"}}),
     "socle-cash-open": (REGISTER, {"post": {}}),

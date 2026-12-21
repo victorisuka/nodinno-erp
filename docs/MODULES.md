@@ -112,6 +112,30 @@ Numérotations : `invoice` et `credit_note` (fiscales), `payment` (`ENC-…`).
 `/moyens-paiement`, `/remboursements`, `/caisse`, `/caisses-a-valider`, `/bons-cadeaux`,
 `/rapprochement`, `/clients/doublons`, `/taxes`, `/devises`.
 
+## PMS (`apps/pms`) — en cours
+
+Module « Hébergement », proposé aux hôtels ; il facture, donc active le Socle. Routes sous
+`/api/v1/pms/`. Décisions B1 à B9 et plan des lots : décision 0016.
+
+| Lot | Contenu | État |
+|---|---|---|
+| P-L1 | Parc : types, chambres, équipements, communications, mises hors service | Livré |
+| P-L2 | Tarifs, saisons, restrictions, calcul du prix | À faire |
+| P-L3 | Disponibilité, réservations, protection contre la sur-réservation | À faire |
+| P-L4 | Planning graphique | À faire |
+| P-L5 | Arrivée, séjour, changement de chambre, départ | À faire |
+| P-L6 | Folio, charges, facturation via le Socle | À faire |
+| P-L7 | Housekeeping | À faire |
+| P-L8 | Clôture de journée et rapports | À faire |
+| P-L9 | Agences, comptes société, groupes, liste d'attente | À faire |
+| P-L10 | Pré-enregistrement, objets trouvés, vigilance | À faire |
+
+Services : `services/rooms.py` (`create_type`, `create_room`, `change_type`, `type_on`,
+`block`, `release`, `blocked_on`, `connect`) ; points d'extension `BLOCK_CONFLICTS` et
+`ARCHIVE_BLOCKERS` pour les lots suivants.
+Permissions : `reservation.*`, `room.view/create/edit/block`, `stay.check_in/check_out`.
+Écrans : `/types-chambres`, `/chambres`, `/chambres/:id`.
+
 ## Module fictif `demo` (`apps/demo`)
 
 Statut beta, proposé seulement aux organisations abonnées par la plateforme. Il prouve
@@ -125,7 +149,6 @@ Déclarés dans `apps/core/catalogue.py` (permissions et dépendances), sans app
 
 | Code | Nom | Obligatoire | Facultatif | Facture |
 |---|---|---|---|---|
-| `pms` | Hébergement | — | pos, maintenance | oui |
 | `pos` | Point de vente | — | pms, inventory | oui |
 | `inventory` | Stock | — | accounting | non |
 | `purchasing` | Achats | inventory | accounting | non |

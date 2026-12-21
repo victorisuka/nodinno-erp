@@ -26,6 +26,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0013](decisions/0013-socle-caisses-bons.md) | Socle : caisses et bons cadeaux (L6) | Session par caissier et par caisse garantie par la base ; mouvements signés en ajout seul ; comptage à l'aveugle, écart motivé, validation par un autre ; espèces liées à la session du caissier, rendu dans une autre devise ; bon = passif, solde recalculé et plafonné par la base |
 | [0014](decisions/0014-socle-evenements-fusion-rapprochement.md) | Socle : événements, fusion, rapprochement, certification (L7) | Événements métier dans le CORE, publiés dans la transaction, livrés jusqu'à accusé ; fusion champ par champ, pièces reportées vers la seule fiche de fusion ; relevés CSV pointés par référence et montant, écarts visibles ; certification avant envoi, désactivée par défaut |
 | [0015](decisions/0015-socle-facture-partagee.md) | Socle : facture partagée (complément de L3) | Groupe de facturation ; répartition par lignes ou par pourcentage émise en une transaction ; somme des parts exacte au centime, reste à la dernière part ; origine portée par le groupe |
+| [0016](decisions/0016-pms-decisions-parc.md) | PMS : décisions B1 à B9 et parc (P-L1) | Codes anglais, `reservation.delete` limité aux options, date d'exploitation tenue par le PMS, facture du folio sans recalcul, acomptes de folio ; types et chambres archivés jamais supprimés, type daté sans chevauchement, mise hors service bloquée par les conflits |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

@@ -189,6 +189,21 @@ Contraintes notables :
   émise ne peut être ni supprimée, ni remise en brouillon, ni modifiée sur ses colonnes figées ;
   ses lignes et taxes non plus.
 
+## Tables du PMS (`apps/pms`)
+
+| Table | Rôle | Relations |
+|---|---|---|
+| `pms_amenity` | Catalogue des équipements de l'organisation | — |
+| `pms_roomtype` | Type vendu : code, nom, traductions, capacité, lits, équipements, ordre, statut | → establishment |
+| `pms_room` | Chambre : numéro, type actuel, bâtiment, étage, équipements propres, propreté, statut | → establishment, → roomtype |
+| `pms_roomtypeperiod` | Type d'une chambre sur une période (historique daté) | → room, → roomtype |
+| `pms_connectingroom` | Paire de chambres communicantes (A avant B) | → room ×2 |
+| `pms_roomblock` | Mise hors service : motif, début, fin (exclue, facultative), levée | → room |
+
+Contraintes d'exclusion (`btree_gist`) : une chambre n'a qu'un type par nuit
+(`room_type_period_no_overlap`) et pas deux mises hors service qui se chevauchent
+(`room_block_no_overlap`). Numéro de chambre et code de type uniques par établissement.
+
 ## Module `demo`
 
 | Table | Rôle |

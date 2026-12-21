@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "apps.core",
     "apps.socle",
+    "apps.pms",
     "apps.demo",
 ]
 
@@ -203,5 +204,8 @@ SPECTACULAR_SETTINGS = {
         "StatementLineStatusEnum": "apps.socle.models.StatementLine.Status",
         "BillingGroupModeEnum": "apps.socle.models.BillingGroup.Mode",
         "TaxModeEnum": "apps.socle.models.Tax.Mode",
+        "RoomTypeStatusEnum": "apps.pms.models.RoomType.Status",
+        "RoomStatusEnum": "apps.pms.models.Room.Status",
+        "RoomCleanlinessEnum": "apps.pms.models.Room.Cleanliness",
     },
 }

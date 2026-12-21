@@ -130,20 +130,6 @@ CORE_MENUS = [
 E = ESTABLISHMENT
 _BUILT_IN = [
     Manifest(
-        "pms",
-        "Hébergement",
-        "0.1.0",
-        optional=("pos", "maintenance"),
-        types=(HOTEL,),
-        suggested_for=(HOTEL,),
-        bills=True,
-        permissions=(
-            *declare("pms", E, "reservation", "view create edit cancel delete"),
-            *declare("pms", E, "room", "view create edit"),
-            *declare("pms", E, "stay", "check_in check_out"),
-        ),
-    ),
-    Manifest(
         "pos",
         "Point de vente",
         "0.1.0",
@@ -376,6 +362,7 @@ _DIRECTOR = [
     "reservation.delete",
     "room.create",
     "room.edit",
+    "room.block",
     "invoice.create",
     "invoice.discount",
     "invoice.cancel",
@@ -396,8 +383,9 @@ _DIRECTOR = [
 
 # Version 2 : clients du Socle ; 3 : taxes et devises ; 4 : émission des factures ;
 # 5 : encaissements ; 6 : avoirs, contrepassations, remboursements ;
-# 7 : caisses et bons cadeaux ; 8 : rapprochement et fusion de clients (Socle, 13.1).
-TEMPLATE_VERSION = 8
+# 7 : caisses et bons cadeaux ; 8 : rapprochement et fusion de clients (Socle, 13.1) ;
+# 9 : parc du PMS (mise hors service, consultation des chambres).
+TEMPLATE_VERSION = 9
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -408,6 +396,7 @@ TEMPLATES = {
         [
             "reservation.create",
             "reservation.edit",
+            "room.view",
             "invoice.create",
             ("invoice.discount", NEEDS_APPROVAL),
             "invoice.issue",

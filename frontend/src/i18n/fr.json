@@ -194,7 +194,11 @@
       "reconciliation": "Rapprochement",
       "duplicates": "Doublons de clients"
     },
-    "events": "Événements publiés"
+    "events": "Événements publiés",
+    "pms": {
+      "rooms": "Chambres",
+      "roomTypes": "Types de chambres"
+    }
   },
   "context": {
     "establishment": "Établissement actif",
@@ -959,5 +963,61 @@
     "ht": "{{value}} HT",
     "sum": "Total des parts",
     "partOf": "Part {{part}} sur {{count}} d'une note partagée de {{total}} :"
+  },
+  "pms": {
+    "showArchived": "Afficher les éléments archivés",
+    "noType": "Aucun type de chambre.",
+    "noRoom": "Aucune chambre.",
+    "capacity": "{{adults}} adulte(s), {{children}} enfant(s), {{total}} au plus",
+    "sellable": "{{count}} chambre(s) vendable(s)",
+    "archived": "archivé",
+    "edit": "Modifier",
+    "archive": "Archiver",
+    "reactivate": "Réactiver",
+    "newType": "Nouveau type",
+    "create": "Créer",
+    "code": "Code",
+    "name": "Nom",
+    "maxAdults": "Adultes au plus",
+    "maxChildren": "Enfants au plus",
+    "maxOccupancy": "Personnes au plus (par défaut : adultes + enfants)",
+    "bedCount": "Nombre de lits",
+    "bedSize": "Taille du lit (double, simple, king…)",
+    "amenities": "Équipements",
+    "description": "Description",
+    "displayOrder": "Ordre d'affichage",
+    "type": "Type de chambre",
+    "floorN": "étage {{floor}}",
+    "noGroup": "Sans bâtiment ni étage",
+    "outOfService": "hors service",
+    "cleanliness": {
+      "sale": "Sale",
+      "propre": "Propre",
+      "inspectee": "Inspectée"
+    },
+    "newRoom": "Nouvelle chambre",
+    "number": "Numéro",
+    "building": "Bâtiment",
+    "floor": "Étage",
+    "notes": "Remarques internes",
+    "roomN": "Chambre {{number}}",
+    "typeHistory": "Type de chambre (historique)",
+    "fromTo": "du {{from}} au {{to}}",
+    "changeType": "Changer de type",
+    "effectiveFrom": "À partir du",
+    "reason": "Motif",
+    "connected": "Chambres communicantes",
+    "noConnection": "Aucune.",
+    "otherRoom": "Autre chambre",
+    "connect": "Relier",
+    "disconnect": "Délier",
+    "blocks": "Mises hors service",
+    "noBlock": "Aucune.",
+    "released": "levée",
+    "release": "remettre en service",
+    "block": "Mettre hors service",
+    "start": "Début",
+    "endOptional": "Fin (facultative)",
+    "confirmArchive": "Archiver la chambre {{number}} ? Elle quittera la vente mais restera dans l'historique."
   }
 }
