@@ -19,6 +19,7 @@ from apps.core.services.legal_entities import VersionConflict
 from .. import certification
 from ..models import (
     ApprovalRequest,
+    BillingGroup,
     Currency,
     Customer,
     DocumentTemplate,
@@ -153,6 +154,10 @@ def create_draft(
     """Brouillon sans numéro ; une origine (séjour, addition) ne se facture qu'une fois."""
     establishment = Establishment.objects.get(pk=establishment_id)
     customer = _customer(customer_id)
+    if origin_type and _origin_in_group(origin_type, origin_id):
+        raise Refused(
+            "Cet objet a déjà une facture en cours ou émise.", code="ORIGINE_DEJA_FACTUREE"
+        )
     with transaction.atomic():
         invoice = Invoice(
             establishment=establishment,
@@ -363,80 +368,96 @@ def _issue_date(invoice, requested, reason, may_backdate) -> datetime.date:
     return requested
 
 
+def _checks(invoice, *, held, issue_date, backdate_reason, may_backdate):
+    """Contrôles de l'émission (workflow 9.1) et calcul des taxes à la date d'émission."""
+    _draft(invoice)
+    day = _issue_date(invoice, issue_date, backdate_reason, may_backdate)
+    if not invoice.lines.exists():
+        raise Refused("Une facture sans ligne ne s'émet pas.", code="FACTURE_VIDE")
+    _customer(invoice.customer_id)
+    entity = LegalEntity.objects.get(pk=invoice.legal_entity_id)
+    if entity.status != LegalEntity.Status.ACTIVE:
+        raise Refused("L'entité juridique de l'établissement est archivée.")
+    needed = required_discount(invoice)
+    cap = discount_cap(held, invoice.establishment_id)
+    if cap is not None and needed > cap and _approved(invoice, needed) is None:
+        raise Refused(
+            f"Remise de {needed} % au-delà de votre plafond : demandez une approbation.",
+            code="REMISE_AU_DELA_PLAFOND",
+        )
+    # Taux de taxe en vigueur à la date d'émission (RG-TAX-02).
+    _compute(invoice, day)
+    if invoice.total <= 0:
+        raise Refused("Le total d'une facture est strictement positif.", code="FACTURE_VIDE")
+    return day, entity
+
+
+def _finalize(invoice, day, entity, backdate_reason="") -> Invoice:
+    """Numéro, copies figées, échéance, état, audit et événements d'une pièce aux totaux connus."""
+    customer = _customer(invoice.customer_id)
+    establishment = invoice.establishment
+    invoice.main_currency = establishment.main_currency or invoice.currency
+    zone = ZoneInfo(establishment.timezone or "UTC")
+    end_of_day = datetime.datetime.combine(day, datetime.time(23, 59, 59), tzinfo=zone)
+    invoice.exchange_rate = money.rate(invoice.currency, invoice.main_currency, end_of_day)
+    number, value, period = sequences.take(establishment.pk, "invoice", day=day)
+    invoice.number, invoice.number_value, invoice.series_period = number, value, period
+    invoice.issue_date = day
+    invoice.backdate_reason = backdate_reason if day != _today(establishment) else ""
+    days = customer.payment_days
+    if days is None:
+        days = parameters.get("socle.payment_days")
+    invoice.due_date = day + datetime.timedelta(days=days)
+    invoice.customer_snapshot = _snapshot_customer(customer)
+    invoice.legal_snapshot = _snapshot_entity(entity)
+    template = (
+        DocumentTemplate.objects.filter(
+            legal_entity=entity, doc_type=invoice.kind, language=invoice.language
+        )
+        .order_by("-version")
+        .first()
+    )
+    invoice.template_version = template.version if template else None
+    invoice.certification_status = (
+        Invoice.Certification.PENDING
+        if certification.enabled()
+        else Invoice.Certification.NOT_REQUIRED
+    )
+    invoice.status = Status.ISSUED
+    invoice.pdf_status = Invoice.PdfStatus.PENDING
+    invoice.version += 1
+    invoice.save()
+    # La règle d'arrondi des devises de la pièce est désormais figée (RG-FAC-05).
+    Currency.objects.filter(code__in={invoice.currency, invoice.main_currency}).update(locked=True)
+    audit.record(
+        "invoice.issue",
+        invoice,
+        before={"status": Status.DRAFT},
+        after={
+            "number": number,
+            "total": str(invoice.total),
+            "currency": invoice.currency,
+            "issue_date": day.isoformat(),
+        },
+    )
+    events.emit("invoice.issued", payload={"invoice_id": str(invoice.pk), "number": number})
+    published.invoice_issued(invoice)
+    _after_issue(invoice)
+    return invoice
+
+
 def issue(invoice_id, *, held, issue_date=None, backdate_reason="", may_backdate=False) -> Invoice:
     """Workflow 9.1 : contrôles, numéro, copie figée, état, événement, puis PDF en tâche."""
     with transaction.atomic():
         invoice = _locked(invoice_id)
-        _draft(invoice)
-        day = _issue_date(invoice, issue_date, backdate_reason, may_backdate)
-        if not invoice.lines.exists():
-            raise Refused("Une facture sans ligne ne s'émet pas.", code="FACTURE_VIDE")
-        customer = _customer(invoice.customer_id)
-        entity = LegalEntity.objects.get(pk=invoice.legal_entity_id)
-        if entity.status != LegalEntity.Status.ACTIVE:
-            raise Refused("L'entité juridique de l'établissement est archivée.")
-        needed = required_discount(invoice)
-        cap = discount_cap(held, invoice.establishment_id)
-        if cap is not None and needed > cap and _approved(invoice, needed) is None:
-            raise Refused(
-                f"Remise de {needed} % au-delà de votre plafond : demandez une approbation.",
-                code="REMISE_AU_DELA_PLAFOND",
-            )
-        # Taux de taxe en vigueur à la date d'émission (RG-TAX-02).
-        _compute(invoice, day)
-        if invoice.total <= 0:
-            raise Refused("Le total d'une facture est strictement positif.", code="FACTURE_VIDE")
-        establishment = invoice.establishment
-        invoice.main_currency = establishment.main_currency or invoice.currency
-        zone = ZoneInfo(establishment.timezone or "UTC")
-        end_of_day = datetime.datetime.combine(day, datetime.time(23, 59, 59), tzinfo=zone)
-        invoice.exchange_rate = money.rate(invoice.currency, invoice.main_currency, end_of_day)
-        number, value, period = sequences.take(establishment.pk, "invoice", day=day)
-        invoice.number, invoice.number_value, invoice.series_period = number, value, period
-        invoice.issue_date = day
-        invoice.backdate_reason = backdate_reason if day != _today(establishment) else ""
-        days = customer.payment_days
-        if days is None:
-            days = parameters.get("socle.payment_days")
-        invoice.due_date = day + datetime.timedelta(days=days)
-        invoice.customer_snapshot = _snapshot_customer(customer)
-        invoice.legal_snapshot = _snapshot_entity(entity)
-        template = (
-            DocumentTemplate.objects.filter(
-                legal_entity=entity, doc_type=invoice.kind, language=invoice.language
-            )
-            .order_by("-version")
-            .first()
-        )
-        invoice.template_version = template.version if template else None
-        invoice.certification_status = (
-            Invoice.Certification.PENDING
-            if certification.enabled()
-            else Invoice.Certification.NOT_REQUIRED
-        )
-        invoice.status = Status.ISSUED
-        invoice.pdf_status = Invoice.PdfStatus.PENDING
-        invoice.version += 1
-        invoice.save()
-        # La règle d'arrondi des devises de la pièce est désormais figée (RG-FAC-05).
-        Currency.objects.filter(code__in={invoice.currency, invoice.main_currency}).update(
-            locked=True
-        )
-        audit.record(
-            "invoice.issue",
+        day, entity = _checks(
             invoice,
-            before={"status": Status.DRAFT},
-            after={
-                "number": number,
-                "total": str(invoice.total),
-                "currency": invoice.currency,
-                "issue_date": day.isoformat(),
-            },
+            held=held,
+            issue_date=issue_date,
+            backdate_reason=backdate_reason,
+            may_backdate=may_backdate,
         )
-        events.emit("invoice.issued", payload={"invoice_id": str(invoice.pk), "number": number})
-        published.invoice_issued(invoice)
-        _after_issue(invoice)
-    return invoice
+        return _finalize(invoice, day, entity, backdate_reason)
 
 
 def _after_issue(piece) -> None:
@@ -715,3 +736,205 @@ def credit(invoice_id, *, reason, lines=None) -> Invoice:
         published.credit_note_issued(note, max(excess, Decimal(0)))
         _after_issue(note)
     return note
+
+
+# Facture partagée entre payeurs (section 5.5, RG-FAC-11, écran E47).
+
+MAX_PARTS = 10
+HUNDRED_PERCENT = Decimal(100)
+QUANTITY = Decimal("0.0001")
+
+
+def _origin_in_group(origin_type, origin_id) -> bool:
+    """RG-FAC-12 : une origine partagée entre payeurs reste facturée tant qu'une part vit."""
+    return (
+        Invoice.objects.filter(
+            billing_group__origin_type=origin_type, billing_group__origin_id=str(origin_id)
+        )
+        .exclude(status=Status.CANCELLED)
+        .exists()
+    )
+
+
+def _shares(total, weights, code, step=None):
+    """Répartit `total` selon des pourcentages ; la dernière part prend exactement le reste."""
+    parts = []
+    for weight in weights[:-1]:
+        value = total * weight / HUNDRED_PERCENT
+        parts.append(value.quantize(step) if step else money.quantize(value, code))
+    parts.append(total - sum(parts, Decimal(0)))
+    return parts
+
+
+def plan_split(invoice, mode, parts) -> list[dict]:
+    """Calcule les parts sans rien écrire : sert à l'aperçu (E47) et à l'émission.
+
+    `parts` : [{"customer_id", "line_ids"}] en mode « lignes » (chaque ligne à un seul
+    payeur), ou [{"customer_id", "percent"}] en mode « pourcentage » (somme de 100).
+    """
+    if mode not in BillingGroup.Mode.values:
+        raise Refused("Mode de répartition inconnu.", code="REPARTITION_INVALIDE")
+    if not 2 <= len(parts) <= MAX_PARTS:
+        raise Refused(
+            f"Une note se partage entre 2 et {MAX_PARTS} payeurs.", code="REPARTITION_INVALIDE"
+        )
+    customers_ = [_customer(part["customer_id"]) for part in parts]
+    if len({c.pk for c in customers_}) != len(customers_):
+        raise Refused("Un même payeur figure deux fois.", code="REPARTITION_INVALIDE")
+    rows = list(invoice.lines.order_by("position").prefetch_related("taxes"))
+    code = invoice.currency
+    plan = [{"customer": c, "lines": []} for c in customers_]
+    if mode == BillingGroup.Mode.LINES:
+        owner = {}
+        for index, part in enumerate(parts):
+            for line_id in part.get("line_ids") or []:
+                if str(line_id) in owner:
+                    raise Refused(
+                        "Une ligne ne va qu'à un seul payeur.", code="REPARTITION_INVALIDE"
+                    )
+                owner[str(line_id)] = index
+        if set(owner) != {str(row.pk) for row in rows}:
+            raise Refused(
+                "Chaque ligne de la note doit aller à un payeur.", code="REPARTITION_INVALIDE"
+            )
+        for row in rows:
+            plan[owner[str(row.pk)]]["lines"].append(
+                {
+                    "line": row,
+                    "quantity": row.quantity,
+                    "discount_amount": row.discount_amount,
+                    "total_ht": row.total_ht,
+                    "total": row.total,
+                    "taxes": {t.tax_code: t.amount for t in row.taxes.all()},
+                }
+            )
+    else:
+        weights = [Decimal(str(part.get("percent") or 0)) for part in parts]
+        if any(w <= 0 for w in weights) or sum(weights) != HUNDRED_PERCENT:
+            raise Refused(
+                "Les pourcentages sont positifs et totalisent 100.", code="REPARTITION_INVALIDE"
+            )
+        for row in rows:
+            quantities = _shares(row.quantity, weights, code, QUANTITY)
+            discounts = _shares(row.discount_amount, weights, code)
+            totals_ht = _shares(row.total_ht, weights, code)
+            totals = _shares(row.total, weights, code)
+            taxes = {t.tax_code: _shares(t.amount, weights, code) for t in row.taxes.all()}
+            for index in range(len(parts)):
+                plan[index]["lines"].append(
+                    {
+                        "line": row,
+                        "quantity": quantities[index],
+                        "discount_amount": discounts[index],
+                        "total_ht": totals_ht[index],
+                        "total": totals[index],
+                        "taxes": {k: v[index] for k, v in taxes.items()},
+                    }
+                )
+    for part in plan:
+        part["total_ht"] = sum((x["total_ht"] for x in part["lines"]), Decimal(0))
+        part["total"] = sum((x["total"] for x in part["lines"]), Decimal(0))
+        if part["total"] <= 0:
+            raise Refused(
+                f"La part de {part['customer'].display_name} serait nulle.",
+                code="REPARTITION_INVALIDE",
+            )
+    return plan
+
+
+def split_preview(invoice_id, *, mode, parts) -> list[dict]:
+    invoice = Invoice.objects.get(pk=invoice_id)
+    _draft(invoice)
+    return plan_split(invoice, mode, parts)
+
+
+def issue_split(
+    invoice_id,
+    *,
+    mode,
+    parts,
+    held,
+    issue_date=None,
+    backdate_reason="",
+    may_backdate=False,
+) -> BillingGroup:
+    """Émet une facture par payeur, reliées par un groupe ; le brouillon d'origine disparaît.
+
+    Les contrôles et le calcul des taxes sont ceux d'une émission ; la somme des parts est
+    exactement le total d'origine (RG-FAC-11). Tout ou rien : un refus n'émet aucune part.
+    """
+    with transaction.atomic():
+        invoice = _locked(invoice_id)
+        day, entity = _checks(
+            invoice,
+            held=held,
+            issue_date=issue_date,
+            backdate_reason=backdate_reason,
+            may_backdate=may_backdate,
+        )
+        plan = plan_split(invoice, mode, parts)
+        group = BillingGroup.objects.create(
+            establishment_id=invoice.establishment_id,
+            mode=mode,
+            currency=invoice.currency,
+            original_total=invoice.total,
+            origin_type=invoice.origin_type,
+            origin_id=invoice.origin_id,
+        )
+        numbers = []
+        for rank, part in enumerate(plan, start=1):
+            piece = Invoice.objects.create(
+                kind=Invoice.Kind.INVOICE,
+                legal_entity_id=invoice.legal_entity_id,
+                establishment_id=invoice.establishment_id,
+                customer=part["customer"],
+                currency=invoice.currency,
+                language=invoice.language,
+                internal_notes=invoice.internal_notes,
+                billing_group=group,
+                part_number=rank,
+                total_ht=part["total_ht"],
+                total_tax=part["total"] - part["total_ht"],
+                total=part["total"],
+            )
+            for position, spec in enumerate(part["lines"], start=1):
+                source = spec["line"]
+                line = InvoiceLine.objects.create(
+                    invoice=piece,
+                    position=position,
+                    label=source.label,
+                    quantity=spec["quantity"],
+                    unit=source.unit,
+                    unit_price=source.unit_price,
+                    discount_percent=source.discount_percent,
+                    discount_amount=spec["discount_amount"],
+                    family=source.family,
+                    total_ht=spec["total_ht"],
+                    total_tax=spec["total"] - spec["total_ht"],
+                    total=spec["total"],
+                )
+                for tax in source.taxes.all():
+                    InvoiceLineTax.objects.create(
+                        line=line,
+                        tax_code=tax.tax_code,
+                        tax_name=tax.tax_name,
+                        kind=tax.kind,
+                        mode=tax.mode,
+                        rate=tax.rate,
+                        amount=spec["taxes"].get(tax.tax_code, Decimal(0)),
+                    )
+            numbers.append(_finalize(piece, day, entity, backdate_reason).number)
+        # Le brouillon d'origine n'a jamais eu de numéro : il s'efface (RG-FAC-07).
+        InvoiceLineTax.objects.filter(line__invoice=invoice).delete()
+        InvoiceLine.objects.filter(invoice=invoice).delete()
+        invoice.delete()
+        audit.record(
+            "invoice.split",
+            group,
+            after={
+                "mode": mode,
+                "total": str(group.original_total),
+                "parts": numbers,
+            },
+        )
+    return group

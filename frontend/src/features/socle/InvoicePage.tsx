@@ -10,6 +10,7 @@ import { amount, openPdf } from './billing'
 import { CreditNoteSection } from './CreditNoteForm'
 import { LinesEditor, type EditableLine } from './LinesEditor'
 import { PaymentForm } from './PaymentForm'
+import { SplitSection } from './SplitSection'
 
 type Invoice = components['schemas']['Invoice']
 
@@ -176,6 +177,23 @@ function Sheet({ invoice }: { invoice: Invoice }) {
               <ErrorMessage error={approval.error} />
             </div>
           )}
+        </section>
+      )}
+
+      {draft && canHere('invoice.issue') && invoice.lines.length > 0 && <SplitSection invoice={invoice} />}
+      {invoice.group && (
+        <section className="text-sm">
+          <p>{t('split.partOf', {
+            part: invoice.part_number,
+            count: invoice.group.parts.length,
+            total: amount(invoice.group.original_total, invoice.group.currency),
+          })}</p>
+          {invoice.group.parts.map((p) => (
+            <p key={p.id}>
+              {p.part_number}. {p.id === invoice.id ? <strong>{p.number}</strong> : <Link className="underline" to={`/factures/${p.id}`}>{p.number}</Link>}
+              {' '}· {p.customer_name} · {amount(p.total, invoice.group!.currency)}
+            </p>
+          ))}
         </section>
       )}
 

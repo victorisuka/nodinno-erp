@@ -126,7 +126,8 @@ Les modules, permissions et rôles modèles ne sont **pas** en base : ils vivent
 
 | Table | Rôle | Relations |
 |---|---|---|
-| `socle_invoice` | Facture ou avoir (`kind`, `original_invoice`, motif `reason`) : statut, numéro (`number`, `number_value`, `series_period`), devise et taux figé, dates, origine, totaux, copies du client et des mentions légales, version du modèle, certification, PDF | → legalentity, → establishment, → customer, → invoice (avoir), → storedfile |
+| `socle_invoice` | Facture ou avoir (`kind`, `original_invoice`, motif `reason`, part `billing_group` / `part_number`) : statut, numéro (`number`, `number_value`, `series_period`), devise et taux figé, dates, origine, totaux, copies du client et des mentions légales, version du modèle, certification, PDF | → legalentity, → establishment, → customer, → invoice (avoir), → storedfile |
+| `socle_billinggroup` | Note partagée entre payeurs : mode, devise, total d'origine, objet facturé | → establishment |
 | `socle_invoiceline` | Ligne : libellé, quantité, prix, remise, famille, totaux ; ligne d'origine pour un avoir | → invoice, → invoiceline |
 | `socle_invoicelinetax` | Taxe appliquée à une ligne (copie du code, nom, taux, montant) | → invoiceline |
 | `socle_documenttemplate` | Modèle de document versionné par entité juridique, type et langue | → legalentity |

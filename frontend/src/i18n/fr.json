@@ -938,5 +938,26 @@
     },
     "id": "identifiant officiel {{id}}",
     "retry": "Relancer la certification"
+  },
+  "split": {
+    "open": "Partager entre plusieurs payeurs",
+    "title": "Facture partagée",
+    "intro": "Chaque payeur recevra sa propre facture, numérotée, reliée aux autres. La somme des parts égale exactement le total de la note ; l'écart d'arrondi va à la dernière part.",
+    "mode": "Répartition",
+    "modes": {
+      "lignes": "Par lignes (chaque ligne à un payeur)",
+      "pourcentage": "Par pourcentage (chaque ligne répartie)"
+    },
+    "percent": "Pourcentage",
+    "remove": "retirer",
+    "percentTotal": "Total des pourcentages : {{total}} % (il doit faire 100 %).",
+    "addPayer": "Ajouter un payeur",
+    "payerOf": "Payeur de « {{label}} »",
+    "preview": "Aperçu des parts",
+    "issue": "Émettre les factures",
+    "confirm": "Émettre {{count}} factures ? Elles seront numérotées et ne pourront plus être modifiées.",
+    "ht": "{{value}} HT",
+    "sum": "Total des parts",
+    "partOf": "Part {{part}} sur {{count}} d'une note partagée de {{total}} :"
   }
 }

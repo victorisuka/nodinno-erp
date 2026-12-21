@@ -198,4 +198,10 @@ urlpatterns = [
         matching.UnmatchedPaymentsView.as_view(),
         name="socle-unmatched-payments",
     ),
+    path(
+        "invoices/<uuid:pk>/split-preview",
+        billing.SplitPreviewView.as_view(),
+        name="socle-invoice-split-preview",
+    ),
+    path("invoices/<uuid:pk>/split", billing.SplitIssueView.as_view(), name="socle-invoice-split"),
 ]

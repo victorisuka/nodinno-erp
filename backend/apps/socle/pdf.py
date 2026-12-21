@@ -89,6 +89,16 @@ def render_invoice(invoice, template: dict, *, sample: bool = False) -> bytes:
     if invoice.due_date:
         dates += f" · échéance le {invoice.due_date:%d/%m/%Y}"
     story.append(Paragraph(dates, styles["BodyText"]))
+    if invoice.billing_group_id:
+        group = invoice.billing_group
+        count = group.parts.count()
+        story.append(
+            Paragraph(
+                f"Note partagée entre {count} payeurs : part {invoice.part_number} sur {count} "
+                f"d'un total de {_amount(group.original_total, group.currency)}",
+                styles["BodyText"],
+            )
+        )
     if invoice.kind == "avoir" and invoice.original_invoice_id:
         original = invoice.original_invoice
         story.append(

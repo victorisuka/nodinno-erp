@@ -2600,6 +2600,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/socle/invoices/{id}/split": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Émet une facture par payeur, reliées par un groupe (section 5.5). */
+        post: operations["socle_invoices_split_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/invoices/{id}/split-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Aperçu de la répartition (E47) : rien n'est enregistré. */
+        post: operations["socle_invoices_split_preview_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/socle/invoices/continuity": {
         parameters: {
             query?: never;
@@ -3739,6 +3773,21 @@ export interface components {
             /** Format: date-time */
             matched_at?: string | null;
         };
+        BillingGroup: {
+            /** Format: uuid */
+            readonly id: string;
+            mode: components["schemas"]["BillingGroupModeEnum"];
+            currency: string;
+            /** Format: decimal */
+            original_total: string;
+            readonly parts: components["schemas"]["GroupPart"][];
+        };
+        /**
+         * @description * `lignes` - Lines
+         *     * `pourcentage` - Percent
+         * @enum {string}
+         */
+        BillingGroupModeEnum: "lignes" | "pourcentage";
         Blockers: {
             blockers: string[];
         };
@@ -4355,6 +4404,16 @@ export interface components {
             module: string;
             permissions: string[];
         };
+        GroupPart: {
+            /** Format: uuid */
+            readonly id: string;
+            number?: string;
+            part_number?: number | null;
+            customer_name: string;
+            /** Format: decimal */
+            total?: string;
+            status?: components["schemas"]["InvoiceStatusEnum"];
+        };
         Health: {
             status: components["schemas"]["HealthStatusEnum"];
         };
@@ -4435,6 +4494,8 @@ export interface components {
             original_number?: string;
             readonly credited: string;
             readonly credit_notes: components["schemas"]["CreditNoteRow"][];
+            part_number?: number | null;
+            readonly group: components["schemas"]["BillingGroup"] | null;
         };
         InvoiceInput: {
             /** Format: uuid */
@@ -4680,12 +4741,6 @@ export interface components {
             uri?: string;
             recovery_codes?: string[];
         };
-        /**
-         * @description * `incluse` - Included
-         *     * `ajoutee` - Added
-         * @enum {string}
-         */
-        ModeEnum: "incluse" | "ajoutee";
         Module: {
             code: string;
             name: string;
@@ -5334,6 +5389,30 @@ export interface components {
             status: string;
             steps: components["schemas"]["Step"][];
         };
+        SplitInput: {
+            mode: components["schemas"]["BillingGroupModeEnum"];
+            parts: components["schemas"]["SplitPartInput"][];
+            /** Format: date */
+            issue_date?: string;
+            backdate_reason?: string;
+        };
+        SplitPartInput: {
+            /** Format: uuid */
+            customer_id: string;
+            line_ids?: string[];
+            /** Format: decimal */
+            percent?: string;
+        };
+        SplitPreviewPart: {
+            /** Format: uuid */
+            customer_id: string;
+            customer_name: string;
+            total_ht: string;
+            total: string;
+            lines: {
+                [key: string]: unknown;
+            }[];
+        };
         Staff: {
             /** Format: uuid */
             id: string;
@@ -5449,7 +5528,7 @@ export interface components {
             code: string;
             name: string;
             kind: components["schemas"]["TaxKindEnum"];
-            mode?: components["schemas"]["ModeEnum"];
+            mode?: components["schemas"]["TaxModeEnum"];
             sequence?: number;
             compound?: boolean;
             families: string[];
@@ -5467,7 +5546,7 @@ export interface components {
             code: string;
             name: string;
             kind: components["schemas"]["TaxKindEnum"];
-            mode: components["schemas"]["ModeEnum"];
+            mode: components["schemas"]["TaxModeEnum"];
             /** Format: decimal */
             value: string;
             currency?: string;
@@ -5484,6 +5563,12 @@ export interface components {
          * @enum {string}
          */
         TaxKindEnum: "pourcentage" | "montant_fixe";
+        /**
+         * @description * `incluse` - Included
+         *     * `ajoutee` - Added
+         * @enum {string}
+         */
+        TaxModeEnum: "incluse" | "ajoutee";
         TaxRate: {
             /** Format: decimal */
             value: string;
@@ -9197,6 +9282,66 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": string;
+                };
+            };
+        };
+    };
+    socle_invoices_split_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SplitInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SplitInput"];
+                "multipart/form-data": components["schemas"]["SplitInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingGroup"];
+                };
+            };
+        };
+    };
+    socle_invoices_split_preview_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SplitInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SplitInput"];
+                "multipart/form-data": components["schemas"]["SplitInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SplitPreviewPart"][];
                 };
             };
         };

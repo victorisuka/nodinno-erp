@@ -22,7 +22,7 @@ from apps.core.pagination import DefaultPagination
 from apps.core.services import audit, files
 
 from . import pdf
-from .models import ApprovalRequest, DocumentTemplate, Invoice, InvoiceLine
+from .models import ApprovalRequest, BillingGroup, DocumentTemplate, Invoice, InvoiceLine
 from .services import invoices, money, payments
 from .views import SocleView, headers, valid
 
@@ -63,6 +63,27 @@ class InvoiceLineSerializer(serializers.ModelSerializer):
         if line.invoice.kind != Invoice.Kind.INVOICE:
             return "0"
         return str(invoices._credited_so_far(line)["quantity"])
+
+
+class GroupPartSerializer(serializers.ModelSerializer):
+    customer_name = serializers.CharField(source="customer.display_name")
+
+    class Meta:
+        model = Invoice
+        fields = ["id", "number", "part_number", "customer_name", "total", "status"]
+
+
+class BillingGroupSerializer(serializers.ModelSerializer):
+    parts = serializers.SerializerMethodField()
+
+    class Meta:
+        model = BillingGroup
+        fields = ["id", "mode", "currency", "original_total", "parts"]
+
+    @extend_schema_field(GroupPartSerializer(many=True))
+    def get_parts(self, group):
+        rows = group.parts.select_related("customer").order_by("part_number")
+        return GroupPartSerializer(rows, many=True).data
 
 
 class CreditNoteRowSerializer(serializers.ModelSerializer):
@@ -119,6 +140,7 @@ class InvoiceSerializer(InvoiceRowSerializer):
     discount_needed = serializers.SerializerMethodField()
     approval = serializers.SerializerMethodField()
     original_number = serializers.CharField(source="original_invoice.number", default=None)
+    group = serializers.SerializerMethodField()
     credited = serializers.SerializerMethodField()
     credit_notes = serializers.SerializerMethodField()
 
@@ -151,7 +173,15 @@ class InvoiceSerializer(InvoiceRowSerializer):
             "original_number",
             "credited",
             "credit_notes",
+            "part_number",
+            "group",
         ]
+
+    @extend_schema_field(BillingGroupSerializer(allow_null=True))
+    def get_group(self, invoice):
+        if not invoice.billing_group_id:
+            return None
+        return BillingGroupSerializer(invoice.billing_group).data
 
     def get_credited(self, invoice) -> str:
         return str(money.quantize(payments.credited(invoice), invoice.currency))
@@ -600,3 +630,90 @@ class RetryCertificationView(SocleView):
         scoped(self).get(pk=pk)
         invoice = invoices.retry_certification(pk)
         return Response(InvoiceSerializer(invoice).data)
+
+
+class SplitPartInput(serializers.Serializer):
+    customer_id = serializers.UUIDField()
+    line_ids = serializers.ListField(child=serializers.UUIDField(), required=False)
+    percent = serializers.DecimalField(max_digits=7, decimal_places=4, required=False)
+
+
+class SplitInput(serializers.Serializer):
+    mode = serializers.ChoiceField(choices=BillingGroup.Mode.choices)
+    parts = SplitPartInput(many=True)
+    issue_date = serializers.DateField(required=False)
+    backdate_reason = serializers.CharField(max_length=200, required=False, allow_blank=True)
+
+
+class SplitPreviewPartSerializer(serializers.Serializer):
+    customer_id = serializers.UUIDField()
+    customer_name = serializers.CharField()
+    total_ht = serializers.CharField()
+    total = serializers.CharField()
+    lines = serializers.ListField(child=serializers.DictField())
+
+
+def _parts(data):
+    return [
+        {
+            "customer_id": p["customer_id"],
+            "line_ids": [str(i) for i in p.get("line_ids") or []],
+            "percent": p.get("percent"),
+        }
+        for p in data["parts"]
+    ]
+
+
+@headers
+class SplitPreviewView(SocleView):
+    """Aperçu de la répartition (E47) : rien n'est enregistré."""
+
+    required = {"POST": "invoice.view"}
+
+    @extend_schema(request=SplitInput, responses=SplitPreviewPartSerializer(many=True))
+    def post(self, request, pk):
+        invoice = scoped(self).get(pk=pk)
+        data = valid(SplitInput, request)
+        plan = invoices.split_preview(pk, mode=data["mode"], parts=_parts(data))
+        code = invoice.currency
+        return Response(
+            [
+                {
+                    "customer_id": part["customer"].pk,
+                    "customer_name": part["customer"].display_name,
+                    "total_ht": str(money.quantize(part["total_ht"], code)),
+                    "total": str(money.quantize(part["total"], code)),
+                    "lines": [
+                        {
+                            "label": spec["line"].label,
+                            "quantity": f"{spec['quantity'].normalize():f}",
+                            "total": str(money.quantize(spec["total"], code)),
+                        }
+                        for spec in part["lines"]
+                    ],
+                }
+                for part in plan
+            ]
+        )
+
+
+@headers
+class SplitIssueView(SocleView):
+    """Émet une facture par payeur, reliées par un groupe (section 5.5)."""
+
+    required = {"POST": "invoice.issue"}
+
+    @extend_schema(request=SplitInput, responses={201: BillingGroupSerializer})
+    def post(self, request, pk):
+        scoped(self).get(pk=pk)
+        data = valid(SplitInput, request)
+        group = invoices.issue_split(
+            pk,
+            mode=data["mode"],
+            parts=_parts(data),
+            held=self.rights,
+            issue_date=data.get("issue_date"),
+            backdate_reason=data.get("backdate_reason", ""),
+            may_backdate=self.rights.has("invoice.backdate", self.establishment_id),
+        )
+        return Response(BillingGroupSerializer(group).data, status=201)

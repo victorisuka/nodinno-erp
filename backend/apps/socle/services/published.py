@@ -81,6 +81,9 @@ def _piece(invoice) -> dict:
         "total": _amount(invoice.total, code),
         "origin_type": invoice.origin_type,
         "origin_id": invoice.origin_id,
+        # Note partagée entre payeurs : groupe et rang de la part (section 5.5).
+        "billing_group_id": str(invoice.billing_group_id) if invoice.billing_group_id else None,
+        "part_number": invoice.part_number,
         "families": [
             {"family": family, "total_ht": _amount(total, code)}
             for family, total in sorted(families.items())

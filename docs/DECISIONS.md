@@ -25,6 +25,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0012](decisions/0012-socle-avoirs-remboursements.md) | Socle : avoirs et remboursements (L5) | Avoir aux montants et taux d'origine, plafonné par la base ; excédent payé libéré en crédit par des affectations négatives ; contrepassation le jour même ou chèque impayé ; remboursement de la seule part libre, approbation d'un autre responsable au-delà du seuil |
 | [0013](decisions/0013-socle-caisses-bons.md) | Socle : caisses et bons cadeaux (L6) | Session par caissier et par caisse garantie par la base ; mouvements signés en ajout seul ; comptage à l'aveugle, écart motivé, validation par un autre ; espèces liées à la session du caissier, rendu dans une autre devise ; bon = passif, solde recalculé et plafonné par la base |
 | [0014](decisions/0014-socle-evenements-fusion-rapprochement.md) | Socle : événements, fusion, rapprochement, certification (L7) | Événements métier dans le CORE, publiés dans la transaction, livrés jusqu'à accusé ; fusion champ par champ, pièces reportées vers la seule fiche de fusion ; relevés CSV pointés par référence et montant, écarts visibles ; certification avant envoi, désactivée par défaut |
+| [0015](decisions/0015-socle-facture-partagee.md) | Socle : facture partagée (complément de L3) | Groupe de facturation ; répartition par lignes ou par pourcentage émise en une transaction ; somme des parts exacte au centime, reste à la dernière part ; origine portée par le groupe |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
@@ -70,6 +71,5 @@ Les décisions S1 à S9 des spécifications du Socle sont reprises telles quelle
 | Hébergement, environnements de recette et de production, protection de `main` | 0001 |
 | Taille du paquet frontend (avertissement de Vite au-delà de 500 kB) | Constaté au build |
 | Règlement de factures de plusieurs établissements par un seul encaissement | 0011 |
-| Facture partagée entre payeurs (section 5.5, E47), absente du plan des lots | 0012 |
 | Sort du solde des bons cadeaux expirés (produit ou dette) | 0013, comptable |
 | Adaptateur réel de facture normalisée en RDC (certification) | 0014, comptable |

@@ -200,6 +200,8 @@ CLIENT_ROUTES = {
     "socle-customer-duplicate-pairs": (None, {"get": None}),
     "socle-customer-merge": (None, {"post": None}),
     "socle-invoice-certify": ("invoice", {"post": {}}),
+    "socle-invoice-split-preview": ("invoice", {"post": {"mode": "lignes", "parts": []}}),
+    "socle-invoice-split": ("invoice", {"post": {"mode": "lignes", "parts": []}}),
     "socle-statement-list": (None, {"get": None, "post": None}),
     "socle-statement": (STATEMENT, {"get": None}),
     "socle-line-suggestions": (STATEMENT_LINE, {"get": None}),

@@ -5101,6 +5101,96 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/v1/socle/invoices/{id}/split:
+    post:
+      operationId: socle_invoices_split_create
+      description: Émet une facture par payeur, reliées par un groupe (section 5.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SplitInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SplitInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SplitInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BillingGroup'
+          description: ''
+  /api/v1/socle/invoices/{id}/split-preview:
+    post:
+      operationId: socle_invoices_split_preview_create
+      description: 'Aperçu de la répartition (E47) : rien n''est enregistré.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SplitInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SplitInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SplitInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SplitPreviewPart'
+          description: ''
   /api/v1/socle/invoices/continuity:
     get:
       operationId: socle_invoices_continuity_list
@@ -7451,6 +7541,41 @@ components:
       - id
       - payment_id
       - position
+    BillingGroup:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        mode:
+          $ref: '#/components/schemas/BillingGroupModeEnum'
+        currency:
+          type: string
+          maxLength: 3
+        original_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupPart'
+          readOnly: true
+      required:
+      - currency
+      - id
+      - mode
+      - original_total
+      - parts
+    BillingGroupModeEnum:
+      enum:
+      - lignes
+      - pourcentage
+      type: string
+      description: |-
+        * `lignes` - Lines
+        * `pourcentage` - Percent
     Blockers:
       type: object
       properties:
@@ -9064,6 +9189,32 @@ components:
       - module
       - name
       - permissions
+    GroupPart:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: string
+          maxLength: 60
+        part_number:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        customer_name:
+          type: string
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        status:
+          $ref: '#/components/schemas/InvoiceStatusEnum'
+      required:
+      - customer_name
+      - id
     Health:
       type: object
       properties:
@@ -9264,6 +9415,16 @@ components:
           items:
             $ref: '#/components/schemas/CreditNoteRow'
           readOnly: true
+        part_number:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        group:
+          allOf:
+          - $ref: '#/components/schemas/BillingGroup'
+          nullable: true
+          readOnly: true
       required:
       - approval
       - balance_due
@@ -9275,6 +9436,7 @@ components:
       - customer_name
       - discount_needed
       - establishment_id
+      - group
       - id
       - legal_entity_id
       - lines
@@ -9860,14 +10022,6 @@ components:
           type: array
           items:
             type: string
-    ModeEnum:
-      enum:
-      - incluse
-      - ajoutee
-      type: string
-      description: |-
-        * `incluse` - Included
-        * `ajoutee` - Added
     Module:
       type: object
       properties:
@@ -11507,6 +11661,64 @@ components:
       required:
       - status
       - steps
+    SplitInput:
+      type: object
+      properties:
+        mode:
+          $ref: '#/components/schemas/BillingGroupModeEnum'
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SplitPartInput'
+        issue_date:
+          type: string
+          format: date
+        backdate_reason:
+          type: string
+          maxLength: 200
+      required:
+      - mode
+      - parts
+    SplitPartInput:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        line_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+      required:
+      - customer_id
+    SplitPreviewPart:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        customer_name:
+          type: string
+        total_ht:
+          type: string
+        total:
+          type: string
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - customer_id
+      - customer_name
+      - lines
+      - total
+      - total_ht
     Staff:
       type: object
       properties:
@@ -11766,7 +11978,7 @@ components:
         kind:
           $ref: '#/components/schemas/TaxKindEnum'
         mode:
-          $ref: '#/components/schemas/ModeEnum'
+          $ref: '#/components/schemas/TaxModeEnum'
         sequence:
           type: integer
           maximum: 32767
@@ -11828,7 +12040,7 @@ components:
         kind:
           $ref: '#/components/schemas/TaxKindEnum'
         mode:
-          $ref: '#/components/schemas/ModeEnum'
+          $ref: '#/components/schemas/TaxModeEnum'
         value:
           type: string
           format: decimal
@@ -11868,6 +12080,14 @@ components:
       description: |-
         * `pourcentage` - Percent
         * `montant_fixe` - Fixed
+    TaxModeEnum:
+      enum:
+      - incluse
+      - ajoutee
+      type: string
+      description: |-
+        * `incluse` - Included
+        * `ajoutee` - Added
     TaxRate:
       type: object
       properties:

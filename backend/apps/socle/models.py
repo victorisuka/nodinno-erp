@@ -314,6 +314,31 @@ class TaxExemption(TenantModel):
 # Factures (spécifications du Socle, section 5, lot L3).
 
 
+class BillingGroup(TenantModel):
+    """Note partagée entre payeurs : chaque part est une facture distincte (section 5.5)."""
+
+    class Mode(models.TextChoices):
+        LINES = "lignes"
+        PERCENT = "pourcentage"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    mode = models.CharField(max_length=20, choices=Mode)
+    currency = models.CharField(max_length=3)
+    # Total de la note d'origine : la somme des parts lui est égale au centime (RG-FAC-11).
+    original_total = models.DecimalField(max_digits=18, decimal_places=4)
+    # L'origine (séjour, addition) appartient au groupe : elle ne se facture qu'une fois.
+    origin_type = models.CharField(max_length=40, blank=True)
+    origin_id = models.CharField(max_length=64, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="billing_group_org_id")
+        ]
+
+    def __str__(self):
+        return f"{self.mode} {self.original_total}"
+
+
 class Invoice(TenantModel):
     """Facture (ou avoir, lot L5) : brouillon modifiable, puis émise, numérotée et figée."""
 
@@ -357,6 +382,11 @@ class Invoice(TenantModel):
     issue_date = models.DateField(null=True, blank=True)
     due_date = models.DateField(null=True, blank=True)
     backdate_reason = models.CharField(max_length=200, blank=True)
+    # Facture partagée : groupe et rang de la part (1, 2…).
+    billing_group = models.ForeignKey(
+        BillingGroup, null=True, blank=True, on_delete=models.PROTECT, related_name="parts"
+    )
+    part_number = models.PositiveSmallIntegerField(null=True, blank=True)
     # Motif obligatoire d'un avoir (section 5.6).
     reason = models.CharField(max_length=300, blank=True)
     # Objet d'origine (séjour, addition, devis) : facturé une seule fois (RG-FAC-12).

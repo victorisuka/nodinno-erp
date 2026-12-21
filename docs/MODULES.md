@@ -59,7 +59,7 @@ Commandes : `creer_organisation`, `souscrire_module`, `creer_etablissement`,
 `creer_utilisateur`, `creer_personnel_plateforme`, `parametre_plateforme`,
 `mettre_a_jour_roles_modeles`.
 
-## Socle partagé (`apps/socle`) — en cours
+## Socle partagé (`apps/socle`) — livré (lots L1 à L7)
 
 Code `socle`. Ce n'est pas un module du catalogue : il est utilisable dans un établissement dès
 qu'un module qui facture (`bills=True` : PMS, POS, Événements, Blanchisserie) y est actif.
@@ -70,15 +70,15 @@ français (`customer` = client, `invoice` = facture).
 |---|---|---|
 | L1 | Clients : fiche, contacts, adresses, données sensibles chiffrées, doublons, client de passage, archivage, anonymisation | Livré |
 | L2 | Devises, taux de change, familles de vente, taxes datées, exonérations, calcul des taxes, profil pays RDC | Livré |
-| L3 | Factures : brouillon, émission, numérotation, immuabilité, antidatage, remises et approbation, PDF, modèles de documents | Livré |
+| L3 | Factures : brouillon, émission, numérotation, immuabilité, antidatage, remises et approbation, PDF, modèles de documents, facture partagée entre payeurs | Livré |
 | L4 | Encaissements, affectations, acomptes, compte client, reçu, clé d'idempotence | Livré |
 | L5 | Avoirs, remboursements, contrepassations | Livré |
 | L6 | Sessions de caisse, espèces multi-devises, bons cadeaux | Livré |
 | L7 | Événements publiés, rapprochement, fusion de clients, adaptateur de certification | Livré (certification désactivée par défaut) |
 
 Le PMS a besoin au minimum de L1 à L4 ; le POS ajoute L6 (spécifications du Socle).
-La facture partagée entre payeurs (section 5.5, E47) n'est rattachée à aucun lot dans les
-spécifications : elle n'est pas encore réalisée.
+La facture partagée entre payeurs (section 5.5, E47), rattachée à aucun lot dans les
+spécifications, a été ajoutée au lot L3 (décision 0015).
 
 Services exposés aux modules :
 - `services/customers.py` : `find_or_create`, `walk_in`, `search`, `resolve`.
@@ -96,7 +96,8 @@ Services exposés aux modules :
 - `services/reconciliation.py` : `import_statement`, `match`, `unmatch`, `suggestions`.
 - `services/published.py` : contenu de chaque événement métier publié.
 - `certification.py` : interface d'adaptateur, `SimulatedAdapter`.
-- `services/invoices.py` : `credit` (avoir sur une facture émise).
+- `services/invoices.py` : `credit` (avoir sur une facture émise), `plan_split`,
+  `split_preview`, `issue_split` (facture partagée).
 
 Permissions : `customer.*` (view, create, edit, sensitive, merge, anonymise), `invoice.*`
 (view, create, cancel, discount à plafond, issue, backdate), `document_template.manage`,

@@ -57,4 +57,4 @@ au crédit.
 | Remboursement et rendu en espèces, mouvement de caisse | L6 |
 | Choix d'un autre moyen que celui d'origine pour rembourser | à confirmer |
 | Événements `avoir.emis`, `paiement.contrepasse`, `paiement.rembourse` lus par la Comptabilité | L7 |
-| Facture partagée entre payeurs (section 5.5, RG-FAC-11, E47) : absente du plan des lots, non réalisée | à planifier |
+| Facture partagée entre payeurs (section 5.5, RG-FAC-11, E47) | fait (décision 0015) |
