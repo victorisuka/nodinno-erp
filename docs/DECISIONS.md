@@ -1,0 +1,70 @@
+# Décisions architecturales
+
+Registre des décisions importantes. Le détail de chaque décision, avec ses justifications et
+ses « reste à faire », est dans [`decisions/`](decisions/) : ces fichiers font foi et ne sont
+pas réécrits ; une nouvelle décision prend le numéro suivant (`0011-…md`) et s'ajoute ici.
+
+Spécifications de référence : [`specs/`](specs/) (cahier des charges, CORE, Socle partagé).
+Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
+
+## Index
+
+| N° | Sujet | Décisions principales |
+|---|---|---|
+| [0001](decisions/0001-fondations.md) | Fondations (phase 0) | Python 3.15, Django 6.1, PostgreSQL 19, Redis 8, Node 26 ; modèle `core.User` dès le départ ; rôle applicatif sans `BYPASSRLS` ; TypeScript 5.x (contrainte `openapi-typescript`) ; `AUTOBAHN_USE_NVX=0` |
+| [0002](decisions/0002-tenant-et-isolation.md) | Tenant et isolation (lot 1) | Décisions D1 à D10 des spécifications CORE ; règles pour toute table cliente (`TenantModel`, RLS forcée, clés composées) et toute route cliente (`TenantAPIView`, test d'accès croisé) |
+| [0003](decisions/0003-identite.md) | Identité (lot 2) | Tables d'identité sous RLS, lecture par valeur exacte avant connexion ; empreintes seules pour jetons et codes ; secret TOTP chiffré ; une invitation ne change jamais un mot de passe existant |
+| [0004](decisions/0004-droits.md) | Droits (lot 3) | Catalogue des permissions dans le code, pas en base ; rôle Administrateur verrouillé avec tout le catalogue ; version des droits = UUID ; on n'agit que sur des droits qu'on détient soi-même (anti-élévation) |
+| [0005](decisions/0005-etablissements-modules.md) | Établissements et modules (lot 4) | Manifestes de modules ; module fictif `demo` ; ordre des contrôles d'accès ; droit détenu vs droit effectif ; activation synchrone ; désactivation en deux temps ; fin de souscription calculée |
+| [0006](decisions/0006-parametres-temps-reel.md) | Paramètres et temps réel (lot 5) | Paramètres à niveaux avec verrou, règles de sécurité qui se durcissent seulement ; numérotation transactionnelle sans trou ; notifications par code ; WebSocket sans données ; table d'envoi |
+| [0007](decisions/0007-console-recette.md) | Console et recette (lot 6) | Console séparée `/api/v1/platform/`, drapeau `app.platform` limité ; double audit ; accès support accordé par le client ; recette 15.2 ; sessions suivies et révocables, délai d'inactivité par organisation |
+| [0008](decisions/0008-socle-clients.md) | Socle : A1 à A7 et clients (L1) | Codes en anglais ; socle actif avec le premier module qui facture ; numéro client `C000001` ; téléphones E.164 ; recherche sans accents ; données sensibles chiffrées et auditées ; anonymisation irréversible |
+| [0009](decisions/0009-socle-taxes-devises.md) | Socle : devises et taxes (L2) | Profil RDC (USD, CDF, TVA 16 %) ; `Decimal` partout ; arrondi par devise et par ligne de taxe ; jamais de taux de change inventé ; taux datés sans chevauchement ; service de calcul unique |
+| [0010](decisions/0010-socle-factures.md) | Socle : factures (L3) | Émission en une transaction ; facture émise immuable (service + déclencheurs SQL) ; antidatage encadré ; remises au-delà du plafond approuvées par une autre personne ; PDF unique et chiffré ; modèles versionnés ; certification prévue, non branchée |
+
+## Décisions du Socle partagé validées (A1 à A7)
+
+| Réf. | Décision |
+|---|---|
+| A1 | Codes en anglais (`customer.*`, `invoice.*`, `/api/v1/socle/…`) ; interface en français |
+| A2 | Une permission donnée sur une entité juridique vaut pour tous ses établissements |
+| A3 | Plafonds de remise portés par la limite de la permission `invoice.discount` |
+| A4 | Demande d'approbation commune ; qui saisit n'approuve jamais |
+| A5 | PDF avec ReportLab |
+| A6 | PDF et pièces jointes chiffrés ; pièces jointes refusées sans antivirus |
+| A7 | Clé d'idempotence dès L4 ; mode hors ligne avec le POS |
+
+Les décisions S1 à S9 des spécifications du Socle sont reprises telles quelles (0008).
+
+## Principes transverses (issus des décisions ci-dessus)
+
+- **Isolation d'abord** : toute donnée cliente est protégée par la RLS PostgreSQL forcée, en
+  plus du filtre applicatif. Une ressource d'une autre organisation répond 404.
+- **Catalogue dans le code** : modules, permissions, menus, paramètres, rôles modèles et
+  numérotations sont déclarés dans le code (catalogue et manifestes), jamais saisis en base.
+- **Logique dans les services** : les vues valident et sérialisent ; toute écriture passe par
+  un service, dans une transaction.
+- **Pièces fiscales** : numéro pris dans la transaction (aucun trou), pièce émise immuable,
+  correction par une nouvelle pièce, jamais par modification.
+- **Traçabilité** : action sensible auditée avec avant et après ; données sensibles jamais
+  écrites en clair dans l'audit.
+- **Temps réel sans données** : un événement signale, l'API revérifie les droits.
+- **Rien d'inventé** : pas de taux de change, de taxe ou de mention légale par défaut qui
+  n'ait été validé (taxes et mentions RDC à confirmer avec un comptable).
+
+## Points ouverts
+
+| Sujet | Source |
+|---|---|
+| Facture normalisée et certification en RDC ; durée légale de conservation | 0010, comptable |
+| Taxe de séjour, service, taux réduits selon la province | 0009, comptable |
+| Passage en produit ou en dette des bons cadeaux expirés | Spécifications Socle, L6 |
+| Points ouverts 14.4 des spécifications CORE | 0002 |
+| Partition mensuelle du journal d'audit | 0002, avant la mise en production |
+| Liste de mots de passe compromis (EN-SEC-02) | 0003 |
+| Test de charge sur l'hébergement cible, test d'intrusion externe | 0007, avant la mise en service |
+| Hébergement, environnements de recette et de production, protection de `main` | 0001 |
+| Taille du paquet frontend (avertissement de Vite au-delà de 500 kB) | Constaté au build |
+
+Note : la décision 0010 renvoie les avoirs « au lot L4 » ; selon le plan des spécifications du
+Socle, L4 couvre les encaissements et L5 les avoirs (voir [MODULES.md](MODULES.md)).

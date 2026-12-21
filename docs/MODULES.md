@@ -1,0 +1,128 @@
+# Modules
+
+Le produit est découpé en trois couches : le **CORE** (socle technique commun), le **Socle
+partagé** (données métier communes aux modules qui facturent) et les **modules métier**,
+activables par organisation et par établissement.
+
+Voir aussi : [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE.md](DATABASE.md),
+[DECISIONS.md](DECISIONS.md).
+
+## Règles de dépendance
+
+- **Le CORE ne dépend d'aucun module** : aucun fichier de `apps/core` (hors tests) n'importe
+  `apps.socle` ou un module (`test_core_never_imports_the_socle`). Les modules sont découverts
+  par leur `manifest.py`.
+- Les modules utilisent le CORE et le Socle **par leurs services** (`apps/<app>/services/`),
+  jamais en écrivant directement dans leurs tables.
+- Un module ne calcule jamais ses taxes ni ne numérote ses pièces lui-même : il passe par
+  `socle/services/taxes.calculate` et `core/services/sequences`.
+- Dépendances entre modules déclarées dans le manifeste (`requires`, `optional`). Le démarrage
+  échoue sur un doublon, une dépendance inconnue ou un cycle. Une désactivation est refusée si
+  un module actif en dépend.
+
+## Manifeste d'un module
+
+`apps/core/manifest.py` définit `Manifest`, `Permission` (via `declare`), `Menu`, `Setting`,
+`SequenceType`. Un manifeste déclare : code, nom, version, statut, dépendances obligatoires et
+facultatives, types d'établissement compatibles et suggérés, `bills` (le module facture),
+permissions (portée organisation ou établissement, sensibles, à plafond), menus, paramètres,
+types de numérotation, et deux fonctions : `initialise(establishment_id)` (données par
+défaut, rejouable, exécutée dans la transaction d'activation) et `blockers(establishment_id)`
+(opérations en cours qui empêchent la désactivation).
+
+Cycle d'un module dans un établissement : inactif → actif → lecture seule → inactif.
+Fin de souscription : 30 jours de lecture seule, puis inactif (calculé à la lecture).
+
+## CORE (`apps/core`) — livré, lots 0 à 6
+
+| Domaine | Responsabilités | Services principaux |
+|---|---|---|
+| Tenant et isolation | Organisations, contexte de requête, RLS | `organisations`, `context.py`, `tenant.py` |
+| Identité | Comptes, connexion, double authentification TOTP, invitations, mots de passe, sessions | `accounts`, `identity`, `mfa`, `tokens`, `sessions`, `users` |
+| Droits | Catalogue des permissions, rôles, affectations, droit détenu et droit effectif, protection contre l'élévation | `roles`, `rights` |
+| Structure | Entités juridiques, établissements (brouillon, actif, suspendu, fermé) | `legal_entities`, `establishments` |
+| Modules | Souscriptions, activation et désactivation par établissement | `modules` |
+| Paramètres | Valeurs plateforme / organisation / établissement, verrous, règles de sécurité qui ne s'assouplissent pas, secrets chiffrés | `parameters` |
+| Numérotation | Compteurs par établissement, type et exercice, pris dans la transaction | `sequences` |
+| Audit | Journal en ajout seul, avant/après, export CSV | `audit` |
+| Temps réel | Table d'envoi, WebSocket, notifications | `events`, `notifications`, `realtime.py` |
+| Console Nodinno | Organisations, souscriptions, personnel, accès support | `platform`, `support` |
+| Fichiers | Stockage chiffré, empreinte SHA-256 | `files` |
+| E-mails | Envoi par Celery | `mail` |
+
+Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 4`) : Administrateur Organisation
+(tout le catalogue, verrouillé), Directeur, Réceptionniste, Comptable, Magasinier, Serveur,
+Technicien. `manage.py mettre_a_jour_roles_modeles` met à jour les rôles non modifiés.
+
+Commandes : `creer_organisation`, `souscrire_module`, `creer_etablissement`,
+`creer_utilisateur`, `creer_personnel_plateforme`, `parametre_plateforme`,
+`mettre_a_jour_roles_modeles`.
+
+## Socle partagé (`apps/socle`) — en cours
+
+Code `socle`. Ce n'est pas un module du catalogue : il est utilisable dans un établissement dès
+qu'un module qui facture (`bills=True` : PMS, POS, Événements, Blanchisserie) y est actif.
+Routes sous `/api/v1/socle/`, avec `X-Establishment-Id`. Codes en anglais, interface en
+français (`customer` = client, `invoice` = facture).
+
+| Lot | Contenu | État |
+|---|---|---|
+| L1 | Clients : fiche, contacts, adresses, données sensibles chiffrées, doublons, client de passage, archivage, anonymisation | Livré |
+| L2 | Devises, taux de change, familles de vente, taxes datées, exonérations, calcul des taxes, profil pays RDC | Livré |
+| L3 | Factures : brouillon, émission, numérotation, immuabilité, antidatage, remises et approbation, PDF, modèles de documents | Livré |
+| L4 | Encaissements, affectations, acomptes, compte client (clé d'idempotence, décision A7) | À faire |
+| L5 | Avoirs, remboursements, contrepassations | À faire |
+| L6 | Sessions de caisse, espèces multi-devises, bons cadeaux | À faire |
+| L7 | Événements publiés, rapprochement, fusion de clients, adaptateur de certification | À faire |
+
+Le PMS a besoin au minimum de L1 à L4 ; le POS ajoute L6 (spécifications du Socle).
+
+Services exposés aux modules :
+- `services/customers.py` : `find_or_create`, `walk_in`, `search`, `resolve`.
+- `services/money.py` : devises, arrondi, taux, `convert`.
+- `services/taxes.py` : `calculate` (service de calcul unique), `applicable`.
+- `services/invoices.py` : `create_draft`, `update_draft`, `issue`, `request_approval`,
+  `decide`, `render_pdf`, `continuity`.
+
+Permissions : `customer.*` (view, create, edit, sensitive, merge, anonymise), `invoice.*`
+(view, create, cancel, discount à plafond, issue, backdate), `document_template.manage`,
+`tax.manage`, `currency.manage`. Paramètre : `socle.payment_days` (30 par défaut).
+Écrans : `/clients`, `/factures`, `/approbations`, `/modeles-documents`, `/taxes`, `/devises`.
+
+## Module fictif `demo` (`apps/demo`)
+
+Statut beta, proposé seulement aux organisations abonnées par la plateforme. Il prouve
+l'activation (note de bienvenue créée par `initialise`), la désactivation (bloquée par une
+note épinglée via `blockers`) et la conservation des données. Écran `/demo`. À retirer quand
+le PMS sera livré.
+
+## Modules métier déclarés (pas encore développés)
+
+Déclarés dans `apps/core/catalogue.py` (permissions et dépendances), sans application Django :
+
+| Code | Nom | Obligatoire | Facultatif | Facture |
+|---|---|---|---|---|
+| `pms` | Hébergement | — | pos, maintenance | oui |
+| `pos` | Point de vente | — | pms, inventory | oui |
+| `inventory` | Stock | — | accounting | non |
+| `purchasing` | Achats | inventory | accounting | non |
+| `accounting` | Comptabilité | — | — | non |
+| `events` | Événements | — | pms, pos | oui |
+| `laundry` | Blanchisserie | — | pms, inventory | oui |
+| `maintenance` | Maintenance | — | pms, inventory | non |
+| `hr` | Ressources humaines | — | accounting | non |
+| `crm` | Relation client | — | pms, pos, events | non |
+
+Un module livré comme application Django fournit son propre `manifest.py`, lu au démarrage
+(décision 0005) ; sa déclaration provisoire dans le catalogue est alors à retirer.
+
+## Ajouter un module (procédure)
+
+1. Créer `apps/<code>/` (models, services, views, urls, manifest, migrations, tests) et
+   l'ajouter à `INSTALLED_APPS`.
+2. Monter les routes sous `api/v1/<code>/` dans `config/urls.py` ; chaque vue déclare
+   `module = "<code>"` et `required` avec des permissions de ce module.
+3. Tables clientes : `TenantModel`, contrainte `(organisation, id)`, migration d'isolation
+   (`sql.isolation`, `sql.composite`).
+4. Inscrire chaque route dans `apps/core/tests/test_cross_access.py`.
+5. Traductions dans `frontend/src/i18n/fr.json`, écrans dans `frontend/src/features/<code>/`.

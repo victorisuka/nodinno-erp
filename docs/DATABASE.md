@@ -1,0 +1,155 @@
+# Base de données
+
+PostgreSQL 19, une seule base pour toutes les organisations (`nodinno_erp_db` par défaut).
+Ce document décrit la structure actuelle, telle que définie par les modèles et migrations de
+`backend/apps/*/`. En cas de doute, les modèles font foi.
+
+## Comptes et droits
+
+| Rôle | Usage |
+|---|---|
+| `nodinno_owner` | Propriétaire de la base ; exécute les migrations (`DJANGO_DB_ROLE=owner`) |
+| `nodinno_app` | Application ; sans `BYPASSRLS`, donc soumis à la RLS. Pas d'`UPDATE`/`DELETE` sur `core_auditlog`, pas d'écriture sur `django_migrations` |
+
+Création : `infra/postgres/init.sql` (base + rôles) ou `infra/postgres/roles.sql` (rôles sur
+une base existante).
+
+## Isolation entre organisations
+
+Trois niveaux, tous obligatoires pour une table cliente :
+
+1. **Modèle** : hériter de `TenantModel` (`apps/core/models.py`). Le gestionnaire `objects`
+   filtre sur l'organisation du contexte et ne renvoie rien sans contexte ; `save()` refuse
+   d'écrire hors de l'organisation du contexte. `unscoped` est réservé au code du CORE.
+2. **RLS** : la migration d'isolation appelle `apps/core/sql.isolation(table)` : RLS activée
+   et **forcée**, politique `tenant_all` sur `organisation_id = app.organisation_id`,
+   déclencheur qui fige `organisation_id`.
+3. **Clés étrangères composées** : entre tables clientes, `apps/core/sql.composite(...)` crée
+   une clé `(organisation_id, colonne) → (organisation_id, id)`, ce qui exige une contrainte
+   unique `(organisation, id)` sur la table cible (nommée `<table>_org_id`).
+
+Le contexte est posé par des GUC de transaction : `app.organisation_id`, `app.user_id`,
+`app.platform` (console : ouvre organisations, adhésions, identités, accès support et audit
+plateforme, jamais les tables métier), `app.lookup_*` (lecture d'une identité par valeur
+exacte avant connexion).
+
+Tests : `test_isolation.py` (SQL sans contexte : aucune ligne), `test_cross_access.py`
+(chaque route cliente répond 404 sur l'objet d'une autre organisation).
+
+## Conventions de modèle
+
+- Clé primaire UUID (`UUIDModel`) ; `created_at`, `updated_at`, `created_by`, `updated_by`
+  remplis automatiquement depuis le contexte.
+- Verrouillage optimiste par champ `version` sur les objets édités à l'écran.
+- Montants en `Decimal`, jamais en flottant.
+- Codes et statuts en `TextChoices` ; valeurs en français (`brouillon`, `emise`…).
+- Données sensibles chiffrées (Fernet, `DJANGO_FIELD_ENCRYPTION_KEY`) ; recherche par
+  empreinte HMAC quand il faut retrouver une valeur chiffrée.
+
+## Tables du CORE (`apps/core`)
+
+### Identité (hors `TenantModel`, RLS par personne)
+
+| Table | Rôle |
+|---|---|
+| `core_user` | Identité commune à toutes les organisations : e-mail (unique, insensible à la casse), téléphone, statut, verrouillage (`failed_attempts`, `locked_until`), `must_change_password`, `is_platform_staff` |
+| `core_usermfa` | Secret TOTP chiffré, codes de secours (empreintes) |
+| `core_passwordresettoken` | Jetons de réinitialisation (empreinte seulement) |
+| `core_usersession` | Sessions suivies : empreinte de clé, appareil, IP, dernière activité, révocation |
+
+### Organisation et structure
+
+| Table | Rôle | Relations |
+|---|---|---|
+| `core_organisation` | Client (tenant) : code, pays, fuseau, devise, limites, `permissions_version` | — |
+| `core_membership` | Adhésion d'une personne à une organisation (identifiant local, statut, validité) | → user |
+| `core_invitation` | Invitation à usage unique (72 h, empreinte du jeton) | → membership |
+| `core_legalentity` | Entité juridique : raison sociale, identifiants, devise comptable, début d'exercice | — |
+| `core_establishment` | Établissement : code, type, statut, devise principale et acceptées, heure de bascule, parent | → legalentity, → establishment |
+
+### Modules, droits, paramètres
+
+| Table | Rôle | Relations |
+|---|---|---|
+| `core_organisationmodule` | Souscription à un module (dates) | — |
+| `core_establishmentmodule` | État d'un module dans un établissement | → establishment |
+| `core_role` | Rôle (copié d'un modèle ou personnalisé, verrouillé pour Administrateur) | — |
+| `core_rolepermission` | Code de permission d'un rôle, plafond éventuel (`limit_value`) | → role |
+| `core_rolegroup` | Groupe de permissions d'un rôle | → role |
+| `core_roleassignment` | Affectation d'un rôle à une adhésion, périmètre, validité | → membership, → role |
+| `core_roleassignmentestablishment` | Établissements d'une affectation | → roleassignment, → establishment |
+| `core_platformsetting` | Valeurs des paramètres au niveau plateforme (sans organisation, sans RLS) | — |
+| `core_settingvalue` | Valeurs de paramètres d'organisation ou d'établissement, verrou | → establishment |
+| `core_numbersequence` | Compteur par établissement, type de pièce et période (format, remplissage, dernier numéro) | → establishment |
+
+Les modules, permissions et rôles modèles ne sont **pas** en base : ils vivent dans le code
+(`apps/core/catalogue.py` et les `manifest.py`). Les tables ne stockent que des codes.
+
+### Transverses
+
+| Table | Rôle |
+|---|---|
+| `core_auditlog` | Journal en ajout seul : action, objet, avant/après, IP, `correlation_id`, `support_access_id` ; organisation facultative (audit plateforme) |
+| `core_notification` | Notification d'une adhésion (code + paramètres, traduits à l'écran) |
+| `core_outboxevent` | Table d'envoi des événements temps réel |
+| `core_platformstaffpermission` | Droits du personnel Nodinno (catalogue séparé) |
+| `core_supportaccess` | Accès support demandé, accordé ou refusé par le client, limité dans le temps |
+| `core_storedfile` | Fichier chiffré : nom, type, taille, SHA-256, chemin |
+
+## Tables du Socle partagé (`apps/socle`)
+
+### Clients (lot L1)
+
+| Table | Rôle | Relations |
+|---|---|---|
+| `socle_customercounter` | Compteur des numéros clients (`C000001`), un par organisation | — |
+| `socle_customer` | Client : personne ou société, catégorie, crédit, délai de paiement, statut (actif, archivé, fusionné, anonymisé), texte de recherche, données sensibles (naissance, nationalité) | → customer (société, fusion), → establishment (client de passage) |
+| `socle_customercontact` | Téléphone (E.164) / e-mail, contact principal | → customer |
+| `socle_customeraddress` | Adresses | → customer |
+| `socle_customeridentitydocument` | Pièce d'identité : numéro chiffré + empreinte HMAC | → customer |
+
+### Devises et taxes (lot L2)
+
+| Table | Rôle | Relations |
+|---|---|---|
+| `socle_currency` | Devise : décimales, règle d'arrondi, pas de caisse, `locked` (figée après la première facture) | — |
+| `socle_exchangerate` | Taux de change daté à la seconde | — |
+| `socle_salesfamily` | Famille de vente (hébergement, restauration…) | — |
+| `socle_tax` | Taxe : pourcentage ou montant fixe, incluse ou ajoutée, ordre, cascade, familles, clôture | — |
+| `socle_taxestablishment` | Établissements où une taxe s'applique | → tax, → establishment |
+| `socle_taxrate` | Taux daté ; contrainte d'exclusion : aucune période qui se chevauche (`btree_gist`) | → tax |
+| `socle_taxexemption` | Exonération d'un client (une taxe ou toutes), motif, dates | → customer, → tax |
+
+### Factures (lot L3)
+
+| Table | Rôle | Relations |
+|---|---|---|
+| `socle_invoice` | Facture ou avoir : statut, numéro (`number`, `number_value`, `series_period`), devise et taux figé, dates, origine, totaux, copies du client et des mentions légales, version du modèle, certification, PDF | → legalentity, → establishment, → customer, → invoice (avoir), → storedfile |
+| `socle_invoiceline` | Ligne : libellé, quantité, prix, remise, famille, totaux | → invoice |
+| `socle_invoicelinetax` | Taxe appliquée à une ligne (copie du code, nom, taux, montant) | → invoiceline |
+| `socle_documenttemplate` | Modèle de document versionné par entité juridique, type et langue | → legalentity |
+| `socle_approvalrequest` | Demande d'approbation (remise…) : demandeur, valeur, décision | → user |
+
+Contraintes notables :
+- `invoice_number` : numéro unique par (organisation, établissement, type, période, valeur).
+- `invoice_origin` : une même origine (`origin_type`, `origin_id`) n'est facturée qu'une fois
+  hors factures annulées.
+- Déclencheurs `socle_invoice_immutable` et `socle_invoice_line_immutable` : une facture
+  émise ne peut être ni supprimée, ni remise en brouillon, ni modifiée sur ses colonnes figées ;
+  ses lignes et taxes non plus.
+
+## Module `demo`
+
+| Table | Rôle |
+|---|---|
+| `demo_note` | Note numérotée d'un établissement (module fictif) |
+
+## Migrations
+
+- Ordre : migration générée (`00xx_<sujet>.py`), puis migration SQL d'isolation
+  (`00xx_isolation_<sujet>.py`) qui pose RLS, clés composées et déclencheurs.
+- Toujours appliquées avec le compte propriétaire :
+  `DJANGO_DEBUG=1 DJANGO_DB_ROLE=owner .venv/Scripts/python manage.py migrate`.
+- Vérification : `manage.py makemigrations --check --dry-run` (aussi en CI).
+- Les rôles modèles changent avec `TEMPLATE_VERSION` (catalogue) : lancer ensuite
+  `manage.py mettre_a_jour_roles_modeles`.
