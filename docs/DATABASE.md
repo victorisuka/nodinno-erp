@@ -139,7 +139,24 @@ Les modules, permissions et rôles modèles ne sont **pas** en base : ils vivent
 | `socle_paymentallocation` | Affectation : montant pris sur l'encaissement, montant porté sur la facture, taux ; ligne négative = libération d'une affectation (avoir ou contrepassation) | → payment, → invoice, → paymentallocation, → invoice (avoir), → paymentoperation |
 | `socle_paymentoperation` | Contrepassation ou remboursement : montant, motif, référence, approbation, clé d'idempotence | → payment, → approvalrequest |
 
+### Caisses et bons cadeaux (lot L6)
+
+| Table | Rôle | Relations |
+|---|---|---|
+| `socle_cashregister` | Caisse : code, devise principale, devises acceptées, active | → establishment |
+| `socle_cashsession` | Session : caissier, état, ouverture, clôture, validation, motif d'écart, passation | → establishment, → cashregister, → cashsession (précédente), → user |
+| `socle_cashcount` | Par devise : fonds, attendu, compté, écart | → cashsession |
+| `socle_cashmovement` | Mouvement signé du tiroir, motif, justificatif, encaissement lié, clé d'idempotence | → cashsession, → payment |
+| `socle_giftcard` | Bon : code unique, montant, devise, validité, encaissement de vente, annulation | → establishment, → customer, → payment |
+| `socle_giftcarduse` | Usage d'un bon par un encaissement | → giftcard, → payment |
+
+`socle_payment.cash_session` rattache un encaissement à la session du caissier (figé).
+
 Contraintes notables :
+- `cash_session_one_per_register`, `cash_session_one_per_cashier` : index uniques partiels
+  (RG-CAI-01 et 02). Déclencheurs : aucun mouvement hors d'une session ouverte, mouvements
+  jamais modifiés, session et comptages validés verrouillés, bon cadeau figé, usage d'un bon
+  plafonné par son solde (verrou sur la ligne du bon).
 - `payment_idempotency` : une clé d'idempotence par organisation.
 - Déclencheur `socle_payment_immutable` : un encaissement ne se supprime pas ; montant,
   devise, taux, client, moyen, référence, détails et clé ne changent plus.

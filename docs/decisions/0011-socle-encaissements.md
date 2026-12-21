@@ -29,8 +29,7 @@
   de 13 à 19 chiffres dans la référence, le commentaire ou les détails est refusée
   (`DONNEE_CARTE_INTERDITE`) avant tout enregistrement (RG-PAI-05).
 - **Espèces refusées jusqu'au lot L6** (`CAISSE_FERMEE`) : la règle RG-PAI-03 exige une
-  session de caisse ouverte et les caisses n'existent pas encore. `payments.cash_session_open`
-  sera branché sur les sessions de caisse.
+  session de caisse ouverte et les caisses n'existent pas encore. Levé au lot L6 (décision 0013).
 
 ## Affectation (décision S6)
 

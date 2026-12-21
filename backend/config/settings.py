@@ -197,5 +197,6 @@ SPECTACULAR_SETTINGS = {
         "ApprovalStatusEnum": "apps.socle.models.ApprovalRequest.Status",
         "PaymentMethodKindEnum": "apps.socle.models.PaymentMethod.Kind",
         "PaymentStatusEnum": "apps.socle.models.Payment.Status",
+        "CashSessionStatusEnum": "apps.socle.models.CashSession.Status",
     },
 }

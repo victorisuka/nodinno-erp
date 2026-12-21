@@ -185,6 +185,7 @@ class PaymentDetails(serializers.Serializer):
     cheque_date = serializers.DateField(required=False, allow_null=True)
     operator = serializers.CharField(max_length=60, required=False, allow_blank=True)
     phone = serializers.CharField(max_length=30, required=False, allow_blank=True)
+    code = serializers.CharField(max_length=20, required=False, allow_blank=True)
 
 
 class PaymentInput(serializers.Serializer):
@@ -199,6 +200,11 @@ class PaymentInput(serializers.Serializer):
     origin_id = serializers.CharField(max_length=64, required=False, allow_blank=True)
     allocations = AllocationInput(many=True, required=False)
     oldest_first = serializers.BooleanField(required=False)
+    # Espèces : montant remis par le client et devise de la monnaie rendue (RG-DEV-04).
+    tendered = serializers.DecimalField(
+        max_digits=18, decimal_places=4, required=False, allow_null=True, min_value=0
+    )
+    change_currency = serializers.CharField(max_length=3, required=False, allow_blank=True)
 
 
 class AllocateInput(serializers.Serializer):
@@ -329,6 +335,7 @@ class PaymentListView(SocleView):
         data = valid(PaymentInput, request)
         data["details"] = {k: v for k, v in dict(data.get("details") or {}).items() if v}
         data["allocations"] = [dict(a) for a in data.get("allocations", [])]
+        data["change_currency"] = data.get("change_currency") or None
         payment, created = payments.record(
             establishment_id=self.establishment_id,
             idempotency_key=request.headers.get("Idempotency-Key", ""),

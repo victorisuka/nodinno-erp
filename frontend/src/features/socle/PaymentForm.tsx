@@ -16,6 +16,7 @@ const DETAILS: Record<string, string[]> = {
   virement: ['bank'],
   cheque: ['bank', 'cheque_date'],
   mobile_money: ['operator', 'phone'],
+  bon_cadeau: ['code'],
 }
 
 const newKey = () => crypto.randomUUID()
@@ -43,6 +44,22 @@ export function PaymentForm({
   const [methodId, setMethodId] = useState('')
   const [key, setKey] = useState(newKey)
   const method = methods.data?.find((m) => m.id === (methodId || methods.data?.[0]?.id))
+  const [typed, setTyped] = useState({ amount: amount ?? '', tendered: '', changeCurrency: '', code: '' })
+  const cash = method?.kind === 'especes'
+  const currencies = [...new Set((methods.data ?? []).map((m) => m.currency))]
+  const change = useHereQuery<components['schemas']['CashChange']>(
+    `socle/payments/change?${new URLSearchParams({
+      amount: typed.amount || '0',
+      tendered: typed.tendered || '0',
+      currency: method?.currency ?? '',
+      change_currency: typed.changeCurrency || method?.currency || '',
+    })}`,
+    cash && Number(typed.tendered) > Number(typed.amount),
+  )
+  const gift = useHereQuery<components['schemas']['GiftCard'] | null>(
+    `socle/gift-cards/lookup?code=${encodeURIComponent(typed.code)}`,
+    method?.kind === 'bon_cadeau' && typed.code.length >= 14,
+  )
   const record = useOrgMutation<Payment, Record<string, string>>(
     (values) => {
       const details = Object.fromEntries((DETAILS[method?.kind ?? ''] ?? []).map((name) => [name, values[name] ?? '']))
@@ -60,6 +77,7 @@ export function PaymentForm({
           origin_type: values.origin_id ? 'reservation' : '',
           origin_id: values.origin_id ?? '',
           ...(invoiceId ? { allocations: [{ invoice_id: invoiceId }] } : { oldest_first: values.oldest_first === 'on' }),
+          ...(cash && values.tendered ? { tendered: values.tendered, change_currency: values.change_currency || method?.currency } : {}),
         },
       }
     },
@@ -105,11 +123,30 @@ export function PaymentForm({
         ))}
       </Select>
       <Field name="amount" type="number" min="0" step="0.01" required defaultValue={amount}
+        onChange={(e) => setTyped({ ...typed, amount: e.target.value })}
         label={t('payments.amountIn', { currency: method?.currency ?? '' })} />
+      {cash && (
+        <div className="space-y-2 rounded bg-neutral-50 p-2">
+          <Field name="tendered" type="number" min="0" step="0.01" label={t('payments.tendered')}
+            onChange={(e) => setTyped({ ...typed, tendered: e.target.value })} />
+          <Select name="change_currency" label={t('payments.changeCurrency')} value={typed.changeCurrency || method?.currency}
+            onChange={(e) => setTyped({ ...typed, changeCurrency: e.target.value })}>
+            {currencies.map((c) => <option key={c} value={c}>{c}</option>)}
+          </Select>
+          {change.data && (
+            <p role="status" className="font-medium">
+              {t('payments.changeToGive', { value: `${change.data.change} ${change.data.change_currency}` })}
+              {change.data.change_currency !== method?.currency && ` (${t('payments.rate', { rate: change.data.rate })})`}
+            </p>
+          )}
+          <ErrorMessage error={change.error} />
+        </div>
+      )}
       <Field name="reference" label={t('payments.reference')} />
       {(DETAILS[method?.kind ?? ''] ?? []).map((name) => (
         <Field key={name} name={name} label={t(`payments.details.${name}`)}
           type={name === 'cheque_date' ? 'date' : 'text'}
+          {...(name === 'code' ? { onChange: (e: { target: { value: string } }) => setTyped({ ...typed, code: e.target.value.trim().toUpperCase() }) } : {})}
           {...(name === 'last4' ? { maxLength: 4, pattern: '[0-9]{4}', inputMode: 'numeric' as const } : {})} />
       ))}
       <Field name="comment" label={t('payments.comment')} required={method?.comment_required} />
@@ -122,6 +159,13 @@ export function PaymentForm({
         </>
       )}
       {method?.kind === 'carte' && <p className="text-sm text-neutral-600">{t('payments.cardWarning')}</p>}
+      {gift.data && (
+        <p role="status" className="text-sm">
+          {t('giftCards.balance', { value: `${gift.data.balance} ${gift.data.currency}`, total: `${gift.data.amount} ${gift.data.currency}` })}
+          {' '}· {t(`giftCards.states.${gift.data.state}`)}
+        </p>
+      )}
+      <ErrorMessage error={gift.error} />
       <ErrorMessage error={record.error} />
       <Button type="submit" disabled={!chosen || !method || record.isPending}>{t('payments.record')}</Button>
     </form>

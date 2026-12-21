@@ -52,7 +52,8 @@ export async function request<T>(
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   })
-  if (response.status === 204) return undefined as T
+  // null et non undefined : React Query refuse une donnée undefined.
+  if (response.status === 204) return null as T
   const data = await response.json().catch(() => ({}))
   if (!response.ok) {
     throw new ApiError(response.status, data.code ?? 'ERREUR', data.message ?? '', data.fields, data)

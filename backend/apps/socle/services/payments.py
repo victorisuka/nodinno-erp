@@ -12,6 +12,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Sum
 from django.utils import timezone
 
+from apps.core.context import current as context_current
 from apps.core.errors_identity import Refused
 from apps.core.models import Establishment
 from apps.core.services import audit, events, sequences
@@ -40,6 +41,7 @@ DETAILS = {
     Kind.TRANSFER: ("bank",),
     Kind.CHEQUE: ("bank", "cheque_date"),
     Kind.MOBILE_MONEY: ("operator", "phone"),
+    Kind.GIFT_CARD: ("code",),
 }
 # 13 à 19 chiffres, espaces ou tirets compris : la forme d'un numéro de carte.
 CARD_NUMBER = re.compile(r"(?:\d[ -]?){12,18}\d")
@@ -53,9 +55,15 @@ METHOD_FIELDS = (
 )
 
 
-def cash_session_open(establishment_id) -> bool:
-    """Une session de caisse est-elle ouverte (RG-PAI-03) ? Les caisses arrivent au lot L6."""
-    return False
+# Origine d'un encaissement qui vend un bon cadeau : un passif, jamais un crédit client.
+GIFT_SALE = "bon_cadeau"
+
+
+def _session(establishment_id):
+    """Session de caisse ouverte du caissier connecté, s'il en a une (RG-PAI-03)."""
+    from . import cash
+
+    return cash.current(establishment_id, context_current().user_id)
 
 
 # Moyens de paiement.
@@ -141,7 +149,7 @@ def refunded(payment) -> Decimal:
 
 def available(payment) -> Decimal:
     """Part encore libre : c'est un crédit du client (section 6.3)."""
-    if payment.status not in AVAILABLE:
+    if payment.status not in AVAILABLE or payment.origin_type == GIFT_SALE:
         return Decimal(0)
     return payment.amount - allocated(payment) - refunded(payment)
 
@@ -186,6 +194,12 @@ def refresh_invoice(invoice) -> None:
 def refresh_payment(payment) -> None:
     """État d'un encaissement validé, d'après ce qui est affecté et remboursé (section 6.2)."""
     if payment.status in (Status.RECORDED, Status.REVERSED):
+        return
+    if payment.origin_type == GIFT_SALE:
+        status = Status.ALLOCATED
+        if status != payment.status:
+            payment.status = status
+            payment.save(update_fields=["status", "updated_at"])
         return
     used, given_back = allocated(payment), refunded(payment)
     if given_back >= payment.amount or (given_back > 0 and used + given_back >= payment.amount):
@@ -256,8 +270,13 @@ def record(
     origin_id="",
     allocations=None,
     oldest_first=False,
+    tendered=None,
+    change_currency=None,
 ) -> tuple[Payment, bool]:
     """Service enregistrer_paiement / poster_acompte (section 11.2).
+
+    En espèces, `tendered` est le montant remis par le client et `change_currency` la devise
+    de la monnaie rendue, au taux du jour (RG-DEV-04).
 
     Renvoie l'encaissement et `True` s'il vient d'être créé, `False` s'il existait déjà
     avec cette clé. Sans affectation, c'est un acompte : un crédit sur le compte du client.
@@ -282,6 +301,8 @@ def record(
                 value_date=value_date,
                 origin_type=origin_type,
                 origin_id=origin_id,
+                tendered=tendered,
+                change_currency=change_currency,
             )
             if allocations or oldest_first:
                 if payment.status == Status.RECORDED:
@@ -313,6 +334,8 @@ def _create(
     value_date,
     origin_type,
     origin_id,
+    tendered=None,
+    change_currency=None,
 ) -> Payment:
     method = PaymentMethod.objects.filter(
         pk=method_id, establishment_id=establishment_id, active=True
@@ -337,13 +360,31 @@ def _create(
         raise Refused(
             "Un commentaire est obligatoire pour ce moyen.", code="COMMENTAIRE_OBLIGATOIRE"
         )
-    if method.kind == Kind.CASH and not cash_session_open(establishment_id):
+    session = _session(establishment_id)
+    if method.kind == Kind.CASH:
+        if session is None:
+            raise Refused(
+                "Ouvrez votre session de caisse pour encaisser des espèces.",
+                code="CAISSE_FERMEE",
+            )
+        if method.currency not in session.register.currencies:
+            raise Refused(
+                f"La caisse {session.register.code} n'accepte pas le {method.currency}.",
+                code="DEVISE_NON_ACCEPTEE",
+            )
+    elif tendered is not None:
+        raise Refused("La monnaie ne se rend qu'en espèces.", code="RENDU_IMPOSSIBLE")
+    if method.kind == Kind.GIFT_CARD and origin_type == GIFT_SALE:
         raise Refused(
-            "Aucune session de caisse ouverte : les espèces ne peuvent pas être encaissées.",
-            code="CAISSE_FERMEE",
+            "Un bon cadeau ne s'achète pas avec un autre bon cadeau.", code="BON_POUR_BON"
         )
     _no_card_number(reference, comment)
     details = _details(method, details)
+    if method.kind == Kind.GIFT_CARD and not details.get("code"):
+        raise Refused("Saisissez le code du bon cadeau.", code="BON_INCONNU")
+    change = _change(method, amount, tendered, change_currency, session)
+    if change:
+        details.update({k: str(v) for k, v in change.items()})
     establishment = Establishment.objects.get(pk=establishment_id)
     main = establishment.main_currency or method.currency
     now = timezone.now()
@@ -369,7 +410,28 @@ def _create(
         origin_id=str(origin_id or ""),
         idempotency_key=key,
         validated_at=now if validated else None,
+        cash_session=session,
     )
+    if method.kind == Kind.CASH:
+        from . import cash
+
+        received = Decimal(change["tendered"]) if change else amount
+        cash.move(session, cash.Move.PAYMENT, received, method.currency, payment=payment)
+        if change and Decimal(change["change"]):
+            cash.move(
+                session,
+                cash.Move.CHANGE,
+                -Decimal(change["change"]),
+                change["change_currency"],
+                payment=payment,
+            )
+    if method.kind == Kind.GIFT_CARD:
+        from . import gift_cards
+
+        gift_cards.redeem(payment, details["code"])
+    if origin_type == GIFT_SALE and validated:
+        payment.status = Status.ALLOCATED  # Un passif : jamais un crédit du client.
+        payment.save(update_fields=["status", "updated_at"])
     audit.record(
         "payment.create",
         payment,
@@ -384,6 +446,33 @@ def _create(
     if validated:
         _validated_event(payment)
     return payment
+
+
+def _change(method, amount, tendered, change_currency, session) -> dict | None:
+    """Monnaie rendue, éventuellement dans une autre devise, au taux du jour (RG-PAI-04)."""
+    if tendered is None or method.kind != Kind.CASH:
+        return None
+    tendered = Decimal(tendered)
+    if money.quantize(tendered, method.currency) != tendered or tendered < amount:
+        raise Refused(
+            "Le montant remis ne couvre pas l'encaissement.", code="MONTANT_REMIS_INSUFFISANT"
+        )
+    code = (change_currency or method.currency).upper()
+    if code not in session.register.currencies:
+        raise Refused(
+            f"La caisse n'a pas de {code} pour rendre la monnaie.", code="DEVISE_NON_ACCEPTEE"
+        )
+    due_back = tendered - amount
+    change = (
+        due_back
+        if code == method.currency
+        else money.quantize(due_back * money.rate(method.currency, code), code, cash=True)
+    )
+    return {
+        "tendered": money.quantize(tendered, method.currency),
+        "change": money.quantize(change, code),
+        "change_currency": code,
+    }
 
 
 def _validated_event(payment) -> None:
@@ -713,6 +802,18 @@ def reverse(payment_id, *, reason, idempotency_key, unpaid_cheque=False) -> Paym
                 "ou un remboursement.",
                 code="CONTREPASSATION_IMPOSSIBLE",
             )
+        if payment.method.kind == Kind.CASH:
+            session = payment.cash_session
+            if session is None or session.status != "ouverte":
+                raise Refused(
+                    "La session de caisse de cet encaissement est fermée : passez par un "
+                    "remboursement.",
+                    code="CONTREPASSATION_IMPOSSIBLE",
+                )
+        if payment.origin_type == GIFT_SALE:
+            from . import gift_cards
+
+            gift_cards.cancel_sale(payment)
         operation = PaymentOperation.objects.create(
             payment=payment,
             kind=Operation.REVERSAL,
@@ -729,6 +830,18 @@ def reverse(payment_id, *, reason, idempotency_key, unpaid_cheque=False) -> Paym
             if covered > 0:
                 release(invoice, covered, operation=operation)
             refresh_invoice(invoice)
+        if payment.method.kind == Kind.CASH:
+            from . import cash
+
+            for movement in payment.cash_movements.all():
+                cash.move(
+                    payment.cash_session,
+                    cash.Move.REVERSAL,
+                    -movement.amount,
+                    movement.currency,
+                    reason=operation.reason,
+                    payment=payment,
+                )
         before = payment.status
         payment.status = Status.REVERSED
         payment.save(update_fields=["status", "updated_at"])
@@ -765,11 +878,19 @@ def _refund(payment, amount, reason, key, reference="", approval=None) -> Paymen
             f"{payment.currency}) : créditez d'abord la facture par un avoir.",
             code="REMBOURSEMENT_EXCESSIF",
         )
-    if payment.method.kind == Kind.CASH and not cash_session_open(payment.establishment_id):
+    if payment.method.kind == Kind.GIFT_CARD:
         raise Refused(
-            "Aucune session de caisse ouverte : remboursement en espèces impossible.",
-            code="CAISSE_FERMEE",
+            "Un paiement par bon cadeau ne se rembourse pas en argent.",
+            code="REMBOURSEMENT_IMPOSSIBLE",
         )
+    session = None
+    if payment.method.kind == Kind.CASH:
+        session = _session(payment.establishment_id)
+        if session is None:
+            raise Refused(
+                "Ouvrez votre session de caisse pour rembourser en espèces.",
+                code="CAISSE_FERMEE",
+            )
     operation = PaymentOperation.objects.create(
         payment=payment,
         kind=Operation.REFUND,
@@ -779,6 +900,12 @@ def _refund(payment, amount, reason, key, reference="", approval=None) -> Paymen
         approval=approval,
         idempotency_key=key,
     )
+    if session is not None:
+        from . import cash
+
+        cash.move(
+            session, cash.Move.REFUND, -amount, payment.currency, reason=reason, payment=payment
+        )
     refresh_payment(payment)
     audit.record(
         "payment.refund",
@@ -810,6 +937,11 @@ def refund(payment_id, *, amount, reason, idempotency_key, user_id, reference=""
     amount = Decimal(amount)
     with transaction.atomic():
         payment = Payment.objects.select_for_update().select_related("method").get(pk=payment_id)
+        if payment.method.kind == Kind.GIFT_CARD:
+            raise Refused(
+                "Un paiement par bon cadeau ne se rembourse pas en argent.",
+                code="REMBOURSEMENT_IMPOSSIBLE",
+            )
         if amount <= 0 or money.quantize(amount, payment.currency) != amount:
             raise Refused("Montant invalide.", code="MONTANT_INVALIDE")
         if amount > available(payment):

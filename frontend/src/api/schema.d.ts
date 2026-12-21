@@ -1493,6 +1493,258 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/socle/cash-registers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_cash_registers_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_cash_registers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/cash-registers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["socle_cash_registers_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/socle/cash-registers/{id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_cash_registers_sessions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/cash-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Ses sessions ; toutes celles de l'établissement avec cash.validate (E54). */
+        get: operations["socle_cash_sessions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/cash-sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_cash_sessions_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/cash-sessions/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_cash_sessions_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/cash-sessions/{id}/force-closing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Session oubliée : un responsable la met en clôture d'office (7.4). */
+        post: operations["socle_cash_sessions_force_closing_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/cash-sessions/{id}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Dépôt, retrait ou dépense de petite caisse (RG-CAI-08). */
+        post: operations["socle_cash_sessions_movements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/cash-sessions/{id}/start-closing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_cash_sessions_start_closing_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/cash-sessions/{id}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_cash_sessions_validate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/cash-sessions/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description La session en cours du caissier connecté (ouverte ou en clôture), ou rien. */
+        get: operations["socle_cash_sessions_current_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/socle/conversions": {
         parameters: {
             query?: never;
@@ -1943,6 +2195,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/socle/gift-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_gift_cards_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_gift_cards_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/gift-cards/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_gift_cards_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/gift-cards/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Solde d'un bon par son code, pour le caissier qui l'accepte en paiement. */
+        get: operations["socle_gift_cards_lookup_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/socle/invoices": {
         parameters: {
             query?: never;
@@ -2318,6 +2646,23 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["socle_payments_validate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/payments/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Monnaie à rendre, affichée au caissier avant validation (RG-DEV-04). */
+        get: operations["socle_payments_change_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3114,6 +3459,139 @@ export interface components {
             name: string;
             reasons: string[];
         };
+        CashChange: {
+            due_back: string;
+            change: string;
+            change_currency: string;
+            rate: string;
+        };
+        CashCloseInput: {
+            counted: {
+                [key: string]: string;
+            };
+            reason?: string;
+        };
+        CashCount: {
+            currency: string;
+            opening_float: string;
+            expected: string | null;
+            counted: string | null;
+            difference: string | null;
+        };
+        CashMovement: {
+            kind: string;
+            amount: string;
+            currency: string;
+            reason: string;
+            reference: string;
+            payment_number: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        CashMovementInput: {
+            kind: components["schemas"]["CashMovementInputKindEnum"];
+            /** Format: decimal */
+            amount: string;
+            currency: string;
+            reason?: string;
+            reference?: string;
+        };
+        /**
+         * @description * `depot` - depot
+         *     * `retrait` - retrait
+         *     * `depense` - depense
+         * @enum {string}
+         */
+        CashMovementInputKindEnum: "depot" | "retrait" | "depense";
+        CashNoteInput: {
+            note?: string;
+        };
+        CashOpenInput: {
+            floats?: {
+                [key: string]: string;
+            };
+            /** @default false */
+            from_previous: boolean;
+        };
+        CashRegister: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            name: string;
+            currency: string;
+            currencies: string[];
+            active?: boolean;
+            readonly current_session: {
+                [key: string]: unknown;
+            } | null;
+        };
+        CashRegisterInput: {
+            code: string;
+            name: string;
+            currency: string;
+            currencies?: string[];
+        };
+        CashSession: {
+            /** Format: uuid */
+            readonly id: string;
+            status?: components["schemas"]["CashSessionStatusEnum"];
+            /** Format: uuid */
+            readonly register_id: string;
+            register_code: string;
+            register_name: string;
+            /** Format: uuid */
+            readonly opened_by_id: string;
+            readonly cashier: string;
+            /** Format: date-time */
+            opened_at: string;
+            /** Format: date-time */
+            closed_at?: string | null;
+            /** Format: date-time */
+            validated_at?: string | null;
+            readonly forgotten: boolean;
+            readonly has_difference: boolean;
+            /** Format: date-time */
+            closing_at?: string | null;
+            discrepancy_reason?: string;
+            validation_note?: string;
+            readonly blind: boolean;
+            readonly counts: components["schemas"]["CashCount"][];
+            readonly movements: components["schemas"]["CashMovement"][];
+            readonly other_methods: components["schemas"]["CashSummary"][];
+        };
+        CashSessionRow: {
+            /** Format: uuid */
+            readonly id: string;
+            status?: components["schemas"]["CashSessionStatusEnum"];
+            /** Format: uuid */
+            readonly register_id: string;
+            register_code: string;
+            register_name: string;
+            /** Format: uuid */
+            readonly opened_by_id: string;
+            readonly cashier: string;
+            /** Format: date-time */
+            opened_at: string;
+            /** Format: date-time */
+            closed_at?: string | null;
+            /** Format: date-time */
+            validated_at?: string | null;
+            readonly forgotten: boolean;
+            readonly has_difference: boolean;
+        };
+        /**
+         * @description * `ouverte` - Open
+         *     * `en_cloture` - Closing
+         *     * `fermee` - Closed
+         *     * `validee` - Validated
+         * @enum {string}
+         */
+        CashSessionStatusEnum: "ouverte" | "en_cloture" | "fermee" | "validee";
+        CashSummary: {
+            method: string;
+            currency: string;
+            total: string;
+        };
         CatalogueModule: {
             code: string;
             name: string;
@@ -3480,6 +3958,61 @@ export interface components {
         FamilyInput: {
             code: string;
             name: string;
+        };
+        GiftCard: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            /** Format: uuid */
+            readonly customer_id: string | null;
+            readonly customer_name: string;
+            readonly amount: string;
+            currency: string;
+            readonly balance: string;
+            /** Format: date */
+            valid_until: string;
+            readonly state: string;
+            sale_number: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        GiftCardDetail: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            /** Format: uuid */
+            readonly customer_id: string | null;
+            readonly customer_name: string;
+            readonly amount: string;
+            currency: string;
+            readonly balance: string;
+            /** Format: date */
+            valid_until: string;
+            readonly state: string;
+            sale_number: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly uses: components["schemas"]["GiftUse"][];
+        };
+        GiftCardInput: {
+            /** Format: uuid */
+            customer_id: string;
+            /** Format: uuid */
+            method_id: string;
+            /** Format: decimal */
+            amount: string;
+            /** Format: date */
+            valid_until?: string;
+            /** Format: decimal */
+            tendered?: string | null;
+            change_currency?: string;
+        };
+        GiftUse: {
+            payment_number: string;
+            amount: string;
+            reversed: boolean;
+            /** Format: date-time */
+            created_at: string;
         };
         Group: {
             code: string;
@@ -3965,6 +4498,11 @@ export interface components {
         Password: {
             provisional_password: string;
         };
+        PatchedCashRegisterEdit: {
+            name?: string;
+            currencies?: string[];
+            active?: boolean;
+        };
         PatchedCurrencyEdit: {
             name?: string;
             symbol?: string;
@@ -4159,6 +4697,7 @@ export interface components {
             cheque_date?: string | null;
             operator?: string;
             phone?: string;
+            code?: string;
         };
         PaymentInput: {
             /** Format: uuid */
@@ -4176,6 +4715,9 @@ export interface components {
             origin_id?: string;
             allocations?: components["schemas"]["AllocationInput"][];
             oldest_first?: boolean;
+            /** Format: decimal */
+            tendered?: string | null;
+            change_currency?: string;
         };
         PaymentMethod: {
             /** Format: uuid */
@@ -4208,9 +4750,10 @@ export interface components {
          *     * `virement` - Transfer
          *     * `cheque` - Cheque
          *     * `mobile_money` - Mobile Money
+         *     * `bon_cadeau` - Gift Card
          * @enum {string}
          */
-        PaymentMethodKindEnum: "especes" | "carte" | "virement" | "cheque" | "mobile_money";
+        PaymentMethodKindEnum: "especes" | "carte" | "virement" | "cheque" | "mobile_money" | "bon_cadeau";
         PaymentRow: {
             /** Format: uuid */
             readonly id: string;
@@ -6720,6 +7263,334 @@ export interface operations {
             };
         };
     };
+    socle_cash_registers_list: {
+        parameters: {
+            query?: {
+                all?: boolean;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashRegister"][];
+                };
+            };
+        };
+    };
+    socle_cash_registers_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashRegisterInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CashRegisterInput"];
+                "multipart/form-data": components["schemas"]["CashRegisterInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashRegister"];
+                };
+            };
+        };
+    };
+    socle_cash_registers_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCashRegisterEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCashRegisterEdit"];
+                "multipart/form-data": components["schemas"]["PatchedCashRegisterEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashRegister"];
+                };
+            };
+        };
+    };
+    socle_cash_registers_sessions_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CashOpenInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CashOpenInput"];
+                "multipart/form-data": components["schemas"]["CashOpenInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashSession"];
+                };
+            };
+        };
+    };
+    socle_cash_sessions_list: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashSessionRow"][];
+                };
+            };
+        };
+    };
+    socle_cash_sessions_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashSession"];
+                };
+            };
+        };
+    };
+    socle_cash_sessions_close_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashCloseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CashCloseInput"];
+                "multipart/form-data": components["schemas"]["CashCloseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashSession"];
+                };
+            };
+        };
+    };
+    socle_cash_sessions_force_closing_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashSession"];
+                };
+            };
+        };
+    };
+    socle_cash_sessions_movements_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashMovementInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CashMovementInput"];
+                "multipart/form-data": components["schemas"]["CashMovementInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashSession"];
+                };
+            };
+        };
+    };
+    socle_cash_sessions_start_closing_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashSession"];
+                };
+            };
+        };
+    };
+    socle_cash_sessions_validate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CashNoteInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CashNoteInput"];
+                "multipart/form-data": components["schemas"]["CashNoteInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashSession"];
+                };
+            };
+        };
+    };
+    socle_cash_sessions_current_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashSession"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     socle_conversions_create: {
         parameters: {
             query?: never;
@@ -7418,6 +8289,122 @@ export interface operations {
             };
         };
     };
+    socle_gift_cards_list: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiftCard"][];
+                };
+            };
+        };
+    };
+    socle_gift_cards_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GiftCardInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["GiftCardInput"];
+                "multipart/form-data": components["schemas"]["GiftCardInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiftCardDetail"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiftCardDetail"];
+                };
+            };
+        };
+    };
+    socle_gift_cards_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiftCardDetail"];
+                };
+            };
+        };
+    };
+    socle_gift_cards_lookup_retrieve: {
+        parameters: {
+            query?: {
+                code?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiftCard"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     socle_invoices_list: {
         parameters: {
             query?: {
@@ -8005,6 +8992,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    socle_payments_change_retrieve: {
+        parameters: {
+            query?: {
+                amount?: string;
+                change_currency?: string;
+                currency?: string;
+                tendered?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashChange"];
                 };
             };
         };

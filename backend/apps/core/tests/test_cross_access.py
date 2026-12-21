@@ -61,6 +61,38 @@ def REFUND_REQUEST(tenant):  # noqa: N802
         return [request.pk]
 
 
+def REGISTER(tenant):  # noqa: N802
+    from apps.socle.services import cash
+
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        register = cash.add_register(
+            establishment_id=tenant.establishment.pk, code="C1", name="Caisse", currency="USD"
+        )
+        return [register.pk]
+
+
+def CASH_SESSION(tenant):  # noqa: N802
+    from apps.socle.services import cash
+
+    (register_id,) = REGISTER(tenant)
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        return [cash.open(register_id, user_id=tenant.user.id).pk]
+
+
+def GIFT_CARD(tenant):  # noqa: N802
+    from apps.socle.services import gift_cards
+
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        card, _ = gift_cards.sell(
+            establishment_id=tenant.establishment.pk,
+            method_id=tenant.payment_method.pk,
+            amount=20,
+            idempotency_key=f"gift-{tenant.organisation.code}",
+            customer_id=tenant.customer.pk,
+        )
+        return [card.pk]
+
+
 def SUPPORT(tenant):  # noqa: N802
     with tenant_context(organisation_id=tenant.organisation.id):
         access = SupportAccess.objects.first() or SupportAccess.objects.create(
@@ -129,6 +161,24 @@ CLIENT_ROUTES = {
     "socle-refund-approve": (REFUND_REQUEST, {"post": {}}),
     "socle-refund-refuse": (REFUND_REQUEST, {"post": {}}),
     "socle-invoice-credit": ("invoice", {"post": {"reason": "x"}}),
+    "socle-cash-register-list": (None, {"get": None, "post": None}),
+    "socle-cash-register": (REGISTER, {"patch": {"name": "x"}}),
+    "socle-cash-open": (REGISTER, {"post": {}}),
+    "socle-cash-session-list": (None, {"get": None}),
+    "socle-cash-session-current": (None, {"get": None}),
+    "socle-cash-session": (CASH_SESSION, {"get": None}),
+    "socle-cash-movement": (
+        CASH_SESSION,
+        {"post": {"kind": "depot", "amount": "1", "currency": "USD"}},
+    ),
+    "socle-cash-start-closing": (CASH_SESSION, {"post": {}}),
+    "socle-cash-close": (CASH_SESSION, {"post": {"counted": {"USD": "0"}}}),
+    "socle-cash-validate": (CASH_SESSION, {"post": {}}),
+    "socle-cash-force-closing": (CASH_SESSION, {"post": {}}),
+    "socle-payment-change": (None, {"get": None}),
+    "socle-gift-card-list": (None, {"get": None, "post": None}),
+    "socle-gift-card-lookup": (None, {"get": None}),
+    "socle-gift-card": (GIFT_CARD, {"get": None}),
     "socle-customer-account": ("customer", {"get": None}),
     "socle-customer-statement": ("customer", {"get": None}),
     "socle-invoice-list": (None, {"get": None, "post": None}),
@@ -263,7 +313,7 @@ def test_own_data_only(client, tenants, name):
     alpha, beta = tenants
     client.force_login(alpha.user)
     response = client.get(url_for(name, alpha), headers=headers_for(alpha))
-    assert response.status_code == 200, response.content
+    assert response.status_code in (200, 204), response.content  # 204 : rien à montrer.
     body = response.content.decode(errors="replace")  # Un PDF est binaire.
     assert "BETA" not in body
     for foreign in (

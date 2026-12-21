@@ -2667,6 +2667,511 @@ paths:
               schema:
                 $ref: '#/components/schemas/Approval'
           description: ''
+  /api/v1/socle/cash-registers:
+    get:
+      operationId: socle_cash_registers_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: all
+        schema:
+          type: boolean
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CashRegister'
+          description: ''
+    post:
+      operationId: socle_cash_registers_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CashRegisterInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CashRegisterInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CashRegisterInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashRegister'
+          description: ''
+  /api/v1/socle/cash-registers/{id}:
+    patch:
+      operationId: socle_cash_registers_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCashRegisterEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCashRegisterEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCashRegisterEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashRegister'
+          description: ''
+  /api/v1/socle/cash-registers/{id}/sessions:
+    post:
+      operationId: socle_cash_registers_sessions_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CashOpenInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CashOpenInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CashOpenInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashSession'
+          description: ''
+  /api/v1/socle/cash-sessions:
+    get:
+      operationId: socle_cash_sessions_list
+      description: Ses sessions ; toutes celles de l'établissement avec cash.validate
+        (E54).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CashSessionRow'
+          description: ''
+  /api/v1/socle/cash-sessions/{id}:
+    get:
+      operationId: socle_cash_sessions_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashSession'
+          description: ''
+  /api/v1/socle/cash-sessions/{id}/close:
+    post:
+      operationId: socle_cash_sessions_close_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CashCloseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CashCloseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CashCloseInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashSession'
+          description: ''
+  /api/v1/socle/cash-sessions/{id}/force-closing:
+    post:
+      operationId: socle_cash_sessions_force_closing_create
+      description: 'Session oubliée : un responsable la met en clôture d''office (7.4).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashSession'
+          description: ''
+  /api/v1/socle/cash-sessions/{id}/movements:
+    post:
+      operationId: socle_cash_sessions_movements_create
+      description: Dépôt, retrait ou dépense de petite caisse (RG-CAI-08).
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CashMovementInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CashMovementInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CashMovementInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashSession'
+          description: ''
+  /api/v1/socle/cash-sessions/{id}/start-closing:
+    post:
+      operationId: socle_cash_sessions_start_closing_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashSession'
+          description: ''
+  /api/v1/socle/cash-sessions/{id}/validate:
+    post:
+      operationId: socle_cash_sessions_validate_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CashNoteInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CashNoteInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CashNoteInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashSession'
+          description: ''
+  /api/v1/socle/cash-sessions/current:
+    get:
+      operationId: socle_cash_sessions_current_retrieve
+      description: La session en cours du caissier connecté (ouverte ou en clôture),
+        ou rien.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashSession'
+          description: ''
+        '204':
+          description: No response body
   /api/v1/socle/conversions:
     post:
       operationId: socle_conversions_create
@@ -3726,6 +4231,172 @@ paths:
               schema:
                 $ref: '#/components/schemas/Exemption'
           description: ''
+  /api/v1/socle/gift-cards:
+    get:
+      operationId: socle_gift_cards_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GiftCard'
+          description: ''
+    post:
+      operationId: socle_gift_cards_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GiftCardInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GiftCardInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GiftCardInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GiftCardDetail'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GiftCardDetail'
+          description: ''
+  /api/v1/socle/gift-cards/{id}:
+    get:
+      operationId: socle_gift_cards_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GiftCardDetail'
+          description: ''
+  /api/v1/socle/gift-cards/lookup:
+    get:
+      operationId: socle_gift_cards_lookup_retrieve
+      description: Solde d'un bon par son code, pour le caissier qui l'accepte en
+        paiement.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: code
+        schema:
+          type: string
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GiftCard'
+          description: ''
+        '204':
+          description: No response body
   /api/v1/socle/invoices:
     get:
       operationId: socle_invoices_list
@@ -4661,6 +5332,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/v1/socle/payments/change:
+    get:
+      operationId: socle_payments_change_retrieve
+      description: Monnaie à rendre, affichée au caissier avant validation (RG-DEV-04).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: amount
+        schema:
+          type: string
+      - in: query
+        name: change_currency
+        schema:
+          type: string
+      - in: query
+        name: currency
+        schema:
+          type: string
+      - in: query
+        name: tendered
+        schema:
+          type: string
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashChange'
           description: ''
   /api/v1/socle/refund-requests:
     get:
@@ -6221,6 +6934,349 @@ components:
       - name
       - number
       - reasons
+    CashChange:
+      type: object
+      properties:
+        due_back:
+          type: string
+        change:
+          type: string
+        change_currency:
+          type: string
+        rate:
+          type: string
+      required:
+      - change
+      - change_currency
+      - due_back
+      - rate
+    CashCloseInput:
+      type: object
+      properties:
+        counted:
+          type: object
+          additionalProperties:
+            type: string
+            format: decimal
+            pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - counted
+    CashCount:
+      type: object
+      properties:
+        currency:
+          type: string
+        opening_float:
+          type: string
+        expected:
+          type: string
+          nullable: true
+        counted:
+          type: string
+          nullable: true
+        difference:
+          type: string
+          nullable: true
+      required:
+      - counted
+      - currency
+      - difference
+      - expected
+      - opening_float
+    CashMovement:
+      type: object
+      properties:
+        kind:
+          type: string
+        amount:
+          type: string
+        currency:
+          type: string
+        reason:
+          type: string
+        reference:
+          type: string
+        payment_number:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - amount
+      - created_at
+      - currency
+      - kind
+      - payment_number
+      - reason
+      - reference
+    CashMovementInput:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/CashMovementInputKindEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        currency:
+          type: string
+          maxLength: 3
+        reason:
+          type: string
+          maxLength: 300
+        reference:
+          type: string
+          maxLength: 100
+      required:
+      - amount
+      - currency
+      - kind
+    CashMovementInputKindEnum:
+      enum:
+      - depot
+      - retrait
+      - depense
+      type: string
+      description: |-
+        * `depot` - depot
+        * `retrait` - retrait
+        * `depense` - depense
+    CashNoteInput:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 300
+    CashOpenInput:
+      type: object
+      properties:
+        floats:
+          type: object
+          additionalProperties:
+            type: string
+            format: decimal
+            pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        from_previous:
+          type: boolean
+          default: false
+    CashRegister:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 30
+        name:
+          type: string
+          maxLength: 100
+        currency:
+          type: string
+          maxLength: 3
+        currencies:
+          type: array
+          items:
+            type: string
+        active:
+          type: boolean
+        current_session:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+      required:
+      - code
+      - currencies
+      - currency
+      - current_session
+      - id
+      - name
+    CashRegisterInput:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,30}$
+        name:
+          type: string
+          maxLength: 100
+        currency:
+          type: string
+          maxLength: 3
+        currencies:
+          type: array
+          items:
+            type: string
+            maxLength: 3
+      required:
+      - code
+      - currency
+      - name
+    CashSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/CashSessionStatusEnum'
+        register_id:
+          type: string
+          format: uuid
+          readOnly: true
+        register_code:
+          type: string
+        register_name:
+          type: string
+        opened_by_id:
+          type: string
+          format: uuid
+          readOnly: true
+        cashier:
+          type: string
+          readOnly: true
+        opened_at:
+          type: string
+          format: date-time
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        validated_at:
+          type: string
+          format: date-time
+          nullable: true
+        forgotten:
+          type: boolean
+          readOnly: true
+        has_difference:
+          type: boolean
+          readOnly: true
+        closing_at:
+          type: string
+          format: date-time
+          nullable: true
+        discrepancy_reason:
+          type: string
+          maxLength: 300
+        validation_note:
+          type: string
+          maxLength: 300
+        blind:
+          type: boolean
+          readOnly: true
+        counts:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashCount'
+          readOnly: true
+        movements:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashMovement'
+          readOnly: true
+        other_methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashSummary'
+          readOnly: true
+      required:
+      - blind
+      - cashier
+      - counts
+      - forgotten
+      - has_difference
+      - id
+      - movements
+      - opened_at
+      - opened_by_id
+      - other_methods
+      - register_code
+      - register_id
+      - register_name
+    CashSessionRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/CashSessionStatusEnum'
+        register_id:
+          type: string
+          format: uuid
+          readOnly: true
+        register_code:
+          type: string
+        register_name:
+          type: string
+        opened_by_id:
+          type: string
+          format: uuid
+          readOnly: true
+        cashier:
+          type: string
+          readOnly: true
+        opened_at:
+          type: string
+          format: date-time
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        validated_at:
+          type: string
+          format: date-time
+          nullable: true
+        forgotten:
+          type: boolean
+          readOnly: true
+        has_difference:
+          type: boolean
+          readOnly: true
+      required:
+      - cashier
+      - forgotten
+      - has_difference
+      - id
+      - opened_at
+      - opened_by_id
+      - register_code
+      - register_id
+      - register_name
+    CashSessionStatusEnum:
+      enum:
+      - ouverte
+      - en_cloture
+      - fermee
+      - validee
+      type: string
+      description: |-
+        * `ouverte` - Open
+        * `en_cloture` - Closing
+        * `fermee` - Closed
+        * `validee` - Validated
+    CashSummary:
+      type: object
+      properties:
+        method:
+          type: string
+        currency:
+          type: string
+        total:
+          type: string
+      required:
+      - currency
+      - method
+      - total
     CatalogueModule:
       type: object
       properties:
@@ -7170,6 +8226,159 @@ components:
       required:
       - code
       - name
+    GiftCard:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 20
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        amount:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        balance:
+          type: string
+          readOnly: true
+        valid_until:
+          type: string
+          format: date
+        state:
+          type: string
+          readOnly: true
+        sale_number:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - balance
+      - code
+      - created_at
+      - currency
+      - customer_id
+      - customer_name
+      - id
+      - sale_number
+      - state
+      - valid_until
+    GiftCardDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 20
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        amount:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        balance:
+          type: string
+          readOnly: true
+        valid_until:
+          type: string
+          format: date
+        state:
+          type: string
+          readOnly: true
+        sale_number:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        uses:
+          type: array
+          items:
+            $ref: '#/components/schemas/GiftUse'
+          readOnly: true
+      required:
+      - amount
+      - balance
+      - code
+      - created_at
+      - currency
+      - customer_id
+      - customer_name
+      - id
+      - sale_number
+      - state
+      - uses
+      - valid_until
+    GiftCardInput:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        method_id:
+          type: string
+          format: uuid
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        valid_until:
+          type: string
+          format: date
+        tendered:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        change_currency:
+          type: string
+          maxLength: 3
+      required:
+      - amount
+      - customer_id
+      - method_id
+    GiftUse:
+      type: object
+      properties:
+        payment_number:
+          type: string
+        amount:
+          type: string
+        reversed:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - amount
+      - created_at
+      - payment_number
+      - reversed
     Group:
       type: object
       properties:
@@ -8376,6 +9585,19 @@ components:
           type: string
       required:
       - provisional_password
+    PatchedCashRegisterEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        currencies:
+          type: array
+          items:
+            type: string
+            maxLength: 3
+        active:
+          type: boolean
     PatchedCurrencyEdit:
       type: object
       properties:
@@ -8863,6 +10085,9 @@ components:
         phone:
           type: string
           maxLength: 30
+        code:
+          type: string
+          maxLength: 20
     PaymentInput:
       type: object
       properties:
@@ -8900,6 +10125,14 @@ components:
             $ref: '#/components/schemas/AllocationInput'
         oldest_first:
           type: boolean
+        tendered:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        change_currency:
+          type: string
+          maxLength: 3
       required:
       - amount
       - customer_id
@@ -8981,6 +10214,7 @@ components:
       - virement
       - cheque
       - mobile_money
+      - bon_cadeau
       type: string
       description: |-
         * `especes` - Cash
@@ -8988,6 +10222,7 @@ components:
         * `virement` - Transfer
         * `cheque` - Cheque
         * `mobile_money` - Mobile Money
+        * `bon_cadeau` - Gift Card
     PaymentRow:
       type: object
       properties:

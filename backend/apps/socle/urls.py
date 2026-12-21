@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import cash_views as till
 from . import invoice_views as billing
 from . import payment_views as cash
 from . import settings_views as config
@@ -127,4 +128,39 @@ urlpatterns = [
         billing.CreditNoteView.as_view(),
         name="socle-invoice-credit",
     ),
+    path("cash-registers", till.RegisterListView.as_view(), name="socle-cash-register-list"),
+    path("cash-registers/<uuid:pk>", till.RegisterDetailView.as_view(), name="socle-cash-register"),
+    path(
+        "cash-registers/<uuid:pk>/sessions", till.OpenSessionView.as_view(), name="socle-cash-open"
+    ),
+    path("cash-sessions", till.SessionListView.as_view(), name="socle-cash-session-list"),
+    path(
+        "cash-sessions/current",
+        till.CurrentSessionView.as_view(),
+        name="socle-cash-session-current",
+    ),
+    path("cash-sessions/<uuid:pk>", till.SessionDetailView.as_view(), name="socle-cash-session"),
+    path(
+        "cash-sessions/<uuid:pk>/movements", till.MovementView.as_view(), name="socle-cash-movement"
+    ),
+    path(
+        "cash-sessions/<uuid:pk>/start-closing",
+        till.StartClosingView.as_view(),
+        name="socle-cash-start-closing",
+    ),
+    path("cash-sessions/<uuid:pk>/close", till.CloseSessionView.as_view(), name="socle-cash-close"),
+    path(
+        "cash-sessions/<uuid:pk>/validate",
+        till.ValidateSessionView.as_view(),
+        name="socle-cash-validate",
+    ),
+    path(
+        "cash-sessions/<uuid:pk>/force-closing",
+        till.ForceClosingView.as_view(),
+        name="socle-cash-force-closing",
+    ),
+    path("payments/change", till.ChangePreviewView.as_view(), name="socle-payment-change"),
+    path("gift-cards", till.GiftCardListView.as_view(), name="socle-gift-card-list"),
+    path("gift-cards/lookup", till.GiftCardLookupView.as_view(), name="socle-gift-card-lookup"),
+    path("gift-cards/<uuid:pk>", till.GiftCardDetailView.as_view(), name="socle-gift-card"),
 ]

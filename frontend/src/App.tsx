@@ -17,7 +17,9 @@ import { ProfilePage } from '@/features/account/ProfilePage'
 import { useMe, type Me } from '@/features/auth/api'
 import { DemoPage } from '@/features/demo/DemoPage'
 import { ApprovalsPage, TemplatesPage } from '@/features/socle/BillingAdminPages'
+import { CashPage, CashValidationPage } from '@/features/socle/CashPages'
 import { CurrenciesPage } from '@/features/socle/CurrenciesPage'
+import { GiftCardsPage } from '@/features/socle/GiftCardsPage'
 import { InvoicePage } from '@/features/socle/InvoicePage'
 import { InvoicesPage } from '@/features/socle/InvoicesPage'
 import {
@@ -102,6 +104,9 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/encaissements/:id', PaymentPage],
   ['/moyens-paiement', PaymentMethodsPage],
   ['/remboursements', RefundRequestsPage],
+  ['/caisse', CashPage],
+  ['/caisses-a-valider', CashValidationPage],
+  ['/bons-cadeaux', GiftCardsPage],
   ['/factures/:id', InvoicePage],
   ['/approbations', ApprovalsPage],
   ['/modeles-documents', TemplatesPage],

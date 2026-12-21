@@ -187,7 +187,10 @@
       "templates": "Modèles de documents",
       "payments": "Encaissements",
       "paymentMethods": "Moyens de paiement",
-      "refunds": "Remboursements à approuver"
+      "refunds": "Remboursements à approuver",
+      "cash": "Ma caisse",
+      "cashValidation": "Caisses à valider",
+      "giftCards": "Bons cadeaux"
     }
   },
   "context": {
@@ -308,7 +311,11 @@
       "etablissement": "établissement"
     },
     "paymentDays": "Délai de paiement par défaut (jours)",
-    "refundThreshold": "Seuil d'approbation d'un remboursement (devise principale)"
+    "refundThreshold": "Seuil d'approbation d'un remboursement (devise principale)",
+    "cashDiscrepancyThreshold": "Seuil d'écart de caisse exigeant un motif (devise principale)",
+    "blindCount": "Comptage de caisse à l'aveugle",
+    "maxSessionHours": "Durée maximale d'une session de caisse ouverte (heures)",
+    "cashReceiptThreshold": "Montant de retrait ou de dépense exigeant un justificatif"
   },
   "sequences": {
     "title": "Numérotation",
@@ -701,12 +708,20 @@
       "bank": "Banque",
       "cheque_date": "Date du chèque",
       "operator": "Opérateur",
-      "phone": "Numéro du payeur"
+      "phone": "Numéro du payeur",
+      "code": "Code du bon cadeau",
+      "tendered": "Montant remis",
+      "change": "Monnaie rendue",
+      "change_currency": "Devise de la monnaie rendue"
     },
-    "released": "libéré par avoir ou contrepassation, redevenu crédit"
+    "released": "libéré par avoir ou contrepassation, redevenu crédit",
+    "tendered": "Montant remis par le client",
+    "changeCurrency": "Rendre la monnaie en",
+    "changeToGive": "Monnaie à rendre : {{value}}",
+    "rate": "taux {{rate}}"
   },
   "paymentMethods": {
-    "intro": "Chaque moyen a une devise : pour encaisser des francs et des dollars par mobile money, créez deux moyens. Les espèces exigent une session de caisse ouverte (lot à venir).",
+    "intro": "Chaque moyen a une devise : pour encaisser des francs et des dollars par mobile money, créez deux moyens. Les espèces passent par la session de caisse du caissier.",
     "add": "Ajouter un moyen",
     "code": "Code",
     "name": "Nom",
@@ -725,7 +740,8 @@
       "carte": "Carte",
       "virement": "Virement",
       "cheque": "Chèque",
-      "mobile_money": "Mobile money"
+      "mobile_money": "Mobile money",
+      "bon_cadeau": "Bon cadeau"
     }
   },
   "account": {
@@ -775,5 +791,83 @@
     "refundInfo": "Remboursement par le moyen d'origine, sur la part libre de l'encaissement ({{value}}). Pour rembourser une facture réglée, créez d'abord un avoir.",
     "refundReference": "Référence du remboursement (virement, transaction)",
     "pendingApproval": "Montant au-dessus du seuil : la demande est envoyée à un responsable, qui doit l'approuver."
+  },
+  "cash": {
+    "noRegister": "Aucune caisse n'est paramétrée pour cet établissement (écran Moyens de paiement).",
+    "open": "Ouvrir ma caisse",
+    "register": "Caisse",
+    "heldBy": "tenue par {{name}}",
+    "floatInfo": "Saisissez le fonds de caisse par devise.",
+    "float": "Fonds en {{currency}}",
+    "fromPrevious": "Reprendre le comptage de la session précédente (passation)",
+    "openNow": "Ouvrir la session",
+    "statuses": {
+      "ouverte": "Ouverte",
+      "en_cloture": "En clôture",
+      "fermee": "Fermée",
+      "validee": "Validée"
+    },
+    "openedAt": "ouverte le {{date}}",
+    "otherMethods": "Hors tiroir (carte, virement, mobile money…)",
+    "addMovement": "Dépôt, retrait ou dépense",
+    "record": "Enregistrer",
+    "kind": "Type",
+    "kinds": {
+      "encaissement": "Encaissement",
+      "rendu": "Monnaie rendue",
+      "remboursement": "Remboursement",
+      "contrepassation": "Contrepassation",
+      "depot": "Dépôt",
+      "retrait": "Retrait",
+      "depense": "Dépense de petite caisse"
+    },
+    "receiptRef": "Justificatif (n° de pièce)",
+    "startClosing": "Passer en clôture",
+    "confirmClosing": "Passer en clôture ? Plus aucun mouvement ne sera possible dans cette session.",
+    "count": "Comptage",
+    "blindInfo": "Comptez le tiroir devise par devise. Le montant attendu s'affichera après la saisie.",
+    "countInfo": "Comptez le tiroir devise par devise.",
+    "counted": "Compté en {{currency}}",
+    "discrepancyReason": "Motif de l'écart (obligatoire au-delà du seuil)",
+    "close": "Fermer la session",
+    "floatShort": "Fonds",
+    "expected": "Attendu",
+    "countedShort": "Compté",
+    "difference": "Écart",
+    "hidden": "masqué",
+    "noMovement": "Aucun mouvement pour l'instant.",
+    "movements": "Mouvements",
+    "history": "Mes sessions récentes",
+    "withDifference": "avec écart",
+    "nothingToValidate": "Aucune session en cours ni à valider.",
+    "forgotten": "oubliée",
+    "reasonGiven": "Motif de l'écart : {{reason}}",
+    "validate": "Valider la session",
+    "validationNote": "Note de validation",
+    "forceClosing": "Forcer la clôture",
+    "registers": "Caisses",
+    "addRegister": "Ajouter une caisse",
+    "mainCurrency": "Devise principale",
+    "otherCurrencies": "Autres devises acceptées (séparées par des virgules)"
+  },
+  "giftCards": {
+    "intro": "La vente d'un bon est un encaissement qui crée une dette envers le porteur ; son usage se fait comme moyen de paiement « bon cadeau ».",
+    "sell": "Vendre un bon",
+    "sellNow": "Vendre le bon",
+    "code": "Code",
+    "none": "Aucun bon cadeau.",
+    "balance": "solde {{value}} sur {{total}}",
+    "until": "valable jusqu'au {{date}}",
+    "states": {
+      "actif": "Actif",
+      "epuise": "Épuisé",
+      "expire": "Expiré",
+      "annule": "Annulé"
+    },
+    "soldBy": "Vendu par l'encaissement {{number}}",
+    "unused": "Jamais utilisé.",
+    "buyer": "Acheteur",
+    "findBuyer": "Rechercher l'acheteur",
+    "validUntil": "Valable jusqu'au (par défaut : un an)"
   }
 }

@@ -23,6 +23,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0010](decisions/0010-socle-factures.md) | Socle : factures (L3) | Émission en une transaction ; facture émise immuable (service + déclencheurs SQL) ; antidatage encadré ; remises au-delà du plafond approuvées par une autre personne ; PDF unique et chiffré ; modèles versionnés ; certification prévue, non branchée |
 | [0011](decisions/0011-socle-encaissements.md) | Socle : encaissements (L4) | Moyens par établissement et par devise ; encaissement jamais supprimé ni modifié ; clé d'idempotence obligatoire ; affectations plafonnées par la base ; acomptes et compte client ; reçu PDF ; espèces refusées jusqu'aux caisses (L6) |
 | [0012](decisions/0012-socle-avoirs-remboursements.md) | Socle : avoirs et remboursements (L5) | Avoir aux montants et taux d'origine, plafonné par la base ; excédent payé libéré en crédit par des affectations négatives ; contrepassation le jour même ou chèque impayé ; remboursement de la seule part libre, approbation d'un autre responsable au-delà du seuil |
+| [0013](decisions/0013-socle-caisses-bons.md) | Socle : caisses et bons cadeaux (L6) | Session par caissier et par caisse garantie par la base ; mouvements signés en ajout seul ; comptage à l'aveugle, écart motivé, validation par un autre ; espèces liées à la session du caissier, rendu dans une autre devise ; bon = passif, solde recalculé et plafonné par la base |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
@@ -69,3 +70,4 @@ Les décisions S1 à S9 des spécifications du Socle sont reprises telles quelle
 | Taille du paquet frontend (avertissement de Vite au-delà de 500 kB) | Constaté au build |
 | Règlement de factures de plusieurs établissements par un seul encaissement | 0011 |
 | Facture partagée entre payeurs (section 5.5, E47), absente du plan des lots | 0012 |
+| Sort du solde des bons cadeaux expirés (produit ou dette) | 0013, comptable |

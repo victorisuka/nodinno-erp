@@ -512,6 +512,7 @@ class PaymentMethod(TenantModel):
         TRANSFER = "virement"
         CHEQUE = "cheque"
         MOBILE_MONEY = "mobile_money"
+        GIFT_CARD = "bon_cadeau"
 
     establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
     code = models.CharField(max_length=30)
@@ -571,6 +572,10 @@ class Payment(TenantModel):
     validated_at = models.DateTimeField(null=True, blank=True)
     validated_by = models.ForeignKey(
         "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Session de caisse du caissier au moment de l'encaissement (section 7).
+    cash_session = models.ForeignKey(
+        "CashSession", null=True, blank=True, on_delete=models.PROTECT, related_name="payments"
     )
     receipt = models.ForeignKey(
         "core.StoredFile", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
@@ -663,3 +668,190 @@ class PaymentAllocation(TenantModel):
 
     def __str__(self):
         return f"{self.payment_id} → {self.invoice_id}"
+
+
+class CashRegister(TenantModel):
+    """Caisse : poste ou tiroir d'un établissement, avec ses devises (section 7.1)."""
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    code = models.CharField(max_length=30)
+    name = models.CharField(max_length=100)
+    currency = models.CharField(max_length=3)  # Devise principale du tiroir.
+    currencies = models.JSONField(default=list)  # Devises acceptées, la principale comprise.
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="cash_register_org_id"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "code"], name="cash_register_code"
+            ),
+        ]
+
+    def __str__(self):
+        return self.code
+
+
+class CashSession(TenantModel):
+    """Période de travail d'un caissier sur une caisse, du fonds au comptage (section 7.2)."""
+
+    class Status(models.TextChoices):
+        OPEN = "ouverte"
+        CLOSING = "en_cloture"
+        CLOSED = "fermee"
+        VALIDATED = "validee"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    register = models.ForeignKey(CashRegister, on_delete=models.PROTECT, related_name="sessions")
+    opened_by = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
+    status = models.CharField(max_length=20, choices=Status, default=Status.OPEN)
+    opened_at = models.DateTimeField()
+    closing_at = models.DateTimeField(null=True, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    # Passation : la session précédente dont le comptage sert de fonds de départ.
+    previous = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    discrepancy_reason = models.CharField(max_length=300, blank=True)
+    forced_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    validated_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    validated_at = models.DateTimeField(null=True, blank=True)
+    validation_note = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="cash_session_org_id"),
+            # RG-CAI-01 : une seule session en cours par caisse.
+            models.UniqueConstraint(
+                fields=["organisation", "register"],
+                condition=models.Q(status__in=["ouverte", "en_cloture"]),
+                name="cash_session_one_per_register",
+            ),
+            # RG-CAI-02 : un caissier, une session ouverte par établissement.
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "opened_by"],
+                condition=models.Q(status="ouverte"),
+                name="cash_session_one_per_cashier",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.register_id} {self.status}"
+
+
+class CashCount(TenantModel):
+    """Par devise : fonds de départ, attendu, compté et écart (section 7.3)."""
+
+    session = models.ForeignKey(CashSession, on_delete=models.PROTECT, related_name="counts")
+    currency = models.CharField(max_length=3)
+    opening_float = models.DecimalField(max_digits=18, decimal_places=4)
+    expected = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    counted = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    difference = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "session", "currency"], name="cash_count_currency"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(opening_float__gte=0)
+                & (models.Q(counted__isnull=True) | models.Q(counted__gte=0)),
+                name="cash_count_not_negative",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.session_id} {self.currency}"
+
+
+class CashMovement(TenantModel):
+    """Entrée (positive) ou sortie (négative) du tiroir ; jamais modifié (RG-CAI-05)."""
+
+    class Kind(models.TextChoices):
+        PAYMENT = "encaissement"
+        CHANGE = "rendu"
+        REFUND = "remboursement"
+        REVERSAL = "contrepassation"
+        DEPOSIT = "depot"
+        WITHDRAWAL = "retrait"
+        EXPENSE = "depense"
+
+    session = models.ForeignKey(CashSession, on_delete=models.PROTECT, related_name="movements")
+    kind = models.CharField(max_length=20, choices=Kind)
+    amount = models.DecimalField(max_digits=18, decimal_places=4)
+    currency = models.CharField(max_length=3)
+    reason = models.CharField(max_length=300, blank=True)
+    # Justificatif d'un retrait ou d'une dépense (RG-CAI-08).
+    reference = models.CharField(max_length=100, blank=True)
+    payment = models.ForeignKey(
+        Payment, null=True, blank=True, on_delete=models.PROTECT, related_name="cash_movements"
+    )
+    idempotency_key = models.CharField(max_length=100, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "idempotency_key"],
+                condition=~models.Q(idempotency_key=""),
+                name="cash_movement_idempotency",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(kind__in=["encaissement", "depot"], amount__gt=0)
+                    | models.Q(
+                        kind__in=["rendu", "remboursement", "retrait", "depense"], amount__lt=0
+                    )
+                    | (models.Q(kind="contrepassation") & ~models.Q(amount=0))
+                ),
+                name="cash_movement_sign",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.kind} {self.amount} {self.currency}"
+
+
+class GiftCard(TenantModel):
+    """Bon cadeau : sa vente crée un passif, son usage est un moyen de paiement (6.6)."""
+
+    code = models.CharField(max_length=20)
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    customer = models.ForeignKey(
+        Customer, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    amount = models.DecimalField(max_digits=18, decimal_places=4)
+    currency = models.CharField(max_length=3)
+    valid_until = models.DateField()
+    sale_payment = models.ForeignKey(Payment, on_delete=models.PROTECT, related_name="+")
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="gift_card_org_id"),
+            models.UniqueConstraint(fields=["organisation", "code"], name="gift_card_code"),
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name="gift_card_positive"),
+        ]
+
+    def __str__(self):
+        return self.code
+
+
+class GiftCardUse(TenantModel):
+    """Part d'un bon utilisée par un encaissement ; le solde se recalcule, rien ne s'efface."""
+
+    card = models.ForeignKey(GiftCard, on_delete=models.PROTECT, related_name="uses")
+    payment = models.ForeignKey(Payment, on_delete=models.PROTECT, related_name="gift_uses")
+    amount = models.DecimalField(max_digits=18, decimal_places=4)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name="gift_card_use_positive")
+        ]
+
+    def __str__(self):
+        return f"{self.card_id} {self.amount}"

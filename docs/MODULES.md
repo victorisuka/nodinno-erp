@@ -50,7 +50,7 @@ Fin de souscription : 30 jours de lecture seule, puis inactif (calculé à la le
 | Fichiers | Stockage chiffré, empreinte SHA-256 | `files` |
 | E-mails | Envoi par Celery | `mail` |
 
-Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 6`) : Administrateur Organisation
+Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 7`) : Administrateur Organisation
 (tout le catalogue, verrouillé), Directeur, Réceptionniste, Comptable, Magasinier, Serveur,
 Technicien. `manage.py mettre_a_jour_roles_modeles` met à jour les rôles non modifiés.
 
@@ -70,9 +70,9 @@ français (`customer` = client, `invoice` = facture).
 | L1 | Clients : fiche, contacts, adresses, données sensibles chiffrées, doublons, client de passage, archivage, anonymisation | Livré |
 | L2 | Devises, taux de change, familles de vente, taxes datées, exonérations, calcul des taxes, profil pays RDC | Livré |
 | L3 | Factures : brouillon, émission, numérotation, immuabilité, antidatage, remises et approbation, PDF, modèles de documents | Livré |
-| L4 | Encaissements, affectations, acomptes, compte client, reçu, clé d'idempotence | Livré (espèces refusées jusqu'à L6) |
-| L5 | Avoirs, remboursements, contrepassations | Livré (espèces refusées jusqu'à L6) |
-| L6 | Sessions de caisse, espèces multi-devises, bons cadeaux | À faire |
+| L4 | Encaissements, affectations, acomptes, compte client, reçu, clé d'idempotence | Livré |
+| L5 | Avoirs, remboursements, contrepassations | Livré |
+| L6 | Sessions de caisse, espèces multi-devises, bons cadeaux | Livré |
 | L7 | Événements publiés, rapprochement, fusion de clients, adaptateur de certification | À faire |
 
 Le PMS a besoin au minimum de L1 à L4 ; le POS ajoute L6 (spécifications du Socle).
@@ -87,17 +87,24 @@ Services exposés aux modules :
   `decide`, `render_pdf`, `continuity`.
 - `services/payments.py` : `record` (enregistrer_paiement, poster_acompte), `validate`,
   `allocate`, `release`, `reverse`, `refund`, `decide_refund`, `account`, `statement`,
-  `cash_session_open` (session_ouverte, branché en L6).
+  rendu de monnaie en espèces.
+- `services/cash.py` : caisses, `open`, `current` (session_ouverte), `add_movement`,
+  `start_closing`, `close`, `validate`, `expected`, `open_sessions` (pour le PMS).
+- `services/gift_cards.py` : `sell`, `find`, `balance`, `redeem` (via un encaissement).
 - `services/invoices.py` : `credit` (avoir sur une facture émise).
 
 Permissions : `customer.*` (view, create, edit, sensitive, merge, anonymise), `invoice.*`
 (view, create, cancel, discount à plafond, issue, backdate), `document_template.manage`,
 `tax.manage`, `currency.manage`, `payment.*` (view, create, reverse, refund),
-`payment_method.manage`, `credit_note.create`.
-Paramètres : `socle.payment_days` (30 par défaut), `socle.refund_approval_threshold` (100).
+`payment_method.manage`, `credit_note.create`, `cash.use`, `cash.validate`,
+`gift_card.manage`.
+Paramètres : `socle.payment_days` (30 par défaut), `socle.refund_approval_threshold` (100),
+`socle.cash_discrepancy_threshold` (5), `socle.blind_count` (oui), `socle.max_session_hours`
+(24), `socle.cash_receipt_threshold` (50).
 Numérotations : `invoice` et `credit_note` (fiscales), `payment` (`ENC-…`).
 Écrans : `/clients`, `/factures`, `/encaissements`, `/approbations`, `/modeles-documents`,
-`/moyens-paiement`, `/remboursements`, `/taxes`, `/devises`.
+`/moyens-paiement`, `/remboursements`, `/caisse`, `/caisses-a-valider`, `/bons-cadeaux`,
+`/taxes`, `/devises`.
 
 ## Module fictif `demo` (`apps/demo`)
 

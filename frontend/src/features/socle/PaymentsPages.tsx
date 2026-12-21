@@ -15,7 +15,7 @@ type Account = components['schemas']['Account']
 type Page = { count: number; next: string | null; results: Row[] }
 
 const STATUSES = ['saisi', 'valide', 'partiellement_affecte', 'affecte', 'contrepasse', 'rembourse']
-const KINDS = ['carte', 'virement', 'cheque', 'mobile_money', 'especes']
+const KINDS = ['carte', 'virement', 'cheque', 'mobile_money', 'especes', 'bon_cadeau']
 
 function NeedEstablishment({ title }: { title: string }) {
   const { t } = useTranslation()
@@ -247,6 +247,7 @@ export function PaymentMethodsPage() {
         <Field name="max_amount" type="number" min="0" step="0.01" label={t('paymentMethods.maxAmount')} />
         <label className="flex gap-2"><input type="checkbox" name="comment_required" /> {t('paymentMethods.commentRequired')}</label>
       </Form>
+      <RegistersSection />
     </AdminPage>
   )
 }
@@ -344,5 +345,49 @@ export function RefundRequestsPage() {
       </ul>
       <ErrorMessage error={decide.error} />
     </AdminPage>
+  )
+}
+
+type CashRegister = components['schemas']['CashRegister']
+
+/** Caisses de l'établissement : chacune a sa devise principale et ses devises acceptées (7.1). */
+function RegistersSection() {
+  const { t } = useTranslation()
+  const registers = useHereQuery<CashRegister[]>('socle/cash-registers?all=1')
+  const create = useOrgMutation<CashRegister, Record<string, string>>((v) => ({
+    path: 'socle/cash-registers',
+    here: true,
+    body: {
+      code: v.code,
+      name: v.name,
+      currency: v.currency,
+      currencies: (v.currencies ?? '').split(',').map((c) => c.trim()).filter(Boolean),
+    },
+  }))
+  const toggle = useOrgMutation<CashRegister, CashRegister>((r) => ({
+    path: `socle/cash-registers/${r.id}`,
+    method: 'PATCH',
+    here: true,
+    body: { active: !r.active },
+  }))
+  return (
+    <section className="space-y-3">
+      <h2 className="text-lg font-medium">{t('cash.registers')}</h2>
+      <ul className="divide-y">
+        {registers.data?.map((r) => (
+          <li key={r.id} className="flex items-center justify-between py-2">
+            <span><strong>{r.code}</strong> · {r.name} · {r.currencies.join(', ')}{!r.active && ` · ${t('paymentMethods.inactive')}`}</span>
+            <Button onClick={() => toggle.mutate(r)}>{t(r.active ? 'paymentMethods.disable' : 'paymentMethods.enable')}</Button>
+          </li>
+        ))}
+      </ul>
+      <ErrorMessage error={toggle.error} />
+      <Form onSubmit={create.mutate} pending={create.isPending} error={create.error} submit={t('cash.addRegister')}>
+        <Field name="code" label={t('paymentMethods.code')} required />
+        <Field name="name" label={t('paymentMethods.name')} required />
+        <Field name="currency" label={t('cash.mainCurrency')} defaultValue="USD" required />
+        <Field name="currencies" label={t('cash.otherCurrencies')} placeholder="CDF" />
+      </Form>
+    </section>
   )
 }
