@@ -8,7 +8,7 @@ import datetime
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, models, transaction
 from django.utils import timezone
 
 from apps.core.errors_identity import Refused
@@ -498,3 +498,171 @@ def continuity(establishment_id=None) -> list[dict]:
             }
         )
     return report
+
+
+# Avoirs (section 5.6, workflow 9.2).
+
+CREDITABLE = (Status.ISSUED, Status.PARTIALLY_PAID, Status.PAID)
+
+
+def _credited_so_far(line):
+    """Quantité, montants et taxes déjà crédités sur une ligne d'origine."""
+    rows = InvoiceLine.objects.filter(original_line=line).exclude(invoice__status=Status.DRAFT)
+    done = {"quantity": Decimal(0), "total_ht": Decimal(0), "total": Decimal(0), "taxes": {}}
+    for row in rows.prefetch_related("taxes"):
+        done["quantity"] += row.quantity
+        done["total_ht"] += row.total_ht
+        done["total"] += row.total
+        for tax in row.taxes.all():
+            done["taxes"][tax.tax_code] = done["taxes"].get(tax.tax_code, Decimal(0)) + tax.amount
+    return done
+
+
+def credit(invoice_id, *, reason, lines=None) -> Invoice:
+    """Émet un avoir sur une facture émise : lignes et quantités choisies, motif obligatoire.
+
+    `lines` : [{"line_id", "quantity"}] ; sans liste, tout ce qui reste à créditer. Les
+    montants et taxes viennent de la facture d'origine, jamais d'un taux du jour ; la dernière
+    part reprend exactement le reste. Sur une facture déjà payée, l'excédent revient aux
+    encaissements comme crédit du client, à rembourser ou à réutiliser.
+    """
+    from . import payments
+
+    reason = (reason or "").strip()
+    if not reason:
+        raise Refused("Le motif de l'avoir est obligatoire.", code="MOTIF_OBLIGATOIRE")
+    with transaction.atomic():
+        original = _locked(invoice_id)
+        if original.kind != Invoice.Kind.INVOICE or original.status not in CREDITABLE:
+            raise Refused(
+                "Seule une facture émise et non annulée se crédite.", code="AVOIR_IMPOSSIBLE"
+            )
+        by_id = {str(line.pk): line for line in original.lines.prefetch_related("taxes")}
+        wanted = [{"line_id": pk, "quantity": None} for pk in by_id] if lines is None else lines
+        plan = []
+        for item in wanted:
+            line = by_id.get(str(item["line_id"]))
+            if line is None:
+                raise Refused("Ligne inconnue sur cette facture.", code="AVOIR_IMPOSSIBLE")
+            done = _credited_so_far(line)
+            remaining = line.quantity - done["quantity"]
+            quantity = remaining if item.get("quantity") is None else Decimal(item["quantity"])
+            if quantity <= 0 and item.get("quantity") is None:
+                continue
+            if quantity <= 0 or quantity > remaining:
+                raise Refused(
+                    f"« {line.label} » : {remaining.normalize():f} au plus à créditer.",
+                    code="AVOIR_SUPERIEUR_FACTURE",
+                )
+            plan.append((line, quantity, done, quantity == remaining))
+        if not plan:
+            raise Refused("Rien à créditer sur cette facture.", code="AVOIR_SUPERIEUR_FACTURE")
+
+        establishment = original.establishment
+        note = Invoice.objects.create(
+            kind=Invoice.Kind.CREDIT_NOTE,
+            legal_entity_id=original.legal_entity_id,
+            establishment=establishment,
+            customer_id=original.customer_id,
+            currency=original.currency,
+            main_currency=original.main_currency,
+            exchange_rate=original.exchange_rate,
+            language=original.language,
+            original_invoice=original,
+            reason=reason[:300],
+        )
+        code = original.currency
+        for position, (line, quantity, done, last) in enumerate(plan, start=1):
+            ratio = quantity / line.quantity
+
+            def part(full, already, ratio=ratio, last=last):
+                return full - already if last else money.quantize(full * ratio, code)
+
+            row = InvoiceLine.objects.create(
+                invoice=note,
+                position=position,
+                original_line=line,
+                label=line.label,
+                quantity=quantity,
+                unit=line.unit,
+                unit_price=line.unit_price,
+                discount_percent=line.discount_percent,
+                discount_amount=money.quantize(line.discount_amount * ratio, code),
+                family=line.family,
+                total_ht=part(line.total_ht, done["total_ht"]),
+                total=part(line.total, done["total"]),
+            )
+            row.total_tax = row.total - row.total_ht
+            row.save(update_fields=["total_tax"])
+            for tax in line.taxes.all():
+                InvoiceLineTax.objects.create(
+                    line=row,
+                    tax_code=tax.tax_code,
+                    tax_name=tax.tax_name,
+                    kind=tax.kind,
+                    mode=tax.mode,
+                    rate=tax.rate,  # Le taux d'origine, jamais celui du jour (RG-TAX-02).
+                    amount=part(tax.amount, done["taxes"].get(tax.tax_code, Decimal(0))),
+                )
+        totals = note.lines.aggregate(ht=models.Sum("total_ht"), ttc=models.Sum("total"))
+        note.total_ht, note.total = totals["ht"], totals["ttc"]
+        note.total_tax = note.total - note.total_ht
+        if payments.credited(original) + note.total > original.total:
+            raise Refused(
+                "Le total des avoirs dépasserait celui de la facture.",
+                code="AVOIR_SUPERIEUR_FACTURE",
+            )
+        day = _today(establishment)
+        number, value, period = sequences.take(establishment.pk, "credit_note", day=day)
+        note.number, note.number_value, note.series_period = number, value, period
+        note.issue_date = day
+        note.customer_snapshot = original.customer_snapshot
+        note.legal_snapshot = original.legal_snapshot
+        template = (
+            DocumentTemplate.objects.filter(
+                legal_entity_id=original.legal_entity_id,
+                doc_type=Invoice.Kind.CREDIT_NOTE,
+                language=note.language,
+            )
+            .order_by("-version")
+            .first()
+        )
+        note.template_version = template.version if template else None
+        note.certification_status = (
+            Invoice.Certification.PENDING
+            if CERTIFICATION_ADAPTER
+            else Invoice.Certification.NOT_REQUIRED
+        )
+        note.status = Status.ISSUED
+        note.pdf_status = Invoice.PdfStatus.PENDING
+        note.save()
+
+        # Facture déjà payée au-delà de son nouveau dû : l'excédent redevient un crédit.
+        excess = payments.paid(original) - (original.total - payments.credited(original))
+        if excess > 0:
+            payments.release(original, excess, credit_note=note)
+        payments.refresh_invoice(original)
+        audit.record(
+            "invoice.credit",
+            note,
+            after={
+                "number": number,
+                "invoice": original.number,
+                "total": str(note.total),
+                "reason": note.reason,
+                "released": str(max(excess, Decimal(0))),
+            },
+        )
+        events.emit(
+            "credit_note.issued",
+            payload={"invoice_id": str(original.pk), "credit_note_id": str(note.pk)},
+        )
+        organisation_id, note_id = str(note.organisation_id), str(note.pk)
+
+        def render_later():
+            from ..tasks import render_invoice_pdf
+
+            render_invoice_pdf.delay(note_id, organisation_id=organisation_id)
+
+        transaction.on_commit(render_later)
+    return note

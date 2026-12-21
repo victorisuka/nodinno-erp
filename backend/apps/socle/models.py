@@ -357,6 +357,8 @@ class Invoice(TenantModel):
     issue_date = models.DateField(null=True, blank=True)
     due_date = models.DateField(null=True, blank=True)
     backdate_reason = models.CharField(max_length=200, blank=True)
+    # Motif obligatoire d'un avoir (section 5.6).
+    reason = models.CharField(max_length=300, blank=True)
     # Objet d'origine (séjour, addition, devis) : facturé une seule fois (RG-FAC-12).
     origin_type = models.CharField(max_length=40, blank=True)
     origin_id = models.CharField(max_length=64, blank=True)
@@ -408,6 +410,10 @@ class Invoice(TenantModel):
 class InvoiceLine(TenantModel):
     invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="lines")
     position = models.PositiveSmallIntegerField()
+    # Ligne de la facture d'origine qu'une ligne d'avoir crédite.
+    original_line = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="credits"
+    )
     label = models.CharField(max_length=200)
     quantity = models.DecimalField(max_digits=18, decimal_places=4)
     unit = models.CharField(max_length=20, blank=True)
@@ -485,6 +491,13 @@ class ApprovalRequest(TenantModel):
     )
     decided_at = models.DateTimeField(null=True, blank=True)
     note = models.CharField(max_length=300, blank=True)
+    # Ce qu'il faut pour exécuter l'action une fois accordée (remboursement : clé, référence).
+    details = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="approval_request_org_id")
+        ]
 
     def __str__(self):
         return f"{self.kind} {self.status}"
@@ -579,8 +592,44 @@ class Payment(TenantModel):
         return self.number
 
 
+class PaymentOperation(TenantModel):
+    """Contrepassation ou remboursement : une ligne qui s'ajoute, jamais modifiée (12.2)."""
+
+    class Kind(models.TextChoices):
+        REVERSAL = "contrepassation"
+        REFUND = "remboursement"
+
+    payment = models.ForeignKey(Payment, on_delete=models.PROTECT, related_name="operations")
+    kind = models.CharField(max_length=20, choices=Kind)
+    amount = models.DecimalField(max_digits=18, decimal_places=4)
+    reason = models.CharField(max_length=300)
+    reference = models.CharField(max_length=100, blank=True)
+    approval = models.ForeignKey(
+        ApprovalRequest, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    idempotency_key = models.CharField(max_length=100)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="payment_operation_org_id"),
+            models.UniqueConstraint(
+                fields=["organisation", "idempotency_key"], name="payment_operation_idempotency"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(amount__gt=0), name="payment_operation_positive"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.kind} {self.amount}"
+
+
 class PaymentAllocation(TenantModel):
-    """Part d'un encaissement imputée à une facture (décision S6) ; jamais modifiée."""
+    """Part d'un encaissement imputée à une facture (décision S6) ; jamais modifiée.
+
+    Une ligne négative libère tout ou partie d'une affectation (`release_of`) : avoir sur une
+    facture déjà payée, ou contrepassation de l'encaissement. On ajoute, on ne corrige pas.
+    """
 
     payment = models.ForeignKey(Payment, on_delete=models.PROTECT, related_name="allocations")
     invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="allocations")
@@ -588,13 +637,28 @@ class PaymentAllocation(TenantModel):
     amount = models.DecimalField(max_digits=18, decimal_places=4)
     invoice_amount = models.DecimalField(max_digits=18, decimal_places=4)
     rate = models.DecimalField(max_digits=20, decimal_places=10)
+    release_of = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="releases"
+    )
+    credit_note = models.ForeignKey(
+        Invoice, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    operation = models.ForeignKey(
+        PaymentOperation, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
 
     class Meta:
         constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "id"], name="payment_allocation_org_id"
+            ),
             models.CheckConstraint(
-                condition=models.Q(amount__gt=0, invoice_amount__gt=0),
-                name="payment_allocation_positive",
-            )
+                condition=(
+                    models.Q(amount__gt=0, invoice_amount__gt=0, release_of__isnull=True)
+                    | models.Q(amount__lt=0, invoice_amount__lt=0, release_of__isnull=False)
+                ),
+                name="payment_allocation_sign",
+            ),
         ]
 
     def __str__(self):

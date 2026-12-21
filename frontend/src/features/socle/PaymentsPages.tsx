@@ -127,11 +127,30 @@ export function PaymentPage() {
                 <li key={`${a.invoice_id}-${a.created_at}`}>
                   <Link className="underline" to={`/factures/${a.invoice_id}`}>{a.invoice_number}</Link> :{' '}
                   {amount(a.amount, p.currency)}
+                  {Number(a.amount) < 0 && ` (${t('payments.released')})`}
                   {a.invoice_currency !== p.currency && ` → ${amount(a.invoice_amount, a.invoice_currency)}`}
                 </li>
               ))}
             </ul>
           </section>
+
+          {p.operations.length > 0 && (
+            <section>
+              <h2 className="text-lg font-medium">{t('operations.title')}</h2>
+              <ul className="text-sm">
+                {p.operations.map((op) => (
+                  <li key={`${op.kind}-${op.created_at}`}>
+                    {t(`operations.kinds.${op.kind}`)} · {amount(op.amount, p.currency)} ·{' '}
+                    {new Date(op.created_at).toLocaleString('fr-FR')} · {op.reason}
+                    {op.reference && ` · ${op.reference}`}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {p.status !== 'contrepasse' && Number(p.refunded) === 0 && canHere('payment.reverse') && <ReverseForm payment={p} />}
+          {free > 0 && canHere('payment.refund') && <RefundForm payment={p} />}
 
           {p.status === 'saisi' && canHere('payment.create') && (
             <div className="space-y-2">
@@ -228,6 +247,102 @@ export function PaymentMethodsPage() {
         <Field name="max_amount" type="number" min="0" step="0.01" label={t('paymentMethods.maxAmount')} />
         <label className="flex gap-2"><input type="checkbox" name="comment_required" /> {t('paymentMethods.commentRequired')}</label>
       </Form>
+    </AdminPage>
+  )
+}
+
+type RefundResult = components['schemas']['RefundResult']
+type RefundRequest = components['schemas']['RefundRequest']
+
+/** Contrepassation : le jour même, ou chèque revenu impayé (section 6.5). */
+function ReverseForm({ payment }: { payment: Payment }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const [key] = useState(() => crypto.randomUUID())
+  const reverse = useOrgMutation<Payment, Record<string, string>>((v) => ({
+    path: `socle/payments/${payment.id}/reverse`,
+    here: true,
+    headers: { 'Idempotency-Key': key },
+    body: { reason: v.reason, unpaid_cheque: v.unpaid_cheque === 'on' },
+  }))
+  if (!open) return <Button className="bg-red-800" onClick={() => setOpen(true)}>{t('operations.reverse')}</Button>
+  return (
+    <div className="space-y-2 rounded border border-red-300 p-3">
+      <p className="text-sm">{t('operations.reverseInfo')}</p>
+      <Form onSubmit={(v) => { if (window.confirm(t('operations.confirmReverse'))) reverse.mutate(v) }}
+        pending={reverse.isPending} error={reverse.error} submit={t('operations.reverse')}>
+        <Field name="reason" label={t('operations.reason')} required />
+        {payment.method_kind === 'cheque' && (
+          <label className="flex gap-2"><input type="checkbox" name="unpaid_cheque" /> {t('operations.unpaidCheque')}</label>
+        )}
+      </Form>
+    </div>
+  )
+}
+
+/** E52 Remboursement : sur la part libre, par le moyen d'origine ; au-delà du seuil, approbation. */
+function RefundForm({ payment }: { payment: Payment }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const [key, setKey] = useState(() => crypto.randomUUID())
+  const [pending, setPending] = useState(false)
+  const refund = useOrgMutation<RefundResult, Record<string, string>>(
+    (v) => ({
+      path: `socle/payments/${payment.id}/refund`,
+      here: true,
+      headers: { 'Idempotency-Key': key },
+      body: { amount: v.amount, reason: v.reason, reference: v.reference ?? '' },
+    }),
+    (result) => {
+      setPending(result.status === 'en_attente')
+      setKey(crypto.randomUUID())
+      if (result.status === 'rembourse') setOpen(false)
+    },
+  )
+  if (!open) return <Button onClick={() => setOpen(true)}>{t('operations.refund')}</Button>
+  return (
+    <div className="space-y-2 rounded border border-neutral-300 p-3">
+      <p className="text-sm">{t('operations.refundInfo', { value: amount(payment.available, payment.currency) })}</p>
+      <Form onSubmit={refund.mutate} pending={refund.isPending} error={refund.error} submit={t('operations.refund')}>
+        <Field name="amount" type="number" min="0" step="0.01" max={payment.available} defaultValue={payment.available}
+          label={t('payments.amountIn', { currency: payment.currency })} required />
+        <Field name="reason" label={t('operations.reason')} required />
+        <Field name="reference" label={t('operations.refundReference')} />
+      </Form>
+      {pending && <p role="status">{t('operations.pendingApproval')}</p>}
+    </div>
+  )
+}
+
+/** Demandes de remboursement au-delà du seuil : qui demande n'approuve jamais (A4). */
+export function RefundRequestsPage() {
+  const { t } = useTranslation()
+  const { establishmentId } = useOrganisation()
+  const list = useHereQuery<RefundRequest[]>('socle/refund-requests')
+  const decide = useOrgMutation<RefundRequest, { id: string; action: string }>(({ id, action }) => ({
+    path: `socle/refund-requests/${id}/${action}`,
+    here: true,
+  }))
+  if (!establishmentId) return <NeedEstablishment title={t('menu.socle.refunds')} />
+  return (
+    <AdminPage title={t('menu.socle.refunds')} loading={list.isPending} error={list.error}>
+      {list.data?.length === 0 && <p>{t('approvals.none')}</p>}
+      <ul className="divide-y">
+        {list.data?.map((r) => (
+          <li key={r.id} className="space-y-1 py-2">
+            <p>
+              {amount(r.amount, r.currency)} · {r.customer_name} ·{' '}
+              <Link className="underline" to={`/encaissements/${r.object_id}`}>{r.payment_number}</Link>
+            </p>
+            <p className="text-sm text-neutral-600">{r.reason}</p>
+            <div className="flex gap-2">
+              <Button onClick={() => decide.mutate({ id: r.id, action: 'approve' })}>{t('approvals.approve')}</Button>
+              <Button className="bg-red-800" onClick={() => decide.mutate({ id: r.id, action: 'refuse' })}>{t('approvals.refuse')}</Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <ErrorMessage error={decide.error} />
     </AdminPage>
   )
 }

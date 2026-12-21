@@ -2045,6 +2045,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/socle/invoices/{id}/credit-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description E48 : avoir sur une facture émise (section 5.6). */
+        post: operations["socle_invoices_credit_notes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/socle/invoices/{id}/issue": {
         parameters: {
             query?: never;
@@ -2248,6 +2265,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/socle/payments/{id}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description E52 Remboursement : au-dessus du seuil, une demande part à un autre responsable. */
+        post: operations["socle_payments_refund_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/payments/{id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Contrepassation : le jour même, ou chèque impayé (section 6.5, RG-PAI-08). */
+        post: operations["socle_payments_reverse_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/socle/payments/{id}/validate": {
         parameters: {
             query?: never;
@@ -2267,6 +2318,81 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["socle_payments_validate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/refund-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_refund_requests_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/refund-requests/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_refund_requests_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/refund-requests/{id}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_refund_requests_refuse_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3073,6 +3199,26 @@ export interface components {
             origin_type: string;
             origin_id: string;
         };
+        CreditLineInput: {
+            /** Format: uuid */
+            line_id: string;
+            /** Format: decimal */
+            quantity: string;
+        };
+        CreditNoteInput: {
+            reason: string;
+            lines?: components["schemas"]["CreditLineInput"][];
+        };
+        CreditNoteRow: {
+            /** Format: uuid */
+            readonly id: string;
+            number?: string;
+            /** Format: date */
+            issue_date?: string | null;
+            /** Format: decimal */
+            total?: string;
+            reason?: string;
+        };
         Currency: {
             /** Format: uuid */
             readonly id: string;
@@ -3180,6 +3326,9 @@ export interface components {
          */
         CustomerStatusEnum: "actif" | "archive" | "fusionne" | "anonymise";
         DecisionInput: {
+            note?: string;
+        };
+        DecisionNote: {
             note?: string;
         };
         Document: {
@@ -3411,6 +3560,12 @@ export interface components {
             readonly lines: components["schemas"]["InvoiceLine"][];
             readonly discount_needed: string;
             readonly approval: string | null;
+            reason?: string;
+            /** Format: uuid */
+            readonly original_invoice_id: string | null;
+            original_number?: string;
+            readonly credited: string;
+            readonly credit_notes: components["schemas"]["CreditNoteRow"][];
         };
         InvoiceInput: {
             /** Format: uuid */
@@ -3427,6 +3582,10 @@ export interface components {
          */
         InvoiceKindEnum: "facture" | "avoir";
         InvoiceLine: {
+            /** Format: uuid */
+            readonly id: string;
+            /** @description Déjà crédité par des avoirs : la saisie d'un avoir ne peut pas dépasser le reste. */
+            readonly credited_quantity: string;
             position: number;
             label: string;
             /** Format: decimal */
@@ -3725,6 +3884,14 @@ export interface components {
             unread: number;
             results: components["schemas"]["Notification"][];
         };
+        Operation: {
+            kind: string;
+            amount: string;
+            reason: string;
+            reference: string;
+            /** Format: date-time */
+            created_at: string;
+        };
         Organisation: {
             /** Format: uuid */
             readonly id: string;
@@ -3981,6 +4148,8 @@ export interface components {
             /** Format: date-time */
             validated_at?: string | null;
             allocations: components["schemas"]["Allocation"][];
+            readonly operations: components["schemas"]["Operation"][];
+            readonly refunded: string;
         };
         PaymentDetails: {
             last4?: string;
@@ -4134,9 +4303,46 @@ export interface components {
         ReadInput: {
             ids?: string[];
         };
+        RefundInput: {
+            /** Format: decimal */
+            amount: string;
+            reason: string;
+            reference?: string;
+        };
+        RefundRequest: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            object_id: string;
+            readonly payment_number: string;
+            readonly customer_name: string;
+            readonly amount: string;
+            readonly currency: string;
+            reason?: string;
+            status?: components["schemas"]["ApprovalStatusEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /** @description Remboursement fait (`payment`), ou en attente d'approbation (`request`). */
+        RefundResult: {
+            status: components["schemas"]["RefundResultStatusEnum"];
+            payment?: components["schemas"]["Payment"];
+            request?: components["schemas"]["RefundRequest"];
+        };
+        /**
+         * @description * `rembourse` - rembourse
+         *     * `en_attente` - en_attente
+         * @enum {string}
+         */
+        RefundResultStatusEnum: "rembourse" | "en_attente";
         Reset: {
             token: string;
             password: string;
+        };
+        ReverseInput: {
+            reason: string;
+            /** @default false */
+            unpaid_cheque: boolean;
         };
         Revoked: {
             revoked: number;
@@ -7217,6 +7423,7 @@ export interface operations {
             query?: {
                 customer?: string;
                 from?: string;
+                kind?: string;
                 overdue?: boolean;
                 page?: number;
                 q?: string;
@@ -7373,6 +7580,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Approval"];
+                };
+            };
+        };
+    };
+    socle_invoices_credit_notes_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditNoteInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CreditNoteInput"];
+                "multipart/form-data": components["schemas"]["CreditNoteInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
                 };
             };
         };
@@ -7678,6 +7915,76 @@ export interface operations {
             };
         };
     };
+    socle_payments_refund_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RefundInput"];
+                "multipart/form-data": components["schemas"]["RefundInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundResult"];
+                };
+            };
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundResult"];
+                };
+            };
+        };
+    };
+    socle_payments_reverse_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReverseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReverseInput"];
+                "multipart/form-data": components["schemas"]["ReverseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
     socle_payments_validate_create: {
         parameters: {
             query?: never;
@@ -7698,6 +8005,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    socle_refund_requests_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundRequest"][];
+                };
+            };
+        };
+    };
+    socle_refund_requests_approve_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DecisionNote"];
+                "application/x-www-form-urlencoded": components["schemas"]["DecisionNote"];
+                "multipart/form-data": components["schemas"]["DecisionNote"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundRequest"];
+                };
+            };
+        };
+    };
+    socle_refund_requests_refuse_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DecisionNote"];
+                "application/x-www-form-urlencoded": components["schemas"]["DecisionNote"];
+                "multipart/form-data": components["schemas"]["DecisionNote"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundRequest"];
                 };
             };
         };

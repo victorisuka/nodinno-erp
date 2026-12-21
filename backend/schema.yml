@@ -3757,6 +3757,10 @@ paths:
         schema:
           type: string
       - in: query
+        name: kind
+        schema:
+          type: string
+      - in: query
         name: overdue
         schema:
           type: boolean
@@ -4004,6 +4008,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Approval'
+          description: ''
+  /api/v1/socle/invoices/{id}/credit-notes:
+    post:
+      operationId: socle_invoices_credit_notes_create
+      description: 'E48 : avoir sur une facture émise (section 5.6).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditNoteInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CreditNoteInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreditNoteInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
           description: ''
   /api/v1/socle/invoices/{id}/issue:
     post:
@@ -4469,6 +4517,112 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/v1/socle/payments/{id}/refund:
+    post:
+      operationId: socle_payments_refund_create
+      description: 'E52 Remboursement : au-dessus du seuil, une demande part à un
+        autre responsable.'
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RefundInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefundInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundResult'
+          description: ''
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundResult'
+          description: ''
+  /api/v1/socle/payments/{id}/reverse:
+    post:
+      operationId: socle_payments_reverse_create
+      description: 'Contrepassation : le jour même, ou chèque impayé (section 6.5,
+        RG-PAI-08).'
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReverseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReverseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReverseInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
   /api/v1/socle/payments/{id}/validate:
     post:
       operationId: socle_payments_validate_create
@@ -4507,6 +4661,141 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/v1/socle/refund-requests:
+    get:
+      operationId: socle_refund_requests_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RefundRequest'
+          description: ''
+  /api/v1/socle/refund-requests/{id}/approve:
+    post:
+      operationId: socle_refund_requests_approve_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionNote'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DecisionNote'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DecisionNote'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundRequest'
+          description: ''
+  /api/v1/socle/refund-requests/{id}/refuse:
+    post:
+      operationId: socle_refund_requests_refuse_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionNote'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DecisionNote'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DecisionNote'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundRequest'
           description: ''
   /api/v1/socle/sales-families:
     get:
@@ -6152,6 +6441,54 @@ components:
       - origin_type
       - payment_id
       - received_at
+    CreditLineInput:
+      type: object
+      properties:
+        line_id:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+      required:
+      - line_id
+      - quantity
+    CreditNoteInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreditLineInput'
+      required:
+      - reason
+    CreditNoteRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: string
+          maxLength: 60
+        issue_date:
+          type: string
+          format: date
+          nullable: true
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - id
     Currency:
       type: object
       properties:
@@ -6432,6 +6769,12 @@ components:
         * `fusionne` - Merged
         * `anonymise` - Anonymised
     DecisionInput:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 300
+    DecisionNote:
       type: object
       properties:
         note:
@@ -7024,10 +7367,30 @@ components:
           type: string
           nullable: true
           readOnly: true
+        reason:
+          type: string
+          maxLength: 300
+        original_invoice_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        original_number:
+          type: string
+        credited:
+          type: string
+          readOnly: true
+        credit_notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreditNoteRow'
+          readOnly: true
       required:
       - approval
       - balance_due
       - created_at
+      - credit_notes
+      - credited
       - currency
       - customer_id
       - customer_name
@@ -7036,6 +7399,7 @@ components:
       - id
       - legal_entity_id
       - lines
+      - original_invoice_id
       - overdue
       - paid
     InvoiceInput:
@@ -7069,6 +7433,15 @@ components:
     InvoiceLine:
       type: object
       properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        credited_quantity:
+          type: string
+          description: 'Déjà crédité par des avoirs : la saisie d''un avoir ne peut
+            pas dépasser le reste.'
+          readOnly: true
         position:
           type: integer
           maximum: 32767
@@ -7115,6 +7488,8 @@ components:
           items:
             $ref: '#/components/schemas/InvoiceLineTax'
       required:
+      - credited_quantity
+      - id
       - label
       - position
       - quantity
@@ -7793,6 +8168,26 @@ components:
       - previous
       - results
       - unread
+    Operation:
+      type: object
+      properties:
+        kind:
+          type: string
+        amount:
+          type: string
+        reason:
+          type: string
+        reference:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - amount
+      - created_at
+      - kind
+      - reason
+      - reference
     Organisation:
       type: object
       properties:
@@ -8419,6 +8814,14 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Allocation'
+        operations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Operation'
+          readOnly: true
+        refunded:
+          type: string
+          readOnly: true
       required:
       - allocations
       - amount
@@ -8434,7 +8837,9 @@ components:
       - method_kind
       - method_name
       - number
+      - operations
       - received_at
+      - refunded
       - status
     PaymentDetails:
       type: object
@@ -8814,6 +9219,81 @@ components:
           items:
             type: string
             format: uuid
+    RefundInput:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        reason:
+          type: string
+          maxLength: 300
+        reference:
+          type: string
+          maxLength: 100
+      required:
+      - amount
+      - reason
+    RefundRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        object_id:
+          type: string
+          format: uuid
+        payment_number:
+          type: string
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        amount:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          readOnly: true
+        reason:
+          type: string
+          maxLength: 300
+        status:
+          $ref: '#/components/schemas/ApprovalStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - currency
+      - customer_name
+      - id
+      - object_id
+      - payment_number
+    RefundResult:
+      type: object
+      description: Remboursement fait (`payment`), ou en attente d'approbation (`request`).
+      properties:
+        status:
+          $ref: '#/components/schemas/RefundResultStatusEnum'
+        payment:
+          $ref: '#/components/schemas/Payment'
+        request:
+          $ref: '#/components/schemas/RefundRequest'
+      required:
+      - status
+    RefundResultStatusEnum:
+      enum:
+      - rembourse
+      - en_attente
+      type: string
+      description: |-
+        * `rembourse` - rembourse
+        * `en_attente` - en_attente
     Reset:
       type: object
       properties:
@@ -8826,6 +9306,17 @@ components:
       required:
       - password
       - token
+    ReverseInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+        unpaid_cheque:
+          type: boolean
+          default: false
+      required:
+      - reason
     Revoked:
       type: object
       properties:

@@ -186,7 +186,8 @@
       "approvals": "Approbations de remise",
       "templates": "Modèles de documents",
       "payments": "Encaissements",
-      "paymentMethods": "Moyens de paiement"
+      "paymentMethods": "Moyens de paiement",
+      "refunds": "Remboursements à approuver"
     }
   },
   "context": {
@@ -306,7 +307,8 @@
       "organisation": "organisation",
       "etablissement": "établissement"
     },
-    "paymentDays": "Délai de paiement par défaut (jours)"
+    "paymentDays": "Délai de paiement par défaut (jours)",
+    "refundThreshold": "Seuil d'approbation d'un remboursement (devise principale)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -318,7 +320,8 @@
     "type": "Type de pièce",
     "pattern": "Format ({ETB}, {YYYY}, {YY}, {N})",
     "padding": "Nombre de chiffres",
-    "payment": "Encaissements"
+    "payment": "Encaissements",
+    "creditNote": "Avoirs"
   },
   "notifications": {
     "title": "Notifications",
@@ -699,7 +702,8 @@
       "cheque_date": "Date du chèque",
       "operator": "Opérateur",
       "phone": "Numéro du payeur"
-    }
+    },
+    "released": "libéré par avoir ou contrepassation, redevenu crédit"
   },
   "paymentMethods": {
     "intro": "Chaque moyen a une devise : pour encaisser des francs et des dollars par mobile money, créez deux moyens. Les espèces exigent une session de caisse ouverte (lot à venir).",
@@ -738,5 +742,38 @@
     "debit": "Débit",
     "credit": "Crédit",
     "balance": "Solde"
+  },
+  "creditNotes": {
+    "title": "Avoirs émis",
+    "new": "Créer un avoir",
+    "info": "Choisissez les quantités à créditer. Le reste dû de la facture baissera d'autant.",
+    "paidInfo": "Cette facture est déjà réglée en tout ou partie : le montant crédité au-delà du dû redeviendra un crédit du client, que vous pourrez rembourser depuis l'encaissement.",
+    "remaining": "Reste à créditer",
+    "toCredit": "Quantité à créditer",
+    "reason": "Motif de l'avoir",
+    "issue": "Émettre l'avoir",
+    "full": "Avoir total (annule la facture)",
+    "confirm": "Émettre cet avoir ? Il sera numéroté et ne pourra plus être modifié.",
+    "confirmFull": "Créditer toute la facture ? Elle passera à l'état annulée.",
+    "credited": "Crédité par avoirs",
+    "on": "Avoir sur la facture",
+    "reasonIs": "motif : {{reason}}",
+    "type": "Type de pièce"
+  },
+  "operations": {
+    "title": "Opérations",
+    "kinds": {
+      "contrepassation": "Contrepassation",
+      "remboursement": "Remboursement"
+    },
+    "reverse": "Contrepasser",
+    "reverseInfo": "La contrepassation annule l'encaissement par une écriture inverse, le jour même. L'original reste visible et les factures réglées redeviennent dues.",
+    "confirmReverse": "Contrepasser cet encaissement ? Cette opération est définitive.",
+    "unpaidCheque": "Chèque revenu impayé (possible après le jour de l'encaissement)",
+    "reason": "Motif",
+    "refund": "Rembourser",
+    "refundInfo": "Remboursement par le moyen d'origine, sur la part libre de l'encaissement ({{value}}). Pour rembourser une facture réglée, créez d'abord un avoir.",
+    "refundReference": "Référence du remboursement (virement, transaction)",
+    "pendingApproval": "Montant au-dessus du seuil : la demande est envoyée à un responsable, qui doit l'approuver."
   }
 }

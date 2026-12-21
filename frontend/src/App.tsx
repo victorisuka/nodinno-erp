@@ -20,7 +20,12 @@ import { ApprovalsPage, TemplatesPage } from '@/features/socle/BillingAdminPages
 import { CurrenciesPage } from '@/features/socle/CurrenciesPage'
 import { InvoicePage } from '@/features/socle/InvoicePage'
 import { InvoicesPage } from '@/features/socle/InvoicesPage'
-import { PaymentMethodsPage, PaymentPage, PaymentsPage } from '@/features/socle/PaymentsPages'
+import {
+  PaymentMethodsPage,
+  PaymentPage,
+  PaymentsPage,
+  RefundRequestsPage,
+} from '@/features/socle/PaymentsPages'
 import { CustomerPage } from '@/features/socle/CustomerPage'
 import { TaxesPage } from '@/features/socle/TaxesPage'
 import { CustomersPage } from '@/features/socle/CustomersPage'
@@ -96,6 +101,7 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/encaissements', PaymentsPage],
   ['/encaissements/:id', PaymentPage],
   ['/moyens-paiement', PaymentMethodsPage],
+  ['/remboursements', RefundRequestsPage],
   ['/factures/:id', InvoicePage],
   ['/approbations', ApprovalsPage],
   ['/modeles-documents', TemplatesPage],

@@ -103,4 +103,28 @@ urlpatterns = [
         cash.CustomerStatementView.as_view(),
         name="socle-customer-statement",
     ),
+    path(
+        "payments/<uuid:pk>/reverse",
+        cash.ReversePaymentView.as_view(),
+        name="socle-payment-reverse",
+    ),
+    path(
+        "payments/<uuid:pk>/refund", cash.RefundPaymentView.as_view(), name="socle-payment-refund"
+    ),
+    path("refund-requests", cash.RefundRequestListView.as_view(), name="socle-refund-request-list"),
+    path(
+        "refund-requests/<uuid:pk>/approve",
+        cash.ApproveRefundView.as_view(),
+        name="socle-refund-approve",
+    ),
+    path(
+        "refund-requests/<uuid:pk>/refuse",
+        cash.RefuseRefundView.as_view(),
+        name="socle-refund-refuse",
+    ),
+    path(
+        "invoices/<uuid:pk>/credit-notes",
+        billing.CreditNoteView.as_view(),
+        name="socle-invoice-credit",
+    ),
 ]

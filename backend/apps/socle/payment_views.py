@@ -5,14 +5,19 @@ Les créations portent l'en-tête Idempotency-Key (RG-PAI-10).
 """
 
 from django.http import HttpResponse
-from drf_spectacular.utils import OpenApiParameter, OpenApiTypes, extend_schema
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    OpenApiTypes,
+    extend_schema,
+    extend_schema_field,
+)
 from rest_framework import serializers
 from rest_framework.response import Response
 
 from apps.core.pagination import DefaultPagination
 from apps.core.services import files
 
-from .models import Payment, PaymentAllocation, PaymentMethod
+from .models import ApprovalRequest, Payment, PaymentAllocation, PaymentMethod
 from .services import money, payments
 from .views import SocleView, headers, valid
 
@@ -121,8 +126,18 @@ class PaymentRowSerializer(serializers.ModelSerializer):
         return text(payments.available(payment), payment.currency)
 
 
+class OperationSerializer(serializers.Serializer):
+    kind = serializers.CharField()
+    amount = serializers.CharField()
+    reason = serializers.CharField()
+    reference = serializers.CharField()
+    created_at = serializers.DateTimeField()
+
+
 class PaymentSerializer(PaymentRowSerializer):
     allocations = AllocationSerializer(many=True)
+    operations = serializers.SerializerMethodField()
+    refunded = serializers.SerializerMethodField()
 
     class Meta(PaymentRowSerializer.Meta):
         fields = [
@@ -135,7 +150,25 @@ class PaymentSerializer(PaymentRowSerializer):
             "comment",
             "validated_at",
             "allocations",
+            "operations",
+            "refunded",
         ]
+
+    @extend_schema_field(OperationSerializer(many=True))
+    def get_operations(self, payment):
+        return [
+            {
+                "kind": op.kind,
+                "amount": text(op.amount, payment.currency),
+                "reason": op.reason,
+                "reference": op.reference,
+                "created_at": op.created_at,
+            }
+            for op in payment.operations.order_by("created_at")
+        ]
+
+    def get_refunded(self, payment) -> str:
+        return text(payments.refunded(payment), payment.currency)
 
 
 class AllocationInput(serializers.Serializer):
@@ -440,3 +473,152 @@ class CustomerStatementView(SocleView):
                 for line in lines
             ]
         )
+
+
+KEY_HEADER = OpenApiParameter("Idempotency-Key", str, OpenApiParameter.HEADER, required=True)
+
+
+class ReverseInput(serializers.Serializer):
+    reason = serializers.CharField(max_length=300)
+    unpaid_cheque = serializers.BooleanField(required=False, default=False)
+
+
+class RefundInput(serializers.Serializer):
+    amount = serializers.DecimalField(max_digits=18, decimal_places=4, min_value=0)
+    reason = serializers.CharField(max_length=300)
+    reference = serializers.CharField(max_length=100, required=False, allow_blank=True)
+
+
+class RefundRequestSerializer(serializers.ModelSerializer):
+    payment_number = serializers.SerializerMethodField()
+    customer_name = serializers.SerializerMethodField()
+    currency = serializers.SerializerMethodField()
+    amount = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ApprovalRequest
+        fields = [
+            "id",
+            "object_id",
+            "payment_number",
+            "customer_name",
+            "amount",
+            "currency",
+            "reason",
+            "status",
+            "created_at",
+        ]
+
+    def _payment(self, request):
+        return Payment.objects.select_related("customer").get(pk=request.object_id)
+
+    def get_payment_number(self, request) -> str:
+        return self._payment(request).number
+
+    def get_customer_name(self, request) -> str:
+        return self._payment(request).customer.display_name
+
+    def get_currency(self, request) -> str:
+        return self._payment(request).currency
+
+    def get_amount(self, request) -> str:
+        return text(request.value, self._payment(request).currency)
+
+
+class RefundResultSerializer(serializers.Serializer):
+    """Remboursement fait (`payment`), ou en attente d'approbation (`request`)."""
+
+    status = serializers.ChoiceField(choices=["rembourse", "en_attente"])
+    payment = PaymentSerializer(required=False)
+    request = RefundRequestSerializer(required=False)
+
+
+class DecisionNote(serializers.Serializer):
+    note = serializers.CharField(max_length=300, required=False, allow_blank=True)
+
+
+@headers
+class ReversePaymentView(SocleView):
+    """Contrepassation : le jour même, ou chèque impayé (section 6.5, RG-PAI-08)."""
+
+    required = {"POST": "payment.reverse"}
+
+    @extend_schema(request=ReverseInput, parameters=[KEY_HEADER], responses=PaymentSerializer)
+    def post(self, request, pk):
+        scoped(self).get(pk=pk)
+        data = valid(ReverseInput, request)
+        payments.reverse(
+            pk,
+            reason=data["reason"],
+            unpaid_cheque=data["unpaid_cheque"],
+            idempotency_key=request.headers.get("Idempotency-Key", ""),
+        )
+        return Response(PaymentSerializer(scoped(self).get(pk=pk)).data)
+
+
+@headers
+class RefundPaymentView(SocleView):
+    """E52 Remboursement : au-dessus du seuil, une demande part à un autre responsable."""
+
+    required = {"POST": "payment.refund"}
+
+    @extend_schema(
+        request=RefundInput,
+        parameters=[KEY_HEADER],
+        responses={201: RefundResultSerializer, 202: RefundResultSerializer},
+    )
+    def post(self, request, pk):
+        scoped(self).get(pk=pk)
+        data = valid(RefundInput, request)
+        result = payments.refund(
+            pk,
+            amount=data["amount"],
+            reason=data["reason"],
+            reference=data.get("reference", ""),
+            idempotency_key=request.headers.get("Idempotency-Key", ""),
+            user_id=request.user.pk,
+        )
+        if isinstance(result, ApprovalRequest):
+            body = {"status": "en_attente", "request": RefundRequestSerializer(result).data}
+            return Response(body, status=202)
+        payment = PaymentSerializer(scoped(self).get(pk=pk)).data
+        return Response({"status": "rembourse", "payment": payment}, status=201)
+
+
+def refund_requests(view):
+    ids = scoped(view).values("id")
+    return ApprovalRequest.objects.filter(kind=payments.REFUND, object_id__in=ids)
+
+
+@headers
+class RefundRequestListView(SocleView):
+    required = {"GET": "payment.refund"}
+
+    @extend_schema(responses=RefundRequestSerializer(many=True))
+    def get(self, request):
+        rows = refund_requests(self).filter(status=ApprovalRequest.Status.PENDING)
+        return Response(RefundRequestSerializer(rows.order_by("created_at"), many=True).data)
+
+
+class _RefundDecision(SocleView):
+    required = {"POST": "payment.refund"}
+    approve: bool
+
+    @extend_schema(request=DecisionNote, responses=RefundRequestSerializer)
+    def post(self, request, pk):
+        refund_requests(self).get(pk=pk)
+        data = valid(DecisionNote, request)
+        decided, _operation = payments.decide_refund(
+            pk, user_id=request.user.pk, approve=self.approve, note=data.get("note", "")
+        )
+        return Response(RefundRequestSerializer(decided).data)
+
+
+@headers
+class ApproveRefundView(_RefundDecision):
+    approve = True
+
+
+@headers
+class RefuseRefundView(_RefundDecision):
+    approve = False

@@ -7,6 +7,7 @@ customer = client, invoice = facture.
 
 from apps.core.manifest import (
     ESTABLISHMENT,
+    ESTABLISHMENT_LEVEL,
     ORGANISATION,
     ORGANISATION_LEVEL,
     PLATFORM_LEVEL,
@@ -38,8 +39,10 @@ MANIFEST = Manifest(
         # Émettre fige et numérote une pièce fiscale ; antidater exige un motif (RG-FAC-08).
         *declare(SHARED, ESTABLISHMENT, "invoice", "issue backdate", ("issue", "backdate")),
         *declare(SHARED, ORGANISATION, "document_template", "manage", ("manage",)),
-        # Encaissements (lot L4) ; contrepasser et rembourser arriveront avec le lot L5.
+        # Encaissements (lot L4) ; avoirs, contrepassation et remboursement (lot L5).
         *declare(SHARED, ESTABLISHMENT, "payment", "view create"),
+        *declare(SHARED, ESTABLISHMENT, "payment", "reverse refund", ("reverse", "refund")),
+        *declare(SHARED, ESTABLISHMENT, "credit_note", "create", ("create",)),
         *declare(SHARED, ESTABLISHMENT, "payment_method", "manage", ("manage",)),
         *declare(SHARED, ORGANISATION, "tax", "manage", sensitive=("manage",)),
         *declare(SHARED, ORGANISATION, "currency", "manage", sensitive=("manage",)),
@@ -50,6 +53,7 @@ MANIFEST = Manifest(
         Menu("menu.socle.approvals", "/approbations", "invoice.discount", 30),
         Menu("menu.socle.payments", "/encaissements", "payment.view", 25),
         Menu("menu.socle.paymentMethods", "/moyens-paiement", "payment_method.manage", 75),
+        Menu("menu.socle.refunds", "/remboursements", "payment.refund", 35),
         Menu("menu.socle.templates", "/modeles-documents", "document_template.manage", 70),
         Menu("menu.socle.taxes", "/taxes", "tax.manage", 80),
         Menu("menu.socle.currencies", "/devises", "currency.manage", 90),
@@ -65,11 +69,25 @@ MANIFEST = Manifest(
             minimum=0,
             maximum=365,
         ),
+        # Au-delà, en devise principale, un remboursement attend l'accord d'un responsable.
+        Setting(
+            "socle.refund_approval_threshold",
+            SHARED,
+            "settings.refundThreshold",
+            "integer",
+            100,
+            (PLATFORM_LEVEL, ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+            minimum=0,
+            maximum=1_000_000_000,
+        ),
     ),
     sequences=(
         SequenceType(
             "invoice", SHARED, "sequences.invoice", "FAC-{ETB}-{YYYY}-{N}", 6, fiscal=True
         ),
         SequenceType("payment", SHARED, "sequences.payment", "ENC-{ETB}-{YYYY}-{N}", 6),
+        SequenceType(
+            "credit_note", SHARED, "sequences.creditNote", "AV-{ETB}-{YYYY}-{N}", 6, fiscal=True
+        ),
     ),
 )

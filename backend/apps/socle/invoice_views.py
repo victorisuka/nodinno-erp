@@ -37,10 +37,13 @@ class InvoiceLineTaxSerializer(serializers.Serializer):
 
 class InvoiceLineSerializer(serializers.ModelSerializer):
     taxes = InvoiceLineTaxSerializer(many=True)
+    credited_quantity = serializers.SerializerMethodField()
 
     class Meta:
         model = InvoiceLine
         fields = [
+            "id",
+            "credited_quantity",
             "position",
             "label",
             "quantity",
@@ -54,6 +57,18 @@ class InvoiceLineSerializer(serializers.ModelSerializer):
             "total",
             "taxes",
         ]
+
+    def get_credited_quantity(self, line) -> str:
+        """Déjà crédité par des avoirs : la saisie d'un avoir ne peut pas dépasser le reste."""
+        if line.invoice.kind != Invoice.Kind.INVOICE:
+            return "0"
+        return str(invoices._credited_so_far(line)["quantity"])
+
+
+class CreditNoteRowSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Invoice
+        fields = ["id", "number", "issue_date", "total", "reason"]
 
 
 class InvoiceRowSerializer(serializers.ModelSerializer):
@@ -103,6 +118,9 @@ class InvoiceSerializer(InvoiceRowSerializer):
     lines = serializers.SerializerMethodField()
     discount_needed = serializers.SerializerMethodField()
     approval = serializers.SerializerMethodField()
+    original_number = serializers.CharField(source="original_invoice.number", default=None)
+    credited = serializers.SerializerMethodField()
+    credit_notes = serializers.SerializerMethodField()
 
     class Meta(InvoiceRowSerializer.Meta):
         fields = [
@@ -127,7 +145,21 @@ class InvoiceSerializer(InvoiceRowSerializer):
             "lines",
             "discount_needed",
             "approval",
+            "reason",
+            "original_invoice_id",
+            "original_number",
+            "credited",
+            "credit_notes",
         ]
+
+    def get_credited(self, invoice) -> str:
+        return str(money.quantize(payments.credited(invoice), invoice.currency))
+
+    @extend_schema_field(CreditNoteRowSerializer(many=True))
+    def get_credit_notes(self, invoice):
+        rows = Invoice.objects.filter(original_invoice=invoice, kind=Invoice.Kind.CREDIT_NOTE)
+        rows = rows.exclude(status=Invoice.Status.DRAFT).order_by("number_value")
+        return CreditNoteRowSerializer(rows, many=True).data
 
     @extend_schema_field(InvoiceLineSerializer(many=True))
     def get_lines(self, invoice):
@@ -256,6 +288,7 @@ class InvoiceListView(SocleView):
     @extend_schema(
         parameters=[
             OpenApiParameter("status", str),
+            OpenApiParameter("kind", str),
             OpenApiParameter("customer", str),
             OpenApiParameter("q", str),
             OpenApiParameter("from", str),
@@ -268,6 +301,8 @@ class InvoiceListView(SocleView):
     def get(self, request):
         params = request.query_params
         rows = scoped(self).select_related("customer")
+        if params.get("kind"):
+            rows = rows.filter(kind=params["kind"])
         if params.get("status"):
             rows = rows.filter(status=params["status"])
         if params.get("customer"):
@@ -509,3 +544,33 @@ class TemplatePreviewView(SocleView):
 
         establishment = Establishment.objects.get(pk=self.establishment_id)
         return establishment.main_currency or "USD"
+
+
+class CreditLineInput(serializers.Serializer):
+    line_id = serializers.UUIDField()
+    quantity = serializers.DecimalField(max_digits=18, decimal_places=4, min_value=0)
+
+
+class CreditNoteInput(serializers.Serializer):
+    reason = serializers.CharField(max_length=300)
+    # Sans lignes : tout ce qui reste à créditer (avoir total).
+    lines = CreditLineInput(many=True, required=False)
+
+
+@headers
+class CreditNoteView(SocleView):
+    """E48 : avoir sur une facture émise (section 5.6)."""
+
+    required = {"POST": "credit_note.create"}
+
+    @extend_schema(request=CreditNoteInput, responses={201: InvoiceSerializer})
+    def post(self, request, pk):
+        scoped(self).get(pk=pk)
+        data = valid(CreditNoteInput, request)
+        lines = data.get("lines")
+        note = invoices.credit(
+            pk,
+            reason=data["reason"],
+            lines=None if lines is None else [dict(line) for line in lines],
+        )
+        return Response(InvoiceSerializer(note).data, status=201)

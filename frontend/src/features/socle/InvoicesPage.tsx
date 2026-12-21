@@ -19,11 +19,12 @@ export function InvoicesPage() {
   const { t } = useTranslation()
   const { establishmentId, canHere } = useOrganisation()
   const [status, setStatus] = useState('')
+  const [kind, setKind] = useState('')
   const [overdue, setOverdue] = useState(false)
   const [q, setQ] = useState('')
   const [page, setPage] = useState(1)
   const [creating, setCreating] = useState(false)
-  const query = new URLSearchParams({ status, q, page: String(page), ...(overdue ? { overdue: '1' } : {}) })
+  const query = new URLSearchParams({ status, kind, q, page: String(page), ...(overdue ? { overdue: '1' } : {}) })
   const list = useHereQuery<Page>(`socle/invoices?${query}`)
   const continuity = useHereQuery<Continuity[]>('socle/invoices/continuity')
 
@@ -48,6 +49,11 @@ export function InvoicesPage() {
           ))}
         </Select>
         <Field label={t('invoices.number')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} />
+        <Select label={t('creditNotes.type')} value={kind} onChange={(e) => { setKind(e.target.value); setPage(1) }}>
+          <option value="">{t('common.all')}</option>
+          <option value="facture">{t('invoices.kinds.facture')}</option>
+          <option value="avoir">{t('invoices.kinds.avoir')}</option>
+        </Select>
       </div>
       <label className="flex gap-2">
         <input type="checkbox" checked={overdue} onChange={(e) => setOverdue(e.target.checked)} /> {t('invoices.onlyOverdue')}

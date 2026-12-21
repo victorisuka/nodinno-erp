@@ -351,6 +351,9 @@ _DIRECTOR = [
     "establishment.edit",
     "payment.create",
     "payment_method.manage",
+    "credit_note.create",
+    "payment.reverse",
+    "payment.refund",
     "user.create",
     "user.edit",
     "user.suspend",
@@ -381,8 +384,8 @@ _DIRECTOR = [
 ]
 
 # Version 2 : clients du Socle ; 3 : taxes et devises ; 4 : émission des factures ;
-# 5 : encaissements (Socle, 13.1).
-TEMPLATE_VERSION = 5
+# 5 : encaissements ; 6 : avoirs, contrepassations, remboursements (Socle, 13.1).
+TEMPLATE_VERSION = 6
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -416,6 +419,9 @@ TEMPLATES = {
             "invoice.backdate",
             "payment.view",
             "payment_method.manage",
+            "credit_note.create",
+            "payment.reverse",
+            "payment.refund",
         ],
     ),
     "magasinier": (

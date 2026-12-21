@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError } from '@/api/client'
 import type { components } from '@/api/schema'
 import { Button, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage } from '@/features/admin/shared'
 import { amount, openPdf } from './billing'
+import { CreditNoteSection } from './CreditNoteForm'
 import { LinesEditor, type EditableLine } from './LinesEditor'
 import { PaymentForm } from './PaymentForm'
 
@@ -83,6 +84,13 @@ function Sheet({ invoice }: { invoice: Invoice }) {
         {invoice.overdue && <strong className="text-red-700"> · {t('invoices.overdue')}</strong>}
       </p>
       {invoice.backdate_reason && <p className="text-sm">{t('invoices.backdated', { reason: invoice.backdate_reason })}</p>}
+      {invoice.kind === 'avoir' && invoice.original_invoice_id && (
+        <p>
+          {t('creditNotes.on')}{' '}
+          <Link className="underline" to={`/factures/${invoice.original_invoice_id}`}>{invoice.original_number}</Link>
+          {' '}· {t('creditNotes.reasonIs', { reason: invoice.reason })}
+        </p>
+      )}
 
       {draft && canHere('invoice.create') ? (
         <section className="space-y-2">
@@ -120,8 +128,11 @@ function Sheet({ invoice }: { invoice: Invoice }) {
             <tr><td className="pr-4">{t('invoices.counterValue', { currency: invoice.main_currency })}</td>
               <td>{amount(Number(invoice.total) * Number(invoice.exchange_rate), invoice.main_currency)}</td></tr>
           )}
-          {!draft && (
+          {!draft && invoice.kind === 'facture' && (
             <>
+              {Number(invoice.credited) > 0 && (
+                <tr><td className="pr-4">{t('creditNotes.credited')}</td><td>{amount(invoice.credited, currency)}</td></tr>
+              )}
               <tr><td className="pr-4">{t('invoices.paid')}</td><td>{amount(invoice.paid, currency)}</td></tr>
               <tr className="font-medium"><td className="pr-4">{t('invoices.balanceDue')}</td><td>{amount(invoice.balance_due, currency)}</td></tr>
             </>
@@ -130,6 +141,9 @@ function Sheet({ invoice }: { invoice: Invoice }) {
       </table>
 
       {Number(invoice.balance_due) > 0 && canHere('payment.create') && <Settle invoice={invoice} />}
+      {invoice.kind === 'facture' && !draft && (
+        <CreditNoteSection invoice={invoice} canCredit={canHere('credit_note.create')} />
+      )}
 
       {draft && canHere('invoice.issue') && (
         <section className="space-y-2">

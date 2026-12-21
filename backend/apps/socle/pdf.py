@@ -89,6 +89,15 @@ def render_invoice(invoice, template: dict, *, sample: bool = False) -> bytes:
     if invoice.due_date:
         dates += f" · échéance le {invoice.due_date:%d/%m/%Y}"
     story.append(Paragraph(dates, styles["BodyText"]))
+    if invoice.kind == "avoir" and invoice.original_invoice_id:
+        original = invoice.original_invoice
+        story.append(
+            Paragraph(
+                f"Avoir sur la facture N° {original.number} du {original.issue_date:%d/%m/%Y}"
+                f"<br/>Motif : {invoice.reason}",
+                styles["BodyText"],
+            )
+        )
     story.append(Spacer(1, 4 * mm))
 
     customer = [f"<b>Client {client.get('number', '')}</b>", client.get("name", "")]
@@ -139,7 +148,8 @@ def render_invoice(invoice, template: dict, *, sample: bool = False) -> bytes:
     for (name, _rate, mode), amount in totals.items():
         suffix = " (incluse)" if mode == "incluse" else ""
         summary.append([f"{name}{suffix}", _amount(amount, currency)])
-    summary.append(["Total à payer", _amount(invoice.total, currency)])
+    final = "Total crédité" if invoice.kind == "avoir" else "Total à payer"
+    summary.append([final, _amount(invoice.total, currency)])
     if invoice.main_currency and invoice.main_currency != currency and invoice.exchange_rate:
         converted = invoice.total * invoice.exchange_rate
         rate = f"{invoice.exchange_rate.normalize():f}"

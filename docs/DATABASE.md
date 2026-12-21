@@ -124,11 +124,11 @@ Les modules, permissions et rôles modèles ne sont **pas** en base : ils vivent
 
 | Table | Rôle | Relations |
 |---|---|---|
-| `socle_invoice` | Facture ou avoir : statut, numéro (`number`, `number_value`, `series_period`), devise et taux figé, dates, origine, totaux, copies du client et des mentions légales, version du modèle, certification, PDF | → legalentity, → establishment, → customer, → invoice (avoir), → storedfile |
-| `socle_invoiceline` | Ligne : libellé, quantité, prix, remise, famille, totaux | → invoice |
+| `socle_invoice` | Facture ou avoir (`kind`, `original_invoice`, motif `reason`) : statut, numéro (`number`, `number_value`, `series_period`), devise et taux figé, dates, origine, totaux, copies du client et des mentions légales, version du modèle, certification, PDF | → legalentity, → establishment, → customer, → invoice (avoir), → storedfile |
+| `socle_invoiceline` | Ligne : libellé, quantité, prix, remise, famille, totaux ; ligne d'origine pour un avoir | → invoice, → invoiceline |
 | `socle_invoicelinetax` | Taxe appliquée à une ligne (copie du code, nom, taux, montant) | → invoiceline |
 | `socle_documenttemplate` | Modèle de document versionné par entité juridique, type et langue | → legalentity |
-| `socle_approvalrequest` | Demande d'approbation (remise…) : demandeur, valeur, décision | → user |
+| `socle_approvalrequest` | Demande d'approbation (remise, remboursement) : demandeur, valeur, décision, détails d'exécution | → user |
 
 ### Encaissements (lot L4)
 
@@ -136,7 +136,8 @@ Les modules, permissions et rôles modèles ne sont **pas** en base : ils vivent
 |---|---|---|
 | `socle_paymentmethod` | Moyen de paiement d'un établissement : type, devise, compte comptable, validation, commentaire obligatoire, plafond, actif | → establishment |
 | `socle_payment` | Encaissement : numéro, montant, devise, taux vers la devise principale, état, référence, détails (4 derniers chiffres…), origine d'un acompte, clé d'idempotence (unique par organisation), reçu | → establishment, → customer, → paymentmethod, → storedfile, → user (validation) |
-| `socle_paymentallocation` | Affectation : montant pris sur l'encaissement, montant porté sur la facture, taux | → payment, → invoice |
+| `socle_paymentallocation` | Affectation : montant pris sur l'encaissement, montant porté sur la facture, taux ; ligne négative = libération d'une affectation (avoir ou contrepassation) | → payment, → invoice, → paymentallocation, → invoice (avoir), → paymentoperation |
+| `socle_paymentoperation` | Contrepassation ou remboursement : montant, motif, référence, approbation, clé d'idempotence | → payment, → approvalrequest |
 
 Contraintes notables :
 - `payment_idempotency` : une clé d'idempotence par organisation.
@@ -144,7 +145,12 @@ Contraintes notables :
   devise, taux, client, moyen, référence, détails et clé ne changent plus.
 - Déclencheur `socle_allocation_check` : une affectation ne se modifie ni ne se supprime ;
   elle exige un encaissement validé et une facture due, et refuse tout dépassement du montant
-  encaissé ou du total de la facture.
+  encaissé (moins les remboursements) ou du dû (total moins les avoirs). Une libération ne
+  dépasse jamais ce qui reste de l'affectation libérée.
+- Déclencheur `socle_operation_check` : une opération ne se modifie ni ne se supprime ; un
+  remboursement ne dépasse pas la part libre ; pas de contrepassation après remboursement.
+- `socle_invoice_immutable` refuse aussi qu'un avoir porte le total des avoirs d'une facture
+  au-delà de son total (RG-FAC-03).
 - `invoice_number` : numéro unique par (organisation, établissement, type, période, valeur).
 - `invoice_origin` : une même origine (`origin_type`, `origin_id`) n'est facturée qu'une fois
   hors factures annulées.

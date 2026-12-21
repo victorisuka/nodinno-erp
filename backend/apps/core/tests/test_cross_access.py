@@ -47,6 +47,20 @@ def APPROVAL(tenant):  # noqa: N802
         return [request.pk]
 
 
+def REFUND_REQUEST(tenant):  # noqa: N802
+    from apps.socle.models import ApprovalRequest
+
+    with tenant_context(organisation_id=tenant.organisation.id):
+        request = ApprovalRequest.objects.create(
+            kind="payment_refund",
+            object_id=tenant.payment.pk,
+            requested_by=tenant.user,
+            value=10,
+            details={"idempotency_key": f"refund-{tenant.organisation.code}"},
+        )
+        return [request.pk]
+
+
 def SUPPORT(tenant):  # noqa: N802
     with tenant_context(organisation_id=tenant.organisation.id):
         access = SupportAccess.objects.first() or SupportAccess.objects.create(
@@ -109,6 +123,12 @@ CLIENT_ROUTES = {
     "socle-payment-validate": ("payment", {"post": {}}),
     "socle-payment-allocate": ("payment", {"post": {"oldest_first": True}}),
     "socle-payment-receipt": ("payment", {"get": None}),
+    "socle-payment-reverse": ("payment", {"post": {"reason": "x"}}),
+    "socle-payment-refund": ("payment", {"post": {"amount": "1", "reason": "x"}}),
+    "socle-refund-request-list": (None, {"get": None}),
+    "socle-refund-approve": (REFUND_REQUEST, {"post": {}}),
+    "socle-refund-refuse": (REFUND_REQUEST, {"post": {}}),
+    "socle-invoice-credit": ("invoice", {"post": {"reason": "x"}}),
     "socle-customer-account": ("customer", {"get": None}),
     "socle-customer-statement": ("customer", {"get": None}),
     "socle-invoice-list": (None, {"get": None, "post": None}),

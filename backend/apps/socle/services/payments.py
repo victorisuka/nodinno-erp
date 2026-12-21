@@ -16,11 +16,21 @@ from apps.core.errors_identity import Refused
 from apps.core.models import Establishment
 from apps.core.services import audit, events, sequences
 
-from ..models import Customer, Invoice, Payment, PaymentAllocation, PaymentMethod
+from ..models import (
+    ApprovalRequest,
+    Customer,
+    Invoice,
+    Payment,
+    PaymentAllocation,
+    PaymentMethod,
+    PaymentOperation,
+)
 from . import customers, money
 
 Status = Payment.Status
 Kind = PaymentMethod.Kind
+Operation = PaymentOperation.Kind
+REFUND = "payment_refund"
 DUE = (Invoice.Status.ISSUED, Invoice.Status.PARTIALLY_PAID)
 AVAILABLE = (Status.VALIDATED, Status.PARTIALLY_ALLOCATED)
 # Champs de détail admis par moyen ; jamais de numéro de carte complet (RG-PAI-05).
@@ -119,15 +129,21 @@ def update_method(method_id, **changes) -> PaymentMethod:
 
 
 def allocated(payment) -> Decimal:
+    """Affecté, net des libérations (avoir, contrepassation)."""
     total = payment.allocations.aggregate(total=Sum("amount"))["total"]
     return total or Decimal(0)
+
+
+def refunded(payment) -> Decimal:
+    total = payment.operations.filter(kind=Operation.REFUND).aggregate(total=Sum("amount"))
+    return total["total"] or Decimal(0)
 
 
 def available(payment) -> Decimal:
     """Part encore libre : c'est un crédit du client (section 6.3)."""
     if payment.status not in AVAILABLE:
         return Decimal(0)
-    return payment.amount - allocated(payment)
+    return payment.amount - allocated(payment) - refunded(payment)
 
 
 def paid(invoice) -> Decimal:
@@ -135,10 +151,54 @@ def paid(invoice) -> Decimal:
     return total or Decimal(0)
 
 
+def credited(invoice) -> Decimal:
+    """Total des avoirs émis sur la facture (section 5.6)."""
+    total = (
+        Invoice.objects.filter(original_invoice=invoice, kind=Invoice.Kind.CREDIT_NOTE)
+        .exclude(status=Invoice.Status.DRAFT)
+        .aggregate(total=Sum("total"))["total"]
+    )
+    return total or Decimal(0)
+
+
 def balance_due(invoice) -> Decimal:
-    if invoice.status not in DUE:
+    if invoice.kind != Invoice.Kind.INVOICE or invoice.status not in DUE:
         return Decimal(0)
-    return invoice.total - paid(invoice)
+    return invoice.total - paid(invoice) - credited(invoice)
+
+
+def refresh_invoice(invoice) -> None:
+    """État d'une facture émise, d'après ses affectations et ses avoirs (section 5.2)."""
+    settled, credit = paid(invoice), credited(invoice)
+    if credit >= invoice.total:
+        status = Invoice.Status.CANCELLED
+    elif settled + credit >= invoice.total:
+        status = Invoice.Status.PAID
+    elif settled > 0:
+        status = Invoice.Status.PARTIALLY_PAID
+    else:
+        status = Invoice.Status.ISSUED
+    if status != invoice.status:
+        invoice.status = status
+        invoice.save(update_fields=["status", "updated_at"])
+
+
+def refresh_payment(payment) -> None:
+    """État d'un encaissement validé, d'après ce qui est affecté et remboursé (section 6.2)."""
+    if payment.status in (Status.RECORDED, Status.REVERSED):
+        return
+    used, given_back = allocated(payment), refunded(payment)
+    if given_back >= payment.amount or (given_back > 0 and used + given_back >= payment.amount):
+        status = Status.REFUNDED  # Rendu au client, en tout ou en partie (section 6.2).
+    elif used + given_back >= payment.amount:
+        status = Status.ALLOCATED
+    elif used + given_back > 0:
+        status = Status.PARTIALLY_ALLOCATED
+    else:
+        status = Status.VALIDATED
+    if status != payment.status:
+        payment.status = status
+        payment.save(update_fields=["status", "updated_at"])
 
 
 # Encaissement.
@@ -373,7 +433,7 @@ def _payers(customer_id):
 def _share(payment, invoice, free, wanted):
     """Montant pris sur l'encaissement et montant porté sur la facture, au taux du paiement."""
     rate = money.rate(payment.currency, invoice.currency, payment.received_at)
-    due = invoice.total - paid(invoice)
+    due = balance_due(invoice)
     full = money.quantize(due / rate, payment.currency)  # Ce qu'il faut pour solder.
     if full == 0:
         full = Decimal(1).scaleb(-money.currency(payment.currency).decimals)
@@ -412,7 +472,7 @@ def allocate(payment_id, items, *, oldest_first=False) -> list[PaymentAllocation
             ordered = eligible.order_by("issue_date", "number_value").values_list("pk", flat=True)
             items = [{"invoice_id": pk, "amount": None} for pk in ordered]
         created = []
-        free = payment.amount - allocated(payment)
+        free = available(payment)
         for item in items:
             if free <= 0:
                 if oldest_first:
@@ -436,7 +496,7 @@ def allocate(payment_id, items, *, oldest_first=False) -> list[PaymentAllocation
             if share is None:
                 continue
             amount, covered, rate = share
-            if covered > invoice.total - paid(invoice):
+            if covered > balance_due(invoice):
                 raise Refused("Montant supérieur au restant dû.", code="AFFECTATION_EXCESSIVE")
             created.append(
                 PaymentAllocation.objects.create(
@@ -448,16 +508,10 @@ def allocate(payment_id, items, *, oldest_first=False) -> list[PaymentAllocation
                 )
             )
             free -= amount
-            invoice.status = (
-                Invoice.Status.PAID
-                if paid(invoice) >= invoice.total
-                else Invoice.Status.PARTIALLY_PAID
-            )
-            invoice.save(update_fields=["status", "updated_at"])
+            refresh_invoice(invoice)
         if not created:
             raise Refused("Aucune facture due à régler.", code="AFFECTATION_EXCESSIVE")
-        payment.status = Status.ALLOCATED if free <= 0 else Status.PARTIALLY_ALLOCATED
-        payment.save(update_fields=["status", "updated_at"])
+        refresh_payment(payment)
         audit.record(
             "payment.allocate",
             payment,
@@ -495,7 +549,10 @@ def account(customer_id, establishment_id) -> dict:
     dues = [
         (invoice, balance_due(invoice))
         for invoice in Invoice.objects.filter(
-            customer=customer, establishment_id=establishment_id, status__in=DUE
+            customer=customer,
+            establishment_id=establishment_id,
+            status__in=DUE,
+            kind=Invoice.Kind.INVOICE,
         ).order_by("issue_date", "number_value")
     ]
     totals = {}
@@ -519,20 +576,23 @@ def account(customer_id, establishment_id) -> dict:
 
 
 def statement(customer_id, establishment_id, start=None, end=None) -> list[dict]:
-    """Relevé : factures au débit, encaissements validés au crédit, solde cumulé par devise."""
+    """Relevé : factures et opérations au débit, avoirs et encaissements au crédit, par devise."""
     customer = customers.resolve(customer_id)
+    scope = {"customer": customer, "establishment_id": establishment_id}
     entries = []
-    invoices = Invoice.objects.filter(
-        customer=customer, establishment_id=establishment_id, kind=Invoice.Kind.INVOICE
-    ).exclude(status__in=[Invoice.Status.DRAFT, Invoice.Status.CANCELLED])
-    for invoice in invoices:
-        entries.append((invoice.issue_date, 0, invoice.currency, invoice.number, invoice.total, 0))
-    payments = Payment.objects.filter(customer=customer, establishment_id=establishment_id).exclude(
-        status=Status.RECORDED
-    )
+    pieces = Invoice.objects.filter(**scope).exclude(status=Invoice.Status.DRAFT)
+    for piece in pieces:
+        credit_note = piece.kind == Invoice.Kind.CREDIT_NOTE
+        debit, credit = (0, piece.total) if credit_note else (piece.total, 0)
+        entries.append((piece.issue_date, 0, piece.currency, piece.number, debit, credit))
+    payments = Payment.objects.filter(**scope).exclude(status=Status.RECORDED)
     for payment in payments:
-        day = timezone.localtime(payment.received_at).date()
+        day = timezone.localdate(payment.received_at)
         entries.append((day, 1, payment.currency, payment.number, 0, payment.amount))
+        for operation in payment.operations.all():
+            label = f"{payment.number} ({operation.get_kind_display()})"
+            day = timezone.localdate(operation.created_at)
+            entries.append((day, 2, payment.currency, label, operation.amount, 0))
     entries.sort(key=lambda e: (e[0], e[1], e[3]))
     balances, lines = {}, []
     for day, _order, currency, reference, debit, credit in entries:
@@ -563,6 +623,259 @@ def anonymisation_blockers(customer) -> list[str]:
     ):
         reasons.append("crédit disponible sur son compte")
     return reasons
+
+
+# Libération, contrepassation et remboursement (section 6.5).
+
+
+def release(invoice, amount, *, credit_note=None, operation=None) -> Decimal:
+    """Rend à leurs encaissements `amount` (devise de la facture), affectations récentes d'abord.
+
+    Des lignes négatives s'ajoutent ; la part libérée redevient un crédit du client.
+    Renvoie ce qui a été libéré.
+    """
+    left = Decimal(amount)
+    touched = []
+    rows = PaymentAllocation.objects.select_related("payment").filter(
+        invoice=invoice, release_of__isnull=True
+    )
+    if operation is not None:
+        rows = rows.filter(payment=operation.payment)
+    for row in rows.order_by("-created_at"):
+        if left <= 0:
+            break
+        done = row.releases.aggregate(a=Sum("amount"), i=Sum("invoice_amount"))
+        free_amount = row.amount + (done["a"] or 0)
+        free_invoice = row.invoice_amount + (done["i"] or 0)
+        if free_invoice <= 0:
+            continue
+        take = min(free_invoice, left)
+        back = (
+            free_amount
+            if take == free_invoice
+            else min(free_amount, money.quantize(take / row.rate, row.payment.currency))
+        )
+        PaymentAllocation.objects.create(
+            payment=row.payment,
+            invoice=invoice,
+            amount=-back,
+            invoice_amount=-take,
+            rate=row.rate,
+            release_of=row,
+            credit_note=credit_note,
+            operation=operation,
+        )
+        touched.append(row.payment)
+        left -= take
+    for payment in {p.pk: p for p in touched}.values():
+        payment.refresh_from_db()
+        refresh_payment(payment)
+    return Decimal(amount) - left
+
+
+def _operation_key(key):
+    key = (key or "").strip()
+    if not key:
+        raise Refused("Clé d'idempotence obligatoire.", code="CLE_IDEMPOTENCE_OBLIGATOIRE")
+    return key
+
+
+def reverse(payment_id, *, reason, idempotency_key, unpaid_cheque=False) -> PaymentOperation:
+    """Contrepassation : une écriture inverse annule l'encaissement, l'original reste visible.
+
+    Le jour même de l'encaissement (date d'exploitation de l'établissement), ou à tout moment
+    pour un chèque revenu impayé, qui rouvre le dû des factures réglées (RG-PAI-08).
+    """
+    key = _operation_key(idempotency_key)
+    existing = PaymentOperation.objects.filter(idempotency_key=key).first()
+    if existing:
+        return existing
+    if not (reason or "").strip():
+        raise Refused("Le motif est obligatoire.", code="MOTIF_OBLIGATOIRE")
+    with transaction.atomic():
+        payment = Payment.objects.select_for_update().select_related("method").get(pk=payment_id)
+        if payment.status == Status.REVERSED:
+            raise Refused("Cet encaissement est déjà contrepassé.", code="DEJA_CONTREPASSE")
+        if refunded(payment) > 0:
+            raise Refused(
+                "Un encaissement déjà remboursé ne se contrepasse plus.",
+                code="CONTREPASSATION_IMPOSSIBLE",
+            )
+        establishment = payment.establishment
+        same_day = sequences.operating_date(establishment, payment.received_at) == (
+            sequences.operating_date(establishment)
+        )
+        if unpaid_cheque and payment.method.kind != Kind.CHEQUE:
+            raise Refused("Seul un chèque peut revenir impayé.", code="CONTREPASSATION_IMPOSSIBLE")
+        if not same_day and not unpaid_cheque:
+            raise Refused(
+                "Une contrepassation se fait le jour même ; après, passez par un avoir "
+                "ou un remboursement.",
+                code="CONTREPASSATION_IMPOSSIBLE",
+            )
+        operation = PaymentOperation.objects.create(
+            payment=payment,
+            kind=Operation.REVERSAL,
+            amount=payment.amount,
+            reason=reason.strip(),
+            idempotency_key=key,
+        )
+        invoices = {a.invoice_id: a.invoice for a in payment.allocations.select_related("invoice")}
+        for invoice in invoices.values():
+            Invoice.objects.select_for_update().filter(pk=invoice.pk).first()
+            covered = PaymentAllocation.objects.filter(payment=payment, invoice=invoice).aggregate(
+                total=Sum("invoice_amount")
+            )["total"] or Decimal(0)
+            if covered > 0:
+                release(invoice, covered, operation=operation)
+            refresh_invoice(invoice)
+        before = payment.status
+        payment.status = Status.REVERSED
+        payment.save(update_fields=["status", "updated_at"])
+        audit.record(
+            "payment.reverse",
+            payment,
+            before={"status": before},
+            after={
+                "status": Status.REVERSED,
+                "reason": operation.reason,
+                "unpaid_cheque": unpaid_cheque,
+            },
+        )
+        events.emit(
+            "payment.reversed", payload={"payment_id": str(payment.pk), "number": payment.number}
+        )
+    return operation
+
+
+def _threshold(payment) -> Decimal:
+    from apps.core.services import parameters
+
+    return Decimal(
+        parameters.get("socle.refund_approval_threshold", establishment_id=payment.establishment_id)
+    )
+
+
+def _refund(payment, amount, reason, key, reference="", approval=None) -> PaymentOperation:
+    if payment.status not in (*AVAILABLE, Status.ALLOCATED):
+        raise Refused("Cet encaissement ne peut pas être remboursé.", code="REMBOURSEMENT_EXCESSIF")
+    if amount > available(payment):
+        raise Refused(
+            f"Remboursement au-delà de la part libre de l'encaissement ({available(payment)} "
+            f"{payment.currency}) : créditez d'abord la facture par un avoir.",
+            code="REMBOURSEMENT_EXCESSIF",
+        )
+    if payment.method.kind == Kind.CASH and not cash_session_open(payment.establishment_id):
+        raise Refused(
+            "Aucune session de caisse ouverte : remboursement en espèces impossible.",
+            code="CAISSE_FERMEE",
+        )
+    operation = PaymentOperation.objects.create(
+        payment=payment,
+        kind=Operation.REFUND,
+        amount=amount,
+        reason=reason,
+        reference=reference,
+        approval=approval,
+        idempotency_key=key,
+    )
+    refresh_payment(payment)
+    audit.record(
+        "payment.refund",
+        payment,
+        after={"amount": str(amount), "reason": reason, "approval": str(approval and approval.pk)},
+    )
+    events.emit(
+        "payment.refunded",
+        payload={"payment_id": str(payment.pk), "amount": str(amount)},
+    )
+    return operation
+
+
+def refund(payment_id, *, amount, reason, idempotency_key, user_id, reference=""):
+    """Rend de l'argent par le moyen d'origine (workflow 9.4).
+
+    Renvoie l'opération, ou la demande d'approbation si le montant dépasse le seuil de
+    l'établissement (contre-valeur en devise principale) : un autre responsable décide.
+    """
+    key = _operation_key(idempotency_key)
+    existing = PaymentOperation.objects.filter(idempotency_key=key).first()
+    if existing:
+        return existing
+    pending = ApprovalRequest.objects.filter(kind=REFUND, details__idempotency_key=key).first()
+    if pending:
+        return pending
+    if not (reason or "").strip():
+        raise Refused("Le motif est obligatoire.", code="MOTIF_OBLIGATOIRE")
+    amount = Decimal(amount)
+    with transaction.atomic():
+        payment = Payment.objects.select_for_update().select_related("method").get(pk=payment_id)
+        if amount <= 0 or money.quantize(amount, payment.currency) != amount:
+            raise Refused("Montant invalide.", code="MONTANT_INVALIDE")
+        if amount > available(payment):
+            raise Refused(
+                f"Remboursement au-delà de la part libre ({available(payment)} "
+                f"{payment.currency}).",
+                code="REMBOURSEMENT_EXCESSIF",
+            )
+        if amount * payment.exchange_rate > _threshold(payment):
+            request = ApprovalRequest.objects.create(
+                kind=REFUND,
+                object_id=payment.pk,
+                requested_by_id=user_id,
+                value=amount,
+                reason=reason.strip()[:300],
+                # La clé et la référence voyagent avec la demande jusqu'à la décision.
+                details={"idempotency_key": key, "reference": reference},
+            )
+            audit.record(
+                "payment.refund_request",
+                request,
+                after={"payment": payment.number, "amount": str(amount)},
+            )
+            return request
+        return _refund(payment, amount, reason.strip(), key, reference)
+
+
+def decide_refund(request_id, *, user_id, approve: bool, note=""):
+    """Qui demande ne décide jamais (décision A4) ; l'accord exécute le remboursement."""
+    with transaction.atomic():
+        request = ApprovalRequest.objects.select_for_update().get(pk=request_id, kind=REFUND)
+        if request.status != ApprovalRequest.Status.PENDING:
+            raise Refused("Cette demande a déjà été traitée.", code="DEMANDE_TRAITEE")
+        if str(request.requested_by_id) == str(user_id):
+            raise Refused(
+                "Vous ne pouvez pas approuver votre propre demande.",
+                code="SEPARATION_DES_TACHES",
+            )
+        request.status = (
+            ApprovalRequest.Status.APPROVED if approve else ApprovalRequest.Status.REFUSED
+        )
+        request.decided_by_id = user_id
+        request.decided_at = timezone.now()
+        operation = None
+        if approve:
+            payment = (
+                Payment.objects.select_for_update()
+                .select_related("method")
+                .get(pk=request.object_id)
+            )
+            operation = _refund(
+                payment,
+                request.value,
+                request.reason,
+                request.details["idempotency_key"],
+                request.details.get("reference", ""),
+                request,
+            )
+        request.note = note[:300]
+        request.save()
+        audit.record(
+            "payment.refund_decision",
+            request,
+            after={"status": request.status, "note": note},
+        )
+    return request, operation
 
 
 # Reçu (section 8 : document conservé une fois produit).
