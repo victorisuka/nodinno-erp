@@ -1,8 +1,12 @@
+import copy
 from datetime import date
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from django.db import connection
+from django.conf import settings
+from django.core.cache import cache
+from django.db import connection, transaction
 from django.utils import timezone
 
 from apps.core.context import tenant_context
@@ -23,6 +27,8 @@ def app_role(request):
     request.getfixturevalue("db")
     with connection.cursor() as cursor:
         cursor.execute("SET LOCAL ROLE nodinno_app")
+    # Les droits sont mis en cache : un test annulé ne doit pas en laisser de périmés.
+    cache.clear()
 
 
 def make_tenant(code: str):
@@ -120,7 +126,102 @@ def make_tenant(code: str):
     )
 
 
+class SharedTenants:
+    """Les deux organisations du fixture `tenants`, construites une fois et partagées.
+
+    Leur préparation (organisation, rôles, modules, profil pays, facture émise avec son PDF,
+    acompte) coûte plus d'une seconde. On la fait dans une transaction ouverte autour des
+    tests qui l'utilisent : chaque test tourne dans un point de sauvegarde annulé à la fin
+    (comportement normal de pytest-django), donc il retrouve exactement ces données.
+
+    La transaction est annulée avant tout test avec base qui ne demande pas `tenants` (il
+    ne doit pas les voir) et avant les tests transactionnels, qui construisent leurs propres
+    organisations ; elle est rouverte au besoin.
+    """
+
+    def __init__(self, blocker):
+        self.blocker = blocker
+        self.atomic = None
+        self.data = None
+        self.files = {}
+
+    def open(self):
+        if self.atomic is not None:
+            return
+        with self.blocker.unblock():
+            self.atomic = transaction.atomic()
+            self.atomic.__enter__()
+            with connection.cursor() as cursor:
+                cursor.execute("SET LOCAL ROLE nodinno_app")
+            self.data = (make_tenant("ALPHA"), make_tenant("BETA"))
+            with connection.cursor() as cursor:
+                cursor.execute("SET LOCAL ROLE NONE")
+        # Les PDF sont des fichiers : un test peut les altérer, on garde leur contenu.
+        root = Path(settings.FILE_STORAGE_ROOT)
+        self.files = {
+            root / tenant.invoice.pdf.path: (root / tenant.invoice.pdf.path).read_bytes()
+            for tenant in self.data
+        }
+
+    def close(self):
+        if self.atomic is None:
+            return
+        with self.blocker.unblock():
+            transaction.set_rollback(True)
+            self.atomic.__exit__(None, None, None)
+        self.atomic, self.data, self.files = None, None, {}
+
+    def copy(self):
+        for path, content in self.files.items():
+            path.write_bytes(content)
+        # Copie profonde : un test qui modifie un objet en mémoire ne gêne pas le suivant.
+        return copy.deepcopy(self.data)
+
+
+_shared = SimpleNamespace(manager=None, wanted=False)
+
+
+def _uses_shared_tenants(item) -> bool:
+    marker = item.get_closest_marker("django_db")
+    if marker is None or "tenants" not in item.fixturenames:
+        return False
+    # Mêmes critères que pytest-django pour passer en mode transactionnel.
+    transactional = (
+        marker.kwargs.get("transaction")
+        or marker.kwargs.get("reset_sequences")
+        or (marker.args and marker.args[0])
+    )
+    fixtures = {"transactional_db", "live_server", "django_db_reset_sequences"}
+    return not (transactional or fixtures & set(item.fixturenames))
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_setup(item):
+    """Ouvre ou annule la transaction partagée avant que les fixtures du test démarrent."""
+    _shared.wanted = _uses_shared_tenants(item)
+    manager = _shared.manager
+    if manager is not None:
+        if _shared.wanted:
+            manager.open()
+        elif item.get_closest_marker("django_db") is not None:
+            manager.close()
+    return (yield)
+
+
+@pytest.fixture(scope="session")
+def shared_tenants(django_db_setup, django_db_blocker):
+    """Session : démarré avant les fixtures de fonction (donc avant `db`)."""
+    _shared.manager = SharedTenants(django_db_blocker)
+    if _shared.wanted:
+        _shared.manager.open()
+    yield _shared.manager
+    _shared.manager.close()
+    _shared.manager = None
+
+
 @pytest.fixture
-def tenants(app_role):
+def tenants(shared_tenants, app_role):
     """Deux organisations indépendantes."""
+    if shared_tenants.atomic is not None:
+        return shared_tenants.copy()
     return make_tenant("ALPHA"), make_tenant("BETA")
