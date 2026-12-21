@@ -377,8 +377,8 @@ _DIRECTOR = [
     "customer.anonymise",
 ]
 
-# Version 2 : permissions clients du Socle (spécifications du Socle, 13.1).
-TEMPLATE_VERSION = 2
+# Version 2 : permissions clients du Socle ; version 3 : taxes et devises (Socle, 13.1).
+TEMPLATE_VERSION = 3
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -399,7 +399,14 @@ TEMPLATES = {
     ),
     "comptable": (
         "Comptable",
-        ["audit.view", "invoice.create", "invoice.cancel", "customer.view"],
+        [
+            "audit.view",
+            "invoice.create",
+            "invoice.cancel",
+            "customer.view",
+            "tax.manage",
+            "currency.manage",
+        ],
     ),
     "magasinier": (
         "Magasinier",

@@ -1426,6 +1426,99 @@ export interface paths {
         patch: operations["settings_organisation_partial_update"];
         trace?: never;
     };
+    "/api/v1/socle/conversions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Aperçu d'une conversion avec le taux daté (service convertir, 11.2). */
+        post: operations["socle_conversions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/country-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Remplit devises, familles et taxes du profil du pays de l'organisation (S9). */
+        post: operations["socle_country_profile_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/currencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_currencies_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_currencies_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/currencies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["socle_currencies_partial_update"];
+        trace?: never;
+    };
     "/api/v1/socle/customers": {
         parameters: {
             query?: never;
@@ -1544,6 +1637,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/socle/customers/{id}/exemptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_customers_exemptions_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_customers_exemptions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/socle/customers/{id}/reactivate": {
         parameters: {
             query?: never;
@@ -1615,6 +1742,226 @@ export interface paths {
         get: operations["socle_customers_walk_in_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/exchange-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_exchange_rates_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_exchange_rates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/exemptions/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_exemptions_end_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/sales-families": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_sales_families_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_sales_families_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/taxes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_taxes_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_taxes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/taxes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_taxes_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["socle_taxes_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/socle/taxes/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_taxes_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/taxes/{id}/rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Nouveau taux à une date : l'ancien reste pour les pièces déjà émises (RG-TAX-02). */
+        post: operations["socle_taxes_rates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/taxes/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Simulation d'un panier dans l'établissement de l'en-tête (service calculer_taxes). */
+        post: operations["socle_taxes_calculate_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2095,6 +2442,24 @@ export interface components {
         Blockers: {
             blockers: string[];
         };
+        Calculation: {
+            currency: string;
+            /** Format: date */
+            date: string;
+            lines: components["schemas"]["LineResult"][];
+            taxes: components["schemas"]["TaxTotal"][];
+            total_ht: string;
+            total_tax: string;
+            total: string;
+        };
+        CalculationInput: {
+            currency: string;
+            /** Format: date */
+            on_date?: string;
+            /** Format: uuid */
+            customer_id?: string | null;
+            lines: components["schemas"]["LineInput"][];
+        };
         Candidate: {
             /** Format: uuid */
             id: string;
@@ -2122,6 +2487,10 @@ export interface components {
          * @enum {string}
          */
         ChannelEnum: "telephone" | "email";
+        CloseInput: {
+            /** Format: date */
+            on?: string;
+        };
         Code: {
             code: string;
         };
@@ -2139,6 +2508,41 @@ export interface components {
             establishments: components["schemas"]["Place"][];
             menus: components["schemas"]["Menu"][];
             establishment: components["schemas"]["EstablishmentContext"] | null;
+        };
+        Conversion: {
+            amount: string;
+            currency: string;
+            /** Format: decimal */
+            rate: string;
+        };
+        ConversionInput: {
+            /** Format: decimal */
+            amount: string;
+            source: string;
+            target: string;
+            /** Format: date-time */
+            at?: string;
+        };
+        Currency: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            name: string;
+            symbol?: string;
+            decimals?: number;
+            rounding?: components["schemas"]["RoundingEnum"];
+            /** Format: decimal */
+            cash_increment?: string | null;
+            locked?: boolean;
+        };
+        CurrencyInput: {
+            code: string;
+            name: string;
+            symbol?: string;
+            decimals?: number;
+            rounding?: components["schemas"]["RoundingEnum"];
+            /** Format: decimal */
+            cash_increment?: string | null;
         };
         Customer: {
             /** Format: uuid */
@@ -2331,6 +2735,38 @@ export interface components {
          * @enum {string}
          */
         EstablishmentStatusEnum: "brouillon" | "actif" | "suspendu" | "ferme";
+        Exemption: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly tax_id: string | null;
+            reason: string;
+            reference?: string;
+            /** Format: date */
+            valid_from: string;
+            /** Format: date */
+            valid_to?: string | null;
+        };
+        ExemptionInput: {
+            /** Format: uuid */
+            tax_id?: string | null;
+            reason: string;
+            reference?: string;
+            /** Format: date */
+            valid_from?: string;
+            /** Format: date */
+            valid_to?: string | null;
+        };
+        Family: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            name: string;
+        };
+        FamilyInput: {
+            code: string;
+            name: string;
+        };
         Group: {
             code: string;
             name: string;
@@ -2396,6 +2832,45 @@ export interface components {
          * @enum {string}
          */
         LegalEntityStatusEnum: "active" | "archivee";
+        LineInput: {
+            label?: string;
+            family?: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            unit_price: string;
+            /**
+             * Format: decimal
+             * @default 0.0000
+             */
+            discount_percent: string;
+            /**
+             * Format: decimal
+             * @default 0.0000
+             */
+            discount_amount: string;
+        };
+        LineResult: {
+            label: string;
+            family: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            unit_price: string;
+            discount: string;
+            total_ht: string;
+            taxes: components["schemas"]["LineTax"][];
+            total: string;
+        };
+        LineTax: {
+            code: string;
+            name: string;
+            kind: string;
+            mode: string;
+            /** Format: decimal */
+            rate: string;
+            amount: string;
+        };
         Login: {
             email?: string;
             organisation_code?: string;
@@ -2461,6 +2936,12 @@ export interface components {
             uri?: string;
             recovery_codes?: string[];
         };
+        /**
+         * @description * `incluse` - Included
+         *     * `ajoutee` - Added
+         * @enum {string}
+         */
+        ModeEnum: "incluse" | "ajoutee";
         Module: {
             code: string;
             name: string;
@@ -2504,6 +2985,13 @@ export interface components {
             state: string;
             subscribed: boolean;
             compatible: boolean;
+        };
+        NewRateInput: {
+            /** Format: decimal */
+            value: string;
+            /** Format: date */
+            valid_from: string;
+            currency?: string;
         };
         Note: {
             /** Format: uuid */
@@ -2602,6 +3090,14 @@ export interface components {
         };
         Password: {
             provisional_password: string;
+        };
+        PatchedCurrencyEdit: {
+            name?: string;
+            symbol?: string;
+            decimals?: number;
+            rounding?: components["schemas"]["RoundingEnum"];
+            /** Format: decimal */
+            cash_increment?: string | null;
         };
         PatchedCustomerEdit: {
             kind?: components["schemas"]["CustomerKindEnum"];
@@ -2719,6 +3215,12 @@ export interface components {
         PatchedStaffEdit: {
             permissions?: string[];
         };
+        PatchedTaxEdit: {
+            name?: string;
+            sequence?: number;
+            families?: string[];
+            establishment_ids?: string[];
+        };
         PatchedUserEdit: {
             job_title?: string;
         };
@@ -2746,6 +3248,31 @@ export interface components {
         PlatformPermission: {
             code: string;
             label: string;
+        };
+        Profile: {
+            currencies: string[];
+            families: string[];
+            taxes: string[];
+        };
+        Rate: {
+            /** Format: uuid */
+            readonly id: string;
+            source: string;
+            target: string;
+            /** Format: decimal */
+            rate: string;
+            /** Format: date-time */
+            valid_at: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        RateInput: {
+            source: string;
+            target: string;
+            /** Format: decimal */
+            rate: string;
+            /** Format: date-time */
+            valid_at?: string;
         };
         ReadInput: {
             ids?: string[];
@@ -2787,6 +3314,13 @@ export interface components {
             };
             groups?: string[];
         };
+        /**
+         * @description * `demi_superieur` - Half Up
+         *     * `bancaire` - Half Even
+         *     * `inferieur` - Down
+         * @enum {string}
+         */
+        RoundingEnum: "demi_superieur" | "bancaire" | "inferieur";
         /**
          * @description * `organisation` - organisation
          *     * `etablissements` - etablissements
@@ -2942,9 +3476,63 @@ export interface components {
          * @enum {string}
          */
         SupportRequestInputLevelEnum: "lecture" | "ecriture";
+        Tax: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            name: string;
+            kind: components["schemas"]["TaxKindEnum"];
+            mode?: components["schemas"]["ModeEnum"];
+            sequence?: number;
+            compound?: boolean;
+            families: string[];
+            readonly establishment_ids: string[];
+            /** Format: date */
+            closed_on?: string | null;
+            readonly current: string | null;
+            readonly rates: components["schemas"]["TaxRate"][];
+        };
         TaxIdentifier: {
             type: string;
             value: string;
+        };
+        TaxInput: {
+            code: string;
+            name: string;
+            kind: components["schemas"]["TaxKindEnum"];
+            mode: components["schemas"]["ModeEnum"];
+            /** Format: decimal */
+            value: string;
+            currency?: string;
+            /** Format: date */
+            valid_from?: string;
+            sequence?: number;
+            compound?: boolean;
+            families?: string[];
+            establishment_ids?: string[];
+        };
+        /**
+         * @description * `pourcentage` - Percent
+         *     * `montant_fixe` - Fixed
+         * @enum {string}
+         */
+        TaxKindEnum: "pourcentage" | "montant_fixe";
+        TaxRate: {
+            /** Format: decimal */
+            value: string;
+            currency: string;
+            /** Format: date */
+            valid_from: string;
+            /** Format: date */
+            valid_to: string | null;
+        };
+        TaxTotal: {
+            code: string;
+            name: string;
+            /** Format: decimal */
+            rate: string;
+            base: string;
+            amount: string;
         };
         /**
          * @description * `hotel` - hotel
@@ -4951,6 +5539,136 @@ export interface operations {
             };
         };
     };
+    socle_conversions_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConversionInput"];
+                "multipart/form-data": components["schemas"]["ConversionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conversion"];
+                };
+            };
+        };
+    };
+    socle_country_profile_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    socle_currencies_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Currency"][];
+                };
+            };
+        };
+    };
+    socle_currencies_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CurrencyInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CurrencyInput"];
+                "multipart/form-data": components["schemas"]["CurrencyInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Currency"];
+                };
+            };
+        };
+    };
+    socle_currencies_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCurrencyEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCurrencyEdit"];
+                "multipart/form-data": components["schemas"]["PatchedCurrencyEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Currency"];
+                };
+            };
+        };
+    };
     socle_customers_list: {
         parameters: {
             query?: {
@@ -5117,6 +5835,60 @@ export interface operations {
             };
         };
     };
+    socle_customers_exemptions_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Exemption"][];
+                };
+            };
+        };
+    };
+    socle_customers_exemptions_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExemptionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExemptionInput"];
+                "multipart/form-data": components["schemas"]["ExemptionInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Exemption"];
+                };
+            };
+        };
+    };
     socle_customers_reactivate_create: {
         parameters: {
             query?: never;
@@ -5249,6 +6021,331 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Customer"];
+                };
+            };
+        };
+    };
+    socle_exchange_rates_list: {
+        parameters: {
+            query?: {
+                /** @description par exemple USD/CDF */
+                pair?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rate"][];
+                };
+            };
+        };
+    };
+    socle_exchange_rates_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RateInput"];
+                "multipart/form-data": components["schemas"]["RateInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rate"];
+                };
+            };
+        };
+    };
+    socle_exemptions_end_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CloseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CloseInput"];
+                "multipart/form-data": components["schemas"]["CloseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Exemption"];
+                };
+            };
+        };
+    };
+    socle_sales_families_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Family"][];
+                };
+            };
+        };
+    };
+    socle_sales_families_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FamilyInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["FamilyInput"];
+                "multipart/form-data": components["schemas"]["FamilyInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Family"];
+                };
+            };
+        };
+    };
+    socle_taxes_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tax"][];
+                };
+            };
+        };
+    };
+    socle_taxes_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaxInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TaxInput"];
+                "multipart/form-data": components["schemas"]["TaxInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tax"];
+                };
+            };
+        };
+    };
+    socle_taxes_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tax"];
+                };
+            };
+        };
+    };
+    socle_taxes_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTaxEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTaxEdit"];
+                "multipart/form-data": components["schemas"]["PatchedTaxEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tax"];
+                };
+            };
+        };
+    };
+    socle_taxes_close_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CloseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CloseInput"];
+                "multipart/form-data": components["schemas"]["CloseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tax"];
+                };
+            };
+        };
+    };
+    socle_taxes_rates_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewRateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["NewRateInput"];
+                "multipart/form-data": components["schemas"]["NewRateInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tax"];
+                };
+            };
+        };
+    };
+    socle_taxes_calculate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalculationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CalculationInput"];
+                "multipart/form-data": components["schemas"]["CalculationInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Calculation"];
                 };
             };
         };

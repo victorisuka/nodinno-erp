@@ -179,7 +179,9 @@
     "audit": "Journal d'audit",
     "support": "Accès support",
     "socle": {
-      "customers": "Clients"
+      "customers": "Clients",
+      "taxes": "Taxes",
+      "currencies": "Devises et taux de change"
     }
   },
   "context": {
@@ -492,5 +494,80 @@
     "anonymise": "Anonymiser",
     "confirmArchive": "Archiver la fiche de {{name}} ? Elle disparaît des recherches, sans être supprimée.",
     "confirmAnonymise": "Anonymiser {{name}} ? Son identité et ses coordonnées seront effacées définitivement ; les pièces déjà émises gardent le nom figé. Cette action est irréversible."
+  },
+  "taxes": {
+    "empty": "Aucune taxe paramétrée. Chargez le profil de votre pays (devises, familles de vente, TVA), puis ajustez-le.",
+    "loadProfile": "Charger le profil du pays",
+    "noCurrent": "aucun taux en vigueur",
+    "modes": {
+      "ajoutee": "ajoutée au prix",
+      "incluse": "incluse dans le prix"
+    },
+    "kinds": {
+      "pourcentage": "Pourcentage",
+      "montant_fixe": "Montant fixe par unité"
+    },
+    "compound": "en cascade",
+    "closedOn": "clôturée le {{date}}",
+    "allFamilies": "toutes les familles",
+    "allEstablishments": "tous les établissements",
+    "someEstablishments_one": "{{count}} établissement",
+    "someEstablishments_other": "{{count}} établissements",
+    "period": "du {{from}} au {{to}}",
+    "newRate": "Nouveau taux à partir de cette date",
+    "value": "Taux",
+    "from": "À partir du",
+    "close": "Clôturer la taxe",
+    "closeOn": "Date de clôture",
+    "confirmClose": "Clôturer {{name}} ? Elle ne s'appliquera plus à partir de cette date ; les pièces déjà émises gardent leur taux.",
+    "new": "Nouvelle taxe",
+    "code": "Code",
+    "namePlaceholder": "Taxe de séjour, service…",
+    "kind": "Type",
+    "mode": "Mode",
+    "percent": "Pourcentage (16 pour 16 %)",
+    "amountPerUnit": "Montant par unité (par exemple par nuit et par personne)",
+    "sequence": "Ordre d'application",
+    "compoundHelp": "En cascade : calculée sur le prix plus les taxes appliquées avant elle",
+    "families": "Familles de vente concernées",
+    "familiesHelp": "Aucune case cochée : la taxe s'applique à toutes les familles.",
+    "familiesTitle": "Familles de vente",
+    "addFamily": "Ajouter la famille",
+    "simulator": "Simuler un calcul",
+    "simulate": "Calculer",
+    "family": "Famille de vente",
+    "quantity": "Quantité",
+    "unitPrice": "Prix unitaire",
+    "onDate": "Date (aujourd'hui par défaut)",
+    "totalHt": "Hors taxe",
+    "total": "Total"
+  },
+  "currencies": {
+    "empty": "Aucune devise. Chargez le profil du pays depuis l'écran Taxes, ou ajoutez-en une.",
+    "decimals_one": "{{count}} décimale",
+    "decimals_other": "{{count}} décimales",
+    "rounding": {
+      "demi_superieur": "arrondi au plus proche",
+      "bancaire": "arrondi bancaire",
+      "inferieur": "arrondi à l'inférieur"
+    },
+    "cashStep": "pas de caisse {{step}}",
+    "locked": "figée (factures émises)",
+    "rates": "Taux de change",
+    "source": "De",
+    "target": "Vers",
+    "rate": "Taux (1 unité de départ = …)",
+    "validAt": "Valable à partir de (maintenant par défaut)",
+    "addRate": "Enregistrer le taux",
+    "noRate": "Aucun taux saisi : toute conversion sera refusée.",
+    "converter": "Convertir un montant",
+    "amount": "Montant",
+    "convert": "Convertir",
+    "appliedRate": "taux appliqué {{rate}}",
+    "new": "Nouvelle devise",
+    "code": "Code ISO (3 lettres)",
+    "symbol": "Symbole",
+    "decimalsLabel": "Décimales",
+    "roundingLabel": "Règle d'arrondi"
   }
 }

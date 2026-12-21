@@ -5,7 +5,14 @@ Les codes restent en anglais, comme ceux du CORE (décision A1 du lot Socle) :
 customer = client, invoice = facture.
 """
 
-from apps.core.manifest import ESTABLISHMENT, Manifest, Menu, SequenceType, declare
+from apps.core.manifest import (
+    ESTABLISHMENT,
+    ORGANISATION,
+    Manifest,
+    Menu,
+    SequenceType,
+    declare,
+)
 
 SHARED = "socle"
 
@@ -24,8 +31,15 @@ MANIFEST = Manifest(
         *declare(
             SHARED, ESTABLISHMENT, "invoice", "view create cancel discount", (), ("discount",)
         ),
+        # Paramétrage commun à toute l'organisation : taxes, devises et taux de change.
+        *declare(SHARED, ORGANISATION, "tax", "manage", sensitive=("manage",)),
+        *declare(SHARED, ORGANISATION, "currency", "manage", sensitive=("manage",)),
     ),
-    menus=(Menu("menu.socle.customers", "/clients", "customer.view", 10),),
+    menus=(
+        Menu("menu.socle.customers", "/clients", "customer.view", 10),
+        Menu("menu.socle.taxes", "/taxes", "tax.manage", 80),
+        Menu("menu.socle.currencies", "/devises", "currency.manage", 90),
+    ),
     sequences=(
         SequenceType(
             "invoice", SHARED, "sequences.invoice", "FAC-{ETB}-{YYYY}-{N}", 6, fiscal=True

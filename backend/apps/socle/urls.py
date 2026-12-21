@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import settings_views as config
 from . import views
 
 urlpatterns = [
@@ -31,4 +32,21 @@ urlpatterns = [
         views.SensitiveView.as_view(),
         name="socle-customer-sensitive",
     ),
+    path("currencies", config.CurrencyListView.as_view(), name="socle-currency-list"),
+    path("currencies/<uuid:pk>", config.CurrencyDetailView.as_view(), name="socle-currency"),
+    path("exchange-rates", config.RateListView.as_view(), name="socle-rate-list"),
+    path("conversions", config.ConversionView.as_view(), name="socle-conversion"),
+    path("sales-families", config.FamilyListView.as_view(), name="socle-family-list"),
+    path("taxes", config.TaxListView.as_view(), name="socle-tax-list"),
+    path("taxes/calculate", config.CalculationView.as_view(), name="socle-tax-calculate"),
+    path("taxes/<uuid:pk>", config.TaxDetailView.as_view(), name="socle-tax"),
+    path("taxes/<uuid:pk>/rates", config.TaxRateView.as_view(), name="socle-tax-rate"),
+    path("taxes/<uuid:pk>/close", config.TaxCloseView.as_view(), name="socle-tax-close"),
+    path("country-profile", config.CountryProfileView.as_view(), name="socle-country-profile"),
+    path(
+        "customers/<uuid:pk>/exemptions",
+        config.ExemptionListView.as_view(),
+        name="socle-exemption-list",
+    ),
+    path("exemptions/<uuid:pk>/end", config.ExemptionEndView.as_view(), name="socle-exemption-end"),
 ]

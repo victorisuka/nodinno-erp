@@ -27,6 +27,13 @@ def AUDIT(tenant):  # noqa: N802
         return [AuditLog.objects.filter(organisation_id=tenant.organisation.id).first().pk]
 
 
+def EXEMPTION(tenant):  # noqa: N802
+    from apps.socle.services import taxes
+
+    with tenant_context(organisation_id=tenant.organisation.id):
+        return [taxes.add_exemption(customer_id=tenant.customer.pk, reason="ONG").pk]
+
+
 def SUPPORT(tenant):  # noqa: N802
     with tenant_context(organisation_id=tenant.organisation.id):
         access = SupportAccess.objects.first() or SupportAccess.objects.create(
@@ -69,6 +76,19 @@ CLIENT_ROUTES = {
         "customer",
         {"get": None, "put": {"birth_date": None, "nationality": "", "documents": []}},
     ),
+    "socle-currency-list": (None, {"get": None, "post": None}),
+    "socle-currency": ("currency", {"patch": {"name": "x"}}),
+    "socle-rate-list": (None, {"get": None, "post": None}),
+    "socle-conversion": (None, {"post": None}),
+    "socle-family-list": (None, {"get": None, "post": None}),
+    "socle-tax-list": (None, {"get": None, "post": None}),
+    "socle-tax-calculate": (None, {"post": None}),
+    "socle-tax": ("tax", {"get": None, "patch": {"name": "x"}}),
+    "socle-tax-rate": ("tax", {"post": {"value": "16", "valid_from": "2099-01-01"}}),
+    "socle-tax-close": ("tax", {"post": {}}),
+    "socle-country-profile": (None, {"post": {}}),
+    "socle-exemption-list": ("customer", {"get": None, "post": {"reason": "x"}}),
+    "socle-exemption-end": (EXEMPTION, {"post": {}}),
     "me-notifications": (None, {"get": None}),
     "me-notifications-read": (None, {"post": {}}),
     "settings-organisation": (None, {"get": None, "patch": {}}),
@@ -200,6 +220,8 @@ def test_own_data_only(client, tenants, name):
         beta.role,
         beta.user,
         beta.customer,
+        beta.tax,
+        beta.currency,
     ):
         assert str(foreign.pk) not in body
     assert current().organisation_id is None

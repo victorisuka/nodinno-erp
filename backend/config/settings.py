@@ -188,5 +188,6 @@ SPECTACULAR_SETTINGS = {
         "AddressKindEnum": "apps.socle.models.CustomerAddress.Kind",
         "CustomerCategoryEnum": "apps.socle.models.Customer.Category",
         "CustomerStatusEnum": "apps.socle.models.Customer.Status",
+        "TaxKindEnum": "apps.socle.models.Tax.Kind",
     },
 }

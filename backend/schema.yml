@@ -2539,6 +2539,200 @@ paths:
                 items:
                   $ref: '#/components/schemas/Setting'
           description: ''
+  /api/v1/socle/conversions:
+    post:
+      operationId: socle_conversions_create
+      description: Aperçu d'une conversion avec le taux daté (service convertir, 11.2).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConversionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConversionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConversionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversion'
+          description: ''
+  /api/v1/socle/country-profile:
+    post:
+      operationId: socle_country_profile_create
+      description: Remplit devises, familles et taxes du profil du pays de l'organisation
+        (S9).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+  /api/v1/socle/currencies:
+    get:
+      operationId: socle_currencies_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Currency'
+          description: ''
+    post:
+      operationId: socle_currencies_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurrencyInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CurrencyInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CurrencyInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Currency'
+          description: ''
+  /api/v1/socle/currencies/{id}:
+    patch:
+      operationId: socle_currencies_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCurrencyEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCurrencyEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCurrencyEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Currency'
+          description: ''
   /api/v1/socle/customers:
     get:
       operationId: socle_customers_list
@@ -2810,6 +3004,97 @@ paths:
               schema:
                 $ref: '#/components/schemas/Customer'
           description: ''
+  /api/v1/socle/customers/{id}/exemptions:
+    get:
+      operationId: socle_customers_exemptions_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Exemption'
+          description: ''
+    post:
+      operationId: socle_customers_exemptions_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExemptionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExemptionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExemptionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exemption'
+          description: ''
   /api/v1/socle/customers/{id}/reactivate:
     post:
       operationId: socle_customers_reactivate_create
@@ -2995,6 +3280,520 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Customer'
+          description: ''
+  /api/v1/socle/exchange-rates:
+    get:
+      operationId: socle_exchange_rates_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: pair
+        schema:
+          type: string
+        description: par exemple USD/CDF
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Rate'
+          description: ''
+    post:
+      operationId: socle_exchange_rates_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rate'
+          description: ''
+  /api/v1/socle/exemptions/{id}/end:
+    post:
+      operationId: socle_exemptions_end_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CloseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CloseInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exemption'
+          description: ''
+  /api/v1/socle/sales-families:
+    get:
+      operationId: socle_sales_families_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Family'
+          description: ''
+    post:
+      operationId: socle_sales_families_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FamilyInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FamilyInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Family'
+          description: ''
+  /api/v1/socle/taxes:
+    get:
+      operationId: socle_taxes_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Tax'
+          description: ''
+    post:
+      operationId: socle_taxes_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaxInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TaxInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TaxInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tax'
+          description: ''
+  /api/v1/socle/taxes/{id}:
+    get:
+      operationId: socle_taxes_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tax'
+          description: ''
+    patch:
+      operationId: socle_taxes_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTaxEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTaxEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTaxEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tax'
+          description: ''
+  /api/v1/socle/taxes/{id}/close:
+    post:
+      operationId: socle_taxes_close_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CloseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CloseInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tax'
+          description: ''
+  /api/v1/socle/taxes/{id}/rates:
+    post:
+      operationId: socle_taxes_rates_create
+      description: 'Nouveau taux à une date : l''ancien reste pour les pièces déjà
+        émises (RG-TAX-02).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewRateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewRateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewRateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tax'
+          description: ''
+  /api/v1/socle/taxes/calculate:
+    post:
+      operationId: socle_taxes_calculate_create
+      description: Simulation d'un panier dans l'établissement de l'en-tête (service
+        calculer_taxes).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalculationInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CalculationInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CalculationInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Calculation'
           description: ''
   /api/v1/support-access:
     get:
@@ -3834,6 +4633,56 @@ components:
             type: string
       required:
       - blockers
+    Calculation:
+      type: object
+      properties:
+        currency:
+          type: string
+        date:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineResult'
+        taxes:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxTotal'
+        total_ht:
+          type: string
+        total_tax:
+          type: string
+        total:
+          type: string
+      required:
+      - currency
+      - date
+      - lines
+      - taxes
+      - total
+      - total_ht
+      - total_tax
+    CalculationInput:
+      type: object
+      properties:
+        currency:
+          type: string
+          maxLength: 3
+        on_date:
+          type: string
+          format: date
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineInput'
+      required:
+      - currency
+      - lines
     Candidate:
       type: object
       properties:
@@ -3909,6 +4758,12 @@ components:
       description: |-
         * `telephone` - Phone
         * `email` - Email
+    CloseInput:
+      type: object
+      properties:
+        'on':
+          type: string
+          format: date
     Code:
       type: object
       properties:
@@ -3965,6 +4820,100 @@ components:
       - menus
       - permissions
       - support
+    Conversion:
+      type: object
+      properties:
+        amount:
+          type: string
+        currency:
+          type: string
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,10})?$
+      required:
+      - amount
+      - currency
+      - rate
+    ConversionInput:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        source:
+          type: string
+          maxLength: 3
+        target:
+          type: string
+          maxLength: 3
+        at:
+          type: string
+          format: date-time
+      required:
+      - amount
+      - source
+      - target
+    Currency:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 3
+        name:
+          type: string
+          maxLength: 60
+        symbol:
+          type: string
+          maxLength: 8
+        decimals:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        rounding:
+          $ref: '#/components/schemas/RoundingEnum'
+        cash_increment:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        locked:
+          type: boolean
+      required:
+      - code
+      - id
+      - name
+    CurrencyInput:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 3
+        name:
+          type: string
+          maxLength: 60
+        symbol:
+          type: string
+          maxLength: 8
+        decimals:
+          type: integer
+          maximum: 4
+          minimum: 0
+        rounding:
+          $ref: '#/components/schemas/RoundingEnum'
+        cash_increment:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+      required:
+      - code
+      - name
     Customer:
       type: object
       properties:
@@ -4465,6 +5414,87 @@ components:
         * `actif` - Active
         * `suspendu` - Suspended
         * `ferme` - Closed
+    Exemption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        tax_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        reason:
+          type: string
+          maxLength: 200
+        reference:
+          type: string
+          maxLength: 100
+        valid_from:
+          type: string
+          format: date
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - id
+      - reason
+      - tax_id
+      - valid_from
+    ExemptionInput:
+      type: object
+      properties:
+        tax_id:
+          type: string
+          format: uuid
+          nullable: true
+        reason:
+          type: string
+          maxLength: 200
+        reference:
+          type: string
+          maxLength: 100
+        valid_from:
+          type: string
+          format: date
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - reason
+    Family:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 120
+      required:
+      - code
+      - id
+      - name
+    FamilyInput:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 120
+      required:
+      - code
+      - name
     Group:
       type: object
       properties:
@@ -4631,6 +5661,92 @@ components:
       description: |-
         * `active` - Active
         * `archivee` - Archived
+    LineInput:
+      type: object
+      properties:
+        label:
+          type: string
+        family:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        discount_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+          default: '0.0000'
+        discount_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          default: '0.0000'
+      required:
+      - quantity
+      - unit_price
+    LineResult:
+      type: object
+      properties:
+        label:
+          type: string
+        family:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        discount:
+          type: string
+        total_ht:
+          type: string
+        taxes:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineTax'
+        total:
+          type: string
+      required:
+      - discount
+      - family
+      - label
+      - quantity
+      - taxes
+      - total
+      - total_ht
+      - unit_price
+    LineTax:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        kind:
+          type: string
+        mode:
+          type: string
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        amount:
+          type: string
+      required:
+      - amount
+      - code
+      - kind
+      - mode
+      - name
+      - rate
     Login:
       type: object
       properties:
@@ -4788,6 +5904,14 @@ components:
           type: array
           items:
             type: string
+    ModeEnum:
+      enum:
+      - incluse
+      - ajoutee
+      type: string
+      description: |-
+        * `incluse` - Included
+        * `ajoutee` - Added
     Module:
       type: object
       properties:
@@ -4905,6 +6029,22 @@ components:
       - compatible
       - state
       - subscribed
+    NewRateInput:
+      type: object
+      properties:
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        valid_from:
+          type: string
+          format: date
+        currency:
+          type: string
+          maxLength: 3
+      required:
+      - valid_from
+      - value
     Note:
       type: object
       properties:
@@ -5161,6 +6301,26 @@ components:
           type: string
       required:
       - provisional_password
+    PatchedCurrencyEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        symbol:
+          type: string
+          maxLength: 8
+        decimals:
+          type: integer
+          maximum: 4
+          minimum: 0
+        rounding:
+          $ref: '#/components/schemas/RoundingEnum'
+        cash_increment:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
     PatchedCustomerEdit:
       type: object
       properties:
@@ -5440,6 +6600,25 @@ components:
           type: array
           items:
             type: string
+    PatchedTaxEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        sequence:
+          type: integer
+          maximum: 999
+          minimum: 0
+        families:
+          type: array
+          items:
+            type: string
+        establishment_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
     PatchedUserEdit:
       type: object
       properties:
@@ -5511,6 +6690,76 @@ components:
       required:
       - code
       - label
+    Profile:
+      type: object
+      properties:
+        currencies:
+          type: array
+          items:
+            type: string
+        families:
+          type: array
+          items:
+            type: string
+        taxes:
+          type: array
+          items:
+            type: string
+      required:
+      - currencies
+      - families
+      - taxes
+    Rate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        source:
+          type: string
+          maxLength: 3
+        target:
+          type: string
+          maxLength: 3
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,8})?$
+        valid_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - rate
+      - source
+      - target
+      - valid_at
+    RateInput:
+      type: object
+      properties:
+        source:
+          type: string
+          maxLength: 3
+        target:
+          type: string
+          maxLength: 3
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,8})?$
+        valid_at:
+          type: string
+          format: date-time
+      required:
+      - rate
+      - source
+      - target
     ReadInput:
       type: object
       properties:
@@ -5615,6 +6864,16 @@ components:
       required:
       - name
       - permissions
+    RoundingEnum:
+      enum:
+      - demi_superieur
+      - bancaire
+      - inferieur
+      type: string
+      description: |-
+        * `demi_superieur` - Half Up
+        * `bancaire` - Half Even
+        * `inferieur` - Down
     ScopeEnum:
       enum:
       - organisation
@@ -5994,6 +7253,60 @@ components:
       description: |-
         * `lecture` - lecture
         * `ecriture` - ecriture
+    Tax:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 120
+        kind:
+          $ref: '#/components/schemas/TaxKindEnum'
+        mode:
+          $ref: '#/components/schemas/ModeEnum'
+        sequence:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        compound:
+          type: boolean
+        families:
+          type: array
+          items:
+            type: string
+        establishment_ids:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        closed_on:
+          type: string
+          format: date
+          nullable: true
+        current:
+          type: string
+          nullable: true
+          readOnly: true
+        rates:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxRate'
+          readOnly: true
+      required:
+      - code
+      - current
+      - establishment_ids
+      - families
+      - id
+      - kind
+      - name
+      - rates
     TaxIdentifier:
       type: object
       properties:
@@ -6006,6 +7319,100 @@ components:
       required:
       - type
       - value
+    TaxInput:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 40
+        name:
+          type: string
+          maxLength: 120
+        kind:
+          $ref: '#/components/schemas/TaxKindEnum'
+        mode:
+          $ref: '#/components/schemas/ModeEnum'
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        currency:
+          type: string
+          maxLength: 3
+        valid_from:
+          type: string
+          format: date
+        sequence:
+          type: integer
+          maximum: 999
+          minimum: 0
+        compound:
+          type: boolean
+        families:
+          type: array
+          items:
+            type: string
+        establishment_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - code
+      - kind
+      - mode
+      - name
+      - value
+    TaxKindEnum:
+      enum:
+      - pourcentage
+      - montant_fixe
+      type: string
+      description: |-
+        * `pourcentage` - Percent
+        * `montant_fixe` - Fixed
+    TaxRate:
+      type: object
+      properties:
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        currency:
+          type: string
+        valid_from:
+          type: string
+          format: date
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - currency
+      - valid_from
+      - valid_to
+      - value
+    TaxTotal:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        base:
+          type: string
+        amount:
+          type: string
+      required:
+      - amount
+      - base
+      - code
+      - name
+      - rate
     TypeEnum:
       enum:
       - hotel

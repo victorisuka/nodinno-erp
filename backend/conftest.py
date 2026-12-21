@@ -11,7 +11,8 @@ from apps.core.services import establishments, modules
 from apps.core.services.legal_entities import create_legal_entity
 from apps.core.services.organisations import create_organisation
 from apps.core.services.roles import assign
-from apps.socle.services import customers
+from apps.socle.models import Currency, Tax
+from apps.socle.services import customers, profiles
 
 
 @pytest.fixture(autouse=True)
@@ -67,6 +68,8 @@ def make_tenant(code: str):
         modules.activate(establishment.pk, "pms")
         establishments.activate(establishment.pk)
         establishment.refresh_from_db()
+        profiles.apply_profile("CD")
+        tax, currency = Tax.objects.get(code="TVA16"), Currency.objects.get(code="USD")
         customer = customers.create(
             kind="personne",
             first_name="Client",
@@ -86,6 +89,8 @@ def make_tenant(code: str):
         role=role,
         assignment=assignment,
         customer=customer,
+        tax=tax,
+        currency=currency,
     )
 
 

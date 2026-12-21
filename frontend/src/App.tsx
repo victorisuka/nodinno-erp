@@ -16,7 +16,9 @@ import { HomePage } from '@/features/account/HomePage'
 import { ProfilePage } from '@/features/account/ProfilePage'
 import { useMe, type Me } from '@/features/auth/api'
 import { DemoPage } from '@/features/demo/DemoPage'
+import { CurrenciesPage } from '@/features/socle/CurrenciesPage'
 import { CustomerPage } from '@/features/socle/CustomerPage'
+import { TaxesPage } from '@/features/socle/TaxesPage'
 import { CustomersPage } from '@/features/socle/CustomersPage'
 import {
   ConsoleAuditPage,
@@ -85,6 +87,8 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/demo', DemoPage],
   ['/clients', CustomersPage],
   ['/clients/:id', CustomerPage],
+  ['/taxes', TaxesPage],
+  ['/devises', CurrenciesPage],
   ['/parametres', OrganisationSettingsPage],
   ['/notifications', NotificationsPage],
   ['/journal', JournalPage],

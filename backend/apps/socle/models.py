@@ -151,3 +151,161 @@ class CustomerIdentityDocument(TenantModel):
 
     def __str__(self):
         return self.doc_type
+
+
+# Devises, taux de change et taxes (spécifications du Socle, section 4, lot L2).
+
+
+class Currency(TenantModel):
+    """Devise utilisée par l'organisation, avec sa règle d'arrondi (RG-TAX-03, RG-FAC-05)."""
+
+    class Rounding(models.TextChoices):
+        HALF_UP = "demi_superieur"
+        HALF_EVEN = "bancaire"
+        DOWN = "inferieur"
+
+    code = models.CharField(max_length=3)
+    name = models.CharField(max_length=60)
+    symbol = models.CharField(max_length=8, blank=True)
+    decimals = models.PositiveSmallIntegerField(default=2)
+    rounding = models.CharField(max_length=20, choices=Rounding, default=Rounding.HALF_UP)
+    # Pas d'arrondi en caisse (par exemple 50 CDF) ; vide = la plus petite unité.
+    cash_increment = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    # Figée à la première facture émise (RG-FAC-05) : posé par le lot Factures.
+    locked = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "code"], name="currency_code"),
+            models.CheckConstraint(condition=models.Q(decimals__lte=4), name="currency_decimals"),
+        ]
+
+    def __str__(self):
+        return self.code
+
+
+class ExchangeRate(TenantModel):
+    """Taux daté saisi par l'organisation : 1 source = rate cible (EF-SOC-12)."""
+
+    source = models.CharField(max_length=3)
+    target = models.CharField(max_length=3)
+    rate = models.DecimalField(max_digits=20, decimal_places=8)
+    valid_at = models.DateTimeField()
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["organisation", "source", "target", "-valid_at"], name="exchange_rate_pair"
+            )
+        ]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(rate__gt=0), name="exchange_rate_positive"),
+            models.CheckConstraint(
+                condition=~models.Q(source=models.F("target")), name="exchange_rate_pair"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.source}/{self.target} {self.rate}"
+
+
+class SalesFamily(TenantModel):
+    """Famille de vente : portée des taxes et ventilation comptable (hébergement, boissons…)."""
+
+    code = models.CharField(max_length=40)
+    name = models.CharField(max_length=120)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "code"], name="sales_family_code")
+        ]
+
+    def __str__(self):
+        return self.code
+
+
+class Tax(TenantModel):
+    """Taxe paramétrée : aucun pays n'est codé en dur (section 4.1)."""
+
+    class Kind(models.TextChoices):
+        PERCENT = "pourcentage"
+        FIXED = "montant_fixe"
+
+    class Mode(models.TextChoices):
+        INCLUDED = "incluse"
+        ADDED = "ajoutee"
+
+    code = models.CharField(max_length=40)
+    name = models.CharField(max_length=120)
+    kind = models.CharField(max_length=20, choices=Kind)
+    mode = models.CharField(max_length=20, choices=Mode, default=Mode.ADDED)
+    # Ordre d'application ; une taxe en cascade se calcule sur la base plus les taxes d'avant.
+    sequence = models.PositiveSmallIntegerField(default=10)
+    compound = models.BooleanField(default=False)
+    # Familles de vente concernées (codes) ; vide = toutes.
+    families = models.JSONField(default=list, blank=True)
+    closed_on = models.DateField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="tax_org_id"),
+            models.UniqueConstraint(fields=["organisation", "code"], name="tax_code"),
+        ]
+
+    def __str__(self):
+        return self.code
+
+
+class TaxEstablishment(TenantModel):
+    """Établissements où la taxe s'applique ; aucune ligne = tous les établissements."""
+
+    tax = models.ForeignKey(Tax, on_delete=models.PROTECT, related_name="establishments")
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["tax", "establishment"], name="tax_establishment")
+        ]
+
+    def __str__(self):
+        return f"{self.tax_id} : {self.establishment_id}"
+
+
+class TaxRate(TenantModel):
+    """Taux daté : un changement crée une ligne, l'ancienne reste (RG-TAX-01, RG-TAX-02)."""
+
+    tax = models.ForeignKey(Tax, on_delete=models.PROTECT, related_name="rates")
+    # Pourcentage (16 = 16 %) ou montant fixe par unité, dans la devise indiquée.
+    value = models.DecimalField(max_digits=18, decimal_places=4)
+    currency = models.CharField(max_length=3, blank=True)
+    valid_from = models.DateField()
+    valid_to = models.DateField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(value__gte=0), name="tax_rate_positive"),
+            models.CheckConstraint(
+                condition=models.Q(valid_to__isnull=True)
+                | models.Q(valid_to__gt=models.F("valid_from")),
+                name="tax_rate_period",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.tax_id} {self.value}"
+
+
+class TaxExemption(TenantModel):
+    """Client exonéré d'une taxe (ou de toutes), avec motif et justificatif (RG-TAX-05)."""
+
+    customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name="exemptions")
+    tax = models.ForeignKey(
+        Tax, null=True, blank=True, on_delete=models.PROTECT, related_name="exemptions"
+    )
+    reason = models.CharField(max_length=200)
+    reference = models.CharField(max_length=100, blank=True)
+    valid_from = models.DateField()
+    valid_to = models.DateField(null=True, blank=True)
+
+    def __str__(self):
+        return self.reason
