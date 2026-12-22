@@ -8,6 +8,7 @@ import { AdminPage, Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
 import { PaymentForm } from '@/features/socle/PaymentForm'
 import { FolioPanel } from './FolioPanel'
+import { LostItemsReminder, PreRegistrationPanel, WatchPanel } from './GuestPanels'
 import { OverLimit } from './OverLimit'
 import { ChangeRoomPanel, CheckInPanel, CheckOutButton, DeparturePanel, StaySummary } from './StayPanels'
 
@@ -340,6 +341,9 @@ export function ReservationPage() {
               </tr>
             </tbody>
           </table>
+          <WatchPanel reservation={r} />
+          {canHere('lost_item.view') && <LostItemsReminder reservation={r} />}
+          <PreRegistrationPanel reservation={r} />
           <StaySummary reservation={r} />
           {canHere('folio.view') && <FolioPanel reservation={r} />}
           <section className="space-y-1">

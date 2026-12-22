@@ -31,7 +31,7 @@ nodinno-erp/
 │   │   ├── core/          CORE : tenant, identité, droits, établissements, modules,
 │   │   │                  paramètres, numérotation, audit, temps réel, console, fichiers
 │   │   ├── socle/         Socle partagé : clients, devises, taxes, factures, PDF
-│   │   └── pms/           PMS, la réception : parc, tarifs, réservations, planning, séjour, folio, ménage, clôture, agences, groupes (lots P-L1 à P-L9)
+│   │   └── pms/           PMS, la réception : parc, tarifs, réservations, planning, séjour, folio, ménage, clôture, agences, groupes, vigilance (lots P-L1 à P-L10)
 │   ├── conftest.py        Fixtures pytest (organisations de test « alpha » et « beta »)
 │   ├── schema.yml         Schéma OpenAPI versionné (généré)
 │   └── requirements*.txt
@@ -73,6 +73,7 @@ Chaque application (`core`, `socle`, `pms`) suit le même découpage :
 | `/api/v1/` | CORE côté client (auth, me, organisation, utilisateurs, rôles, établissements…) | `TenantAPIView` |
 | `/api/v1/platform/` | Console de l'équipe Nodinno | `PlatformAPIView` |
 | `/api/v1/<module>/` | Routes d'un module (`socle`, `pms`) ; la vue déclare `module = "<code>"` | `TenantAPIView` |
+| `/api/v1/pms/public/…` | Page du client sans compte (pré-enregistrement), ouverte par un jeton | `PublicAPIView` |
 | `/ws/v1/events?organisation=<id>` | WebSocket temps réel (une connexion par onglet) | `EventsConsumer` |
 
 ### Contexte d'une requête cliente

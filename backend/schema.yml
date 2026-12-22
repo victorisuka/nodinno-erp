@@ -3453,6 +3453,198 @@ paths:
               schema:
                 $ref: '#/components/schemas/Issue'
           description: ''
+  /api/v1/pms/lost-items:
+    get:
+      operationId: pms_lost_items_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: reservation
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LostItem'
+          description: ''
+    post:
+      operationId: pms_lost_items_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LostItemInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LostItemInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LostItemInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LostItemReceipt'
+          description: ''
+  /api/v1/pms/lost-items/{id}/discard:
+    post:
+      operationId: pms_lost_items_discard_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiscardInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DiscardInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DiscardInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LostItem'
+          description: ''
+  /api/v1/pms/lost-items/{id}/return:
+    post:
+      operationId: pms_lost_items_return_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GiveBackInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GiveBackInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GiveBackInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LostItem'
+          description: ''
   /api/v1/pms/planning:
     get:
       operationId: pms_planning_retrieve
@@ -3488,6 +3680,116 @@ paths:
               schema:
                 $ref: '#/components/schemas/Planning'
           description: ''
+  /api/v1/pms/pre-registrations/{id}:
+    get:
+      operationId: pms_pre_registrations_retrieve
+      description: 'La saisie contient une pièce d''identité : il faut aussi `customer.sensitive`.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          description: ''
+  /api/v1/pms/pre-registrations/{id}/approve:
+    post:
+      operationId: pms_pre_registrations_approve_create
+      description: 'La saisie contient une pièce d''identité : il faut aussi `customer.sensitive`.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApproveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApproveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApproveInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/pms/pre-registrations/{id}/reject:
+    post:
+      operationId: pms_pre_registrations_reject_create
+      description: 'La saisie contient une pièce d''identité : il faut aussi `customer.sensitive`.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RejectInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RejectInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RejectInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/pms/prices/quote:
     post:
       operationId: pms_prices_quote_create
@@ -3526,6 +3828,57 @@ paths:
               schema:
                 $ref: '#/components/schemas/Quote'
           description: ''
+  /api/v1/pms/public/pre-registration/{token}:
+    get:
+      operationId: pms_public_pre_registration_retrieve
+      description: 'Page du client, sans session : son jeton n''ouvre que sa réservation.'
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicPreRegistration'
+          description: ''
+    post:
+      operationId: pms_public_pre_registration_create
+      description: 'Page du client, sans session : son jeton n''ouvre que sa réservation.'
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreRegistrationForm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PreRegistrationForm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreRegistrationForm'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
   /api/v1/pms/rate-plans:
     get:
       operationId: pms_rate_plans_list
@@ -4841,6 +5194,49 @@ paths:
                 items:
                   $ref: '#/components/schemas/Folio'
           description: ''
+  /api/v1/pms/reservations/{id}/pre-registration:
+    post:
+      operationId: pms_reservations_pre_registration_create
+      description: Envoie le lien ; l'adresse n'est renvoyée qu'ici, une seule fois.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendLinkInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SendLinkInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SendLinkInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SentLink'
+          description: ''
   /api/v1/pms/reservations/{id}/preview:
     post:
       operationId: pms_reservations_preview_create
@@ -4938,6 +5334,81 @@ paths:
                 items:
                   $ref: '#/components/schemas/Folio'
           description: ''
+  /api/v1/pms/reservations/{id}/watchlist:
+    get:
+      operationId: pms_reservations_watchlist_list
+      description: Signalements d'une réservation, et décision d'un responsable sur
+        l'arrivée.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WatchEntry'
+          description: ''
+    post:
+      operationId: pms_reservations_watchlist_create
+      description: Signalements d'une réservation, et décision d'un responsable sur
+        l'arrivée.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WatchDecisionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WatchDecisionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WatchDecisionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/pms/restrictions:
     get:
       operationId: pms_restrictions_list
@@ -6453,6 +6924,127 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/pms/watchlist:
+    get:
+      operationId: pms_watchlist_list
+      description: 'E82 : clients signalés, avec le motif ; chaque consultation est
+        journalisée.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: lifted
+        schema:
+          type: boolean
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WatchEntry'
+          description: ''
+    post:
+      operationId: pms_watchlist_create
+      description: 'E82 : clients signalés, avec le motif ; chaque consultation est
+        journalisée.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WatchInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WatchInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WatchInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchEntry'
+          description: ''
+  /api/v1/pms/watchlist/{id}/lift:
+    post:
+      operationId: pms_watchlist_lift_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LiftInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LiftInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LiftInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchEntry'
+          description: ''
   /api/v1/role-assignments/{id}:
     delete:
       operationId: role_assignments_destroy
@@ -11638,6 +12230,12 @@ components:
         * `en_attente` - Pending
         * `approuvee` - Approved
         * `refusee` - Refused
+    ApproveInput:
+      type: object
+      properties:
+        force:
+          type: boolean
+          default: false
     AssignInput:
       type: object
       properties:
@@ -13798,6 +14396,12 @@ components:
         * `aucun` - None
         * `montant` - Amount
         * `pourcentage` - Percent
+    DiscardInput:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 200
     Document:
       type: object
       properties:
@@ -13817,6 +14421,18 @@ components:
       required:
       - doc_type
       - number
+    DocumentTypeEnum:
+      enum:
+      - passeport
+      - cni
+      - permis
+      - autre
+      type: string
+      description: |-
+        * `passeport` - Passeport
+        * `cni` - Carte d'identité
+        * `permis` - Permis de conduire
+        * `autre` - Autre pièce
     DomainEvent:
       type: object
       properties:
@@ -14480,6 +15096,23 @@ components:
       - created_at
       - payment_number
       - reversed
+    GiveBackInput:
+      type: object
+      properties:
+        returned_to:
+          type: string
+          maxLength: 200
+        document_type:
+          $ref: '#/components/schemas/DocumentTypeEnum'
+        document_ending:
+          type: string
+          maxLength: 4
+        note:
+          type: string
+          maxLength: 200
+      required:
+      - document_type
+      - returned_to
     Group:
       type: object
       properties:
@@ -15212,6 +15845,12 @@ components:
       - legal_form
       - legal_identifiers
       - legal_name
+    LiftInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 200
     LineInput:
       type: object
       properties:
@@ -15329,6 +15968,119 @@ components:
         * `ok` - ok
         * `mfa_required` - mfa_required
         * `password_change_required` - password_change_required
+    LostItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        found_on:
+          type: string
+          format: date
+        place:
+          type: string
+          maxLength: 150
+        room_number:
+          type: string
+        description:
+          type: string
+          maxLength: 500
+        storage:
+          type: string
+          maxLength: 150
+        status:
+          $ref: '#/components/schemas/LostItemStatusEnum'
+        reservation_id:
+          type: string
+          format: uuid
+          nullable: true
+        reservation_number:
+          type: string
+        guest_name:
+          type: string
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        returned_to:
+          type: string
+          maxLength: 200
+        document_type:
+          type: string
+          maxLength: 30
+        document_ending:
+          type: string
+          maxLength: 4
+        closing_note:
+          type: string
+          maxLength: 200
+      required:
+      - description
+      - found_on
+      - id
+      - place
+      - reservation_id
+    LostItemInput:
+      type: object
+      properties:
+        description:
+          type: string
+          maxLength: 500
+        place:
+          type: string
+          maxLength: 150
+        room_id:
+          type: string
+          format: uuid
+          nullable: true
+        found_on:
+          type: string
+          format: date
+          nullable: true
+        storage:
+          type: string
+          maxLength: 150
+      required:
+      - description
+    LostItemReceipt:
+      type: object
+      description: 'Réponse à qui signale : sans le client, que le ménage ne voit
+        pas (RG-HSK-04).'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        found_on:
+          type: string
+          format: date
+        place:
+          type: string
+          maxLength: 150
+        description:
+          type: string
+          maxLength: 500
+        storage:
+          type: string
+          maxLength: 150
+        status:
+          $ref: '#/components/schemas/LostItemStatusEnum'
+      required:
+      - description
+      - found_on
+      - id
+      - place
+    LostItemStatusEnum:
+      enum:
+      - garde
+      - restitue
+      - jete
+      type: string
+      description: |-
+        * `garde` - Kept
+        * `restitue` - Returned
+        * `jete` - Discarded
     Me:
       type: object
       properties:
@@ -17198,6 +17950,76 @@ components:
       required:
       - code
       - label
+    PreRegistration:
+      type: object
+      description: Suivi du lien, sans la saisie du client.
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        email:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - email
+      - expires_at
+      - id
+      - status
+      - submitted_at
+    PreRegistrationForm:
+      type: object
+      properties:
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        nationality:
+          oneOf:
+          - type: string
+            pattern: ^[A-Za-z]{2}$
+          - type: string
+            maxLength: 0
+        document_type:
+          $ref: '#/components/schemas/DocumentTypeEnum'
+        document_number:
+          type: string
+          maxLength: 50
+        document_valid_until:
+          type: string
+          format: date
+          nullable: true
+        document_country:
+          oneOf:
+          - type: string
+            pattern: ^[A-Za-z]{2}$
+          - type: string
+            maxLength: 0
+        arrival_time:
+          type: string
+          format: time
+          nullable: true
+        preferences:
+          type: string
+          maxLength: 500
+      required:
+      - document_number
+      - document_type
+      - first_name
+      - last_name
     Profile:
       type: object
       properties:
@@ -17230,6 +18052,27 @@ components:
             format: uuid
       required:
       - member_ids
+    PublicPreRegistration:
+      type: object
+      properties:
+        hotel:
+          type: string
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+        room_type:
+          type: string
+        submitted:
+          type: boolean
+      required:
+      - arrival
+      - departure
+      - hotel
+      - room_type
+      - submitted
     Quote:
       type: object
       properties:
@@ -17563,6 +18406,12 @@ components:
       description: |-
         * `rembourse` - rembourse
         * `en_attente` - en_attente
+    RejectInput:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 200
     RequestEnum:
       enum:
       - a_nettoyer
@@ -17724,6 +18573,15 @@ components:
           - $ref: '#/components/schemas/Stay'
           nullable: true
           readOnly: true
+        watchlist:
+          type: string
+          description: Une décision est attendue ou prise ; jamais le motif (6.9).
+          readOnly: true
+        pre_registration:
+          allOf:
+          - $ref: '#/components/schemas/PreRegistration'
+          nullable: true
+          readOnly: true
       required:
       - adults
       - agent_id
@@ -17745,6 +18603,7 @@ components:
       - penalty_now
       - plan_code
       - plan_id
+      - pre_registration
       - room_id
       - room_type_code
       - room_type_id
@@ -17754,6 +18613,7 @@ components:
       - stay
       - total
       - total_ht
+      - watchlist
     ReservationCloseInput:
       type: object
       properties:
@@ -18233,6 +19093,55 @@ components:
           default: false
       required:
       - reason
+    Review:
+      type: object
+      properties:
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        nationality:
+          oneOf:
+          - type: string
+            pattern: ^[A-Za-z]{2}$
+          - type: string
+            maxLength: 0
+        document_type:
+          $ref: '#/components/schemas/DocumentTypeEnum'
+        document_number:
+          type: string
+          maxLength: 50
+        document_valid_until:
+          type: string
+          format: date
+          nullable: true
+        document_country:
+          oneOf:
+          - type: string
+            pattern: ^[A-Za-z]{2}$
+          - type: string
+            maxLength: 0
+        arrival_time:
+          type: string
+          format: time
+          nullable: true
+        preferences:
+          type: string
+          maxLength: 500
+        current_name:
+          type: string
+      required:
+      - current_name
+      - document_number
+      - document_type
+      - first_name
+      - last_name
     Revoked:
       type: object
       properties:
@@ -18785,6 +19694,15 @@ components:
       required:
       - name
       - periods
+    SendLinkInput:
+      type: object
+      properties:
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
     Sensitive:
       type: object
       properties:
@@ -18824,6 +19742,20 @@ components:
       - birth_date
       - documents
       - nationality
+    SentLink:
+      type: object
+      properties:
+        url:
+          type: string
+        email:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - email
+      - expires_at
+      - url
     Sequence:
       type: object
       properties:
@@ -19907,6 +20839,13 @@ components:
           nullable: true
           description: Solde des folios d'un client installé (liste des départs, 7.6).
           readOnly: true
+        watchlist:
+          type: string
+          readOnly: true
+        pre_registered:
+          type: boolean
+          description: Une saisie du client attend d'être vérifiée.
+          readOnly: true
       required:
       - adults
       - arrival
@@ -19923,12 +20862,14 @@ components:
       - nights_count
       - number
       - plan_code
+      - pre_registered
       - room_id
       - room_type_code
       - room_type_id
       - source_code
       - status
       - total
+      - watchlist
     TransferInput:
       type: object
       properties:
@@ -20173,6 +21114,86 @@ components:
         * `en_attente` - Waiting
         * `convertie` - Converted
         * `annulee` - Cancelled
+    WatchDecisionInput:
+      type: object
+      properties:
+        accepted:
+          type: boolean
+        comment:
+          type: string
+          maxLength: 300
+        occupant_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - accepted
+    WatchEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        customer_id:
+          type: string
+          format: uuid
+        customer_name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/WatchKindEnum'
+        reason:
+          type: string
+          maxLength: 500
+        active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        added_by:
+          type: string
+          readOnly: true
+        lifted_at:
+          type: string
+          format: date-time
+          nullable: true
+        lift_reason:
+          type: string
+          maxLength: 200
+      required:
+      - added_by
+      - created_at
+      - customer_id
+      - customer_name
+      - id
+      - kind
+      - reason
+    WatchInput:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/WatchKindEnum'
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - customer_id
+      - kind
+    WatchKindEnum:
+      enum:
+      - interdit
+      - impaye
+      - autre
+      type: string
+      description: |-
+        * `interdit` - Banned
+        * `impaye` - Unpaid
+        * `autre` - Other
     WhichEnum:
       enum:
       - early_check_in

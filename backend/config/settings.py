@@ -90,6 +90,10 @@ CELERY_BROKER_URL = f"{REDIS_URL}/2"
 CELERY_BEAT_SCHEDULE = {
     "redispatch-pending": {"task": "apps.core.tasks.redispatch_pending", "schedule": 60.0},
     "pms-expire-options": {"task": "apps.pms.tasks.expire_options", "schedule": 60.0},
+    "pms-purge-pre-registrations": {
+        "task": "apps.pms.tasks.purge_pre_registrations",
+        "schedule": 86400.0,
+    },
     "pms-remind-late-closures": {
         "task": "apps.pms.tasks.remind_late_closures",
         "schedule": 3600.0,
@@ -214,6 +218,8 @@ SPECTACULAR_SETTINGS = {
         "ChargeKindEnum": "apps.pms.models.Charge.Kind",
         "ChargeOriginEnum": "apps.pms.models.Charge.Origin",
         "FolioStatusEnum": "apps.pms.models.Folio.Status",
+        "WatchKindEnum": "apps.pms.models.WatchEntry.Kind",
+        "LostItemStatusEnum": "apps.pms.models.LostItem.Status",
         "RoomCleanlinessEnum": "apps.pms.models.Room.Cleanliness",
         "SupplementKindEnum": "apps.pms.models.Supplement.Kind",
         "BookingSourceCategoryEnum": "apps.pms.models.BookingSource.Category",

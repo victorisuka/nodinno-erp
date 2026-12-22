@@ -66,6 +66,9 @@ MANIFEST = Manifest(
         # Lot P-L9 : agences et commissions, dépassement d'un plafond de crédit.
         *declare(PMS, ESTABLISHMENT, "agency", "manage"),
         *declare(PMS, ESTABLISHMENT, "credit", "override", ("override",)),
+        # Lot P-L10 : vigilance (motifs sensibles, lecture journalisée) et objets trouvés.
+        *declare(PMS, ESTABLISHMENT, "watchlist", "view manage", ("view", "manage")),
+        *declare(PMS, ESTABLISHMENT, "lost_item", "view report manage"),
     ),
     menus=(
         Menu("menu.pms.rooms", "/chambres", "room.view", 10),
@@ -75,6 +78,8 @@ MANIFEST = Manifest(
         Menu("menu.pms.housekeeping", "/menage", "housekeeping.manage", 20),
         Menu("menu.pms.myTasks", "/mes-taches", "housekeeping.execute", 21),
         Menu("menu.pms.issues", "/signalements", "room_issue.report", 22),
+        Menu("menu.pms.lostItems", "/objets-trouves", "lost_item.view", 23),
+        Menu("menu.pms.watchlist", "/vigilance", "watchlist.view", 24),
         Menu("menu.pms.closure", "/cloture", "closure.run", 30),
         Menu("menu.pms.reports", "/rapports", "report.view", 31),
         Menu("menu.pms.planning", "/planning", "reservation.view", 4),

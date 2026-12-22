@@ -395,3 +395,19 @@ test('l’arrivée par lot d’un groupe dit quelle chambre a été refusée', a
   expect(screen.getByText('RES-1 → Awa Diallo')).toBeTruthy()
   expect(screen.getByText('RES-2 → Marie Ba Ndiaye')).toBeTruthy()
 })
+
+test('le client remplit son pré-enregistrement sans compte', async () => {
+  open('/pre-enregistrement/jeton', {
+    'GET /api/v1/me': [403, { code: 'NON_AUTHENTIFIE' }],
+    'GET /api/v1/pms/public/pre-registration/jeton': [200, {
+      hotel: 'Hôtel du Lac', arrival: '2030-01-01', departure: '2030-01-03', room_type: 'Double', submitted: false,
+    }],
+    'POST /api/v1/pms/public/pre-registration/jeton': [204, null],
+  })
+  expect(await screen.findByRole('heading', { name: 'Hôtel du Lac' })).toBeTruthy()
+  for (const [label, value] of [['Prénom', 'Awa'], ['Nom', 'Diallo'], ['Numéro de la pièce', 'OP-1']]) {
+    fireEvent.change(screen.getByLabelText(label), { target: { value } })
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Envoyer ma fiche' }))
+  expect(await screen.findByText(/votre fiche est reçue/)).toBeTruthy()
+})

@@ -3,6 +3,7 @@ from django.urls import path
 from . import closure_views as closure
 from . import folio_views as folio
 from . import group_views as group
+from . import guest_views as guest
 from . import housekeeping_views as hk
 from . import partner_views as partner
 from . import reservation_views as booking
@@ -174,5 +175,48 @@ urlpatterns = [
         "waitlist/<uuid:pk>/withdraw",
         group.WaitlistWithdrawView.as_view(),
         name="pms-waitlist-withdraw",
+    ),
+    path("watchlist", guest.WatchlistView.as_view(), name="pms-watchlist"),
+    path("watchlist/<uuid:pk>/lift", guest.WatchLiftView.as_view(), name="pms-watch-lift"),
+    path(
+        "reservations/<uuid:pk>/watchlist",
+        guest.ReservationWatchView.as_view(),
+        name="pms-reservation-watch",
+    ),
+    path("lost-items", guest.LostItemListView.as_view(), name="pms-lost-item-list"),
+    path(
+        "lost-items/<uuid:pk>/return",
+        guest.LostItemReturnView.as_view(),
+        name="pms-lost-item-return",
+    ),
+    path(
+        "lost-items/<uuid:pk>/discard",
+        guest.LostItemDiscardView.as_view(),
+        name="pms-lost-item-discard",
+    ),
+    path(
+        "reservations/<uuid:pk>/pre-registration",
+        guest.SendPreRegistrationView.as_view(),
+        name="pms-pre-registration-send",
+    ),
+    path(
+        "pre-registrations/<uuid:pk>",
+        guest.ReviewPreRegistrationView.as_view(),
+        name="pms-pre-registration",
+    ),
+    path(
+        "pre-registrations/<uuid:pk>/approve",
+        guest.ApprovePreRegistrationView.as_view(),
+        name="pms-pre-registration-approve",
+    ),
+    path(
+        "pre-registrations/<uuid:pk>/reject",
+        guest.RejectPreRegistrationView.as_view(),
+        name="pms-pre-registration-reject",
+    ),
+    path(
+        "public/pre-registration/<str:token>",
+        guest.PublicPreRegistrationView.as_view(),
+        name="pms-public-pre-registration",
     ),
 ]

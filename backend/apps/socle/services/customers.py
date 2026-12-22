@@ -675,3 +675,37 @@ def credit_accounts() -> list[Customer]:
             kind=Kind.COMPANY, status=Status.ACTIVE, credit_limit__isnull=False
         ).order_by("company_name")
     )
+
+
+def email_of(customer) -> str:
+    """Adresse e-mail principale, ou vide (interface des modules)."""
+    row = (
+        CustomerContact.objects.filter(customer=customer, channel=Channel.EMAIL)
+        .order_by("-is_primary", "created_at")
+        .first()
+    )
+    return row.value if row else ""
+
+
+def complete_identity(
+    customer_id, *, document, birth_date=None, nationality="", force=False
+) -> Customer:
+    """Ajoute une pièce vérifiée sans effacer celles déjà connues (pré-enregistrement).
+
+    Date de naissance et nationalité ne remplacent jamais une valeur déjà enregistrée.
+    """
+    with transaction.atomic():
+        known = read_sensitive(customer_id)
+        documents = [
+            {k: d[k] for k in ("doc_type", "number", "valid_until", "country")}
+            for d in known["documents"]
+        ]
+        if document_hash(document["number"]) not in {document_hash(d["number"]) for d in documents}:
+            documents.append(document)
+        return update_sensitive(
+            customer_id,
+            birth_date=known["birth_date"] or birth_date,
+            nationality=known["nationality"] or nationality,
+            documents=documents,
+            force=force,
+        )

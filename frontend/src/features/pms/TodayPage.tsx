@@ -76,6 +76,8 @@ function RowLine({ row: r }: { row: Row }) {
         {r.status === 'option' && ` · ${t('booking.statuses.option')}`}
         {r.expected_arrival_time && ` · ${t('stay.expectedAt', { time: r.expected_arrival_time.slice(0, 5) })}`}
         {r.guest_requests && ` · ${r.guest_requests}`}
+        {r.watchlist !== 'aucune' && <strong className="text-amber-700"> · {t(`watchlist.states.${r.watchlist}`)}</strong>}
+        {r.pre_registered && <strong className="text-emerald-700"> · {t('preRegistration.statuses.recu')}</strong>}
         {r.balance !== null && r.balance !== undefined && ` · ${t('stay.balance', { value: `${r.balance} ${r.currency}` })}`}
       </span>
     </p>

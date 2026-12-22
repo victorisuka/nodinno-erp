@@ -37,3 +37,20 @@ def remind_late_closures() -> int:
             ).distinct():
                 sent += closing.remind(establishment_id)
     return sent
+
+
+@shared_task
+def purge_pre_registrations() -> int:
+    """Chaque jour : efface les saisies de clients restées sans vérification (6.10)."""
+    from apps.core.context import platform_context, tenant_context
+    from apps.core.models import Organisation
+
+    from .services import pre_registration
+
+    with platform_context(None):
+        organisation_ids = list(Organisation.objects.values_list("id", flat=True))
+    purged = 0
+    for organisation_id in organisation_ids:
+        with tenant_context(organisation_id=organisation_id):
+            purged += pre_registration.purge()
+    return purged

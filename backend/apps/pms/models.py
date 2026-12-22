@@ -923,3 +923,126 @@ class WaitlistEntry(TenantModel):
 
     def __str__(self):
         return f"{self.customer_id} {self.arrival}"
+
+
+# Vigilance, objets trouvés, pré-enregistrement (sections 6.9, 6.10 et 7.8 ; lot P-L10).
+
+
+class WatchEntry(TenantModel):
+    """Client signalé, dans toute l'organisation ; le motif n'est montré qu'avec permission."""
+
+    class Kind(models.TextChoices):
+        BANNED = "interdit"
+        UNPAID = "impaye"
+        OTHER = "autre"
+
+    customer = models.ForeignKey("socle.Customer", on_delete=models.PROTECT, related_name="+")
+    kind = models.CharField(max_length=20, choices=Kind)
+    reason = models.CharField(max_length=500)
+    active = models.BooleanField(default=True)
+    lifted_at = models.DateTimeField(null=True, blank=True)
+    lift_reason = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="watch_entry_org_id")
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "customer", "active"], name="watch_customer")
+        ]
+
+    def __str__(self):
+        return str(self.customer_id)
+
+
+class WatchDecision(TenantModel):
+    """Décision d'un responsable sur une réservation d'un client signalé (RG-RES-08)."""
+
+    reservation = models.ForeignKey(
+        Reservation, on_delete=models.PROTECT, related_name="watch_decisions"
+    )
+    accepted = models.BooleanField()
+    comment = models.CharField(max_length=300)
+    # Signalements connus au moment de la décision : un nouveau en demande une autre.
+    entries = models.JSONField(default=list)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="watch_decision_org_id")
+        ]
+
+    def __str__(self):
+        return f"{self.reservation_id} {self.accepted}"
+
+
+class LostItem(TenantModel):
+    """Objet trouvé : gardé, puis restitué ou jeté, une seule fois (7.8)."""
+
+    class Status(models.TextChoices):
+        KEPT = "garde"
+        RETURNED = "restitue"
+        DISCARDED = "jete"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    found_on = models.DateField()
+    place = models.CharField(max_length=150)
+    room = models.ForeignKey(
+        Room, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Dernier séjour dans la chambre à cette date : un propriétaire probable, pas une preuve.
+    reservation = models.ForeignKey(
+        Reservation, null=True, blank=True, on_delete=models.PROTECT, related_name="lost_items"
+    )
+    description = models.CharField(max_length=500)
+    storage = models.CharField(max_length=150, blank=True)
+    status = models.CharField(max_length=20, choices=Status, default=Status.KEPT)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    returned_to = models.CharField(max_length=200, blank=True)
+    document_type = models.CharField(max_length=30, blank=True)
+    # Les derniers caractères seulement : assez pour vérifier, pas une copie de la pièce.
+    document_ending = models.CharField(max_length=4, blank=True)
+    closing_note = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="lost_item_org_id")
+        ]
+
+    def __str__(self):
+        return self.description[:40]
+
+
+class PreRegistration(TenantModel):
+    """Lien envoyé au client avant l'arrivée (6.10) ; seule l'empreinte du jeton est gardée."""
+
+    class Status(models.TextChoices):
+        SENT = "envoye"
+        SUBMITTED = "recu"
+        APPROVED = "valide"
+        REJECTED = "refuse"
+        CLOSED = "clos"  # Remplacé par un nouveau lien, ou jamais traité puis effacé.
+
+    reservation = models.ForeignKey(
+        Reservation, on_delete=models.PROTECT, related_name="pre_registrations"
+    )
+    token_hash = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField()
+    email = models.EmailField(blank=True)
+    status = models.CharField(max_length=20, choices=Status, default=Status.SENT)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    # Saisie du client chiffrée, effacée dès qu'elle est traitée.
+    payload_encrypted = models.TextField(blank=True)
+    review_note = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="pre_registration_org_id"),
+            models.UniqueConstraint(
+                fields=["organisation", "reservation"],
+                condition=models.Q(status__in=["envoye", "recu"]),
+                name="pre_registration_open",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.reservation_id} {self.status}"

@@ -381,6 +381,11 @@ _DIRECTOR = [
     "report.view",
     "agency.manage",
     "credit.override",
+    "watchlist.view",
+    "watchlist.manage",
+    "lost_item.view",
+    "lost_item.report",
+    "lost_item.manage",
     "invoice.create",
     "invoice.discount",
     "invoice.cancel",
@@ -405,8 +410,9 @@ _DIRECTOR = [
 # 9 : parc du PMS (mise hors service, consultation des chambres) ; 10 : tarifs du PMS ;
 # 11 : réservations (dérogation et sur-réservation pour le Directeur) ; 12 : arrivée et départ ;
 # 13 : folio et départ non soldé ; 14 : ménage (Gouvernante, Femme de chambre) ;
-# 15 : clôture de journée et rapports ; 16 : agences et plafond de crédit.
-TEMPLATE_VERSION = 16
+# 15 : clôture de journée et rapports ; 16 : agences et plafond de crédit ;
+# 17 : vigilance et objets trouvés.
+TEMPLATE_VERSION = 17
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -424,6 +430,9 @@ TEMPLATES = {
             "folio.post",
             "folio.transfer",
             "room_issue.report",
+            "lost_item.view",
+            "lost_item.report",
+            "lost_item.manage",
             "room.view",
             "invoice.create",
             ("invoice.discount", NEEDS_APPROVAL),
@@ -482,12 +491,18 @@ TEMPLATES = {
             "housekeeping.execute",
             "room_issue.report",
             "room_issue.resolve",
+            "lost_item.view",
+            "lost_item.report",
+            "lost_item.manage",
             "room.view",
             "room.block",
         ],
     ),
     # Ni folio ni identité du client (RG-HSK-04).
-    "femme_de_chambre": ("Femme de chambre", ["housekeeping.execute", "room_issue.report"]),
+    "femme_de_chambre": (
+        "Femme de chambre",
+        ["housekeeping.execute", "lost_item.report", "room_issue.report"],
+    ),
 }
 
 

@@ -169,6 +169,10 @@ function TaskCard({ task }: { task: Task }) {
     path: `pms/rooms/${task.room_id}/service`, here: true, body: { request },
   }))
   const { ask, report } = useReport(task.room_id)
+  const { canHere } = useOrganisation()
+  const found = useOrgMutation<null, string>((description) => ({
+    path: 'pms/lost-items', here: true, body: { description, room_id: task.room_id },
+  }))
   const dnd = task.service_request === 'ne_pas_deranger'
   return (
     <li className={`space-y-2 rounded border-2 p-3 ${CLEAN[task.cleanliness] ?? ''}`}>
@@ -185,13 +189,20 @@ function TaskCard({ task }: { task: Task }) {
           <Button className="py-4 text-lg" disabled={step.isPending} onClick={() => step.mutate('finish')}>{t('housekeeping.finish')}</Button>
         )}
         <Button className="py-4 text-lg" onClick={ask}>{t('housekeeping.report')}</Button>
+        {canHere('lost_item.report') && (
+          <Button className="py-4 text-lg" onClick={() => {
+            const description = window.prompt(t('lostItems.prompt'))
+            if (description?.trim()) found.mutate(description)
+          }}>{t('lostItems.add')}</Button>
+        )}
         {task.service_request !== null && (
           <Button className="py-4 text-lg" onClick={() => service.mutate(dnd ? 'a_nettoyer' : 'ne_pas_deranger')}>
             {dnd ? t('housekeeping.clearDnd') : t('housekeeping.setDnd')}
           </Button>
         )}
       </div>
-      <ErrorMessage error={step.error ?? service.error ?? report.error} />
+      {found.isSuccess && <p role="status">{t('lostItems.recorded')}</p>}
+      <ErrorMessage error={step.error ?? service.error ?? report.error ?? found.error} />
     </li>
   )
 }

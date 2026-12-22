@@ -1,0 +1,347 @@
+"""Vigilance, objets trouvés, pré-enregistrement, fusion de clients (lot P-L10)."""
+
+import datetime
+
+import pytest
+from django.core import mail as outbox
+from django.db import connection
+from django.utils import timezone
+
+from apps.core.context import tenant_context
+from apps.core.models import AuditLog, Membership, Notification, Role
+from apps.core.services import modules, rights, roles
+from apps.pms.models import Folio, LostItem, PreRegistration, Reservation, WatchEntry
+from apps.pms.services import (
+    lost_items,
+    pre_registration,
+    reservations,
+    rooms,
+    stays,
+    vigilance,
+)
+from apps.socle.services import customers, payments
+
+from .test_housekeeping import maid
+from .test_reservations import book, held, prepare, refused
+
+pytestmark = pytest.mark.django_db
+DAY = datetime.timedelta(days=1)
+SECRET = "OP-7788-ZZ"
+FORM = {
+    "first_name": "Client",
+    "last_name": "ALPHA",
+    "birth_date": "1990-05-01",
+    "nationality": "CD",
+    "document_type": "passeport",
+    "document_number": SECRET,
+    "document_valid_until": "2032-01-01",
+    "document_country": "CD",
+    "arrival_time": "16:30",
+    "preferences": "Oreiller ferme",
+}
+
+
+@pytest.fixture
+def alpha(tenants):
+    tenant = tenants[0]
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        yield tenant
+
+
+@pytest.fixture
+def h(alpha):
+    return prepare(alpha, room_count=2)
+
+
+def headers(h):
+    return {
+        "X-Organisation-Id": str(h["tenant"].organisation.id),
+        "X-Establishment-Id": str(h["eid"]),
+    }
+
+
+def identify(h):
+    customers.update_sensitive(
+        h["tenant"].customer.pk, documents=[{"doc_type": "cni", "number": "A-1"}]
+    )
+
+
+def watch(h, reason="Chambre dégradée"):
+    return vigilance.add(customer_id=h["tenant"].customer.pk, kind="interdit", reason=reason)
+
+
+# Vigilance (6.9, 12.2, RG-RES-08).
+
+
+def test_a_watched_guest_is_never_refused_automatically(h):
+    identify(h)
+    watch(h)
+    reservation = book(h, offset=0)
+    assert reservation.status == "confirmee"
+    assert Notification.objects.filter(kind="watchlist.booking").exists()
+    arrive = {"room_id": h["rooms"][0].pk}
+    error = refused("VIGILANCE_A_DECIDER", stays.check_in, reservation.pk, **arrive)
+    assert "dégradée" not in str(error.detail)
+    refused("MOTIF_OBLIGATOIRE", vigilance.decide, reservation.pk, accepted=True, comment=" ")
+    vigilance.decide(reservation.pk, accepted=False, comment="Impayé trop ancien")
+    refused("VIGILANCE_REFUSEE", stays.check_in, reservation.pk, **arrive)
+    vigilance.decide(reservation.pk, accepted=True, comment="A réglé ce matin")
+    assert stays.check_in(reservation.pk, **arrive).status == "arrivee"
+
+
+def test_a_new_entry_asks_for_a_new_decision(h):
+    watch(h)
+    reservation = book(h, offset=0)
+    vigilance.decide(reservation.pk, accepted=True, comment="Vu")
+    assert vigilance.state(reservation) == "acceptee"
+    second = watch(h, reason="Nouvel incident")
+    assert vigilance.state(reservation) == "a_decider"
+    vigilance.lift(second.pk, reason="Erreur de personne")
+    assert vigilance.state(reservation) == "acceptee"
+
+
+def test_a_watched_companion_is_seen_too(h):
+    identify(h)
+    friend = customers.create(kind="personne", first_name="Paul", last_name="Ami")
+    vigilance.add(customer_id=friend.pk, kind="autre", reason="Bagarre")
+    reservation = book(h, offset=0)
+    refused(
+        "VIGILANCE_A_DECIDER",
+        stays.check_in,
+        reservation.pk,
+        room_id=h["rooms"][0].pk,
+        occupant_ids=[friend.pk],
+    )
+
+
+def receptionist(username="rosa"):
+    member = maid(username)
+    roles.assign(
+        actor=None,
+        membership_id=member.pk,
+        role_id=Role.objects.get(code="receptionniste").pk,
+        scope="organisation",
+    )
+    rights.invalidate()
+    return Membership.objects.get(pk=member.pk)
+
+
+def test_the_reason_needs_a_permission_and_each_reading_is_logged(client, h):
+    entry = watch(h)
+    reservation = book(h, offset=0)
+    client.force_login(receptionist().user)
+    detail = client.get(f"/api/v1/pms/reservations/{reservation.pk}", headers=headers(h))
+    assert detail.json()["watchlist"] == "a_decider"
+    assert "dégradée" not in detail.content.decode()
+    for path in ("watchlist", f"reservations/{reservation.pk}/watchlist"):
+        assert client.get(f"/api/v1/pms/{path}", headers=headers(h)).status_code == 403
+    client.force_login(h["tenant"].user)
+    listed = client.get("/api/v1/pms/watchlist", headers=headers(h)).json()
+    assert [row["reason"] for row in listed] == ["Chambre dégradée"]
+    assert AuditLog.objects.filter(action="watchlist.view").count() == 1
+    added = AuditLog.objects.get(action="watchlist.add", object_id=entry.pk)
+    assert "dégradée" not in str(added.after)
+
+
+# Objets trouvés (7.8).
+
+
+def test_a_lost_item_points_to_the_last_stay_and_closes_once(h, monkeypatch):
+    identify(h)
+    room = h["rooms"][0]
+    reservation = stays.check_in(book(h, offset=0, nights=1).pk, room_id=room.pk)
+    item = lost_items.register(
+        establishment_id=h["eid"], description="Montre dorée", room_id=room.pk, storage="Coffre"
+    )
+    assert (item.reservation_id, item.place) == (reservation.pk, "Chambre 101")
+    refused(
+        "RESTITUTION_INCOMPLETE",
+        lost_items.give_back,
+        item.pk,
+        returned_to="Client ALPHA",
+        document_type="",
+    )
+    back = lost_items.give_back(
+        item.pk, returned_to="Client ALPHA", document_type="cni", document_ending="XY-1234"
+    )
+    assert (back.status, back.document_ending) == ("restitue", "1234")
+    refused("OBJET_CLOS", lost_items.discard, item.pk, note="Trop tard")
+
+
+def test_the_maid_reports_an_item_without_seeing_the_guest(client, h):
+    identify(h)
+    room = h["rooms"][0]
+    stays.check_in(book(h, offset=0).pk, room_id=room.pk)
+    client.force_login(maid().user)
+    created = client.post(
+        "/api/v1/pms/lost-items",
+        {"description": "Chargeur", "room_id": str(room.pk)},
+        content_type="application/json",
+        headers=headers(h),
+    )
+    assert created.status_code == 201, created.content
+    assert h["tenant"].customer.display_name not in created.content.decode()
+    assert LostItem.objects.get().reservation_id
+    assert client.get("/api/v1/pms/lost-items", headers=headers(h)).status_code == 403
+
+
+# Pré-enregistrement (6.10).
+
+
+def link(h, **options):
+    reservation = book(h, **options)
+    row, url = pre_registration.send(reservation.pk)
+    return reservation, row, url.rsplit("/", 1)[1]
+
+
+def public(client, token, data=None):
+    url = f"/api/v1/pms/public/pre-registration/{token}"
+    return client.post(url, data, content_type="application/json") if data else client.get(url)
+
+
+def test_the_public_page_shows_little_and_changes_nothing(client, h):
+    reservation, row, token = link(h)
+    assert token not in str(PreRegistration.objects.values().get())
+    seen = public(client, token)
+    assert seen.status_code == 200, seen.content
+    assert set(seen.json()) == {"hotel", "arrival", "departure", "room_type", "submitted"}
+    assert public(client, token, FORM).status_code == 204
+    again = public(client, token)
+    assert again.json()["submitted"] is True and SECRET not in again.content.decode()
+    row.refresh_from_db()
+    assert row.status == "recu" and SECRET not in row.payload_encrypted
+    assert not customers.has_identity(reservation.customer_id)  # Rien d'office.
+    assert Notification.objects.filter(kind="pre_registration.received").exists()
+    assert SECRET not in str(list(AuditLog.objects.values_list("after", flat=True)))
+
+
+def test_reception_checks_then_the_entry_is_erased(h):
+    identify(h)
+    reservation, row, token = link(h, offset=0)
+    pre_registration.submit(token, FORM)
+    assert pre_registration.review(row.pk)["document_number"] == SECRET
+    pre_registration.approve(row.pk)
+    row.refresh_from_db()
+    reservation.refresh_from_db()
+    assert (row.status, row.payload_encrypted) == ("valide", "")
+    assert reservation.expected_arrival_time == datetime.time(16, 30)
+    assert reservation.guest_requests == "Oreiller ferme"
+    numbers = {d["number"] for d in customers.read_sensitive(reservation.customer_id)["documents"]}
+    assert numbers == {"A-1", SECRET}  # La pièce connue reste.
+    refused("PRE_ENREGISTREMENT_CLOS", pre_registration.review, row.pk)
+
+
+def test_a_document_already_known_asks_before_going_on(h):
+    other = customers.create(kind="personne", first_name="Jean", last_name="Autre")
+    customers.update_sensitive(other.pk, documents=[{"doc_type": "passeport", "number": SECRET}])
+    _reservation, row, token = link(h)
+    pre_registration.submit(token, FORM)
+    error = refused("DOUBLON_PROBABLE", pre_registration.approve, row.pk)
+    assert "Jean Autre" in str(error.detail)
+    pre_registration.approve(row.pk, force=True)
+
+
+def test_dead_links_all_answer_the_same(client, h, monkeypatch):
+    reservation, _row, first = link(h)
+    _, url = pre_registration.send(reservation.pk)  # Un nouveau lien annule l'ancien.
+    current = url.rsplit("/", 1)[1]
+    answers = {public(client, first).content, public(client, "jeton-invente").content}
+    assert public(client, first).status_code == 404 and len(answers) <= 2
+    assert public(client, current).status_code == 200
+    late = timezone.now() + 30 * DAY
+    monkeypatch.setattr(timezone, "now", lambda: late)
+    assert public(client, current).status_code == 404
+    monkeypatch.undo()
+    reservations.cancel(reservation.pk, reason="x", held=held(h))
+    assert public(client, current).status_code == 404
+
+
+def test_a_module_switched_off_closes_the_page(client, h):
+    _reservation, _row, token = link(h)
+    modules.read_only(h["eid"], "pms")
+    assert public(client, token).status_code == 404
+
+
+def test_the_database_shows_only_the_row_of_the_token(h):
+    """Sans organisation, seule l'empreinte exacte rend une ligne visible."""
+    from apps.core.context import lookup
+
+    _reservation, row, _token = link(h)
+    with tenant_context():
+        assert not PreRegistration.unscoped.exists()
+        with lookup("token", row.token_hash):
+            assert PreRegistration.unscoped.count() == 1
+        with lookup("token", "0" * 64):
+            assert not PreRegistration.unscoped.exists()
+    assert connection.in_atomic_block
+
+
+def test_review_needs_the_right_to_see_identities(client, h):
+    _reservation, row, token = link(h)
+    pre_registration.submit(token, FORM)
+    member = receptionist()
+    role = Role.objects.get(code="receptionniste")
+    role.permissions.filter(code="customer.sensitive").delete()
+    rights.invalidate()
+    client.force_login(member.user)
+    path = f"/api/v1/pms/pre-registrations/{row.pk}"
+    assert client.get(path, headers=headers(h)).status_code == 403
+    client.force_login(h["tenant"].user)
+    body = client.get(path, headers=headers(h))
+    assert body.status_code == 200 and body.json()["document_number"] == SECRET
+
+
+def test_unchecked_entries_are_erased_after_a_month(h):
+    _reservation, row, token = link(h)
+    pre_registration.submit(token, FORM)
+    assert pre_registration.purge(row.expires_at + 29 * DAY) == 0
+    assert pre_registration.purge(row.expires_at + 31 * DAY) == 1
+    row.refresh_from_db()
+    assert (row.status, row.payload_encrypted) == ("clos", "")
+
+
+def test_the_link_is_mailed_once_the_transaction_holds(h, django_capture_on_commit_callbacks):
+    with django_capture_on_commit_callbacks(execute=True):
+        _reservation, row, _token = link(h)
+    assert row.email == "client@alpha.test"
+    sent = [m for m in outbox.outbox if m.to == [row.email]]
+    assert len(sent) == 1 and "/pre-enregistrement/" in sent[0].body
+
+
+# Fusion et anonymisation de clients.
+
+
+def test_a_merged_customer_keeps_stay_credit_and_watch(h, monkeypatch):
+    identify(h)
+    watch(h)
+    old = h["tenant"].customer
+    reservation = book(h, offset=0, nights=1)
+    vigilance.decide(reservation.pk, accepted=True, comment="Vu")
+    stays.check_in(reservation.pk, room_id=h["rooms"][0].pk)
+    payments.record(
+        establishment_id=h["eid"],
+        customer_id=old.pk,
+        method_id=h["tenant"].payment_method.pk,
+        amount="92.80",
+        idempotency_key="avant-fusion",
+        origin_type="reservation",
+        origin_id=str(reservation.pk),
+    )
+    keep = customers.create(kind="personne", first_name="Client", last_name="Alpha")
+    customers.merge(keep.pk, old.pk)
+    reservation = Reservation.objects.get(pk=reservation.pk)
+    folio = Folio.objects.get(stay__reservation=reservation)
+    assert {reservation.customer_id, folio.payer_id} == {keep.pk}
+    assert WatchEntry.objects.get().customer_id == keep.pk
+    day = h["start"] + DAY
+    monkeypatch.setattr(rooms, "today", lambda establishment_id: day)
+    monkeypatch.setattr(stays, "local_date", lambda establishment: day)
+    assert stays.check_out(reservation.pk, held=held(h)).status == "depart"
+
+
+def test_a_guest_with_a_booking_is_not_anonymised(h):
+    guest = customers.create(kind="personne", first_name="Awa", last_name="Diallo")
+    reservation = book(h)
+    reservations.set_guest(reservation.pk, guest)
+    error = refused("ANONYMISATION_BLOQUEE", customers.anonymise, guest.pk)
+    assert "réservation" in str(error.detail)

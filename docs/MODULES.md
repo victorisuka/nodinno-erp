@@ -51,7 +51,7 @@ Fin de souscription : 30 jours de lecture seule, puis inactif (calculé à la le
 | Fichiers | Stockage chiffré, empreinte SHA-256 | `files` |
 | E-mails | Envoi par Celery | `mail` |
 
-Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 16`) : Administrateur Organisation
+Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 17`) : Administrateur Organisation
 (tout le catalogue, verrouillé), Directeur, Réceptionniste, Comptable, Magasinier, Serveur,
 Technicien, Gouvernante, Femme de chambre. `manage.py mettre_a_jour_roles_modeles` met à jour
 les rôles non modifiés et crée les rôles modèles ajoutés au catalogue.
@@ -114,7 +114,7 @@ Numérotations : `invoice` et `credit_note` (fiscales), `payment` (`ENC-…`).
 `/moyens-paiement`, `/remboursements`, `/caisse`, `/caisses-a-valider`, `/bons-cadeaux`,
 `/rapprochement`, `/clients/doublons`, `/taxes`, `/devises`.
 
-## PMS (`apps/pms`) — en cours
+## PMS (`apps/pms`) — livré (lots P-L1 à P-L10)
 
 Module « Hébergement », proposé aux hôtels ; il facture, donc active le Socle. Routes sous
 `/api/v1/pms/`. Décisions B1 à B9 et plan des lots : décision 0016.
@@ -130,7 +130,7 @@ Module « Hébergement », proposé aux hôtels ; il facture, donc active le Soc
 | P-L7 | Housekeeping | Livré |
 | P-L8 | Clôture de journée et rapports | Livré |
 | P-L9 | Agences, comptes société, groupes, liste d'attente | Livré |
-| P-L10 | Pré-enregistrement, objets trouvés, vigilance | À faire |
+| P-L10 | Pré-enregistrement, objets trouvés, vigilance | Livré |
 
 Services : `services/rooms.py` (`create_type`, `create_room`, `change_type`, `type_on`,
 `block`, `release`, `blocked_on`, `connect`) ; points d'extension `BLOCK_CONFLICTS` et
@@ -148,7 +148,10 @@ par la clôture) ; `services/closing.py` (`checks`, `close`, `figures`, `period`
 `remind`) ; `services/agencies.py` (`save_agency`, `sync`, `settle`, `by_source`),
 `services/credit.py` (`situation`, `check`, `covers`), `services/groups.py` (`create`,
 `set_rooming`, `cancel_rooms`, `check_in_batch`), `services/waitlist.py` (`add`, `scan`,
-`convert`) ; tâches `expire_options` (chaque minute) et `remind_late_closures` (chaque heure) ; tâche `expire_options` chaque minute.
+`convert`), `services/vigilance.py` (`add`, `state`, `decide`, `check_arrival`),
+`services/lost_items.py`, `services/pre_registration.py` (`send`, `submit`, `approve`, `purge`),
+`services/guests.py` (fusion et anonymisation d'un client) ; tâches `purge_pre_registrations`
+(chaque jour), `expire_options` (chaque minute) et `remind_late_closures` (chaque heure) ; tâche `expire_options` chaque minute.
 Permissions : `reservation.*`, `room.view/create/edit/block`, `rate.manage`,
 `stay.check_in/check_out`. Désactivation bloquée par les séjours en cours et réservations à
 venir (`blockers`). Le module fictif `demo` a été retiré (décision 0019). Paramètres : `pms.check_in_time`, `pms.check_out_time`,
@@ -157,7 +160,8 @@ venir (`blockers`). Le module fictif `demo` a été retiré (décision 0019). Pa
 (`RES-…`) et `reservation_group` (`GRP-…`). Lecteur de `credit_note.issued` (commissions).
 Écrans : `/types-chambres`, `/chambres`, `/chambres/:id`, `/tarifs`, `/prix`,
 `/aujourdhui`, `/menage`, `/mes-taches`, `/signalements`, `/cloture`, `/rapports`, `/agences`,
-`/groupes`, `/groupes/nouveau`, `/groupes/:id`, `/liste-attente`, `/disponibilite`, `/planning`, `/reservations`, `/reservations/nouvelle`, `/reservations/:id`.
+`/groupes`, `/groupes/nouveau`, `/groupes/:id`, `/liste-attente`, `/vigilance`,
+`/objets-trouves`, `/pre-enregistrement/:token` (publique), `/disponibilite`, `/planning`, `/reservations`, `/reservations/nouvelle`, `/reservations/:id`.
 
 ## Modules métier déclarés (pas encore développés)
 

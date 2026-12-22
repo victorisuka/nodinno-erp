@@ -1856,6 +1856,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/lost-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pms_lost_items_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_lost_items_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/lost-items/{id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_lost_items_discard_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/lost-items/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_lost_items_return_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/planning": {
         parameters: {
             query?: never;
@@ -1873,6 +1957,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/pre-registrations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description La saisie contient une pièce d'identité : il faut aussi `customer.sensitive`. */
+        get: operations["pms_pre_registrations_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/pre-registrations/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description La saisie contient une pièce d'identité : il faut aussi `customer.sensitive`. */
+        post: operations["pms_pre_registrations_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/pre-registrations/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description La saisie contient une pièce d'identité : il faut aussi `customer.sensitive`. */
+        post: operations["pms_pre_registrations_reject_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/prices/quote": {
         parameters: {
             query?: never;
@@ -1884,6 +2019,24 @@ export interface paths {
         put?: never;
         /** @description Prix d'un séjour, nuit par nuit, par le service unique (4.5, RG-TAR-07). */
         post: operations["pms_prices_quote_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/public/pre-registration/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Page du client, sans session : son jeton n'ouvre que sa réservation. */
+        get: operations["pms_public_pre_registration_retrieve"];
+        put?: never;
+        /** @description Page du client, sans session : son jeton n'ouvre que sa réservation. */
+        post: operations["pms_public_pre_registration_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2456,6 +2609,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/reservations/{id}/pre-registration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Envoie le lien ; l'adresse n'est renvoyée qu'ici, une seule fois. */
+        post: operations["pms_reservations_pre_registration_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/reservations/{id}/preview": {
         parameters: {
             query?: never;
@@ -2492,6 +2662,24 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["pms_reservations_supplements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/reservations/{id}/watchlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Signalements d'une réservation, et décision d'un responsable sur l'arrivée. */
+        get: operations["pms_reservations_watchlist_list"];
+        put?: never;
+        /** @description Signalements d'une réservation, et décision d'un responsable sur l'arrivée. */
+        post: operations["pms_reservations_watchlist_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3192,6 +3380,49 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["pms_waitlist_withdraw_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/watchlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description E82 : clients signalés, avec le motif ; chaque consultation est journalisée. */
+        get: operations["pms_watchlist_list"];
+        put?: never;
+        /** @description E82 : clients signalés, avec le motif ; chaque consultation est journalisée. */
+        post: operations["pms_watchlist_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/watchlist/{id}/lift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_watchlist_lift_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5660,6 +5891,10 @@ export interface components {
          * @enum {string}
          */
         ApprovalStatusEnum: "en_attente" | "approuvee" | "refusee";
+        ApproveInput: {
+            /** @default false */
+            force: boolean;
+        };
         AssignInput: {
             /** Format: uuid */
             room_id: string | null;
@@ -6533,6 +6768,9 @@ export interface components {
          * @enum {string}
          */
         DepositKindEnum: "aucun" | "montant" | "pourcentage";
+        DiscardInput: {
+            note?: string;
+        };
         Document: {
             doc_type: string;
             number: string;
@@ -6540,6 +6778,14 @@ export interface components {
             valid_until?: string | null;
             country?: string;
         };
+        /**
+         * @description * `passeport` - Passeport
+         *     * `cni` - Carte d'identité
+         *     * `permis` - Permis de conduire
+         *     * `autre` - Autre pièce
+         * @enum {string}
+         */
+        DocumentTypeEnum: "passeport" | "cni" | "permis" | "autre";
         DomainEvent: {
             /** Format: uuid */
             readonly id: string;
@@ -6786,6 +7032,12 @@ export interface components {
             reversed: boolean;
             /** Format: date-time */
             created_at: string;
+        };
+        GiveBackInput: {
+            returned_to: string;
+            document_type: components["schemas"]["DocumentTypeEnum"];
+            document_ending?: string;
+            note?: string;
         };
         Group: {
             code: string;
@@ -7075,6 +7327,9 @@ export interface components {
             fiscal_year_start_month?: number;
             fiscal_year_start_day?: number;
         };
+        LiftInput: {
+            reason?: string;
+        };
         LineInput: {
             label?: string;
             family?: string;
@@ -7130,6 +7385,54 @@ export interface components {
          * @enum {string}
          */
         LoginResultStatusEnum: "ok" | "mfa_required" | "password_change_required";
+        LostItem: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: date */
+            found_on: string;
+            place: string;
+            room_number?: string;
+            description: string;
+            storage?: string;
+            status?: components["schemas"]["LostItemStatusEnum"];
+            /** Format: uuid */
+            reservation_id: string | null;
+            reservation_number?: string;
+            guest_name?: string;
+            /** Format: date-time */
+            closed_at?: string | null;
+            returned_to?: string;
+            document_type?: string;
+            document_ending?: string;
+            closing_note?: string;
+        };
+        LostItemInput: {
+            description: string;
+            place?: string;
+            /** Format: uuid */
+            room_id?: string | null;
+            /** Format: date */
+            found_on?: string | null;
+            storage?: string;
+        };
+        /** @description Réponse à qui signale : sans le client, que le ménage ne voit pas (RG-HSK-04). */
+        LostItemReceipt: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: date */
+            found_on: string;
+            place: string;
+            description: string;
+            storage?: string;
+            status?: components["schemas"]["LostItemStatusEnum"];
+        };
+        /**
+         * @description * `garde` - Kept
+         *     * `restitue` - Returned
+         *     * `jete` - Discarded
+         * @enum {string}
+         */
+        LostItemStatusEnum: "garde" | "restitue" | "jete";
         Me: {
             /** Format: uuid */
             readonly id: string;
@@ -7874,6 +8177,32 @@ export interface components {
             code: string;
             label: string;
         };
+        /** @description Suivi du lien, sans la saisie du client. */
+        PreRegistration: {
+            /** Format: uuid */
+            id: string;
+            status: string;
+            email: string;
+            /** Format: date-time */
+            expires_at: string;
+            /** Format: date-time */
+            submitted_at: string | null;
+        };
+        PreRegistrationForm: {
+            first_name: string;
+            last_name: string;
+            /** Format: date */
+            birth_date?: string | null;
+            nationality?: string;
+            document_type: components["schemas"]["DocumentTypeEnum"];
+            document_number: string;
+            /** Format: date */
+            document_valid_until?: string | null;
+            document_country?: string;
+            /** Format: time */
+            arrival_time?: string | null;
+            preferences?: string;
+        };
         Profile: {
             currencies: string[];
             families: string[];
@@ -7883,6 +8212,15 @@ export interface components {
             /** Format: date */
             date?: string;
             member_ids: string[];
+        };
+        PublicPreRegistration: {
+            hotel: string;
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            room_type: string;
+            submitted: boolean;
         };
         Quote: {
             currency: string;
@@ -8017,6 +8355,9 @@ export interface components {
          * @enum {string}
          */
         RefundResultStatusEnum: "rembourse" | "en_attente";
+        RejectInput: {
+            note?: string;
+        };
         /**
          * @description * `a_nettoyer` - Clean
          *     * `ne_pas_deranger` - Do Not Disturb
@@ -8087,6 +8428,9 @@ export interface components {
             version?: number;
             readonly nights: components["schemas"]["ReservationNight"][];
             readonly stay: components["schemas"]["Stay"] | null;
+            /** @description Une décision est attendue ou prise ; jamais le motif (6.9). */
+            readonly watchlist: string;
+            readonly pre_registration: components["schemas"]["PreRegistration"] | null;
         };
         ReservationCloseInput: {
             reason?: string;
@@ -8280,6 +8624,22 @@ export interface components {
             reason: string;
             /** @default false */
             unpaid_cheque: boolean;
+        };
+        Review: {
+            first_name: string;
+            last_name: string;
+            /** Format: date */
+            birth_date?: string | null;
+            nationality?: string;
+            document_type: components["schemas"]["DocumentTypeEnum"];
+            document_number: string;
+            /** Format: date */
+            document_valid_until?: string | null;
+            document_country?: string;
+            /** Format: time */
+            arrival_time?: string | null;
+            preferences?: string;
+            current_name: string;
         };
         Revoked: {
             revoked: number;
@@ -8496,6 +8856,9 @@ export interface components {
             name: string;
             periods: components["schemas"]["Period"][];
         };
+        SendLinkInput: {
+            email?: string;
+        };
         Sensitive: {
             /** Format: date */
             birth_date: string | null;
@@ -8509,6 +8872,12 @@ export interface components {
             documents: components["schemas"]["Document"][];
             /** @default false */
             force: boolean;
+        };
+        SentLink: {
+            url: string;
+            email: string;
+            /** Format: date-time */
+            expires_at: string;
         };
         Sequence: {
             document_type: string;
@@ -8948,6 +9317,9 @@ export interface components {
             guest_requests: string;
             /** @description Solde des folios d'un client installé (liste des départs, 7.6). */
             readonly balance: string | null;
+            readonly watchlist: string;
+            /** @description Une saisie du client attend d'être vérifiée. */
+            readonly pre_registered: boolean;
         };
         TransferInput: {
             reason?: string;
@@ -9054,6 +9426,40 @@ export interface components {
          * @enum {string}
          */
         WaitlistStatusEnum: "en_attente" | "convertie" | "annulee";
+        WatchDecisionInput: {
+            accepted: boolean;
+            comment?: string;
+            occupant_ids?: string[];
+        };
+        WatchEntry: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            customer_id: string;
+            customer_name: string;
+            kind: components["schemas"]["WatchKindEnum"];
+            reason: string;
+            active?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly added_by: string;
+            /** Format: date-time */
+            lifted_at?: string | null;
+            lift_reason?: string;
+        };
+        WatchInput: {
+            /** Format: uuid */
+            customer_id: string;
+            kind: components["schemas"]["WatchKindEnum"];
+            reason?: string;
+        };
+        /**
+         * @description * `interdit` - Banned
+         *     * `impaye` - Unpaid
+         *     * `autre` - Other
+         * @enum {string}
+         */
+        WatchKindEnum: "interdit" | "impaye" | "autre";
         /**
          * @description * `early_check_in` - early_check_in
          *     * `late_check_out` - late_check_out
@@ -11617,6 +12023,120 @@ export interface operations {
             };
         };
     };
+    pms_lost_items_list: {
+        parameters: {
+            query?: {
+                q?: string;
+                reservation?: string;
+                status?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LostItem"][];
+                };
+            };
+        };
+    };
+    pms_lost_items_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LostItemInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LostItemInput"];
+                "multipart/form-data": components["schemas"]["LostItemInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LostItemReceipt"];
+                };
+            };
+        };
+    };
+    pms_lost_items_discard_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DiscardInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DiscardInput"];
+                "multipart/form-data": components["schemas"]["DiscardInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LostItem"];
+                };
+            };
+        };
+    };
+    pms_lost_items_return_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GiveBackInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["GiveBackInput"];
+                "multipart/form-data": components["schemas"]["GiveBackInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LostItem"];
+                };
+            };
+        };
+    };
     pms_planning_retrieve: {
         parameters: {
             query?: {
@@ -11639,6 +12159,88 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Planning"];
                 };
+            };
+        };
+    };
+    pms_pre_registrations_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+        };
+    };
+    pms_pre_registrations_approve_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApproveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApproveInput"];
+                "multipart/form-data": components["schemas"]["ApproveInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pms_pre_registrations_reject_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RejectInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RejectInput"];
+                "multipart/form-data": components["schemas"]["RejectInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -11667,6 +12269,53 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Quote"];
                 };
+            };
+        };
+    };
+    pms_public_pre_registration_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPreRegistration"];
+                };
+            };
+        };
+    };
+    pms_public_pre_registration_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreRegistrationForm"];
+                "application/x-www-form-urlencoded": components["schemas"]["PreRegistrationForm"];
+                "multipart/form-data": components["schemas"]["PreRegistrationForm"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -12495,6 +13144,36 @@ export interface operations {
             };
         };
     };
+    pms_reservations_pre_registration_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SendLinkInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SendLinkInput"];
+                "multipart/form-data": components["schemas"]["SendLinkInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SentLink"];
+                };
+            };
+        };
+    };
     pms_reservations_preview_create: {
         parameters: {
             query?: never;
@@ -12552,6 +13231,59 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Folio"][];
                 };
+            };
+        };
+    };
+    pms_reservations_watchlist_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchEntry"][];
+                };
+            };
+        };
+    };
+    pms_reservations_watchlist_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchDecisionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WatchDecisionInput"];
+                "multipart/form-data": components["schemas"]["WatchDecisionInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -13509,6 +14241,88 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    pms_watchlist_list: {
+        parameters: {
+            query?: {
+                lifted?: boolean;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchEntry"][];
+                };
+            };
+        };
+    };
+    pms_watchlist_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WatchInput"];
+                "multipart/form-data": components["schemas"]["WatchInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchEntry"];
+                };
+            };
+        };
+    };
+    pms_watchlist_lift_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LiftInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LiftInput"];
+                "multipart/form-data": components["schemas"]["LiftInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchEntry"];
+                };
             };
         };
     };

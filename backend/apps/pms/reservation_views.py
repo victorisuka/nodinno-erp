@@ -9,7 +9,7 @@ from apps.core.pagination import DefaultPagination
 from apps.socle.services import money
 
 from .models import Reservation, RoomType, Stay
-from .services import availability, folios, planning, reservations, rooms, stays
+from .services import availability, folios, planning, reservations, rooms, stays, vigilance
 from .views import PmsView, headers, valid
 
 KEY_HEADER = OpenApiParameter("Idempotency-Key", str, OpenApiParameter.HEADER, required=True)
@@ -65,6 +65,16 @@ class StaySerializer(serializers.Serializer):
     def get_occupants(self, stay):
         rows = stay.occupants.select_related("customer").order_by("-primary", "created_at")
         return OccupantSerializer(rows, many=True).data
+
+
+class PreRegistrationSerializer(serializers.Serializer):
+    """Suivi du lien, sans la saisie du client."""
+
+    id = serializers.UUIDField()
+    status = serializers.CharField()
+    email = serializers.CharField()
+    expires_at = serializers.DateTimeField()
+    submitted_at = serializers.DateTimeField(allow_null=True)
 
 
 class ReservationRowSerializer(serializers.ModelSerializer):
@@ -149,9 +159,22 @@ class ReservationSerializer(ReservationRowSerializer):
             "version",
             "nights",
             "stay",
+            "watchlist",
+            "pre_registration",
         ]
 
     stay = serializers.SerializerMethodField()
+    watchlist = serializers.SerializerMethodField()
+    pre_registration = serializers.SerializerMethodField()
+
+    def get_watchlist(self, reservation) -> str:
+        """Une décision est attendue ou prise ; jamais le motif (6.9)."""
+        return vigilance.state(reservation)
+
+    @extend_schema_field(PreRegistrationSerializer(allow_null=True))
+    def get_pre_registration(self, reservation):
+        row = reservation.pre_registrations.order_by("-created_at").first()
+        return PreRegistrationSerializer(row).data if row else None
 
     @extend_schema_field(StaySerializer(allow_null=True))
     def get_stay(self, reservation):
@@ -671,6 +694,8 @@ class TodayRowSerializer(ReservationRowSerializer):
     expected_arrival_time = serializers.TimeField(allow_null=True)
     guest_requests = serializers.CharField()
     balance = serializers.SerializerMethodField()
+    watchlist = serializers.SerializerMethodField()
+    pre_registered = serializers.SerializerMethodField()
 
     class Meta(ReservationRowSerializer.Meta):
         fields = [
@@ -679,7 +704,16 @@ class TodayRowSerializer(ReservationRowSerializer):
             "expected_arrival_time",
             "guest_requests",
             "balance",
+            "watchlist",
+            "pre_registered",
         ]
+
+    def get_watchlist(self, reservation) -> str:
+        return vigilance.state(reservation)
+
+    def get_pre_registered(self, reservation) -> bool:
+        """Une saisie du client attend d'être vérifiée."""
+        return reservation.pre_registrations.filter(status="recu").exists()
 
     def get_balance(self, reservation) -> str | None:
         """Solde des folios d'un client installé (liste des départs, 7.6)."""

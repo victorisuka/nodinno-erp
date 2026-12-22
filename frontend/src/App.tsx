@@ -16,12 +16,14 @@ import { HomePage } from '@/features/account/HomePage'
 import { ProfilePage } from '@/features/account/ProfilePage'
 import { useMe, type Me } from '@/features/auth/api'
 import { ApprovalsPage, TemplatesPage } from '@/features/socle/BillingAdminPages'
+import { LostItemsPage, WatchlistPage } from '@/features/pms/GuestPages'
 import { HousekeepingPage, IssuesPage, MyTasksPage } from '@/features/pms/HousekeepingPages'
 import { AgenciesPage } from '@/features/pms/AgenciesPage'
 import { ClosurePage, ReportsPage } from '@/features/pms/ClosurePages'
 import { GroupPage, GroupsPage, NewGroupPage, WaitlistPage } from '@/features/pms/GroupsPages'
 import { PlanningPage } from '@/features/pms/PlanningPage'
 import { TodayPage } from '@/features/pms/TodayPage'
+import { PreRegistrationPage } from '@/features/pms/PreRegistrationPage'
 import { QuotePage } from '@/features/pms/QuotePage'
 import { AvailabilityPage, NewReservationPage, ReservationPage, ReservationsPage } from '@/features/pms/ReservationsPages'
 import { RoomPage, RoomsPage } from '@/features/pms/RoomsPages'
@@ -133,6 +135,8 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/cloture', ClosurePage],
   ['/rapports', ReportsPage],
   ['/agences', AgenciesPage],
+  ['/vigilance', WatchlistPage],
+  ['/objets-trouves', LostItemsPage],
   ['/groupes', GroupsPage],
   ['/groupes/nouveau', NewGroupPage],
   ['/groupes/:id', GroupPage],
@@ -161,6 +165,7 @@ export default function App() {
       <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
       <Route path="/reinitialisation/:token" element={<ResetPasswordPage />} />
       <Route path="/invitation/:token" element={<InvitationPage />} />
+      <Route path="/pre-enregistrement/:token" element={<PreRegistrationPage />} />
       <Route path="/" element={<Private render={(me) => <HomePage me={me} />} />} />
       <Route path="/profil" element={<Private render={(me) => <ProfilePage me={me} />} />} />
       {ADMIN_PAGES.map(([path, Screen]) => (

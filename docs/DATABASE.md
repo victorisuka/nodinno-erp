@@ -218,6 +218,9 @@ Contraintes notables :
 | `pms_agency` / `pms_agencyrate` | Conditions d'une agence et taux particuliers par plan ou type | → socle_customer ; → agency, → rateplan, → roomtype |
 | `pms_commission` | Commission ou ajustement : base, taux, montant, état, règlement | → agency, → reservation |
 | `pms_waitlistentry` | Client en attente d'un type complet : dates, personnes, dernière alerte | → establishment, → socle_customer, → roomtype, → reservation |
+| `pms_watchentry` / `pms_watchdecision` | Client signalé et motif ; décision d'un responsable sur une arrivée | → socle_customer ; → reservation |
+| `pms_lostitem` | Objet trouvé : lieu, rangement, état, restitution | → establishment, → room, → reservation |
+| `pms_preregistration` | Lien envoyé au client : empreinte du jeton, échéance, saisie chiffrée ; lisible sans organisation par le seul jeton (`token_select`) | → reservation |
 | `pms_closure` | Journée clôturée : jour, rapport figé, avertissements, par qui | → establishment |
 | `pms_reservationnight` | Prix copié d'une nuit : tarif, suppléments, remise, hors taxe, taxes, total | → reservation |
 

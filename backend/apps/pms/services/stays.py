@@ -16,7 +16,7 @@ from apps.core.services import audit, events, parameters
 from apps.socle.services import customers
 
 from ..models import Occupant, Reservation, Room, Stay, StayRoom
-from . import agencies, availability, credit, folios, reservations, rooms
+from . import agencies, availability, credit, folios, reservations, rooms, vigilance
 
 Status = Reservation.Status
 DAY = datetime.timedelta(days=1)
@@ -100,6 +100,7 @@ def check_in(
                 "ou déclarez la non-présentation.",
                 code="ARRIVEE_HORS_DATE",
             )
+        vigilance.check_arrival(reservation, occupant_ids)
         if parameters.get("pms.identity_required", establishment_id=eid) and not (
             customers.has_identity(reservation.customer_id)
         ):

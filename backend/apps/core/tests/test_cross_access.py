@@ -281,6 +281,37 @@ def WAITLIST(tenant):  # noqa: N802
         ]
 
 
+def WATCH(tenant):  # noqa: N802
+    from apps.pms.services import vigilance
+
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        entry = vigilance.add(customer_id=tenant.customer.pk, kind="autre", reason="Essai")
+        return [entry.pk]
+
+
+def LOST_ITEM(tenant):  # noqa: N802
+    from apps.pms.services import lost_items
+
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        item = lost_items.register(
+            establishment_id=tenant.establishment.pk, description="Montre", place="Bar"
+        )
+        return [item.pk]
+
+
+def PRE_REGISTRATION(tenant):  # noqa: N802
+    from apps.pms.services import pre_registration
+
+    (reservation_id,) = RESERVATION(tenant)
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        row, url = pre_registration.send(reservation_id)
+        pre_registration.submit(
+            url.rsplit("/", 1)[1],
+            {"document_type": "cni", "document_number": f"PR-{tenant.organisation.code}"},
+        )
+        return [row.pk]
+
+
 def TASK(tenant):  # noqa: N802
     from apps.pms.models import Room
     from apps.pms.services import housekeeping, rooms
@@ -556,6 +587,22 @@ CLIENT_ROUTES = {
         {"post": {"plan_id": str(uuid4()), "source_id": str(uuid4())}},
     ),
     "pms-waitlist-withdraw": (WAITLIST, {"post": {}}),
+    "pms-watchlist": (None, {"get": None, "post": None}),
+    "pms-watch-lift": (WATCH, {"post": {"reason": "x"}}),
+    "pms-reservation-watch": (
+        RESERVATION,
+        {"get": None, "post": {"accepted": True, "comment": "x"}},
+    ),
+    "pms-lost-item-list": (None, {"get": None, "post": None}),
+    "pms-lost-item-return": (
+        LOST_ITEM,
+        {"post": {"returned_to": "x", "document_type": "cni"}},
+    ),
+    "pms-lost-item-discard": (LOST_ITEM, {"post": {"note": "x"}}),
+    "pms-pre-registration-send": (RESERVATION, {"post": {}}),
+    "pms-pre-registration": (PRE_REGISTRATION, {"get": None}),
+    "pms-pre-registration-approve": (PRE_REGISTRATION, {"post": {}}),
+    "pms-pre-registration-reject": (PRE_REGISTRATION, {"post": {"note": "x"}}),
     "pms-reservation-move": (
         RESERVATION,
         {"post": {"version": 1, "room_id": None, "arrival": "2030-01-01"}},
@@ -648,7 +695,8 @@ IDENTITY_ROUTES = {
     "me-session",
 }
 # None : schéma OpenAPI, exposé en debug seulement.
-PUBLIC_ROUTES = IDENTITY_ROUTES | {"health", None}
+# Pré-enregistrement : le client présente un jeton, testé dans apps/pms/tests/test_guests.py.
+PUBLIC_ROUTES = IDENTITY_ROUTES | {"health", "pms-public-pre-registration", None}
 
 
 def url_for(name, tenant):

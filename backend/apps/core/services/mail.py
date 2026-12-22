@@ -37,3 +37,8 @@ def password_changed(user) -> None:
             "Votre mot de passe a été modifié",
             "Si vous n'êtes pas à l'origine de ce changement, prévenez votre administrateur.\n",
         )
+
+
+def message(recipient: str, subject: str, body: str) -> None:
+    """E-mail d'un module, envoyé seulement si la transaction est validée."""
+    _queue(recipient, subject, body)

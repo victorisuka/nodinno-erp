@@ -24,7 +24,7 @@ from apps.socle.models import Customer
 from apps.socle.services import customers, invoices, money, payments
 
 from ..models import BookingSource, RatePlan, Reservation, ReservationNight, Room, RoomType
-from . import agencies, availability, credit, pricing, rooms, tariffs
+from . import agencies, availability, credit, pricing, rooms, tariffs, vigilance
 
 Status = Reservation.Status
 OPEN = (Status.OPTION, Status.CONFIRMED)
@@ -399,6 +399,7 @@ def create(
                     reason=override_reason,
                 )
             _publish("reservation.created", reservation)
+            vigilance.alert(reservation)
     except IntegrityError:
         existing = Reservation.objects.filter(idempotency_key=key).first()
         if existing is None:
@@ -575,6 +576,7 @@ def set_guest(reservation_id, customer) -> Reservation:
             before={"customer": before},
             after={"customer": customer.number},
         )
+        vigilance.alert(reservation)
         events.emit("reservation.changed", payload={"reservation_id": str(reservation.pk)})
     return reservation
 

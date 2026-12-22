@@ -207,7 +207,9 @@
       "reports": "Rapports",
       "groups": "Groupes",
       "waitlist": "Liste d'attente",
-      "agencies": "Agences et sociétés"
+      "agencies": "Agences et sociétés",
+      "watchlist": "Vigilance",
+      "lostItems": "Objets trouvés"
     }
   },
   "context": {
@@ -359,7 +361,9 @@
       "role.removed": "Le rôle {{role}} vous a été retiré.",
       "support.requested": "L'équipe Nodinno demande un accès support ({{level}}).",
       "closure.late": "La journée du {{day}} ({{establishment}}) attend sa clôture.",
-      "waitlist.available": "Une chambre {{type}} s'est libérée du {{arrival}} au {{departure}} : un client est en liste d'attente."
+      "waitlist.available": "Une chambre {{type}} s'est libérée du {{arrival}} au {{departure}} : un client est en liste d'attente.",
+      "watchlist.booking": "La réservation {{number}} (arrivée le {{arrival}}) concerne un client signalé : votre décision est attendue.",
+      "pre_registration.received": "Le client de la réservation {{number}} a rempli son pré-enregistrement : à vérifier."
     }
   },
   "organisationStatus": {
@@ -1483,5 +1487,102 @@
     "noCompany": "Aucune société avec un plafond de crédit.",
     "exceeded": "plafond dépassé",
     "account": "Encours {{exposure}} sur {{limit}} · disponible {{available}}"
+  },
+  "watchlist": {
+    "help": "Un client signalé n'est jamais refusé d'office : un responsable décide à l'arrivée. Chaque ouverture de cette page est journalisée.",
+    "withLifted": "Montrer les signalements levés",
+    "none": "Aucun client signalé.",
+    "addedBy": "Signalé par {{name}} le {{date}}",
+    "lifted": "levé : {{reason}}",
+    "lift": "Lever le signalement",
+    "liftReason": "Pourquoi lever ce signalement ?",
+    "add": "Signaler un client",
+    "kind": "Nature",
+    "reason": "Motif",
+    "kinds": {
+      "interdit": "Interdit de séjour",
+      "impaye": "Impayé",
+      "autre": "Autre"
+    },
+    "states": {
+      "a_decider": "Un responsable doit décider de cette arrivée",
+      "acceptee": "Arrivée acceptée par un responsable",
+      "refusee": "Arrivée refusée par un responsable"
+    },
+    "showReason": "Lire le motif (journalisé)",
+    "accept": "Accepter l'arrivée",
+    "refuse": "Refuser l'arrivée",
+    "comment": "Expliquez votre décision :"
+  },
+  "lostItems": {
+    "add": "Inscrire un objet trouvé",
+    "none": "Aucun objet.",
+    "description": "Description",
+    "place": "Lieu, si ce n'est pas une chambre",
+    "elsewhere": "Hors d'une chambre",
+    "foundOn": "Trouvé le",
+    "storage": "Rangé où",
+    "statuses": {
+      "garde": "Gardés",
+      "restitue": "Restitués",
+      "jete": "Jetés"
+    },
+    "lastStay": "Dernier séjour dans la chambre",
+    "return": "Restituer",
+    "confirmReturn": "Confirmer la restitution",
+    "person": "Remis à",
+    "document": "Pièce présentée",
+    "ending": "4 derniers caractères de la pièce",
+    "returnedTo": "Remis à {{name}} sur présentation : {{document}}{{ending}}",
+    "discard": "Jeter",
+    "discardReason": "Pourquoi jeter cet objet ?",
+    "reminder": "Objets trouvés à rendre à ce client",
+    "prompt": "Quel objet avez-vous trouvé dans cette chambre ?",
+    "recorded": "Objet inscrit."
+  },
+  "preRegistration": {
+    "title": "Préparez votre arrivée",
+    "stay": "Votre séjour du {{arrival}} au {{departure}}, {{type}}.",
+    "intro": "Remplissez votre fiche à l'avance : la réception la vérifiera avec vous à l'arrivée.",
+    "again": "Nous avons déjà reçu votre fiche. Vous pouvez en envoyer une autre, qui la remplacera.",
+    "thanks": "Merci, votre fiche est reçue. Apportez votre pièce d'identité : la réception la vérifiera à votre arrivée.",
+    "submit": "Envoyer ma fiche",
+    "birthDate": "Date de naissance",
+    "nationality": "Nationalité (code à 2 lettres)",
+    "documentType": "Pièce d'identité",
+    "documentNumber": "Numéro de la pièce",
+    "validUntil": "Valable jusqu'au",
+    "documentCountry": "Pays de la pièce (code à 2 lettres)",
+    "documents": {
+      "passeport": "Passeport",
+      "cni": "Carte d'identité",
+      "permis": "Permis de conduire",
+      "autre": "Autre pièce"
+    },
+    "preferences": "Vos souhaits (oreiller, étage…)",
+    "privacy": "Ces informations servent à votre enregistrement. Votre saisie est chiffrée, vue seulement par la réception, puis effacée après vérification. N'indiquez pas ici d'information de santé : parlez-en à la réception.",
+    "panel": "Pré-enregistrement",
+    "statuses": {
+      "envoye": "Lien envoyé, en attente du client",
+      "recu": "Fiche reçue, à vérifier",
+      "valide": "Fiche vérifiée",
+      "refuse": "Fiche refusée",
+      "clos": "Lien fermé"
+    },
+    "check": "Vérifier la fiche",
+    "send": "Envoyer le lien",
+    "resend": "Envoyer un nouveau lien",
+    "email": "E-mail du client",
+    "emailHint": "celui de sa fiche si vide",
+    "sentTo": "Lien envoyé à {{email}}. Vous pouvez aussi le transmettre vous-même :",
+    "noEmail": "Ce client n'a pas d'e-mail : transmettez-lui ce lien vous-même. Il ne sera plus affiché.",
+    "copy": "Copier le lien",
+    "typedName": "Nom saisi",
+    "nameDiffers": "La fiche client porte le nom « {{name}} ». Le nom n'est pas modifié : corrigez la fiche si besoin.",
+    "approveHelp": "Comparez avec la pièce présentée. Valider ajoute la pièce à la fiche client et reporte l'heure et les souhaits.",
+    "approve": "Valider",
+    "approveAnyway": "C'est bien ce client, valider",
+    "reject": "Refuser",
+    "rejectReason": "Pourquoi refuser cette fiche ?"
   }
 }
