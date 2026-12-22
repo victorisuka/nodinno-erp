@@ -4,13 +4,18 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema
 from rest_framework import serializers
 from rest_framework.response import Response
 
-from .models import Order, OrderLine, Outlet, Table
-from .services import floor, orders
+from apps.core.errors import NotFound
+from apps.core.errors_identity import PermissionRefused
+
+from .models import Order, OrderLine, Outlet, Pin, PreparationTicket, Station, Table
+from .services import floor, orders, pins, preparation, terminals
 from .views import (
+    TERMINAL_HEADER,
     CategorySerializer,
     OptionGroupSerializer,
     PosItemSerializer,
     PosView,
+    StationSerializer,
     headers,
     valid,
 )
@@ -27,10 +32,18 @@ class OrderAccess(PosView):
             return self.rights.has(code, self.establishment_id)
 
         return orders.Actor(
-            user_id=request.user.pk,
+            user_id=self.person_id,
             sees_all=has("order.view_all"),
             may_price=has("order.set_price"),
+            may_cancel=pins.cancels_alone(self.rights, self.establishment_id),
         )
+
+    def approver(self, approval):
+        """Responsable qui donne son accord avec son PIN, ou None (RG-SRV-04)."""
+        if not approval or pins.cancels_alone(self.rights, self.establishment_id):
+            return None
+        terminal = self.terminal()
+        return self.counted(lambda: pins.approve(terminal, approval["pin_id"], approval["pin"]))
 
 
 # Plan de salle (4.1).
@@ -111,10 +124,23 @@ class OpenOrderSerializer(serializers.ModelSerializer):
     server_name = serializers.SerializerMethodField()
     # Faux : la commande d'un autre, dont le détail demande une permission.
     accessible = serializers.SerializerMethodField()
+    # Un plat attend d'être servi ; une saisie n'est pas envoyée.
+    ready = serializers.BooleanField()
+    unsent = serializers.BooleanField()
 
     class Meta:
         model = Order
-        fields = ["id", "number", "table_id", "covers", "server_name", "opened_at", "accessible"]
+        fields = [
+            "id",
+            "number",
+            "table_id",
+            "covers",
+            "server_name",
+            "opened_at",
+            "accessible",
+            "ready",
+            "unsent",
+        ]
 
     def get_server_name(self, order) -> str:
         return self.context["names"].get(order.server_id, "")
@@ -193,12 +219,41 @@ class PosLineOptionSerializer(serializers.Serializer):
     price = serializers.DecimalField(**MONEY)
 
 
+class CancellationSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    quantity = serializers.IntegerField()
+    reason = serializers.CharField()
+    prepared = serializers.BooleanField()
+    requested_by_name = serializers.SerializerMethodField()
+    # Vide : annulé sans avoir besoin d'un accord.
+    approved_by_name = serializers.SerializerMethodField()
+    created_at = serializers.DateTimeField()
+
+    def get_requested_by_name(self, row) -> str:
+        return self.context["names"].get(row.requested_by_id, "")
+
+    def get_approved_by_name(self, row) -> str:
+        return self.context["names"].get(row.approved_by_id, "")
+
+
+class OrderTicketSerializer(serializers.ModelSerializer):
+    station_name = serializers.CharField(source="station.name")
+
+    class Meta:
+        model = PreparationTicket
+        fields = ["id", "number", "station_name", "status", "sent_at", "ready_at"]
+
+
 class PosOrderLineSerializer(serializers.Serializer):
     id = serializers.UUIDField(source="line.pk")
     item_id = serializers.UUIDField(source="line.item_id")
     name = serializers.CharField(source="line.name")
     quantity = serializers.IntegerField(source="line.quantity")
-    # Options comprises ; la quantité s'applique ensuite.
+    cancelled_quantity = serializers.IntegerField(source="line.cancelled_quantity")
+    status = serializers.ChoiceField(source="line.status", choices=OrderLine.Status.choices)
+    ticket_id = serializers.UUIDField(source="line.ticket_id", allow_null=True)
+    cancellations = CancellationSerializer(source="line.cancellations", many=True)
+    # Options comprises ; la quantité non annulée s'applique ensuite.
     unit_price = serializers.DecimalField(source="unit", **MONEY)
     amount = serializers.DecimalField(**MONEY)
     options = PosLineOptionSerializer(many=True)
@@ -220,6 +275,7 @@ class PosOrderSerializer(serializers.ModelSerializer):
     register_name = serializers.CharField(source="session.register.name")
     server_name = serializers.SerializerMethodField()
     lines = serializers.SerializerMethodField()
+    tickets = serializers.SerializerMethodField()
     # Prix hors taxes seulement ; sinon le total suffit.
     subtotal = serializers.SerializerMethodField()
     tax = serializers.SerializerMethodField()
@@ -244,6 +300,7 @@ class PosOrderSerializer(serializers.ModelSerializer):
             "cancel_reason",
             "opened_at",
             "lines",
+            "tickets",
             "subtotal",
             "tax",
             "total",
@@ -267,6 +324,11 @@ class PosOrderSerializer(serializers.ModelSerializer):
     @extend_schema_field(PosOrderLineSerializer(many=True))
     def get_lines(self, order):
         return PosOrderLineSerializer(self._summary["lines"], many=True, context=self._summary).data
+
+    @extend_schema_field(OrderTicketSerializer(many=True))
+    def get_tickets(self, order):
+        rows = order.tickets.select_related("station").order_by("number")
+        return OrderTicketSerializer(rows, many=True).data
 
     def get_subtotal(self, order) -> str | None:
         return self._amount("subtotal")
@@ -292,9 +354,35 @@ class CoversInput(serializers.Serializer):
     covers = serializers.IntegerField(min_value=1, max_value=999)
 
 
+class PinApprovalInput(serializers.Serializer):
+    pin_id = serializers.UUIDField()
+    pin = serializers.CharField(max_length=8, write_only=True)
+
+
 class OrderCancelInput(serializers.Serializer):
     version = serializers.IntegerField()
     reason = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")
+    # Déjà préparé : la marchandise est perdue. Forcé pour ce que le poste a déclaré prêt.
+    prepared = serializers.BooleanField(required=False, default=False)
+    # Accord d'un responsable, si la personne ne peut pas annuler seule ce qui est envoyé.
+    approval = PinApprovalInput(required=False, allow_null=True)
+
+
+class LineCancelInput(OrderCancelInput):
+    # Absente : toute la quantité encore active.
+    quantity = serializers.IntegerField(min_value=1, max_value=999, required=False)
+
+
+class SendInput(serializers.Serializer):
+    version = serializers.IntegerField()
+    operation_id = serializers.UUIDField()
+    # Absent : tout ce qui est saisi ; sinon ces étapes, "" pour les lignes sans étape.
+    courses = serializers.ListField(
+        child=serializers.ChoiceField(choices=OrderLine.Course.choices, allow_blank=True),
+        required=False,
+        min_length=1,
+        max_length=4,
+    )
 
 
 class LineDetails(serializers.Serializer):
@@ -369,7 +457,7 @@ class OrderDetailView(OrderView):
 
 @headers
 class OrderCancelView(OrderView):
-    """Avant tout envoi ; une ligne envoyée s'annulera avec `order.cancel` (lot V-L3)."""
+    """Avant tout envoi, le serveur seul ; ensuite avec `order.cancel` ou un accord."""
 
     required = {"POST": "order.create"}
 
@@ -377,12 +465,29 @@ class OrderCancelView(OrderView):
     def post(self, request, pk):
         self.here().get(pk=pk)
         data = valid(OrderCancelInput, request)
+        approver_id = self.approver(data.pop("approval", None))
         return self.shown(
             orders.cancel(
                 pk,
                 actor=self.actor(request),
-                expected_version=data["version"],
-                reason=data["reason"],
+                expected_version=data.pop("version"),
+                approver_id=approver_id,
+                **data,
+            )
+        )
+
+
+@headers
+class OrderSendView(OrderView):
+    required = {"POST": "order.create"}
+
+    @extend_schema(request=SendInput, responses=PosOrderSerializer)
+    def post(self, request, pk):
+        self.here().get(pk=pk)
+        data = valid(SendInput, request)
+        return self.shown(
+            preparation.send(
+                pk, actor=self.actor(request), expected_version=data.pop("version"), **data
             )
         )
 
@@ -426,3 +531,336 @@ class OrderLineDetailView(OrderView):
         return self.shown(
             orders.remove_line(pk, actor=self.actor(request), expected_version=version)
         )
+
+
+@headers
+class LineCancelView(OrderView):
+    """Ligne envoyée : avec `order.cancel` sans plafond, ou l'accord d'un responsable."""
+
+    model = OrderLine
+    required = {"POST": "order.create"}
+    here = OrderLineDetailView.here
+
+    @extend_schema(request=LineCancelInput, responses=PosOrderSerializer)
+    def post(self, request, pk):
+        self.here().get(pk=pk)
+        data = valid(LineCancelInput, request)
+        approver_id = self.approver(data.pop("approval", None))
+        return self.shown(
+            preparation.cancel_line(
+                pk,
+                actor=self.actor(request),
+                expected_version=data.pop("version"),
+                approver_id=approver_id,
+                **data,
+            )
+        )
+
+
+# Écran de préparation (5.2) : aucun prix, aucun client.
+
+
+class TicketCancellationSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    quantity = serializers.IntegerField()
+    reason = serializers.CharField()
+
+
+class TicketLineSerializer(serializers.ModelSerializer):
+    # Ce qu'il reste à préparer ; zéro si tout est annulé.
+    quantity = serializers.IntegerField(source="active_quantity")
+    options = serializers.SerializerMethodField()
+    unread = TicketCancellationSerializer(many=True)
+
+    class Meta:
+        model = OrderLine
+        fields = [
+            "id",
+            "name",
+            "short_name",
+            "quantity",
+            "guest",
+            "course",
+            "note",
+            "allergy",
+            "options",
+            "unread",
+        ]
+
+    @extend_schema_field(
+        serializers.ListField(child=serializers.DictField(child=serializers.CharField()))
+    )
+    def get_options(self, line):
+        rows = sorted(line.options.all(), key=lambda o: o.position)
+        return [{"name": o.name, "kind": o.kind} for o in rows]
+
+
+class PreparationTicketSerializer(serializers.ModelSerializer):
+    station_name = serializers.CharField(source="station.name")
+    order_number = serializers.IntegerField(source="order.number")
+    outlet_name = serializers.CharField(source="order.outlet.name")
+    mode = serializers.ChoiceField(source="order.mode", choices=Order.Mode.choices)
+    table_number = serializers.SerializerMethodField()
+    covers = serializers.IntegerField(source="order.covers", allow_null=True)
+    server_name = serializers.SerializerMethodField()
+    # Seulement ce qui reste à préparer ou une annulation à lire.
+    lines = serializers.SerializerMethodField()
+
+    class Meta:
+        model = PreparationTicket
+        fields = [
+            "id",
+            "number",
+            "station_id",
+            "station_name",
+            "status",
+            "order_number",
+            "outlet_name",
+            "mode",
+            "table_number",
+            "covers",
+            "server_name",
+            "sent_at",
+            "ready_at",
+            "lines",
+        ]
+
+    def get_table_number(self, ticket) -> str | None:
+        return ticket.order.table.number if ticket.order.table_id else None
+
+    def get_server_name(self, ticket) -> str:
+        return self.context["names"].get(ticket.sent_by_id, "")
+
+    @extend_schema_field(TicketLineSerializer(many=True))
+    def get_lines(self, ticket):
+        rows = [line for line in ticket.lines.all() if line.active_quantity or line.unread]
+        return TicketLineSerializer(rows, many=True).data
+
+
+class AcknowledgeInput(serializers.Serializer):
+    cancellation_ids = serializers.ListField(
+        child=serializers.UUIDField(), min_length=1, max_length=200
+    )
+
+
+class TicketView(PosView):
+    model = PreparationTicket
+
+    def shown(self, station_id=None):
+        rows = list(preparation.board(self.establishment_id, station_id))
+        context = {"names": orders.names(row.sent_by_id for row in rows)}
+        return Response(PreparationTicketSerializer(rows, many=True, context=context).data)
+
+
+STATION = OpenApiParameter("station", str, required=False, description="Un seul poste")
+
+
+@headers
+class TicketListView(TicketView):
+    required = {"GET": "preparation.execute"}
+
+    @extend_schema(parameters=[STATION], responses=PreparationTicketSerializer(many=True))
+    def get(self, request):
+        station_id = request.query_params.get("station")
+        if station_id:
+            station_id = self.here(Station).get(pk=station_id).pk
+        return self.shown(station_id)
+
+
+@headers
+@extend_schema(request=None, responses={204: None})
+class TicketActionView(TicketView):
+    """« Commencé » ou « prêt », selon la route."""
+
+    required = {"POST": "preparation.execute"}
+    perform = None
+
+    def post(self, request, pk):
+        self.here().get(pk=pk)
+        type(self).perform(pk)
+        return Response(status=204)
+
+
+class TicketStartView(TicketActionView):
+    perform = preparation.start
+
+
+class TicketReadyView(TicketActionView):
+    perform = preparation.ready
+
+
+@headers
+class TicketAcknowledgeView(TicketView):
+    required = {"POST": "preparation.execute"}
+
+    @extend_schema(request=AcknowledgeInput, responses={204: None})
+    def post(self, request, pk):
+        self.here().get(pk=pk)
+        preparation.acknowledge(pk, valid(AcknowledgeInput, request)["cancellation_ids"])
+        return Response(status=204)
+
+
+@headers
+class TicketServeView(OrderView):
+    """En salle : le serveur a porté les plats."""
+
+    model = PreparationTicket
+    required = {"POST": "order.create"}
+
+    @extend_schema(request=None, responses=PosOrderSerializer)
+    def post(self, request, pk):
+        self.here().get(pk=pk)
+        return self.shown(preparation.serve(pk, actor=self.actor(request)))
+
+
+@headers
+class PreparationStationsView(PosView):
+    """Postes proposés à l'écran de préparation, sans le droit de les régler."""
+
+    required = {"GET": "preparation.execute"}
+
+    @extend_schema(responses=StationSerializer(many=True))
+    def get(self, request):
+        return Response(
+            StationSerializer(self.listed(request, Station).order_by("name"), many=True).data
+        )
+
+
+# Codes PIN (8.5).
+
+
+class PersonSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    # Peut donner son accord à une annulation.
+    approves = serializers.BooleanField()
+
+
+class TerminalServersSerializer(serializers.Serializer):
+    lock_seconds = serializers.IntegerField()
+    servers = PersonSerializer(many=True)
+
+
+class ServerSessionSerializer(serializers.Serializer):
+    """Le jeton ne se relit pas ; l'écran le perd en se verrouillant."""
+
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    token = serializers.CharField()
+    permissions = serializers.ListField(child=serializers.CharField())
+    cancels_alone = serializers.BooleanField()
+
+
+KEY = OpenApiParameter(TERMINAL_HEADER, str, OpenApiParameter.HEADER, required=True)
+
+
+@headers
+class TerminalServersView(PosView):
+    """E90 : les noms proposés à l'écran verrouillé d'un terminal déclaré."""
+
+    required = {"GET": "order.view"}
+
+    @extend_schema(
+        parameters=[OpenApiParameter(TERMINAL_HEADER, str, OpenApiParameter.HEADER)],
+        responses=TerminalServersSerializer,
+    )
+    def get(self, request):
+        declared = bool(request.headers.get(TERMINAL_HEADER))
+        if declared:
+            self.terminal()
+        body = {
+            "lock_seconds": pins.lock_seconds(self.establishment_id),
+            # Appareil non déclaré : aucun PIN n'y sert, aucun nom n'est donné.
+            "servers": pins.people(self.establishment_id) if declared else [],
+        }
+        return Response(TerminalServersSerializer(body).data)
+
+
+@headers
+class PinLoginView(PosView):
+    required = {"POST": "order.view"}
+
+    @extend_schema(
+        parameters=[KEY], request=PinApprovalInput, responses={200: ServerSessionSerializer}
+    )
+    def post(self, request):
+        data = valid(PinApprovalInput, request)
+        terminal = self.terminal()
+        pin, token = self.counted(lambda: pins.login(terminal, data["pin_id"], data["pin"]))
+        held, user_id = pins.rights_of(pin), pin.membership.user_id
+        body = {
+            "id": pin.pk,
+            "name": orders.names([user_id]).get(user_id, ""),
+            "token": token,
+            "permissions": sorted(c for c in pins.ALLOWED if held.has(c, self.establishment_id)),
+            "cancels_alone": pins.cancels_alone(held, self.establishment_id),
+        }
+        return Response(ServerSessionSerializer(body).data)
+
+
+@headers
+class TerminalLockView(PosView):
+    required = {"POST": "order.view"}
+
+    @extend_schema(parameters=[KEY], request=None, responses={204: None})
+    def post(self, request):
+        terminals.lock(self.terminal())
+        return Response(status=204)
+
+
+class PinRowSerializer(PersonSerializer):
+    set_at = serializers.DateTimeField()
+
+
+class MyPinSerializer(serializers.Serializer):
+    set_at = serializers.DateTimeField(allow_null=True)
+
+
+class MyPinInput(serializers.Serializer):
+    password = serializers.CharField(max_length=200, write_only=True)
+    pin = serializers.CharField(max_length=8, write_only=True)
+
+
+@headers
+class PinListView(PosView):
+    required = {"GET": "pos_config.manage"}
+
+    @extend_schema(responses=PinRowSerializer(many=True))
+    def get(self, request):
+        return Response(PinRowSerializer(pins.people(self.establishment_id), many=True).data)
+
+
+@headers
+class PinDetailView(PosView):
+    """Un responsable retire un code oublié ou divulgué ; il ne le choisit jamais."""
+
+    required = {"DELETE": "pos_config.manage"}
+
+    @extend_schema(request=None, responses={204: None})
+    def delete(self, request, pk):
+        if pk not in {row["id"] for row in pins.people(self.establishment_id)}:
+            raise NotFound
+        pins.remove(Pin.objects.get(pk=pk))
+        return Response(status=204)
+
+
+@headers
+class MyPinView(PosView):
+    required = {"GET": "order.view", "PUT": "order.view"}
+
+    @extend_schema(responses=MyPinSerializer)
+    def get(self, request):
+        pin = Pin.objects.filter(membership=self.membership).first() if self.membership else None
+        return Response(MyPinSerializer({"set_at": pin and pin.set_at}).data)
+
+    @extend_schema(request=MyPinInput, responses=MyPinSerializer)
+    def put(self, request):
+        if self.server or self.membership is None:
+            raise PermissionRefused("Un code PIN se choisit depuis son propre compte.")
+        data = valid(MyPinInput, request)
+        pin = self.counted(
+            lambda: pins.define(
+                self.membership, user=request.user, password=data["password"], code=data["pin"]
+            )
+        )
+        return Response(MyPinSerializer({"set_at": pin.set_at}).data)

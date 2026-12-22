@@ -8,11 +8,17 @@ import { cn } from '@/lib/utils'
 import type { Outlet } from './model'
 import { minutesSince, useMinute, useOutletChoice, REFRESH, waiting, type OpenOrder, type Order, type Service } from './orders'
 import { CELL, extent, place, type PlanTable } from './plan'
+import { useAllowed } from './server'
+import { CurrentServer, ServerGate } from './ServerGate'
 import { Sheet } from './Sheet'
 import { useCurrentTerminal } from './terminal'
 
 /** E91 Plan de salle : l'état de chaque table, et l'ouverture d'une commande (4.1 et 4.3). */
 export function FloorPage() {
+  return <ServerGate><FloorScreen /></ServerGate>
+}
+
+function FloorScreen() {
   const { t } = useTranslation()
   const { establishmentId } = useOrganisation()
   const [chosen, choose] = useOutletChoice()
@@ -22,7 +28,7 @@ export function FloorPage() {
   const outlet = list.find((o) => o.id === chosen) ?? list.find((o) => o.id === terminal.data?.outlet_id) ?? list[0]
   if (!establishmentId) return <AdminPage title={t('menu.pos.floor')}><p>{t('context.chooseEstablishment')}</p></AdminPage>
   return (
-    <AdminPage wide title={t('menu.pos.floor')} loading={outlets.isPending} error={outlets.error}>
+    <AdminPage wide title={t('menu.pos.floor')} actions={<CurrentServer />} loading={outlets.isPending} error={outlets.error}>
       {outlets.data?.length === 0 && <p>{t('pos.outletFirst')}</p>}
       {list.length > 1 && (
         <div role="tablist" aria-label={t('pos.outlet')} className="tabs">
@@ -42,6 +48,7 @@ type Target = { table: PlanTable | null; share: boolean }
 function Floor({ outlet }: { outlet: Outlet }) {
   const { t } = useTranslation()
   const { canHere } = useOrganisation()
+  const allowed = useAllowed()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const service = useHereQuery<Service>(`pos/outlets/${outlet.id}/service`, true, REFRESH)
@@ -52,7 +59,7 @@ function Floor({ outlet }: { outlet: Outlet }) {
   const { areas, orders, sessions } = service.data
   const area = areas.find((a) => a.id === areaId) ?? areas[0]
   const counter = orders.filter((o) => !o.table_id)
-  const sells = canHere('order.create') && sessions.length > 0
+  const sells = allowed('order.create') && sessions.length > 0
   // Venu d'une commande : un autre groupe s'installe à la même table.
   const shared = areas.flatMap((a) => a.tables).find((row) => row.id === params.get('table'))
   const target = opened ?? (shared && sells ? { table: shared, share: true } : null)
@@ -78,7 +85,7 @@ function Floor({ outlet }: { outlet: Outlet }) {
             ))}
           </div>
         ) : <span />}
-        {canHere('order.create') && <Button variant="primary" className="min-h-11" disabled={!sells} onClick={() => setTarget({ table: null, share: false })}>{t('pos.floor.counterSale')}</Button>}
+        {allowed('order.create') && <Button variant="primary" className="min-h-11" disabled={!sells} onClick={() => setTarget({ table: null, share: false })}>{t('pos.floor.counterSale')}</Button>}
       </div>
       {area ? (
         <section aria-label={area.name} className="overflow-x-auto">
@@ -95,6 +102,7 @@ function Floor({ outlet }: { outlet: Outlet }) {
               <li key={o.id}>
                 <Button className="min-h-11" disabled={!o.accessible} onClick={() => void navigate(`/salle/${o.id}`)}>
                   {t('pos.order.number', { number: o.number })} · {o.server_name} · {t('pos.floor.minutes', { count: minutesSince(o.opened_at, now) })}
+                  {o.ready ? ` · ${t('pos.floor.ready')}` : o.unsent ? ` · ${t('pos.floor.unsent')}` : ''}
                 </Button>
               </li>
             ))}
@@ -125,12 +133,14 @@ function Plan({ tables, orders, now, onTouch }: {
             <button type="button" onClick={() => onTouch(table, here)}
               className={cn('flex size-full flex-col items-center justify-center border-2 text-center text-xs leading-tight transition-colors',
                 table.shape === 'ronde' ? 'rounded-full px-2' : 'rounded-lg px-1',
-                here.length ? 'border-brand-700 bg-brand-100 text-brand-900 hover:bg-brand-200' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500')}>
+                here.some((o) => o.ready) ? 'border-emerald-700 bg-emerald-100 text-emerald-900 hover:bg-emerald-200'
+                  : here.length ? 'border-brand-700 bg-brand-100 text-brand-900 hover:bg-brand-200' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500')}>
               <span className="sr-only">{t('pos.floor.table', { number: table.number })}</span>
               <strong aria-hidden="true" className="text-lg">{table.number}</strong>
               {here.length ? (
                 <>
-                  <span>{t('pos.floor.busy')} · {t('pos.floor.covers', { count: covers })}</span>
+                  {here.some((o) => o.ready) ? <strong>{t('pos.floor.ready')}</strong>
+                    : <span>{t(here.some((o) => o.unsent) ? 'pos.floor.unsent' : 'pos.floor.busy')} · {t('pos.floor.covers', { count: covers })}</span>}
                   <span className="max-w-full truncate">{here.map((o) => o.server_name.split(' ')[0]).join(', ')}</span>
                   <span>{t('pos.floor.minutes', { count: minutesSince(here[0].opened_at, now) })}</span>
                   {here.some((o) => waiting(o.id).length > 0) && <strong>{t('pos.floor.unsaved')}</strong>}

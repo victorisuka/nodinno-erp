@@ -218,11 +218,13 @@
     },
     "pos": {
       "floor": "Salle et commandes",
+      "preparation": "Préparation",
       "menu": "Carte",
       "availability": "Articles épuisés",
       "outlets": "Points de vente",
       "terminals": "Terminaux",
-      "device": "Cet appareil"
+      "device": "Cet appareil",
+      "pins": "Codes PIN"
     }
   },
   "context": {
@@ -362,7 +364,8 @@
     "commissionBasis": "Base des commissions, hors taxe (hebergement : chambre seule ; sejour : tout le séjour)",
     "reminderFirstDays": "Première relance : jours après l'échéance",
     "reminderIntervalDays": "Délai entre deux relances (jours)",
-    "posPricesIncludeTax": "Point de vente : prix de la carte taxes comprises"
+    "posPricesIncludeTax": "Point de vente : prix de la carte taxes comprises",
+    "posTerminalLock": "Point de vente : verrouillage d'un terminal sans activité (secondes)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -392,7 +395,8 @@
       "watchlist.booking": "La réservation {{number}} (arrivée le {{arrival}}) concerne un client signalé : votre décision est attendue.",
       "pre_registration.received": "Le client de la réservation {{number}} a rempli son pré-enregistrement : à vérifier.",
       "pre_registration.failed": "Le lien de pré-enregistrement de la réservation {{number}} n'a pas pu être envoyé : vérifiez l'e-mail du client.",
-      "reminder.due": "Factures échues ({{establishment}}) : {{count}} client(s) à relancer."
+      "reminder.due": "Factures échues ({{establishment}}) : {{count}} client(s) à relancer.",
+      "pin.locked": "Code PIN de {{name}} bloqué sur {{terminal}} après cinq essais."
     }
   },
   "organisationStatus": {
@@ -2122,7 +2126,9 @@
       "howManyShare": "Un autre groupe s'installe : combien de couverts ?",
       "otherCount": "Autre nombre",
       "open": "Ouvrir",
-      "register": "Caisse qui encaissera"
+      "register": "Caisse qui encaissera",
+      "ready": "Prêt à servir",
+      "unsent": "À envoyer"
     },
     "order": {
       "title": "Commande",
@@ -2146,7 +2152,6 @@
       "offline_one": "Connexion perdue : {{count}} saisie est gardée sur cet appareil et partira toute seule.",
       "offline_other": "Connexion perdue : {{count}} saisies sont gardées sur cet appareil et partiront toutes seules.",
       "stale": "Un autre appareil vient de modifier cette commande. Elle est à jour ici : refaites votre geste.",
-      "notSent": "L'envoi en cuisine n'est pas encore disponible : la commande est seulement enregistrée.",
       "cancel": "Annuler la commande",
       "cancelHelp": "Rien n'a été envoyé en cuisine. La table se libère aussitôt.",
       "reason": "Motif",
@@ -2172,7 +2177,14 @@
       "exactly_other": "{{count}} choix obligatoires",
       "atLeast": "{{count}} au moins",
       "atMost": "{{count}} au plus",
-      "optional": "facultatif"
+      "optional": "facultatif",
+      "states": {
+        "saisie": "À envoyer",
+        "envoyee": "Envoyé",
+        "prete": "Prêt",
+        "servie": "Servi",
+        "annulee": "Annulé"
+      }
     },
     "plan": {
       "link": "Plan de salle",
@@ -2200,6 +2212,92 @@
       },
       "full": "Plus de place dans cette zone.",
       "unsaved": "Modifications non enregistrées"
+    },
+    "send": {
+      "all_one": "Envoyer ({{count}} article)",
+      "all_other": "Envoyer ({{count}} articles)",
+      "onlyCourse": "Seulement",
+      "courses": {
+        "entree": "les entrées",
+        "plat": "les plats",
+        "dessert": "les desserts",
+        "none": "sans étape"
+      },
+      "tickets": "Envois",
+      "ticket": "Envoi {{number}} · {{station}}",
+      "at": "à {{time}}",
+      "serve": "Servi",
+      "serveNamed": "Marquer servi l'envoi {{number}}",
+      "states": {
+        "envoye": "Envoyé",
+        "commence": "En préparation",
+        "pret": "Prêt",
+        "servi": "Servi",
+        "annule": "Annulé"
+      }
+    },
+    "voiding": {
+      "line": "Annuler",
+      "lineNamed": "Annuler {{name}}",
+      "lineTitle": "Annuler : {{name}}",
+      "confirm": "Annuler ces articles",
+      "orderSent": "Tout ce qui a été envoyé sera annulé, et les postes prévenus.",
+      "of": "{{count}} / {{total}}",
+      "reasons": {
+        "mistake": "Erreur de saisie",
+        "changed": "Le client a changé d'avis",
+        "late": "Attente trop longue",
+        "missing": "Produit manquant"
+      },
+      "prepared": "Déjà préparé : la marchandise est perdue",
+      "approval": "Un responsable donne son accord avec son propre code PIN.",
+      "noApprover": "L'accord d'un responsable est nécessaire. Il se donne par code PIN, sur un terminal déclaré, quand le responsable a choisi son code.",
+      "approver": "Responsable",
+      "agree": "Accorder",
+      "reasonFirst": "Indiquez d'abord le motif.",
+      "done": "Annulé {{count}} : {{reason}} ({{name}}).",
+      "lost": "Annulé {{count}}, déjà préparé : {{reason}} ({{name}}).",
+      "approvedBy": "Accord : {{name}}."
+    },
+    "pin": {
+      "locked": "Terminal verrouillé",
+      "who": "Qui sert ?",
+      "other": "Une autre personne",
+      "codeOf": "Code PIN de {{name}}",
+      "enter": "Entrer",
+      "erase": "Effacer un chiffre",
+      "current": "Serveur :",
+      "lock": "Verrouiller",
+      "help": "Un code PIN permet de changer de serveur sur un terminal déclaré, et à un responsable de donner son accord. Il n'ouvre que la salle et les commandes.",
+      "mine": "Mon code PIN",
+      "setOn": "Choisi le {{date}}",
+      "none": "Vous n'avez pas encore de code PIN.",
+      "choose": "Choisir ce code",
+      "change": "Changer mon code",
+      "new": "Nouveau code PIN",
+      "password": "Votre mot de passe",
+      "rule": "De 4 à 8 chiffres. Un code comme 0000 ou 1234 est refusé.",
+      "people": "Personnes qui ont un code",
+      "nobody": "Personne n'a encore de code PIN dans cet établissement.",
+      "approves": "Peut donner son accord",
+      "remove": "Retirer",
+      "removeNamed": "Retirer le code PIN de {{name}}",
+      "confirmRemove": "Retirer le code PIN de {{name}} ? Cette personne devra en choisir un autre."
+    },
+    "board": {
+      "station": "Poste",
+      "all": "Tous les postes",
+      "empty": "Rien à préparer pour le moment.",
+      "waiting": "À préparer",
+      "ready": "Prêts",
+      "order": "Commande n° {{order}}, envoi {{number}}",
+      "allergy": "ALLERGIE {{text}} ({{name}})",
+      "cancelled": "ANNULÉ",
+      "seen": "J'ai vu",
+      "start": "Commencer",
+      "done": "Prêt",
+      "resume": "Reprendre",
+      "offline": "Connexion perdue : les nouveaux envois n'arrivent plus. Voyez avec la salle."
     }
   }
 }

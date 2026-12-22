@@ -1,20 +1,28 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
-import { ApiError } from '@/api/client'
-import { Badge, Button, ErrorMessage as CommonError, Field } from '@/components/ui'
-import { useHereQuery, useOrganisation } from '@/features/admin/api'
+import { Badge, Button, Field, type Tone } from '@/components/ui'
+import { useHereQuery } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
 import { cn } from '@/lib/utils'
 import type { Item, OptionGroup } from './model'
 import { COURSES, REFRESH, useOrderAction, useTaps, type Details, type Line, type Order, type SaleMenu, type Service } from './orders'
+import { CancelSheet } from './CancelSheet'
+import { Sending, Tickets } from './Sending'
+import { useAllowed } from './server'
+import { CurrentServer, ServerGate } from './ServerGate'
+import { ErrorMessage } from './shared'
 import { Sheet } from './Sheet'
 
 const POPULAR = 'popular'
 
 /** E92 Prise de commande : familles à gauche, articles au centre, commande à droite (4.4). */
 export function OrderPage() {
+  return <ServerGate><OrderScreen /></ServerGate>
+}
+
+function OrderScreen() {
   const { t } = useTranslation()
   const { id = '' } = useParams()
   const order = useHereQuery<Order>(`pos/orders/${id}`, true, REFRESH)
@@ -22,7 +30,7 @@ export function OrderPage() {
     ? `${order.data.table_number ? t('pos.floor.table', { number: order.data.table_number }) : t('pos.order.counter')} · ${t('pos.order.number', { number: order.data.number })}`
     : t('pos.order.title')
   return (
-    <AdminPage wide back="/salle" title={title} loading={order.isPending} error={order.error}
+    <AdminPage wide back="/salle" actions={<CurrentServer />} title={title} loading={order.isPending} error={order.error}
       subtitle={order.data && `${order.data.outlet_name} · ${order.data.server_name} · ${order.data.register_name}`}>
       {order.data && (order.data.status === 'ouverte'
         ? <Taking key={order.data.id} order={order.data} />
@@ -36,20 +44,13 @@ export function OrderPage() {
   )
 }
 
-/** Un conflit de version : l'écran s'est déjà mis à jour, il ne reste qu'à refaire le geste. */
-function ErrorMessage({ error }: { error: unknown }) {
-  const { t } = useTranslation()
-  const stale = error instanceof ApiError && error.code === 'VERSION_DEPASSEE'
-  return <CommonError error={stale ? new ApiError(error.status, error.code, t('pos.order.stale')) : error} />
-}
-
 type Editing = { item?: Item; line?: Line }
 
 function Taking({ order }: { order: Order }) {
   const { t } = useTranslation()
-  const { canHere } = useOrganisation()
+  const allowed = useAllowed()
   const navigate = useNavigate()
-  const sells = canHere('order.create')
+  const sells = allowed('order.create')
   const menu = useHereQuery<SaleMenu>(`pos/outlets/${order.outlet_id}/sale-menu`, sells)
   const service = useHereQuery<Service>(`pos/outlets/${order.outlet_id}/service`)
   const { taps, add, error, offline } = useTaps(order.id)
@@ -58,6 +59,7 @@ function Taking({ order }: { order: Order }) {
   const [course, setCourse] = useState('')
   const [editing, setEditing] = useState<Editing | null>(null)
   const [asking, setAsking] = useState<'covers' | 'cancel' | null>(null)
+  const [cancelling, setCancelling] = useState<Line | null>(null)
   const change = useOrderAction<{ line: Line; values: Partial<Details> }>(({ line, values }) => (values.quantity === 0
     ? { path: `pos/order-lines/${line.id}?version=${order.version}`, method: 'DELETE' }
     : { path: `pos/order-lines/${line.id}`, method: 'PATCH', body: { version: order.version, ...values } }), () => setEditing(null))
@@ -123,14 +125,16 @@ function Taking({ order }: { order: Order }) {
               : <span>{t('pos.floor.covers', { count: order.covers })}</span>)}
           </div>
           <Lines order={order} busy={busy} onEdit={sells ? (line) => setEditing({ line, item: items.find((i) => i.id === line.item_id) }) : undefined}
-            onQuantity={sells ? (line, quantity) => change.mutate({ line, values: { quantity } }) : undefined} />
+            onQuantity={sells ? (line, quantity) => change.mutate({ line, values: { quantity } }) : undefined}
+            onCancel={sells ? setCancelling : undefined} />
           {taps.length > 0 && (
             <ul aria-label={t('pos.order.saving')} className="space-y-1 text-sm text-neutral-600">
               {taps.map((tap) => <li key={tap.operation_id}>{tap.quantity} × {tap.name} · {t('pos.order.saving')}</li>)}
             </ul>
           )}
           <Totals order={order} />
-          <p className="text-sm text-neutral-600">{t('pos.order.notSent')}</p>
+          {sells && <Sending order={order} busy={busy} />}
+          <Tickets order={order} serves={sells} />
           {sells && (
             <div className="flex flex-wrap gap-2">
               <Button className="min-h-11" disabled={busy} onClick={() => setAsking('cancel')}>{t('pos.order.cancel')}</Button>
@@ -140,7 +144,7 @@ function Taking({ order }: { order: Order }) {
         </section>
       </div>
       <a href="#commande" className="sticky bottom-3 flex min-h-12 items-center justify-between rounded-lg bg-brand-700 px-4 font-semibold text-white shadow-card lg:hidden">
-        <span>{t('pos.order.see', { count: order.lines.reduce((sum, l) => sum + l.quantity, 0) })}</span>
+        <span>{t('pos.order.see', { count: order.lines.reduce((sum, l) => sum + l.quantity - l.cancelled_quantity, 0) })}</span>
         <span className="tabular-nums">{amount(order.total, order.currency)}</span>
       </a>
       {editing && (
@@ -156,7 +160,8 @@ function Taking({ order }: { order: Order }) {
           onRemove={editing.line && (() => change.mutate({ line: editing.line!, values: { quantity: 0 } }))} />
       )}
       {asking === 'covers' && <Covers order={order} onClose={() => setAsking(null)} />}
-      {asking === 'cancel' && <Cancel order={order} onClose={() => setAsking(null)} onDone={() => void navigate('/salle')} />}
+      {asking === 'cancel' && <CancelSheet order={order} onClose={() => setAsking(null)} onDone={() => void navigate('/salle')} />}
+      {cancelling && <CancelSheet order={order} line={cancelling} onClose={() => setCancelling(null)} onDone={() => setCancelling(null)} />}
     </>
   )
 }
@@ -189,11 +194,15 @@ function Choices<T extends string | number | null>({ label, value, options, onCh
   )
 }
 
-function Lines({ order, busy, onEdit, onQuantity }: {
+const STATES: Record<Line['status'], Tone> = { saisie: 'neutral', envoyee: 'info', prete: 'good', servie: 'neutral', annulee: 'critical' }
+
+function Lines({ order, busy, onEdit, onQuantity, onCancel }: {
   order: Order
   busy?: boolean
   onEdit?: (line: Line) => void
   onQuantity?: (line: Line, quantity: number) => void
+  /** Une ligne envoyée ne se corrige plus : elle s'annule, avec un motif (V3). */
+  onCancel?: (line: Line) => void
 }) {
   const { t } = useTranslation()
   if (order.lines.length === 0) return <p className="text-neutral-600">{t('pos.order.empty')}</p>
@@ -202,23 +211,35 @@ function Lines({ order, busy, onEdit, onQuantity }: {
       {order.lines.map((line) => {
         const about = [line.guest ? t('pos.order.guest', { number: line.guest }) : '', line.course ? t(`pos.order.courses.${line.course}`) : '',
           ...line.options.map((o) => o.name), line.note].filter(Boolean)
+        const entered = line.status === 'saisie'
+        const left = line.quantity - line.cancelled_quantity
         const text = (
           <>
-            <span className="flex justify-between gap-3"><strong>{line.name}</strong><span className="whitespace-nowrap tabular-nums">{amount(line.amount, order.currency)}</span></span>
+            <span className="flex justify-between gap-3"><strong className={cn(!left && 'line-through')}>{line.name}</strong><span className="whitespace-nowrap tabular-nums">{amount(line.amount, order.currency)}</span></span>
             {line.allergy && <span className="block font-semibold text-red-800">{t('pos.order.allergyOf', { text: line.allergy })}</span>}
+            {!entered && <Badge tone={STATES[line.status]}>{t(`pos.order.states.${line.status}`)}</Badge>}
             {about.length > 0 && <span className="block text-sm text-neutral-600">{about.join(' · ')}</span>}
+            {line.cancellations.map((c) => (
+              <span key={c.id} className="block text-sm text-red-800">
+                {t(c.prepared ? 'pos.voiding.lost' : 'pos.voiding.done', { count: c.quantity, reason: c.reason, name: c.requested_by_name })}
+                {c.approved_by_name && ` ${t('pos.voiding.approvedBy', { name: c.approved_by_name })}`}
+              </span>
+            ))}
           </>
         )
         return (
           <li key={line.id} className="flex items-start gap-2 py-2">
             <div className="flex shrink-0 items-center">
-              {onQuantity && <Button className="min-h-11 min-w-11 px-0" disabled={busy} aria-label={t('pos.order.less', { name: line.name })} onClick={() => onQuantity(line, line.quantity - 1)}>−</Button>}
-              <span className="w-8 text-center font-semibold tabular-nums">{line.quantity}</span>
-              {onQuantity && <Button className="min-h-11 min-w-11 px-0" disabled={busy} aria-label={t('pos.order.more', { name: line.name })} onClick={() => onQuantity(line, line.quantity + 1)}>+</Button>}
+              {onQuantity && entered && <Button className="min-h-11 min-w-11 px-0" disabled={busy} aria-label={t('pos.order.less', { name: line.name })} onClick={() => onQuantity(line, line.quantity - 1)}>−</Button>}
+              <span className="w-8 text-center font-semibold tabular-nums">{entered ? line.quantity : left}</span>
+              {onQuantity && entered && <Button className="min-h-11 min-w-11 px-0" disabled={busy} aria-label={t('pos.order.more', { name: line.name })} onClick={() => onQuantity(line, line.quantity + 1)}>+</Button>}
             </div>
-            {onEdit
+            {onEdit && entered
               ? <button type="button" disabled={busy} aria-label={t('pos.editNamed', { name: line.name })} className="min-h-11 min-w-0 flex-1 rounded px-1 text-left hover:bg-neutral-50" onClick={() => onEdit(line)}>{text}</button>
               : <div className="min-w-0 flex-1">{text}</div>}
+            {onCancel && !entered && left > 0 && (
+              <Button className="min-h-11 shrink-0" disabled={busy} aria-label={t('pos.voiding.lineNamed', { name: line.name })} onClick={() => onCancel(line)}>{t('pos.voiding.line')}</Button>
+            )}
           </li>
         )
       })}
@@ -253,14 +274,14 @@ function LineSheet({ order, item, line, groups, guest, course, pending, error, o
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const { canHere } = useOrganisation()
+  const allowed = useAllowed()
   const offered = (item?.group_ids ?? []).map((id) => groups.find((g) => g.id === id)).filter((g) => g !== undefined)
   const known = new Set(offered.flatMap((g) => g.options.map((o) => o.id)))
   // Un choix retiré de la carte depuis ne peut plus être renvoyé.
   const [picked, setPicked] = useState<string[]>(() => line?.options.map((o) => o.option_id).filter((id) => known.has(id)) ?? [])
   const [quantity, setQuantity] = useState(line?.quantity ?? 1)
   const missing = offered.filter((g) => g.options.filter((o) => picked.includes(o.id)).length < g.minimum)
-  const asksPrice = !line && !!item?.open_price && canHere('order.set_price')
+  const asksPrice = !line && !!item?.open_price && allowed('order.set_price')
   const toggle = (group: OptionGroup, id: string) => {
     if (picked.includes(id)) return setPicked(picked.filter((p) => p !== id))
     const inGroup = group.options.map((o) => o.id)
@@ -343,22 +364,6 @@ function Covers({ order, onClose }: { order: Order; onClose: () => void }) {
         <Button type="submit" className="min-h-11" disabled={save.isPending}>{t('profile.save')}</Button>
       </form>
       <ErrorMessage error={save.error} />
-    </Sheet>
-  )
-}
-
-function Cancel({ order, onClose, onDone }: { order: Order; onClose: () => void; onDone: () => void }) {
-  const { t } = useTranslation()
-  const [reason, setReason] = useState('')
-  const cancel = useOrderAction<string>((value) => ({ path: `pos/orders/${order.id}/cancel`, body: { version: order.version, reason: value } }), onDone)
-  return (
-    <Sheet title={t('pos.order.cancel')} onClose={onClose}>
-      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); cancel.mutate(reason) }}>
-        <p>{t('pos.order.cancelHelp')}</p>
-        {order.lines.length > 0 && <Field label={t('pos.order.reason')} required maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />}
-        <ErrorMessage error={cancel.error} />
-        <Button type="submit" variant="danger" className="min-h-11" disabled={cancel.isPending}>{t('pos.order.cancel')}</Button>
-      </form>
     </Sheet>
   )
 }

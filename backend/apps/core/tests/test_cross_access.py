@@ -102,10 +102,18 @@ def _pos(kind):
             if kind == "terminal":
                 outlet = outlets.create(code="BAR", name="Bar", kind="bar", **here)
                 return [terminals.create(outlet_id=outlet.pk, name="Tablette", **here)[0].pk]
-            if kind in ("order", "line"):
+            if kind == "pin":
+                from django.utils import timezone
+
+                from apps.pos.models import Pin
+
+                pin = Pin(membership=tenant.membership, pin_hash="x", set_at=timezone.now())
+                pin.save()
+                return [pin.pk]
+            if kind in ("order", "line", "ticket"):
                 import uuid
 
-                from apps.pos.services import orders
+                from apps.pos.services import orders, preparation
                 from apps.socle.services import cash
 
                 drawer = cash.add_register(code="POS", name="Bar", currency="USD", **here)
@@ -119,10 +127,18 @@ def _pos(kind):
                 )
                 if kind == "order":
                     return [order.pk]
-                category = menu.create_category(name="Plats", sales_family="restauration", **here)
+                kitchen = stations.create(name="Four", **here)
+                category = menu.create_category(
+                    name="Plats", sales_family="restauration", station_id=kitchen.pk, **here
+                )
                 item = menu.create_item(name="Plat", category_id=category.pk, price=5, **here)
                 orders.add_line(order.pk, actor=actor, operation_id=uuid.uuid4(), item_id=item.pk)
-                return [order.lines.get().pk]
+                if kind == "line":
+                    return [order.lines.get().pk]
+                preparation.send(
+                    order.pk, actor=actor, operation_id=uuid.uuid4(), expected_version=2
+                )
+                return [order.tickets.get().pk]
             if kind == "group":
                 return [menu.create_group(name="Cuisson", options=[{"name": "Bleu"}], **here).pk]
             category = menu.create_category(name="Plats", sales_family="restauration", **here)
@@ -634,6 +650,26 @@ CLIENT_ROUTES = {
         {"post": {"operation_id": str(uuid4()), "item_id": str(uuid4())}},
     ),
     "pos-line": (_pos("line"), {"patch": {"version": 2}, "delete": {}}),
+    "pos-line-cancel": (_pos("line"), {"post": {"version": 2, "reason": "x"}}),
+    "pos-order-send": (
+        _pos("order"),
+        {"post": {"version": 1, "operation_id": "7f0c6f0e-57a5-4c4b-9f43-3d0a3f0f3a01"}},
+    ),
+    "pos-ticket-list": (None, {"get": None}),
+    "pos-ticket-start": (_pos("ticket"), {"post": {}}),
+    "pos-ticket-ready": (_pos("ticket"), {"post": {}}),
+    "pos-ticket-acknowledge": (
+        _pos("ticket"),
+        {"post": {"cancellation_ids": ["7f0c6f0e-57a5-4c4b-9f43-3d0a3f0f3a01"]}},
+    ),
+    "pos-ticket-serve": (_pos("ticket"), {"post": {}}),
+    "pos-preparation-stations": (None, {"get": None}),
+    "pos-pin-list": (None, {"get": None}),
+    "pos-pin-mine": (None, {"get": None, "put": None}),
+    "pos-pin": (_pos("pin"), {"delete": {}}),
+    "pos-terminal-servers": (None, {"get": None}),
+    "pos-terminal-pin-login": (None, {"post": None}),
+    "pos-terminal-lock": (None, {"post": None}),
     "pos-category-list": (None, {"get": None, "post": None}),
     "pos-category": (_pos("category"), {"patch": {"version": 1}}),
     "pos-category-archive": (_pos("category"), {"post": {}}),

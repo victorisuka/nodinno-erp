@@ -34,7 +34,9 @@ import { FloorPage } from '@/features/pos/FloorPage'
 import { MenuPage } from '@/features/pos/MenuPage'
 import { OrderPage } from '@/features/pos/OrderPage'
 import { OutletsPage } from '@/features/pos/OutletsPage'
+import { PinsPage } from '@/features/pos/PinsPage'
 import { PlanPage } from '@/features/pos/PlanPage'
+import { PreparationPage } from '@/features/pos/PreparationPage'
 import { DevicePage, TerminalsPage } from '@/features/pos/TerminalsPages'
 import { CashPage, CashValidationPage } from '@/features/socle/CashPages'
 import { CurrenciesPage } from '@/features/socle/CurrenciesPage'
@@ -135,12 +137,14 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/chambres/:id', RoomPage],
   ['/salle', FloorPage],
   ['/salle/:id', OrderPage],
+  ['/preparation', PreparationPage],
   ['/carte', MenuPage],
   ['/articles-epuises', SoldOutPage],
   ['/points-de-vente', OutletsPage],
   ['/points-de-vente/:id/plan', PlanPage],
   ['/terminaux', TerminalsPage],
   ['/cet-appareil', DevicePage],
+  ['/codes-pin', PinsPage],
   ['/tarifs', TariffsPage],
   ['/prix', QuotePage],
   ['/disponibilite', AvailabilityPage],

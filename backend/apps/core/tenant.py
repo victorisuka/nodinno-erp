@@ -96,6 +96,9 @@ class TenantAPIView(APIView):
     permission_classes = [IsAuthenticated]
     required: dict[str, str | None] = {}
     module: str | None = None
+    # Vrai le temps d'un contrôle dont l'échec se compte (mot de passe, PIN) : le refus garde
+    # alors ses écritures. Rien d'autre ne doit avoir été écrit avant.
+    keeps_refusal = False
 
     def dispatch(self, request, *args, **kwargs):
         self._denied = None
@@ -103,7 +106,7 @@ class TenantAPIView(APIView):
         with tenant_context():
             response = super().dispatch(request, *args, **kwargs)
             # DRF convertit les exceptions en réponses : sans cela, on validerait l'erreur.
-            if response.status_code >= 400:
+            if response.status_code >= 400 and not self.keeps_refusal:
                 transaction.set_rollback(True)
         if self._denied:  # RG-PER-07 : le refus est gardé malgré l'annulation.
             organisation_id, membership, code = self._denied
@@ -158,6 +161,13 @@ class TenantAPIView(APIView):
             sessions.close_current(request._request)
             logout(request._request)
             raise SessionExpired
+
+    def counted(self, check):
+        """Exécute un contrôle dont l'échec doit rester compté malgré le refus."""
+        self.keeps_refusal = True
+        result = check()
+        self.keeps_refusal = False
+        return result
 
     def deny(self, membership, code):
         self._denied = (current().organisation_id, membership, code)

@@ -252,7 +252,7 @@ numéro et clé d'idempotence uniques.
 |---|---|---|
 | `pos_outlet` / `pos_outletregister` | Point de vente, type, horaires des services ; caisses utilisées | → establishment ; → outlet, → socle_cashregister |
 | `pos_station` | Poste de préparation | → establishment |
-| `pos_terminal` | Appareil déclaré : empreintes du code et de la clé, échéance, dernière connexion | → establishment, → outlet, → socle_cashregister |
+| `pos_terminal` | Appareil déclaré : empreintes du code et de la clé, échéance, dernière connexion ; serveur identifié par PIN | → establishment, → outlet, → socle_cashregister |
 | `pos_category` | Famille de la carte : couleur, famille de vente, poste | → establishment, → station |
 | `pos_menuitem` | Article : noms, prix, préparation, horaires, disponibilité et journée où elle vaut | → establishment, → category, → station, → core_storedfile |
 | `pos_menuitemoutlet` | Lieu où l'article se vend ; aucune ligne : partout | → menuitem, → outlet |
@@ -262,9 +262,15 @@ numéro et clé d'idempotence uniques.
 | `pos_order` | Commande : numéro du jour, mode, couverts, serveur, état, clé d'idempotence | → establishment, → outlet, → table, → socle_cashsession, → core_user |
 | `pos_orderline` / `pos_orderlineoption` | Ligne : nom, prix et taxes copiés, quantité, convive, étape, note, allergie ; choix copiés | → order, → menuitem ; → orderline, → option |
 | `pos_orderoperation` | Saisie déjà reçue d'un appareil | → order |
+| `pos_preparationticket` | Envoi à un poste : numéro dans la commande, état, heures, par qui | → order, → station, → core_user |
+| `pos_cancellation` | Annulation d'une ligne envoyée : quantité, motif, perte, demandeur, accord, vue par le poste | → orderline, → core_user |
+| `pos_pin` | Code PIN d'une personne : empreinte, date | → core_membership |
+| `pos_pinattempt` | Échecs d'un code sur un terminal, fin du blocage | → pin, → terminal |
 
 Numéro de commande unique par lieu et par date d'exploitation (non fiscal, un trou est permis) ; clé
 d'ouverture et identifiant de saisie uniques ; une commande sur place a une table et des couverts.
+Une ligne envoyée et ses choix ne changent plus (déclencheurs `line_frozen`,
+`line_option_frozen`) ; une annulation ne se modifie ni ne se supprime (`cancellation_frozen`).
 Noms uniques parmi les éléments actifs d'un établissement (index partiels) ; clé d'un terminal unique ;
 prix et quantité restante jamais négatifs.
 

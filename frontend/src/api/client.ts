@@ -20,6 +20,18 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * En-têtes propres à un module : il les ajoute à ses routes au moment de l'appel, et apprend les
+ * refus qui le concernent. Le client ne connaît ni terminal ni code PIN.
+ */
+type Extension = {
+  prefix: string
+  headers: (organisationId: string, establishmentId: string) => Record<string, string>
+  refused: (code: string) => void
+}
+const extensions: Extension[] = []
+export const extendRequests = (extension: Extension) => { extensions.push(extension) }
+
 const csrfToken = () => /(?:^|; )csrftoken=([^;]+)/.exec(document.cookie)?.[1] ?? ''
 
 export async function request<T>(
@@ -39,7 +51,11 @@ export async function request<T>(
     extraHeaders?: Record<string, string>
   } = {},
 ): Promise<T> {
-  const headers: Record<string, string> = { ...extraHeaders }
+  const extended = extensions.filter((e) => path.startsWith(e.prefix))
+  const headers: Record<string, string> = {}
+  // Lus avant toute attente : la requête part au nom de qui l'a demandée.
+  if (organisationId && establishmentId) extended.forEach((e) => Object.assign(headers, e.headers(organisationId, establishmentId)))
+  Object.assign(headers, extraHeaders)
   if (organisationId) headers['X-Organisation-Id'] = organisationId
   if (establishmentId) headers['X-Establishment-Id'] = establishmentId
   if (method !== 'GET') {
@@ -56,6 +72,7 @@ export async function request<T>(
   if (response.status === 204) return null as T
   const data = await response.json().catch(() => ({}))
   if (!response.ok) {
+    extended.forEach((e) => e.refused(data.code))
     throw new ApiError(response.status, data.code ?? 'ERREUR', data.message ?? '', data.fields, data)
   }
   return data as T

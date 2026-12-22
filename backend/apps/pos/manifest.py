@@ -55,14 +55,18 @@ MANIFEST = Manifest(
         *declare(POS, ESTABLISHMENT, "pos_config", "manage", ("manage",)),
         # Lot V-L2 : commandes des autres serveurs et prix libre (3.2 et RG-CMD-07).
         *declare(POS, ESTABLISHMENT, "order", "view_all set_price", ("set_price",)),
+        # Lot V-L3 : écran de préparation.
+        *declare(POS, ESTABLISHMENT, "preparation", "execute"),
     ),
     menus=(
         Menu("menu.pos.floor", "/salle", "order.view", 10),
+        Menu("menu.pos.preparation", "/preparation", "preparation.execute", 15),
         Menu("menu.pos.menu", "/carte", "menu_item.view", 20),
         Menu("menu.pos.availability", "/articles-epuises", "menu_item.set_availability", 21),
         Menu("menu.pos.outlets", "/points-de-vente", "pos_config.manage", 50),
         Menu("menu.pos.terminals", "/terminaux", "pos_config.manage", 51),
         Menu("menu.pos.device", "/cet-appareil", "order.view", 52),
+        Menu("menu.pos.pins", "/codes-pin", "order.view", 53),
     ),
     settings=(
         # 14.2 : le profil de la RDC affiche des prix taxes comprises.
@@ -73,6 +77,17 @@ MANIFEST = Manifest(
             "boolean",
             True,
             (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+        ),
+        # 14.2 : un terminal où un PIN existe se verrouille sans activité.
+        Setting(
+            "pos.terminal_lock_seconds",
+            POS,
+            "settings.posTerminalLock",
+            "integer",
+            60,
+            (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+            minimum=15,
+            maximum=3600,
         ),
     ),
     initialise=initialise,

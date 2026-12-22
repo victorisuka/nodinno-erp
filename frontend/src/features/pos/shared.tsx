@@ -1,8 +1,16 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, ErrorMessage } from '@/components/ui'
+import { ApiError } from '@/api/client'
+import { Badge, Button, ErrorMessage as CommonError } from '@/components/ui'
 import { useOrgMutation } from '@/features/admin/api'
 import type { Item } from './model'
+
+/** Un conflit de version : l'écran s'est déjà mis à jour, il ne reste qu'à refaire le geste. */
+export function ErrorMessage({ error }: { error: unknown }) {
+  const { t } = useTranslation()
+  const stale = error instanceof ApiError && error.code === 'VERSION_DEPASSEE'
+  return <CommonError error={stale ? new ApiError(error.status, error.code, t('pos.order.stale')) : error} />
+}
 
 export function ArchivedToggle({ checked, onChange }: { checked: boolean; onChange: (value: boolean) => void }) {
   const { t } = useTranslation()

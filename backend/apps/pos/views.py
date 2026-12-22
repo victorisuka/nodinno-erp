@@ -1,5 +1,7 @@
 """Points de vente, terminaux et carte : /api/v1/pos/… (section 12.1 ; lot V-L1)."""
 
+from uuid import UUID
+
 from django.http import HttpResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_field
@@ -7,15 +9,19 @@ from rest_framework import serializers
 from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
+from apps.core.context import current, switch_context
+from apps.core.errors import NotFound
+from apps.core.errors_identity import Refused
 from apps.core.models import Establishment
-from apps.core.services import files, images, parameters
+from apps.core.services import files, images, parameters, rights
 from apps.core.tenant import ESTABLISHMENT_HEADER, HEADER, TenantAPIView
 from apps.socle.models import CashRegister, SalesFamily
 
 from .models import Category, MenuItem, OptionGroup, Outlet, RecordStatus, Station, Terminal
-from .services import menu, outlets, stations, terminals
+from .services import menu, outlets, pins, stations, terminals
 
 TERMINAL_HEADER = "X-Terminal-Key"
+SERVER_HEADER = "X-Server-Token"
 headers = extend_schema(
     parameters=[
         OpenApiParameter(HEADER, str, OpenApiParameter.HEADER, required=True),
@@ -34,8 +40,43 @@ def valid(serializer_class, request, **options):
 
 
 class PosView(TenantAPIView):
+    """Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+    ses droits, réduits à la salle, et son nom dans le journal (8.5)."""
+
     module = "pos"
     model = None  # Modèle des routes sur un seul objet.
+    server = None  # PIN du serveur identifié sur le terminal.
+
+    def terminal(self):
+        """Terminal déclaré de l'appareil ; un PIN ne vaut rien ailleurs (14.5)."""
+        key = self.request.headers.get(TERMINAL_HEADER)
+        if not key:
+            raise Refused(
+                "Un code PIN ne sert que sur un terminal déclaré.", code="TERMINAL_REQUIS"
+            )
+        return terminals.identify(self.establishment_id, key)
+
+    def enter_establishment(self, membership, code):
+        self.person_id = self.request.user.pk
+        token = self.request.headers.get(SERVER_HEADER)
+        if token:
+            membership = self.become_server(token)
+        super().enter_establishment(membership, code)
+
+    def become_server(self, token):
+        try:
+            self.establishment_id = UUID(self.request.headers.get(ESTABLISHMENT_HEADER) or "")
+        except ValueError:
+            raise NotFound from None
+        # Le compte de la tablette doit lui-même avoir accès au lieu.
+        perimeter = self.rights.perimeter()
+        if perimeter != rights.EVERYWHERE and self.establishment_id not in perimeter:
+            raise NotFound
+        self.server = pins.acting(self.terminal(), token)
+        self.rights = pins.rights_of(self.server)
+        self.person_id = self.server.membership.user_id
+        switch_context(organisation_id=current().organisation_id, user_id=self.person_id)
+        return self.server.membership
 
     def here(self, model=None):
         return (model or self.model).objects.filter(establishment_id=self.establishment_id)

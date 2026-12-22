@@ -2,7 +2,7 @@
 
 from django.db import models
 
-from apps.core.models import Establishment, StoredFile, TenantModel
+from apps.core.models import Establishment, Membership, StoredFile, TenantModel
 from apps.socle.models import CashRegister, CashSession
 
 
@@ -88,6 +88,23 @@ class OutletRegister(TenantModel):
         return f"{self.outlet_id} {self.register_id}"
 
 
+class Pin(TenantModel):
+    """Code PIN personnel d'un membre (8.5) ; la base n'en garde que l'empreinte."""
+
+    membership = models.ForeignKey(Membership, on_delete=models.CASCADE, related_name="+")
+    pin_hash = models.CharField(max_length=200)
+    set_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            org_id("pin"),
+            models.UniqueConstraint(fields=["organisation", "membership"], name="pos_pin_member"),
+        ]
+
+    def __str__(self):
+        return str(self.membership_id)
+
+
 class Terminal(TenantModel):
     """Appareil déclaré par un responsable ; seule l'empreinte de sa clé est gardée (14.5)."""
 
@@ -107,6 +124,12 @@ class Terminal(TenantModel):
     pairing_expires_at = models.DateTimeField(null=True, blank=True)
     key_hash = models.CharField(max_length=64, blank=True)
     last_seen_at = models.DateTimeField(null=True, blank=True)
+    # Serveur identifié par son PIN : un seul à la fois, jusqu'au verrouillage.
+    server_pin = models.ForeignKey(
+        Pin, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    server_token_hash = models.CharField(max_length=64, blank=True)
+    server_since = models.DateTimeField(null=True, blank=True)
     version = models.PositiveIntegerField(default=1)
 
     class Meta:
@@ -126,6 +149,25 @@ class Terminal(TenantModel):
 
     def __str__(self):
         return self.name
+
+
+class PinAttempt(TenantModel):
+    """Échecs d'un PIN sur un terminal : cinq le bloquent ici, pas ailleurs (8.5)."""
+
+    pin = models.ForeignKey(Pin, on_delete=models.CASCADE, related_name="attempts")
+    terminal = models.ForeignKey(Terminal, on_delete=models.CASCADE, related_name="+")
+    failed_count = models.PositiveSmallIntegerField(default=0)
+    locked_until = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "pin", "terminal"], name="pos_pin_attempt"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.pin_id} {self.terminal_id}"
 
 
 class Category(TenantModel):
@@ -408,11 +450,53 @@ class Order(TenantModel):
         return str(self.number)
 
 
+class PreparationTicket(TenantModel):
+    """Envoi : lignes transmises ensemble à un poste (5.1)."""
+
+    class Status(models.TextChoices):
+        SENT = "envoye"
+        STARTED = "commence"
+        READY = "pret"
+        SERVED = "servi"
+        CANCELLED = "annule"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="tickets")
+    station = models.ForeignKey(Station, on_delete=models.PROTECT, related_name="tickets")
+    number = models.PositiveSmallIntegerField()  # Dans la commande.
+    status = models.CharField(max_length=20, choices=Status, default=Status.SENT)
+    sent_by = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
+    sent_at = models.DateTimeField()
+    started_at = models.DateTimeField(null=True, blank=True)
+    ready_at = models.DateTimeField(null=True, blank=True)
+    served_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("ticket"),
+            models.UniqueConstraint(
+                fields=["organisation", "order", "number"], name="pos_ticket_number"
+            ),
+        ]
+        indexes = [models.Index(fields=["organisation", "establishment", "status"])]
+
+    def __str__(self):
+        return str(self.number)
+
+
 class OrderLine(TenantModel):
-    """Article demandé : nom, prix et taxes copiés à la saisie (V4, RG-CAR-03)."""
+    """Article demandé : nom, prix et taxes copiés à la saisie (V4, RG-CAR-03).
+
+    Envoyée, la ligne est figée (V3, déclencheur en base) : seuls changent son état, son envoi
+    et la quantité annulée.
+    """
 
     class Status(models.TextChoices):
         ENTERED = "saisie"
+        SENT = "envoyee"
+        READY = "prete"
+        SERVED = "servie"
+        CANCELLED = "annulee"
 
     class Course(models.TextChoices):
         STARTER = "entree"
@@ -433,12 +517,22 @@ class OrderLine(TenantModel):
     note = models.CharField(max_length=140, blank=True)
     allergy = models.CharField(max_length=140, blank=True)
     status = models.CharField(max_length=20, choices=Status, default=Status.ENTERED)
+    cancelled_quantity = models.PositiveSmallIntegerField(default=0)
+    # Vide une fois envoyée : l'article n'avait pas de poste (RG-PRE-02).
+    ticket = models.ForeignKey(
+        PreparationTicket, null=True, blank=True, on_delete=models.PROTECT, related_name="lines"
+    )
+    sent_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         constraints = [
             org_id("orderline"),
+            models.CheckConstraint(
+                condition=models.Q(cancelled_quantity__lte=models.F("quantity")),
+                name="pos_order_line_cancelled",
+            ),
             models.CheckConstraint(
                 condition=models.Q(quantity__gte=1) & models.Q(unit_price__gte=0),
                 name="pos_order_line_amounts",
@@ -447,6 +541,38 @@ class OrderLine(TenantModel):
 
     def __str__(self):
         return self.name
+
+    @property
+    def active_quantity(self) -> int:
+        return self.quantity - self.cancelled_quantity
+
+
+class Cancellation(TenantModel):
+    """Annulation après l'envoi : motif, demandeur, accord (4.5). Immuable, sauf sa lecture."""
+
+    line = models.ForeignKey(OrderLine, on_delete=models.PROTECT, related_name="cancellations")
+    quantity = models.PositiveSmallIntegerField()
+    reason = models.CharField(max_length=300)
+    prepared = models.BooleanField()  # Vrai : la marchandise est perdue.
+    requested_by = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
+    # Vide : la personne annule de son propre droit.
+    approved_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    seen_at = models.DateTimeField(null=True, blank=True)  # Lue par le poste.
+
+    class Meta:
+        constraints = [
+            org_id("cancellation"),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gte=1) & ~models.Q(reason=""),
+                name="pos_cancellation_content",
+            ),
+        ]
+
+    def __str__(self):
+        return self.reason
 
 
 class OrderLineOption(TenantModel):

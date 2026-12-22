@@ -480,17 +480,54 @@ def set_availability(item_id, *, sold_out, remaining_quantity=None, until_furthe
             after={"sold_out": now_out, "remaining": remaining_quantity},
         )
         if now_out and not was_out:
-            domain_events.publish(
-                "menu_item.sold_out",
-                {
-                    "menu_item_id": str(item.pk),
-                    "name": item.name,
-                    "establishment_id": str(item.establishment_id),
-                },
-                producer="pos",
-            )
+            _sold_out(item)
         events.emit("menu.changed")
     return get_item(item.pk)
+
+
+def take(wanted: dict) -> None:
+    """Retire de la quantité restante ce qui part en préparation (décompte de 3.2).
+
+    Verrouillés dans l'ordre : deux envois du dernier article ne passent pas tous les deux.
+    """
+    changed = False
+    for item in MenuItem.objects.select_for_update().filter(pk__in=wanted).order_by("pk"):
+        out, left = availability(item, today(item.establishment_id))
+        quantity = wanted[item.pk]
+        if out or (left is not None and quantity > left):
+            rest = f"il n'en reste que {left}" if left else "article épuisé"
+            raise Refused(f"{item.name} : {rest}.", code="ARTICLE_EPUISE")
+        if left is None:
+            continue
+        item.remaining_quantity = left - quantity
+        item.save(update_fields=["remaining_quantity"])
+        changed = True
+        if item.remaining_quantity == 0:
+            _sold_out(item)
+    if changed:
+        events.emit("menu.changed")
+
+
+def give_back(item_id, quantity) -> None:
+    """Annulé avant d'être préparé : la quantité redevient disponible, si elle est suivie."""
+    item = MenuItem.objects.select_for_update().get(pk=item_id)
+    _, left = availability(item, today(item.establishment_id))
+    if left is not None:
+        item.remaining_quantity = left + quantity
+        item.save(update_fields=["remaining_quantity"])
+        events.emit("menu.changed")
+
+
+def _sold_out(item) -> None:
+    domain_events.publish(
+        "menu_item.sold_out",
+        {
+            "menu_item_id": str(item.pk),
+            "name": item.name,
+            "establishment_id": str(item.establishment_id),
+        },
+        producer="pos",
+    )
 
 
 def in_hours(item, at: datetime.datetime) -> bool:

@@ -852,6 +852,7 @@ function pointOfSale(path: string, permissions: string[], replies: Record<string
     'GET /api/v1/me/context @e1': [200, {
       ...context(), establishment: { id: 'e1', permissions, modules: { pos: 'actif' } },
     }],
+    'GET /api/v1/pos/terminals/current/servers @e1': [200, { lock_seconds: 60, servers: [] }],
     'GET /api/v1/pos/setup @e1': [200, { currency: 'USD', prices_include_tax: true, sales_families: [{ code: 'restauration', name: 'Restauration' }], registers: [] }],
     ...replies,
   })
@@ -908,12 +909,12 @@ const tables = [
 const outletRow = { id: 'o1', code: 'REST', name: 'Restaurant', kind: 'salle', services: [], register_ids: ['r1'], status: 'actif', version: 1 }
 const serviceState = {
   outlet_id: 'o1', columns: 24, areas: [{ id: 'z1', name: 'Salle', tables }], sessions: [{ id: 's1', register_name: 'Caisse 1', mine: false }],
-  orders: [{ id: 'c9', number: 9, table_id: 't2', covers: 2, server_name: 'Léa Kanza', opened_at: new Date().toISOString(), accessible: false }],
+  orders: [{ id: 'c9', number: 9, table_id: 't2', covers: 2, server_name: 'Léa Kanza', opened_at: new Date().toISOString(), accessible: false, ready: true, unsent: false }],
 }
 const orderRow = {
   id: 'c1', number: 1, business_date: '2026-12-23', outlet_id: 'o1', outlet_name: 'Restaurant', table_number: '1', register_name: 'Caisse 1',
   server_name: 'Jean Martin', mode: 'sur_place', covers: 2, currency: 'USD', prices_include_tax: true, status: 'ouverte', cancel_reason: '',
-  opened_at: new Date().toISOString(), lines: [], subtotal: null, tax: null, total: '0.00', version: 1,
+  opened_at: new Date().toISOString(), lines: [], tickets: [], subtotal: null, tax: null, total: '0.00', version: 1,
 }
 const cooking = { id: 'g1', name: 'Cuisson', kind: 'choix', minimum: 1, maximum: 1, status: 'actif', version: 1, options: [{ id: 'p1', name: 'Saignant', price: '0' }, { id: 'p2', name: 'À point', price: '0' }] }
 const taking = {
@@ -950,7 +951,7 @@ test('une saisie faite pendant une coupure reste sur l\'appareil, puis part une 
   cleanup()
 
   // L'écran rechargé la renvoie avec le même identifiant.
-  const line = { id: 'l1', item_id: 'i1', name: 'Poulet', quantity: 1, unit_price: '12.50', amount: '12.50', options: [], guest: null, course: '', note: '', allergy: '', created_by_name: '' }
+  const line = { id: 'l1', item_id: 'i1', name: 'Poulet', quantity: 1, cancelled_quantity: 0, status: 'saisie', ticket_id: null, cancellations: [], unit_price: '12.50', amount: '12.50', options: [], guest: null, course: '', note: '', allergy: '', created_by_name: '' }
   pointOfSale('/salle/c1', ['order.view', 'order.create'], {
     ...taking, 'POST /api/v1/pos/orders/c1/lines @e1': [200, { ...orderRow, lines: [line], total: '12.50', version: 2 }],
   })
@@ -980,4 +981,93 @@ test('une saisie en salle rafraîchit le plan, sans recharger le reste', async (
   sockets[sockets.length - 1].onmessage?.({ data: JSON.stringify({ type: 'order.changed' }) })
   await vi.waitFor(() => expect(reads('/service')).toBe(service + 1))
   expect(reads('/pos/outlets')).toBe(outlets)
+})
+
+const people = { lock_seconds: 60, servers: [{ id: 'p1', name: 'Léa Kanza', approves: false }, { id: 'p2', name: 'Max Ilunga', approves: true }] }
+const lea = { id: 'p1', name: 'Léa Kanza', token: 'jeton', permissions: ['order.view', 'order.create'], cancels_alone: false }
+const lineRow = {
+  id: 'l1', item_id: 'i1', name: 'Poulet', quantity: 2, cancelled_quantity: 0, status: 'saisie', ticket_id: null, cancellations: [], unit_price: '12.50',
+  amount: '25.00', options: [], guest: null, course: '', note: '', allergy: '', created_by_name: '',
+}
+const sentRow = {
+  ...orderRow, version: 3, total: '25.00', lines: [{ ...lineRow, status: 'envoyee', ticket_id: 'k1' }],
+  tickets: [{ id: 'k1', number: 1, station_name: 'Cuisine', status: 'envoye', sent_at: new Date().toISOString(), ready_at: null }],
+}
+const type = (pin: string) => [...pin].forEach((digit) => fireEvent.click(screen.getAllByRole('button', { name: digit }).pop()!))
+
+test('un serveur envoie, puis annule avec le code d\'un responsable', async () => {
+  localStorage.setItem('nodinno.terminal.a.e1', 'cle')
+  pointOfSale('/salle/c1', ['order.view'], {
+    ...taking,
+    'GET /api/v1/pos/terminals/current/servers @e1': [200, people],
+    'GET /api/v1/me/context @e1': [200, {
+      ...context(), menus: [menu('pos', ['menu.pos.floor', '/salle'], ['menu.pos.preparation', '/preparation'])],
+      establishment: { id: 'e1', permissions: ['order.view', 'preparation.execute'], modules: { pos: 'actif' } },
+    }],
+    'GET /api/v1/pos/preparation-stations @e1': [200, []],
+    'GET /api/v1/pos/preparation-tickets @e1': [200, []],
+    'GET /api/v1/pos/orders/c1 @e1': [200, { ...orderRow, version: 2, total: '25.00', lines: [lineRow] }],
+    'POST /api/v1/pos/terminals/current/pin-login @e1': [200, lea],
+    'POST /api/v1/pos/terminals/current/lock @e1': [204, null],
+    'POST /api/v1/pos/orders/c1/send @e1': [200, sentRow],
+    'POST /api/v1/pos/order-lines/l1/cancel @e1': [200, { ...sentRow, version: 4 }],
+  })
+  // Verrouillé : le nom d'abord, puis le code (décision C7).
+  fireEvent.click(await screen.findByRole('button', { name: 'Léa Kanza' }))
+  type('2580')
+  fireEvent.click(screen.getByRole('button', { name: 'Entrer' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Envoyer (2 articles)' }))
+  expect(await screen.findByText(/Envoi 1 · Cuisine/)).toBeTruthy()
+  const [, sent] = sentTo('/send')[0]
+  expect(JSON.parse(String(sent?.body)).version).toBe(2)
+  expect(sent?.headers).toMatchObject({ 'X-Terminal-Key': 'cle', 'X-Server-Token': 'jeton' })
+
+  // Envoyée, la ligne ne se corrige plus.
+  expect(screen.queryByRole('button', { name: 'Un Poulet de plus' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Annuler Poulet' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Erreur de saisie' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Un de moins' }))
+  // Seul un responsable est proposé.
+  expect(screen.queryByRole('option', { name: 'Léa Kanza' })).toBeNull()
+  fireEvent.change(screen.getByLabelText('Responsable'), { target: { value: 'p2' } })
+  type('9173')
+  fireEvent.click(screen.getByRole('button', { name: 'Accorder' }))
+  await vi.waitFor(() => expect(sentTo('/order-lines/l1/cancel')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/order-lines/l1/cancel')[0][1]?.body))).toEqual({
+    version: 3, reason: 'Erreur de saisie', prepared: false, quantity: 1, approval: { pin_id: 'p2', pin: '9173' },
+  })
+
+  // Hors de la salle, c'est le compte connecté qui agit : le jeton du serveur ne suit pas.
+  fireEvent.click(screen.getByRole('link', { name: 'Préparation' }))
+  const stations = () => vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith('/preparation-stations'))
+  await vi.waitFor(() => expect(stations()).toBeTruthy())
+  expect(stations()?.[1]?.headers).toHaveProperty('X-Terminal-Key')
+  expect(stations()?.[1]?.headers).not.toHaveProperty('X-Server-Token')
+  await vi.waitFor(() => expect(sentTo('/current/lock')).toHaveLength(1))
+  localStorage.clear()
+})
+
+test('l\'écran de préparation montre l\'allergie, l\'annulation, et avance l\'envoi', async () => {
+  pointOfSale('/preparation', ['preparation.execute'], {
+    'GET /api/v1/pos/preparation-stations @e1': [200, [{ id: 's1', name: 'Cuisine', status: 'actif', version: 1 }]],
+    'GET /api/v1/pos/preparation-tickets @e1': [200, [{
+      id: 'k1', number: 1, station_id: 's1', station_name: 'Cuisine', status: 'envoye', order_number: 4, outlet_name: 'Restaurant', mode: 'sur_place',
+      table_number: '7', covers: 2, server_name: 'Léa Kanza', sent_at: new Date().toISOString(), ready_at: null,
+      lines: [{
+        id: 'l1', name: 'Poulet', short_name: 'Poulet', quantity: 2, guest: null, course: '', note: '', allergy: 'arachides',
+        options: [{ name: 'Sans oignon', kind: 'retrait' }], unread: [{ id: 'x1', quantity: 1, reason: 'Erreur de saisie' }],
+      }],
+    }]],
+    'POST /api/v1/pos/preparation-tickets/k1/acknowledge @e1': [204, null],
+    'POST /api/v1/pos/preparation-tickets/k1/ready @e1': [204, null],
+  })
+  expect(await screen.findByRole('heading', { name: 'Table 7' })).toBeTruthy()
+  expect(screen.getByText('ALLERGIE arachides (Poulet)')).toBeTruthy()
+  expect(screen.getByRole('alert').textContent).toContain('Erreur de saisie')
+  fireEvent.click(screen.getByRole('button', { name: "J'ai vu" }))
+  await vi.waitFor(() => expect(JSON.parse(String(sentTo('/acknowledge')[0]?.[1]?.body))).toEqual({ cancellation_ids: ['x1'] }))
+  const done = screen.getByRole('button', { name: 'Prêt' }) as HTMLButtonElement
+  await vi.waitFor(() => expect(done.disabled).toBe(false))
+  fireEvent.click(done)
+  await vi.waitFor(() => expect(sentTo('/ready')).toHaveLength(1))
 })

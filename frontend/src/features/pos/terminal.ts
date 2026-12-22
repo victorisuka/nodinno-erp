@@ -3,7 +3,7 @@ import { request } from '@/api/client'
 import { useOrganisation } from '@/features/admin/api'
 import type { Terminal } from './model'
 
-const slot = (organisationId: string, establishmentId: string | null) => `nodinno.terminal.${organisationId}.${establishmentId}`
+export const slot = (organisationId: string, establishmentId: string | null) => `nodinno.terminal.${organisationId}.${establishmentId}`
 
 /**
  * Clé de l'appareil : gardée ici seulement, le serveur n'en a que l'empreinte (14.5).

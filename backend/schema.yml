@@ -7772,13 +7772,8 @@ paths:
     get:
       operationId: pos_categories_list
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -7810,13 +7805,8 @@ paths:
     post:
       operationId: pos_categories_create
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -7855,13 +7845,8 @@ paths:
     patch:
       operationId: pos_categories_partial_update
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -7969,13 +7954,8 @@ paths:
     get:
       operationId: pos_menu_items_list
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -8007,13 +7987,8 @@ paths:
     post:
       operationId: pos_menu_items_create
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -8052,13 +8027,8 @@ paths:
     patch:
       operationId: pos_menu_items_partial_update
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -8102,13 +8072,8 @@ paths:
     post:
       operationId: pos_menu_items_archive_create
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -8141,13 +8106,8 @@ paths:
     post:
       operationId: pos_menu_items_availability_create
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -8192,13 +8152,8 @@ paths:
     get:
       operationId: pos_menu_items_photo_retrieve
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -8233,13 +8188,8 @@ paths:
     post:
       operationId: pos_menu_items_photo_create
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -8277,13 +8227,8 @@ paths:
     delete:
       operationId: pos_menu_items_photo_destroy
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -8312,13 +8257,8 @@ paths:
     post:
       operationId: pos_menu_items_reactivate_create
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -8351,13 +8291,8 @@ paths:
     get:
       operationId: pos_option_groups_list
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -8389,13 +8324,8 @@ paths:
     post:
       operationId: pos_option_groups_create
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -8434,13 +8364,8 @@ paths:
     patch:
       operationId: pos_option_groups_partial_update
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -8621,6 +8546,51 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/pos/order-lines/{id}/cancel:
+    post:
+      operationId: pos_order_lines_cancel_create
+      description: 'Ligne envoyée : avec `order.cancel` sans plafond, ou l''accord
+        d''un responsable.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LineCancelInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LineCancelInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LineCancelInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
   /api/v1/pos/orders:
     post:
       operationId: pos_orders_create
@@ -8744,8 +8714,8 @@ paths:
   /api/v1/pos/orders/{id}/cancel:
     post:
       operationId: pos_orders_cancel_create
-      description: Avant tout envoi ; une ligne envoyée s'annulera avec `order.cancel`
-        (lot V-L3).
+      description: Avant tout envoi, le serveur seul ; ensuite avec `order.cancel`
+        ou un accord.
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -8831,17 +8801,57 @@ paths:
               schema:
                 $ref: '#/components/schemas/PosOrder'
           description: ''
+  /api/v1/pos/orders/{id}/send:
+    post:
+      operationId: pos_orders_send_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SendInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SendInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
   /api/v1/pos/outlets:
     get:
       operationId: pos_outlets_list
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -8873,13 +8883,8 @@ paths:
     post:
       operationId: pos_outlets_create
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -8918,13 +8923,8 @@ paths:
     patch:
       operationId: pos_outlets_partial_update
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -9000,13 +9000,8 @@ paths:
     get:
       operationId: pos_outlets_floor_plan_retrieve
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -9038,13 +9033,8 @@ paths:
     put:
       operationId: pos_outlets_floor_plan_update
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -9183,6 +9173,326 @@ paths:
               schema:
                 $ref: '#/components/schemas/Service'
           description: ''
+  /api/v1/pos/pins:
+    get:
+      operationId: pos_pins_list
+      description: |-
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PinRow'
+          description: ''
+  /api/v1/pos/pins/{id}:
+    delete:
+      operationId: pos_pins_destroy
+      description: Un responsable retire un code oublié ou divulgué ; il ne le choisit
+        jamais.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/pos/pins/mine:
+    get:
+      operationId: pos_pins_mine_retrieve
+      description: |-
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyPin'
+          description: ''
+    put:
+      operationId: pos_pins_mine_update
+      description: |-
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MyPinInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MyPinInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MyPinInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyPin'
+          description: ''
+  /api/v1/pos/preparation-stations:
+    get:
+      operationId: pos_preparation_stations_list
+      description: Postes proposés à l'écran de préparation, sans le droit de les
+        régler.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Station'
+          description: ''
+  /api/v1/pos/preparation-tickets:
+    get:
+      operationId: pos_preparation_tickets_list
+      description: |-
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: station
+        schema:
+          type: string
+        description: Un seul poste
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PreparationTicket'
+          description: ''
+  /api/v1/pos/preparation-tickets/{id}/acknowledge:
+    post:
+      operationId: pos_preparation_tickets_acknowledge_create
+      description: |-
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcknowledgeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AcknowledgeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AcknowledgeInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/pos/preparation-tickets/{id}/ready:
+    post:
+      operationId: pos_preparation_tickets_ready_create
+      description: « Commencé » ou « prêt », selon la route.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/pos/preparation-tickets/{id}/serve:
+    post:
+      operationId: pos_preparation_tickets_serve_create
+      description: 'En salle : le serveur a porté les plats.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/preparation-tickets/{id}/start:
+    post:
+      operationId: pos_preparation_tickets_start_create
+      description: « Commencé » ou « prêt », selon la route.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/pos/setup:
     get:
       operationId: pos_setup_retrieve
@@ -9214,13 +9524,8 @@ paths:
     get:
       operationId: pos_stations_list
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -9252,13 +9557,8 @@ paths:
     post:
       operationId: pos_stations_create
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -9297,13 +9597,8 @@ paths:
     patch:
       operationId: pos_stations_partial_update
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -9411,13 +9706,8 @@ paths:
     get:
       operationId: pos_terminals_list
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -9445,13 +9735,8 @@ paths:
     post:
       operationId: pos_terminals_create
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -9490,13 +9775,8 @@ paths:
     patch:
       operationId: pos_terminals_partial_update
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -9540,13 +9820,8 @@ paths:
     post:
       operationId: pos_terminals_code_create
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -9579,13 +9854,8 @@ paths:
     post:
       operationId: pos_terminals_revoke_create
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -9618,13 +9888,8 @@ paths:
     get:
       operationId: pos_terminals_current_retrieve
       description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -9653,6 +9918,110 @@ paths:
           description: ''
         '204':
           description: No response body
+  /api/v1/pos/terminals/current/lock:
+    post:
+      operationId: pos_terminals_current_lock_create
+      description: |-
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Terminal-Key
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/pos/terminals/current/pin-login:
+    post:
+      operationId: pos_terminals_current_pin_login_create
+      description: |-
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Terminal-Key
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PinApprovalInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PinApprovalInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PinApprovalInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerSession'
+          description: ''
+  /api/v1/pos/terminals/current/servers:
+    get:
+      operationId: pos_terminals_current_servers_retrieve
+      description: 'E90 : les noms proposés à l''écran verrouillé d''un terminal déclaré.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Terminal-Key
+        schema:
+          type: string
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TerminalServers'
+          description: ''
   /api/v1/pos/terminals/pair:
     post:
       operationId: pos_terminals_pair_create
@@ -15312,6 +15681,18 @@ components:
       - currency
       - due
       - net
+    AcknowledgeInput:
+      type: object
+      properties:
+        cancellation_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+          minItems: 1
+      required:
+      - cancellation_ids
     ActivateInput:
       type: object
       properties:
@@ -16424,6 +16805,35 @@ components:
           default: false
       required:
       - reservation_ids
+    Cancellation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+        reason:
+          type: string
+        prepared:
+          type: boolean
+        requested_by_name:
+          type: string
+          readOnly: true
+        approved_by_name:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - approved_by_name
+      - created_at
+      - id
+      - prepared
+      - quantity
+      - reason
+      - requested_by_name
     Candidate:
       type: object
       properties:
@@ -17572,16 +17982,6 @@ components:
       required:
       - plan_id
       - source_id
-    CourseEnum:
-      enum:
-      - entree
-      - plat
-      - dessert
-      type: string
-      description: |-
-        * `entree` - Starter
-        * `plat` - Main
-        * `dessert` - Dessert
     Credit:
       type: object
       properties:
@@ -19697,6 +20097,28 @@ components:
         reason:
           type: string
           maxLength: 200
+    LineCancelInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        reason:
+          type: string
+          default: ''
+          maxLength: 300
+        prepared:
+          type: boolean
+          default: false
+        approval:
+          allOf:
+          - $ref: '#/components/schemas/PinApprovalInput'
+          nullable: true
+        quantity:
+          type: integer
+          maximum: 999
+          minimum: 1
+      required:
+      - version
     LineInput:
       type: object
       properties:
@@ -20236,6 +20658,29 @@ components:
       - arrival
       - room_id
       - version
+    MyPin:
+      type: object
+      properties:
+        set_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - set_at
+    MyPinInput:
+      type: object
+      properties:
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 200
+        pin:
+          type: string
+          writeOnly: true
+          maxLength: 8
+      required:
+      - password
+      - pin
     NamedCode:
       type: object
       properties:
@@ -20477,13 +20922,19 @@ components:
         accessible:
           type: boolean
           readOnly: true
+        ready:
+          type: boolean
+        unsent:
+          type: boolean
       required:
       - accessible
       - id
       - number
       - opened_at
+      - ready
       - server_name
       - table_id
+      - unsent
     Operation:
       type: object
       properties:
@@ -20614,6 +21065,13 @@ components:
           type: string
           default: ''
           maxLength: 300
+        prepared:
+          type: boolean
+          default: false
+        approval:
+          allOf:
+          - $ref: '#/components/schemas/PinApprovalInput'
+          nullable: true
       required:
       - version
     OrderInput:
@@ -20640,6 +21098,33 @@ components:
           default: false
       required:
       - outlet_id
+    OrderTicket:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        station_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/PosTicketStatusEnum'
+        sent_at:
+          type: string
+          format: date-time
+        ready_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - id
+      - number
+      - sent_at
+      - station_name
     Organisation:
       type: object
       properties:
@@ -21459,7 +21944,7 @@ components:
           nullable: true
         course:
           oneOf:
-          - $ref: '#/components/schemas/CourseEnum'
+          - $ref: '#/components/schemas/PosCourseEnum'
           - $ref: '#/components/schemas/BlankEnum'
         note:
           type: string
@@ -22206,6 +22691,20 @@ components:
       - module
       - scope
       - sensitive
+    Person:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        approves:
+          type: boolean
+      required:
+      - approves
+      - id
+      - name
     PhotoInput:
       type: object
       properties:
@@ -22214,6 +22713,37 @@ components:
           format: uri
       required:
       - file
+    PinApprovalInput:
+      type: object
+      properties:
+        pin_id:
+          type: string
+          format: uuid
+        pin:
+          type: string
+          writeOnly: true
+          maxLength: 8
+      required:
+      - pin
+      - pin_id
+    PinRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        approves:
+          type: boolean
+        set_at:
+          type: string
+          format: date-time
+      required:
+      - approves
+      - id
+      - name
+      - set_at
     Place:
       type: object
       properties:
@@ -22489,6 +23019,16 @@ components:
       required:
       - code
       - label
+    PosCourseEnum:
+      enum:
+      - entree
+      - plat
+      - dessert
+      type: string
+      description: |-
+        * `entree` - Starter
+        * `plat` - Main
+        * `dessert` - Dessert
     PosItem:
       type: object
       properties:
@@ -22680,7 +23220,7 @@ components:
           nullable: true
         course:
           oneOf:
-          - $ref: '#/components/schemas/CourseEnum'
+          - $ref: '#/components/schemas/PosCourseEnum'
           - $ref: '#/components/schemas/BlankEnum'
         note:
           type: string
@@ -22733,6 +23273,20 @@ components:
       description: |-
         * `choix` - choix
         * `retrait` - retrait
+    PosLineStatusEnum:
+      enum:
+      - saisie
+      - envoyee
+      - prete
+      - servie
+      - annulee
+      type: string
+      description: |-
+        * `saisie` - Entered
+        * `envoyee` - Sent
+        * `prete` - Ready
+        * `servie` - Served
+        * `annulee` - Cancelled
     PosOrder:
       type: object
       properties:
@@ -22787,6 +23341,11 @@ components:
           items:
             $ref: '#/components/schemas/PosOrderLine'
           readOnly: true
+        tickets:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderTicket'
+          readOnly: true
         subtotal:
           type: string
           nullable: true
@@ -22818,6 +23377,7 @@ components:
       - subtotal
       - table_number
       - tax
+      - tickets
       - total
     PosOrderLine:
       type: object
@@ -22832,6 +23392,18 @@ components:
           type: string
         quantity:
           type: integer
+        cancelled_quantity:
+          type: integer
+        status:
+          $ref: '#/components/schemas/PosLineStatusEnum'
+        ticket_id:
+          type: string
+          format: uuid
+          nullable: true
+        cancellations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Cancellation'
         unit_price:
           type: string
           format: decimal
@@ -22847,7 +23419,7 @@ components:
           nullable: true
         course:
           oneOf:
-          - $ref: '#/components/schemas/CourseEnum'
+          - $ref: '#/components/schemas/PosCourseEnum'
           - $ref: '#/components/schemas/BlankEnum'
         note:
           type: string
@@ -22859,6 +23431,8 @@ components:
       required:
       - allergy
       - amount
+      - cancellations
+      - cancelled_quantity
       - course
       - created_by_name
       - guest
@@ -22868,6 +23442,8 @@ components:
       - note
       - options
       - quantity
+      - status
+      - ticket_id
       - unit_price
     PosOrderModeEnum:
       enum:
@@ -22905,6 +23481,20 @@ components:
       - prices_include_tax
       - registers
       - sales_families
+    PosTicketStatusEnum:
+      enum:
+      - envoye
+      - commence
+      - pret
+      - servi
+      - annule
+      type: string
+      description: |-
+        * `envoye` - Sent
+        * `commence` - Started
+        * `pret` - Ready
+        * `servi` - Served
+        * `annule` - Cancelled
     PreRegistration:
       type: object
       description: Suivi du lien, sans la saisie du client.
@@ -22986,6 +23576,66 @@ components:
       - document_type
       - first_name
       - last_name
+    PreparationTicket:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        station_id:
+          type: string
+          format: uuid
+          readOnly: true
+        station_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/PosTicketStatusEnum'
+        order_number:
+          type: integer
+        outlet_name:
+          type: string
+        mode:
+          $ref: '#/components/schemas/PosOrderModeEnum'
+        table_number:
+          type: string
+          nullable: true
+          readOnly: true
+        covers:
+          type: integer
+          nullable: true
+        server_name:
+          type: string
+          readOnly: true
+        sent_at:
+          type: string
+          format: date-time
+        ready_at:
+          type: string
+          format: date-time
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketLine'
+          readOnly: true
+      required:
+      - covers
+      - id
+      - lines
+      - mode
+      - number
+      - order_number
+      - outlet_name
+      - sent_at
+      - server_name
+      - station_id
+      - station_name
+      - table_number
     Profile:
       type: object
       properties:
@@ -24853,6 +25503,25 @@ components:
       required:
       - name
       - periods
+    SendInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        operation_id:
+          type: string
+          format: uuid
+        courses:
+          type: array
+          items:
+            oneOf:
+            - $ref: '#/components/schemas/PosCourseEnum'
+            - $ref: '#/components/schemas/BlankEnum'
+          maxItems: 4
+          minItems: 1
+      required:
+      - operation_id
+      - version
     SendLinkInput:
       type: object
       properties:
@@ -24947,6 +25616,29 @@ components:
       - padding
       - pattern
       - period
+    ServerSession:
+      type: object
+      description: Le jeton ne se relit pas ; l'écran le perd en se verrouillant.
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        token:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+        cancels_alone:
+          type: boolean
+      required:
+      - cancels_alone
+      - id
+      - name
+      - permissions
+      - token
     Service:
       type: object
       properties:
@@ -26315,6 +27007,18 @@ components:
       required:
       - key
       - terminal
+    TerminalServers:
+      type: object
+      properties:
+        lock_seconds:
+          type: integer
+        servers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Person'
+      required:
+      - lock_seconds
+      - servers
     TerminalStatusEnum:
       enum:
       - a_associer
@@ -26325,6 +27029,68 @@ components:
         * `a_associer` - Pending
         * `actif` - Active
         * `revoque` - Revoked
+    TicketCancellation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+        reason:
+          type: string
+      required:
+      - id
+      - quantity
+      - reason
+    TicketLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        short_name:
+          type: string
+          maxLength: 30
+        quantity:
+          type: integer
+        guest:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        course:
+          oneOf:
+          - $ref: '#/components/schemas/PosCourseEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        note:
+          type: string
+          maxLength: 140
+        allergy:
+          type: string
+          maxLength: 140
+        options:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: string
+          readOnly: true
+        unread:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketCancellation'
+      required:
+      - id
+      - name
+      - options
+      - quantity
+      - short_name
+      - unread
     TimeSupplementInput:
       type: object
       properties:

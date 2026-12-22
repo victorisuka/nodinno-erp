@@ -32,7 +32,7 @@ nodinno-erp/
 │   │   │                  paramètres, numérotation, audit, temps réel, console, fichiers
 │   │   ├── socle/         Socle partagé : clients, devises, taxes, factures, PDF
 │   │   ├── pms/           PMS, la réception : parc, tarifs, réservations, planning, séjour, folio, ménage, clôture, agences, groupes, vigilance (lots P-L1 à P-L10)
-│   │   └── pos/           Point de vente : lieux, terminaux, carte, salle, commandes (lots V-L1 et V-L2)
+│   │   └── pos/           Point de vente : lieux, terminaux, carte, salle, commandes, préparation, PIN (V-L1 à V-L3)
 │   ├── conftest.py        Fixtures pytest (organisations de test « alpha » et « beta »)
 │   ├── schema.yml         Schéma OpenAPI versionné (généré)
 │   └── requirements*.txt
@@ -81,6 +81,8 @@ Chaque application (`core`, `socle`, `pms`, `pos`) suit le même découpage :
 
 - En-tête `X-Organisation-Id` : obligatoire sur les routes clientes.
 - En-tête `X-Establishment-Id` : obligatoire sur les routes de module.
+- Point de vente seulement : `X-Terminal-Key` (appareil déclaré) et `X-Server-Token` (serveur identifié
+  par PIN ; ses droits de salle remplacent ceux du compte connecté, `PosView.become_server`).
 - `TenantAPIView.initial` vérifie, dans l'ordre (workflow 10.6 des spécifications CORE) :
   adhésion active, double authentification, inactivité de session, puis pour un module :
   hors périmètre → 404, module inactif → 403 `MODULE_INACTIF`, écriture en lecture seule →

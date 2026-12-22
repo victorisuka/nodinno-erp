@@ -138,6 +138,13 @@ def identify(establishment_id, key: str) -> Terminal:
     return terminal
 
 
+def lock(terminal) -> None:
+    """Plus personne n'est identifié : le prochain serveur saisit son PIN."""
+    Terminal.objects.filter(pk=terminal.pk).update(
+        server_pin=None, server_token_hash="", server_since=None
+    )
+
+
 def revoke(terminal_id) -> Terminal:
     """Définitif : un appareil perdu ne redevient jamais valable avec son ancienne clé."""
     with transaction.atomic():
@@ -147,4 +154,5 @@ def revoke(terminal_id) -> Terminal:
         common.apply(
             terminal, {"status": Status.REVOKED}, action="terminal.revoke", duplicate=DUPLICATE
         )
+        lock(terminal)
     return terminal

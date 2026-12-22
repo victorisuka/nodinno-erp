@@ -250,6 +250,11 @@ SPECTACULAR_SETTINGS = {
         "OutletKindEnum": "apps.pos.models.Outlet.Kind",
         "TerminalStatusEnum": "apps.pos.models.Terminal.Status",
         "OptionGroupKindEnum": "apps.pos.models.OptionGroup.Kind",
+        "PosOrderStatusEnum": "apps.pos.models.Order.Status",
+        "PosOrderModeEnum": "apps.pos.models.Order.Mode",
+        "PosLineStatusEnum": "apps.pos.models.OrderLine.Status",
+        "PosCourseEnum": "apps.pos.models.OrderLine.Course",
+        "PosTicketStatusEnum": "apps.pos.models.PreparationTicket.Status",
         "BookingSourceCategoryEnum": "apps.pms.models.BookingSource.Category",
     },
 }

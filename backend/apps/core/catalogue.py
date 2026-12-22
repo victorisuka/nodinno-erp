@@ -384,6 +384,7 @@ _DIRECTOR = [
     "order.cancel",
     "order.view_all",
     "order.set_price",
+    "preparation.execute",
     "menu_item.edit",
     "menu_item.set_availability",
     "stock_movement.create",
@@ -409,7 +410,7 @@ _DIRECTOR = [
 # 17 : vigilance et objets trouvés ; 18 : relances ;
 # 19 : consignes de santé (Directeur, Réceptionniste) ; 20 : carte du point de vente ;
 # 21 : commandes (Chef de salle).
-TEMPLATE_VERSION = 21
+TEMPLATE_VERSION = 22
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -498,6 +499,11 @@ TEMPLATES = {
             "work_order.create",
             "customer.create",
         ],
+    ),
+    # Ni commande ni prix : seulement ce qui est à préparer.
+    "cuisine": (
+        "Cuisine",
+        ["preparation.execute", "menu_item.view", "menu_item.set_availability"],
     ),
     "technicien": ("Technicien", ["work_order.create", "work_order.close", "room_issue.resolve"]),
     "gouvernante": (

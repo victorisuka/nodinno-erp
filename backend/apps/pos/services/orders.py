@@ -1,11 +1,11 @@
-"""Commandes (4.3 à 4.5) : ouverture, saisie des lignes, annulation avant l'envoi."""
+"""Commandes (4.3 à 4.5) : ouverture, saisie des lignes, annulation, lecture."""
 
 import datetime
 from dataclasses import dataclass
 from decimal import Decimal
 
 from django.db import transaction
-from django.db.models import Max, Sum
+from django.db.models import Exists, F, Max, OuterRef, Sum
 from django.utils import timezone
 
 from apps.core.errors_identity import PermissionRefused, Refused
@@ -23,6 +23,7 @@ from ..models import (
     OrderLineOption,
     OrderOperation,
     Outlet,
+    PreparationTicket,
     RecordStatus,
     Table,
 )
@@ -48,6 +49,7 @@ class Actor:
     user_id: object
     sees_all: bool = False
     may_price: bool = False
+    may_cancel: bool = False  # Une ligne envoyée, sans l'accord d'un autre.
 
 
 def orders():
@@ -76,7 +78,7 @@ def get(order_id, actor) -> Order:
     return order
 
 
-def _locked(order_id, actor, expected_version=None) -> Order:
+def locked(order_id, actor, expected_version=None) -> Order:
     """Commande ouverte, à la version lue par l'écran (RG-CMD-06)."""
     order = Order.objects.select_for_update().get(pk=order_id)
     _allow(order, actor)
@@ -87,7 +89,7 @@ def _locked(order_id, actor, expected_version=None) -> Order:
     return order
 
 
-def _changed(order) -> Order:
+def changed(order) -> Order:
     order.version += 1
     order.save()
     events.emit("order.changed")
@@ -216,9 +218,9 @@ def open_order(
 
 def set_covers(order_id, *, actor, expected_version, covers) -> Order:
     with transaction.atomic():
-        order = _locked(order_id, actor, expected_version)
+        order = locked(order_id, actor, expected_version)
         order.covers = covers
-        return _changed(order)
+        return changed(order)
 
 
 # Lignes (4.4).
@@ -364,7 +366,7 @@ def add_line(
 ) -> Order:
     """Ajouter n'écrase rien : aucune version n'est demandée, l'identifiant évite le doublon."""
     with transaction.atomic():
-        order = _locked(order_id, actor)
+        order = locked(order_id, actor)
         known = OrderOperation.objects.filter(operation_id=operation_id).first()
         if known:
             if known.order_id != order.pk:
@@ -412,7 +414,7 @@ def add_line(
                 after={"item": item.name, "price": str(values["unit_price"])},
             )
         OrderOperation.objects.create(order=order, operation_id=operation_id)
-        return _changed(order)
+        return changed(order)
 
 
 LINE_FIELDS = {"quantity", "guest", "course", "note", "allergy"}
@@ -420,11 +422,16 @@ LINE_FIELDS = {"quantity", "guest", "course", "note", "allergy"}
 
 def _entered(line_id, actor, expected_version):
     order_id = OrderLine.objects.values_list("order_id", flat=True).get(pk=line_id)
-    order = _locked(order_id, actor, expected_version)
+    order = locked(order_id, actor, expected_version)
     # Relue sous le verrou : un autre terminal a pu la retirer entre-temps.
     line = order.lines.filter(pk=line_id).first()
     if line is None:
         raise VersionConflict
+    if line.status != OrderLine.Status.ENTERED:
+        raise Refused(
+            "Cette ligne est déjà envoyée : annulez-la et ajoutez-en une autre.",
+            code="LIGNE_DEJA_ENVOYEE",
+        )
     return order, line
 
 
@@ -439,7 +446,8 @@ def update_line(line_id, *, actor, expected_version, option_ids=None, **changes)
         _guest(order, changes.get("guest"))
         more = changes.get("quantity", line.quantity) - line.quantity
         if more > 0:
-            entered = order.lines.filter(item=item).aggregate(n=Sum("quantity"))["n"]
+            same = order.lines.filter(item=item, status=OrderLine.Status.ENTERED)
+            entered = same.aggregate(n=Sum("quantity"))["n"]
             _check_sale(item, order.outlet, entered + more)
         for field, value in changes.items():
             setattr(line, field, value.strip() if isinstance(value, str) else value)
@@ -447,7 +455,7 @@ def update_line(line_id, *, actor, expected_version, option_ids=None, **changes)
         line.save()
         if option_ids is not None:
             _set_options(line, _chosen(item, option_ids))
-        return _changed(order)
+        return changed(order)
 
 
 def remove_line(line_id, *, actor, expected_version) -> Order:
@@ -455,26 +463,36 @@ def remove_line(line_id, *, actor, expected_version) -> Order:
     with transaction.atomic():
         order, line = _entered(line_id, actor, expected_version)
         line.delete()
-        return _changed(order)
+        return changed(order)
 
 
-def cancel(order_id, *, actor, expected_version, reason="") -> Order:
-    """Rien n'est encore envoyé : le serveur annule lui-même, avec un motif s'il y a des lignes."""
+def close_cancelled(order, reason) -> None:
+    order.status, order.closed_at = Status.CANCELLED, timezone.now()
+    order.cancel_reason = reason
+    audit.record(
+        "order.cancel",
+        order,
+        before={"status": Status.OPEN, "lines": order.lines.count()},
+        after={"status": order.status, "reason": reason},
+    )
+
+
+def cancel(
+    order_id, *, actor, expected_version, reason="", prepared=False, approver_id=None
+) -> Order:
+    """Avant tout envoi, le serveur annule lui-même ; ensuite, il faut le droit ou un accord."""
+    from . import preparation
+
     with transaction.atomic():
-        order = _locked(order_id, actor, expected_version)
-        count = order.lines.count()
+        order = locked(order_id, actor, expected_version)
         reason = reason.strip()
-        if count and not reason:
+        if not reason and order.lines.exists():
             raise Refused("Indiquez pourquoi cette commande est annulée.", code="MOTIF_OBLIGATOIRE")
-        order.status, order.closed_at = Status.CANCELLED, timezone.now()
-        order.cancel_reason = reason
-        audit.record(
-            "order.cancel",
-            order,
-            before={"status": Status.OPEN, "lines": count},
-            after={"status": order.status, "reason": reason},
+        preparation.cancel_sent(
+            order, actor=actor, reason=reason, prepared=prepared, approver_id=approver_id
         )
-        return _changed(order)
+        close_cancelled(order, reason)
+        return changed(order)
 
 
 # Lecture.
@@ -483,18 +501,19 @@ def cancel(order_id, *, actor, expected_version, reason="") -> Order:
 def summary(order) -> dict:
     """Lignes et total à payer. Prix hors taxes : la taxe s'ajoute, calculée par le Socle."""
     rows, lines = [], order.lines.prefetch_related("options")
-    for line in lines.order_by("created_at", "id"):
+    for line in lines.prefetch_related("cancellations").order_by("created_at", "id"):
         options = sorted(line.options.all(), key=lambda o: o.position)
         unit = line.unit_price + sum((o.price for o in options), Decimal(0))
         rows.append((line, options, unit))
     totals = {"subtotal": None, "tax": None}
-    amounts = [money.quantize(unit * line.quantity, order.currency) for line, _, unit in rows]
+    amounts = [money.quantize(u * line.active_quantity, order.currency) for line, _, u in rows]
     total = money.quantize(sum(amounts, Decimal(0)), order.currency)
     if not order.prices_include_tax:
         detail = taxes.calculate(
             [
-                taxes.Line(quantity=line.quantity, unit_price=unit, family=line.sales_family)
+                taxes.Line(quantity=line.active_quantity, unit_price=unit, family=line.sales_family)
                 for line, _, unit in rows
+                if line.active_quantity
             ],
             establishment_id=order.establishment_id,
             currency=order.currency,
@@ -503,6 +522,11 @@ def summary(order) -> dict:
         zero = money.quantize(0, order.currency)
         totals = {"subtotal": detail["total_ht"] or zero, "tax": detail["total_tax"] or zero}
         total = detail["total"] or zero
+    people = [order.server_id]
+    for line, _, _ in rows:
+        people.append(line.created_by_id)
+        for row in line.cancellations.all():
+            people += [row.requested_by_id, row.approved_by_id]
     return {
         "lines": [
             {
@@ -514,7 +538,7 @@ def summary(order) -> dict:
             }
             for (line, options, unit), amount in zip(rows, amounts, strict=True)
         ],
-        "names": names([order.server_id, *(line.created_by_id for line, _, _ in rows)]),
+        "names": names(people),
         "total": total,
         **totals,
     }
@@ -527,7 +551,8 @@ def popular(outlet) -> list:
         OrderLine.objects.filter(order__outlet=outlet, order__business_date__gte=since)
         .exclude(order__status=Status.CANCELLED)
         .values("item_id")
-        .annotate(sold=Sum("quantity"))
+        .annotate(sold=Sum(F("quantity") - F("cancelled_quantity")))
+        .filter(sold__gt=0)
         .order_by("-sold", "item_id")
     )
     return [row["item_id"] for row in rows[:POPULAR_COUNT]]
@@ -560,7 +585,17 @@ def sale_menu(outlet) -> dict:
 
 
 def open_in(outlet):
-    return orders().filter(outlet=outlet, status=Status.OPEN).order_by("opened_at")
+    """Avec ce que le serveur doit voir du plan : un plat prêt, une saisie jamais envoyée."""
+    ready = PreparationTicket.objects.filter(
+        order=OuterRef("pk"), status=PreparationTicket.Status.READY
+    )
+    unsent = OrderLine.objects.filter(order=OuterRef("pk"), status=OrderLine.Status.ENTERED)
+    return (
+        orders()
+        .filter(outlet=outlet, status=Status.OPEN)
+        .annotate(ready=Exists(ready), unsent=Exists(unsent))
+        .order_by("opened_at")
+    )
 
 
 def pending(establishment_id) -> list[str]:

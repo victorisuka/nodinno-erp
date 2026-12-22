@@ -4,6 +4,7 @@ import { ApiError, request } from '@/api/client'
 import type { components } from '@/api/schema'
 import { useOrganisation } from '@/features/admin/api'
 import type { PlanTable } from './plan'
+import { useServer } from './server'
 
 export type Order = Required<components['schemas']['PosOrder']>
 export type Line = components['schemas']['PosOrderLine']
@@ -17,7 +18,11 @@ export type Details = { quantity: number; option_ids?: string[]; guest: number |
 /** Saisie faite sur l'appareil, pas encore confirmée par le serveur. */
 export type Tap = Details & { operation_id: string; item_id: string; name: string; unit_price?: string }
 
-const slot = (orderId: string) => `nodinno.order.${orderId}`
+/** Les saisies d'un serveur identifié par PIN ne partent jamais au nom d'un autre. */
+const slot = (orderId: string) => {
+  const server = useServer.getState().server
+  return `nodinno.order.${orderId}${server ? `.${server.id}` : ''}`
+}
 
 export function waiting(orderId: string): Tap[] {
   try {
@@ -36,7 +41,8 @@ const RETRY = 5000
 /** Le direct prévient aussitôt ; s'il tombe (Wi-Fi de salle), l'écran se relit quand même. */
 export const REFRESH = 20_000
 /** Le serveur a répondu non : renvoyer la même saisie ne changerait rien. */
-const isRefusal = (error: unknown) => error instanceof ApiError && [400, 403, 404, 409].includes(error.status)
+const isRefusal = (error: unknown) => error instanceof ApiError
+  && [400, 403, 404, 409].includes(error.status) && error.code !== 'SERVEUR_VERROUILLE'
 
 /** Commande en cache : une réponse arrivée en retard ne remplace pas une version plus récente. */
 export function useKeepOrder() {
@@ -64,13 +70,16 @@ export function useTaps(orderId: string) {
   const flush = useCallback(async () => {
     if (busy.current) return
     busy.current = true
+    const author = useServer.getState().server?.id
     try {
       for (let [tap] = waiting(orderId); tap; [tap] = waiting(orderId)) {
         const { name: _, ...body } = tap
         try {
           keepOrder(await request<Order>(`pos/orders/${orderId}/lines`, { method: 'POST', body, organisationId, establishmentId }))
+          if (useServer.getState().server?.id !== author) return
           setOffline(false)
         } catch (failure) {
+          if (useServer.getState().server?.id !== author) return
           if (!isRefusal(failure)) {
             setOffline(true)
             return

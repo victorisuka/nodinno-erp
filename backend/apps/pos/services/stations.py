@@ -1,10 +1,10 @@
-"""Postes de préparation. Leur sortie, ticket ou écran, vient avec l'envoi (lot V-L3)."""
+"""Postes de préparation. Leur sortie est l'écran ; l'impression viendra avec l'agent (C2)."""
 
 from django.db import transaction
 
 from apps.core.services import audit
 
-from ..models import RecordStatus, Station
+from ..models import PreparationTicket, RecordStatus, Station
 from . import common
 
 DUPLICATE = "Un poste actif porte déjà ce nom."
@@ -47,6 +47,9 @@ def _users(station):
         found.append(f"poste des familles {common.names(categories)}")
     if items:
         found.append(f"poste des articles {common.names(items)}")
+    waiting = [PreparationTicket.Status.SENT, PreparationTicket.Status.STARTED]
+    if station.tickets.filter(status__in=waiting).exists():
+        found.append("des envois y sont en préparation")
     return found
 
 
