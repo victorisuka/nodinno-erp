@@ -19,7 +19,7 @@ from apps.core.models import (
     User,
 )
 from apps.core.services import accounts, establishments, legal_entities, modules, roles
-from apps.demo.models import Note
+from apps.pms.models import Reservation
 
 pytestmark = pytest.mark.django_db
 TODAY = date.today()
@@ -110,10 +110,10 @@ def test_closure_is_blocked_by_an_active_child_and_by_a_module(alpha):
     establishments.activate(child.pk)
     refused("FERMETURE_BLOQUEE", establishments.close, alpha.establishment.pk)
     establishments.close(child.pk)
-    Note.objects.create(establishment=alpha.establishment, text="! caisse ouverte")
+    reservation = book(alpha)
     blockers = establishments.closure_blockers(alpha.establishment)
-    assert blockers == ["Démonstration : note épinglée « ! caisse ouverte »"]
-    Note.objects.filter(text__startswith="!").update(text="caisse fermée")
+    assert blockers == [f"Hébergement : réservation {reservation.number}"]
+    Reservation.objects.filter(pk=reservation.pk).update(status="annulee")
     establishments.close(alpha.establishment.pk)
     with pytest.raises(Refused):
         establishments.update(alpha.establishment.pk, expected_version=3, name="x")
@@ -174,16 +174,44 @@ def test_purchasing_needs_inventory(alpha):
     assert "Achats" in str(error.detail)
 
 
+def book(tenant):
+    """Une réservation confirmée à venir, sur un type et un tarif créés pour l'occasion."""
+    from apps.pms.models import BookingSource, RatePlan
+    from apps.pms.services import reservations, rooms, tariffs
+
+    eid = tenant.establishment.pk
+    room_type = rooms.create_type(establishment_id=eid, code="DBL", name="Double", max_adults=2)
+    rooms.create_room(establishment_id=eid, number="101", room_type_id=room_type.pk)
+    plan = RatePlan.objects.get(establishment_id=eid, code="RO")
+    day = rooms.today(eid)
+    tariffs.set_rate(
+        establishment_id=eid, plan_id=plan.pk, room_type_id=room_type.pk, price=80, valid_from=day
+    )
+    reservation, _ = reservations.create(
+        establishment_id=eid,
+        customer_id=tenant.customer.pk,
+        room_type_id=room_type.pk,
+        plan_id=plan.pk,
+        source_id=BookingSource.objects.get(code="COMPTOIR").pk,
+        arrival=day + timedelta(days=3),
+        departure=day + timedelta(days=5),
+        adults=2,
+        idempotency_key="blocage",
+    )
+    return reservation
+
+
 def test_deactivation_goes_through_read_only_and_respects_blockers(alpha):
     hotel = alpha.establishment
     with pytest.raises(Refused):
-        modules.deactivate(hotel.pk, "demo")
-    modules.read_only(hotel.pk, "demo")
-    Note.objects.create(establishment=hotel, text="! en cours")
-    refused("OPERATIONS_EN_COURS", modules.deactivate, hotel.pk, "demo")
-    Note.objects.filter(text="! en cours").delete()
-    modules.deactivate(hotel.pk, "demo")
-    assert state(hotel, "demo") == "inactif"
+        modules.deactivate(hotel.pk, "pms")
+    reservation = book(alpha)
+    modules.read_only(hotel.pk, "pms")
+    error = refused("OPERATIONS_EN_COURS", modules.deactivate, hotel.pk, "pms")
+    assert reservation.number in str(error.detail)
+    Reservation.objects.filter(pk=reservation.pk).update(status="annulee")
+    modules.deactivate(hotel.pk, "pms")
+    assert state(hotel, "pms") == "inactif"
 
 
 def test_failed_initialisation_leaves_the_module_inactive(alpha):
@@ -202,11 +230,11 @@ def test_failed_initialisation_leaves_the_module_inactive(alpha):
 )
 def test_end_of_subscription_gives_read_only_then_inactive(alpha, ended_days_ago, expected):
     modules.subscribe(
-        "demo",
+        "pms",
         starts_on=TODAY - timedelta(days=100),
         ends_on=TODAY - timedelta(days=ended_days_ago),
     )
-    assert state(alpha.establishment, "demo") == expected
+    assert state(alpha.establishment, "pms") == expected
 
 
 def test_dependency_graph_has_no_cycle():
@@ -274,31 +302,30 @@ def api(client, tenant, method, path, data=None, establishment=None):
     return getattr(client, method)(f"/api/v1/{path}", headers=headers, **extra)
 
 
-def test_fictitious_module_deactivates_and_finds_its_data_again(client, alpha):
+def test_module_deactivates_and_finds_its_data_again(client, alpha):
     hotel = alpha.establishment
     client.force_login(alpha.user)
-    notes = lambda method="get", data=None: api(  # noqa: E731
-        client, alpha, method, "demo/notes", data, hotel
+    types = lambda method="get", data=None: api(  # noqa: E731
+        client, alpha, method, "pms/room-types", data, hotel
     )
     menus = lambda: api(client, alpha, "get", "me/context", establishment=hotel).json()["menus"]  # noqa: E731
+    double = {"code": "DBL", "name": "Double", "max_adults": 2}
 
-    assert notes("post", {"text": "Clé du coffre au bureau"}).status_code == 201
-    assert {"module": "demo", "items": [{"label": "menu.demo.notes", "route": "/demo"}]} in (
-        menus()
-    )
-    base = f"establishments/{hotel.pk}/modules/demo"
+    assert types("post", double).status_code == 201
+    assert any(group["module"] == "pms" for group in menus())
+    base = f"establishments/{hotel.pk}/modules/pms"
     assert api(client, alpha, "post", f"{base}/read-only").status_code == 204
-    assert notes().status_code == 200
-    assert notes("post", {"text": "x"}).json()["code"] == "MODULE_LECTURE_SEULE"
+    assert types().status_code == 200
+    response = types("post", {**double, "code": "STE"})
+    assert response.json()["code"] == "MODULE_LECTURE_SEULE"
 
     assert api(client, alpha, "post", f"{base}/deactivate").status_code == 204
-    response = notes()
+    response = types()
     assert (response.status_code, response.json()["code"]) == (403, "MODULE_INACTIF")
-    assert all(group["module"] != "demo" for group in menus())
+    assert all(group["module"] != "pms" for group in menus())
 
-    assert api(client, alpha, "post", f"{base}/activate").json() == {"activated": ["demo"]}
-    texts = [n["text"] for n in notes().json()]
-    assert texts == ["Bienvenue dans le module de démonstration.", "Clé du coffre au bureau"]
+    assert api(client, alpha, "post", f"{base}/activate").json() == {"activated": ["pms"]}
+    assert [t["code"] for t in types().json()] == ["DBL"]
 
 
 def test_establishment_routes_follow_the_perimeter(client, alpha):

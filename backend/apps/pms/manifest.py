@@ -26,6 +26,13 @@ def initialise(establishment_id):
     tariffs.defaults(establishment_id)
 
 
+def blockers(establishment_id):
+    """Clients présents et réservations à venir empêchent la désactivation (RG-MOD-04)."""
+    from .services import reservations
+
+    return reservations.pending(establishment_id)
+
+
 MANIFEST = Manifest(
     code=PMS,
     name="Hébergement",
@@ -92,4 +99,5 @@ MANIFEST = Manifest(
         SequenceType("reservation", PMS, "sequences.reservation", "RES-{ETB}-{YYYY}-{N}", 6),
     ),
     initialise=initialise,
+    blockers=blockers,
 )

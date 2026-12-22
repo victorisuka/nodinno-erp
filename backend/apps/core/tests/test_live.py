@@ -12,9 +12,10 @@ from channels.testing import WebsocketCommunicator
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
-from apps.core import realtime
+from apps.core import catalogue, realtime
 from apps.core.context import tenant_context
 from apps.core.errors_identity import Refused
+from apps.core.manifest import ORGANISATION_LEVEL, Setting
 from apps.core.models import (
     AuditLog,
     Establishment,
@@ -126,24 +127,29 @@ def test_invalid_values_are_refused(alpha, key, value):
     refused("PARAMETRE_INVALIDE", parameters.update, "organisation", values={key: value})
 
 
+# Aucun module livré n'a encore de paramètre secret : on en déclare un pour l'essai.
+SECRET = Setting("pms.api_key", "pms", "settings.apiKey", "secret", "", (ORGANISATION_LEVEL,))
+
+
 def test_secret_is_encrypted_masked_and_audited_masked(alpha):
-    parameters.update("organisation", values={"demo.api_key": "cle-tres-secrete"})
-    stored = SettingValue.objects.get(key="demo.api_key").value
-    assert "cle-tres-secrete" not in str(stored)
-    row = next(r for r in parameters.listing("organisation") if r["key"] == "demo.api_key")
-    assert row["value"] == row["own"] == parameters.MASK
-    assert parameters.get("demo.api_key") == "cle-tres-secrete"
+    with patch.dict(catalogue.SETTINGS, {SECRET.key: SECRET}):
+        parameters.update("organisation", values={SECRET.key: "cle-tres-secrete"})
+        stored = SettingValue.objects.get(key=SECRET.key).value
+        assert "cle-tres-secrete" not in str(stored)
+        row = next(r for r in parameters.listing("organisation") if r["key"] == SECRET.key)
+        assert row["value"] == row["own"] == parameters.MASK
+        assert parameters.get(SECRET.key) == "cle-tres-secrete"
     log = AuditLog.objects.filter(action="setting.edit").latest("created_at")
     assert "cle-tres-secrete" not in str(log.after)
 
 
 def test_module_settings_follow_the_module(alpha):
     keys = {r["key"] for r in parameters.listing("etablissement", alpha.establishment)}
-    assert "demo.welcome_text" in keys
-    modules.read_only(alpha.establishment.pk, "demo")
-    modules.deactivate(alpha.establishment.pk, "demo")
+    assert "pms.check_in_time" in keys
+    modules.read_only(alpha.establishment.pk, "pms")
+    modules.deactivate(alpha.establishment.pk, "pms")
     keys = {r["key"] for r in parameters.listing("etablissement", alpha.establishment)}
-    assert "demo.welcome_text" not in keys
+    assert "pms.check_in_time" not in keys
 
 
 def test_organisation_password_length_applies_to_its_people(alpha):
@@ -160,22 +166,21 @@ def test_numbers_follow_the_establishment_and_the_year(alpha):
     hotel = alpha.establishment
     year = sequences.fiscal_year(hotel, sequences.operating_date(hotel))
     with transaction.atomic():
-        number = sequences.next_number(hotel.pk, "demo_note")
-    # La note de bienvenue a pris le premier numéro à l'activation du module.
-    assert number == f"NOTE-{hotel.code}-{year}-0002"
+        number = sequences.next_number(hotel.pk, "reservation")
+    assert number == f"RES-{hotel.code}-{year}-000001"
 
 
 def test_a_cancelled_document_gives_its_number_back(alpha):
     hotel = alpha.establishment
     with pytest.raises(ZeroDivisionError), transaction.atomic():
-        sequences.next_number(hotel.pk, "demo_note")
+        sequences.next_number(hotel.pk, "reservation")
         raise ZeroDivisionError
     with transaction.atomic():
-        assert sequences.next_number(hotel.pk, "demo_note").endswith("-0002")
+        assert sequences.next_number(hotel.pk, "reservation").endswith("-000001")
     with pytest.raises(RuntimeError):
         with patch.object(transaction, "get_connection") as connection:
             connection.return_value.in_atomic_block = False
-            sequences.next_number(hotel.pk, "demo_note")
+            sequences.next_number(hotel.pk, "reservation")
 
 
 def test_fiscal_numbering_is_frozen_once_used(alpha):
@@ -183,7 +188,7 @@ def test_fiscal_numbering_is_frozen_once_used(alpha):
     # La facture émise par la fixture a déjà consommé le n° 1 de la série.
     assert NumberSequence.objects.get(establishment=hotel, document_type="invoice").last_number == 1
     refused("NUMEROTATION_FIGEE", sequences.update, hotel, "invoice", pattern="X-{N}", padding=4)
-    sequences.update(hotel, "demo_note", pattern="N{YY}-{N}", padding=3)
+    sequences.update(hotel, "reservation", pattern="N{YY}-{N}", padding=3)
 
 
 def test_operating_date_uses_the_cutover_hour(alpha):
@@ -204,10 +209,10 @@ def test_fiscal_year_follows_the_legal_entity(alpha):
 
 def test_numbering_rows_stay_in_their_organisation(alpha, tenants):
     with transaction.atomic():
-        sequences.next_number(alpha.establishment.pk, "demo_note")
+        sequences.next_number(alpha.establishment.pk, "reservation")
     with pytest.raises(Establishment.DoesNotExist), transaction.atomic():
-        sequences.next_number(tenants[1].establishment.pk, "demo_note")
-    assert NumberSequence.objects.filter(document_type="demo_note").count() == 1
+        sequences.next_number(tenants[1].establishment.pk, "reservation")
+    assert NumberSequence.objects.filter(document_type="reservation").count() == 1
 
 
 # Notifications.

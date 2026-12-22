@@ -217,12 +217,6 @@ et par type (index uniques partiels). Une chambre n'est jamais attribuée à deu
 actives (option, confirmée, arrivée) sur une même nuit (`reservation_room_no_overlap`) ;
 numéro et clé d'idempotence uniques.
 
-## Module `demo`
-
-| Table | Rôle |
-|---|---|
-| `demo_note` | Note numérotée d'un établissement (module fictif) |
-
 ## Migrations
 
 - Ordre : migration générée (`00xx_<sujet>.py`), puis migration SQL d'isolation

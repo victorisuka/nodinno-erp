@@ -190,40 +190,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/demo/notes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * @description Base de toute route cliente : une transaction et une organisation par requête.
-         *
-         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-         *
-         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
-         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
-         */
-        get: operations["demo_notes_list"];
-        put?: never;
-        /**
-         * @description Base de toute route cliente : une transaction et une organisation par requête.
-         *
-         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-         *
-         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
-         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
-         */
-        post: operations["demo_notes_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/establishments": {
         parameters: {
             query?: never;
@@ -5843,7 +5809,6 @@ export interface components {
         /**
          * @description * `accounting` - accounting
          *     * `crm` - crm
-         *     * `demo` - demo
          *     * `events` - events
          *     * `hr` - hr
          *     * `inventory` - inventory
@@ -5854,7 +5819,7 @@ export interface components {
          *     * `purchasing` - purchasing
          * @enum {string}
          */
-        ModuleEnum: "accounting" | "crm" | "demo" | "events" | "hr" | "inventory" | "laundry" | "maintenance" | "pms" | "pos" | "purchasing";
+        ModuleEnum: "accounting" | "crm" | "events" | "hr" | "inventory" | "laundry" | "maintenance" | "pms" | "pos" | "purchasing";
         ModuleState: {
             code: string;
             state: string;
@@ -5885,14 +5850,6 @@ export interface components {
             code: string;
             name: string;
             amount: string;
-        };
-        Note: {
-            /** Format: uuid */
-            readonly id: string;
-            readonly number: string;
-            text: string;
-            /** Format: date-time */
-            readonly created_at: string;
         };
         Notification: {
             /** Format: uuid */
@@ -7597,56 +7554,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    demo_notes_list: {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Establishment-Id": string;
-                "X-Organisation-Id": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Note"][];
-                };
-            };
-        };
-    };
-    demo_notes_create: {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Establishment-Id": string;
-                "X-Organisation-Id": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Note"];
-                "application/x-www-form-urlencoded": components["schemas"]["Note"];
-                "multipart/form-data": components["schemas"]["Note"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Note"];
-                };
             };
         };
     };

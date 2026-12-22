@@ -18,7 +18,7 @@ ASSIGNMENT_BODY = {"role_id": str(uuid4()), "scope": "organisation"}
 # Toute nouvelle route cliente s'inscrit ici : sinon le test d'inventaire échoue (RG-TEN-05).
 # nom : (attribut du client qui fournit l'identifiant de l'URL, ou fonction qui donne les
 # arguments, {méthode: corps}).
-MODULE = lambda tenant: [tenant.establishment.pk, "demo"]  # noqa: E731
+MODULE = lambda tenant: [tenant.establishment.pk, "pms"]  # noqa: E731
 ESTABLISHMENT_BODY = {"name": "x", "version": 1}
 
 
@@ -282,7 +282,6 @@ CLIENT_ROUTES = {
     "module-activate": (MODULE, {"post": {}}),
     "module-read-only": (MODULE, {"post": {}}),
     "module-deactivate": (MODULE, {"post": {}}),
-    "demo-note-list": (None, {"get": None, "post": None}),
     "socle-customer-list": (None, {"get": None, "post": None}),
     "socle-customer-duplicates": (None, {"post": {}}),
     "socle-customer-walk-in": (None, {"get": None}),
@@ -416,7 +415,7 @@ CLIENT_ROUTES = {
     "support-revoke": (SUPPORT, {"post": {}}),
     "establishment-sequences": (
         "establishment",
-        {"get": None, "patch": {"document_type": "demo_note", "pattern": "{N}", "padding": 3}},
+        {"get": None, "patch": {"document_type": "reservation", "pattern": "{N}", "padding": 3}},
     ),
     "user-list": (None, {"get": None, "post": None}),
     "user-detail": ("membership", {"get": None, "patch": {"job_title": "x"}}),
@@ -573,7 +572,7 @@ def test_foreign_establishment_header_is_not_found(client, tenants, method):
     alpha, beta = tenants
     client.force_login(alpha.user)
     headers = {**headers_for(alpha), "X-Establishment-Id": str(beta.establishment.pk)}
-    response = getattr(client, method)(reverse("demo-note-list"), headers=headers)
+    response = getattr(client, method)(reverse("pms-room-type-list"), headers=headers)
     assert response.status_code == 404
     response = client.get(reverse("me-context"), headers=headers)
     assert response.status_code == 404

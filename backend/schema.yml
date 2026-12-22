@@ -329,85 +329,6 @@ paths:
       responses:
         '204':
           description: No response body
-  /api/v1/demo/notes:
-    get:
-      operationId: demo_notes_list
-      description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
-      parameters:
-      - in: header
-        name: X-Establishment-Id
-        schema:
-          type: string
-        required: true
-      - in: header
-        name: X-Organisation-Id
-        schema:
-          type: string
-        required: true
-      tags:
-      - demo
-      security:
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Note'
-          description: ''
-    post:
-      operationId: demo_notes_create
-      description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
-      parameters:
-      - in: header
-        name: X-Establishment-Id
-        schema:
-          type: string
-        required: true
-      - in: header
-        name: X-Organisation-Id
-        schema:
-          type: string
-        required: true
-      tags:
-      - demo
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Note'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/Note'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/Note'
-        required: true
-      security:
-      - cookieAuth: []
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Note'
-          description: ''
   /api/v1/establishments:
     get:
       operationId: establishments_list
@@ -12534,7 +12455,6 @@ components:
       enum:
       - accounting
       - crm
-      - demo
       - events
       - hr
       - inventory
@@ -12547,7 +12467,6 @@ components:
       description: |-
         * `accounting` - accounting
         * `crm` - crm
-        * `demo` - demo
         * `events` - events
         * `hr` - hr
         * `inventory` - inventory
@@ -12638,28 +12557,6 @@ components:
       - amount
       - code
       - name
-    Note:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-        number:
-          type: string
-          readOnly: true
-        text:
-          type: string
-          maxLength: 500
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - created_at
-      - id
-      - number
-      - text
     Notification:
       type: object
       properties:

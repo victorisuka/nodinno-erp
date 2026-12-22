@@ -80,7 +80,6 @@ worker Celery, qui doit tourner pour que le lien d'invitation parte.
 ```powershell
 python manage.py creer_organisation --code DEMO --nom "Groupe Démo" --pays CD --fuseau Africa/Kinshasa --devise USD --contact "Contact" --email contact@example.test --telephone "+243000000000"
 python manage.py souscrire_module --organisation DEMO --module pms
-python manage.py souscrire_module --organisation DEMO --module demo
 python manage.py creer_etablissement --organisation DEMO --code KIN --nom "Hôtel Kinshasa" --adresse "Kinshasa"
 python manage.py creer_utilisateur --organisation DEMO --prenom Marie --nom Test --email marie@example.test --role administrateur_organisation
 python manage.py creer_utilisateur --organisation DEMO --prenom Jean --nom Test --identifiant jean.test --role receptionniste --etablissement KIN
@@ -93,8 +92,7 @@ repartir d'une base vide.
 L'établissement est créé en brouillon. L'administrateur active ensuite ses modules et le met en
 service depuis l'écran Établissements. Le temps réel (menus et droits mis à jour sans
 recharger) passe par le worker Celery : il doit tourner, avec Redis, pour que les écrans
-ouverts soient prévenus. Le module `demo` est fictif : il sert à vérifier
-l'activation et la désactivation (décision 0005).
+ouverts soient prévenus.
 
 Hors debug, définir aussi `DJANGO_FIELD_ENCRYPTION_KEY`, `FRONTEND_URL` et les variables `EMAIL_*`.
 

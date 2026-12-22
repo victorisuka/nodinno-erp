@@ -66,9 +66,6 @@ def make_tenant(code: str):
             timezone="Africa/Kinshasa",
             main_currency="USD",
         )
-        # Un hôtel en service, avec le module fictif actif.
-        modules.subscribe("demo", starts_on=date(2020, 1, 1))
-        modules.activate(establishment.pk, "demo")
         # L'hébergement facture : il active aussi le Socle partagé.
         modules.subscribe("pms", starts_on=date(2020, 1, 1))
         modules.activate(establishment.pk, "pms")

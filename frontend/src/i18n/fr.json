@@ -118,8 +118,7 @@
     "events": "Événements",
     "laundry": "Blanchisserie",
     "hr": "Ressources humaines",
-    "crm": "Relation client",
-    "demo": "Démonstration"
+    "crm": "Relation client"
   },
   "admin": {
     "users": "Utilisateurs",
@@ -171,9 +170,6 @@
     "users": "Utilisateurs",
     "roles": "Rôles",
     "legalEntities": "Entités juridiques",
-    "demo": {
-      "notes": "Notes de démonstration"
-    },
     "settings": "Paramètres",
     "organisation": "Organisation",
     "audit": "Journal d'audit",
@@ -295,19 +291,12 @@
       "archivee": "Archivée"
     }
   },
-  "demo": {
-    "none": "Aucune note.",
-    "add": "Ajouter la note",
-    "text": "Note"
-  },
   "settings": {
     "passwordMinLength": "Longueur minimale des mots de passe",
     "maxLoginAttempts": "Tentatives de connexion avant verrouillage",
     "sessionTimeout": "Déconnexion après inactivité (minutes)",
     "dateFormat": "Format des dates",
     "auditRetention": "Conservation du journal d'audit (mois)",
-    "demoWelcome": "Texte de la note de bienvenue (démonstration)",
-    "demoApiKey": "Clé d'accès (démonstration, secrète)",
     "inherit": "Hérité : {{value}}",
     "lock": "Verrouiller pour les établissements",
     "effective": "Valeur appliquée : {{value}} ({{origin}})",
@@ -335,7 +324,6 @@
     "title": "Numérotation",
     "none": "Aucun module actif ne numérote de pièces ici.",
     "invoice": "Factures",
-    "demoNote": "Notes de démonstration",
     "detail": "Exercice {{period}} · {{used}} numéro(s) attribué(s)",
     "fiscal": "pièce fiscale : continue et sans trou",
     "type": "Type de pièce",

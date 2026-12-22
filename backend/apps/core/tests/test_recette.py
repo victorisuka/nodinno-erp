@@ -49,7 +49,7 @@ CRITERIA = {
         "test_rights.test_last_administrator_is_kept",
     ],
     "Un module inactif disparaît des menus et son API renvoie MODULE_INACTIF": [
-        "test_establishments.test_fictitious_module_deactivates_and_finds_its_data_again",
+        "test_establishments.test_module_deactivates_and_finds_its_data_again",
     ],
     "Purchasing ne s'active pas sans Inventory": [
         "test_establishments.test_purchasing_needs_inventory",
@@ -134,9 +134,9 @@ def test_every_sensitive_action_is_audited_with_before_and_after(tenants, client
             accounting_currency="USD",
         )
         legal_entities.archive_legal_entity(free.pk, expected_version=1)
-        modules.read_only(hotel.pk, "demo")
-        modules.deactivate(hotel.pk, "demo")
-        modules.activate(hotel.pk, "demo")
+        modules.read_only(hotel.pk, "pms")
+        modules.deactivate(hotel.pk, "pms")
+        modules.activate(hotel.pk, "pms")
         membership, _ = accounts.create_local_account(username="r", first_name="R", last_name="R")
         Membership.objects.filter(pk=membership.pk).update(status="active")
         roles.assign(
@@ -154,7 +154,7 @@ def test_every_sensitive_action_is_audited_with_before_and_after(tenants, client
         parameters.update(
             "etablissement", values={"locale.date_format": "DD/MM/YYYY"}, establishment=hotel
         )
-        sequences.update(hotel, "demo_note", pattern="N-{N}", padding=3)
+        sequences.update(hotel, "reservation", pattern="R-{N}", padding=3)
         access = _support_request(alpha)
         support.grant(access.pk)
         support.revoke(access.pk)

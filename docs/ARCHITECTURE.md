@@ -31,8 +31,7 @@ nodinno-erp/
 │   │   ├── core/          CORE : tenant, identité, droits, établissements, modules,
 │   │   │                  paramètres, numérotation, audit, temps réel, console, fichiers
 │   │   ├── socle/         Socle partagé : clients, devises, taxes, factures, PDF
-│   │   ├── pms/           PMS, la réception : parc de chambres (lot P-L1)
-│   │   └── demo/          Module fictif « demo » (preuve d'activation des modules)
+│   │   └── pms/           PMS, la réception : parc, tarifs, réservations (lots P-L1 à P-L3)
 │   ├── conftest.py        Fixtures pytest (organisations de test « alpha » et « beta »)
 │   ├── schema.yml         Schéma OpenAPI versionné (généré)
 │   └── requirements*.txt
@@ -40,7 +39,7 @@ nodinno-erp/
 │   └── src/
 │       ├── api/           client.ts (fetch + en-têtes + CSRF), schema.d.ts (généré)
 │       ├── components/    ui.tsx (composants de base)
-│       ├── features/      account, admin, auth, demo, live, platform, settings, socle
+│       ├── features/      account, admin, auth, live, platform, pms, settings, socle
 │       ├── i18n/fr.json   Tous les textes de l'interface
 │       └── App.tsx        Routes
 ├── infra/
@@ -55,7 +54,7 @@ nodinno-erp/
 
 ## Organisation d'une application Django
 
-Chaque application (`core`, `socle`, `demo`) suit le même découpage :
+Chaque application (`core`, `socle`, `pms`) suit le même découpage :
 
 - `models.py` : modèles ; toute table cliente hérite de `TenantModel`.
 - `services/` : **toute la logique métier et toutes les écritures**. Les vues ne font que
@@ -73,7 +72,7 @@ Chaque application (`core`, `socle`, `demo`) suit le même découpage :
 |---|---|---|
 | `/api/v1/` | CORE côté client (auth, me, organisation, utilisateurs, rôles, établissements…) | `TenantAPIView` |
 | `/api/v1/platform/` | Console de l'équipe Nodinno | `PlatformAPIView` |
-| `/api/v1/<module>/` | Routes d'un module (`demo`, `socle`) ; la vue déclare `module = "<code>"` | `TenantAPIView` |
+| `/api/v1/<module>/` | Routes d'un module (`socle`, `pms`) ; la vue déclare `module = "<code>"` | `TenantAPIView` |
 | `/ws/v1/events?organisation=<id>` | WebSocket temps réel (une connexion par onglet) | `EventsConsumer` |
 
 ### Contexte d'une requête cliente

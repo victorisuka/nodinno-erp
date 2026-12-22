@@ -32,7 +32,6 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.socle",
     "apps.pms",
-    "apps.demo",
 ]
 
 MIDDLEWARE = [

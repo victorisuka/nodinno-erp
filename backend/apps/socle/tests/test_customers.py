@@ -304,5 +304,5 @@ def test_core_never_imports_the_socle():
                 names = [node.module]
             elif isinstance(node, ast.Import):
                 names = [alias.name for alias in node.names]
-            assert not any(n.startswith(("apps.socle", "apps.demo")) for n in names), path
+            assert not any(n.startswith(("apps.socle", "apps.pms")) for n in names), path
     assert Customer.Status.ACTIVE == "actif"

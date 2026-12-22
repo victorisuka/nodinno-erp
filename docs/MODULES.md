@@ -138,17 +138,11 @@ calcul unique du prix, et `violations`) ; `services/availability.py` (`nightly`,
 `search`) ; `services/reservations.py` (`create`, `modify`, `confirm`, `assign_room`,
 `cancel`, `no_show`, `delete_option`, `expire_options`) ; tâche `expire_options` chaque minute.
 Permissions : `reservation.*`, `room.view/create/edit/block`, `rate.manage`,
-`stay.check_in/check_out`. Paramètres : `pms.check_in_time`, `pms.check_out_time`,
+`stay.check_in/check_out`. Désactivation bloquée par les séjours en cours et réservations à
+venir (`blockers`). Le module fictif `demo` a été retiré (décision 0019). Paramètres : `pms.check_in_time`, `pms.check_out_time`,
 `pms.overbooking_rooms`. Numérotation : `reservation` (`RES-…`).
 Écrans : `/types-chambres`, `/chambres`, `/chambres/:id`, `/tarifs`, `/prix`,
 `/disponibilite`, `/reservations`, `/reservations/nouvelle`, `/reservations/:id`.
-
-## Module fictif `demo` (`apps/demo`)
-
-Statut beta, proposé seulement aux organisations abonnées par la plateforme. Il prouve
-l'activation (note de bienvenue créée par `initialise`), la désactivation (bloquée par une
-note épinglée via `blockers`) et la conservation des données. Écran `/demo`. À retirer quand
-le PMS sera livré.
 
 ## Modules métier déclarés (pas encore développés)
 

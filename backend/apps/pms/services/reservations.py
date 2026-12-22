@@ -650,6 +650,13 @@ def expire_options(now=None) -> int:
 # Branchements dans les lots précédents.
 
 
+def pending(establishment_id) -> list[str]:
+    """Séjours en cours et réservations à venir : le module ne se désactive pas."""
+    today = rooms.today(establishment_id)
+    rows = availability.occupying().filter(establishment_id=establishment_id, departure__gt=today)
+    return [f"réservation {r.number}" for r in rows.order_by("arrival")[:10]]
+
+
 def block_conflicts(room, start, end) -> list[str]:
     """Réservations attribuées à la chambre sur la période d'une mise hors service (RG-PAR-05)."""
     rows = availability.occupying().filter(room=room, departure__gt=start)

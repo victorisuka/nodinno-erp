@@ -117,7 +117,7 @@ def test_create_an_organisation_with_its_first_administrator(console):
         "contact_phone": "0",
         "max_establishments": 3,
         "admin": {"email": "admin@gamma.test", "first_name": "Ana", "last_name": "Gamma"},
-        "modules": ["pms", "demo"],
+        "modules": ["pms", "pos"],
     }
     created = call(console, "post", "organisations", body)
     assert created.status_code == 201, created.content
@@ -125,7 +125,7 @@ def test_create_an_organisation_with_its_first_administrator(console):
     assert (data["code"], data["status"], data["modules"]) == (
         "GAMMA",
         "en_preparation",
-        ["demo", "pms"],
+        ["pms", "pos"],
     )
     with tenant_context(organisation_id=data["id"]):
         membership = Membership.objects.get()
@@ -161,13 +161,11 @@ def test_suspension_blocks_the_client_and_is_announced(console, tenants, staff):
 def test_closing_a_subscription_leaves_a_read_only_grace(console, tenants):
     alpha = tenants[0]
     path = f"organisations/{alpha.organisation.id}/subscriptions"
-    call(console, "put", path, [{"module": "pms", "starts_on": "2020-01-01"}])
+    call(console, "put", path, [{"module": "pos", "starts_on": "2020-01-01"}])
     with tenant_context(organisation_id=alpha.organisation.id):
-        assert (
-            modules.situation(fresh=True).state(alpha.establishment.pk, "demo") == "lecture_seule"
-        )
+        assert modules.situation(fresh=True).state(alpha.establishment.pk, "pms") == "lecture_seule"
     rows = {r["module"]: r for r in call(console, "get", path).json()}
-    assert rows["pms"]["subscribed"] and not rows["demo"]["subscribed"]
+    assert not rows["pms"]["subscribed"]
 
 
 def test_platform_flag_opens_no_business_table(staff, tenants):

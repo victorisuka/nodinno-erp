@@ -21,7 +21,6 @@ export type LegalEntity = Schemas['LegalEntity']
 export type Module = Schemas['Module']
 export type ModuleState = Schemas['ModuleState']
 export type Setup = Schemas['Setup']
-export type Note = Schemas['Note']
 export type EstablishmentCreated = Schemas['EstablishmentCreated']
 export type Paginated<T> = { count: number; next: string | null; results: T[] }
 export type UserPage = { count: number; next: string | null; results: User[] }

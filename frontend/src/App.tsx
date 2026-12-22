@@ -15,7 +15,6 @@ import { ChangePasswordForm } from '@/features/account/ChangePasswordForm'
 import { HomePage } from '@/features/account/HomePage'
 import { ProfilePage } from '@/features/account/ProfilePage'
 import { useMe, type Me } from '@/features/auth/api'
-import { DemoPage } from '@/features/demo/DemoPage'
 import { ApprovalsPage, TemplatesPage } from '@/features/socle/BillingAdminPages'
 import { QuotePage } from '@/features/pms/QuotePage'
 import { AvailabilityPage, NewReservationPage, ReservationPage, ReservationsPage } from '@/features/pms/ReservationsPages'
@@ -103,7 +102,6 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/etablissements/:id', EstablishmentPage],
   ['/modules', ModulesPage],
   ['/entites', LegalEntitiesPage],
-  ['/demo', DemoPage],
   ['/clients', CustomersPage],
   ['/clients/:id', CustomerPage],
   ['/taxes', TaxesPage],

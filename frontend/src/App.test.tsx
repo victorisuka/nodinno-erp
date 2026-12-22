@@ -138,8 +138,8 @@ test('liste les utilisateurs sans proposer la création si elle est interdite', 
 test('le choix d’un établissement fait paraître les menus de ses modules', async () => {
   const here = {
     ...context('user.view'),
-    menus: [menu('core', ['menu.users', '/utilisateurs']), menu('demo', ['menu.demo.notes', '/demo'])],
-    establishment: { id: 'e1', permissions: ['demo_note.view'], modules: { demo: 'actif' } },
+    menus: [menu('core', ['menu.users', '/utilisateurs']), menu('pms', ['menu.pms.rooms', '/chambres'])],
+    establishment: { id: 'e1', permissions: ['room.view'], modules: { pms: 'actif' } },
   }
   open('/', {
     'GET /api/v1/me': [200, solo],
@@ -147,22 +147,23 @@ test('le choix d’un établissement fait paraître les menus de ses modules', a
     'GET /api/v1/me/context @e1': [200, here],
   })
   const select = await screen.findByLabelText('Établissement actif')
-  expect(screen.queryByRole('link', { name: 'Notes de démonstration' })).toBeNull()
+  expect(screen.queryByRole('link', { name: 'Chambres' })).toBeNull()
   fireEvent.change(select, { target: { value: 'e1' } })
-  expect(await screen.findByRole('link', { name: 'Notes de démonstration' })).toBeTruthy()
-  expect(screen.getByRole('heading', { name: 'Démonstration' })).toBeTruthy()
+  expect(await screen.findByRole('link', { name: 'Chambres' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Hébergement' })).toBeTruthy()
 })
 
 test('un module inactif affiche le refus du serveur', async () => {
   const here = {
     ...context(),
-    establishment: { id: 'e1', permissions: [], modules: { demo: 'inactif' } },
+    establishment: { id: 'e1', permissions: [], modules: { pms: 'inactif' } },
   }
-  open('/demo', {
+  open('/types-chambres', {
     'GET /api/v1/me': [200, solo],
     'GET /api/v1/me/context': [200, context()],
     'GET /api/v1/me/context @e1': [200, here],
-    'GET /api/v1/demo/notes @e1': [403, { code: 'MODULE_INACTIF', message: 'Module inactif.' }],
+    'GET /api/v1/pms/room-types @e1': [403, { code: 'MODULE_INACTIF', message: 'Module inactif.' }],
+    'GET /api/v1/pms/amenities @e1': [403, { code: 'MODULE_INACTIF', message: 'Module inactif.' }],
   })
   expect(await screen.findByText(/Choisissez d'abord un établissement/)).toBeTruthy()
   fireEvent.change(screen.getByLabelText('Établissement actif'), { target: { value: 'e1' } })
