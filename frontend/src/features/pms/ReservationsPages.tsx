@@ -7,6 +7,7 @@ import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/
 import { AdminPage, Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
 import { PaymentForm } from '@/features/socle/PaymentForm'
+import { FolioPanel } from './FolioPanel'
 import { ChangeRoomPanel, CheckInPanel, CheckOutButton, DeparturePanel, StaySummary } from './StayPanels'
 
 type Schemas = components['schemas']
@@ -326,6 +327,7 @@ export function ReservationPage() {
             </tbody>
           </table>
           <StaySummary reservation={r} />
+          {canHere('folio.view') && <FolioPanel reservation={r} />}
           <section className="space-y-1">
             {r.free_cancellation_until && (
               <p>{t('booking.freeUntil', { date: new Date(r.free_cancellation_until).toLocaleString() })}</p>

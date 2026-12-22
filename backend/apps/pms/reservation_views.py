@@ -9,7 +9,7 @@ from apps.core.pagination import DefaultPagination
 from apps.socle.services import money
 
 from .models import Reservation, RoomType, Stay
-from .services import availability, planning, reservations, rooms, stays
+from .services import availability, folios, planning, reservations, rooms, stays
 from .views import PmsView, headers, valid
 
 KEY_HEADER = OpenApiParameter("Idempotency-Key", str, OpenApiParameter.HEADER, required=True)
@@ -665,6 +665,7 @@ class TodayRowSerializer(ReservationRowSerializer):
     room_cleanliness = serializers.CharField(source="room.cleanliness", default=None)
     expected_arrival_time = serializers.TimeField(allow_null=True)
     guest_requests = serializers.CharField()
+    balance = serializers.SerializerMethodField()
 
     class Meta(ReservationRowSerializer.Meta):
         fields = [
@@ -672,7 +673,15 @@ class TodayRowSerializer(ReservationRowSerializer):
             "room_cleanliness",
             "expected_arrival_time",
             "guest_requests",
+            "balance",
         ]
+
+    def get_balance(self, reservation) -> str | None:
+        """Solde des folios d'un client installé (liste des départs, 7.6)."""
+        stay = Stay.objects.filter(reservation=reservation).first()
+        if stay is None or reservation.status != Reservation.Status.CHECKED_IN:
+            return None
+        return text(folios.stay_balance(stay), reservation.currency)
 
 
 class DayListsSerializer(serializers.Serializer):
@@ -694,6 +703,11 @@ class ChangeRoomInput(serializers.Serializer):
     reason = serializers.CharField(max_length=200, required=False, allow_blank=True)
     charge_difference = serializers.BooleanField(required=False, default=False)
     preview = serializers.BooleanField(required=False, default=False)
+
+
+class CheckOutInput(serializers.Serializer):
+    allow_unpaid = serializers.BooleanField(required=False, default=False)
+    reason = serializers.CharField(max_length=200, required=False, allow_blank=True)
 
 
 class ChangeDepartureInput(serializers.Serializer):
@@ -784,10 +798,20 @@ class ChangeDepartureView(PmsView):
 
 @headers
 class CheckOutView(PmsView):
+    """Départ : solde nul ou départ non soldé autorisé par un responsable avec motif."""
+
     required = {"POST": "stay.check_out"}
 
-    @extend_schema(request=None, responses=ReservationSerializer)
+    @extend_schema(request=CheckOutInput, responses=ReservationSerializer)
     def post(self, request, pk):
         scoped(self).get(pk=pk)
-        stays.check_out(pk, user_id=request.user.pk)
+        data = valid(CheckOutInput, request)
+        stays.check_out(
+            pk,
+            held=self.rights,
+            user_id=request.user.pk,
+            allow_unpaid=data["allow_unpaid"],
+            may_allow=self.rights.has("stay.unpaid_departure", self.establishment_id),
+            reason=data.get("reason", ""),
+        )
         return Response(ReservationSerializer(scoped(self).get(pk=pk)).data)

@@ -2276,6 +2276,175 @@ paths:
               schema:
                 $ref: '#/components/schemas/Room'
           description: ''
+  /api/v1/pms/charges/{id}/correct:
+    post:
+      operationId: pms_charges_correct_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReasonInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/pms/charges/{id}/transfer:
+    post:
+      operationId: pms_charges_transfer_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransferInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransferInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/pms/folios/{id}/invoice:
+    post:
+      operationId: pms_folios_invoice_create
+      description: Facture le folio maintenant (8.2) ; les charges suivantes iront
+        sur un autre folio.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/pms/folios/{id}/routes:
+    post:
+      operationId: pms_folios_routes_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoutesInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoutesInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoutesInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/pms/free-rooms:
     get:
       operationId: pms_free_rooms_list
@@ -3165,6 +3334,52 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReservationPreview'
           description: ''
+  /api/v1/pms/reservations/{id}/charges:
+    post:
+      operationId: pms_reservations_charges_create
+      description: Service ou ajustement saisi (8.3) ; négatif, il exige un motif.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ServiceInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ServiceInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Folio'
+          description: ''
   /api/v1/pms/reservations/{id}/check-in:
     post:
       operationId: pms_reservations_check_in_create
@@ -3218,14 +3433,8 @@ paths:
   /api/v1/pms/reservations/{id}/check-out:
     post:
       operationId: pms_reservations_check_out_create
-      description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      description: 'Départ : solde nul ou départ non soldé autorisé par un responsable
+        avec motif.'
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -3245,6 +3454,17 @@ paths:
         required: true
       tags:
       - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckOutInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CheckOutInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CheckOutInput'
       security:
       - cookieAuth: []
       responses:
@@ -3292,6 +3512,87 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Reservation'
+          description: ''
+  /api/v1/pms/reservations/{id}/folios:
+    get:
+      operationId: pms_reservations_folios_list
+      description: Folios du séjour, charges et soldes ; ouverture d'un folio pour
+        un autre payeur.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Folio'
+          description: ''
+    post:
+      operationId: pms_reservations_folios_create
+      description: Folios du séjour, charges et soldes ; ouverture d'un folio pour
+        un autre payeur.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpenFolioInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OpenFolioInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OpenFolioInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Folio'
           description: ''
   /api/v1/pms/reservations/{id}/move:
     post:
@@ -3388,6 +3689,41 @@ paths:
               schema:
                 $ref: '#/components/schemas/Reservation'
           description: ''
+  /api/v1/pms/reservations/{id}/post-nights:
+    post:
+      operationId: pms_reservations_post_nights_create
+      description: Nuitées des nuits déjà passées, au prix copié ; une seule fois
+        par nuit.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Folio'
+          description: ''
   /api/v1/pms/reservations/{id}/preview:
     post:
       operationId: pms_reservations_preview_create
@@ -3431,6 +3767,59 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReservationPreview'
+          description: ''
+  /api/v1/pms/reservations/{id}/supplements:
+    post:
+      operationId: pms_reservations_supplements_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimeSupplementInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TimeSupplementInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TimeSupplementInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Folio'
           description: ''
   /api/v1/pms/restrictions:
     get:
@@ -10681,6 +11070,95 @@ components:
       description: |-
         * `telephone` - Phone
         * `email` - Email
+    Charge:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        operating_date:
+          type: string
+          format: date
+        kind:
+          $ref: '#/components/schemas/ChargeKindEnum'
+        origin:
+          $ref: '#/components/schemas/ChargeOriginEnum'
+        label:
+          type: string
+          maxLength: 200
+        family:
+          type: string
+          maxLength: 40
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        unit_price:
+          type: string
+          readOnly: true
+        total_ht:
+          type: string
+          readOnly: true
+        total:
+          type: string
+          readOnly: true
+        night_date:
+          type: string
+          format: date
+          nullable: true
+        reverses_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        reason:
+          type: string
+          maxLength: 200
+        cancelled:
+          type: boolean
+          description: 'Annulée ou transférée : elle et sa charge inverse s''effacent
+            sur ce folio.'
+          readOnly: true
+      required:
+      - cancelled
+      - family
+      - id
+      - kind
+      - label
+      - operating_date
+      - origin
+      - quantity
+      - reverses_id
+      - total
+      - total_ht
+      - unit_price
+    ChargeKindEnum:
+      enum:
+      - nuitee
+      - supplement
+      - service
+      - ajustement
+      type: string
+      description: |-
+        * `nuitee` - Night
+        * `supplement` - Supplement
+        * `service` - Service
+        * `ajustement` - Adjustment
+    ChargeOriginEnum:
+      enum:
+      - nuit
+      - saisie
+      - transfert
+      - correction
+      - pos
+      type: string
+      description: |-
+        * `nuit` - Night
+        * `saisie` - Manual
+        * `transfert` - Transfer
+        * `correction` - Correction
+        * `pos` - Pos
     CheckInInput:
       type: object
       properties:
@@ -10696,6 +11174,15 @@ components:
           items:
             type: string
             format: uuid
+    CheckOutInput:
+      type: object
+      properties:
+        allow_unpaid:
+          type: boolean
+          default: false
+        reason:
+          type: string
+          maxLength: 200
     CloseInput:
       type: object
       properties:
@@ -11725,6 +12212,65 @@ components:
       required:
       - code
       - name
+    Folio:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        sequence:
+          type: integer
+        payer_id:
+          type: string
+          format: uuid
+        payer_name:
+          type: string
+        status:
+          type: string
+        routes:
+          type: array
+          items:
+            type: string
+        invoice_id:
+          type: string
+          format: uuid
+          nullable: true
+        invoice_number:
+          type: string
+        charged:
+          type: string
+          readOnly: true
+        credit:
+          type: string
+          readOnly: true
+        balance:
+          type: string
+          readOnly: true
+        pending_nights:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          readOnly: true
+        charges:
+          type: array
+          items:
+            $ref: '#/components/schemas/Charge'
+          readOnly: true
+      required:
+      - balance
+      - charged
+      - charges
+      - credit
+      - currency
+      - id
+      - invoice_id
+      - payer_id
+      - payer_name
+      - pending_nights
+      - routes
+      - sequence
+      - status
     FreeRoom:
       type: object
       properties:
@@ -13030,6 +13576,18 @@ components:
       - plan_name
       - total
       - violations
+    OpenFolioInput:
+      type: object
+      properties:
+        payer_id:
+          type: string
+          format: uuid
+        routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChargeKindEnum'
+      required:
+      - payer_id
     Operation:
       type: object
       properties:
@@ -14617,6 +15175,12 @@ components:
           items:
             type: string
             format: uuid
+    ReasonInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 200
     RefundInput:
       type: object
       properties:
@@ -15693,6 +16257,15 @@ components:
         * `demi_superieur` - Half Up
         * `bancaire` - Half Even
         * `inferieur` - Down
+    RoutesInput:
+      type: object
+      properties:
+        routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChargeKindEnum'
+      required:
+      - routes
     ScopeEnum:
       enum:
       - organisation
@@ -15800,6 +16373,35 @@ components:
       - padding
       - pattern
       - period
+    ServiceInput:
+      type: object
+      properties:
+        label:
+          type: string
+          maxLength: 200
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        family:
+          type: string
+          maxLength: 40
+        folio_id:
+          type: string
+          format: uuid
+          nullable: true
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - family
+      - label
+      - quantity
+      - unit_price
     Session:
       type: object
       properties:
@@ -16581,6 +17183,17 @@ components:
       required:
       - content
       - legal_entity_id
+    TimeSupplementInput:
+      type: object
+      properties:
+        which:
+          $ref: '#/components/schemas/WhichEnum'
+        folio_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - which
     TodayRow:
       type: object
       properties:
@@ -16653,9 +17266,15 @@ components:
           nullable: true
         guest_requests:
           type: string
+        balance:
+          type: string
+          nullable: true
+          description: Solde des folios d'un client installé (liste des départs, 7.6).
+          readOnly: true
       required:
       - adults
       - arrival
+      - balance
       - children_ages
       - currency
       - customer_id
@@ -16673,6 +17292,17 @@ components:
       - source_code
       - status
       - total
+    TransferInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 200
+        folio_id:
+          type: string
+          format: uuid
+      required:
+      - folio_id
     TypeEnum:
       enum:
       - hotel
@@ -16789,6 +17419,14 @@ components:
           type: integer
       required:
       - version
+    WhichEnum:
+      enum:
+      - early_check_in
+      - late_check_out
+      type: string
+      description: |-
+        * `early_check_in` - early_check_in
+        * `late_check_out` - late_check_out
   securitySchemes:
     cookieAuth:
       type: apiKey

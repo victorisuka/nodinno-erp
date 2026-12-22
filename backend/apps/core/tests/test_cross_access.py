@@ -184,6 +184,58 @@ def RESERVATION(tenant):  # noqa: N802
         return [reservation.pk]
 
 
+def _stay(tenant):
+    """Un séjour ouvert (arrivée aujourd'hui) avec une charge de service sur son folio."""
+    import datetime
+
+    from apps.pms.models import BookingSource, Charge, Stay
+    from apps.pms.services import folios, reservations, rooms, stays, tariffs
+    from apps.socle.services import customers
+
+    room = _room(tenant)
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        found = Stay.objects.first()
+        if found is None:
+            day = rooms.today(tenant.establishment.pk)
+            plan = _plan(tenant)
+            tariffs.set_rate(
+                establishment_id=tenant.establishment.pk,
+                plan_id=plan.pk,
+                room_type_id=room.room_type_id,
+                price=80,
+                valid_from=day,
+            )
+            customers.update_sensitive(
+                tenant.customer.pk,
+                documents=[{"doc_type": "cni", "number": f"X-{tenant.organisation.code}"}],
+            )
+            reservation, _ = reservations.create(
+                establishment_id=tenant.establishment.pk,
+                customer_id=tenant.customer.pk,
+                room_type_id=room.room_type_id,
+                plan_id=plan.pk,
+                source_id=BookingSource.objects.get(code="COMPTOIR").pk,
+                arrival=day,
+                departure=day + datetime.timedelta(days=2),
+                adults=2,
+                idempotency_key=f"sejour-{tenant.organisation.code}",
+            )
+            stays.check_in(reservation.pk, room_id=room.pk, accept_dirty=True)
+            folios.post_service(
+                reservation.pk, label="Parking", quantity=1, unit_price=5, family="services"
+            )
+            found = Stay.objects.get(reservation=reservation)
+        return found.folios.first(), Charge.objects.filter(stay=found).first()
+
+
+def FOLIO(tenant):  # noqa: N802
+    return [_stay(tenant)[0].pk]
+
+
+def CHARGE(tenant):  # noqa: N802
+    return [_stay(tenant)[1].pk]
+
+
 def REGISTER(tenant):  # noqa: N802
     from apps.socle.services import cash
 
@@ -378,6 +430,17 @@ CLIENT_ROUTES = {
     "pms-change-room": (RESERVATION, {"post": {"room_id": str(uuid4()), "reason": "x"}}),
     "pms-change-departure": (RESERVATION, {"post": {"departure": "2030-01-01"}}),
     "pms-check-out": (RESERVATION, {"post": {}}),
+    "pms-folio-list": (RESERVATION, {"get": None, "post": {"payer_id": str(uuid4())}}),
+    "pms-charge-post": (
+        RESERVATION,
+        {"post": {"label": "x", "quantity": 1, "unit_price": 1, "family": "services"}},
+    ),
+    "pms-supplement-post": (RESERVATION, {"post": {"which": "early_check_in"}}),
+    "pms-post-nights": (RESERVATION, {"post": {}}),
+    "pms-folio-routes": (FOLIO, {"post": {"routes": []}}),
+    "pms-folio-invoice": (FOLIO, {"post": {}}),
+    "pms-charge-correct": (CHARGE, {"post": {"reason": "x"}}),
+    "pms-charge-transfer": (CHARGE, {"post": {"folio_id": str(uuid4()), "reason": "x"}}),
     "pms-reservation-move": (
         RESERVATION,
         {"post": {"version": 1, "room_id": None, "arrival": "2030-01-01"}},

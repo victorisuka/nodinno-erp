@@ -539,3 +539,93 @@ class Occupant(TenantModel):
 
     def __str__(self):
         return str(self.customer_id)
+
+
+class Folio(TenantModel):
+    """Registre des charges d'un séjour pour un payeur (section 8) ; facturé, il est fermé."""
+
+    class Status(models.TextChoices):
+        OPEN = "ouvert"
+        INVOICED = "facture"
+
+    stay = models.ForeignKey(Stay, on_delete=models.PROTECT, related_name="folios")
+    sequence = models.PositiveSmallIntegerField()
+    payer = models.ForeignKey("socle.Customer", on_delete=models.PROTECT, related_name="+")
+    status = models.CharField(max_length=20, choices=Status, default=Status.OPEN)
+    # Routage (8.2) : sortes de charges envoyées d'office vers ce folio.
+    routes = models.JSONField(default=list, blank=True)
+    invoice = models.ForeignKey(
+        "socle.Invoice", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    invoiced_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="folio_org_id"),
+            models.UniqueConstraint(
+                fields=["organisation", "stay", "sequence"], name="folio_sequence"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.stay_id} F{self.sequence}"
+
+
+class Charge(TenantModel):
+    """Ligne d'un folio, immuable (RG-FOL-02) : on la corrige par une charge inverse.
+
+    Montants déjà calculés, taxes comprises : la facture du Socle les copie (décision B4).
+    """
+
+    class Kind(models.TextChoices):
+        NIGHT = "nuitee"
+        SUPPLEMENT = "supplement"
+        SERVICE = "service"
+        ADJUSTMENT = "ajustement"
+
+    class Origin(models.TextChoices):
+        NIGHT = "nuit"
+        MANUAL = "saisie"
+        TRANSFER = "transfert"
+        CORRECTION = "correction"
+        POS = "pos"
+
+    stay = models.ForeignKey(Stay, on_delete=models.PROTECT, related_name="charges")
+    folio = models.ForeignKey(Folio, on_delete=models.PROTECT, related_name="charges")
+    operating_date = models.DateField()
+    kind = models.CharField(max_length=20, choices=Kind)
+    origin = models.CharField(max_length=20, choices=Origin)
+    reference = models.CharField(max_length=64, blank=True)
+    label = models.CharField(max_length=200)
+    family = models.CharField(max_length=40)
+    quantity = models.DecimalField(max_digits=18, decimal_places=4)
+    unit_price = models.DecimalField(max_digits=18, decimal_places=4)
+    total_ht = models.DecimalField(max_digits=18, decimal_places=4)
+    total = models.DecimalField(max_digits=18, decimal_places=4)
+    taxes = models.JSONField(default=list, blank=True)
+    night_date = models.DateField(null=True, blank=True)
+    reverses = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="reversals"
+    )
+    reason = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="charge_org_id"),
+            # Une nuitée par séjour et par nuit (RG-CLO-02).
+            models.UniqueConstraint(
+                fields=["organisation", "stay", "night_date"],
+                condition=models.Q(origin="nuit"),
+                name="charge_night_once",
+            ),
+            # Une consommation, une correction, un transfert ne se postent qu'une fois (RG-FOL-05).
+            models.UniqueConstraint(
+                fields=["organisation", "folio", "origin", "reference"],
+                condition=~models.Q(reference=""),
+                name="charge_reference_once",
+            ),
+        ]
+        indexes = [models.Index(fields=["organisation", "folio"], name="charge_folio")]
+
+    def __str__(self):
+        return self.label

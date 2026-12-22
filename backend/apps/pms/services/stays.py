@@ -16,7 +16,7 @@ from apps.core.services import audit, events, parameters
 from apps.socle.services import customers
 
 from ..models import Occupant, Reservation, Room, Stay, StayRoom
-from . import availability, reservations, rooms
+from . import availability, folios, reservations, rooms
 
 Status = Reservation.Status
 DAY = datetime.timedelta(days=1)
@@ -122,6 +122,7 @@ def check_in(reservation_id, *, room_id=None, accept_dirty=False, occupant_ids=(
             stay=stay, room=room, start=reservation.arrival, end=reservation.departure
         )
         Occupant.objects.create(stay=stay, customer_id=reservation.customer_id, primary=True)
+        folios.open_folio(stay, payer_id=reservation.customer_id)
         for customer_id in dict.fromkeys(occupant_ids):
             if str(customer_id) != str(reservation.customer_id):
                 Occupant.objects.create(stay=stay, customer=customers.resolve(customer_id))
@@ -258,10 +259,11 @@ def change_departure(reservation_id, *, departure, preview=False, may_overbook=F
     return result
 
 
-def check_out(reservation_id, *, user_id=None) -> Reservation:
-    """Départ (7.5) : nuits non consommées retirées, chambre libre et sale.
-
-    Le solde et la facture du folio viennent au lot P-L6 (RG-SEJ-03).
+def check_out(
+    reservation_id, *, held, user_id=None, allow_unpaid=False, may_allow=False, reason=""
+) -> Reservation:
+    """Départ (7.5, workflow 12.4) : nuits non consommées retirées, nuitées postées, solde
+    nul (sauf départ non soldé autorisé), chaque folio facturé par le Socle, chambre sale.
     """
     with transaction.atomic():
         reservation = _stay(reservation_id)
@@ -284,6 +286,10 @@ def check_out(reservation_id, *, user_id=None) -> Reservation:
                 current = _current(stay)
             current.end = departure
             current.save()
+        folios.post_nights(stay, reservation.departure)
+        folios.settle_for_departure(
+            stay, held=held, allow_unpaid=allow_unpaid, may_allow=may_allow, reason=reason
+        )
         reservation.status = Status.CHECKED_OUT
         reservation.version += 1
         reservation.save()

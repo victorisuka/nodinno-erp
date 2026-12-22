@@ -12,7 +12,7 @@ from apps.pms.models import Reservation, Room, StayRoom
 from apps.pms.services import planning, rooms, stays, tariffs
 from apps.socle.services import customers
 
-from .test_reservations import book, prepare, refused
+from .test_reservations import book, held, prepare, refused
 
 pytestmark = pytest.mark.django_db
 D = Decimal
@@ -37,6 +37,13 @@ def h(alpha):
 def arrive(h, nights=3, room=0, **options):
     reservation = book(h, offset=0, nights=nights)
     return stays.check_in(reservation.pk, room_id=h["rooms"][room].pk, **options)
+
+
+def leave(h, reservation):
+    """Départ autorisé non soldé : le folio et la facture ont leurs propres tests."""
+    return stays.check_out(
+        reservation.pk, held=held(h), allow_unpaid=True, may_allow=True, reason="Essai"
+    )
 
 
 def later(monkeypatch, h, days):
@@ -85,7 +92,7 @@ def test_no_arrival_in_a_room_still_occupied(h, monkeypatch):
     coming = book(h, offset=1, nights=2)
     error = refused("CHAMBRE_OCCUPEE", stays.check_in, coming.pk, room_id=h["rooms"][0].pk)
     assert leaving.number in str(error.detail)
-    stays.check_out(leaving.pk)
+    leave(h, leaving)
     assert Room.objects.get(pk=h["rooms"][0].pk).cleanliness == "sale"
     stays.check_in(coming.pk, room_id=h["rooms"][0].pk, accept_dirty=True)
 
@@ -175,7 +182,7 @@ def test_extension_needs_the_room_free(h):
 def test_early_departure_drops_the_unused_nights(h, monkeypatch):
     reservation = arrive(h, nights=4)
     later(monkeypatch, h, 2)
-    stays.check_out(reservation.pk)
+    leave(h, reservation)
     reservation.refresh_from_db()
     assert (reservation.status, reservation.departure) == ("depart", h["start"] + 2 * DAY)
     assert reservation.nights.count() == 2 and reservation.total == D("185.60")
@@ -186,12 +193,12 @@ def test_early_departure_drops_the_unused_nights(h, monkeypatch):
 def test_overstay_must_be_extended_first(h, monkeypatch):
     reservation = arrive(h, nights=1)
     later(monkeypatch, h, 2)
-    refused("DEPART_DEPASSE", stays.check_out, reservation.pk)
+    refused("DEPART_DEPASSE", leave, h, reservation)
 
 
 def test_same_day_departure_keeps_one_night(h):
     reservation = arrive(h, nights=3)
-    stays.check_out(reservation.pk)
+    leave(h, reservation)
     reservation.refresh_from_db()
     assert (reservation.departure, reservation.nights.count()) == (h["start"] + DAY, 1)
 
@@ -241,6 +248,7 @@ def test_api_check_in_and_out(client, h):
     assert body["stay"]["rooms"][0]["room_number"] == "101"
     out = client.post(
         f"/api/v1/pms/reservations/{reservation.pk}/check-out",
+        {"allow_unpaid": True, "reason": "Essai"},
         content_type="application/json",
         headers=headers,
     )

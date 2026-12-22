@@ -53,6 +53,9 @@ MANIFEST = Manifest(
         *declare(PMS, ESTABLISHMENT, "rate", "manage", ("manage",)),
         # Lot P-L3 : dérogation (restriction, pénalité) et sur-réservation contrôlée.
         *declare(PMS, ESTABLISHMENT, "reservation", "override overbook", ("override", "overbook")),
+        # Lot P-L6 : folio et départ non soldé (RG-PMS-03).
+        *declare(PMS, ESTABLISHMENT, "folio", "view post transfer"),
+        *declare(PMS, ESTABLISHMENT, "stay", "unpaid_departure", ("unpaid_departure",)),
     ),
     menus=(
         Menu("menu.pms.rooms", "/chambres", "room.view", 10),
@@ -95,6 +98,27 @@ MANIFEST = Manifest(
             (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
             minimum=0,
             maximum=20,
+        ),
+        # Arrivée anticipée et départ tardif (7.2) : pourcentage du prix de la nuit, 0 = aucun.
+        Setting(
+            "pms.early_check_in_percent",
+            PMS,
+            "settings.earlyCheckInPercent",
+            "integer",
+            0,
+            (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+            minimum=0,
+            maximum=100,
+        ),
+        Setting(
+            "pms.late_check_out_percent",
+            PMS,
+            "settings.lateCheckOutPercent",
+            "integer",
+            0,
+            (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+            minimum=0,
+            maximum=100,
         ),
         # Arrivée (7.1) : une pièce d'identité du client principal est enregistrée au Socle.
         Setting(

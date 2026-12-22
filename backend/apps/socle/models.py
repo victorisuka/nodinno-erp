@@ -410,6 +410,9 @@ class Invoice(TenantModel):
         "core.StoredFile", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
     pdf_status = models.CharField(max_length=20, choices=PdfStatus, default=PdfStatus.NONE)
+    # Lignes calculées par le module d'origine (folio du PMS) : taxes figées, jamais recalculées
+    # à l'émission (décision B4).
+    precomputed = models.BooleanField(default=False, db_default=False)
     # Zone modifiable après émission (RG-FAC-06).
     internal_notes = models.TextField(blank=True)
     version = models.PositiveIntegerField(default=1)

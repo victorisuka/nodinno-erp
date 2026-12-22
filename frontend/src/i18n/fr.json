@@ -321,7 +321,9 @@
     "checkInTime": "Heure normale d'arrivée",
     "checkOutTime": "Heure normale de départ",
     "overbookingRooms": "Sur-réservation : chambres vendables au-delà de la capacité (0 = désactivée)",
-    "identityRequired": "Exiger une pièce d'identité du client à l'arrivée"
+    "identityRequired": "Exiger une pièce d'identité du client à l'arrivée",
+    "earlyCheckInPercent": "Supplément d’arrivée anticipée (pourcentage de la nuit, 0 = aucun)",
+    "lateCheckOutPercent": "Supplément de départ tardif (pourcentage de la nuit, 0 = aucun)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -1241,6 +1243,53 @@
     },
     "print": "Imprimer",
     "emptyList": "Personne dans cette liste.",
-    "expectedAt": "attendu à {{time}}"
+    "expectedAt": "attendu à {{time}}",
+    "unpaidDeparture": "Autoriser un départ non soldé",
+    "unpaidReason": "Motif du départ non soldé (le solde restera dû par le payeur) :",
+    "balance": "solde {{value}}"
+  },
+  "folio": {
+    "title": "Folios",
+    "addCharge": "Ajouter une charge",
+    "postNights": "Poster les nuitées échues",
+    "supplementConfirm": "Le client accepte-t-il ce supplément ?",
+    "supplements": {
+      "early_check_in": "Arrivée anticipée",
+      "late_check_out": "Départ tardif"
+    },
+    "openFolio": "Ouvrir un folio",
+    "folio": "Folio {{n}}",
+    "statuses": {
+      "ouvert": "ouvert",
+      "facture": "facturé"
+    },
+    "routedHere": "reçoit : {{kinds}}",
+    "kinds": {
+      "nuitee": "nuitées",
+      "supplement": "suppléments",
+      "service": "services",
+      "ajustement": "ajustements"
+    },
+    "empty": "Aucune charge.",
+    "date": "Journée",
+    "label": "Libellé",
+    "quantity": "Quantité",
+    "unitPrice": "Prix unitaire hors taxe",
+    "family": "Famille de vente",
+    "target": "Folio",
+    "automatic": "Selon le routage",
+    "negativeReason": "Motif (montant négatif)",
+    "post": "Poster la charge",
+    "totals": "Charges {{charged}} · encaissé disponible {{credit}} · solde {{balance}}",
+    "pay": "Encaisser",
+    "invoiceNow": "Facturer ce folio",
+    "invoiceConfirm": "Facturer ce folio maintenant ? Il sera fermé ; les charges suivantes iront sur un nouveau folio.",
+    "correct": "Annuler",
+    "correctReason": "Motif de l’annulation :",
+    "transferTo": "Vers folio {{n}}",
+    "transferReason": "Motif du transfert vers le folio {{n}} :",
+    "payer": "Payeur",
+    "routes": "Charges envoyées d’office vers ce folio",
+    "pendingNights": "Nuitées à poster au départ : {{nights}} · à régler en tout : {{total}}"
   }
 }

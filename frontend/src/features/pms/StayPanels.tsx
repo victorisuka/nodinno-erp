@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import type { components } from '@/api/schema'
 import { ApiError } from '@/api/client'
 import { Button, ErrorMessage, Field } from '@/components/ui'
-import { useHereQuery, useOrgMutation } from '@/features/admin/api'
+import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
 
@@ -194,18 +194,32 @@ function Totals({ preview }: { preview: Preview }) {
   )
 }
 
-/** Départ (7.5) : la chambre passe à l'état sale ; la facture viendra avec le folio. */
+/**
+ * Départ (7.5) : nuitées postées, solde nul, folios facturés par le Socle, chambre sale.
+ * Avec un solde dû, un responsable peut autoriser un départ non soldé, avec motif (RG-PMS-03).
+ */
 export function CheckOutButton({ reservation, onDone }: { reservation: { id: string; number: string }; onDone?: () => void }) {
   const { t } = useTranslation()
-  const out = useOrgMutation<Reservation, void>(() => ({
+  const { canHere } = useOrganisation()
+  const out = useOrgMutation<Reservation, { unpaid: boolean; reason: string }>(({ unpaid, reason }) => ({
     path: `pms/reservations/${reservation.id}/check-out`, here: true,
+    body: { allow_unpaid: unpaid, reason },
   }), onDone)
+  const owing = out.error instanceof ApiError && out.error.code === 'SOLDE_NON_NUL'
   return (
     <>
-      <Button disabled={out.isPending} onClick={() => window.confirm(t('stay.checkOutConfirm', { number: reservation.number })) && out.mutate()}>
+      <Button disabled={out.isPending} onClick={() => window.confirm(t('stay.checkOutConfirm', { number: reservation.number })) && out.mutate({ unpaid: false, reason: '' })}>
         {t('stay.checkOut')}
       </Button>
       <ErrorMessage error={out.error} />
+      {owing && canHere('stay.unpaid_departure') && (
+        <Button disabled={out.isPending} onClick={() => {
+          const reason = window.prompt(t('stay.unpaidReason'))
+          if (reason?.trim()) out.mutate({ unpaid: true, reason })
+        }}>
+          {t('stay.unpaidDeparture')}
+        </Button>
+      )}
     </>
   )
 }

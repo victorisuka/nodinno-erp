@@ -97,7 +97,8 @@ Services exposés aux modules :
 - `services/published.py` : contenu de chaque événement métier publié.
 - `certification.py` : interface d'adaptateur, `SimulatedAdapter`.
 - `services/invoices.py` : `credit` (avoir sur une facture émise), `plan_split`,
-  `split_preview`, `issue_split` (facture partagée).
+  `split_preview`, `issue_split` (facture partagée), `create_from_lines` (facture précalculée
+  d'un folio du PMS, décision 0022).
 
 Permissions : `customer.*` (view, create, edit, sensitive, merge, anonymise), `invoice.*`
 (view, create, cancel, discount à plafond, issue, backdate), `document_template.manage`,
@@ -124,7 +125,7 @@ Module « Hébergement », proposé aux hôtels ; il facture, donc active le Soc
 | P-L3 | Disponibilité, réservations, protection contre la sur-réservation | Livré |
 | P-L4 | Planning graphique | Livré |
 | P-L5 | Arrivée, séjour, changement de chambre, départ | Livré |
-| P-L6 | Folio, charges, facturation via le Socle | À faire |
+| P-L6 | Folio, charges, facturation via le Socle | Livré |
 | P-L7 | Housekeeping | À faire |
 | P-L8 | Clôture de journée et rapports | À faire |
 | P-L9 | Agences, comptes société, groupes, liste d'attente | À faire |
@@ -138,11 +139,13 @@ calcul unique du prix, et `violations`) ; `services/availability.py` (`nightly`,
 `search`) ; `services/reservations.py` (`create`, `modify`, `confirm`, `assign_room`,
 `cancel`, `no_show`, `delete_option`, `expire_options`, `move`) ; `services/planning.py`
 (`board`) ; `services/stays.py` (`check_in`, `change_room`, `change_departure`, `check_out`,
-`day_lists`) ; tâche `expire_options` chaque minute.
+`day_lists`) ; `services/folios.py` (`post_nights`, `post_service`, `post_time_supplement`,
+`correct`, `transfer`, `balance`, `invoice`, `settle_for_departure`) ; tâche `expire_options` chaque minute.
 Permissions : `reservation.*`, `room.view/create/edit/block`, `rate.manage`,
 `stay.check_in/check_out`. Désactivation bloquée par les séjours en cours et réservations à
 venir (`blockers`). Le module fictif `demo` a été retiré (décision 0019). Paramètres : `pms.check_in_time`, `pms.check_out_time`,
-`pms.overbooking_rooms`, `pms.identity_required`. Numérotation : `reservation` (`RES-…`).
+`pms.overbooking_rooms`, `pms.identity_required`, `pms.early_check_in_percent`,
+`pms.late_check_out_percent`. Numérotation : `reservation` (`RES-…`).
 Écrans : `/types-chambres`, `/chambres`, `/chambres/:id`, `/tarifs`, `/prix`,
 `/aujourdhui`, `/disponibilite`, `/planning`, `/reservations`, `/reservations/nouvelle`, `/reservations/:id`.
 

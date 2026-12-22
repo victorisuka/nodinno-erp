@@ -126,7 +126,7 @@ Les modules, permissions et rôles modèles ne sont **pas** en base : ils vivent
 
 | Table | Rôle | Relations |
 |---|---|---|
-| `socle_invoice` | Facture ou avoir (`kind`, `original_invoice`, motif `reason`, part `billing_group` / `part_number`) : statut, numéro (`number`, `number_value`, `series_period`), devise et taux figé, dates, origine, totaux, copies du client et des mentions légales, version du modèle, certification, PDF | → legalentity, → establishment, → customer, → invoice (avoir), → storedfile |
+| `socle_invoice` | Facture ou avoir (`kind`, `original_invoice`, motif `reason`, part `billing_group` / `part_number`) : statut, numéro (`number`, `number_value`, `series_period`), devise et taux figé, dates, origine, totaux, copies du client et des mentions légales, version du modèle, certification, PDF ; `precomputed` : lignes calculées par un module (folio), jamais recalculées | → legalentity, → establishment, → customer, → invoice (avoir), → storedfile |
 | `socle_billinggroup` | Note partagée entre payeurs : mode, devise, total d'origine, objet facturé | → establishment |
 | `socle_invoiceline` | Ligne : libellé, quantité, prix, remise, famille, totaux ; ligne d'origine pour un avoir | → invoice, → invoiceline |
 | `socle_invoicelinetax` | Taxe appliquée à une ligne (copie du code, nom, taux, montant) | → invoiceline |
@@ -209,6 +209,8 @@ Contraintes notables :
 | `pms_stay` | Séjour : arrivée et départ réels, par qui | → reservation (unique), → establishment |
 | `pms_stayroom` | Chambre d'un séjour sur une période (fin exclue), motif du changement | → stay, → room |
 | `pms_occupant` | Personne logée (client principal ou accompagnant) | → stay, → socle_customer |
+| `pms_folio` | Folio d'un séjour : payeur, routage, état, facture du Socle | → stay, → socle_customer, → socle_invoice |
+| `pms_charge` | Charge immuable : journée, sorte, origine, référence, montants et taxes copiés, charge inversée, motif | → stay, → folio, → charge |
 | `pms_reservationnight` | Prix copié d'une nuit : tarif, suppléments, remise, hors taxe, taxes, total | → reservation |
 
 Contraintes d'exclusion (`btree_gist`) : une chambre n'a qu'un type par nuit
@@ -219,7 +221,8 @@ deux prix de même plan, type, saison et jour (`rate_no_overlap`), un supplémen
 et par type (index uniques partiels). Une chambre n'est jamais attribuée à deux réservations
 actives (option, confirmée, arrivée) sur une même nuit (`reservation_room_no_overlap`, à partir
 de `room_from`, date depuis laquelle la réservation tient sa chambre) ; jamais deux séjours dans
-une chambre la même nuit, historique compris (`stay_room_no_overlap`) ;
+une chambre la même nuit, historique compris (`stay_room_no_overlap`) ; une charge postée ne se modifie ni ne se supprime
+(déclencheur `charge_immutable`), une nuitée par séjour et par nuit (`charge_night_once`) ;
 numéro et clé d'idempotence uniques.
 
 ## Migrations

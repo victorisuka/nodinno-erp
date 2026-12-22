@@ -369,6 +369,10 @@ _DIRECTOR = [
     "reservation.cancel",
     "stay.check_in",
     "stay.check_out",
+    "stay.unpaid_departure",
+    "folio.view",
+    "folio.post",
+    "folio.transfer",
     "invoice.create",
     "invoice.discount",
     "invoice.cancel",
@@ -391,8 +395,9 @@ _DIRECTOR = [
 # 5 : encaissements ; 6 : avoirs, contrepassations, remboursements ;
 # 7 : caisses et bons cadeaux ; 8 : rapprochement et fusion de clients (Socle, 13.1) ;
 # 9 : parc du PMS (mise hors service, consultation des chambres) ; 10 : tarifs du PMS ;
-# 11 : réservations (dérogation et sur-réservation pour le Directeur) ; 12 : arrivée et départ.
-TEMPLATE_VERSION = 12
+# 11 : réservations (dérogation et sur-réservation pour le Directeur) ; 12 : arrivée et départ ;
+# 13 : folio et départ non soldé.
+TEMPLATE_VERSION = 13
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -406,6 +411,9 @@ TEMPLATES = {
             "reservation.cancel",
             "stay.check_in",
             "stay.check_out",
+            "folio.view",
+            "folio.post",
+            "folio.transfer",
             "room.view",
             "invoice.create",
             ("invoice.discount", NEEDS_APPROVAL),

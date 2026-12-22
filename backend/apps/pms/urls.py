@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import folio_views as folio
 from . import reservation_views as booking
 from . import tariff_views as tariffs
 from . import views
@@ -99,4 +100,20 @@ urlpatterns = [
         name="pms-change-departure",
     ),
     path("reservations/<uuid:pk>/check-out", booking.CheckOutView.as_view(), name="pms-check-out"),
+    path("reservations/<uuid:pk>/folios", folio.FolioListView.as_view(), name="pms-folio-list"),
+    path("reservations/<uuid:pk>/charges", folio.PostServiceView.as_view(), name="pms-charge-post"),
+    path(
+        "reservations/<uuid:pk>/supplements",
+        folio.PostSupplementView.as_view(),
+        name="pms-supplement-post",
+    ),
+    path(
+        "reservations/<uuid:pk>/post-nights", folio.PostNightsView.as_view(), name="pms-post-nights"
+    ),
+    path("folios/<uuid:pk>/routes", folio.FolioRoutesView.as_view(), name="pms-folio-routes"),
+    path("folios/<uuid:pk>/invoice", folio.InvoiceFolioView.as_view(), name="pms-folio-invoice"),
+    path("charges/<uuid:pk>/correct", folio.CorrectChargeView.as_view(), name="pms-charge-correct"),
+    path(
+        "charges/<uuid:pk>/transfer", folio.TransferChargeView.as_view(), name="pms-charge-transfer"
+    ),
 ]

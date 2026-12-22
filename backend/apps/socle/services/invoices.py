@@ -26,6 +26,7 @@ from ..models import (
     Invoice,
     InvoiceLine,
     InvoiceLineTax,
+    Tax,
 )
 from . import customers, money, published, taxes
 
@@ -183,6 +184,60 @@ def create_draft(
     return invoice
 
 
+def create_from_lines(
+    *, establishment_id, customer_id, currency, lines, origin_type, origin_id, language=""
+) -> Invoice:
+    """Brouillon depuis des lignes déjà calculées par un module (décision B4).
+
+    Chaque ligne porte libellé, quantité, prix unitaire hors taxe, famille, totaux et
+    taxes ({code, name, kind, mode, rate, amount}). Le Socle les copie telles quelles et ne
+    recalcule rien à l'émission : la facture reprend exactement le folio.
+    """
+    invoice = create_draft(
+        establishment_id=establishment_id,
+        customer_id=customer_id,
+        currency=currency,
+        language=language,
+        origin_type=origin_type,
+        origin_id=origin_id,
+    )
+    with transaction.atomic():
+        code = invoice.currency
+        total_ht = total = Decimal(0)
+        for position, raw in enumerate(lines, start=1):
+            if not str(raw.get("label", "")).strip():
+                raise Refused(f"La ligne {position} n'a pas de libellé.")
+            line_ht = money.quantize(Decimal(raw["total_ht"]), code)
+            line_total = money.quantize(Decimal(raw["total"]), code)
+            line = InvoiceLine.objects.create(
+                invoice=invoice,
+                position=position,
+                label=raw["label"],
+                quantity=Decimal(raw["quantity"]),
+                unit_price=Decimal(raw["unit_price"]),
+                family=raw.get("family", ""),
+                total_ht=line_ht,
+                total_tax=line_total - line_ht,
+                total=line_total,
+            )
+            for tax in raw.get("taxes", []):
+                InvoiceLineTax.objects.create(
+                    line=line,
+                    tax_code=tax["code"],
+                    tax_name=tax["name"],
+                    kind=tax.get("kind", Tax.Kind.PERCENT),
+                    mode=tax.get("mode", Tax.Mode.ADDED),
+                    rate=Decimal(str(tax["rate"])),
+                    amount=Decimal(str(tax["amount"])),
+                )
+            total_ht += line_ht
+            total += line_total
+        invoice.precomputed = True
+        invoice.total_ht, invoice.total, invoice.total_tax = total_ht, total, total - total_ht
+        invoice.save()
+    return invoice
+
+
 def update_draft(invoice_id, *, expected_version, lines=None, **changes) -> Invoice:
     allowed = {"customer_id", "currency", "language", "internal_notes"}
     unknown = set(changes) - allowed
@@ -192,6 +247,11 @@ def update_draft(invoice_id, *, expected_version, lines=None, **changes) -> Invo
         invoice = _locked(invoice_id, expected_version)
         if set(changes) - {"internal_notes"} or lines is not None:
             _draft(invoice)
+            if invoice.precomputed:
+                raise Refused(
+                    "Cette facture reprend un folio : corrigez le folio, pas la facture.",
+                    code="FACTURE_PRECALCULEE",
+                )
         if "customer_id" in changes:
             invoice.customer = _customer(changes.pop("customer_id"))
         if "currency" in changes:
@@ -385,8 +445,10 @@ def _checks(invoice, *, held, issue_date, backdate_reason, may_backdate):
             f"Remise de {needed} % au-delà de votre plafond : demandez une approbation.",
             code="REMISE_AU_DELA_PLAFOND",
         )
-    # Taux de taxe en vigueur à la date d'émission (RG-TAX-02).
-    _compute(invoice, day)
+    # Taux de taxe en vigueur à la date d'émission (RG-TAX-02), sauf lignes déjà calculées
+    # par le module d'origine (décision B4).
+    if not invoice.precomputed:
+        _compute(invoice, day)
     if invoice.total <= 0:
         raise Refused("Le total d'une facture est strictement positif.", code="FACTURE_VIDE")
     return day, entity

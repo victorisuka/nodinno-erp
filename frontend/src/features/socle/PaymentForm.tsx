@@ -29,6 +29,7 @@ export function PaymentForm({
   customer,
   invoiceId,
   originId,
+  originType = 'reservation',
   amount,
   onDone,
 }: {
@@ -36,6 +37,8 @@ export function PaymentForm({
   invoiceId?: string
   /** Acompte d'une réservation : l'encaissement lui est lié (décision B5). */
   originId?: string
+  /** Objet du module : « reservation » (acompte) ou « folio » (paiement pendant le séjour). */
+  originType?: string
   amount?: string
   onDone?: (payment: Payment) => void
 }) {
@@ -77,7 +80,7 @@ export function PaymentForm({
           reference: values.reference ?? '',
           comment: values.comment ?? '',
           details,
-          origin_type: originId || values.origin_id ? 'reservation' : '',
+          origin_type: originId ? originType : values.origin_id ? 'reservation' : '',
           origin_id: originId ?? values.origin_id ?? '',
           ...(invoiceId ? { allocations: [{ invoice_id: invoiceId }] } : { oldest_first: values.oldest_first === 'on' }),
           ...(cash && values.tendered ? { tendered: values.tendered, change_currency: values.change_currency || method?.currency } : {}),

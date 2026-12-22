@@ -1,0 +1,552 @@
+"""Folios et charges d'un séjour, facturés par le Socle (spécifications du PMS, section 8).
+
+Le folio rassemble des lignes déjà calculées ; il ne calcule pas de facture. Une charge
+postée est immuable (la base le garantit) : on la corrige par une charge inverse avec motif.
+Les nuitées se postent une seule fois par nuit : à la demande, au départ, puis chaque nuit
+par la clôture de journée (lot P-L8).
+"""
+
+from decimal import Decimal
+
+from django.db import IntegrityError, transaction
+from django.db.models import Max, Sum
+from django.utils import timezone
+
+from apps.core.errors_identity import Refused
+from apps.core.services import audit, domain_events, events, parameters
+from apps.socle.services import customers, invoices, money, payments, taxes
+
+from ..models import Charge, Folio, Reservation, Stay
+from . import pricing, rooms
+
+Kind = Charge.Kind
+Origin = Charge.Origin
+FOLIO_ORIGIN = "folio"
+DEPOSIT_ORIGIN = "reservation"
+TIME_SUPPLEMENTS = {
+    "early_check_in": ("pms.early_check_in_percent", "Arrivée anticipée"),
+    "late_check_out": ("pms.late_check_out_percent", "Départ tardif"),
+}
+
+
+def _taxes(rows) -> list[dict]:
+    return [
+        {
+            "code": t["code"],
+            "name": t["name"],
+            "kind": t.get("kind", ""),
+            "mode": t.get("mode", ""),
+            "rate": str(t["rate"]),
+            "amount": str(t["amount"]),
+        }
+        for t in rows
+    ]
+
+
+def _negated(rows) -> list[dict]:
+    return [{**t, "amount": str(-Decimal(t["amount"]))} for t in rows]
+
+
+# Folios.
+
+
+def main_folio(stay) -> Folio:
+    """Folio principal ouvert du séjour ; recréé au nom du client si tous sont facturés."""
+    folio = stay.folios.filter(status=Folio.Status.OPEN).order_by("sequence").first()
+    if folio is not None:
+        return folio
+    return open_folio(stay, payer_id=stay.reservation.customer_id)
+
+
+def open_folio(stay, *, payer_id, routes=()) -> Folio:
+    payer = customers.resolve(payer_id)
+    unknown = set(routes) - set(Kind.values)
+    if unknown:
+        raise Refused(f"Sortes de charges inconnues : {', '.join(sorted(unknown))}.")
+    sequence = (stay.folios.aggregate(top=Max("sequence"))["top"] or 0) + 1
+    folio = Folio.objects.create(stay=stay, sequence=sequence, payer=payer, routes=list(routes))
+    audit.record("folio.open", folio, after={"payer": payer.number, "routes": list(routes)})
+    return folio
+
+
+def set_routes(folio_id, routes) -> Folio:
+    with transaction.atomic():
+        folio = _open_folio(folio_id)
+        unknown = set(routes) - set(Kind.values)
+        if unknown:
+            raise Refused(f"Sortes de charges inconnues : {', '.join(sorted(unknown))}.")
+        before = folio.routes
+        folio.routes = list(routes)
+        folio.save()
+        audit.record(
+            "folio.routes", folio, before={"routes": before}, after={"routes": folio.routes}
+        )
+    return folio
+
+
+def _open_folio(folio_id) -> Folio:
+    folio = Folio.objects.select_for_update().get(pk=folio_id)
+    if folio.status != Folio.Status.OPEN:
+        raise Refused(
+            "Ce folio est facturé : une nouvelle charge va sur un autre folio.",
+            code="FOLIO_FACTURE",
+        )
+    return folio
+
+
+def _target(stay, kind, folio_id=None) -> Folio:
+    """Folio demandé, sinon celui dont le routage prend cette sorte, sinon le principal."""
+    if folio_id:
+        folio = _open_folio(folio_id)
+        if folio.stay_id != stay.pk:
+            raise Refused("Ce folio appartient à un autre séjour.")
+        return folio
+    routed = [
+        f
+        for f in stay.folios.filter(status=Folio.Status.OPEN).order_by("sequence")
+        if kind in (f.routes or [])
+    ]
+    return routed[0] if routed else main_folio(stay)
+
+
+def _stay(reservation_id, *, open_only=True) -> Stay:
+    reservation = Reservation.objects.get(pk=reservation_id)
+    stay = Stay.objects.filter(reservation=reservation).first()
+    if stay is None or (open_only and reservation.status != Reservation.Status.CHECKED_IN):
+        raise Refused("Ce client n'est pas installé.", code="SEJOUR_INACTIF")
+    return stay
+
+
+# Charges.
+
+
+def _post(stay, folio, **fields) -> Charge:
+    try:
+        with transaction.atomic():
+            charge = Charge.objects.create(
+                stay=stay,
+                folio=folio,
+                operating_date=rooms.today(stay.establishment_id),
+                **fields,
+            )
+    except IntegrityError as error:
+        if "charge_night_once" in str(error) or "charge_reference_once" in str(error):
+            raise Refused("Cette charge est déjà postée.", code="CHARGE_DEJA_POSTEE") from None
+        raise
+    domain_events.publish(
+        "charge.posted",
+        {
+            "charge_id": str(charge.pk),
+            "folio_id": str(folio.pk),
+            "reservation_id": str(stay.reservation_id),
+            "establishment_id": str(stay.establishment_id),
+            "kind": charge.kind,
+            "origin": charge.origin,
+            "family": charge.family,
+            "total_ht": str(charge.total_ht),
+            "total": str(charge.total),
+            "operating_date": charge.operating_date.isoformat(),
+        },
+        producer="pms",
+    )
+    events.emit("folio.changed", payload={"folio_id": str(folio.pk)})
+    return charge
+
+
+def post_nights(stay, until) -> list[Charge]:
+    """Poste les nuitées échues (nuits avant `until`) au prix copié (RG-CLO-02, RG-TAR-03)."""
+    reservation = stay.reservation
+    posted = set(stay.charges.filter(origin=Origin.NIGHT).values_list("night_date", flat=True))
+    rooms_by_night = {
+        night: segment.room.number
+        for segment in stay.rooms.select_related("room")
+        for night in _days(segment.start, segment.end)
+    }
+    created = []
+    for night in reservation.nights.filter(date__lt=until).order_by("date"):
+        if night.date in posted:
+            continue
+        room = rooms_by_night.get(night.date, "")
+        created.append(
+            _post(
+                stay,
+                _target(stay, Kind.NIGHT),
+                kind=Kind.NIGHT,
+                origin=Origin.NIGHT,
+                reference=night.date.isoformat(),
+                label=f"Nuitée du {night.date:%d/%m/%Y} — chambre {room}".strip(),
+                family=pricing.ROOM_FAMILY,
+                quantity=Decimal(1),
+                unit_price=night.total_ht,
+                total_ht=night.total_ht,
+                total=night.total,
+                taxes=_taxes(night.taxes),
+                night_date=night.date,
+            )
+        )
+    return created
+
+
+def _days(start, end):
+    day = start
+    while day < end:
+        yield day
+        day = day.fromordinal(day.toordinal() + 1)
+
+
+def post_due_nights(reservation_id) -> list[Charge]:
+    """Nuitées des nuits déjà passées (avant la date d'exploitation)."""
+    with transaction.atomic():
+        stay = _stay(reservation_id)
+        return post_nights(stay, rooms.today(stay.establishment_id))
+
+
+def post_service(
+    reservation_id, *, label, quantity, unit_price, family, folio_id=None, reason="", kind=None
+) -> Charge:
+    """Service ou ajustement saisi (8.1, 8.3) ; un montant négatif exige un motif.
+
+    Les taxes viennent du Socle, pour la famille de vente et la date d'exploitation.
+    """
+    quantity, unit_price = Decimal(quantity), Decimal(unit_price)
+    label, reason = (label or "").strip(), (reason or "").strip()
+    if not label:
+        raise Refused("Le libellé est obligatoire.")
+    if quantity <= 0:
+        raise Refused("La quantité est positive.")
+    negative = unit_price < 0
+    if negative and not reason:
+        raise Refused("Un montant négatif exige un motif.", code="MOTIF_OBLIGATOIRE")
+    with transaction.atomic():
+        stay = _stay(reservation_id)
+        reservation = stay.reservation
+        kind = kind or (Kind.ADJUSTMENT if negative else Kind.SERVICE)
+        computed = taxes.calculate(
+            [taxes.Line(quantity=quantity, unit_price=abs(unit_price), family=family, label=label)],
+            establishment_id=stay.establishment_id,
+            currency=reservation.currency,
+            on_date=rooms.today(stay.establishment_id),
+            customer_id=reservation.customer_id,
+        )["lines"][0]
+        sign = Decimal(-1) if negative else Decimal(1)
+        rows = _taxes(computed["taxes"])
+        charge = _post(
+            stay,
+            _target(stay, kind, folio_id),
+            kind=kind,
+            origin=Origin.MANUAL,
+            label=label,
+            family=family,
+            quantity=quantity,
+            unit_price=unit_price,
+            total_ht=sign * computed["total_ht"],
+            total=sign * computed["total"],
+            taxes=_negated(rows) if negative else rows,
+            reason=reason,
+        )
+        audit.record(
+            "folio.post",
+            charge,
+            after={"label": label, "total": str(charge.total), "reason": reason},
+        )
+    return charge
+
+
+def post_time_supplement(reservation_id, which, *, folio_id=None) -> Charge:
+    """Arrivée anticipée ou départ tardif (7.2) : part de la nuit, avec l'accord du client."""
+    setting, label = TIME_SUPPLEMENTS[which]
+    with transaction.atomic():
+        stay = _stay(reservation_id)
+        reservation = stay.reservation
+        percent = Decimal(parameters.get(setting, establishment_id=stay.establishment_id) or 0)
+        if percent <= 0:
+            raise Refused("Aucun supplément n'est paramétré.", code="SUPPLEMENT_NON_PARAMETRE")
+        nights = reservation.nights.order_by("date")
+        night = nights.first() if which == "early_check_in" else nights.last()
+        price = money.quantize(night.total_ht * percent / Decimal(100), reservation.currency)
+        if Charge.objects.filter(stay=stay, kind=Kind.SUPPLEMENT, reference=which).exists():
+            raise Refused("Ce supplément est déjà posté.", code="CHARGE_DEJA_POSTEE")
+        computed = taxes.calculate(
+            [taxes.Line(quantity=1, unit_price=price, family=pricing.ROOM_FAMILY, label=label)],
+            establishment_id=stay.establishment_id,
+            currency=reservation.currency,
+            on_date=rooms.today(stay.establishment_id),
+            customer_id=reservation.customer_id,
+        )["lines"][0]
+        charge = _post(
+            stay,
+            _target(stay, Kind.SUPPLEMENT, folio_id),
+            kind=Kind.SUPPLEMENT,
+            origin=Origin.MANUAL,
+            reference=which,
+            label=label,
+            family=pricing.ROOM_FAMILY,
+            quantity=Decimal(1),
+            unit_price=price,
+            total_ht=computed["total_ht"],
+            total=computed["total"],
+            taxes=_taxes(computed["taxes"]),
+        )
+        audit.record("folio.post", charge, after={"label": label, "total": str(charge.total)})
+    return charge
+
+
+def _reverse(charge, folio, *, origin, reason) -> Charge:
+    return _post(
+        charge.stay,
+        folio,
+        kind=charge.kind,
+        origin=origin,
+        reference=str(charge.pk),
+        label=f"Annulation : {charge.label}",
+        family=charge.family,
+        quantity=charge.quantity,
+        unit_price=-charge.unit_price,
+        total_ht=-charge.total_ht,
+        total=-charge.total,
+        taxes=_negated(charge.taxes),
+        reverses=charge,
+        reason=reason,
+    )
+
+
+def _live(charge_id) -> Charge:
+    charge = Charge.objects.select_related("folio", "stay").get(pk=charge_id)
+    _open_folio(charge.folio_id)
+    if charge.reverses_id or Charge.objects.filter(reverses=charge, folio=charge.folio).exists():
+        raise Refused("Cette charge est déjà annulée ou transférée.", code="CHARGE_ANNULEE")
+    return charge
+
+
+def correct(charge_id, *, reason) -> Charge:
+    """Correction (RG-FOL-02) : une charge inverse, sur le même folio, avec motif."""
+    reason = (reason or "").strip()
+    if not reason:
+        raise Refused("Le motif est obligatoire.", code="MOTIF_OBLIGATOIRE")
+    with transaction.atomic():
+        charge = _live(charge_id)
+        reversal = _reverse(charge, charge.folio, origin=Origin.CORRECTION, reason=reason)
+        audit.record(
+            "folio.correct",
+            charge,
+            before={"total": str(charge.total)},
+            after={"reversal": str(reversal.pk), "reason": reason},
+        )
+    return reversal
+
+
+def transfer(charge_id, *, folio_id, reason) -> Charge:
+    """Transfert (8.2, RG-FOL-03) : deux charges opposées ; le total du séjour ne bouge pas."""
+    reason = (reason or "").strip()
+    if not reason:
+        raise Refused("Le motif est obligatoire.", code="MOTIF_OBLIGATOIRE")
+    with transaction.atomic():
+        charge = _live(charge_id)
+        target = _open_folio(folio_id)
+        if target.stay_id != charge.stay_id or target.pk == charge.folio_id:
+            raise Refused("Choisissez un autre folio du même séjour.")
+        _reverse(charge, charge.folio, origin=Origin.TRANSFER, reason=reason)
+        copy = _post(
+            charge.stay,
+            target,
+            kind=charge.kind,
+            origin=Origin.TRANSFER,
+            reference=str(charge.pk),
+            label=charge.label,
+            family=charge.family,
+            quantity=charge.quantity,
+            unit_price=charge.unit_price,
+            total_ht=charge.total_ht,
+            total=charge.total,
+            taxes=charge.taxes,
+            night_date=None,
+            reason=reason,
+        )
+        audit.record(
+            "folio.transfer",
+            charge,
+            before={"folio": charge.folio.sequence},
+            after={"folio": target.sequence, "reason": reason},
+        )
+    return copy
+
+
+# Soldes.
+
+
+def _payments(folio) -> list:
+    """Encaissements du folio ; les acomptes de la réservation vont au folio principal."""
+    found = payments.by_origin(FOLIO_ORIGIN, folio.pk)
+    first = folio.stay.folios.order_by("sequence").first()
+    if first and first.pk == folio.pk:
+        found += payments.by_origin(DEPOSIT_ORIGIN, folio.stay.reservation_id)
+    return found
+
+
+def charged(folio) -> Decimal:
+    return folio.charges.aggregate(total=Sum("total"))["total"] or Decimal(0)
+
+
+def credit(folio) -> Decimal:
+    """Encaissements encore libres, convertis dans la devise du séjour."""
+    code = folio.stay.reservation.currency
+    total = Decimal(0)
+    for payment in _payments(folio):
+        free = payments.available(payment)
+        if free > 0:
+            total += (
+                free
+                if payment.currency == code
+                else money.convert(free, payment.currency, code)["amount"]
+            )
+    return money.quantize(total, code)
+
+
+def balance(folio) -> Decimal:
+    """Solde : charges moins encaissements libres ; facturé, le dû de la facture."""
+    if folio.invoice_id:
+        return payments.balance_due(folio.invoice)
+    return charged(folio) - credit(folio)
+
+
+def stay_balance(stay) -> Decimal:
+    return sum((balance(f) for f in stay.folios.all()), Decimal(0))
+
+
+# Facture.
+
+
+def _lines(folio) -> list[dict]:
+    """Lignes facturables : une charge annulée et son inverse sur le même folio s'effacent."""
+    rows = list(folio.charges.order_by("operating_date", "created_at"))
+    cancelled = {c.reverses_id for c in rows if c.reverses_id} | {
+        c.pk for c in rows if c.reverses_id
+    }
+    return [
+        {
+            "label": c.label,
+            "quantity": c.quantity,
+            "unit_price": c.unit_price,
+            "family": c.family,
+            "total_ht": c.total_ht,
+            "total": c.total,
+            "taxes": c.taxes,
+        }
+        for c in rows
+        if c.pk not in cancelled
+    ]
+
+
+def invoice(folio_id, *, held) -> Folio:
+    """Facture du folio par le Socle depuis ses lignes ; les encaissements libres y sont affectés.
+
+    Un folio facturé est fermé (RG-FOL-04). Un folio vide se ferme sans facture.
+    """
+    with transaction.atomic():
+        folio = _open_folio(folio_id)
+        stay = folio.stay
+        reservation = stay.reservation
+        lines = _lines(folio)
+        total = sum((Decimal(line["total"]) for line in lines), Decimal(0))
+        if total < 0:
+            raise Refused(
+                "Le folio est négatif : transférez ou corrigez les charges avant de facturer.",
+                code="FOLIO_NEGATIF",
+            )
+        if lines and total > 0:
+            draft = invoices.create_from_lines(
+                establishment_id=stay.establishment_id,
+                customer_id=folio.payer_id,
+                currency=reservation.currency,
+                lines=lines,
+                origin_type=FOLIO_ORIGIN,
+                origin_id=str(folio.pk),
+            )
+            issued = invoices.issue(draft.pk, held=held)
+            for payment in _payments(folio):
+                if payments.available(payment) > 0 and payments.balance_due(issued) > 0:
+                    payments.allocate(payment.pk, [{"invoice_id": issued.pk}])
+                    issued.refresh_from_db()
+            folio.invoice = issued
+        folio.status = Folio.Status.INVOICED
+        folio.invoiced_at = timezone.now()
+        folio.save()
+        audit.record(
+            "folio.invoice",
+            folio,
+            after={
+                "invoice": folio.invoice.number if folio.invoice_id else None,
+                "total": str(total),
+            },
+        )
+        events.emit("folio.changed", payload={"folio_id": str(folio.pk)})
+    return folio
+
+
+def settle_for_departure(stay, *, held, allow_unpaid=False, may_allow=False, reason="") -> None:
+    """Au départ (7.5, RG-SEJ-03) : solde nul, sinon autorisation d'un responsable avec motif.
+
+    Chaque folio ouvert est ensuite facturé ; un départ non soldé laisse une créance suivie
+    par le Socle (facture due du payeur).
+    """
+    open_folios = list(stay.folios.filter(status=Folio.Status.OPEN).order_by("sequence"))
+    due = {f.sequence: balance(f) for f in open_folios}
+    owing = {k: v for k, v in due.items() if v > 0}
+    if owing:
+        if not allow_unpaid:
+            code = stay.reservation.currency
+            listed = ", ".join(f"folio {k} : {v:.2f} {code}" for k, v in owing.items())
+            raise Refused(
+                f"Solde à régler : {listed}. Encaissez ou faites autoriser un départ non soldé.",
+                code="SOLDE_NON_NUL",
+            )
+        reason = (reason or "").strip()
+        if not may_allow or not reason:
+            raise Refused(
+                "Un départ non soldé exige un responsable et un motif.",
+                code="DEPART_NON_SOLDE_REFUSE",
+            )
+        audit.record(
+            "stay.unpaid_departure",
+            stay.reservation,
+            after={"owing": {str(k): str(v) for k, v in owing.items()}, "reason": reason},
+        )
+    for folio in open_folios:
+        invoice(folio.pk, held=held)
+
+
+def pending_nights(stay) -> Decimal:
+    """Nuitées du séjour pas encore postées : elles le seront au départ (ou à la clôture)."""
+    reservation = stay.reservation
+    if reservation.status != Reservation.Status.CHECKED_IN:
+        return Decimal(0)
+    posted = stay.charges.filter(origin=Origin.NIGHT).values_list("night_date", flat=True)
+    rows = reservation.nights.exclude(date__in=list(posted))
+    return rows.aggregate(total=Sum("total"))["total"] or Decimal(0)
+
+
+def summary(stay) -> list[dict]:
+    """Folios du séjour, leurs charges et leur solde, pour l'écran.
+
+    Le folio qui recevra les nuitées montre aussi celles qui restent à poster.
+    """
+    rows = list(stay.folios.select_related("payer", "invoice").order_by("sequence"))
+    nights_to = None
+    if stay.reservation.status == Reservation.Status.CHECKED_IN:
+        routed = [f for f in rows if f.status == Folio.Status.OPEN and Kind.NIGHT in f.routes]
+        opened = [f for f in rows if f.status == Folio.Status.OPEN]
+        nights_to = (routed or opened or [None])[0]
+    pending = pending_nights(stay)
+    return [
+        {
+            "folio": folio,
+            "charges": list(folio.charges.order_by("operating_date", "created_at")),
+            "charged": charged(folio),
+            "credit": Decimal(0) if folio.invoice_id else credit(folio),
+            "balance": balance(folio),
+            "pending": pending
+            if nights_to is not None and folio.pk == nights_to.pk
+            else Decimal(0),
+        }
+        for folio in rows
+    ]

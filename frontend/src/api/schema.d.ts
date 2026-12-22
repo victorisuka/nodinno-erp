@@ -1290,6 +1290,98 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/charges/{id}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_charges_correct_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/charges/{id}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_charges_transfer_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/folios/{id}/invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Facture le folio maintenant (8.2) ; les charges suivantes iront sur un autre folio. */
+        post: operations["pms_folios_invoice_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/folios/{id}/routes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_folios_routes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/free-rooms": {
         parameters: {
             query?: never;
@@ -1662,6 +1754,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/reservations/{id}/charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Service ou ajustement saisi (8.3) ; négatif, il exige un motif. */
+        post: operations["pms_reservations_charges_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/reservations/{id}/check-in": {
         parameters: {
             query?: never;
@@ -1696,15 +1805,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * @description Base de toute route cliente : une transaction et une organisation par requête.
-         *
-         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-         *
-         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
-         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
-         */
+        /** @description Départ : solde nul ou départ non soldé autorisé par un responsable avec motif. */
         post: operations["pms_reservations_check_out_create"];
         delete?: never;
         options?: never;
@@ -1731,6 +1832,24 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["pms_reservations_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/reservations/{id}/folios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Folios du séjour, charges et soldes ; ouverture d'un folio pour un autre payeur. */
+        get: operations["pms_reservations_folios_list"];
+        put?: never;
+        /** @description Folios du séjour, charges et soldes ; ouverture d'un folio pour un autre payeur. */
+        post: operations["pms_reservations_folios_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1779,6 +1898,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/reservations/{id}/post-nights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Nuitées des nuits déjà passées, au prix copié ; une seule fois par nuit. */
+        post: operations["pms_reservations_post_nights_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/reservations/{id}/preview": {
         parameters: {
             query?: never;
@@ -1790,6 +1926,31 @@ export interface paths {
         put?: never;
         /** @description Ancien total, nouveau total et différence, avant d'appliquer (6.3). */
         post: operations["pms_reservations_preview_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/reservations/{id}/supplements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_reservations_supplements_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5153,12 +5314,56 @@ export interface components {
          * @enum {string}
          */
         ChannelEnum: "telephone" | "email";
+        Charge: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: date */
+            operating_date: string;
+            kind: components["schemas"]["ChargeKindEnum"];
+            origin: components["schemas"]["ChargeOriginEnum"];
+            label: string;
+            family: string;
+            /** Format: decimal */
+            quantity: string;
+            readonly unit_price: string;
+            readonly total_ht: string;
+            readonly total: string;
+            /** Format: date */
+            night_date?: string | null;
+            /** Format: uuid */
+            readonly reverses_id: string | null;
+            reason?: string;
+            /** @description Annulée ou transférée : elle et sa charge inverse s'effacent sur ce folio. */
+            readonly cancelled: boolean;
+        };
+        /**
+         * @description * `nuitee` - Night
+         *     * `supplement` - Supplement
+         *     * `service` - Service
+         *     * `ajustement` - Adjustment
+         * @enum {string}
+         */
+        ChargeKindEnum: "nuitee" | "supplement" | "service" | "ajustement";
+        /**
+         * @description * `nuit` - Night
+         *     * `saisie` - Manual
+         *     * `transfert` - Transfer
+         *     * `correction` - Correction
+         *     * `pos` - Pos
+         * @enum {string}
+         */
+        ChargeOriginEnum: "nuit" | "saisie" | "transfert" | "correction" | "pos";
         CheckInInput: {
             /** Format: uuid */
             room_id?: string | null;
             /** @default false */
             accept_dirty: boolean;
             occupant_ids?: string[];
+        };
+        CheckOutInput: {
+            /** @default false */
+            allow_unpaid: boolean;
+            reason?: string;
         };
         CloseInput: {
             /** Format: date */
@@ -5556,6 +5761,25 @@ export interface components {
         FamilyInput: {
             code: string;
             name: string;
+        };
+        Folio: {
+            /** Format: uuid */
+            id: string;
+            sequence: number;
+            /** Format: uuid */
+            payer_id: string;
+            payer_name: string;
+            status: string;
+            routes: string[];
+            /** Format: uuid */
+            invoice_id: string | null;
+            invoice_number?: string;
+            readonly charged: string;
+            readonly credit: string;
+            readonly balance: string;
+            readonly pending_nights: string;
+            readonly currency: string;
+            readonly charges: components["schemas"]["Charge"][];
         };
         FreeRoom: {
             /** Format: uuid */
@@ -6066,6 +6290,11 @@ export interface components {
             total: string | null;
             violations: string[];
             error: string;
+        };
+        OpenFolioInput: {
+            /** Format: uuid */
+            payer_id: string;
+            routes?: components["schemas"]["ChargeKindEnum"][];
         };
         Operation: {
             kind: string;
@@ -6698,6 +6927,9 @@ export interface components {
         ReadInput: {
             ids?: string[];
         };
+        ReasonInput: {
+            reason?: string;
+        };
         RefundInput: {
             /** Format: decimal */
             amount: string;
@@ -7122,6 +7354,9 @@ export interface components {
          * @enum {string}
          */
         RoundingEnum: "demi_superieur" | "bancaire" | "inferieur";
+        RoutesInput: {
+            routes: components["schemas"]["ChargeKindEnum"][];
+        };
         /**
          * @description * `organisation` - organisation
          *     * `etablissements` - etablissements
@@ -7161,6 +7396,17 @@ export interface components {
             padding: number;
             last_number: number;
             next: string;
+        };
+        ServiceInput: {
+            label: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            unit_price: string;
+            family: string;
+            /** Format: uuid */
+            folio_id?: string | null;
+            reason?: string;
         };
         Session: {
             /** Format: uuid */
@@ -7476,6 +7722,11 @@ export interface components {
             language?: string;
             content: components["schemas"]["TemplateContent"];
         };
+        TimeSupplementInput: {
+            which: components["schemas"]["WhichEnum"];
+            /** Format: uuid */
+            folio_id?: string | null;
+        };
         TodayRow: {
             /** Format: uuid */
             readonly id: string;
@@ -7508,6 +7759,13 @@ export interface components {
             /** Format: time */
             expected_arrival_time: string | null;
             guest_requests: string;
+            /** @description Solde des folios d'un client installé (liste des départs, 7.6). */
+            readonly balance: string | null;
+        };
+        TransferInput: {
+            reason?: string;
+            /** Format: uuid */
+            folio_id: string;
         };
         /**
          * @description * `hotel` - hotel
@@ -7560,6 +7818,12 @@ export interface components {
         Version: {
             version: number;
         };
+        /**
+         * @description * `early_check_in` - early_check_in
+         *     * `late_check_out` - late_check_out
+         * @enum {string}
+         */
+        WhichEnum: "early_check_in" | "late_check_out";
     };
     responses: never;
     parameters: never;
@@ -9328,6 +9592,116 @@ export interface operations {
             };
         };
     };
+    pms_charges_correct_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReasonInput"];
+                "multipart/form-data": components["schemas"]["ReasonInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pms_charges_transfer_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TransferInput"];
+                "multipart/form-data": components["schemas"]["TransferInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pms_folios_invoice_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pms_folios_routes_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoutesInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RoutesInput"];
+                "multipart/form-data": components["schemas"]["RoutesInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     pms_free_rooms_list: {
         parameters: {
             query?: {
@@ -9884,6 +10258,36 @@ export interface operations {
             };
         };
     };
+    pms_reservations_charges_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ServiceInput"];
+                "multipart/form-data": components["schemas"]["ServiceInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Folio"][];
+                };
+            };
+        };
+    };
     pms_reservations_check_in_create: {
         parameters: {
             query?: never;
@@ -9926,7 +10330,13 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CheckOutInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CheckOutInput"];
+                "multipart/form-data": components["schemas"]["CheckOutInput"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -9958,6 +10368,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    pms_reservations_folios_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Folio"][];
+                };
+            };
+        };
+    };
+    pms_reservations_folios_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenFolioInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OpenFolioInput"];
+                "multipart/form-data": components["schemas"]["OpenFolioInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Folio"][];
                 };
             };
         };
@@ -10022,6 +10486,30 @@ export interface operations {
             };
         };
     };
+    pms_reservations_post_nights_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Folio"][];
+                };
+            };
+        };
+    };
     pms_reservations_preview_create: {
         parameters: {
             query?: never;
@@ -10048,6 +10536,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReservationPreview"];
+                };
+            };
+        };
+    };
+    pms_reservations_supplements_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimeSupplementInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TimeSupplementInput"];
+                "multipart/form-data": components["schemas"]["TimeSupplementInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Folio"][];
                 };
             };
         };
