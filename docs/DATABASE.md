@@ -214,6 +214,7 @@ Contraintes notables :
 | `pms_cleanlinessevent` | Trace d'un changement de propreté : avant, après, motif | → room |
 | `pms_housekeepingtask` | Tâche de ménage d'une chambre un jour : motif, priorité, personne, état, heures | → establishment, → room, → core_membership |
 | `pms_roomissue` | Panne signalée : description, bloquante, mise hors service, état, résolution | → room, → roomblock |
+| `pms_closure` | Journée clôturée : jour, rapport figé, avertissements, par qui | → establishment |
 | `pms_reservationnight` | Prix copié d'une nuit : tarif, suppléments, remise, hors taxe, taxes, total | → reservation |
 
 Contraintes d'exclusion (`btree_gist`) : une chambre n'a qu'un type par nuit
@@ -226,7 +227,9 @@ actives (option, confirmée, arrivée) sur une même nuit (`reservation_room_no_
 de `room_from`, date depuis laquelle la réservation tient sa chambre) ; jamais deux séjours dans
 une chambre la même nuit, historique compris (`stay_room_no_overlap`) ; une charge postée ne se modifie ni ne se supprime
 (déclencheur `charge_immutable`), une nuitée par séjour et par nuit (`charge_night_once`) ; une
-tâche de ménage par chambre et par jour (`housekeeping_task_once`) ;
+tâche de ménage par chambre et par jour (`housekeeping_task_once`) ; une clôture par
+établissement et par jour (`closure_once`), jamais modifiée ni supprimée (déclencheur
+`closure_frozen`) ;
 numéro et clé d'idempotence uniques.
 
 ## Migrations

@@ -202,7 +202,9 @@
       "today": "Aujourd'hui",
       "housekeeping": "Ménage",
       "myTasks": "Mes tâches",
-      "issues": "Signalements"
+      "issues": "Signalements",
+      "closure": "Clôture de journée",
+      "reports": "Rapports"
     }
   },
   "context": {
@@ -350,7 +352,8 @@
     "kinds": {
       "role.assigned": "Le rôle {{role}} vous a été attribué.",
       "role.removed": "Le rôle {{role}} vous a été retiré.",
-      "support.requested": "L'équipe Nodinno demande un accès support ({{level}})."
+      "support.requested": "L'équipe Nodinno demande un accès support ({{level}}).",
+      "closure.late": "La journée du {{day}} ({{establishment}}) attend sa clôture."
     }
   },
   "organisationStatus": {
@@ -1348,5 +1351,36 @@
     "blocking": "chambre hors service",
     "resolve": "Marquer réglé",
     "resolutionPrompt": "Ce qui a été fait (facultatif) :"
+  },
+  "closure": {
+    "current": "Journée d'exploitation : {{day}}",
+    "clock": "l'horloge est au {{day}}",
+    "blockers": "À traiter avant la clôture",
+    "warnings": "Avertissements (non bloquants)",
+    "close": "Clôturer la journée du {{day}}",
+    "confirm": "Clôturer la journée du {{day}} ? Les nuitées seront postées et la journée ne pourra plus être rouverte.",
+    "done": "Journée du {{day}} clôturée.",
+    "history": "Journées clôturées",
+    "dayLine": "Journée du {{day}} · clôturée par {{by}}",
+    "occupancy": "Occupation",
+    "revenue": "Revenu chambres HT",
+    "movements": "Mouvements",
+    "movementLine": "{{arrivals}} arrivée(s), {{departures}} départ(s), {{noShows}} non présenté(s)",
+    "outOfService": "Hors service"
+  },
+  "reports": {
+    "from": "Du",
+    "to": "Au",
+    "noClosure": "Aucune journée clôturée sur cette période.",
+    "day": "Journée",
+    "rooms": "Chambres",
+    "noShows": "Non présentés",
+    "total": "Période",
+    "byType": "Chiffre par type de chambre",
+    "typeLine": "{{code}} : {{rooms}} nuitée(s), {{revenue}}",
+    "noShowTitle": "Non-présentations",
+    "penalty": "pénalité {{value}}",
+    "balances": "Balance clients (folios ouverts et factures dues)",
+    "none": "Rien à signaler."
   }
 }

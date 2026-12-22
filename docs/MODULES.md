@@ -51,7 +51,7 @@ Fin de souscription : 30 jours de lecture seule, puis inactif (calculé à la le
 | Fichiers | Stockage chiffré, empreinte SHA-256 | `files` |
 | E-mails | Envoi par Celery | `mail` |
 
-Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 14`) : Administrateur Organisation
+Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 15`) : Administrateur Organisation
 (tout le catalogue, verrouillé), Directeur, Réceptionniste, Comptable, Magasinier, Serveur,
 Technicien, Gouvernante, Femme de chambre. `manage.py mettre_a_jour_roles_modeles` met à jour
 les rôles non modifiés et crée les rôles modèles ajoutés au catalogue.
@@ -128,7 +128,7 @@ Module « Hébergement », proposé aux hôtels ; il facture, donc active le Soc
 | P-L5 | Arrivée, séjour, changement de chambre, départ | Livré |
 | P-L6 | Folio, charges, facturation via le Socle | Livré |
 | P-L7 | Housekeeping | Livré |
-| P-L8 | Clôture de journée et rapports | À faire |
+| P-L8 | Clôture de journée et rapports | Livré |
 | P-L9 | Agences, comptes société, groupes, liste d'attente | À faire |
 | P-L10 | Pré-enregistrement, objets trouvés, vigilance | À faire |
 
@@ -143,14 +143,16 @@ calcul unique du prix, et `violations`) ; `services/availability.py` (`nightly`,
 `day_lists`) ; `services/folios.py` (`post_nights`, `post_service`, `post_time_supplement`,
 `correct`, `transfer`, `balance`, `invoice`, `settle_for_departure`) ;
 `services/housekeeping.py` (`plan`, `propose`, `start`, `finish`, `inspect`, `report`, `resolve`,
-`board`) ; `rooms.set_cleanliness` (propreté tracée) ; tâche `expire_options` chaque minute.
+`board`) ; `rooms.set_cleanliness` (propreté tracée) ; `rooms.today` (date d'exploitation, avancée
+par la clôture) ; `services/closing.py` (`checks`, `close`, `figures`, `period`, `balances`,
+`remind`) ; tâches `expire_options` (chaque minute) et `remind_late_closures` (chaque heure) ; tâche `expire_options` chaque minute.
 Permissions : `reservation.*`, `room.view/create/edit/block`, `rate.manage`,
 `stay.check_in/check_out`. Désactivation bloquée par les séjours en cours et réservations à
 venir (`blockers`). Le module fictif `demo` a été retiré (décision 0019). Paramètres : `pms.check_in_time`, `pms.check_out_time`,
 `pms.overbooking_rooms`, `pms.identity_required`, `pms.early_check_in_percent`,
 `pms.late_check_out_percent`, `pms.inspection_required`. Numérotation : `reservation` (`RES-…`).
 Écrans : `/types-chambres`, `/chambres`, `/chambres/:id`, `/tarifs`, `/prix`,
-`/aujourdhui`, `/menage`, `/mes-taches`, `/signalements`, `/disponibilite`, `/planning`, `/reservations`, `/reservations/nouvelle`, `/reservations/:id`.
+`/aujourdhui`, `/menage`, `/mes-taches`, `/signalements`, `/cloture`, `/rapports`, `/disponibilite`, `/planning`, `/reservations`, `/reservations/nouvelle`, `/reservations/:id`.
 
 ## Modules métier déclarés (pas encore développés)
 

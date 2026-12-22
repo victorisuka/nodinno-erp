@@ -59,6 +59,9 @@ MANIFEST = Manifest(
         # Lot P-L7 : ménage (gouvernante, femme de chambre) et signalements.
         *declare(PMS, ESTABLISHMENT, "housekeeping", "manage execute"),
         *declare(PMS, ESTABLISHMENT, "room_issue", "report resolve"),
+        # Lot P-L8 : clôture de journée (sensible) et rapports.
+        *declare(PMS, ESTABLISHMENT, "closure", "run", ("run",)),
+        *declare(PMS, ESTABLISHMENT, "report", "view"),
     ),
     menus=(
         Menu("menu.pms.rooms", "/chambres", "room.view", 10),
@@ -68,6 +71,8 @@ MANIFEST = Manifest(
         Menu("menu.pms.housekeeping", "/menage", "housekeeping.manage", 20),
         Menu("menu.pms.myTasks", "/mes-taches", "housekeeping.execute", 21),
         Menu("menu.pms.issues", "/signalements", "room_issue.report", 22),
+        Menu("menu.pms.closure", "/cloture", "closure.run", 30),
+        Menu("menu.pms.reports", "/rapports", "report.view", 31),
         Menu("menu.pms.planning", "/planning", "reservation.view", 4),
         Menu("menu.pms.reservations", "/reservations", "reservation.view", 5),
         Menu("menu.pms.search", "/disponibilite", "reservation.view", 6),

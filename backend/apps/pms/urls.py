@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import closure_views as closure
 from . import folio_views as folio
 from . import housekeeping_views as hk
 from . import reservation_views as booking
@@ -135,4 +136,9 @@ urlpatterns = [
     path("rooms/<uuid:pk>/issues", hk.ReportIssueView.as_view(), name="pms-room-issue"),
     path("issues", hk.IssueListView.as_view(), name="pms-issue-list"),
     path("issues/<uuid:pk>/resolve", hk.ResolveIssueView.as_view(), name="pms-issue-resolve"),
+    path("closure/check", closure.ClosureCheckView.as_view(), name="pms-closure-check"),
+    path("closures", closure.ClosureListView.as_view(), name="pms-closure-list"),
+    path("reports/period", closure.PeriodReportView.as_view(), name="pms-report-period"),
+    path("reports/balances", closure.BalancesReportView.as_view(), name="pms-report-balances"),
+    path("reports/no-shows", closure.NoShowReportView.as_view(), name="pms-report-no-shows"),
 ]

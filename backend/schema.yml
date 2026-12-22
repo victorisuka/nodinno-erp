@@ -2369,6 +2369,87 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/pms/closure/check:
+    get:
+      operationId: pms_closure_check_retrieve
+      description: Points bloquants et avertissements avant la clôture (11.2).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClosureCheck'
+          description: ''
+  /api/v1/pms/closures:
+    get:
+      operationId: pms_closures_list
+      description: Journées clôturées ; POST clôture la journée en cours (workflow
+        12.6).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Closure'
+          description: ''
+    post:
+      operationId: pms_closures_create
+      description: Journées clôturées ; POST clôture la journée en cours (workflow
+        12.6).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Closure'
+          description: ''
   /api/v1/pms/folios/{id}/invoice:
     post:
       operationId: pms_folios_invoice_create
@@ -3294,6 +3375,123 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RoomRate'
+          description: ''
+  /api/v1/pms/reports/balances:
+    get:
+      operationId: pms_reports_balances_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BalanceRow'
+          description: ''
+  /api/v1/pms/reports/no-shows:
+    get:
+      operationId: pms_reports_no_shows_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NoShow'
+          description: ''
+  /api/v1/pms/reports/period:
+    get:
+      operationId: pms_reports_period_retrieve
+      description: Occupation, ADR, RevPAR et chiffre par type, lus sur les rapports
+        figés (RG-CLO-06).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeriodReport'
           description: ''
   /api/v1/pms/reservations:
     get:
@@ -10865,6 +11063,40 @@ components:
       - room_type_code
       - room_type_id
       - room_type_name
+    BalanceRow:
+      type: object
+      properties:
+        reservation_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        room:
+          type: string
+        folio:
+          type: integer
+        payer:
+          type: string
+        invoice:
+          type: string
+        invoice_id:
+          type: string
+          format: uuid
+          nullable: true
+        balance:
+          type: string
+        currency:
+          type: string
+      required:
+      - balance
+      - currency
+      - folio
+      - invoice
+      - invoice_id
+      - number
+      - payer
+      - reservation_id
+      - room
     BankImportInput:
       type: object
       properties:
@@ -11838,6 +12070,58 @@ components:
         'on':
           type: string
           format: date
+    Closure:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        day:
+          type: string
+          format: date
+        report:
+          $ref: '#/components/schemas/DayReport'
+        warnings:
+          type: array
+          items:
+            type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        closed_by:
+          type: string
+          readOnly: true
+      required:
+      - closed_by
+      - created_at
+      - day
+      - id
+      - report
+      - warnings
+    ClosureCheck:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        clock_day:
+          type: string
+          format: date
+        blockers:
+          type: array
+          items:
+            type: string
+        warnings:
+          type: array
+          items:
+            type: string
+      required:
+      - blockers
+      - clock_day
+      - day
+      - warnings
     Code:
       type: object
       properties:
@@ -12366,6 +12650,66 @@ components:
       - departures
       - in_house
       - no_shows
+    DayReport:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        currency:
+          type: string
+        rooms:
+          type: integer
+        out_of_service:
+          type: integer
+        available:
+          type: integer
+        occupied:
+          type: integer
+        occupancy:
+          type: string
+        room_revenue:
+          type: string
+        adr:
+          type: string
+        revpar:
+          type: string
+        by_type:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/TypeFigure'
+        arrivals:
+          type: integer
+        departures:
+          type: integer
+        no_shows:
+          type: integer
+        no_show_penalties:
+          type: string
+        in_house:
+          type: integer
+        charges:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/FamilyFigure'
+      required:
+      - adr
+      - arrivals
+      - available
+      - by_type
+      - charges
+      - currency
+      - day
+      - departures
+      - in_house
+      - no_show_penalties
+      - no_shows
+      - occupancy
+      - occupied
+      - out_of_service
+      - revpar
+      - room_revenue
+      - rooms
     DecisionInput:
       type: object
       properties:
@@ -12855,6 +13199,16 @@ components:
       - code
       - id
       - name
+    FamilyFigure:
+      type: object
+      properties:
+        total_ht:
+          type: string
+        total:
+          type: string
+      required:
+      - total
+      - total_ht
     FamilyInput:
       type: object
       properties:
@@ -14220,6 +14574,32 @@ components:
       - amount
       - code
       - name
+    NoShow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        customer_name:
+          type: string
+        arrival:
+          type: string
+          format: date
+        penalty:
+          type: string
+        currency:
+          type: string
+        penalty_invoice:
+          type: string
+      required:
+      - arrival
+      - currency
+      - customer_name
+      - id
+      - number
+      - penalty
     Notification:
       type: object
       properties:
@@ -15442,6 +15822,72 @@ components:
       required:
       - end_date
       - start_date
+    PeriodReport:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        currency:
+          type: string
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayReport'
+        totals:
+          $ref: '#/components/schemas/PeriodTotals'
+        by_type:
+          type: array
+          items:
+            $ref: '#/components/schemas/PeriodType'
+      required:
+      - by_type
+      - currency
+      - days
+      - end
+      - start
+      - totals
+    PeriodTotals:
+      type: object
+      properties:
+        occupied:
+          type: integer
+        available:
+          type: integer
+        occupancy:
+          type: string
+        room_revenue:
+          type: string
+        adr:
+          type: string
+        revpar:
+          type: string
+        no_shows:
+          type: integer
+      required:
+      - adr
+      - available
+      - no_shows
+      - occupancy
+      - occupied
+      - revpar
+      - room_revenue
+    PeriodType:
+      type: object
+      properties:
+        code:
+          type: string
+        rooms:
+          type: integer
+        revenue:
+          type: string
+      required:
+      - code
+      - revenue
+      - rooms
     Permission:
       type: object
       properties:
@@ -18176,6 +18622,16 @@ components:
         * `restaurant` - restaurant
         * `bar` - bar
         * `evenementiel` - evenementiel
+    TypeFigure:
+      type: object
+      properties:
+        rooms:
+          type: integer
+        revenue:
+          type: string
+      required:
+      - revenue
+      - rooms
     TypePeriod:
       type: object
       properties:

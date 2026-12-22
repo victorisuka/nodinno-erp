@@ -725,3 +725,23 @@ class RoomIssue(TenantModel):
 
     def __str__(self):
         return self.description[:40]
+
+
+class Closure(TenantModel):
+    """Journée d'exploitation clôturée (11.2) : rapport figé, jamais rouvert (RG-CLO-04)."""
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    day = models.DateField()
+    report = models.JSONField(default=dict)
+    warnings = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="closure_org_id"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "day"], name="closure_once"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.establishment_id} {self.day}"

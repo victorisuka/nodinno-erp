@@ -90,6 +90,10 @@ CELERY_BROKER_URL = f"{REDIS_URL}/2"
 CELERY_BEAT_SCHEDULE = {
     "redispatch-pending": {"task": "apps.core.tasks.redispatch_pending", "schedule": 60.0},
     "pms-expire-options": {"task": "apps.pms.tasks.expire_options", "schedule": 60.0},
+    "pms-remind-late-closures": {
+        "task": "apps.pms.tasks.remind_late_closures",
+        "schedule": 3600.0,
+    },
 }
 SESSION_ENGINE = "django.contrib.sessions.backends.cache"
 

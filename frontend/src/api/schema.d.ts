@@ -1340,6 +1340,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/closure/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Points bloquants et avertissements avant la clôture (11.2). */
+        get: operations["pms_closure_check_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/closures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Journées clôturées ; POST clôture la journée en cours (workflow 12.6). */
+        get: operations["pms_closures_list"];
+        put?: never;
+        /** @description Journées clôturées ; POST clôture la journée en cours (workflow 12.6). */
+        post: operations["pms_closures_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/folios/{id}/invoice": {
         parameters: {
             query?: never;
@@ -1797,6 +1832,73 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["pms_rates_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/reports/balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pms_reports_balances_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/reports/no-shows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pms_reports_no_shows_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/reports/period": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Occupation, ADR, RevPAR et chiffre par type, lus sur les rapports figés (RG-CLO-06). */
+        get: operations["pms_reports_period_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5300,6 +5402,19 @@ export interface components {
             blocking_night: string | null;
             offers: components["schemas"]["Offer"][];
         };
+        BalanceRow: {
+            /** Format: uuid */
+            reservation_id: string;
+            number: string;
+            room: string;
+            folio: number;
+            payer: string;
+            invoice: string;
+            /** Format: uuid */
+            invoice_id: string | null;
+            balance: string;
+            currency: string;
+        };
         BankImportInput: {
             /** Format: uuid */
             method_id: string;
@@ -5694,6 +5809,25 @@ export interface components {
             /** Format: date */
             on?: string;
         };
+        Closure: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: date */
+            day: string;
+            report: components["schemas"]["DayReport"];
+            warnings: string[];
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly closed_by: string;
+        };
+        ClosureCheck: {
+            /** Format: date */
+            day: string;
+            /** Format: date */
+            clock_day: string;
+            blockers: string[];
+            warnings: string[];
+        };
         Code: {
             code: string;
         };
@@ -5894,6 +6028,30 @@ export interface components {
             in_house: components["schemas"]["TodayRow"][];
             no_shows: components["schemas"]["TodayRow"][];
         };
+        DayReport: {
+            /** Format: date */
+            day: string;
+            currency: string;
+            rooms: number;
+            out_of_service: number;
+            available: number;
+            occupied: number;
+            occupancy: string;
+            room_revenue: string;
+            adr: string;
+            revpar: string;
+            by_type: {
+                [key: string]: components["schemas"]["TypeFigure"];
+            };
+            arrivals: number;
+            departures: number;
+            no_shows: number;
+            no_show_penalties: string;
+            in_house: number;
+            charges: {
+                [key: string]: components["schemas"]["FamilyFigure"];
+            };
+        };
         DecisionInput: {
             note?: string;
         };
@@ -6086,6 +6244,10 @@ export interface components {
             readonly id: string;
             code: string;
             name: string;
+        };
+        FamilyFigure: {
+            total_ht: string;
+            total: string;
         };
         FamilyInput: {
             code: string;
@@ -6621,6 +6783,17 @@ export interface components {
             name: string;
             amount: string;
         };
+        NoShow: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            customer_name: string;
+            /** Format: date */
+            arrival: string;
+            penalty: string;
+            currency: string;
+            penalty_invoice?: string;
+        };
         Notification: {
             /** Format: uuid */
             readonly id: string;
@@ -7114,6 +7287,30 @@ export interface components {
             start_date: string;
             /** Format: date */
             end_date: string;
+        };
+        PeriodReport: {
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            currency: string;
+            days: components["schemas"]["DayReport"][];
+            totals: components["schemas"]["PeriodTotals"];
+            by_type: components["schemas"]["PeriodType"][];
+        };
+        PeriodTotals: {
+            occupied: number;
+            available: number;
+            occupancy: string;
+            room_revenue: string;
+            adr: string;
+            revpar: string;
+            no_shows: number;
+        };
+        PeriodType: {
+            code: string;
+            rooms: number;
+            revenue: string;
         };
         Permission: {
             code: string;
@@ -8198,6 +8395,10 @@ export interface components {
          * @enum {string}
          */
         TypeEnum: "hotel" | "restaurant" | "bar" | "evenementiel";
+        TypeFigure: {
+            rooms: number;
+            revenue: string;
+        };
         TypePeriod: {
             room_type_code: string;
             /** Format: date */
@@ -10073,6 +10274,72 @@ export interface operations {
             };
         };
     };
+    pms_closure_check_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureCheck"];
+                };
+            };
+        };
+    };
+    pms_closures_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Closure"][];
+                };
+            };
+        };
+    };
+    pms_closures_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Closure"];
+                };
+            };
+        };
+    };
     pms_folios_invoice_create: {
         parameters: {
             query?: never;
@@ -10671,6 +10938,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoomRate"];
+                };
+            };
+        };
+    };
+    pms_reports_balances_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BalanceRow"][];
+                };
+            };
+        };
+    };
+    pms_reports_no_shows_list: {
+        parameters: {
+            query?: {
+                end?: string;
+                start?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoShow"][];
+                };
+            };
+        };
+    };
+    pms_reports_period_retrieve: {
+        parameters: {
+            query?: {
+                end?: string;
+                start?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodReport"];
                 };
             };
         };

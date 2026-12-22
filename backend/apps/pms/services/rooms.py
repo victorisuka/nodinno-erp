@@ -8,7 +8,7 @@ ou un archivage qui les toucherait (RG-PAR-03, RG-PAR-05).
 import datetime
 
 from django.db import IntegrityError, transaction
-from django.db.models import F, Q
+from django.db.models import F, Max, Q
 
 from apps.core.errors_identity import Refused
 from apps.core.models import Establishment
@@ -18,6 +18,7 @@ from apps.core.services.legal_entities import VersionConflict
 from ..models import (
     Amenity,
     CleanlinessEvent,
+    Closure,
     ConnectingRoom,
     Room,
     RoomBlock,
@@ -54,9 +55,21 @@ TYPE_FIELDS = {
 ROOM_FIELDS = {"number", "floor", "building", "amenities_added", "amenities_removed", "notes"}
 
 
-def today(establishment_id) -> datetime.date:
-    """Date d'exploitation de l'établissement (heure de bascule, RG-PMS-04)."""
+def clock_day(establishment_id) -> datetime.date:
+    """Journée que donne l'horloge : jour local, avant l'heure de bascule la veille."""
     return sequences.operating_date(Establishment.objects.get(pk=establishment_id))
+
+
+def today(establishment_id) -> datetime.date:
+    """Date d'exploitation du PMS (RG-PMS-04, décision B3) : elle n'avance qu'à la clôture.
+
+    Le lendemain de la dernière journée clôturée ; avant toute clôture, la journée de
+    l'horloge. Une clôture oubliée laisse le travail continuer sur l'ancienne date (RG-CLO-05).
+    """
+    last = Closure.objects.filter(establishment_id=establishment_id).aggregate(day=Max("day"))
+    if last["day"] is not None:
+        return last["day"] + datetime.timedelta(days=1)
+    return clock_day(establishment_id)
 
 
 # Équipements.

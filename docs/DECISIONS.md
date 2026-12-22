@@ -34,6 +34,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0021](decisions/0021-pms-sejour.md) | PMS : séjour (P-L5) | Séjour avec historique des chambres protégé par la base ; arrivée le jour prévu, chambre libre et non occupée, identité exigée ; surclassement offert ou facturé ; départ qui retire les nuits non consommées ; listes du jour |
 | [0022](decisions/0022-pms-folio.md) | PMS : folio et facture (P-L6) | Charges immuables (base) ; folios par payeur, routage, transferts par paires ; facture précalculée du Socle ; départ soldé ou non soldé autorisé |
 | [0023](decisions/0023-pms-menage.md) | PMS : ménage (P-L7) | Propreté tracée par un seul service ; contrôle de la gouvernante paramétrable ; liste du jour ordonnée et répartie ; ne pas déranger ; signalement autonome, bloquant avec permission ; le ménage ne voit pas les données du client |
+| [0024](decisions/0024-pms-cloture.md) | PMS : clôture et rapports (P-L8) | Date d'exploitation avancée par la clôture ; contrôles bloquants ; clôture atomique, journée figée en base ; indicateurs lus sur les rapports figés ; rappel d'une clôture oubliée |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

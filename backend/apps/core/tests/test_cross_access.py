@@ -475,6 +475,11 @@ CLIENT_ROUTES = {
     "pms-room-issue": (ROOM, {"post": {"description": "x"}}),
     "pms-issue-list": (None, {"get": None}),
     "pms-issue-resolve": (ISSUE, {"post": {}}),
+    "pms-closure-check": (None, {"get": None}),
+    "pms-closure-list": (None, {"get": None, "post": None}),
+    "pms-report-period": (None, {"get": None}),
+    "pms-report-balances": (None, {"get": None}),
+    "pms-report-no-shows": (None, {"get": None}),
     "pms-reservation-move": (
         RESERVATION,
         {"post": {"version": 1, "room_id": None, "arrival": "2030-01-01"}},

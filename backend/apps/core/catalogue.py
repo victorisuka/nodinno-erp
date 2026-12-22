@@ -377,6 +377,8 @@ _DIRECTOR = [
     "housekeeping.execute",
     "room_issue.report",
     "room_issue.resolve",
+    "closure.run",
+    "report.view",
     "invoice.create",
     "invoice.discount",
     "invoice.cancel",
@@ -400,8 +402,9 @@ _DIRECTOR = [
 # 7 : caisses et bons cadeaux ; 8 : rapprochement et fusion de clients (Socle, 13.1) ;
 # 9 : parc du PMS (mise hors service, consultation des chambres) ; 10 : tarifs du PMS ;
 # 11 : réservations (dérogation et sur-réservation pour le Directeur) ; 12 : arrivée et départ ;
-# 13 : folio et départ non soldé ; 14 : ménage (Gouvernante, Femme de chambre).
-TEMPLATE_VERSION = 14
+# 13 : folio et départ non soldé ; 14 : ménage (Gouvernante, Femme de chambre) ;
+# 15 : clôture de journée et rapports.
+TEMPLATE_VERSION = 15
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -436,6 +439,7 @@ TEMPLATES = {
         "Comptable",
         [
             "audit.view",
+            "report.view",
             "invoice.create",
             "invoice.cancel",
             "customer.view",
