@@ -384,6 +384,8 @@ _DIRECTOR = [
     "reminder.send",
     "watchlist.view",
     "watchlist.manage",
+    "health_note.view",
+    "health_note.manage",
     "lost_item.view",
     "lost_item.report",
     "lost_item.manage",
@@ -412,8 +414,9 @@ _DIRECTOR = [
 # 11 : réservations (dérogation et sur-réservation pour le Directeur) ; 12 : arrivée et départ ;
 # 13 : folio et départ non soldé ; 14 : ménage (Gouvernante, Femme de chambre) ;
 # 15 : clôture de journée et rapports ; 16 : agences et plafond de crédit ;
-# 17 : vigilance et objets trouvés ; 18 : relances.
-TEMPLATE_VERSION = 18
+# 17 : vigilance et objets trouvés ; 18 : relances ;
+# 19 : consignes de santé (Directeur, Réceptionniste).
+TEMPLATE_VERSION = 19
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -445,6 +448,8 @@ TEMPLATES = {
             "customer.create",
             "customer.edit",
             "customer.sensitive",
+            "health_note.view",
+            "health_note.manage",
         ],
     ),
     "comptable": (

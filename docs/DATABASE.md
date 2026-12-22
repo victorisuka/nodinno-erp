@@ -225,6 +225,7 @@ Contraintes notables :
 | `pms_lostitem` | Objet trouvé : lieu, rangement, état, restitution | → establishment, → room, → reservation |
 | `pms_preregistration` | Lien envoyé au client : empreinte du jeton, échéance, saisie chiffrée ; lisible sans organisation par le seul jeton (`token_select`) | → reservation |
 | `pms_confirmation` | Confirmation : contenu figé, document, destinataire, état et essais d'envoi | → reservation, → storedfile |
+| `pms_healthnote` | Consigne de santé : détail chiffré, consigne pratique | → socle_customer |
 | `pms_closure` | Journée clôturée : jour, rapport figé, avertissements, par qui | → establishment |
 | `pms_reservationnight` | Prix copié d'une nuit : tarif, suppléments, remise, hors taxe, taxes, total | → reservation |
 

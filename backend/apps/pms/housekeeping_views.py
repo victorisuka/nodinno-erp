@@ -9,7 +9,7 @@ from rest_framework import serializers
 from rest_framework.response import Response
 
 from .models import HousekeepingTask, Reservation, Room, RoomIssue, Stay
-from .services import housekeeping, rooms
+from .services import health, housekeeping, rooms
 from .views import PmsView, headers, valid
 
 
@@ -25,7 +25,7 @@ def _context(room):
     )
     stay = Stay.objects.filter(reservation=reservation).first() if reservation else None
     return {
-        "requests": reservation.guest_requests if reservation else "",
+        "requests": health.requests_of(reservation),
         "service_request": stay.service_request if stay else None,
     }
 

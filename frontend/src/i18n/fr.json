@@ -1651,5 +1651,23 @@
       "echec": "non envoyée",
       "remise": "faite autrement"
     }
+  },
+  "health": {
+    "title": "Consignes de santé",
+    "none": "Aucune consigne de santé.",
+    "add": "Ajouter une consigne de santé",
+    "save": "Enregistrer la consigne",
+    "detail": "Détail (réservé, lecture journalisée)",
+    "instruction": "Consigne pratique, vue par le personnel",
+    "instructionHelp": "Écrivez ce qu'il faut faire, pas pourquoi : « Literie sans plumes », et non « allergique ».",
+    "consent": "Le client accepte que cette information soit enregistrée.",
+    "noInstruction": "Sans consigne pratique",
+    "addedBy": "ajoutée par {{name}} le {{date}}",
+    "reveal": "Lire le détail (journalisé)",
+    "hide": "Masquer",
+    "remove": "Effacer",
+    "removeConfirm": "Effacer définitivement cette consigne ?",
+    "care": "À respecter",
+    "notHere": "Pas d'information de santé ici : elle s'ajoute sur la fiche du client."
   }
 }

@@ -289,6 +289,13 @@ def WATCH(tenant):  # noqa: N802
         return [entry.pk]
 
 
+def HEALTH_NOTE(tenant):  # noqa: N802
+    from apps.pms.services import health
+
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        return [health.add(tenant.customer.pk, detail="Essai", consent=True).pk]
+
+
 def LOST_ITEM(tenant):  # noqa: N802
     from apps.pms.services import lost_items
 
@@ -618,6 +625,10 @@ CLIENT_ROUTES = {
     "pms-confirmation-list": (RESERVATION, {"get": None, "post": {}}),
     "pms-confirmation-pdf": (CONFIRMATION, {"get": None}),
     "pms-confirmation-retry": (CONFIRMATION, {"post": {}}),
+    "pms-customer-health": ("customer", {"get": None, "post": {"detail": "x", "consent": True}}),
+    "pms-reservation-health": (RESERVATION, {"get": None}),
+    "pms-health-note": (HEALTH_NOTE, {"delete": {}}),
+    "pms-health-reveal": (HEALTH_NOTE, {"post": {}}),
     "pms-watchlist": (None, {"get": None, "post": None}),
     "pms-watch-lift": (WATCH, {"post": {"reason": "x"}}),
     "pms-reservation-watch": (

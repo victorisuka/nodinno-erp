@@ -15,7 +15,7 @@ from apps.core.models import Membership
 from apps.core.services import audit, domain_events, events, parameters, rights
 
 from ..models import HousekeepingTask, Reservation, Room, RoomIssue, Stay
-from . import rooms
+from . import health, rooms
 
 Task = HousekeepingTask
 Clean = Room.Cleanliness
@@ -273,6 +273,7 @@ def board(establishment_id, day=None) -> dict:
             reservation__status=Status.CHECKED_IN,
         ).select_related("reservation")
     }
+    care = health.instructions([*in_house.values(), *arriving.values()])
     rows = []
     for room in (
         Room.objects.filter(establishment_id=establishment_id, status=Room.Status.ACTIVE)
@@ -290,7 +291,7 @@ def board(establishment_id, day=None) -> dict:
                 or room.pk in left_today,
                 "arrival_today": room.pk in arriving,
                 "service_request": stay.service_request if stay else None,
-                "requests": (reservation or arriving.get(room.pk) or Reservation()).guest_requests,
+                "requests": health.requests_of(reservation or arriving.get(room.pk), care),
                 "task": by_room.get(room.pk),
                 "open_issues": open_issues.get(room.pk, 0),
             }

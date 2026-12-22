@@ -3,6 +3,7 @@
 from ..models import (
     Agency,
     Folio,
+    HealthNote,
     Occupant,
     RatePlan,
     Reservation,
@@ -25,6 +26,7 @@ def merged(keep, drop) -> None:
         (ReservationGroup, "leader"),
         (WaitlistEntry, "customer"),
         (WatchEntry, "customer"),
+        (HealthNote, "customer"),
         (RatePlan, "company"),
     ):
         model.objects.filter(**{field: drop}).update(**{field: keep})
@@ -58,3 +60,11 @@ def anonymisation_blockers(customer) -> list[str]:
     if Folio.objects.filter(payer=customer, status=Folio.Status.OPEN).exists():
         reasons.append("folio ouvert à son nom")
     return reasons
+
+
+def anonymised(customer) -> None:
+    """Efface ce que le PMS sait de la santé du client, et ses demandes, saisies librement."""
+    HealthNote.objects.filter(customer=customer).delete()
+    Reservation.objects.filter(customer=customer).exclude(guest_requests="").update(
+        guest_requests=""
+    )

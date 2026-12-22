@@ -6,6 +6,7 @@ import type { components } from '@/api/schema'
 import { Button, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
+import { HealthNotes } from '@/features/pms/HealthNotes'
 import { amount } from './billing'
 
 type Customer = components['schemas']['Customer']
@@ -182,6 +183,7 @@ function Sheet({ customer }: { customer: Customer }) {
       </section>
 
       {canHere('customer.sensitive') && !customer.is_walk_in && !locked && <SensitivePart customer={customer} />}
+      {customer.kind === 'personne' && !customer.is_walk_in && !locked && <HealthNotes customerId={customer.id} />}
 
       <CustomerAccount customerId={customer.id} />
 

@@ -177,6 +177,22 @@ urlpatterns = [
         group.WaitlistWithdrawView.as_view(),
         name="pms-waitlist-withdraw",
     ),
+    path(
+        "customers/<uuid:pk>/health-notes",
+        guest.CustomerHealthView.as_view(),
+        name="pms-customer-health",
+    ),
+    path(
+        "reservations/<uuid:pk>/health-notes",
+        guest.ReservationHealthView.as_view(),
+        name="pms-reservation-health",
+    ),
+    path("health-notes/<uuid:pk>", guest.HealthNoteView.as_view(), name="pms-health-note"),
+    path(
+        "health-notes/<uuid:pk>/reveal",
+        guest.RevealHealthView.as_view(),
+        name="pms-health-reveal",
+    ),
     path("watchlist", guest.WatchlistView.as_view(), name="pms-watchlist"),
     path("watchlist/<uuid:pk>/lift", guest.WatchLiftView.as_view(), name="pms-watch-lift"),
     path(

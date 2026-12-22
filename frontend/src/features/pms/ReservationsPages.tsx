@@ -9,6 +9,7 @@ import { amount } from '@/features/socle/billing'
 import { PaymentForm } from '@/features/socle/PaymentForm'
 import { ConfirmationPanel } from './ConfirmationPanel'
 import { FolioPanel } from './FolioPanel'
+import { HealthNotes } from './HealthNotes'
 import { LostItemsReminder, PreRegistrationPanel, WatchPanel } from './GuestPanels'
 import { OverLimit } from './OverLimit'
 import { ChangeRoomPanel, CheckInPanel, CheckOutButton, DeparturePanel, StaySummary } from './StayPanels'
@@ -271,6 +272,7 @@ export function NewReservationPage() {
         </label>
         {option && <Field name="option_expires_at" type="datetime-local" label={t('booking.optionUntil')} required />}
         <Field name="guest_requests" label={t('booking.requests')} />
+        <p className="text-sm text-neutral-600">{t('health.notHere')}</p>
         <Field name="notes" label={t('booking.notes')} />
         {canHere('reservation.override') && <Field name="override_reason" label={t('booking.overrideReason')} />}
         {!customer && <p className="text-sm text-amber-700">{t('booking.chooseCustomer')}</p>}
@@ -320,6 +322,7 @@ export function ReservationPage() {
             <p>{t('booking.source')} : {r.source_code}{r.external_reference && ` (${r.external_reference})`}</p>
             {r.override_reason && <p className="text-amber-700">{t('booking.overridden', { reason: r.override_reason })}</p>}
             {r.guest_requests && <p>{t('booking.requests')} : {r.guest_requests}</p>}
+            {r.care_instructions.length > 0 && <p>{t('health.care')} : <strong>{r.care_instructions.join(' ; ')}</strong></p>}
             {r.notes && <p>{t('booking.notes')} : {r.notes}</p>}
             {r.cancel_reason && <p>{t('booking.cancelReason')} : {r.cancel_reason}</p>}
           </section>
@@ -343,6 +346,7 @@ export function ReservationPage() {
             </tbody>
           </table>
           <WatchPanel reservation={r} />
+          <HealthNotes reservationId={r.id} />
           {canHere('lost_item.view') && <LostItemsReminder reservation={r} />}
           <ConfirmationPanel reservation={r} />
           <PreRegistrationPanel reservation={r} />

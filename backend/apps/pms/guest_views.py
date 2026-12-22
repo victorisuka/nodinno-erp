@@ -7,10 +7,11 @@ from rest_framework.response import Response
 
 from apps.core.auth_views import PublicAPIView
 from apps.core.models import Establishment
+from apps.socle.models import Customer
 
-from .models import LostItem, PreRegistration, WatchEntry
+from .models import HealthNote, LostItem, PreRegistration, WatchEntry
 from .reservation_views import scoped
-from .services import lost_items, pre_registration, vigilance
+from .services import health, lost_items, pre_registration, vigilance
 from .views import PmsView, headers, valid
 
 DOCUMENTS = [
@@ -123,6 +124,85 @@ class ReservationWatchView(PmsView):
             occupant_ids=data.get("occupant_ids", ()),
         )
         return Response(status=204)
+
+
+# Consignes de santé (7.7).
+
+
+class HealthNoteSerializer(serializers.ModelSerializer):
+    """Jamais le détail : il se demande note par note, et sa lecture est journalisée."""
+
+    customer_id = serializers.UUIDField()
+    customer_name = serializers.CharField(source="customer.display_name")
+    added_by = serializers.SerializerMethodField()
+
+    class Meta:
+        model = HealthNote
+        fields = ["id", "customer_id", "customer_name", "instruction", "created_at", "added_by"]
+
+    def get_added_by(self, note) -> str:
+        user = note.created_by
+        return f"{user.first_name} {user.last_name}".strip() if user else ""
+
+
+class HealthNoteInput(serializers.Serializer):
+    detail = serializers.CharField(max_length=500)
+    instruction = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    consent = serializers.BooleanField(required=False, default=False)
+
+
+class HealthDetailSerializer(serializers.Serializer):
+    detail = serializers.CharField()
+
+
+@headers
+class CustomerHealthView(PmsView):
+    required = {"GET": "health_note.view", "POST": "health_note.manage"}
+
+    @extend_schema(responses=HealthNoteSerializer(many=True))
+    def get(self, request, pk):
+        customer = Customer.objects.get(pk=pk)
+        return Response(HealthNoteSerializer(health.notes([customer.pk]), many=True).data)
+
+    @extend_schema(request=HealthNoteInput, responses={201: HealthNoteSerializer})
+    def post(self, request, pk):
+        note = health.add(pk, **valid(HealthNoteInput, request))
+        return Response(HealthNoteSerializer(note).data, status=201)
+
+
+@headers
+class ReservationHealthView(PmsView):
+    """Notes du client et des occupants, sans leur détail."""
+
+    required = {"GET": "health_note.view"}
+
+    @extend_schema(responses=HealthNoteSerializer(many=True))
+    def get(self, request, pk):
+        reservation = scoped(self).get(pk=pk)
+        return Response(HealthNoteSerializer(health.of_reservation(reservation), many=True).data)
+
+
+@headers
+class HealthNoteView(PmsView):
+    required = {"DELETE": "health_note.manage"}
+
+    @extend_schema(responses={204: None})
+    def delete(self, request, pk):
+        health.remove(pk)
+        return Response(status=204)
+
+
+@headers
+class RevealHealthView(PmsView):
+    """Un POST : chaque lecture écrit au journal, et rien ne la rejoue en arrière-plan."""
+
+    required = {"POST": "health_note.view"}
+
+    @extend_schema(request=None, responses=HealthDetailSerializer)
+    def post(self, request, pk):
+        response = Response({"detail": health.reveal(pk)})
+        response["Cache-Control"] = "no-store"
+        return response
 
 
 # Objets trouvés (7.8).

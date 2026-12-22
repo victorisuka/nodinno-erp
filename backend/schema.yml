@@ -2757,6 +2757,97 @@ paths:
               schema:
                 $ref: '#/components/schemas/Confirmation'
           description: ''
+  /api/v1/pms/customers/{id}/health-notes:
+    get:
+      operationId: pms_customers_health_notes_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HealthNote'
+          description: ''
+    post:
+      operationId: pms_customers_health_notes_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HealthNoteInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HealthNoteInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HealthNoteInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthNote'
+          description: ''
   /api/v1/pms/folios/{id}/invoice:
     post:
       operationId: pms_folios_invoice_create
@@ -3133,6 +3224,74 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReservationGroup'
+          description: ''
+  /api/v1/pms/health-notes/{id}:
+    delete:
+      operationId: pms_health_notes_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/pms/health-notes/{id}/reveal:
+    post:
+      operationId: pms_health_notes_reveal_create
+      description: 'Un POST : chaque lecture écrit au journal, et rien ne la rejoue
+        en arrière-plan.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthDetail'
           description: ''
   /api/v1/pms/housekeeping/board:
     get:
@@ -5211,6 +5370,40 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Folio'
+          description: ''
+  /api/v1/pms/reservations/{id}/health-notes:
+    get:
+      operationId: pms_reservations_health_notes_list
+      description: Notes du client et des occupants, sans leur détail.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HealthNote'
           description: ''
   /api/v1/pms/reservations/{id}/move:
     post:
@@ -15782,6 +15975,57 @@ components:
           $ref: '#/components/schemas/HealthStatusEnum'
       required:
       - status
+    HealthDetail:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    HealthNote:
+      type: object
+      description: 'Jamais le détail : il se demande note par note, et sa lecture
+        est journalisée.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        customer_id:
+          type: string
+          format: uuid
+        customer_name:
+          type: string
+        instruction:
+          type: string
+          maxLength: 200
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        added_by:
+          type: string
+          readOnly: true
+      required:
+      - added_by
+      - created_at
+      - customer_id
+      - customer_name
+      - id
+    HealthNoteInput:
+      type: object
+      properties:
+        detail:
+          type: string
+          maxLength: 500
+        instruction:
+          type: string
+          maxLength: 200
+        consent:
+          type: boolean
+          default: false
+      required:
+      - detail
     HealthStatusEnum:
       enum:
       - ok
@@ -19320,6 +19564,12 @@ components:
           type: string
         guest_requests:
           type: string
+        care_instructions:
+          type: array
+          items:
+            type: string
+          description: Consignes pratiques liées à la santé, sans la raison (7.7).
+          readOnly: true
         cancel_reason:
           type: string
           maxLength: 200
@@ -19350,6 +19600,7 @@ components:
       - adults
       - agent_id
       - arrival
+      - care_instructions
       - children_ages
       - currency
       - customer_id
@@ -21598,6 +21849,12 @@ components:
           nullable: true
         guest_requests:
           type: string
+        care_instructions:
+          type: array
+          items:
+            type: string
+          description: Consignes pratiques liées à la santé, sans la raison (7.7).
+          readOnly: true
         balance:
           type: string
           nullable: true
@@ -21614,6 +21871,7 @@ components:
       - adults
       - arrival
       - balance
+      - care_instructions
       - children_ages
       - currency
       - customer_id

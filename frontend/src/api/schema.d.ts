@@ -1527,6 +1527,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/customers/{id}/health-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pms_customers_health_notes_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_customers_health_notes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/folios/{id}/invoice": {
         parameters: {
             query?: never;
@@ -1674,6 +1708,48 @@ export interface paths {
         put?: never;
         /** @description Liste des occupants, complétée jusqu'à l'arrivée ; un nouveau nom crée une fiche. */
         post: operations["pms_groups_rooming_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/health-notes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["pms_health_notes_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/health-notes/{id}/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un POST : chaque lecture écrit au journal, et rien ne la rejoue en arrière-plan. */
+        post: operations["pms_health_notes_reveal_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2604,6 +2680,23 @@ export interface paths {
         put?: never;
         /** @description Folios du séjour, charges et soldes ; ouverture d'un folio pour un autre payeur. */
         post: operations["pms_reservations_folios_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/reservations/{id}/health-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Notes du client et des occupants, sans leur détail. */
+        get: operations["pms_reservations_health_notes_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7328,6 +7421,27 @@ export interface components {
         Health: {
             status: components["schemas"]["HealthStatusEnum"];
         };
+        HealthDetail: {
+            detail: string;
+        };
+        /** @description Jamais le détail : il se demande note par note, et sa lecture est journalisée. */
+        HealthNote: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            customer_id: string;
+            customer_name: string;
+            instruction?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly added_by: string;
+        };
+        HealthNoteInput: {
+            detail: string;
+            instruction?: string;
+            /** @default false */
+            consent: boolean;
+        };
         /**
          * @description * `ok` - ok
          *     * `unavailable` - unavailable
@@ -8748,6 +8862,8 @@ export interface components {
             expected_arrival_time?: string | null;
             notes?: string;
             guest_requests?: string;
+            /** @description Consignes pratiques liées à la santé, sans la raison (7.7). */
+            readonly care_instructions: string[];
             cancel_reason?: string;
             version?: number;
             readonly nights: components["schemas"]["ReservationNight"][];
@@ -9639,6 +9755,8 @@ export interface components {
             /** Format: time */
             expected_arrival_time: string | null;
             guest_requests: string;
+            /** @description Consignes pratiques liées à la santé, sans la raison (7.7). */
+            readonly care_instructions: string[];
             /** @description Solde des folios d'un client installé (liste des départs, 7.6). */
             readonly balance: string | null;
             readonly watchlist: string;
@@ -11885,6 +12003,60 @@ export interface operations {
             };
         };
     };
+    pms_customers_health_notes_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthNote"][];
+                };
+            };
+        };
+    };
+    pms_customers_health_notes_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HealthNoteInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["HealthNoteInput"];
+                "multipart/form-data": components["schemas"]["HealthNoteInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthNote"];
+                };
+            };
+        };
+    };
     pms_folios_invoice_create: {
         parameters: {
             query?: never;
@@ -12135,6 +12307,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReservationGroup"];
+                };
+            };
+        };
+    };
+    pms_health_notes_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pms_health_notes_reveal_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthDetail"];
                 };
             };
         };
@@ -13482,6 +13701,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Folio"][];
+                };
+            };
+        };
+    };
+    pms_reservations_health_notes_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthNote"][];
                 };
             };
         };

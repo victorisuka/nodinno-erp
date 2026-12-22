@@ -117,7 +117,7 @@ function RoomCard({ room: r, staff, inspection }: { room: BoardRoom; staff: Hous
     <article className={`space-y-1 rounded border-2 p-2 text-sm ${CLEAN[r.cleanliness] ?? ''}`} aria-label={r.number}>
       <p className="font-medium">{r.number} <span className="text-xs text-neutral-600">{r.room_type_code}</span></p>
       <p className="text-xs">{t(`pms.cleanliness.${r.cleanliness}`)}{badges.length > 0 && ` · ${badges.join(' · ')}`}</p>
-      {r.requests && <p className="text-xs italic">{r.requests}</p>}
+      {r.requests && <p className="whitespace-pre-line text-xs italic">{r.requests}</p>}
       {r.task && (
         <>
           <p className="text-xs">{t(`housekeeping.reasons.${r.task.reason}`)} · {t(`housekeeping.statuses.${r.task.status}`)}</p>
@@ -180,7 +180,7 @@ function TaskCard({ task }: { task: Task }) {
         <span className="ml-2 text-sm font-normal">{task.room_type_code} · {t(`housekeeping.reasons.${task.reason}`)}</span>
       </p>
       <p>{t(`housekeeping.statuses.${task.status}`)}{dnd && ` · ${t('housekeeping.badges.dnd')}`}</p>
-      {task.requests && <p className="italic">{t('housekeeping.requests', { text: task.requests })}</p>}
+      {task.requests && <p className="whitespace-pre-line italic">{t('housekeeping.requests', { text: task.requests })}</p>}
       <div className="grid grid-cols-2 gap-2">
         {task.status === 'a_faire' && (
           <Button className="py-4 text-lg" disabled={step.isPending || dnd} onClick={() => step.mutate('start')}>{t('housekeeping.start')}</Button>

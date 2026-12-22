@@ -39,6 +39,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0026](decisions/0026-pms-vigilance-objets-preenregistrement.md) | PMS : vigilance, objets trouvés, pré-enregistrement (P-L10) | Jamais de refus d'office, décision tracée, motif protégé ; page publique par jeton, saisie chiffrée puis effacée ; le PMS suit les fusions de clients |
 | [0027](decisions/0027-pms-confirmation.md) | PMS : confirmation en PDF et par e-mail | Contenu figé et comparé à la réservation ; envoi suivi et rejoué ; prix masqués à l'occupant d'un groupe payé par son responsable ; textes échappés dans tous les PDF |
 | [0028](decisions/0028-socle-relances.md) | Socle : relances des factures échues | Préparées par le logiciel, envoyées par une personne ; trois niveaux, suspension avec motif ; envoi suivi partagé dans le CORE |
+| [0029](decisions/0029-pms-consignes-sante.md) | PMS : consignes de santé des clients | Détail chiffré, lecture journalisée ; consigne pratique visible du personnel sans la raison ; accord du client et effacement réel |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

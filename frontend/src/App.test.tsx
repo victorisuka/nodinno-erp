@@ -310,7 +310,7 @@ test('les listes du jour comptent les arrivées et montrent le refus d’arrivé
     room_type_id: 't1', room_type_code: 'DBL', room_id: null, room_number: null, plan_code: 'RO',
     source_code: 'COMPTOIR', arrival: '2030-01-01', departure: '2030-01-03', nights_count: 2,
     adults: 2, children_ages: [], total: '185.60', currency: 'USD', option_expires_at: null,
-    overbooked: false, room_cleanliness: null, expected_arrival_time: '15:00:00', guest_requests: '',
+    overbooked: false, room_cleanliness: null, expected_arrival_time: '15:00:00', guest_requests: '', care_instructions: [],
   }
   open('/aujourdhui', {
     'GET /api/v1/me': [200, solo],
@@ -432,7 +432,7 @@ test('le PDF d’une confirmation déjà envoyée s’ouvre encore', async () =>
       id: 'r1', number: 'RES-1', status: 'confirmee', customer_id: 'c1', customer_name: 'Awa Diallo', room_type_id: 't1',
       room_type_code: 'DBL', room_id: null, room_number: null, plan_code: 'RO', source_code: 'COMPTOIR', arrival: '2030-01-05',
       departure: '2030-01-07', nights_count: 2, adults: 2, children_ages: [], total: '185.60', total_ht: '160.00', currency: 'USD',
-      nights: [], deposits: [], deposit_due: '0', deposit_paid: '0', penalty_now: '0', penalty: '0', watchlist: 'aucune',
+      nights: [], deposits: [], deposit_due: '0', deposit_paid: '0', penalty_now: '0', penalty: '0', watchlist: 'aucune', care_instructions: [],
       pre_registration: null, stay: null, group_id: null, policy: {}, version: 1,
     }],
     'GET /api/v1/pms/reservations/r1/confirmations @e1': [200, { default_email: 'awa@example.test', default_prices: true, rows: [sent] }],
@@ -479,4 +479,34 @@ test('une relance part avec le message et l’adresse relus à l’écran', asyn
   expect(JSON.parse(String(sent()?.[1]?.body))).toMatchObject({
     customer_id: 'c1', message: 'Deuxième message', email: 'compta@example.test', handed: false,
   })
+})
+
+test('le détail de santé ne se lit que sur demande', async () => {
+  const here = {
+    ...context(),
+    establishment: { id: 'e1', permissions: ['customer.view', 'health_note.view'], modules: { socle: 'actif', pms: 'actif' } },
+  }
+  open('/clients/c1', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context()],
+    'GET /api/v1/me/context @e1': [200, here],
+    'GET /api/v1/socle/customers/c1 @e1': [200, {
+      id: 'c1', number: 'C1', kind: 'personne', display_name: 'Awa Diallo', first_name: 'Awa', last_name: 'Diallo', status: 'actif',
+      contacts: [], addresses: [], tax_identifiers: [], language: 'fr', is_walk_in: false, has_sensitive: false, version: 1,
+    }],
+    'GET /api/v1/pms/customers/c1/health-notes @e1': [200, [{
+      id: 'n1', customer_id: 'c1', customer_name: 'Awa Diallo', instruction: 'Literie sans plumes', created_at: '2030-01-01T10:00:00Z', added_by: 'Jean',
+    }]],
+    'POST /api/v1/pms/health-notes/n1/reveal @e1': [200, { detail: 'Allergie aux plumes' }],
+  })
+  fireEvent.change(await screen.findByLabelText('Établissement actif'), { target: { value: 'e1' } })
+  expect(await screen.findByText(/Literie sans plumes/)).toBeTruthy()
+  const revealed = () => vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith('/reveal'))
+  expect(revealed()).toHaveLength(0)
+  expect(screen.queryByRole('button', { name: 'Ajouter une consigne de santé' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Lire le détail (journalisé)' }))
+  expect(await screen.findByText('Allergie aux plumes')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Masquer' }))
+  expect(screen.queryByText('Allergie aux plumes')).toBeNull()
+  expect(revealed()).toHaveLength(1)
 })

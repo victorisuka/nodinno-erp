@@ -51,7 +51,7 @@ Fin de souscription : 30 jours de lecture seule, puis inactif (calculé à la le
 | Fichiers | Stockage chiffré, empreinte SHA-256 | `files` |
 | E-mails | Envoi par Celery | `mail` |
 
-Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 18`) : Administrateur Organisation
+Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 19`) : Administrateur Organisation
 (tout le catalogue, verrouillé), Directeur, Réceptionniste, Comptable, Magasinier, Serveur,
 Technicien, Gouvernante, Femme de chambre. `manage.py mettre_a_jour_roles_modeles` met à jour
 les rôles non modifiés et crée les rôles modèles ajoutés au catalogue.
@@ -154,7 +154,8 @@ par la clôture) ; `services/closing.py` (`checks`, `close`, `figures`, `period`
 `set_rooming`, `cancel_rooms`, `check_in_batch`), `services/waitlist.py` (`add`, `scan`,
 `convert`), `services/vigilance.py` (`add`, `state`, `decide`, `check_arrival`),
 `services/lost_items.py`, `services/pre_registration.py` (`send`, `submit`, `approve`, `purge`),
-`services/guests.py` (fusion et anonymisation d'un client), `services/confirmations.py`
+`services/guests.py` (fusion et anonymisation d'un client), `services/health.py` (consignes de santé, décision
+0029 : `instructions` pour le personnel, `reveal` journalisé), `services/confirmations.py`
 (`produce`, `send`, `retry`, `deliver`) et `pdf.py` ; tâches `redispatch_confirmations` (chaque
 minute), `purge_pre_registrations`
 (chaque jour), `expire_options` (chaque minute) et `remind_late_closures` (chaque heure) ; tâche `expire_options` chaque minute.

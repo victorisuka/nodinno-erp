@@ -19,6 +19,7 @@ class PmsConfig(AppConfig):
             (rooms.ROOM_FREED, waitlist.scan),
             (customers.MERGE_HANDLERS, guests.merged),
             (customers.ANONYMISATION_BLOCKERS, guests.anonymisation_blockers),
+            (customers.ANONYMISATION_HANDLERS, guests.anonymised),
         ):
             if check not in hooks:
                 hooks.append(check)

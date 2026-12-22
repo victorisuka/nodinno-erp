@@ -1083,3 +1083,23 @@ class Confirmation(TenantModel):
 
     def __str__(self):
         return f"{self.reservation_id} {self.status}"
+
+
+class HealthNote(TenantModel):
+    """Consigne liée à la santé d'un client (7.7, EF-PMS-37).
+
+    `detail` est une donnée sensible : chiffrée, lue avec une permission et journalisée.
+    `instruction` dit seulement quoi faire ; l'accueil et le ménage la voient, sans la raison.
+    """
+
+    customer = models.ForeignKey(
+        "socle.Customer", on_delete=models.PROTECT, related_name="health_notes"
+    )
+    detail_encrypted = models.TextField()
+    instruction = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["organisation", "customer"], name="health_note_customer")]
+
+    def __str__(self):
+        return f"{self.customer_id}"

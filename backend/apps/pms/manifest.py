@@ -69,6 +69,8 @@ MANIFEST = Manifest(
         # Lot P-L10 : vigilance (motifs sensibles, lecture journalisée) et objets trouvés.
         *declare(PMS, ESTABLISHMENT, "watchlist", "view manage", ("view", "manage")),
         *declare(PMS, ESTABLISHMENT, "lost_item", "view report manage"),
+        # Consignes de santé : détail chiffré, lecture journalisée (EF-PMS-37).
+        *declare(PMS, ESTABLISHMENT, "health_note", "view manage", ("view", "manage")),
     ),
     menus=(
         Menu("menu.pms.rooms", "/chambres", "room.view", 10),

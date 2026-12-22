@@ -9,7 +9,7 @@ from apps.core.pagination import DefaultPagination
 from apps.socle.services import money
 
 from .models import Reservation, RoomType, Stay
-from .services import availability, folios, planning, reservations, rooms, stays, vigilance
+from .services import availability, folios, health, planning, reservations, rooms, stays, vigilance
 from .views import PmsView, headers, valid
 
 KEY_HEADER = OpenApiParameter("Idempotency-Key", str, OpenApiParameter.HEADER, required=True)
@@ -155,6 +155,7 @@ class ReservationSerializer(ReservationRowSerializer):
             "expected_arrival_time",
             "notes",
             "guest_requests",
+            "care_instructions",
             "cancel_reason",
             "version",
             "nights",
@@ -165,7 +166,12 @@ class ReservationSerializer(ReservationRowSerializer):
 
     stay = serializers.SerializerMethodField()
     watchlist = serializers.SerializerMethodField()
+    care_instructions = serializers.SerializerMethodField()
     pre_registration = serializers.SerializerMethodField()
+
+    def get_care_instructions(self, reservation) -> list[str]:
+        """Consignes pratiques liées à la santé, sans la raison (7.7)."""
+        return health.instructions([reservation])[reservation.pk]
 
     def get_watchlist(self, reservation) -> str:
         """Une décision est attendue ou prise ; jamais le motif (6.9)."""
@@ -695,6 +701,7 @@ class TodayRowSerializer(ReservationRowSerializer):
     guest_requests = serializers.CharField()
     balance = serializers.SerializerMethodField()
     watchlist = serializers.SerializerMethodField()
+    care_instructions = serializers.SerializerMethodField()
     pre_registered = serializers.SerializerMethodField()
 
     class Meta(ReservationRowSerializer.Meta):
@@ -703,10 +710,15 @@ class TodayRowSerializer(ReservationRowSerializer):
             "room_cleanliness",
             "expected_arrival_time",
             "guest_requests",
+            "care_instructions",
             "balance",
             "watchlist",
             "pre_registered",
         ]
+
+    def get_care_instructions(self, reservation) -> list[str]:
+        """Consignes pratiques liées à la santé, sans la raison (7.7)."""
+        return health.instructions([reservation])[reservation.pk]
 
     def get_watchlist(self, reservation) -> str:
         return vigilance.state(reservation)

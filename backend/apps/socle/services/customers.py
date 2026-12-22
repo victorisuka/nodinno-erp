@@ -52,6 +52,8 @@ ANONYMOUS_NAME = "Client anonymisé"
 # Raisons qui empêchent l'anonymisation (solde dû, séjour en cours) : ajoutées par les lots
 # Encaissements et par le PMS. Chacune reçoit le client et renvoie une liste de raisons.
 ANONYMISATION_BLOCKERS = []
+# Fonctions (client) qui effacent ce qu'un module garde de lui, dans la même transaction.
+ANONYMISATION_HANDLERS = []
 
 
 class Duplicate(Exception):
@@ -500,6 +502,8 @@ def anonymise(customer_id) -> Customer:
         customer.save()
         for model in (CustomerContact, CustomerAddress, CustomerIdentityDocument):
             model.objects.filter(customer=customer).delete()
+        for handler in ANONYMISATION_HANDLERS:
+            handler(customer)
         audit.record(
             "customer.anonymise", customer, before=before, after={"status": customer.status}
         )
