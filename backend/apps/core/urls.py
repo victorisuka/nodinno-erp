@@ -78,6 +78,11 @@ urlpatterns = [
         name="establishment-detail",
     ),
     path(
+        "establishments/<uuid:pk>/logo",
+        places.EstablishmentLogoView.as_view(),
+        name="establishment-logo",
+    ),
+    path(
         "establishments/<uuid:pk>/activate",
         places.ActivateEstablishmentView.as_view(),
         name="establishment-activate",

@@ -495,6 +495,7 @@ CLIENT_ROUTES = {
         "establishment",
         {"get": None, "patch": ESTABLISHMENT_BODY, "delete": {}},
     ),
+    "establishment-logo": ("establishment", {"get": None, "post": {}, "delete": {}}),
     "establishment-activate": ("establishment", {"post": {}}),
     "establishment-suspend": ("establishment", {"post": {}}),
     "establishment-closure-check": ("establishment", {"get": None}),

@@ -29,6 +29,12 @@ export async function openPdf(path: string, context: Context, body?: unknown) {
   window.open(URL.createObjectURL(await response.blob()), '_blank')
 }
 
+/** Image servie par l'API, à montrer dans une page. */
+export async function imageUrl(path: string, context: Context) {
+  const response = await fetchFile(path, context)
+  return URL.createObjectURL(await response.blob())
+}
+
 /** Enregistre un fichier sous le nom donné par l'API. */
 export async function download(path: string, context: Context) {
   const response = await fetchFile(path, context)

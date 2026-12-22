@@ -22,7 +22,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from apps.socle.pdf import _amount
+from apps.socle.pdf import _amount, masthead, picture
 from apps.socle.services.languages import say
 
 
@@ -60,7 +60,8 @@ def render_confirmation(content: dict, letterhead: dict) -> bytes:
     ]
     if template.get("header"):
         story.append(Paragraph(_text(template["header"]), small))
-    story += [
+    story = [
+        *masthead(story, letterhead.get("logo")),
         Spacer(1, 6 * mm),
         Paragraph(
             f'<font color="{colour.hexval()}" size="16"><b>'
@@ -285,9 +286,14 @@ def render_registration(content: dict, letterhead: dict) -> bytes:
     document = guest["document"]
     contact = " · ".join(_text(v) for v in (hotel["phone"], hotel["email"]) if v)
     lines = [_text(hotel["address"]), contact, _text(template.get("header"))]
+    logo = letterhead.get("logo")
+    mark = [picture(logo, 34 * mm, 17 * mm)] if logo else []
+    for image in mark:
+        image.hAlign = "LEFT"
     top = Table(
         [
             [
+                *mark,
                 [
                     Paragraph(
                         _text(hotel["name"]),
@@ -308,7 +314,7 @@ def render_registration(content: dict, letterhead: dict) -> bytes:
                 ],
             ]
         ],
-        colWidths=[98 * mm, 80 * mm],
+        colWidths=[38 * mm, 66 * mm, 74 * mm] if logo else [98 * mm, 80 * mm],
     )
     top.setStyle(
         TableStyle(

@@ -342,6 +342,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/establishments/{id}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Logo imprimé sur les documents de l'établissement (décision 0044). */
+        get: operations["establishments_logo_retrieve"];
+        put?: never;
+        /** @description Logo imprimé sur les documents de l'établissement (décision 0044). */
+        post: operations["establishments_logo_create"];
+        /** @description Logo imprimé sur les documents de l'établissement (décision 0044). */
+        delete: operations["establishments_logo_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/establishments/{id}/modules": {
         parameters: {
             query?: never;
@@ -7466,6 +7485,8 @@ export interface components {
             accepted_currencies?: unknown;
             /** Format: time */
             cutover_time?: string;
+            /** Format: uuid */
+            logo_id: string | null;
             version?: number;
         };
         EstablishmentContext: {
@@ -7496,6 +7517,8 @@ export interface components {
             accepted_currencies?: unknown;
             /** Format: time */
             cutover_time?: string;
+            /** Format: uuid */
+            logo_id: string | null;
             version?: number;
             suggested_modules: string[];
         };
@@ -8017,6 +8040,10 @@ export interface components {
          * @enum {string}
          */
         LoginResultStatusEnum: "ok" | "mfa_required" | "password_change_required";
+        LogoInput: {
+            /** Format: uri */
+            file: string;
+        };
         LostItem: {
             /** Format: uuid */
             readonly id: string;
@@ -10738,6 +10765,78 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Blockers"];
                 };
+            };
+        };
+    };
+    establishments_logo_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+        };
+    };
+    establishments_logo_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["LogoInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Establishment"];
+                };
+            };
+        };
+    };
+    establishments_logo_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

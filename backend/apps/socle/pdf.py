@@ -18,6 +18,7 @@ from reportlab.lib.units import mm
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import (
     CondPageBreak,
+    Image,
     KeepInFrame,
     Paragraph,
     SimpleDocTemplate,
@@ -62,6 +63,35 @@ def _plain(value):
     return escape(value) if isinstance(value, str) else value
 
 
+def picture(logo: bytes, width, height) -> Image:
+    """Logo réduit ou agrandi pour tenir dans ce cadre, sans être déformé."""
+    image = Image(io.BytesIO(logo), mask="auto")
+    scale = min(width / image.imageWidth, height / image.imageHeight)
+    image.drawWidth, image.drawHeight = image.imageWidth * scale, image.imageHeight * scale
+    return image
+
+
+def masthead(blocks: list, logo: bytes | None) -> list:
+    """Haut d'une page A4 : l'expéditeur à gauche, son logo à droite s'il en a un."""
+    if not logo:
+        return blocks
+    image = picture(logo, 48 * mm, 20 * mm)
+    image.hAlign = "RIGHT"
+    # Largeur du cadre : la page, moins les marges de 18 mm et les 6 points de chaque côté.
+    top = Table([[blocks, image]], colWidths=[A4[0] - 88 * mm - 12, 52 * mm])
+    top.setStyle(
+        TableStyle(
+            [
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("ALIGN", (1, 0), (1, 0), "RIGHT"),
+                *[(f"{side}PADDING", (0, 0), (-1, -1), 0) for side in ("LEFT", "RIGHT", "TOP")],
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+            ]
+        )
+    )
+    return [top]
+
+
 def _quantity(value) -> str:
     return f"{Decimal(value).normalize():f}"
 
@@ -88,7 +118,7 @@ def _rows(invoice):
     return lines, totals
 
 
-def render_invoice(invoice, template: dict, *, sample: bool = False) -> bytes:
+def render_invoice(invoice, template: dict, *, logo=None, sample: bool = False) -> bytes:
     styles = getSampleStyleSheet()
     small = styles["BodyText"].clone("small", fontSize=8, leading=10)
     colour = colors.HexColor(template.get("color") or "#1f2937")
@@ -114,7 +144,7 @@ def render_invoice(invoice, template: dict, *, sample: bool = False) -> bytes:
     issuer += [f"{i.get('type')} : {i.get('value')}" for i in legal.get("identifiers", [])]
     if template.get("header"):
         issuer.append(template["header"])
-    story.append(Paragraph("<br/>".join(issuer), styles["BodyText"]))
+    story += masthead([Paragraph("<br/>".join(issuer), styles["BodyText"])], logo)
     story.append(Spacer(1, 6 * mm))
 
     title = f"{both(*TITLES.get(invoice.kind, ('PIÈCE', 'DOCUMENT')))} N° {invoice.number}"
@@ -269,6 +299,7 @@ KIND_LABELS = {
 def render_receipt(payment) -> bytes:
     """Reçu d'encaissement (section 8) : émetteur, client, moyen, montant, affectations."""
     from apps.core.models import LegalEntity
+    from apps.core.services import logos
 
     from .services import invoices
 
@@ -290,7 +321,11 @@ def render_receipt(payment) -> bytes:
     issuer = [f"<b>{legal.get('legal_name', '')}</b> – {legal.get('legal_form', '')}"]
     issuer.append(legal.get("address", ""))
     issuer += [f"{i.get('type')} : {i.get('value')}" for i in legal.get("identifiers", [])]
-    story = [Paragraph("<br/>".join(issuer), styles["BodyText"]), Spacer(1, 6 * mm)]
+    story = masthead(
+        [Paragraph("<br/>".join(issuer), styles["BodyText"])],
+        logos.read(payment.establishment.logo_id),
+    )
+    story.append(Spacer(1, 6 * mm))
     story.append(
         Paragraph(
             f'<font size="16"><b>{both("REÇU", "RECEIPT")} N° {payment.number}</b></font>',
@@ -410,7 +445,8 @@ def render_reminder(content: dict, letterhead: dict) -> bytes:
     story = [Paragraph("<br/>".join(v for v in sender if v), body)]
     if template.get("header"):
         story.append(Paragraph(template["header"].replace("\n", "<br/>"), small))
-    story += [
+    story = [
+        *masthead(story, letterhead.get("logo")),
         Spacer(1, 6 * mm),
         Paragraph(
             f"<b>{customer['name']}</b><br/>{say(lang, 'Client', 'Customer')} {customer['number']}",
@@ -545,7 +581,8 @@ def render_statement(content: dict, letterhead: dict) -> bytes:
     story = [Paragraph("<br/>".join(v for v in sender if v), body)]
     if template.get("header"):
         story.append(Paragraph(template["header"].replace("\n", "<br/>"), small))
-    story += [
+    story = [
+        *masthead(story, letterhead.get("logo")),
         Spacer(1, 6 * mm),
         Paragraph(
             f"<b>{customer['name']}</b><br/>{say(lang, 'Client', 'Customer')} {customer['number']}",
@@ -712,7 +749,7 @@ def render_cash_report(content: dict, letterhead: dict) -> bytes:
     else:
         facts.append("<b>Pas encore validée par un responsable</b>")
     story = [
-        Paragraph("<br/>".join(v for v in sender if v), body),
+        *masthead([Paragraph("<br/>".join(v for v in sender if v), body)], letterhead.get("logo")),
         Spacer(1, 6 * mm),
         Paragraph(f'<font color="{colour.hexval()}" size="16"><b>{title}</b></font>', body),
         Spacer(1, 2 * mm),
@@ -869,7 +906,18 @@ def render_gift_card(content: dict, letterhead: dict) -> bytes:
         line(f"<b>{hotel['name']}</b>", 13, on_colour, after=1.5),
         line(say(lang, "Bon cadeau", "Gift voucher"), 26, on_colour, "Times-Italic"),
     ]
-    put(top, margin + 6 * mm, height - margin - band, inner - 12 * mm, band)
+    side = 0
+    if letterhead.get("logo"):
+        # Sur un cartouche blanc : un logo se lit rarement sur une bande de couleur.
+        image = picture(letterhead["logo"], 38 * mm, 18 * mm)
+        plate = image.drawWidth + 6 * mm
+        x, y = margin + 5 * mm, height - margin - band + 4 * mm
+        page.setFillColor(colors.white)
+        page.roundRect(x, y, plate, band - 8 * mm, 2 * mm, stroke=0, fill=1)
+        image.drawOn(page, x + 3 * mm, y + (band - 8 * mm - image.drawHeight) / 2)
+        side = plate + 5 * mm
+    # Le titre reste centré sur le bon, avec ou sans logo.
+    put(top, margin + 6 * mm + side, height - margin - band, inner - 12 * mm - 2 * side, band)
 
     middle = []
     if content["to"]:

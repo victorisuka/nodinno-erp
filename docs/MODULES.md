@@ -40,7 +40,7 @@ Fin de souscription : 30 jours de lecture seule, puis inactif (calculé à la le
 | Tenant et isolation | Organisations, contexte de requête, RLS | `organisations`, `context.py`, `tenant.py` |
 | Identité | Comptes, connexion, double authentification TOTP, invitations, mots de passe, sessions | `accounts`, `identity`, `mfa`, `tokens`, `sessions`, `users` |
 | Droits | Catalogue des permissions, rôles, affectations, droit détenu et droit effectif, protection contre l'élévation | `roles`, `rights` |
-| Structure | Entités juridiques, établissements (brouillon, actif, suspendu, fermé) | `legal_entities`, `establishments` |
+| Structure | Entités juridiques, établissements (brouillon, actif, suspendu, fermé), logo des documents | `legal_entities`, `establishments`, `logos` (décision 0044) |
 | Modules | Souscriptions, activation et désactivation par établissement | `modules` |
 | Paramètres | Valeurs plateforme / organisation / établissement, verrous, règles de sécurité qui ne s'assouplissent pas, secrets chiffrés | `parameters` |
 | Numérotation | Compteurs par établissement, type et exercice, pris dans la transaction | `sequences` |

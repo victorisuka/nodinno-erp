@@ -497,6 +497,8 @@ def _finalize(invoice, day, entity, backdate_reason="") -> Invoice:
     invoice.due_date = day + datetime.timedelta(days=days)
     invoice.customer_snapshot = _snapshot_customer(customer)
     invoice.legal_snapshot = _snapshot_entity(entity)
+    if establishment.logo_id:  # Figé avec le reste : changer de logo ne change pas la pièce.
+        invoice.legal_snapshot["logo_id"] = str(establishment.logo_id)
     _choose_template(invoice)
     invoice.certification_status = (
         Invoice.Certification.PENDING
@@ -605,7 +607,7 @@ def retry_certification(invoice_id) -> Invoice:
 
 def render_pdf(invoice_id) -> Invoice:
     """Généré une fois puis conservé : réimprimer renvoie ce fichier (RG-DOC-01)."""
-    from apps.core.services import files
+    from apps.core.services import files, logos
 
     from .. import pdf
 
@@ -619,7 +621,11 @@ def render_pdf(invoice_id) -> Invoice:
             language=invoice.template_language or invoice.language,
             version=invoice.template_version,
         ).first()
-        content = pdf.render_invoice(invoice, template.content if template else {})
+        content = pdf.render_invoice(
+            invoice,
+            template.content if template else {},
+            logo=logos.read(invoice.legal_snapshot.get("logo_id")),
+        )
         stored = files.store(content, name=f"{invoice.number}.pdf", content_type="application/pdf")
         invoice.pdf = stored
         invoice.pdf_status = Invoice.PdfStatus.READY

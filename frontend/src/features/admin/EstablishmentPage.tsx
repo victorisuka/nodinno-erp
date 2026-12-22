@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { ApiError } from '@/api/client'
@@ -13,6 +15,7 @@ import {
   EstablishmentSequences,
   EstablishmentSettings,
 } from '@/features/settings/EstablishmentSections'
+import { imageUrl, upload } from '@/features/socle/billing'
 import { AdminPage } from './shared'
 
 /** E17 : fiche établissement (général, cycle de vie, modules). */
@@ -30,6 +33,7 @@ export function EstablishmentPage() {
       {establishment.data && (
         <>
           <General key={establishment.data.version} establishment={establishment.data} />
+          <DocumentLogo establishment={establishment.data} />
           <Lifecycle establishment={establishment.data} />
           <Modules establishment={establishment.data} />
           <EstablishmentSettings id={establishment.data.id} />
@@ -95,6 +99,67 @@ function General({ establishment }: { establishment: Establishment }) {
         </Form>
       </fieldset>
       {save.isSuccess && <p role="status">{t('establishment.saved')}</p>}
+    </section>
+  )
+}
+
+/** Logo imprimé sur les documents (0044). */
+function DocumentLogo({ establishment }: { establishment: Establishment }) {
+  const { t } = useTranslation()
+  const { can, organisationId } = useOrganisation()
+  const queryClient = useQueryClient()
+  const [error, setError] = useState<unknown>(null)
+  const [busy, setBusy] = useState(false)
+  const path = `establishments/${establishment.id}/logo`
+  const context = { organisationId, establishmentId: null }
+  const shown = useQuery({
+    queryKey: ['logo', organisationId, establishment.logo_id],
+    queryFn: () => imageUrl(path, context),
+    enabled: !!establishment.logo_id,
+    staleTime: Infinity,
+  })
+  const remove = useOrgMutation(() => ({ path, method: 'DELETE' }))
+  const editable = establishment.status !== 'ferme' && can('establishment.edit')
+  async function send(file: File) {
+    setBusy(true)
+    setError(null)
+    remove.reset()
+    const form = new FormData()
+    form.append('file', file)
+    try {
+      await upload(path, context, form)
+      await queryClient.invalidateQueries({ queryKey: ['org', organisationId] })
+    } catch (e) {
+      setError(e)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <section className="space-y-2">
+      <h2 className="text-lg font-medium">{t('establishment.logo.title')}</h2>
+      <p className="text-sm">{t('establishment.logo.help')}</p>
+      {establishment.logo_id && shown.data && (
+        <img src={shown.data} alt={t('establishment.logo.alt', { name: establishment.name })}
+          className="max-h-24 max-w-60 rounded border border-neutral-300 bg-white p-2" />
+      )}
+      {!establishment.logo_id && <p>{t('establishment.logo.none')}</p>}
+      <ErrorMessage error={error ?? shown.error ?? remove.error} />
+      {editable && (
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="text-sm">
+            {t(establishment.logo_id ? 'establishment.logo.replace' : 'establishment.logo.choose')}{' '}
+            <input type="file" accept="image/png,image/jpeg" disabled={busy}
+              className="file:mx-2 file:cursor-pointer file:rounded-md file:border file:border-neutral-300 file:bg-white file:px-3 file:py-2 file:font-medium"
+              onChange={(e) => { const file = e.target.files?.[0]; if (file) void send(file); e.target.value = '' }} />
+          </label>
+          {establishment.logo_id && (
+            <Button disabled={remove.isPending} onClick={() => {
+              if (window.confirm(t('establishment.logo.confirmRemove'))) remove.mutate(undefined)
+            }}>{t('establishment.logo.remove')}</Button>
+          )}
+        </div>
+      )}
     </section>
   )
 }

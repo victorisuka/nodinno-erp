@@ -20,5 +20,5 @@
 | Sujet | Suite |
 |---|---|
 | Envoi du bon par e-mail | à planifier si demandé |
-| Logo ou image de l'hôtel | avec les modèles de documents, si demandé |
+| Logo ou image de l'hôtel | fait : 0044 |
 | Code à scanner | à planifier si demandé |

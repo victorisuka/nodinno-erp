@@ -615,6 +615,90 @@ paths:
               schema:
                 $ref: '#/components/schemas/Blockers'
           description: ''
+  /api/v1/establishments/{id}/logo:
+    get:
+      operationId: establishments_logo_retrieve
+      description: Logo imprimé sur les documents de l'établissement (décision 0044).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - establishments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '204':
+          description: No response body
+    post:
+      operationId: establishments_logo_create
+      description: Logo imprimé sur les documents de l'établissement (décision 0044).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - establishments
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LogoInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Establishment'
+          description: ''
+    delete:
+      operationId: establishments_logo_destroy
+      description: Logo imprimé sur les documents de l'établissement (décision 0044).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - establishments
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/establishments/{id}/modules:
     get:
       operationId: establishments_modules_list
@@ -16096,6 +16180,10 @@ components:
         cutover_time:
           type: string
           format: time
+        logo_id:
+          type: string
+          format: uuid
+          nullable: true
         version:
           type: integer
           maximum: 2147483647
@@ -16104,6 +16192,7 @@ components:
       - code
       - id
       - legal_entity_id
+      - logo_id
       - name
       - parent_id
     EstablishmentContext:
@@ -16173,6 +16262,10 @@ components:
         cutover_time:
           type: string
           format: time
+        logo_id:
+          type: string
+          format: uuid
+          nullable: true
         version:
           type: integer
           maximum: 2147483647
@@ -16185,6 +16278,7 @@ components:
       - code
       - id
       - legal_entity_id
+      - logo_id
       - name
       - parent_id
       - suggested_modules
@@ -17508,6 +17602,14 @@ components:
         * `ok` - ok
         * `mfa_required` - mfa_required
         * `password_change_required` - password_change_required
+    LogoInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+      required:
+      - file
     LostItem:
       type: object
       properties:

@@ -779,3 +779,28 @@ test('une réservation déjà faite rejoint un groupe, une chambre cochée en so
   fireEvent.click(screen.getByRole('button', { name: 'Retirer 1 chambre du groupe' }))
   await vi.waitFor(() => expect(sent('/detach')).toEqual([{ reservation_ids: ['b'], override_reason: '', accept_over_limit: false }]))
 })
+
+test('le logo d’un établissement se choisit, se voit et se retire', async () => {
+  URL.createObjectURL = () => 'blob:logo'
+  const hotel = {
+    id: 'e1', code: 'HTL', name: 'Hôtel du Lac', type: 'hotel', status: 'actif', legal_entity_id: 'l1', parent_id: null,
+    address: '', phone: '', email: '', timezone: 'UTC', language: 'fr', main_currency: 'USD', accepted_currencies: ['USD'],
+    cutover_time: '06:00:00', logo_id: null as string | null, version: 1,
+  }
+  open('/etablissements/e1', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, { ...context(), permissions: ['establishment.view', 'establishment.edit'] }],
+    'GET /api/v1/establishments/e1': [200, hotel],
+    'POST /api/v1/establishments/e1/logo': [200, hotel],
+    'GET /api/v1/establishments/e1/logo': [200, {}],
+    'DELETE /api/v1/establishments/e1/logo': [200, hotel],
+  })
+  const input = await screen.findByLabelText('Choisir le logo')
+  hotel.logo_id = 'f1'
+  fireEvent.change(input, { target: { files: [new File(['x'], 'logo.png', { type: 'image/png' })] } })
+  expect(((await screen.findByAltText('Logo de Hôtel du Lac')) as HTMLImageElement).src).toBe('blob:logo')
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  hotel.logo_id = null
+  fireEvent.click(screen.getByRole('button', { name: 'Retirer le logo' }))
+  expect(await screen.findByText('Aucun logo.')).toBeTruthy()
+})

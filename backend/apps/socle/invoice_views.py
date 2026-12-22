@@ -19,7 +19,7 @@ from rest_framework.response import Response
 
 from apps.core.models import LegalEntity
 from apps.core.pagination import DefaultPagination
-from apps.core.services import audit, files
+from apps.core.services import audit, files, logos
 
 from . import pdf
 from .models import ApprovalRequest, BillingGroup, DocumentTemplate, Invoice, InvoiceLine
@@ -573,7 +573,7 @@ class TemplatePreviewView(SocleView):
             kind="facture",
             number="EXEMPLE-0001",
             language=languages.code(data.get("language")),
-            currency=self.situation_currency(),
+            currency=self.establishment().main_currency or "USD",
             issue_date=datetime.date.today(),
             due_date=datetime.date.today() + datetime.timedelta(days=30),
             legal_snapshot=invoices._snapshot_entity(entity),
@@ -583,14 +583,14 @@ class TemplatePreviewView(SocleView):
                 "tax_identifiers": [],
             },
         )
-        content = pdf.render_invoice(sample, dict(data["content"]), sample=True)
+        logo = logos.read(self.establishment().logo_id)
+        content = pdf.render_invoice(sample, dict(data["content"]), logo=logo, sample=True)
         return HttpResponse(content, content_type="application/pdf")
 
-    def situation_currency(self) -> str:
+    def establishment(self):
         from apps.core.models import Establishment
 
-        establishment = Establishment.objects.get(pk=self.establishment_id)
-        return establishment.main_currency or "USD"
+        return Establishment.objects.get(pk=self.establishment_id)
 
 
 class CreditLineInput(serializers.Serializer):

@@ -65,7 +65,7 @@ Tests : `test_isolation.py` (SQL sans contexte : aucune ligne), `test_cross_acce
 | `core_membership` | Adhésion d'une personne à une organisation (identifiant local, statut, validité) | → user |
 | `core_invitation` | Invitation à usage unique (72 h, empreinte du jeton) | → membership |
 | `core_legalentity` | Entité juridique : raison sociale, identifiants, devise comptable, début d'exercice | — |
-| `core_establishment` | Établissement : code, type, statut, devise principale et acceptées, heure de bascule, parent | → legalentity, → establishment |
+| `core_establishment` | Établissement : code, type, statut, devise principale et acceptées, heure de bascule, parent, logo | → legalentity, → establishment, → storedfile |
 
 ### Modules, droits, paramètres
 

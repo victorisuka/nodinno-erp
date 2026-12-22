@@ -1,12 +1,15 @@
 """Établissements, modules et démarrage de l'organisation (spécifications CORE, 12.3 et 12.4)."""
 
+from django.http import HttpResponse
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
 from . import catalogue, manifest
 from .models import Establishment
-from .services import establishments, modules
+from .services import establishments, logos, modules
 from .services.rights import EVERYWHERE
 from .tenant import HEADER, TenantAPIView
 
@@ -20,6 +23,7 @@ STRUCTURE = {"code", "type", "legal_entity_id", "parent_id"}
 class EstablishmentSerializer(serializers.ModelSerializer):
     legal_entity_id = serializers.UUIDField()
     parent_id = serializers.UUIDField(allow_null=True)
+    logo_id = serializers.UUIDField(allow_null=True)
 
     class Meta:
         model = Establishment
@@ -39,6 +43,7 @@ class EstablishmentSerializer(serializers.ModelSerializer):
             "main_currency",
             "accepted_currencies",
             "cutover_time",
+            "logo_id",
             "version",
         ]
 
@@ -193,6 +198,41 @@ class EstablishmentDetailView(TenantAPIView):
     def delete(self, request, pk):
         establishments.delete(pk)
         return Response(status=204)
+
+
+class LogoInput(serializers.Serializer):
+    file = serializers.FileField()
+
+
+@header
+class EstablishmentLogoView(TenantAPIView):
+    """Logo imprimé sur les documents de l'établissement (décision 0044)."""
+
+    required = {
+        "GET": "establishment.view",
+        "POST": "establishment.edit",
+        "DELETE": "establishment.edit",
+    }
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(responses={(200, "image/png"): OpenApiTypes.BINARY, 204: None})
+    def get(self, request, pk):
+        content = logos.read(self.in_perimeter(pk, "establishment.view").logo_id)
+        if content is None:
+            return Response(status=204)  # Pas encore de logo.
+        return HttpResponse(content, content_type="image/png")
+
+    @extend_schema(request={"multipart/form-data": LogoInput}, responses=EstablishmentSerializer)
+    def post(self, request, pk):
+        self.in_perimeter(pk, "establishment.edit")
+        upload = valid(LogoInput, request)["file"]
+        establishment = logos.save(pk, upload.read(logos.MAX_BYTES + 1))
+        return Response(EstablishmentSerializer(establishment).data)
+
+    @extend_schema(responses=EstablishmentSerializer)
+    def delete(self, request, pk):
+        self.in_perimeter(pk, "establishment.edit")
+        return Response(EstablishmentSerializer(logos.remove(pk)).data)
 
 
 class _Lifecycle(TenantAPIView):

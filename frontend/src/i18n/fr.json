@@ -257,6 +257,16 @@
     "cutover": "Heure de bascule de la journée",
     "saved": "Établissement enregistré.",
     "needEntity": "Créez d'abord une entité juridique :",
+    "logo": {
+      "title": "Logo des documents",
+      "help": "Imprimé sur les confirmations, factures, reçus, relevés, relances, fiches d'enregistrement, bons cadeaux et rapports de caisse. Image PNG ou JPEG de 2 Mo au plus, lisible sur fond blanc. Les factures déjà émises ne changent pas.",
+      "alt": "Logo de {{name}}",
+      "none": "Aucun logo.",
+      "choose": "Choisir le logo",
+      "replace": "Remplacer le logo",
+      "remove": "Retirer le logo",
+      "confirmRemove": "Retirer le logo des prochains documents ?"
+    },
     "lifecycle": "Cycle de vie",
     "blockers": "La fermeture est impossible pour l'instant :",
     "suggested": "Modules proposés pour ce type : {{list}}.",

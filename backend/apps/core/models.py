@@ -311,6 +311,9 @@ class Establishment(TenantModel):
     accepted_currencies = models.JSONField(default=list, blank=True)
     # Début de la journée d'exploitation (RG-ETB-09).
     cutover_time = models.TimeField(default=datetime.time(6, 0))
+    logo = models.ForeignKey(
+        "StoredFile", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
     version = models.PositiveIntegerField(default=1)
 
     class Meta:
