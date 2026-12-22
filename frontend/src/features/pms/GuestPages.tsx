@@ -81,7 +81,7 @@ export function LostItemsPage() {
     <AdminPage title={title} error={list.error}>
       {canHere('lost_item.report') && <Button onClick={() => setAdding(!adding)}>{t(adding ? 'common.cancel' : 'lostItems.add')}</Button>}
       {adding && <LostItemForm onDone={() => setAdding(false)} />}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-3">
         <Select label={t('booking.status')} value={status} onChange={(e) => setStatus(e.target.value)}>
           {['garde', 'restitue', 'jete'].map((s) => <option key={s} value={s}>{t(`lostItems.statuses.${s}`)}</option>)}
         </Select>

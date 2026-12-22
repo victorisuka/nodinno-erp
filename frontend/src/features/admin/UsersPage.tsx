@@ -17,12 +17,13 @@ export function UsersPage() {
   const users = useOrgQuery<UserPage>(`users?${query}`)
 
   return (
-    <AdminPage title={t('admin.users')} loading={users.isPending} error={users.error}>
-      {can('user.create') && can('role.assign') && (
-        <Button onClick={() => setCreating(!creating)}>
+    <AdminPage title={t('admin.users')} loading={users.isPending} error={users.error}
+      actions={can('user.create') && can('role.assign') && (
+        <Button variant={creating ? 'secondary' : 'primary'} onClick={() => setCreating(!creating)}>
           {t(creating ? 'common.cancel' : 'admin.newUser')}
         </Button>
       )}
+    >
       {creating && <NewUser />}
       <Field
         label={t('admin.search')}

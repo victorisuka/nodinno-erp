@@ -14,8 +14,8 @@ type Issue = Schemas['Issue']
 
 const CLEAN: Record<string, string> = {
   sale: 'border-red-500 bg-red-50',
-  propre: 'border-amber-500 bg-amber-50',
-  inspectee: 'border-emerald-600 bg-emerald-50',
+  propre: 'border-brand-300 bg-brand-50',
+  inspectee: 'border-brand-700 bg-brand-100',
 }
 
 function NeedEstablishment({ title }: { title: string }) {
@@ -181,12 +181,12 @@ function TaskCard({ task }: { task: Task }) {
       </p>
       <p>{t(`housekeeping.statuses.${task.status}`)}{dnd && ` · ${t('housekeeping.badges.dnd')}`}</p>
       {task.requests && <p className="whitespace-pre-line italic">{t('housekeeping.requests', { text: task.requests })}</p>}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-3">
         {task.status === 'a_faire' && (
-          <Button className="py-4 text-lg" disabled={step.isPending || dnd} onClick={() => step.mutate('start')}>{t('housekeeping.start')}</Button>
+          <Button variant="primary" className="py-4 text-lg" disabled={step.isPending || dnd} onClick={() => step.mutate('start')}>{t('housekeeping.start')}</Button>
         )}
         {task.status !== 'terminee' && (
-          <Button className="py-4 text-lg" disabled={step.isPending} onClick={() => step.mutate('finish')}>{t('housekeeping.finish')}</Button>
+          <Button variant="primary" className="py-4 text-lg" disabled={step.isPending} onClick={() => step.mutate('finish')}>{t('housekeeping.finish')}</Button>
         )}
         <Button className="py-4 text-lg" onClick={ask}>{t('housekeeping.report')}</Button>
         {canHere('lost_item.report') && (

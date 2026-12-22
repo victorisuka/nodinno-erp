@@ -1,0 +1,84 @@
+import type { IconName } from '@/components/Icon'
+import type { MenuGroup } from '@/features/admin/api'
+
+/**
+ * Habillage du menu : une icône et une rubrique par écran. Les droits et la liste des écrans
+ * viennent toujours du serveur ; un écran absent d'ici s'affiche quand même, sans rubrique.
+ */
+const LOOK: Record<string, [IconName, string?]> = {
+  '/aujourdhui': ['today', 'reception'],
+  '/planning': ['calendar', 'reception'],
+  '/reservations': ['key', 'reception'],
+  '/disponibilite': ['search', 'reception'],
+  '/groupes': ['group', 'reception'],
+  '/liste-attente': ['hourglass', 'reception'],
+  '/prix': ['tag', 'reception'],
+  '/vigilance': ['shield', 'reception'],
+  '/menage': ['sparkle', 'floors'],
+  '/mes-taches': ['checklist', 'floors'],
+  '/signalements': ['wrench', 'floors'],
+  '/objets-trouves': ['box', 'floors'],
+  '/cloture': ['moon', 'steering'],
+  '/rapports': ['chart', 'steering'],
+  '/agences': ['briefcase', 'steering'],
+  '/chambres': ['bed', 'setup'],
+  '/types-chambres': ['grid', 'setup'],
+  '/tarifs': ['percent', 'setup'],
+  '/clients': ['user', 'customers'],
+  '/clients/doublons': ['group', 'customers'],
+  '/bons-cadeaux': ['gift', 'customers'],
+  '/factures': ['invoice', 'billing'],
+  '/relances': ['mail', 'billing'],
+  '/approbations': ['check', 'billing'],
+  '/caisse': ['register', 'money'],
+  '/encaissements': ['wallet', 'money'],
+  '/remboursements': ['history', 'money'],
+  '/caisses-a-valider': ['checklist', 'money'],
+  '/rapprochement': ['link', 'money'],
+  '/modeles-documents': ['document', 'setup'],
+  '/moyens-paiement': ['wallet', 'setup'],
+  '/taxes': ['percent', 'setup'],
+  '/devises': ['coins', 'setup'],
+  '/etablissements': ['building'],
+  '/entites': ['briefcase'],
+  '/modules': ['grid'],
+  '/utilisateurs': ['group'],
+  '/roles': ['shield'],
+  '/parametres': ['settings'],
+  '/organisation': ['building'],
+  '/journal': ['history'],
+  '/evenements': ['bell'],
+  '/support': ['wrench'],
+  '/console/organisations': ['building'],
+  '/console/personnel': ['group'],
+  '/console/catalogue': ['grid'],
+  '/console/parametres': ['settings'],
+  '/console/audit': ['history'],
+}
+const SECTIONS = ['reception', 'floors', 'steering', 'customers', 'billing', 'money', 'setup']
+
+export const iconOf = (route: string): IconName => LOOK[route]?.[0] ?? 'document'
+
+/** L'exploitation d'abord, l'administration en dernier. */
+export function orderGroups(groups: MenuGroup[]) {
+  const rank = (module: string) => (module === 'core' ? 2 : module === 'socle' ? 1 : 0)
+  return [...groups].sort((a, b) => rank(a.module) - rank(b.module))
+}
+
+/** Écrans d'un module rangés par rubrique, dans l'ordre du serveur à l'intérieur de chacune. */
+export function sectionsOf(items: MenuGroup['items']) {
+  return [...SECTIONS, undefined]
+    .map((section) => ({ section, items: items.filter((item) => LOOK[item.route]?.[1] === section) }))
+    .filter((entry) => entry.items.length > 0)
+}
+
+/** L'écran du menu auquel appartient l'adresse : le plus précis l'emporte. */
+export function currentRoute(groups: MenuGroup[], pathname: string) {
+  return groups
+    .flatMap((group) => group.items.map((item) => item.route))
+    .filter((route) => pathname === route || pathname.startsWith(`${route}/`))
+    .sort((a, b) => b.length - a.length)[0]
+}
+
+/** Recherche sans accents ni majuscules. */
+export const plain = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()

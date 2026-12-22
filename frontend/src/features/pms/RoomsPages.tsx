@@ -195,7 +195,7 @@ function RoomSheet({ room }: { room: Room }) {
 
       {canHere('room.edit') && (
         <>
-          <Button className={room.status === 'active' ? 'bg-red-800' : ''}
+          <Button variant={room.status === 'active' ? 'danger' : 'secondary'}
             onClick={() => { if (room.status !== 'active' || window.confirm(t('pms.confirmArchive', { number: room.number }))) archive.mutate() }}>
             {t(room.status === 'active' ? 'pms.archive' : 'pms.reactivate')}
           </Button>

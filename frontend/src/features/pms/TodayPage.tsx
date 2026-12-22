@@ -28,12 +28,13 @@ export function TodayPage() {
   const rows = (data?.[tab] ?? []).filter((r) => !type || r.room_type_code === type)
   const types = [...new Set(TABS.flatMap((k) => data?.[k] ?? []).map((r) => r.room_type_code))].sort()
   return (
-    <AdminPage title={t('menu.pms.today')} loading={lists.isPending} error={lists.error}>
-      {data && <p>{t('stay.operatingDate', { date: data.date })}</p>}
-      <div role="tablist" className="flex flex-wrap gap-2 print:hidden">
+    <AdminPage title={t('menu.pms.today')} loading={lists.isPending} error={lists.error}
+      subtitle={data && t('stay.operatingDate', { date: data.date })}
+      actions={<Button onClick={() => window.print()}>{t('stay.print')}</Button>}>
+      <div role="tablist" className="tabs print:hidden">
         {TABS.map((key) => (
           <button key={key} type="button" role="tab" aria-selected={tab === key}
-            className={`rounded border px-3 py-1 ${tab === key ? 'bg-neutral-900 text-white' : ''}`}
+            className="tab"
             onClick={() => setTab(key)}>
             {t(`stay.lists.${key}`)} ({data?.[key].length ?? 0})
           </button>
@@ -44,7 +45,6 @@ export function TodayPage() {
           <option value="">{t('common.all')}</option>
           {types.map((code) => <option key={code} value={code}>{code}</option>)}
         </Select>
-        <Button onClick={() => window.print()}>{t('stay.print')}</Button>
       </div>
       {rows.length === 0 && <p>{t('stay.emptyList')}</p>}
       <ul className="divide-y">
@@ -59,7 +59,7 @@ export function TodayPage() {
                     <CheckInPanel reservation={r} onDone={() => setOpen('')} />
                   </div>
                 )
-                : <Button className="print:hidden" onClick={() => setOpen(r.id)}>{t('stay.checkIn')}</Button>
+                : <Button variant="primary" className="print:hidden" onClick={() => setOpen(r.id)}>{t('stay.checkIn')}</Button>
             )}
             {tab === 'departures' && canHere('stay.check_out') && <CheckOutButton reservation={r} />}
           </li>

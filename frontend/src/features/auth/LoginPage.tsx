@@ -26,7 +26,7 @@ export function LoginPage() {
 
   if (needsCode) {
     return (
-      <Page title={t('mfa.title')}>
+      <Page title={t('mfa.title')} brand>
         <Form
           key="code"
           onSubmit={(values) => submit.mutate({ path: 'auth/mfa/verify', values })}
@@ -41,7 +41,7 @@ export function LoginPage() {
   }
 
   return (
-    <Page title={t('login.title')}>
+    <Page title={t('login.title')} brand>
       <Form
         key={local ? 'local' : 'email'}
         onSubmit={(values) => submit.mutate({ path: 'auth/login', values })}

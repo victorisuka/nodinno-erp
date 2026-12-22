@@ -91,7 +91,7 @@ function MergeForm({ pair }: { pair: Pair }) {
       </table>
       <p className="text-sm">{t('merge.effect', { drop: drop.number })}</p>
       <ErrorMessage error={merge.error} />
-      <Button className="bg-red-800" disabled={merge.isPending}
+      <Button variant="danger" disabled={merge.isPending}
         onClick={() => { if (window.confirm(t('merge.confirm', { drop: drop.number, keep: keep.number }))) merge.mutate() }}>
         {t('merge.do')}
       </Button>

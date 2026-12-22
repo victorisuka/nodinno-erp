@@ -519,3 +519,37 @@ test('le détail de santé ne se lit que sur demande', async () => {
   expect(screen.queryByText('Allergie aux plumes')).toBeNull()
   expect(revealed()).toHaveLength(1)
 })
+
+test('le tableau de bord ne montre que ce que la personne peut lire, dans le format de date réglé', async () => {
+  const here = {
+    ...context(),
+    date_format: 'YYYY-MM-DD',
+    menus: [menu('pms', ['menu.pms.today', '/aujourdhui'], ['menu.pms.closure', '/cloture'])],
+    establishment: { id: 'e1', permissions: ['reservation.view', 'closure.run'], modules: { pms: 'actif' } },
+  }
+  const row = {
+    id: 'a', number: 'RES-1', status: 'confirmee', customer_name: 'Awa Diallo', room_type_code: 'DBL', room_id: null,
+    room_number: null, arrival: '2030-01-01', departure: '2030-01-03', nights_count: 2, adults: 2, children_ages: [],
+    balance: null, pre_registered: true, care_instructions: [], watchlist: 'aucune', guest_requests: '', expected_arrival_time: null,
+  }
+  open('/', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, { ...context(), date_format: 'DD/MM/YYYY' }],
+    'GET /api/v1/me/context @e1': [200, here],
+    'GET /api/v1/pms/today @e1': [200, { date: '2030-01-01', arrivals: [row], departures: [], in_house: [], no_shows: [] }],
+    'GET /api/v1/pms/closure/check @e1': [200, { day: '2030-01-01', clock_day: '2030-01-02', blockers: [], warnings: [] }],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: /Hôtel Kinshasa/ }))
+  expect(await screen.findByRole('heading', { name: 'Hôtel Kinshasa' })).toBeTruthy()
+  expect(await screen.findByRole('cell', { name: 'Awa Diallo' })).toBeTruthy()
+  expect(await screen.findByRole('link', { name: /attend sa clôture/ })).toBeTruthy()
+  expect(screen.getByRole('link', { name: '1 pré-enregistrement à vérifier' })).toBeTruthy()
+  // Ni rapport, ni ménage, ni facture : aucun droit, donc ni carte ni appel.
+  expect(screen.queryByText('État des chambres')).toBeNull()
+  expect(vi.mocked(fetch).mock.calls.some(([url]) => /closures|board|invoices/.test(String(url)))).toBe(false)
+  // La recherche d'écran mène à l'écran trouvé, au format de date de l'établissement.
+  const search = screen.getByLabelText('Rechercher un écran')
+  fireEvent.change(search, { target: { value: 'aujourd' } })
+  fireEvent.keyDown(search, { key: 'Enter' })
+  expect(await screen.findByText("Journée d'exploitation du 2030-01-01")).toBeTruthy()
+})

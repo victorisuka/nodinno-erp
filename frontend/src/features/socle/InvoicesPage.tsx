@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import type { components } from '@/api/schema'
-import { Button, ErrorMessage, Field } from '@/components/ui'
+import { Badge, Button, ErrorMessage, Field, type Tone } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { amount } from './billing'
@@ -13,6 +13,8 @@ type Invoice = components['schemas']['Invoice']
 type Continuity = components['schemas']['Continuity']
 type CustomerRow = components['schemas']['CustomerRow']
 type Page = { count: number; next: string | null; results: Row[] }
+
+const TONES: Record<string, Tone> = { emise: 'info', partiellement_reglee: 'warning', soldee: 'good' }
 
 /** E45 : liste des factures, filtres, retard, rapport de continuité. */
 export function InvoicesPage() {
@@ -36,12 +38,12 @@ export function InvoicesPage() {
     )
   }
   return (
-    <AdminPage title={t('menu.socle.invoices')} loading={list.isPending} error={list.error}>
-      {canHere('invoice.create') && (
-        <Button onClick={() => setCreating(!creating)}>{t(creating ? 'common.cancel' : 'invoices.new')}</Button>
-      )}
+    <AdminPage title={t('menu.socle.invoices')} loading={list.isPending} error={list.error}
+      actions={canHere('invoice.create') && (
+        <Button variant={creating ? 'secondary' : 'primary'} onClick={() => setCreating(!creating)}>{t(creating ? 'common.cancel' : 'invoices.new')}</Button>
+      )}>
       {creating && <NewInvoice />}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-3">
         <Select label={t('customers.status')} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }}>
           <option value="">{t('common.all')}</option>
           {['brouillon', 'emise', 'partiellement_reglee', 'soldee', 'annulee'].map((s) => (
@@ -62,14 +64,16 @@ export function InvoicesPage() {
       <ul className="divide-y">
         {list.data?.results.map((row) => (
           <li key={row.id} className="py-2">
+            <span className="float-right ml-3 space-x-1.5">
+              {row.overdue && <Badge tone="critical">{t('invoices.overdue')}</Badge>}
+              <Badge tone={TONES[row.status ?? '']}>{t(`invoices.statuses.${row.status}`)}</Badge>
+            </span>
             <Link to={`/factures/${row.id}`} className="underline">
               {row.number || t('invoices.draft')}
             </Link>{' '}
             · {row.customer_name} · {amount(row.total, row.currency)}
             <span className="block text-sm text-neutral-600">
-              {t(`invoices.statuses.${row.status}`)}
-              {row.issue_date && ` · ${t('invoices.issuedOn', { date: row.issue_date })}`}
-              {row.overdue && <strong className="text-red-700"> · {t('invoices.overdue')}</strong>}
+              {row.issue_date && t('invoices.issuedOn', { date: row.issue_date })}
             </span>
           </li>
         ))}
@@ -133,7 +137,7 @@ function NewInvoice() {
       )}
       <LinesEditor lines={lines} onChange={setLines} />
       <ErrorMessage error={create.error} />
-      <Button disabled={!customer || create.isPending} onClick={() => create.mutate()}>
+      <Button variant="primary" disabled={!customer || create.isPending} onClick={() => create.mutate()}>
         {t('invoices.createDraft')}
       </Button>
     </section>

@@ -1,29 +1,24 @@
-import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { request } from '@/api/client'
-import type { components } from '@/api/schema'
+import { Icon } from '@/components/Icon'
 import { Button } from '@/components/ui'
-import { useOrganisation, useOrgMutation } from '@/features/admin/api'
+import { useOrgMutation } from '@/features/admin/api'
 import { AdminPage } from '@/features/admin/shared'
+import { useNotifications } from './useNotifications'
 
-type Page = components['schemas']['NotificationPage']
-
-/** Les notifications ont leur propre clé de cache : l'événement temps réel la recharge. */
-function useNotifications() {
-  const { organisationId } = useOrganisation()
-  return useQuery({
-    queryKey: ['org', organisationId, 'notifications'],
-    queryFn: () => request<Page>('me/notifications', { organisationId }),
-  })
-}
-
-export function NotificationsLink() {
+export function NotificationsBell() {
   const { t } = useTranslation()
-  const page = useNotifications()
+  const unread = useNotifications().data?.unread ?? 0
+  const label = t('notifications.link', { count: unread })
   return (
-    <Link to="/notifications" className="block underline">
-      {t('notifications.link', { count: page.data?.unread ?? 0 })}
+    <Link to="/notifications" aria-label={label} title={label}
+      className="relative inline-flex size-10 shrink-0 items-center justify-center rounded text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900">
+      <Icon name="bell" />
+      {unread > 0 && (
+        <span aria-hidden="true" className="absolute right-0.5 top-0.5 min-w-4.5 rounded-full bg-brand-700 px-1 text-center text-[0.6875rem] font-semibold leading-4.5 text-white">
+          {unread > 99 ? '99+' : unread}
+        </span>
+      )}
     </Link>
   )
 }

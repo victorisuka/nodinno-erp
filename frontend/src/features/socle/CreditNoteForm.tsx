@@ -79,7 +79,7 @@ export function CreditNoteSection({ invoice, canCredit }: { invoice: Invoice; ca
                   onClick={() => { if (window.confirm(t('creditNotes.confirm'))) issue.mutate({ full: false }) }}>
                   {t('creditNotes.issue')}
                 </Button>
-                <Button className="bg-red-800" disabled={!reason.trim() || issue.isPending}
+                <Button variant="danger" disabled={!reason.trim() || issue.isPending}
                   onClick={() => { if (window.confirm(t('creditNotes.confirmFull'))) issue.mutate({ full: true }) }}>
                   {t('creditNotes.full')}
                 </Button>

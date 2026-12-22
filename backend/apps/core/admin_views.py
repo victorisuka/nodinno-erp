@@ -13,7 +13,7 @@ from . import catalogue
 from .errors_identity import Refused
 from .models import Establishment, Membership, Role, RoleAssignment, User
 from .pagination import DefaultPagination
-from .services import accounts, modules, rights, roles, sessions, users
+from .services import accounts, modules, parameters, rights, roles, sessions, users
 from .services.rights import EVERYWHERE
 from .tenant import ESTABLISHMENT_HEADER, HEADER, TenantAPIView
 
@@ -58,6 +58,8 @@ class ContextSerializer(serializers.Serializer):
     establishments = PlaceSerializer(many=True)
     menus = MenuSerializer(many=True)
     establishment = EstablishmentContextSerializer(allow_null=True)
+    # Réglage « Format des dates » appliqué par l'interface.
+    date_format = serializers.CharField()
 
 
 class UserSerializer(serializers.Serializer):
@@ -269,6 +271,7 @@ class ContextView(TenantAPIView):
             "establishments": PlaceSerializer(places, many=True).data,
             "menus": modules.menus(self.rights, situation, chosen and chosen.pk),
             "establishment": None,
+            "date_format": parameters.get("locale.date_format", chosen and chosen.pk),
         }
         if chosen:
             data["establishment"] = {

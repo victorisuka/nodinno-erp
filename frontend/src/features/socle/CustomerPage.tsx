@@ -6,6 +6,7 @@ import type { components } from '@/api/schema'
 import { Button, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
+import { showDates } from '@/lib/dates'
 import { HealthNotes } from '@/features/pms/HealthNotes'
 import { amount } from './billing'
 
@@ -200,7 +201,7 @@ function Sheet({ customer }: { customer: Customer }) {
           )}
           {canHere('customer.anonymise') && !customer.is_walk_in && !locked && (
             <Button
-              className="bg-red-800"
+              variant="danger"
               onClick={() => { if (window.confirm(t('customers.confirmAnonymise', { name: customer.name }))) action.mutate('anonymise') }}
             >
               {t('customers.anonymise')}
@@ -332,7 +333,7 @@ function CustomerAccount({ customerId }: { customerId: string }) {
           <tbody>
             {statement.data.map((line) => (
               <tr key={`${line.reference}-${line.date}`} className="border-t">
-                <td>{line.date}</td><td>{line.reference}</td>
+                <td>{showDates(line.date)}</td><td>{line.reference}</td>
                 <td>{Number(line.debit) ? amount(line.debit, line.currency) : ''}</td>
                 <td>{Number(line.credit) ? amount(line.credit, line.currency) : ''}</td>
                 <td>{amount(line.balance, line.currency)}</td>

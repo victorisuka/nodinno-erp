@@ -1,4 +1,4 @@
-import { useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import type { components } from '@/api/schema'
@@ -11,7 +11,7 @@ type Planning = components['schemas']['Planning']
 type Bar = components['schemas']['PlanningReservation']
 type Preview = components['schemas']['ReservationPreview']
 
-const CELL = 40 // Largeur d'une nuit, en pixels.
+const MIN_CELL = 40 // Largeur minimale d'une nuit, en pixels.
 const LABEL = 120
 const MOVABLE = ['option', 'confirmee']
 const COLORS: Record<string, string> = {
@@ -31,6 +31,19 @@ function between(from: string, to: string) {
   return Math.round((b - a) / 86_400_000)
 }
 
+/** Les nuits se partagent la largeur disponible ; en dessous du minimum, la grille défile. */
+function useCell(days: number) {
+  const [board, setBoard] = useState<HTMLDivElement | null>(null)
+  const [width, setWidth] = useState(0)
+  useEffect(() => {
+    if (!board || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width))
+    observer.observe(board)
+    return () => observer.disconnect()
+  }, [board])
+  return [setBoard, Math.max(MIN_CELL, Math.floor((width - LABEL) / days))] as const
+}
+
 /**
  * E67 Planning (5.3). Glisser une réservation vers une autre chambre ou d'autres dates passe
  * par les mêmes contrôles qu'une modification ; refusé, rien ne bouge et le motif s'affiche.
@@ -43,6 +56,7 @@ export function PlanningPage() {
   const [today] = useState(() => new Date().toISOString().slice(0, 10))
   const [start, setStart] = useState(() => addDays(new Date().toISOString().slice(0, 10), -1))
   const [days, setDays] = useState(14)
+  const [grid, cell] = useCell(days)
   const board = useHereQuery<Planning>(`pms/planning?start=${start}&days=${days}`)
   const grab = useRef(0)
   const [message, setMessage] = useState('')
@@ -79,7 +93,7 @@ export function PlanningPage() {
     onDrop: (e: DragEvent<HTMLDivElement>) => {
       e.preventDefault()
       const row = e.currentTarget
-      const index = Math.floor((e.clientX - row.getBoundingClientRect().left - LABEL) / CELL)
+      const index = Math.floor((e.clientX - row.getBoundingClientRect().left - LABEL) / cell)
       const bar = data?.reservations.find((r) => r.id === e.dataTransfer.getData('text/plain'))
       if (bar && index >= 0 && index < days) {
         request(bar, row.dataset.room || null, addDays(start, index - grab.current))
@@ -105,7 +119,7 @@ export function PlanningPage() {
       <div
         key={date}
         className={`absolute top-0 h-full border-l border-neutral-200 ${date === today ? 'bg-yellow-50' : ''}`}
-        style={{ left: LABEL + i * CELL, width: CELL }}
+        style={{ left: LABEL + i * cell, width: cell }}
       />
     ))
   }
@@ -114,8 +128,8 @@ export function PlanningPage() {
     const to = Math.min(between(start, r.departure), days)
     const movable = editable && MOVABLE.includes(r.status)
     // Une arrivée commence à la mi-journée, un départ finit à la mi-journée.
-    const left = LABEL + from * CELL + (r.arrival >= start ? CELL / 2 : 0)
-    const right = LABEL + to * CELL + (r.departure <= addDays(start, days) ? CELL / 2 : 0)
+    const left = LABEL + from * cell + (r.arrival >= start ? cell / 2 : 0)
+    const right = LABEL + to * cell + (r.departure <= addDays(start, days) ? cell / 2 : 0)
     return (
       <button
         key={r.id}
@@ -134,7 +148,7 @@ export function PlanningPage() {
         onDragStart={(e) => {
           e.dataTransfer.setData('text/plain', r.id)
           const rect = e.currentTarget.getBoundingClientRect()
-          grab.current = Math.max(Math.floor((e.clientX - rect.left + (r.arrival >= start ? CELL / 2 : 0)) / CELL), 0)
+          grab.current = Math.max(Math.floor((e.clientX - rect.left + (r.arrival >= start ? cell / 2 : 0)) / cell), 0)
             + Math.max(between(r.arrival, start), 0)
         }}
         onClick={() => navigate(`/reservations/${r.id}`)}
@@ -178,12 +192,13 @@ export function PlanningPage() {
       <ErrorMessage error={move.error} />
       {message && <p role="status">{message}</p>}
       {data && (
-        <div className="overflow-x-auto" role="grid" aria-label={t('menu.pms.planning')}>
-          <div style={{ width: LABEL + days * CELL }} className="text-sm">
+        <section className="card p-3">
+        <div ref={grid} className="overflow-x-auto" role="grid" aria-label={t('menu.pms.planning')}>
+          <div style={{ width: LABEL + days * cell }} className="text-sm">
             <div className="relative h-10 border-b" role="row">
               {dates.map((date, i) => (
                 <div key={date} role="columnheader" className={`absolute text-center text-xs ${date === today ? 'font-bold' : ''}`}
-                  style={{ left: LABEL + i * CELL, width: CELL }}>
+                  style={{ left: LABEL + i * cell, width: cell }}>
                   <div>{weekday.format(new Date(`${date}T00:00:00Z`))}</div>
                   <div>{date.slice(8)}/{date.slice(5, 7)}</div>
                 </div>
@@ -199,7 +214,7 @@ export function PlanningPage() {
                     {type.free.map((free, i) => (
                       <span key={i} title={t('planning.freeTitle', { count: free })}
                         className={`absolute top-1 text-center text-xs ${free < 0 ? 'text-red-700' : free === 0 ? 'text-amber-700' : 'text-neutral-600'}`}
-                        style={{ left: LABEL + i * CELL, width: CELL }}>
+                        style={{ left: LABEL + i * cell, width: cell }}>
                         {free}
                       </span>
                     ))}
@@ -217,7 +232,7 @@ export function PlanningPage() {
                         return (
                           <div key={b.id} title={b.reason}
                             className="absolute top-1 h-6 rounded border border-neutral-400 bg-[repeating-linear-gradient(45deg,#d4d4d4_0,#d4d4d4_4px,transparent_4px,transparent_8px)]"
-                            style={{ left: LABEL + from * CELL, width: (to - from) * CELL }} />
+                            style={{ left: LABEL + from * cell, width: (to - from) * cell }} />
                         )
                       })}
                       {data.reservations.filter((r) => r.room_id === room.id).map((r) => bar(r))}
@@ -236,6 +251,7 @@ export function PlanningPage() {
             })}
           </div>
         </div>
+        </section>
       )}
       {data && data.rooms.length === 0 && <p>{t('planning.noRoom')}</p>}
       {move.isPending && <p role="status">{t('common.loading')}</p>}

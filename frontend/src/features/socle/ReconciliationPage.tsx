@@ -5,6 +5,7 @@ import type { components } from '@/api/schema'
 import { ErrorMessage } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
+import { showDates } from '@/lib/dates'
 import { amount, upload } from './billing'
 
 type Method = components['schemas']['PaymentMethod']
@@ -97,7 +98,7 @@ function StatementLines({ id }: { id: string }) {
         <tbody>
           {s.lines.map((line) => (
             <tr key={line.id} className="border-t align-top">
-              <td>{line.date}</td>
+              <td>{showDates(line.date)}</td>
               <td>{amount(line.amount, s.currency)}</td>
               <td>{line.reference}</td>
               <td>{line.label}</td>

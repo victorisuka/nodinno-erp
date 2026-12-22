@@ -175,7 +175,7 @@ export function DeparturePanel({ reservation: r, onDone }: { reservation: Reserv
       <Field label={t('stay.newDeparture')} type="date" value={departure} onChange={(e) => setDeparture(e.target.value)} />
       <div className="flex gap-2">
         <Button disabled={departure === r.departure || preview.isPending} onClick={() => preview.mutate()}>{t('booking.previewChange')}</Button>
-        <Button disabled={departure === r.departure || apply.isPending} onClick={() => apply.mutate()}>{t('booking.applyChange')}</Button>
+        <Button variant="primary" disabled={departure === r.departure || apply.isPending} onClick={() => apply.mutate()}>{t('booking.applyChange')}</Button>
       </div>
       {preview.data && <Totals preview={preview.data} />}
       <ErrorMessage error={preview.error ?? apply.error} />
@@ -210,7 +210,7 @@ export function CheckOutButton({ reservation, onDone }: { reservation: { id: str
   const owing = out.error instanceof ApiError && out.error.code === 'SOLDE_NON_NUL'
   return (
     <>
-      <Button disabled={out.isPending} onClick={() => window.confirm(t('stay.checkOutConfirm', { number: reservation.number })) && out.mutate({ unpaid: false, reason: '' })}>
+      <Button variant="primary" disabled={out.isPending} onClick={() => window.confirm(t('stay.checkOutConfirm', { number: reservation.number })) && out.mutate({ unpaid: false, reason: '' })}>
         {t('stay.checkOut')}
       </Button>
       <ErrorMessage error={out.error} />

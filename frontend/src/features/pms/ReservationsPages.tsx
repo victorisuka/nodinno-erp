@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import type { components } from '@/api/schema'
-import { Button, ErrorMessage, Field, Form } from '@/components/ui'
+import { Badge, Button, ErrorMessage, Field, Form, LinkButton, type Tone } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
+import { showDates } from '@/lib/dates'
 import { amount } from '@/features/socle/billing'
 import { PaymentForm } from '@/features/socle/PaymentForm'
 import { ConfirmationPanel } from './ConfirmationPanel'
@@ -28,6 +29,7 @@ type CustomerRow = Schemas['CustomerRow']
 type Page = { count: number; next: string | null; results: Row[] }
 
 const STATUSES = ['option', 'confirmee', 'arrivee', 'depart', 'annulee', 'non_presentee']
+const TONES: Record<string, Tone> = { option: 'warning', confirmee: 'info', arrivee: 'good', non_presentee: 'critical' }
 const OPEN = ['option', 'confirmee']
 const newKey = () => crypto.randomUUID()
 const ages = (text: string) => text.split(',').map((s) => s.trim()).filter(Boolean).map(Number)
@@ -53,7 +55,7 @@ export function AvailabilityPage() {
   return (
     <AdminPage title={t('menu.pms.search')}>
       <Form onSubmit={setCriteria} pending={found.isFetching} error={found.error} submit={t('booking.search')}>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-3">
           <Field name="arrival" type="date" label={t('quote.arrival')} required />
           <Field name="departure" type="date" label={t('quote.departure')} required />
           <Field name="adults" type="number" min="1" defaultValue="2" label={t('quote.adults')} />
@@ -119,14 +121,14 @@ export function ReservationsPage() {
   const list = useHereQuery<Page>(`pms/reservations?${query}`)
   if (!establishmentId) return <NeedEstablishment title={t('menu.pms.reservations')} />
   return (
-    <AdminPage title={t('menu.pms.reservations')} loading={list.isPending} error={list.error}>
-      {canHere('reservation.create') && (
-        <div className="flex gap-3">
-          <Link className="underline" to="/disponibilite">{t('menu.pms.search')}</Link>
-          <Link className="underline" to="/reservations/nouvelle">{t('booking.new')}</Link>
-        </div>
-      )}
-      <div className="grid grid-cols-3 gap-2">
+    <AdminPage title={t('menu.pms.reservations')} loading={list.isPending} error={list.error}
+      actions={canHere('reservation.create') && (
+        <>
+          <LinkButton to="/disponibilite">{t('menu.pms.search')}</LinkButton>
+          <LinkButton to="/reservations/nouvelle" variant="primary">{t('booking.new')}</LinkButton>
+        </>
+      )}>
+      <div className="grid gap-3 sm:grid-cols-3">
         <Select label={t('booking.status')} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }}>
           <option value="">{t('common.all')}</option>
           {STATUSES.map((s) => <option key={s} value={s}>{t(`booking.statuses.${s}`)}</option>)}
@@ -138,12 +140,12 @@ export function ReservationsPage() {
       <ul className="divide-y">
         {list.data?.results.map((row) => (
           <li key={row.id} className="py-2">
+            <span className="float-right ml-3"><Badge tone={TONES[row.status]}>{t(`booking.statuses.${row.status}`)}</Badge></span>
             <Link className="underline" to={`/reservations/${row.id}`}>{row.number}</Link>
             {' '}· {row.customer_name} · {row.room_type_code}{row.room_number && ` (${row.room_number})`}
             {' '}· {amount(row.total, row.currency)}
             <span className="block text-sm text-neutral-600">
               {t('booking.stay', { arrival: row.arrival, departure: row.departure, count: row.nights_count })}
-              {' '}· {t(`booking.statuses.${row.status}`)}
               {row.overbooked && <strong className="text-red-700"> · {t('booking.overbooked')}</strong>}
             </span>
           </li>
@@ -248,7 +250,7 @@ export function NewReservationPage() {
     <AdminPage title={t('booking.new')} back="/reservations">
       <CustomerChooser label={t('booking.customer')} chosen={customer} onChoose={setCustomer} />
       <Form onSubmit={create.mutate} pending={create.isPending} error={create.error} submit={t('booking.create')}>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-3">
           <Select name="room_type_id" label={t('pms.type')} defaultValue={params.get('type') ?? undefined}>
             {sellable?.map((rt) => <option key={rt.id} value={rt.id}>{rt.code} · {rt.name}</option>)}
           </Select>
@@ -306,7 +308,7 @@ export function ReservationPage() {
         <>
           <section className="space-y-1">
             <p>
-              <strong>{t(`booking.statuses.${r.status}`)}</strong>
+              <Badge tone={TONES[r.status]}>{t(`booking.statuses.${r.status}`)}</Badge>
               {r.status === 'option' && r.option_expires_at && ` · ${t('booking.optionExpires', { date: new Date(r.option_expires_at).toLocaleString() })}`}
               {r.overbooked && <strong className="text-red-700"> · {t('booking.overbooked')}</strong>}
             </p>
@@ -337,7 +339,7 @@ export function ReservationPage() {
             <tbody>
               {r.nights.map((n) => (
                 <tr key={n.date} className="border-t">
-                  <td>{n.date}</td><td>{n.base}</td><td>{n.supplements}</td><td>{n.discount}</td><td>{n.total_ht}</td><td>{n.total}</td>
+                  <td>{showDates(n.date)}</td><td>{n.base}</td><td>{n.supplements}</td><td>{n.discount}</td><td>{n.total_ht}</td><td>{n.total}</td>
                 </tr>
               ))}
               <tr className="border-t font-medium">
@@ -386,10 +388,10 @@ export function ReservationPage() {
           {OPEN.includes(r.status) && (
             <div className="flex flex-wrap gap-2">
               {r.status === 'option' && canHere('reservation.edit') && (
-                <Button onClick={() => action.mutate({ path: '/confirm' })}>{t('booking.confirm')}</Button>
+                <Button variant="primary" onClick={() => action.mutate({ path: '/confirm' })}>{t('booking.confirm')}</Button>
               )}
               {r.status === 'confirmee' && canHere('stay.check_in') && (
-                <Button onClick={() => setPanel(panel === 'checkin' ? '' : 'checkin')}>{t('stay.checkIn')}</Button>
+                <Button variant="primary" onClick={() => setPanel(panel === 'checkin' ? '' : 'checkin')}>{t('stay.checkIn')}</Button>
               )}
               {r.status === 'confirmee' && canHere('stay.check_in') && <RegistrationCardButton reservationId={r.id} />}
               {canHere('reservation.edit') && <Button onClick={() => setPanel(panel === 'edit' ? '' : 'edit')}>{t('booking.edit')}</Button>}
@@ -455,7 +457,7 @@ function EditPanel({ reservation: r, onDone }: { reservation: Reservation; onDon
   return (
     <section className="space-y-2 rounded border border-neutral-300 p-3">
       <Form onSubmit={(v) => { setValues(v); preview.mutate(v) }} pending={preview.isPending} error={preview.error} submit={t('booking.previewChange')}>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-3">
           <Field name="arrival" type="date" label={t('quote.arrival')} defaultValue={r.arrival} required />
           <Field name="departure" type="date" label={t('quote.departure')} defaultValue={r.departure} required />
           <Field name="adults" type="number" min="1" label={t('quote.adults')} defaultValue={String(r.adults)} />
@@ -479,7 +481,7 @@ function EditPanel({ reservation: r, onDone }: { reservation: Reservation; onDon
             })}
           </p>
           <ErrorMessage error={apply.error} />
-          <Button disabled={apply.isPending} onClick={() => apply.mutate(values)}>{t('booking.applyChange')}</Button>
+          <Button variant="primary" disabled={apply.isPending} onClick={() => apply.mutate(values)}>{t('booking.applyChange')}</Button>
         </div>
       )}
     </section>

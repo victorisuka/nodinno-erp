@@ -34,8 +34,8 @@ export function ApprovalsPage() {
             </p>
             {item.reason && <p className="text-sm text-neutral-600">{item.reason}</p>}
             <div className="flex gap-2">
-              <Button onClick={() => decide.mutate({ id: item.id, action: 'approve' })}>{t('approvals.approve')}</Button>
-              <Button className="bg-red-800" onClick={() => decide.mutate({ id: item.id, action: 'refuse' })}>{t('approvals.refuse')}</Button>
+              <Button variant="primary" onClick={() => decide.mutate({ id: item.id, action: 'approve' })}>{t('approvals.approve')}</Button>
+              <Button variant="danger" onClick={() => decide.mutate({ id: item.id, action: 'refuse' })}>{t('approvals.refuse')}</Button>
             </div>
           </li>
         ))}

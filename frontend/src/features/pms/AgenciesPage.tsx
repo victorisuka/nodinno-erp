@@ -25,10 +25,10 @@ export function AgenciesPage() {
   if (!establishmentId) return <AdminPage title={t('menu.pms.agencies')}><p>{t('context.chooseEstablishment')}</p></AdminPage>
   return (
     <AdminPage title={t('menu.pms.agencies')}>
-      <div role="tablist" className="flex flex-wrap gap-2">
+      <div role="tablist" className="tabs">
         {TABS.map((key) => (
           <button key={key} type="button" role="tab" aria-selected={tab === key}
-            className={`rounded border px-3 py-1 ${tab === key ? 'bg-neutral-900 text-white' : ''}`} onClick={() => setTab(key)}>
+            className="tab" onClick={() => setTab(key)}>
             {t(`agencies.tabs.${key}`)}
           </button>
         ))}
@@ -59,7 +59,7 @@ function Commissions() {
   const totals = Object.entries(picked.reduce<Record<string, number>>((all, c) => ({ ...all, [c.currency]: (all[c.currency] ?? 0) + Number(c.amount) }), {}))
   return (
     <section className="space-y-3">
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-3">
         <Select label={t('booking.status')} value={status} onChange={(e) => { setStatus(e.target.value); setChosen([]) }}>
           {['a_payer', 'payee', 'annulee'].map((s) => <option key={s} value={s}>{t(`agencies.statuses.${s}`)}</option>)}
         </Select>
@@ -163,7 +163,7 @@ function AgencyForm({ agency, onDone }: { agency: Agency | null; onDone: () => v
           defaultValue={agency ? Number(agency.commission_percent) : ''} />
         <p className="text-sm font-medium">{t('agencies.exceptions')}</p>
         {rates.map((rate, index) => (
-          <fieldset key={index} className="grid grid-cols-3 gap-2">
+          <fieldset key={index} className="grid gap-3 sm:grid-cols-3">
             <Select label={t('tariffs.plan')} value={rate.plan_id ?? ''} onChange={(e) => change(index, { plan_id: e.target.value || null })}>
               <option value="">{t('common.all')}</option>
               {plans.data?.map((p) => <option key={p.id} value={p.id}>{p.code}</option>)}

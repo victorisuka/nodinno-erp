@@ -96,7 +96,7 @@ export function SplitSection({ invoice }: { invoice: Invoice }) {
       )}
       <div className="flex flex-wrap gap-2">
         <Button disabled={payers.length < 2 || preview.isPending} onClick={() => preview.mutate()}>{t('split.preview')}</Button>
-        <Button className="bg-red-800" disabled={payers.length < 2 || issue.isPending}
+        <Button variant="danger" disabled={payers.length < 2 || issue.isPending}
           onClick={() => { if (window.confirm(t('split.confirm', { count: payers.length }))) issue.mutate() }}>
           {t('split.issue')}
         </Button>

@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useParams } from 'react-router'
 import { ApiError, request } from '@/api/client'
 import type { components } from '@/api/schema'
-import { Button, ErrorMessage, Field, Form, Page } from '@/components/ui'
+import { Button, ErrorMessage, Field, Form, Loading, Page } from '@/components/ui'
+import { AppShell } from '@/features/shell/AppShell'
 import { Select } from '@/features/admin/shared'
 import type { Me } from '@/features/auth/api'
 import { SettingsForm, type Setting } from '@/features/settings/SettingsForm'
@@ -41,7 +42,7 @@ function usePlatformMutation<T, V>(
 
 function ConsolePage({
   title,
-  back = '/console',
+  back,
   loading,
   error,
   children,
@@ -55,12 +56,9 @@ function ConsolePage({
   const { t } = useTranslation()
   const needsMfa = error instanceof ApiError && error.code === 'MFA_REQUISE'
   return (
-    <Page title={title}>
+    <Page title={title} back={back}>
       <p className="rounded bg-amber-100 px-3 py-2 text-sm">{t('console.banner')}</p>
-      <Link to={back} className="underline">
-        {t('common.back')}
-      </Link>
-      {loading && <p role="status">{t('common.loading')}</p>}
+      {loading && <Loading />}
       {needsMfa ? (
         <p role="alert">
           {t('home.mfaRequired')}{' '}
@@ -76,12 +74,18 @@ function ConsolePage({
 
 /** Réserve la console au personnel ; le serveur revérifie chaque droit. */
 export function RequireStaff({ me, children }: { me: Me; children: ReactNode }) {
+  const { t } = useTranslation()
   if (!me.is_platform_staff) return <Navigate to="/" replace />
-  return children
+  const items = consoleScreens(me).map(([route, label]) => ({ route, label }))
+  return (
+    <AppShell me={me} home={{ to: '/console', label: t('console.title') }} groups={[{ module: 'console', items }]}>
+      {children}
+    </AppShell>
+  )
 }
 
-export function ConsoleHome({ me }: { me: Me }) {
-  const { t } = useTranslation()
+/** Écrans de la console ouverts à cette personne. */
+function consoleScreens(me: Me) {
   const can = (code: string) => !!me.platform_permissions?.includes(code)
   const links: [string, string, boolean][] = [
     ['/console/organisations', 'console.organisations', can('platform_organisation.view')],
@@ -90,10 +94,15 @@ export function ConsoleHome({ me }: { me: Me }) {
     ['/console/parametres', 'console.settings', true],
     ['/console/audit', 'console.audit', can('platform_audit.view')],
   ]
+  return links.filter(([, , shown]) => shown)
+}
+
+export function ConsoleHome({ me }: { me: Me }) {
+  const { t } = useTranslation()
   return (
-    <ConsolePage title={t('console.title')} back="/">
-      <ul className="space-y-1">
-        {links.filter(([, , shown]) => shown).map(([to, label]) => (
+    <ConsolePage title={t('console.title')}>
+      <ul className="divide-y">
+        {consoleScreens(me).map(([to, label]) => (
           <li key={to}><Link to={to} className="underline">{t(label)}</Link></li>
         ))}
       </ul>
@@ -206,7 +215,7 @@ export function ConsoleOrganisationPage({ me }: { me: Me }) {
           <p>{data.code} · <strong>{t(`organisationStatus.${data.status}`)}</strong> · {data.contact_name} ({data.contact_email})</p>
           <div className="flex flex-wrap gap-2">
             {actions.map(({ name }) => (
-              <Button key={name} className={name === 'terminate' ? 'bg-red-800' : undefined}
+              <Button key={name} variant={name === 'terminate' ? 'danger' : 'secondary'}
                 onClick={() => { if (window.confirm(t(`console.confirm.${name}`, { name: data.name }))) status.mutate(name) }}>
                 {t(`console.actions.${name}`)}
               </Button>

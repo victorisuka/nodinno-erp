@@ -14625,7 +14625,10 @@ components:
           allOf:
           - $ref: '#/components/schemas/EstablishmentContext'
           nullable: true
+        date_format:
+          type: string
       required:
+      - date_format
       - establishment
       - establishments
       - membership_id

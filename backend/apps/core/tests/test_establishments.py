@@ -18,7 +18,14 @@ from apps.core.models import (
     Role,
     User,
 )
-from apps.core.services import accounts, establishments, legal_entities, modules, roles
+from apps.core.services import (
+    accounts,
+    establishments,
+    legal_entities,
+    modules,
+    parameters,
+    roles,
+)
 from apps.pms.models import Reservation
 
 pytestmark = pytest.mark.django_db
@@ -392,3 +399,17 @@ def test_platform_command_subscribes_a_module(alpha):
     )
     assert modules.is_subscribed(modules.situation(fresh=True).subscriptions["hr"], TODAY)
     assert timezone.localdate()
+
+
+def test_context_gives_the_date_format_in_force(client, alpha):
+    hotel = alpha.establishment
+    client.force_login(alpha.user)
+    shown = lambda place=None: api(  # noqa: E731
+        client, alpha, "get", "me/context", establishment=place
+    ).json()["date_format"]
+    assert shown() == "DD/MM/YYYY"
+    with tenant_context(organisation_id=alpha.organisation.id):
+        parameters.update(
+            "etablissement", values={"locale.date_format": "YYYY-MM-DD"}, establishment=hotel
+        )
+    assert (shown(), shown(hotel)) == ("DD/MM/YYYY", "YYYY-MM-DD")

@@ -1,6 +1,8 @@
 {
   "app": {
-    "name": "Nodinno ERP"
+    "name": "Nodinno ERP",
+    "promise": "Tout l'hôtel, sur un même écran.",
+    "promiseDetail": "Réservations, étages, caisse et facturation, pour chacun de vos établissements."
   },
   "common": {
     "loading": "Chargement…",
@@ -118,7 +120,8 @@
     "events": "Événements",
     "laundry": "Blanchisserie",
     "hr": "Ressources humaines",
-    "crm": "Relation client"
+    "crm": "Relation client",
+    "console": "Console"
   },
   "admin": {
     "users": "Utilisateurs",
@@ -1673,5 +1676,92 @@
     "removeConfirm": "Effacer définitivement cette consigne ?",
     "care": "À respecter",
     "notHere": "Pas d'information de santé ici : elle s'ajoute sur la fiche du client."
+  },
+  "shell": {
+    "home": "Accueil",
+    "menu": "Menu principal",
+    "openMenu": "Ouvrir le menu",
+    "hideMenu": "Masquer le menu",
+    "showMenu": "Afficher le menu",
+    "skip": "Aller au contenu",
+    "search": "Rechercher un écran",
+    "searchHint": "Aller à… (Ctrl K)",
+    "noScreen": "Aucun écran de ce nom dans votre menu.",
+    "account": "Compte de {{name}}",
+    "sections": {
+      "reception": "Réception",
+      "floors": "Étages",
+      "steering": "Pilotage",
+      "setup": "Réglages",
+      "customers": "Fichier clients",
+      "billing": "Facturation",
+      "money": "Caisse et paiements"
+    }
+  },
+  "dashboard": {
+    "hello": "Bonjour {{name}}.",
+    "operatingDay": "Journée d'exploitation : {{date}}.",
+    "openPlanning": "Ouvrir le planning",
+    "choosePlace": "Choisissez l'établissement où vous travaillez",
+    "tiles": {
+      "arrivals": "Arrivées à enregistrer",
+      "departures": "Départs à enregistrer",
+      "inHouse": "Séjours en cours",
+      "occupancy": "Occupation, {{day}}",
+      "revenue": "Revenu chambres HT, {{day}}"
+    },
+    "noneExpected": "aucune attendue aujourd'hui",
+    "nonePlanned": "aucun prévu aujourd'hui",
+    "unassigned_zero": "toutes ont une chambre",
+    "unassigned_one": "{{count}} sans chambre",
+    "unassigned_other": "{{count}} sans chambre",
+    "unsettled_zero": "tous soldés",
+    "unsettled_one": "{{count}} avec un solde dû",
+    "unsettled_other": "{{count}} avec un solde dû",
+    "guests_zero": "aucun client présent",
+    "guests_one": "{{count}} personne présente",
+    "guests_other": "{{count}} personnes présentes",
+    "points": "pts",
+    "versus": "par rapport au {{day}}",
+    "firstClosure": "première journée clôturée",
+    "trend": "Activité par journée clôturée",
+    "period": "Période",
+    "lastDays": "{{count}} dernières journées",
+    "measures": {
+      "revenue": "Revenu chambres HT",
+      "occupancy": "Occupation",
+      "revpar": "RevPAR"
+    },
+    "noClosure": "Les courbes apparaîtront après la première clôture de journée.",
+    "chartTitle": "{{label}}, du {{from}} au {{to}}. Flèches gauche et droite pour lire chaque journée.",
+    "seeFigures": "Voir les chiffres",
+    "rooms": "État des chambres",
+    "roomCount_one": "chambre",
+    "roomCount_other": "chambres",
+    "occupied_zero": "Aucune chambre occupée en ce moment",
+    "occupied_one": "{{count}} chambre occupée en ce moment",
+    "occupied_other": "{{count}} chambres occupées en ce moment",
+    "seeHousekeeping": "Voir le ménage",
+    "arrivals": "Arrivées du jour",
+    "seeDay": "Voir la journée",
+    "noArrival": "Aucune arrivée à enregistrer aujourd'hui.",
+    "departure": "Départ",
+    "todo": "À traiter",
+    "nothing": "Rien en attente.",
+    "items": {
+      "closureLate": "La journée du {{day}} attend sa clôture",
+      "noShows_one": "{{count}} arrivée passée non traitée",
+      "noShows_other": "{{count}} arrivées passées non traitées",
+      "dirtyArrivals_one": "{{count}} chambre sale attendue aujourd'hui",
+      "dirtyArrivals_other": "{{count}} chambres sales attendues aujourd'hui",
+      "preRegistered_one": "{{count}} pré-enregistrement à vérifier",
+      "preRegistered_other": "{{count}} pré-enregistrements à vérifier",
+      "issues_one": "{{count}} signalement ouvert",
+      "issues_other": "{{count}} signalements ouverts",
+      "overdue_one": "{{count}} facture échue",
+      "overdue_other": "{{count}} factures échues"
+    },
+    "news": "Notifications récentes",
+    "seeAll": "Tout voir"
   }
 }

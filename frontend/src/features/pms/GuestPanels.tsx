@@ -36,7 +36,7 @@ export function WatchPanel({ reservation: r }: { reservation: Reservation }) {
         {canHere('watchlist.view') && !shown && <Button onClick={() => setShown(true)}>{t('watchlist.showReason')}</Button>}
         {waiting && canHere('watchlist.manage') && (
           <>
-            <Button disabled={decide.isPending} onClick={() => ask(true)}>{t('watchlist.accept')}</Button>
+            <Button variant="primary" disabled={decide.isPending} onClick={() => ask(true)}>{t('watchlist.accept')}</Button>
             <Button disabled={decide.isPending} onClick={() => ask(false)}>{t('watchlist.refuse')}</Button>
           </>
         )}

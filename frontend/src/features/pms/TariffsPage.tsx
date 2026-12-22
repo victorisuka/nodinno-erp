@@ -24,10 +24,10 @@ export function TariffsPage() {
   if (!establishmentId) return <AdminPage title={t('menu.pms.rates')}><p>{t('context.chooseEstablishment')}</p></AdminPage>
   return (
     <AdminPage title={t('menu.pms.rates')}>
-      <nav className="flex flex-wrap gap-2">
+      <nav className="tabs">
         {TABS.map((name) => (
           <button key={name} type="button" onClick={() => setTab(name)}
-            className={`rounded px-3 py-1 text-sm ${tab === name ? 'bg-neutral-900 text-white' : 'border border-neutral-300'}`}>
+            aria-pressed={tab === name} className="tab">
             {t(`tariffs.tabs.${name}`)}
           </button>
         ))}

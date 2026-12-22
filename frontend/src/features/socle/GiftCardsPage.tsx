@@ -114,7 +114,7 @@ function SellForm({ onDone }: { onDone: (card: CardDetail) => void }) {
       {method?.kind === 'especes' && <Field name="tendered" type="number" min="0" step="0.01" label={t('payments.tendered')} />}
       <Field name="valid_until" type="date" label={t('giftCards.validUntil')} />
       <ErrorMessage error={sell.error} />
-      <Button type="submit" disabled={!customer || !method || sell.isPending}>{t('giftCards.sellNow')}</Button>
+      <Button variant="primary" type="submit" disabled={!customer || !method || sell.isPending}>{t('giftCards.sellNow')}</Button>
     </form>
   )
 }

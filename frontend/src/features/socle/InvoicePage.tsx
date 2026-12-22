@@ -172,7 +172,7 @@ function Sheet({ invoice }: { invoice: Invoice }) {
             <div role="alert" className="space-y-2 rounded border border-amber-400 bg-amber-50 p-3">
               <p>{(issue.error as ApiError).message}</p>
               {approval.isSuccess ? <p>{t('invoices.approvalSent')}</p> : (
-                <Button onClick={() => approval.mutate()}>{t('invoices.requestApproval')}</Button>
+                <Button variant="primary" onClick={() => approval.mutate()}>{t('invoices.requestApproval')}</Button>
               )}
               <ErrorMessage error={approval.error} />
             </div>
@@ -207,7 +207,7 @@ function Sheet({ invoice }: { invoice: Invoice }) {
           </Button>
         )}
         {draft && canHere('invoice.create') && (
-          <Button className="bg-red-800" onClick={() => { if (window.confirm(t('invoices.confirmDelete'))) remove.mutate() }}>
+          <Button variant="danger" onClick={() => { if (window.confirm(t('invoices.confirmDelete'))) remove.mutate() }}>
             {t('invoices.deleteDraft')}
           </Button>
         )}
@@ -253,7 +253,7 @@ function Settle({ invoice }: { invoice: Invoice }) {
           <ErrorMessage error={allocate.error} />
         </div>
       )}
-      <Button onClick={() => setPaying(!paying)}>{t(paying ? 'common.cancel' : 'invoices.collect')}</Button>
+      <Button variant="primary" onClick={() => setPaying(!paying)}>{t(paying ? 'common.cancel' : 'invoices.collect')}</Button>
       {paying && (
         <PaymentForm
           customer={{ id: invoice.customer_id, name: invoice.customer_name }}

@@ -45,11 +45,25 @@ export function useOrganisation() {
   return value
 }
 
+/**
+ * Une liste paginée garde son contenu pendant qu'on tape dans un filtre : sinon l'écran se vide et
+ * le champ perd le curseur à chaque lettre. Jamais d'un établissement ou d'un écran à l'autre.
+ */
+function sameList(key: readonly unknown[], old: readonly unknown[] | undefined) {
+  const [path, query = ''] = String(key[key.length - 1]).split('?')
+  return new URLSearchParams(query).has('page')
+    && old?.length === key.length
+    && key.slice(0, -1).every((part, i) => old[i] === part)
+    && String(old[old.length - 1]).split('?')[0] === path
+}
+
 /** Chaque clé de cache contient l'organisation (spécifications 2.3). */
 export function useOrgQuery<T>(path: string, enabled = true) {
   const { organisationId } = useOrganisation()
+  const queryKey = ['org', organisationId, path]
   return useQuery({
-    queryKey: ['org', organisationId, path],
+    queryKey,
+    placeholderData: (previous, from) => (sameList(queryKey, from?.queryKey) ? previous : undefined),
     queryFn: () => request<T>(path, { organisationId }),
     enabled,
   })
@@ -58,8 +72,10 @@ export function useOrgQuery<T>(path: string, enabled = true) {
 /** Ressource de l'établissement actif : sa clé de cache le contient aussi. */
 export function useHereQuery<T>(path: string, enabled = true) {
   const { organisationId, establishmentId } = useOrganisation()
+  const queryKey = ['org', organisationId, 'here', establishmentId, path]
   return useQuery({
-    queryKey: ['org', organisationId, 'here', establishmentId, path],
+    queryKey,
+    placeholderData: (previous, from) => (sameList(queryKey, from?.queryKey) ? previous : undefined),
     queryFn: () => request<T>(path, { organisationId, establishmentId }),
     enabled: !!establishmentId && enabled,
   })

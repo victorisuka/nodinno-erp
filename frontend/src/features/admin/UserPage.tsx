@@ -172,7 +172,7 @@ function MemberSessions({ id, self }: { id: string; self: boolean }) {
       </ul>
       {!self && can('session.revoke') && !!sessions.data?.length && (
         <Button
-          className="bg-red-800"
+          variant="danger"
           disabled={revoke.isPending}
           onClick={() => {
             if (window.confirm(t('sessions.confirmAll'))) revoke.mutate()

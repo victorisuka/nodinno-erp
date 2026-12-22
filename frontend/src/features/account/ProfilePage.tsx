@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 import { request } from '@/api/client'
 import { Field, Form, Page } from '@/components/ui'
 import type { Me } from '@/features/auth/api'
+import { AppShell } from '@/features/shell/AppShell'
 import { ChangePasswordForm } from './ChangePasswordForm'
 import { MfaSection } from './MfaSection'
 import { SessionsSection } from './SessionsSection'
@@ -18,10 +18,8 @@ export function ProfilePage({ me }: { me: Me }) {
     onSuccess: (data) => queryClient.setQueryData(['me'], data),
   })
   return (
-    <Page title={t('profile.title')}>
-      <Link to="/" className="underline">
-        {t('common.back')}
-      </Link>
+    <AppShell me={me} home={{ to: '/', label: t('shell.home') }}>
+    <Page title={t('profile.title')} back="/">
       <section className="space-y-3">
         <h2 className="text-lg font-medium">{t('profile.identity')}</h2>
         {save.isSuccess && <p role="status">{t('profile.saved')}</p>}
@@ -58,5 +56,6 @@ export function ProfilePage({ me }: { me: Me }) {
         <SessionsSection />
       </section>
     </Page>
+    </AppShell>
   )
 }

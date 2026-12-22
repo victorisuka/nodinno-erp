@@ -96,7 +96,7 @@ export function SettingsForm({
       </ul>
       <ErrorMessage error={error} />
       {canEdit && (
-        <Button disabled={pending} onClick={() => onSave({ values, locks })}>
+        <Button variant="primary" disabled={pending} onClick={() => onSave({ values, locks })}>
           {t('profile.save')}
         </Button>
       )}

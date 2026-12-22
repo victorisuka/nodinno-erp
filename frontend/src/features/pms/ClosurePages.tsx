@@ -5,6 +5,7 @@ import type { components } from '@/api/schema'
 import { Button, ErrorMessage, Field } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage } from '@/features/admin/shared'
+import { showDates } from '@/lib/dates'
 import { amount } from '@/features/socle/billing'
 
 type Schemas = components['schemas']
@@ -67,7 +68,7 @@ export function ClosurePage() {
               <ul className="list-disc pl-5">{c.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
             </div>
           )}
-          <Button disabled={c.blockers.length > 0 || close.isPending}
+          <Button variant="primary" disabled={c.blockers.length > 0 || close.isPending}
             onClick={() => window.confirm(t('closure.confirm', { day: c.day })) && close.mutate()}>
             {t('closure.close', { day: c.day })}
           </Button>
@@ -133,7 +134,7 @@ export function ReportsPage() {
             <tbody>
               {p.days.map((d) => (
                 <tr key={d.day} className="border-t">
-                  <td>{d.day}</td><td>{percent(d.occupancy)}</td><td>{d.occupied}/{d.available}</td>
+                  <td>{showDates(d.day)}</td><td>{percent(d.occupancy)}</td><td>{d.occupied}/{d.available}</td>
                   <td>{amount(d.room_revenue, p.currency)}</td><td>{amount(d.adr, p.currency)}</td>
                   <td>{amount(d.revpar, p.currency)}</td><td>{d.no_shows}</td>
                 </tr>

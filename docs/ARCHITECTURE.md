@@ -39,7 +39,7 @@ nodinno-erp/
 │   └── src/
 │       ├── api/           client.ts (fetch + en-têtes + CSRF), schema.d.ts (généré)
 │       ├── components/    ui.tsx (composants de base)
-│       ├── features/      account, admin, auth, live, platform, pms, settings, socle
+│       ├── features/      account, admin, auth, dashboard, live, platform, pms, settings, shell, socle
 │       ├── i18n/fr.json   Tous les textes de l'interface
 │       └── App.tsx        Routes
 ├── infra/
@@ -125,6 +125,8 @@ conservés, livrés aux lecteurs déclarés dans les manifestes jusqu'à accusé
 - Types générés depuis l'OpenAPI : `npm run gen:api` → `src/api/schema.d.ts`.
 - Établissement actif gardé par onglet (`sessionStorage`), revérifié par le serveur.
 - Menus et droits fournis par l'API (`/me/context`), mis à jour en direct par `features/live`.
+- Habillage (0033) : jetons et cartes dans `index.css`, composants dans `components/`, cadre et menu dans
+  `features/shell`, accueil dans `features/dashboard`.
 - Le proxy Vite envoie `/api` et `/ws` vers `NODINNO_API` (défaut `127.0.0.1:8000`).
 
 ## Environnements d'exécution

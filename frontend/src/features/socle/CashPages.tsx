@@ -116,7 +116,7 @@ function SessionSheet({ session }: { session: Session }) {
               <Field name="reference" label={t('cash.receiptRef')} />
             </Form>
           </section>
-          <Button onClick={() => { if (window.confirm(t('cash.confirmClosing'))) closing.mutate() }}>{t('cash.startClosing')}</Button>
+          <Button variant="primary" onClick={() => { if (window.confirm(t('cash.confirmClosing'))) closing.mutate() }}>{t('cash.startClosing')}</Button>
           <ErrorMessage error={closing.error} />
         </>
       )}
@@ -264,7 +264,7 @@ function ValidateSession({ id }: { id: string }) {
       {s.status === 'en_cloture' && <CountForm session={s} />}
       {s.status === 'ouverte' && s.forgotten && (
         <>
-          <Button className="bg-red-800" onClick={() => force.mutate()}>{t('cash.forceClosing')}</Button>
+          <Button variant="danger" onClick={() => force.mutate()}>{t('cash.forceClosing')}</Button>
           <ErrorMessage error={force.error} />
         </>
       )}

@@ -3,6 +3,7 @@ import type { components } from '@/api/schema'
 import { Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
+import { showDates } from '@/lib/dates'
 import { amount } from '@/features/socle/billing'
 
 type Quote = components['schemas']['Quote']
@@ -55,7 +56,7 @@ export function QuotePage() {
             <tbody>
               {q.nights.map((n) => (
                 <tr key={n.date} className="border-t">
-                  <td>{n.date}</td><td>{n.season || '—'}</td><td>{n.base}</td><td>{n.supplements}</td><td>{n.discount}</td>
+                  <td>{showDates(n.date)}</td><td>{n.season || '—'}</td><td>{n.base}</td><td>{n.supplements}</td><td>{n.discount}</td>
                   <td>{n.total_ht}</td><td>{n.taxes.map((x) => `${x.name} ${x.amount}`).join(', ') || '—'}</td><td>{n.total}</td>
                 </tr>
               ))}

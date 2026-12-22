@@ -1,7 +1,5 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
-import { ErrorMessage, Page } from '@/components/ui'
+import { ErrorMessage, Loading, Page } from '@/components/ui'
 
 export function Select({
   label,
@@ -10,11 +8,11 @@ export function Select({
 }: ComponentProps<'select'> & { label: string; children: ReactNode }) {
   const id = useId()
   return (
-    <div className="space-y-1">
-      <label htmlFor={id} className="block text-sm font-medium">
+    <div className="field space-y-1.5">
+      <label htmlFor={id} className="block text-sm font-medium text-neutral-700">
         {label}
       </label>
-      <select id={id} {...props} className="w-full rounded border border-neutral-400 px-3 py-2">
+      <select id={id} {...props} className="control">
         {children}
       </select>
     </div>
@@ -24,27 +22,29 @@ export function Select({
 /** Les quatre états exigés pour chaque écran : chargement, vide, erreur, accès refusé. */
 export function AdminPage({
   title,
-  back = '/',
+  subtitle,
+  actions,
+  back,
   loading,
   error,
   wide,
   children,
 }: {
   title: string
+  subtitle?: ReactNode
+  /** Actions principales de l'écran, à droite du titre. */
+  actions?: ReactNode
   /** Écran de travail sur toute la largeur (planning). */
   wide?: boolean
+  /** Écran parent. Absent pour les écrans du menu, toujours à portée dans la barre latérale. */
   back?: string
   loading?: boolean
   error?: unknown
   children: ReactNode
 }) {
-  const { t } = useTranslation()
   return (
-    <Page title={title} wide={wide}>
-      <Link to={back} className="underline">
-        {t('common.back')}
-      </Link>
-      {loading && <p role="status">{t('common.loading')}</p>}
+    <Page title={title} subtitle={subtitle} actions={actions} back={back} wide={wide}>
+      {loading && <Loading />}
       <ErrorMessage error={error} />
       {!loading && !error && children}
     </Page>

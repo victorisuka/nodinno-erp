@@ -74,7 +74,7 @@ function CustomerCard({ row, messages }: { row: Customer; messages: Record<strin
         ))}
       </ul>
       <ErrorMessage error={pause.error} />
-      {row.invoices.some((i) => !i.pause) && !open && <Button onClick={() => setOpen(true)}>{t('reminders.prepare')}</Button>}
+      {row.invoices.some((i) => !i.pause) && !open && <Button variant="primary" onClick={() => setOpen(true)}>{t('reminders.prepare')}</Button>}
       {open && <Letter row={row} message={messages[row.level] ?? ''} close={() => setOpen(false)} />}
     </article>
   )
@@ -98,7 +98,7 @@ function Letter({ row, message, close }: { row: Customer; message: string; close
       {again && <p className="text-sm text-amber-700">{t('reminders.again')}</p>}
       <label className="block space-y-1 text-sm font-medium">
         {t('reminders.message')}
-        <textarea className="w-full rounded border border-neutral-400 p-2 font-normal" rows={4} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} />
+        <textarea className="w-full rounded border border-neutral-300 bg-white p-2 font-normal" rows={4} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
       <Field type="email" required label={t('reminders.email')} value={email} onChange={(e) => setEmail(e.target.value)} />
       <div className="flex flex-wrap gap-2">

@@ -41,7 +41,7 @@ export function JournalPage() {
 
   return (
     <AdminPage title={t('menu.audit')} loading={rows.isPending} error={rows.error}>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid gap-3 sm:grid-cols-3">
         <Field label={t('journal.action')} value={filters.action}
           onChange={(e) => { setFilters({ ...filters, action: e.target.value }); setPage(1) }} />
         <Field label={t('journal.from')} type="date" value={filters.from}
@@ -106,7 +106,7 @@ export function SupportPage() {
                 }}>{t('support.grant')}</Button>
               )}
               {(row.status === 'demandee' || row.active) && can('support_access.revoke') && (
-                <Button className="bg-red-800" onClick={() => decide.mutate({ id: row.id, action: 'revoke' })}>
+                <Button variant="danger" onClick={() => decide.mutate({ id: row.id, action: 'revoke' })}>
                   {t(row.active ? 'support.revoke' : 'support.refuse')}
                 </Button>
               )}

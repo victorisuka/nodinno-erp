@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { components } from '@/api/schema'
-import { Button, ErrorMessage, Field, Form } from '@/components/ui'
+import { Badge, Button, ErrorMessage, Field, Form, type Tone } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { amount, openPdf } from './billing'
@@ -22,6 +22,8 @@ function NeedEstablishment({ title }: { title: string }) {
   return <AdminPage title={title}><p>{t('context.chooseEstablishment')}</p></AdminPage>
 }
 
+const TONES: Record<string, Tone> = { saisi: 'warning', valide: 'info', partiellement_affecte: 'info', affecte: 'good', contrepasse: 'critical' }
+
 /** E50 : liste des encaissements, filtres par moyen et état. */
 export function PaymentsPage() {
   const { t } = useTranslation()
@@ -35,12 +37,12 @@ export function PaymentsPage() {
   const list = useHereQuery<Page>(`socle/payments?${new URLSearchParams({ status, method, page: String(page) })}`)
   if (!establishmentId) return <NeedEstablishment title={t('menu.socle.payments')} />
   return (
-    <AdminPage title={t('menu.socle.payments')} loading={list.isPending} error={list.error}>
-      {canHere('payment.create') && (
-        <Button onClick={() => setCreating(!creating)}>{t(creating ? 'common.cancel' : 'payments.new')}</Button>
-      )}
+    <AdminPage title={t('menu.socle.payments')} loading={list.isPending} error={list.error}
+      actions={canHere('payment.create') && (
+        <Button variant={creating ? 'secondary' : 'primary'} onClick={() => setCreating(!creating)}>{t(creating ? 'common.cancel' : 'payments.new')}</Button>
+      )}>
       {creating && <PaymentForm onDone={(payment) => navigate(`/encaissements/${payment.id}`)} />}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-3">
         <Select label={t('customers.status')} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }}>
           <option value="">{t('common.all')}</option>
           {STATUSES.map((s) => <option key={s} value={s}>{t(`payments.statuses.${s}`)}</option>)}
@@ -54,10 +56,11 @@ export function PaymentsPage() {
       <ul className="divide-y">
         {list.data?.results.map((row) => (
           <li key={row.id} className="py-2">
+            <span className="float-right ml-3"><Badge tone={TONES[row.status ?? '']}>{t(`payments.statuses.${row.status}`)}</Badge></span>
             <Link to={`/encaissements/${row.id}`} className="underline">{row.number}</Link>
             {' '}· {row.customer_name} · {amount(row.amount, row.currency)} · {row.method_name}
             <span className="block text-sm text-neutral-600">
-              {t(`payments.statuses.${row.status}`)} · {new Date(row.received_at).toLocaleString('fr-FR')}
+              {new Date(row.received_at).toLocaleString('fr-FR')}
               {Number(row.available) > 0 && ` · ${t('payments.available', { value: amount(row.available, row.currency) })}`}
             </span>
           </li>
@@ -155,7 +158,7 @@ export function PaymentPage() {
           {p.status === 'saisi' && canHere('payment.create') && (
             <div className="space-y-2">
               <p className="text-sm">{t('payments.toValidate')}</p>
-              <Button onClick={() => validate.mutate()} disabled={validate.isPending}>{t('payments.validate')}</Button>
+              <Button variant="primary" onClick={() => validate.mutate()} disabled={validate.isPending}>{t('payments.validate')}</Button>
               <ErrorMessage error={validate.error} />
             </div>
           )}
@@ -266,7 +269,7 @@ function ReverseForm({ payment }: { payment: Payment }) {
     headers: { 'Idempotency-Key': key },
     body: { reason: v.reason, unpaid_cheque: v.unpaid_cheque === 'on' },
   }))
-  if (!open) return <Button className="bg-red-800" onClick={() => setOpen(true)}>{t('operations.reverse')}</Button>
+  if (!open) return <Button variant="danger" onClick={() => setOpen(true)}>{t('operations.reverse')}</Button>
   return (
     <div className="space-y-2 rounded border border-red-300 p-3">
       <p className="text-sm">{t('operations.reverseInfo')}</p>
@@ -337,8 +340,8 @@ export function RefundRequestsPage() {
             </p>
             <p className="text-sm text-neutral-600">{r.reason}</p>
             <div className="flex gap-2">
-              <Button onClick={() => decide.mutate({ id: r.id, action: 'approve' })}>{t('approvals.approve')}</Button>
-              <Button className="bg-red-800" onClick={() => decide.mutate({ id: r.id, action: 'refuse' })}>{t('approvals.refuse')}</Button>
+              <Button variant="primary" onClick={() => decide.mutate({ id: r.id, action: 'approve' })}>{t('approvals.approve')}</Button>
+              <Button variant="danger" onClick={() => decide.mutate({ id: r.id, action: 'refuse' })}>{t('approvals.refuse')}</Button>
             </div>
           </li>
         ))}

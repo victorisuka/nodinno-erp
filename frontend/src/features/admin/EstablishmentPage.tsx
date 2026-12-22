@@ -144,7 +144,7 @@ function Lifecycle({ establishment }: { establishment: Establishment }) {
         ))}
         {establishment.status === 'brouillon' && can('establishment.create') && (
           <Button
-            className="bg-red-800"
+            variant="danger"
             onClick={() => {
               if (window.confirm(t('establishment.confirm.delete', { name: establishment.name })))
                 remove.mutate(undefined)

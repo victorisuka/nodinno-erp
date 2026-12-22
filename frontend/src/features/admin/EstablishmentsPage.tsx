@@ -28,7 +28,7 @@ export function EstablishmentsPage() {
 
   return (
     <AdminPage title={t('menu.establishments')} loading={list.isPending} error={list.error}>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-3">
         <Select label={t('establishment.type')} value={type} onChange={(e) => setType(e.target.value)}>
           <option value="">{t('common.all')}</option>
           {TYPES.map((value) => (

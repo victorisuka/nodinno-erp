@@ -186,7 +186,7 @@ function Editor({
           {save.isSuccess && <p role="status">{t('admin.roleSaved')}</p>}
           {/* L'impact s'affiche avant que l'enregistrement soit proposé (spécifications 8.2). */}
           {impact.data ? (
-            <Button disabled={save.isPending} onClick={() => save.mutate()}>
+            <Button variant="primary" disabled={save.isPending} onClick={() => save.mutate()}>
               {t('profile.save')}
             </Button>
           ) : (
@@ -196,7 +196,7 @@ function Editor({
           )}
           {can('role.archive') && (
             <Button
-              className="ml-2 bg-red-800"
+              variant="danger" className="ml-2"
               onClick={() => {
                 if (window.confirm(t('confirm.archive', { name: role.name }))) archive.mutate()
               }}

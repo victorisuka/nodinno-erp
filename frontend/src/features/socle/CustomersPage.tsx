@@ -42,7 +42,7 @@ export function CustomersPage() {
           setPage(1)
         }}
       />
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-3">
         <Select label={t('customers.kind')} value={kind} onChange={(e) => setKind(e.target.value)}>
           <option value="">{t('common.all')}</option>
           <option value="personne">{t('customers.kinds.personne')}</option>

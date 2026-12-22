@@ -136,7 +136,7 @@ export function NewGroupPage() {
       <CustomerChooser label={t('groups.leader')} chosen={leader} onChoose={setLeader} />
       <Form onSubmit={create.mutate} pending={create.isPending} error={create.error} submit={t('groups.create')}>
         <Field name="name" label={t('groups.name')} required maxLength={150} />
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-3">
           <Field name="arrival" type="date" label={t('quote.arrival')} required />
           <Field name="departure" type="date" label={t('quote.departure')} required />
         </div>
@@ -189,7 +189,7 @@ function AddRooms({ group: g, onDone }: { group: Group; onDone: () => void }) {
       <h2 className="font-medium">{t('groups.addRooms')}</h2>
       <p className="text-sm">{t('groups.addRoomsHelp')}</p>
       <Form onSubmit={add.mutate} pending={add.isPending} error={add.error} submit={t('groups.create')}>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-3">
           <Field name="arrival" type="date" label={t('quote.arrival')} required defaultValue={g.arrival ?? ''} />
           <Field name="departure" type="date" label={t('quote.departure')} required defaultValue={g.departure ?? ''} />
         </div>
@@ -256,7 +256,7 @@ export function GroupPage() {
           )}
           <div className="flex flex-wrap gap-2">
             {canHere('stay.check_in') && (
-              <Button disabled={!chosen.length || arrive.isPending} onClick={() => arrive.mutate('')}>{t('groups.checkIn', { count: chosen.length })}</Button>
+              <Button variant="primary" disabled={!chosen.length || arrive.isPending} onClick={() => arrive.mutate('')}>{t('groups.checkIn', { count: chosen.length })}</Button>
             )}
             {canHere('reservation.cancel') && (
               <Button disabled={!chosen.length || cancel.isPending} onClick={() => {
@@ -291,7 +291,7 @@ export function GroupPage() {
               <p className="text-sm">{t('groups.roomingHelp')}</p>
               <label className="block text-sm">
                 {t('groups.names')}
-                <textarea className="w-full rounded border border-neutral-400 p-2" rows={4} value={names} onChange={(e) => setNames(e.target.value)} />
+                <textarea className="w-full rounded border border-neutral-300 bg-white p-2" rows={4} value={names} onChange={(e) => setNames(e.target.value)} />
               </label>
               <input type="file" accept=".csv,.txt" aria-label={t('groups.importFile')}
                 onChange={async (e) => { const file = e.target.files?.[0]; if (file) setNames(await file.text()) }} />
@@ -341,7 +341,7 @@ export function WaitlistPage() {
               <Select name="room_type_id" label={t('pms.type')} defaultValue={params.get('type') ?? undefined}>
                 {types.map((x) => <option key={x.id} value={x.id}>{x.code} · {x.name}</option>)}
               </Select>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 <Field name="arrival" type="date" label={t('quote.arrival')} required defaultValue={params.get('arrival') ?? ''} />
                 <Field name="departure" type="date" label={t('quote.departure')} required defaultValue={params.get('departure') ?? ''} />
               </div>

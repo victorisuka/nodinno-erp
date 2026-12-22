@@ -6897,6 +6897,7 @@ export interface components {
             establishments: components["schemas"]["Place"][];
             menus: components["schemas"]["Menu"][];
             establishment: components["schemas"]["EstablishmentContext"] | null;
+            date_format: string;
         };
         Continuity: {
             /** Format: uuid */

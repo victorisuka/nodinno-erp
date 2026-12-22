@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, Route, Routes } from 'react-router'
 import { ApiError } from '@/api/client'
-import { Button, ErrorMessage, Page } from '@/components/ui'
+import { Button, ErrorMessage, Loading, Page } from '@/components/ui'
 import { EstablishmentPage } from '@/features/admin/EstablishmentPage'
 import { EstablishmentsPage } from '@/features/admin/EstablishmentsPage'
 import { LegalEntitiesPage } from '@/features/admin/LegalEntitiesPage'
@@ -68,7 +68,7 @@ import { ForgotPasswordPage, ResetPasswordPage } from '@/features/auth/PasswordP
 function Private({ render }: { render: (me: Me) => ReactNode }) {
   const { t } = useTranslation()
   const me = useMe()
-  if (me.isPending) return <p role="status">{t('common.loading')}</p>
+  if (me.isPending) return <div className="flex justify-center p-10"><Loading /></div>
   if (me.error instanceof ApiError && me.error.status === 403) {
     return <Navigate to="/connexion" replace />
   }

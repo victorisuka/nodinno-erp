@@ -109,7 +109,7 @@ function FolioCard({ folio, others, live }: { folio: Folio; others: Folio[]; liv
       )}
       {open && (
         <div className="flex flex-wrap gap-2">
-          {canHere('payment.create') && <Button onClick={() => setPaying(!paying)}>{t('folio.pay')}</Button>}
+          {canHere('payment.create') && <Button variant="primary" onClick={() => setPaying(!paying)}>{t('folio.pay')}</Button>}
           {canHere('folio.post') && (
             <Button disabled={invoice.isPending} onClick={() => window.confirm(t('folio.invoiceConfirm')) && invoice.mutate()}>
               {t('folio.invoiceNow')}
@@ -186,7 +186,7 @@ function ChargeForm({ reservation: r, folios, onDone }: { reservation: Reservati
     <form className="space-y-2 rounded border border-neutral-300 p-3"
       onSubmit={(e) => { e.preventDefault(); post.mutate(Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>) }}>
       <Field name="label" label={t('folio.label')} required maxLength={200} />
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-3">
         <Field name="quantity" type="number" min="0.01" step="0.01" defaultValue="1" label={t('folio.quantity')} />
         <Field name="unit_price" type="number" step="0.01" required label={t('folio.unitPrice')} value={price} onChange={(e) => setPrice(e.target.value)} />
         <Select name="family" label={t('folio.family')}>
