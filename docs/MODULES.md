@@ -156,7 +156,7 @@ calcul unique du prix, et `violations`) ; `services/availability.py` (`nightly`,
 `board`) ; `rooms.set_cleanliness` (propreté tracée) ; `rooms.today` (date d'exploitation, avancée
 par la clôture) ; `services/exports.py` (`operations`, classeur du rapport, décision 0040) ; `services/closing.py` (`checks`, `close`, `figures`, `period`, `balances`,
 `remind`) ; `services/agencies.py` (`save_agency`, `sync`, `settle`, `by_source`),
-`services/credit.py` (`situation`, `check`, `covers`), `services/groups.py` (`create`, `add_rooms`,
+`services/credit.py` (`situation`, `check`, `covers`), `services/groups.py` (`create`, `add_rooms`, `attach`, `detach`,
 `set_rooming`, `cancel_rooms`, `check_in_batch`), `services/waitlist.py` (`add`, `scan`,
 `convert`), `services/vigilance.py` (`add`, `state`, `decide`, `check_arrival`),
 `services/lost_items.py`, `services/pre_registration.py` (`send`, `schedule`, `deliver`, `submit`, `approve`, `purge`),

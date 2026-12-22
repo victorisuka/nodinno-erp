@@ -657,6 +657,8 @@ CLIENT_ROUTES = {
             }
         },
     ),
+    "pms-group-attach": (GROUP, {"post": {"reservation_id": str(uuid4())}}),
+    "pms-group-detach": (GROUP, {"post": {"reservation_ids": [str(uuid4())]}}),
     "pms-group-rooming": (
         GROUP,
         {"post": {"entries": [{"reservation_id": str(uuid4()), "last_name": "x"}]}},

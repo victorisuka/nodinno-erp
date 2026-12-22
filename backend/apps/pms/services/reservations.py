@@ -574,6 +574,24 @@ def set_guest(reservation_id, customer) -> Reservation:
     return reservation
 
 
+def set_group(reservation_id, group) -> Reservation:
+    """Rattache à un groupe, ou détache (`None`), jusqu'à l'arrivée ; rien d'autre ne change."""
+    with transaction.atomic():
+        reservation = _open(reservation_id)
+        before = reservation.group.number if reservation.group_id else None
+        reservation.group = group
+        reservation.version += 1
+        reservation.save()
+        audit.record(
+            "reservation.group",
+            reservation,
+            before={"group": before},
+            after={"group": group.number if group else None},
+        )
+        events.emit("reservation.changed", payload={"reservation_id": str(reservation.pk)})
+    return reservation
+
+
 def confirm(reservation_id) -> Reservation:
     """Une option devient ferme ; échue, elle doit retrouver de la place."""
     with transaction.atomic():

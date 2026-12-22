@@ -6,6 +6,7 @@ import { Button, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
+import { showDates } from '@/lib/dates'
 import { ConfirmationPanel } from './ConfirmationPanel'
 import { OverLimit } from './OverLimit'
 import { CustomerChooser, type Chosen } from './ReservationsPages'
@@ -202,6 +203,36 @@ function AddRooms({ group: g, onDone }: { group: Group; onDone: () => void }) {
   )
 }
 
+/** Une réservation déjà faite rejoint le groupe : son prix et son occupant restent (0043). */
+function AttachReservation({ group: g }: { group: Group }) {
+  const { t } = useTranslation()
+  const [q, setQ] = useState('')
+  const found = useHereQuery<{ results: Row[] }>(`pms/reservations?status=${OPEN.join(',')}&ungrouped=true&q=${encodeURIComponent(q)}`)
+  const attach = useOrgMutation<Group, { id: string; reason?: string }>(({ id, reason }) => ({
+    path: `pms/groups/${g.id}/attach`, here: true,
+    body: { reservation_id: id, override_reason: reason ?? '', accept_over_limit: !!reason },
+  }))
+  return (
+    <section className="space-y-2 rounded border border-neutral-300 p-3">
+      <h2 className="font-medium">{t('groups.attach')}</h2>
+      <p className="text-sm">{t('groups.attachHelp')} {t(`groups.attachBilling.${g.billing}`)}</p>
+      <Field label={t('groups.attachFind')} value={q} onChange={(e) => setQ(e.target.value)} />
+      <ErrorMessage error={found.error ?? attach.error} />
+      <OverLimit error={attach.error} onAccept={(reason) => attach.variables && attach.mutate({ id: attach.variables.id, reason })} />
+      {found.data?.results.length === 0 && <p className="text-sm">{t('groups.attachNone')}</p>}
+      <ul className="divide-y text-sm">
+        {found.data?.results.slice(0, 10).map((r) => (
+          <li key={r.id} className="flex flex-wrap items-center gap-2 py-1">
+            <span>{r.number} · {r.customer_name} · {r.room_type_code} · {showDates(r.arrival)} → {showDates(r.departure)} · {amount(r.total, r.currency)}</span>
+            <button type="button" className="underline" disabled={attach.isPending} aria-label={t('groups.attachOne', { number: r.number })}
+              onClick={() => attach.mutate({ id: r.id })}>{t('groups.attachNow')}</button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 /** Fiche d'un groupe : occupants, arrivée par lot, annulation partielle. */
 export function GroupPage() {
   const { t } = useTranslation()
@@ -212,9 +243,14 @@ export function GroupPage() {
   const [names, setNames] = useState('')
   const [results, setResults] = useState<Result[]>([])
   const [adding, setAdding] = useState(false)
+  const [attaching, setAttaching] = useState(false)
   const rooming = useOrgMutation<Group, Schemas['RoomingInput']>((body) => ({ path: `pms/groups/${id}/rooming`, here: true, body }), () => setNames(''))
   const cancel = useOrgMutation<Group, string>((reason) => ({
     path: `pms/groups/${id}/cancel-rooms`, here: true, body: { reservation_ids: chosen, reason },
+  }), () => setChosen([]))
+  const detach = useOrgMutation<Group, string>((reason) => ({
+    path: `pms/groups/${id}/detach`, here: true,
+    body: { reservation_ids: chosen, override_reason: reason, accept_over_limit: !!reason },
   }), () => setChosen([]))
   const arrive = useOrgMutation<Result[], string>((creditReason) => ({
     path: `pms/groups/${id}/check-in`, here: true,
@@ -265,11 +301,21 @@ export function GroupPage() {
                 if (reason?.trim()) cancel.mutate(reason)
               }}>{t('groups.cancelRooms', { count: chosen.length })}</Button>
             )}
+            {canHere('reservation.edit') && (
+              <Button disabled={!chosen.length || detach.isPending} onClick={() => {
+                if (window.confirm(t('groups.detachConfirm'))) detach.mutate('')
+              }}>{t('groups.detach', { count: chosen.length })}</Button>
+            )}
+            {running && canHere('reservation.edit') && (
+              <Button aria-expanded={attaching} onClick={() => setAttaching(!attaching)}>{t('groups.attach')}</Button>
+            )}
             {running && canHere('reservation.create') && (
               <Button aria-expanded={adding} onClick={() => setAdding(!adding)}>{t('groups.addRooms')}</Button>
             )}
           </div>
-          <ErrorMessage error={arrive.error ?? cancel.error} />
+          <ErrorMessage error={arrive.error ?? cancel.error ?? detach.error} />
+          <OverLimit error={detach.error} onAccept={detach.mutate} />
+          {attaching && <AttachReservation group={g} />}
           {adding && <AddRooms group={g} onDone={() => setAdding(false)} />}
           {results.length > 0 && (
             <ul role="status" className="space-y-1 text-sm">

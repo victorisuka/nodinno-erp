@@ -130,6 +130,37 @@ def _shared_option(members):
     return min(r.option_expires_at for r in members)
 
 
+def _current(group) -> list[Reservation]:
+    """Chambres en cours du groupe ; sans elles, il est terminé."""
+    members = list(
+        group.reservations.filter(
+            status__in=[Status.OPTION, Status.CONFIRMED, Status.CHECKED_IN]
+        ).order_by("created_at", "number")
+    )
+    if not members:
+        raise Refused(
+            "Ce groupe n'a plus de chambre en cours : créez un nouveau groupe.",
+            code="GROUPE_TERMINE",
+        )
+    return members
+
+
+def _check_credit(group, members, added, *, accept, may_exceed, reason) -> None:
+    """L'encours ignore les réservations à venir : on compte aussi celles du groupe, sinon
+    des ajouts successifs passeraient sous le plafond."""
+    payer = credit.debtor(added)
+    expected = [r for r in members if r.status != Status.CHECKED_IN]
+    credit.check(
+        payer,
+        target=group,
+        extra=sum(r.total for r in expected if credit.debtor(r).pk == payer.pk),
+        currency=added.currency,
+        accept=accept,
+        may_exceed=may_exceed,
+        reason=reason,
+    )
+
+
 def add_rooms(
     group_id,
     *,
@@ -151,16 +182,7 @@ def add_rooms(
         group = ReservationGroup.objects.select_for_update().get(pk=group_id)
         if Reservation.objects.filter(idempotency_key=f"{key}:1").exists():
             return group, False
-        members = list(
-            group.reservations.filter(
-                status__in=[Status.OPTION, Status.CONFIRMED, Status.CHECKED_IN]
-            ).order_by("created_at", "number")
-        )
-        if not members:
-            raise Refused(
-                "Ce groupe n'a plus de chambre en cours : créez un nouveau groupe.",
-                code="GROUPE_TERMINE",
-            )
+        members = _current(group)
         count = sum(int(line["rooms"]) for line in lines)
         if count < 1 or len(members) + count > MAX_ROOMS:
             raise Refused(f"Un groupe compte de 1 à {MAX_ROOMS} chambres.", code="GROUPE_INVALIDE")
@@ -179,15 +201,10 @@ def add_rooms(
             may_override=may_override,
             may_overbook=may_overbook,
         )
-        # L'encours ignore les réservations à venir : on compte aussi celles du groupe, sinon
-        # des ajouts successifs passeraient sous le plafond.
-        payer = credit.debtor(made[0])
-        expected = [r for r in members if r.status != Status.CHECKED_IN] + made
-        credit.check(
-            payer,
-            target=group,
-            extra=sum(r.total for r in expected if credit.debtor(r).pk == payer.pk),
-            currency=made[0].currency,
+        _check_credit(
+            group,
+            members + made,
+            made[0],
             accept=accept_over_limit,
             may_exceed=may_exceed,
             reason=override_reason,
@@ -203,6 +220,83 @@ def add_rooms(
             },
         )
     return group, True
+
+
+def attach(
+    group_id, reservation_id, *, accept_over_limit=False, may_exceed=False, override_reason=""
+) -> ReservationGroup:
+    """Rattache une réservation déjà faite : son prix, son occupant et sa source restent ; la
+    facturation devient celle du groupe."""
+    with transaction.atomic():
+        group = ReservationGroup.objects.select_for_update().get(pk=group_id)
+        reservation = Reservation.objects.select_for_update(of=("self",)).get(
+            pk=reservation_id, establishment_id=group.establishment_id
+        )
+        if reservation.group_id == group.pk:
+            return group  # Double envoi.
+        if reservation.group_id:
+            raise Refused(
+                f"{reservation.number} est déjà dans le groupe {reservation.group.number} : "
+                "retirez-la d'abord de ce groupe.",
+                code="DEJA_EN_GROUPE",
+            )
+        members = _current(group)
+        if len(members) >= MAX_ROOMS:
+            raise Refused(f"Un groupe compte de 1 à {MAX_ROOMS} chambres.", code="GROUPE_INVALIDE")
+        if reservation.currency != members[0].currency:
+            raise Refused(
+                f"Cette réservation est en {reservation.currency}, le groupe en "
+                f"{members[0].currency}.",
+                code="DEVISE_DIFFERENTE",
+            )
+        reservation = reservations.set_group(reservation.pk, group)
+        if group.billing != ReservationGroup.Billing.OCCUPANT:  # Sinon, le payeur ne change pas.
+            _check_credit(
+                group,
+                [*members, reservation],
+                reservation,
+                accept=accept_over_limit,
+                may_exceed=may_exceed,
+                reason=override_reason,
+            )
+        audit.record("group.attach", group, after={"reservation": reservation.number})
+    return group
+
+
+def detach(
+    group_id, ids, *, accept_over_limit=False, may_exceed=False, override_reason=""
+) -> ReservationGroup:
+    """Retire des chambres du groupe sans les annuler : elles redeviennent individuelles."""
+    with transaction.atomic():
+        group = ReservationGroup.objects.select_for_update().get(pk=group_id)
+        leaving = _members(group_id, ids)
+        if all(str(r.pk) in leaving for r in _current(group)):
+            raise Refused("Un groupe garde au moins une chambre en cours.", code="DERNIERE_CHAMBRE")
+        # Chacun paie de nouveau pour soi : une société retrouve ses chambres sous son plafond.
+        payers = {}
+        for pk in sorted(leaving):
+            reservation = reservations.set_group(pk, None)
+            payer = credit.debtor(reservation)
+            payers.setdefault(payer.pk, (payer, []))[1].append(reservation)
+        if group.billing != ReservationGroup.Billing.OCCUPANT:
+            for payer, rows in payers.values():
+                if payer.pk == group.leader_id:
+                    continue
+                credit.check(
+                    payer,
+                    target=group,
+                    extra=sum(r.total for r in rows),
+                    currency=rows[0].currency,
+                    accept=accept_over_limit,
+                    may_exceed=may_exceed,
+                    reason=override_reason,
+                )
+        audit.record(
+            "group.detach",
+            group,
+            after={"reservations": sorted(r.number for r in leaving.values())},
+        )
+    return group
 
 
 def _members(group_id, ids) -> dict:

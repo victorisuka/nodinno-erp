@@ -432,6 +432,7 @@ class ReservationListView(PmsView):
             OpenApiParameter("q", str),
             OpenApiParameter("arrival_from", OpenApiTypes.DATE),
             OpenApiParameter("arrival_to", OpenApiTypes.DATE),
+            OpenApiParameter("ungrouped", bool),
             OpenApiParameter("page", int),
         ],
         responses=ReservationRowSerializer(many=True),
@@ -452,6 +453,8 @@ class ReservationListView(PmsView):
             rows = rows.filter(arrival__gte=params["arrival_from"])
         if params.get("arrival_to"):
             rows = rows.filter(arrival__lte=params["arrival_to"])
+        if params.get("ungrouped") == "true":
+            rows = rows.filter(group=None)
         paginator = DefaultPagination()
         page = paginator.paginate_queryset(rows.order_by("arrival", "number"), request, view=self)
         return paginator.get_paginated_response(ReservationRowSerializer(page, many=True).data)

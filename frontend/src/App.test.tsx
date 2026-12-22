@@ -738,3 +738,44 @@ test('un bon cadeau s’ouvre en PDF, les noms hors de l’adresse ; pas un bon 
   const call = vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith('/g1/document'))
   expect(JSON.parse(String(call?.[1]?.body))).toEqual({ to: 'Maman', sender: '', language: '', message: '' })
 })
+
+test('une réservation déjà faite rejoint un groupe, une chambre cochée en sort', async () => {
+  const here = {
+    ...context(),
+    establishment: { id: 'e1', permissions: ['reservation.view', 'reservation.edit', 'credit.override'], modules: { pms: 'actif' } },
+  }
+  const row = {
+    status: 'confirmee', customer_id: 'c1', customer_name: 'ONG Santé', room_type_id: 't1', room_type_code: 'DBL',
+    room_id: null, room_number: null, plan_code: 'RO', source_code: 'COMPTOIR', arrival: '2030-01-01', departure: '2030-01-03',
+    nights_count: 2, adults: 2, children_ages: [], total: '185.60', currency: 'USD', option_expires_at: null,
+    overbooked: false, group_id: 'g1',
+  }
+  open('/groupes/g1', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context()],
+    'GET /api/v1/me/context @e1': [200, here],
+    'GET /api/v1/pms/groups/g1 @e1': [200, {
+      id: 'g1', number: 'GRP-1', name: 'Mission', leader_id: 'c1', leader_name: 'ONG Santé', billing: 'responsable',
+      rooms: 2, arrival: '2030-01-01', departure: '2030-01-03', notes: '', total: '371.20', currency: 'USD',
+      reservations: [{ ...row, id: 'a', number: 'RES-1' }, { ...row, id: 'b', number: 'RES-2' }],
+    }],
+    'GET /api/v1/pms/reservations?status=option,confirmee&ungrouped=true&q= @e1': [200, { results: [{ ...row, id: 'z', number: 'RES-9', customer_name: 'Awa Diallo', group_id: null }] }],
+    'POST /api/v1/pms/groups/g1/attach @e1': [409, { code: 'PLAFOND_DEPASSE', message: 'Plafond dépassé' }],
+    'POST /api/v1/pms/groups/g1/detach @e1': [200, {}],
+  })
+  const sent = (end: string) => vi.mocked(fetch).mock.calls
+    .filter(([url, init]) => String(url).endsWith(end) && init?.method === 'POST')
+    .map(([, init]) => JSON.parse(String(init?.body)))
+  fireEvent.change(await screen.findByLabelText('Établissement actif'), { target: { value: 'e1' } })
+  fireEvent.click(await screen.findByRole('button', { name: 'Rattacher une réservation' }))
+  expect(screen.getByText(/sera facturé au responsable/)).toBeTruthy()
+  fireEvent.click(await screen.findByRole('button', { name: 'Rattacher RES-9' }))
+  vi.spyOn(window, 'prompt').mockReturnValue('Accord')
+  fireEvent.click(await screen.findByRole('button', { name: /[Aa]ccepter/ }))
+  await vi.waitFor(() => expect(sent('/attach')).toHaveLength(2))
+  expect(sent('/attach')[1]).toEqual({ reservation_id: 'z', override_reason: 'Accord', accept_over_limit: true })
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  fireEvent.click(screen.getByRole('checkbox', { name: 'RES-2' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Retirer 1 chambre du groupe' }))
+  await vi.waitFor(() => expect(sent('/detach')).toEqual([{ reservation_ids: ['b'], override_reason: '', accept_over_limit: false }]))
+})

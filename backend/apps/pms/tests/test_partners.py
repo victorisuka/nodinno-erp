@@ -421,6 +421,115 @@ def test_a_deposit_settles_only_the_folio_of_who_paid(h, monkeypatch):
     assert payments.balance_due(invoice) == D("185.60")
 
 
+# Rattacher une réservation déjà faite, ou la retirer (décision 0043).
+
+
+def test_an_existing_booking_joins_the_group_as_it_is(h):
+    group, _ = make_group(h, count=1)
+    alone = book(h, offset=7, nights=1)
+    guest = customers.create(kind="personne", first_name="Awa", last_name="Diallo")
+    alone = reservations.set_guest(alone.pk, guest)
+    before = (alone.total, alone.arrival, alone.customer_id, alone.source_id, alone.policy)
+    groups.attach(group.pk, alone.pk)
+    groups.attach(group.pk, alone.pk)  # Double envoi.
+    alone.refresh_from_db()
+    assert alone.group_id == group.pk and group.reservations.count() == 2
+    after = (alone.total, alone.arrival, alone.customer_id, alone.source_id, alone.policy)
+    assert before == after
+    assert credit.debtor(alone).pk == group.leader_id
+    assert AuditLog.objects.filter(action="group.attach").count() == 1
+    log = AuditLog.objects.get(action="reservation.group")
+    assert (log.before["group"], log.after["group"]) == (None, group.number)
+
+
+def test_the_attached_room_is_billed_like_the_group(h):
+    group, _ = make_group(h, count=1)
+    alone = book(h, offset=0)
+    guest = customers.create(kind="personne", first_name="Awa", last_name="Diallo")
+    customers.update_sensitive(guest.pk, documents=[{"doc_type": "cni", "number": "A1"}])
+    reservations.set_guest(alone.pk, guest)
+    groups.attach(group.pk, alone.pk)
+    stays.check_in(alone.pk, room_id=h["rooms"][0].pk)
+    assert [f.payer_id for f in alone.stay.folios.all()] == [group.leader_id]
+    # Le séjour a commencé : ses folios sont ouverts au nom du responsable.
+    refused("RESERVATION_FERMEE", groups.detach, group.pk, [alone.pk])
+
+
+def test_what_cannot_join_a_group(h):
+    group, _ = make_group(h, count=1)
+    other, _ = make_group(h, count=1, key="autre")
+    refused("DEJA_EN_GROUPE", groups.attach, group.pk, other.reservations.get().pk)
+    cancelled = book(h)
+    reservations.cancel(cancelled.pk, reason="x", held=held(h))
+    refused("RESERVATION_FERMEE", groups.attach, group.pk, cancelled.pk)
+    francs = book(h)
+    Reservation.objects.filter(pk=francs.pk).update(currency="CDF")
+    refused("DEVISE_DIFFERENTE", groups.attach, group.pk, francs.pk)
+    reservations.cancel(other.reservations.get().pk, reason="x", held=held(h))
+    refused("GROUPE_TERMINE", groups.attach, other.pk, francs.pk)
+    assert not AuditLog.objects.filter(action="group.attach").exists()
+
+
+def test_attaching_does_not_get_around_the_credit_limit(h):
+    mines = company(300)  # Une chambre passe (185.60), deux non (371.20).
+    group, _ = make_group(h, count=1, leader_id=mines.pk)
+    alone = book(h)
+    refused("PLAFOND_DEPASSE", groups.attach, group.pk, alone.pk)
+    alone.refresh_from_db()
+    assert alone.group_id is None
+    accept = {"accept_over_limit": True, "override_reason": "Accord du directeur"}
+    refused("ACCORD_CREDIT_REFUSE", groups.attach, group.pk, alone.pk, **accept)
+    groups.attach(group.pk, alone.pk, may_exceed=True, **accept)
+    # Chacun paie pour soi : le plafond du responsable n'est pas en jeu.
+    apart, _ = make_group(h, count=1, key="b", leader_id=mines.pk, billing="occupant")
+    groups.attach(apart.pk, book(h).pk)
+
+
+def test_a_room_leaves_the_group_without_being_cancelled(h):
+    group, _ = make_group(h, count=2)
+    first, second = group.reservations.order_by("number")
+    refused("DERNIERE_CHAMBRE", groups.detach, group.pk, [first.pk, second.pk])
+    refused("HORS_GROUPE", groups.detach, group.pk, [book(h, offset=9).pk])
+    groups.detach(group.pk, [first.pk])
+    first.refresh_from_db()
+    assert (first.group_id, first.status, first.total) == (None, "confirmee", D("185.6000"))
+    refused("DERNIERE_CHAMBRE", groups.detach, group.pk, [second.pk])
+    groups.attach(group.pk, first.pk)  # Erreur corrigée.
+    assert group.reservations.count() == 2
+
+
+def test_a_company_room_leaving_the_group_counts_for_its_company(h):
+    mines = company(200)
+    group, _ = make_group(h, count=1)
+    room = from_company(h, mines)
+    groups.attach(group.pk, room.pk)
+    customers.update(mines.pk, expected_version=mines.version, credit_limit=D(100))
+    refused("PLAFOND_DEPASSE", groups.detach, group.pk, [room.pk])
+    room.refresh_from_db()
+    assert room.group_id == group.pk
+
+
+def test_api_attach_and_detach(client, h):
+    tenant = h["tenant"]
+    client.force_login(tenant.user)
+    options = {
+        "content_type": "application/json",
+        "headers": {
+            "X-Organisation-Id": str(tenant.organisation.id),
+            "X-Establishment-Id": str(tenant.establishment.pk),
+        },
+    }
+    group, _ = make_group(h, count=1)
+    alone = book(h)
+    listed = client.get("/api/v1/pms/reservations?ungrouped=true", **options).json()["results"]
+    assert [r["id"] for r in listed] == [str(alone.pk)]
+    url = f"/api/v1/pms/groups/{group.pk}"
+    made = client.post(f"{url}/attach", {"reservation_id": str(alone.pk)}, **options)
+    assert made.status_code == 200 and made.json()["rooms"] == 2, made.content
+    made = client.post(f"{url}/detach", {"reservation_ids": [str(alone.pk)]}, **options)
+    assert made.status_code == 200 and made.json()["rooms"] == 1
+
+
 def test_group_credit_is_checked_on_the_total(h):
     mines = company(500)  # Une chambre passe (185.60), trois non (556.80).
     options = {"leader_id": mines.pk, "billing": "responsable"}

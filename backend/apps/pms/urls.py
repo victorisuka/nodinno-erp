@@ -162,6 +162,8 @@ urlpatterns = [
     path("groups", group.GroupListView.as_view(), name="pms-group-list"),
     path("groups/<uuid:pk>", group.GroupDetailView.as_view(), name="pms-group"),
     path("groups/<uuid:pk>/rooms", group.GroupAddRoomsView.as_view(), name="pms-group-add-rooms"),
+    path("groups/<uuid:pk>/attach", group.GroupAttachView.as_view(), name="pms-group-attach"),
+    path("groups/<uuid:pk>/detach", group.GroupDetachView.as_view(), name="pms-group-detach"),
     path("groups/<uuid:pk>/rooming", group.GroupRoomingView.as_view(), name="pms-group-rooming"),
     path(
         "groups/<uuid:pk>/cancel-rooms",

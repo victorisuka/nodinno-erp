@@ -117,6 +117,19 @@ class AddRoomsInput(serializers.Serializer):
     accept_over_limit = serializers.BooleanField(required=False, default=False)
 
 
+class AcceptOverLimitInput(serializers.Serializer):
+    override_reason = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    accept_over_limit = serializers.BooleanField(required=False, default=False)
+
+
+class AttachInput(AcceptOverLimitInput):
+    reservation_id = serializers.UUIDField()
+
+
+class DetachInput(AcceptOverLimitInput):
+    reservation_ids = serializers.ListField(child=serializers.UUIDField(), allow_empty=False)
+
+
 class RoomingEntryInput(serializers.Serializer):
     reservation_id = serializers.UUIDField()
     customer_id = serializers.UUIDField(required=False, allow_null=True)
@@ -292,6 +305,36 @@ class GroupAddRoomsView(PmsView):
         response = _body(self, pk)
         response.status_code = 201 if created else 200
         return response
+
+
+@headers
+class GroupAttachView(PmsView):
+    """Réservation déjà faite, rattachée au groupe ; sa facturation devient celle du groupe."""
+
+    required = {"POST": "reservation.edit"}
+
+    @extend_schema(request=AttachInput, responses=ReservationGroupSerializer)
+    def post(self, request, pk):
+        _groups(self).get(pk=pk)
+        data = valid(AttachInput, request)
+        may_exceed = _overrides(self)["may_exceed"]
+        groups.attach(pk, data.pop("reservation_id"), may_exceed=may_exceed, **data)
+        return _body(self, pk)
+
+
+@headers
+class GroupDetachView(PmsView):
+    """Chambres retirées du groupe sans être annulées."""
+
+    required = {"POST": "reservation.edit"}
+
+    @extend_schema(request=DetachInput, responses=ReservationGroupSerializer)
+    def post(self, request, pk):
+        _groups(self).get(pk=pk)
+        data = valid(DetachInput, request)
+        may_exceed = _overrides(self)["may_exceed"]
+        groups.detach(pk, data.pop("reservation_ids"), may_exceed=may_exceed, **data)
+        return _body(self, pk)
 
 
 @headers

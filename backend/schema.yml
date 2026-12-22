@@ -3089,6 +3089,51 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReservationGroup'
           description: ''
+  /api/v1/pms/groups/{id}/attach:
+    post:
+      operationId: pms_groups_attach_create
+      description: Réservation déjà faite, rattachée au groupe ; sa facturation devient
+        celle du groupe.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttachInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AttachInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AttachInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationGroup'
+          description: ''
   /api/v1/pms/groups/{id}/cancel-rooms:
     post:
       operationId: pms_groups_cancel_rooms_create
@@ -3253,6 +3298,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Confirmation'
+          description: ''
+  /api/v1/pms/groups/{id}/detach:
+    post:
+      operationId: pms_groups_detach_create
+      description: Chambres retirées du groupe sans être annulées.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DetachInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DetachInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DetachInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationGroup'
           description: ''
   /api/v1/pms/groups/{id}/rooming:
     post:
@@ -4820,6 +4909,10 @@ paths:
         name: status
         schema:
           type: string
+      - in: query
+        name: ungrouped
+        schema:
+          type: boolean
       tags:
       - pms
       security:
@@ -13530,6 +13623,20 @@ components:
       required:
       - role_id
       - scope
+    AttachInput:
+      type: object
+      properties:
+        override_reason:
+          type: string
+          maxLength: 200
+        accept_over_limit:
+          type: boolean
+          default: false
+        reservation_id:
+          type: string
+          format: uuid
+      required:
+      - reservation_id
     AudienceEnum:
       enum:
       - tous
@@ -15725,6 +15832,22 @@ components:
         * `aucun` - None
         * `montant` - Amount
         * `pourcentage` - Percent
+    DetachInput:
+      type: object
+      properties:
+        override_reason:
+          type: string
+          maxLength: 200
+        accept_over_limit:
+          type: boolean
+          default: false
+        reservation_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - reservation_ids
     DiscardInput:
       type: object
       properties:

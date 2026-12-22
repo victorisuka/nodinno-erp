@@ -21,4 +21,4 @@
 
 | Sujet | Suite |
 |---|---|
-| Rattacher au groupe une réservation individuelle déjà faite | à planifier si besoin |
+| Rattacher au groupe une réservation individuelle déjà faite | fait : 0043 |

@@ -1510,6 +1510,20 @@
     "addRooms": "Ajouter des chambres",
     "addRoomsHelp": "Au nom du responsable, avec la source et la facturation du groupe. Toutes les chambres sont réservées, ou aucune.",
     "create": "Réserver toutes les chambres",
+    "attach": "Rattacher une réservation",
+    "attachHelp": "Pour une réservation déjà faite à part. Son prix, ses dates et son occupant ne changent pas ; un acompte déjà versé reste au nom de celui qui l'a payé.",
+    "attachBilling": {
+      "responsable": "Le séjour sera facturé au responsable du groupe.",
+      "occupant": "Le séjour reste facturé à l'occupant.",
+      "mixte": "Les nuitées seront facturées au responsable du groupe, le reste à l'occupant."
+    },
+    "attachFind": "Numéro de réservation ou nom du client",
+    "attachNone": "Aucune réservation à rattacher.",
+    "attachNow": "Rattacher",
+    "attachOne": "Rattacher {{number}}",
+    "detach_one": "Retirer {{count}} chambre du groupe",
+    "detach_other": "Retirer {{count}} chambres du groupe",
+    "detachConfirm": "Retirer ces chambres du groupe ? Elles restent réservées, et chacun paie de nouveau son séjour.",
     "billing": "Facturation",
     "billings": {
       "responsable": "Tout au responsable",

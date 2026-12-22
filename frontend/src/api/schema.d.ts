@@ -1663,6 +1663,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/groups/{id}/attach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Réservation déjà faite, rattachée au groupe ; sa facturation devient celle du groupe. */
+        post: operations["pms_groups_attach_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/groups/{id}/cancel-rooms": {
         parameters: {
             query?: never;
@@ -1709,6 +1726,23 @@ export interface paths {
         put?: never;
         /** @description Un seul document pour tout le groupe, envoyé au responsable (6.8). */
         post: operations["pms_groups_confirmations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/groups/{id}/detach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Chambres retirées du groupe sans être annulées. */
+        post: operations["pms_groups_detach_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6428,6 +6462,13 @@ export interface components {
             /** Format: date-time */
             valid_to?: string | null;
         };
+        AttachInput: {
+            override_reason?: string;
+            /** @default false */
+            accept_over_limit: boolean;
+            /** Format: uuid */
+            reservation_id: string;
+        };
         /**
          * @description * `tous` - All
          *     * `categorie` - Category
@@ -7314,6 +7355,12 @@ export interface components {
          * @enum {string}
          */
         DepositKindEnum: "aucun" | "montant" | "pourcentage";
+        DetachInput: {
+            override_reason?: string;
+            /** @default false */
+            accept_over_limit: boolean;
+            reservation_ids: string[];
+        };
         DiscardInput: {
             note?: string;
         };
@@ -12520,6 +12567,36 @@ export interface operations {
             };
         };
     };
+    pms_groups_attach_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AttachInput"];
+                "multipart/form-data": components["schemas"]["AttachInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationGroup"];
+                };
+            };
+        };
+    };
     pms_groups_cancel_rooms_create: {
         parameters: {
             query?: never;
@@ -12630,6 +12707,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Confirmation"];
+                };
+            };
+        };
+    };
+    pms_groups_detach_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DetachInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DetachInput"];
+                "multipart/form-data": components["schemas"]["DetachInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationGroup"];
                 };
             };
         };
@@ -13646,6 +13753,7 @@ export interface operations {
                 page?: number;
                 q?: string;
                 status?: string;
+                ungrouped?: boolean;
             };
             header: {
                 "X-Establishment-Id": string;
