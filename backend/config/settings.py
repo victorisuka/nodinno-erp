@@ -93,6 +93,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.socle.tasks.redispatch_reminders",
         "schedule": 60.0,
     },
+    "socle-redispatch-statements": {
+        "task": "apps.socle.tasks.redispatch_statements",
+        "schedule": 60.0,
+    },
     "socle-notify-due-reminders": {
         "task": "apps.socle.tasks.notify_due_reminders",
         "schedule": 86400.0,

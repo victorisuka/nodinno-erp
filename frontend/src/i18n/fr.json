@@ -809,6 +809,22 @@
     "to": "Jusqu'au (aujourd'hui si vide)",
     "language": "Langue du relevé",
     "pdf": "Ouvrir le relevé en PDF",
+    "send": {
+      "title": "Envoyer ce relevé par e-mail",
+      "email": "E-mail du client",
+      "message": "Message ajouté à l'e-mail (facultatif)",
+      "submit": "Envoyer le relevé",
+      "again": "Envoyer quand même",
+      "history": "Relevés envoyés",
+      "on": "Relevé du {{date}}",
+      "period": "du {{start}} au {{end}}",
+      "until": "jusqu'au {{end}}",
+      "statuses": {
+        "en_attente": "envoi en cours",
+        "envoye": "envoyé",
+        "echec": "non envoyé : refaites l'envoi"
+      }
+    },
     "noMovement": "Aucun mouvement ni solde sur cette période.",
     "in": "Compte en {{currency}}",
     "operation": "Opération",

@@ -65,6 +65,22 @@ def redispatch_reminders() -> int:
     return _each_organisation(reminders.deliver)
 
 
+@shared_task(base=TenantTask)
+def deliver_statements() -> int:
+    """Envoie les relevés de compte demandés dans l'organisation."""
+    from .services import statement_sendings
+
+    return statement_sendings.deliver()
+
+
+@shared_task
+def redispatch_statements() -> int:
+    """Chaque minute : rejoue les envois en échec ou laissés par un worker arrêté."""
+    from .services import statement_sendings
+
+    return _each_organisation(statement_sendings.deliver)
+
+
 @shared_task
 def notify_due_reminders() -> int:
     """Chaque jour : prévient des nouveaux clients à relancer ; n'écrit jamais au client."""

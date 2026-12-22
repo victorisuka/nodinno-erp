@@ -988,6 +988,43 @@ class Reminder(TenantModel):
         return f"{self.customer_id} {self.day}"
 
 
+class StatementSending(TenantModel):
+    """Relevé de compte envoyé par e-mail : le document reçu et le suivi de l'envoi."""
+
+    class Status(models.TextChoices):
+        PENDING = "en_attente"
+        SENT = "envoye"
+        FAILED = "echec"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name="+")
+    day = models.DateField()
+    start = models.DateField(null=True, blank=True)
+    end = models.DateField()
+    language = models.CharField(max_length=5)
+    message = models.CharField(max_length=1000, blank=True)
+    content = models.JSONField()
+    document = models.ForeignKey("core.StoredFile", on_delete=models.PROTECT, related_name="+")
+    email = models.EmailField()
+    status = models.CharField(max_length=20, choices=Status)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="statement_sending_org_id")
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "customer", "-day"], name="statement_sending_customer"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.customer_id} {self.day}"
+
+
 class ReminderLine(TenantModel):
     """Facture citée dans une relance, avec ce qui restait dû ce jour-là."""
 

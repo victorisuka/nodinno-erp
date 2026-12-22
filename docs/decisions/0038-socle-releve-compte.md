@@ -25,6 +25,6 @@
 
 | Sujet | Suite |
 |---|---|
-| Envoi du relevé par e-mail, avec suivi | à planifier si demandé |
+| Envoi du relevé par e-mail, avec suivi | fait : 0041 |
 | Un relevé par établissement, pas pour tout le groupe | à planifier si demandé |
 | Séjours en cours non facturés absents du relevé | voulu : seules les pièces comptent |

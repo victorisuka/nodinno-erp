@@ -17,8 +17,8 @@ from rest_framework.response import Response
 from apps.core.pagination import DefaultPagination
 from apps.core.services import files
 
-from .models import ApprovalRequest, Payment, PaymentAllocation, PaymentMethod
-from .services import languages, money, payments, statements
+from .models import ApprovalRequest, Payment, PaymentAllocation, PaymentMethod, StatementSending
+from .services import customers, languages, money, payments, statement_sendings, statements
 from .views import SocleView, headers, valid
 
 
@@ -516,6 +516,63 @@ class CustomerStatementPdfView(SocleView):
         )
         response = HttpResponse(made["pdf"], content_type="application/pdf")
         response["Content-Disposition"] = f'inline; filename="{made["name"]}"'
+        return response
+
+
+class StatementSendingSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = StatementSending
+        fields = ["id", "day", "start", "end", "language", "email", "status", "sent_at"]
+
+
+class StatementSendingInput(serializers.Serializer):
+    # Mêmes règles que le relevé : sans début, tout l'historique ; sans fin, jusqu'à aujourd'hui.
+    start = serializers.DateField(required=False, allow_null=True)
+    end = serializers.DateField(required=False, allow_null=True)
+    # Vides : l'adresse principale et la langue du client.
+    email = serializers.EmailField(required=False, allow_blank=True)
+    language = serializers.ChoiceField(choices=languages.CHOICES, required=False, allow_blank=True)
+    message = serializers.CharField(max_length=1000, required=False, allow_blank=True)
+    again = serializers.BooleanField(required=False, default=False)
+
+
+@headers
+class CustomerStatementSendingView(SocleView):
+    """Envoi du relevé au client par e-mail, et ses envois passés dans l'établissement."""
+
+    required = {"GET": "reminder.send", "POST": "reminder.send"}
+
+    @extend_schema(responses=StatementSendingSerializer(many=True))
+    def get(self, request, pk):
+        self.get_customer(pk)
+        rows = StatementSending.objects.filter(
+            customer=customers.resolve(pk), establishment_id=self.establishment_id
+        ).order_by("-created_at")[:20]
+        return Response(StatementSendingSerializer(rows, many=True).data)
+
+    @extend_schema(request=StatementSendingInput, responses={201: StatementSendingSerializer})
+    def post(self, request, pk):
+        self.get_customer(pk)
+        data = valid(StatementSendingInput, request)
+        sending = statement_sendings.create(pk, self.establishment_id, **data)
+        return Response(StatementSendingSerializer(sending).data, status=201)
+
+
+@headers
+class StatementSendingPdfView(SocleView):
+    """Le relevé tel que le client l'a reçu."""
+
+    required = {"GET": "reminder.send"}
+
+    @extend_schema(responses={(200, "application/pdf"): OpenApiTypes.BINARY})
+    def get(self, request, pk):
+        document = (
+            StatementSending.objects.select_related("document")
+            .get(pk=pk, establishment_id=self.establishment_id)
+            .document
+        )
+        response = HttpResponse(files.read(document), content_type="application/pdf")
+        response["Content-Disposition"] = f'inline; filename="{document.name}"'
         return response
 
 

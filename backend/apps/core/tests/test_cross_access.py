@@ -329,6 +329,28 @@ def CONFIRMATION(tenant):  # noqa: N802
         return [confirmations.produce(reservation_id).pk]
 
 
+def STATEMENT_SENDING(tenant):  # noqa: N802
+    from datetime import date
+
+    from apps.core.services import files
+    from apps.socle.models import StatementSending
+
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        return [
+            StatementSending.objects.create(
+                establishment=tenant.establishment,
+                customer=tenant.customer,
+                day=date(2026, 1, 1),
+                end=date(2026, 1, 1),
+                language="fr",
+                content={},
+                document=files.store(b"%PDF", name="r.pdf", content_type="application/pdf"),
+                email="client@example.test",
+                status="envoye",
+            ).pk
+        ]
+
+
 def REMINDER(tenant):  # noqa: N802
     from datetime import date
 
@@ -704,6 +726,11 @@ CLIENT_ROUTES = {
     "socle-customer-account": ("customer", {"get": None}),
     "socle-customer-statement": ("customer", {"get": None}),
     "socle-customer-statement-pdf": ("customer", {"get": None}),
+    "socle-customer-statement-sendings": (
+        "customer",
+        {"get": None, "post": {"email": "client@example.test"}},
+    ),
+    "socle-statement-sending-pdf": (STATEMENT_SENDING, {"get": None}),
     "socle-overdue": (None, {"get": None}),
     "socle-reminder-list": (None, {"get": None, "post": None}),
     "socle-reminder-preview": (None, {"post": None}),

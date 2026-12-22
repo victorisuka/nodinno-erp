@@ -667,3 +667,41 @@ test('les factures d’une période se téléchargent pour un tableur', async ()
   expect(await screen.findByText(/Période trop longue/)).toBeTruthy()
   clicked.mockRestore()
 })
+
+test('le relevé s’envoie par e-mail, avec une confirmation s’il est déjà parti', async () => {
+  const here = {
+    ...context(),
+    establishment: { id: 'e1', permissions: ['customer.view', 'reminder.send'], modules: { socle: 'actif' } },
+  }
+  const year = new Date().getFullYear()
+  const path = '/api/v1/socle/customers/c1/statement/sendings'
+  open('/clients/c1', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context()],
+    'GET /api/v1/me/context @e1': [200, here],
+    'GET /api/v1/socle/customers/c1 @e1': [200, {
+      id: 'c1', number: 'C000001', name: 'Mines SA', kind: 'societe', status: 'actif', category: 'societe', company_name: 'Mines SA',
+      contacts: [
+        { channel: 'email', value: 'autre@mines.test', is_primary: false, note: '' },
+        { channel: 'email', value: 'compta@mines.test', is_primary: true, note: '' },
+      ],
+      addresses: [], language: '', currency: '', notes: '', version: 1, is_walk_in: false,
+    }],
+    'GET /api/v1/socle/customers/c1/account @e1': [200, { credits: [], invoices: [], totals: [] }],
+    [`GET /api/v1/socle/customers/c1/statement?from=${year}-01-01 @e1`]: [200, [{ currency: 'USD', opening: '0.00', debit: '116.00', credit: '0.00', closing: '116.00', lines: [] }]],
+    [`GET ${path} @e1`]: [200, [{ id: 'r1', day: '2026-01-05', start: null, end: '2026-01-05', language: 'fr', email: 'compta@mines.test', status: 'echec', sent_at: null }]],
+    [`POST ${path} @e1`]: [409, { code: 'DEJA_ENVOYE', message: 'Déjà envoyé' }],
+  })
+  fireEvent.change(await screen.findByLabelText('Établissement actif'), { target: { value: 'e1' } })
+  fireEvent.click(await screen.findByRole('button', { name: 'Afficher le relevé' }))
+  expect(await screen.findByText(/non envoyé/)).toBeTruthy()
+  expect((screen.getByLabelText('E-mail du client') as HTMLInputElement).value).toBe('compta@mines.test')
+  fireEvent.click(screen.getByRole('button', { name: 'Envoyer le relevé' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Envoyer quand même' }))
+  const bodies = () => vi.mocked(fetch).mock.calls
+    .filter(([url, init]) => String(url).endsWith('/sendings') && init?.method === 'POST')
+    .map(([, init]) => JSON.parse(String(init?.body)))
+  await vi.waitFor(() => expect(bodies()).toHaveLength(2))
+  expect(bodies().map((b) => b.again)).toEqual([false, true])
+  expect(bodies()[0]).toMatchObject({ start: `${year}-01-01`, end: null, email: 'compta@mines.test' })
+})

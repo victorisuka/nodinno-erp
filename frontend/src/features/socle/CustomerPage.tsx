@@ -328,7 +328,7 @@ function CustomerAccount({ customer }: { customer: Customer }) {
 /** Relevé d'une période, par devise, et sa version PDF à remettre au client (décision 0038). */
 function Statement({ customer }: { customer: Customer }) {
   const { t } = useTranslation()
-  const { organisationId, establishmentId } = useOrganisation()
+  const { organisationId, establishmentId, canHere } = useOrganisation()
   const [start, setStart] = useState(() => `${new Date().getFullYear()}-01-01`)
   const [end, setEnd] = useState('')
   const [language, setLanguage] = useState('')
@@ -382,6 +382,56 @@ function Statement({ customer }: { customer: Customer }) {
           </table>
         </div>
       ))}
+      {canHere('reminder.send') && customer.status !== 'anonymise' && (
+        <StatementSendings customer={customer} start={start} end={end} language={language} empty={!statement.data?.length} />
+      )}
     </div>
+  )
+}
+
+/** Envoi du relevé affiché, et ses envois passés. */
+function StatementSendings({ customer, start, end, language, empty }: { customer: Customer; start: string; end: string; language: string; empty: boolean }) {
+  const { t } = useTranslation()
+  const { organisationId, establishmentId } = useOrganisation()
+  const path = `socle/customers/${customer.id}/statement/sendings`
+  const sendings = useHereQuery<components['schemas']['StatementSending'][]>(path)
+  const emails = customer.contacts.filter((c) => c.channel === 'email')
+  const [email, setEmail] = useState((emails.find((c) => c.is_primary) ?? emails[0])?.value ?? '')
+  const [message, setMessage] = useState('')
+  const [pdfError, setPdfError] = useState<unknown>(null)
+  const send = useOrgMutation<unknown, { again: boolean; target: string }>(
+    ({ again }) => ({ path, here: true, body: { start: start || null, end: end || null, language, email, message, again } }),
+    () => setMessage(''),
+  )
+  // Déjà parti aujourd'hui : le même bouton demande de confirmer, pour ce relevé et cette adresse.
+  const target = [start, end, email].join()
+  const twice = send.variables?.target === target && send.error instanceof ApiError && send.error.code === 'DEJA_ENVOYE'
+  return (
+    <>
+      <form hidden={empty} className="space-y-3" onSubmit={(e) => { e.preventDefault(); send.mutate({ again: twice, target }) }}>
+        <h3 className="font-medium">{t('account.send.title')}</h3>
+        <Field type="email" required label={t('account.send.email')} value={email} onChange={(e) => setEmail(e.target.value)} />
+        <label className="block space-y-1 text-sm font-medium">
+          {t('account.send.message')}
+          <textarea className="w-full rounded border border-neutral-300 bg-white p-2 font-normal" rows={2} maxLength={1000} value={message} onChange={(e) => setMessage(e.target.value)} />
+        </label>
+        <Button type="submit" disabled={send.isPending}>{t(twice ? 'account.send.again' : 'account.send.submit')}</Button>
+        <ErrorMessage error={send.error ?? sendings.error ?? pdfError} />
+      </form>
+      {sendings.data && sendings.data.length > 0 && (
+        <ul className="text-sm" aria-label={t('account.send.history')}>
+          {sendings.data.map((s) => (
+            <li key={s.id}>
+              <button type="button" className="underline" onClick={() => {
+                setPdfError(null)
+                openPdf(`socle/statement-sendings/${s.id}/pdf`, { organisationId, establishmentId }).catch(setPdfError)
+              }}>{t('account.send.on', { date: showDates(s.day) })}</button>
+              {' '}· {s.start ? t('account.send.period', { start: showDates(s.start), end: showDates(s.end) }) : t('account.send.until', { end: showDates(s.end) })}
+              {' '}· {s.email} · {t(`account.send.statuses.${s.status}`)}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   )
 }
