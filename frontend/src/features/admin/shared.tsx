@@ -27,9 +27,12 @@ export function AdminPage({
   back = '/',
   loading,
   error,
+  wide,
   children,
 }: {
   title: string
+  /** Écran de travail sur toute la largeur (planning). */
+  wide?: boolean
   back?: string
   loading?: boolean
   error?: unknown
@@ -37,7 +40,7 @@ export function AdminPage({
 }) {
   const { t } = useTranslation()
   return (
-    <Page title={title}>
+    <Page title={title} wide={wide}>
       <Link to={back} className="underline">
         {t('common.back')}
       </Link>

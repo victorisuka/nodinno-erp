@@ -2322,6 +2322,41 @@ paths:
                 items:
                   $ref: '#/components/schemas/FreeRoom'
           description: ''
+  /api/v1/pms/planning:
+    get:
+      operationId: pms_planning_retrieve
+      description: 'E67 Planning : chambres en lignes, nuits en colonnes (5.3).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: days
+        schema:
+          type: integer
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Planning'
+          description: ''
   /api/v1/pms/prices/quote:
     post:
       operationId: pms_prices_quote_create
@@ -3073,6 +3108,51 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Reservation'
+          description: ''
+  /api/v1/pms/reservations/{id}/move:
+    post:
+      operationId: pms_reservations_move_create
+      description: 'Glisser-déposer : mêmes contrôles qu''une modification ; refusé,
+        rien ne bouge.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MoveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MoveInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationPreview'
           description: ''
   /api/v1/pms/reservations/{id}/no-show:
     post:
@@ -12491,6 +12571,28 @@ components:
       - compatible
       - state
       - subscribed
+    MoveInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        room_id:
+          type: string
+          format: uuid
+          nullable: true
+        arrival:
+          type: string
+          format: date
+        preview:
+          type: boolean
+          default: false
+        override_reason:
+          type: string
+          maxLength: 200
+      required:
+      - arrival
+      - room_id
+      - version
     NewRateInput:
       type: object
       properties:
@@ -13792,6 +13894,145 @@ components:
       - name
       - status
       - type
+    Planning:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+        days:
+          type: integer
+        types:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanningType'
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanningRoom'
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanningBlock'
+        reservations:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanningReservation'
+      required:
+      - blocks
+      - days
+      - reservations
+      - rooms
+      - start
+      - types
+    PlanningBlock:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        room_id:
+          type: string
+          format: uuid
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+          nullable: true
+        reason:
+          type: string
+      required:
+      - end
+      - id
+      - reason
+      - room_id
+      - start
+    PlanningReservation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        room_id:
+          type: string
+          format: uuid
+          nullable: true
+        room_type_id:
+          type: string
+          format: uuid
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+        status:
+          type: string
+        customer_name:
+          type: string
+        persons:
+          type: integer
+        overbooked:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - arrival
+      - customer_name
+      - departure
+      - id
+      - number
+      - overbooked
+      - persons
+      - room_id
+      - room_type_id
+      - status
+      - version
+    PlanningRoom:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        floor:
+          type: string
+        room_type_id:
+          type: string
+          format: uuid
+          nullable: true
+        cleanliness:
+          type: string
+      required:
+      - cleanliness
+      - floor
+      - id
+      - number
+      - room_type_id
+    PlanningType:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        free:
+          type: array
+          items:
+            type: integer
+      required:
+      - code
+      - free
+      - id
+      - name
     PlatformHealth:
       type: object
       properties:

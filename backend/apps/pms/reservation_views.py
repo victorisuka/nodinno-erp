@@ -9,7 +9,7 @@ from apps.core.pagination import DefaultPagination
 from apps.socle.services import money
 
 from .models import Reservation, RoomType
-from .services import availability, reservations
+from .services import availability, planning, reservations, rooms
 from .views import PmsView, headers, valid
 
 KEY_HEADER = OpenApiParameter("Idempotency-Key", str, OpenApiParameter.HEADER, required=True)
@@ -501,3 +501,112 @@ class CancelView(_CloseView):
 @headers
 class NoShowView(_CloseView):
     action = "no_show"
+
+
+class PlanningTypeSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    code = serializers.CharField()
+    name = serializers.CharField()
+    free = serializers.ListField(child=serializers.IntegerField())
+
+
+class PlanningRoomSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.CharField()
+    floor = serializers.CharField()
+    room_type_id = serializers.UUIDField(allow_null=True)
+    cleanliness = serializers.CharField()
+
+
+class PlanningBlockSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    room_id = serializers.UUIDField()
+    start = serializers.DateField()
+    end = serializers.DateField(allow_null=True)
+    reason = serializers.CharField()
+
+
+class PlanningReservationSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.CharField()
+    room_id = serializers.UUIDField(allow_null=True)
+    room_type_id = serializers.UUIDField()
+    arrival = serializers.DateField()
+    departure = serializers.DateField()
+    status = serializers.CharField()
+    customer_name = serializers.CharField()
+    persons = serializers.IntegerField()
+    overbooked = serializers.BooleanField()
+    version = serializers.IntegerField()
+
+
+class PlanningSerializer(serializers.Serializer):
+    start = serializers.DateField()
+    days = serializers.IntegerField()
+    types = PlanningTypeSerializer(many=True)
+    rooms = PlanningRoomSerializer(many=True)
+    blocks = PlanningBlockSerializer(many=True)
+    reservations = PlanningReservationSerializer(many=True)
+
+
+class MoveInput(serializers.Serializer):
+    version = serializers.IntegerField()
+    room_id = serializers.UUIDField(allow_null=True)
+    arrival = serializers.DateField()
+    preview = serializers.BooleanField(required=False, default=False)
+    override_reason = serializers.CharField(max_length=200, required=False, allow_blank=True)
+
+
+@headers
+class PlanningView(PmsView):
+    """E67 Planning : chambres en lignes, nuits en colonnes (5.3)."""
+
+    required = {"GET": "reservation.view"}
+
+    @extend_schema(
+        parameters=[OpenApiParameter("start", OpenApiTypes.DATE), OpenApiParameter("days", int)],
+        responses=PlanningSerializer,
+    )
+    def get(self, request):
+        params = request.query_params
+        start = (
+            _dates(params, "start")[0]
+            if params.get("start")
+            else rooms.today(self.establishment_id)
+        )
+        try:
+            days = int(params.get("days") or 14)
+        except ValueError as error:
+            raise serializers.ValidationError({"days": ["Nombre de nuits attendu."]}) from error
+        return Response(PlanningSerializer(planning.board(self.establishment_id, start, days)).data)
+
+
+@headers
+class MoveView(PmsView):
+    """Glisser-déposer : mêmes contrôles qu'une modification ; refusé, rien ne bouge."""
+
+    required = {"POST": "reservation.edit"}
+
+    @extend_schema(request=MoveInput, responses=ReservationPreviewSerializer)
+    def post(self, request, pk):
+        scoped(self).get(pk=pk)
+        data = valid(MoveInput, request)
+        result = reservations.move(
+            pk,
+            expected_version=data["version"],
+            room_id=data["room_id"],
+            arrival=data["arrival"],
+            preview=data["preview"],
+            override_reason=data.get("override_reason", ""),
+            may_override=self.rights.has("reservation.override", self.establishment_id),
+            may_overbook=self.rights.has("reservation.overbook", self.establishment_id),
+        )
+        code = result["currency"]
+        return Response(
+            {
+                "old_total": text(result["old_total"], code),
+                "new_total": text(result["new_total"], code),
+                "difference": text(result["new_total"] - result["old_total"], code),
+                "currency": code,
+            }
+        )

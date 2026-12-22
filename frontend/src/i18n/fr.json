@@ -197,7 +197,8 @@
       "rates": "Tarifs",
       "quote": "Calcul de prix",
       "reservations": "Réservations",
-      "search": "Disponibilité"
+      "search": "Disponibilité",
+      "planning": "Planning"
     }
   },
   "context": {
@@ -1190,5 +1191,22 @@
     "cancelNow": "Annuler",
     "waive": "Lever la pénalité (dérogation)",
     "noShow": "Déclarer non présenté"
+  },
+  "planning": {
+    "previous": "◀ Semaine précédente",
+    "today": "Aujourd'hui",
+    "next": "Semaine suivante ▶",
+    "from": "À partir du",
+    "length": "Durée affichée",
+    "weeks_one": "{{count}} semaine",
+    "weeks_other": "{{count}} semaines",
+    "blocked": "Hors service",
+    "help": "Glissez une réservation vers une chambre ou une date ; au clavier : Alt + flèches.",
+    "moved": "Réservation déplacée. Nouveau total : {{total}} (différence {{diff}}).",
+    "barTitle": "{{number}} · {{name}} · du {{arrival}} au {{departure}} · {{status}}",
+    "freeTitle_one": "{{count}} chambre libre",
+    "freeTitle_other": "{{count}} chambres libres",
+    "toPlace": "À placer",
+    "noRoom": "Aucune chambre active : créez d'abord le parc."
   }
 }

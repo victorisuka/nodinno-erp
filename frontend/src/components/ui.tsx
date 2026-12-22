@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/api/client'
 import { cn } from '@/lib/utils'
 
-export function Page({ title, children }: { title: string; children: ReactNode }) {
+export function Page({ title, wide = false, children }: { title: string; wide?: boolean; children: ReactNode }) {
   return (
-    <main className="mx-auto max-w-md space-y-6 p-6">
+    <main className={cn('mx-auto space-y-6 p-6', wide ? 'max-w-none' : 'max-w-md')}>
       <h1 className="text-2xl font-semibold">{title}</h1>
       {children}
     </main>

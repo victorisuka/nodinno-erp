@@ -84,4 +84,6 @@ urlpatterns = [
         booking.NoShowView.as_view(),
         name="pms-reservation-no-show",
     ),
+    path("planning", booking.PlanningView.as_view(), name="pms-planning"),
+    path("reservations/<uuid:pk>/move", booking.MoveView.as_view(), name="pms-reservation-move"),
 ]

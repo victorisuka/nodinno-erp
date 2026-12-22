@@ -372,6 +372,11 @@ CLIENT_ROUTES = {
     "pms-reservation-assign": (RESERVATION, {"post": {"room_id": None}}),
     "pms-reservation-cancel": (RESERVATION, {"post": {"reason": "x"}}),
     "pms-reservation-no-show": (RESERVATION, {"post": {}}),
+    "pms-planning": (None, {"get": None}),
+    "pms-reservation-move": (
+        RESERVATION,
+        {"post": {"version": 1, "room_id": None, "arrival": "2030-01-01"}},
+    ),
     "socle-cash-register-list": (None, {"get": None, "post": None}),
     "socle-cash-register": (REGISTER, {"patch": {"name": "x"}}),
     "socle-cash-open": (REGISTER, {"post": {}}),

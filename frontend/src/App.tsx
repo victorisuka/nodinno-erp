@@ -16,6 +16,7 @@ import { HomePage } from '@/features/account/HomePage'
 import { ProfilePage } from '@/features/account/ProfilePage'
 import { useMe, type Me } from '@/features/auth/api'
 import { ApprovalsPage, TemplatesPage } from '@/features/socle/BillingAdminPages'
+import { PlanningPage } from '@/features/pms/PlanningPage'
 import { QuotePage } from '@/features/pms/QuotePage'
 import { AvailabilityPage, NewReservationPage, ReservationPage, ReservationsPage } from '@/features/pms/ReservationsPages'
 import { RoomPage, RoomsPage } from '@/features/pms/RoomsPages'
@@ -119,6 +120,7 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/tarifs', TariffsPage],
   ['/prix', QuotePage],
   ['/disponibilite', AvailabilityPage],
+  ['/planning', PlanningPage],
   ['/reservations', ReservationsPage],
   ['/reservations/nouvelle', NewReservationPage],
   ['/reservations/:id', ReservationPage],

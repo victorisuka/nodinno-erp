@@ -22,7 +22,7 @@ from apps.core.services.legal_entities import VersionConflict
 from apps.socle.models import Customer
 from apps.socle.services import customers, invoices, money, payments
 
-from ..models import BookingSource, RatePlan, Reservation, ReservationNight, RoomType
+from ..models import BookingSource, RatePlan, Reservation, ReservationNight, Room, RoomType
 from . import availability, pricing, rooms, tariffs
 
 Status = Reservation.Status
@@ -430,6 +430,54 @@ def modify(
         _publish("reservation.modified", reservation)
         result["reservation"] = reservation
     return result
+
+
+def move(
+    reservation_id,
+    *,
+    expected_version,
+    room_id,
+    arrival,
+    may_override=False,
+    may_overbook=False,
+    override_reason="",
+    preview=False,
+) -> dict:
+    """Glisser sur le planning (5.3) : autre chambre ou autres dates, même durée.
+
+    Mêmes contrôles qu'une modification : chambre libre, type de la chambre, restrictions,
+    prix recalculé. Vers une chambre d'un autre type, la réservation change de type.
+    """
+    reservation = Reservation.objects.get(pk=reservation_id)
+    length = reservation.departure - reservation.arrival
+    changes = {}
+    if arrival != reservation.arrival:
+        changes.update(arrival=arrival, departure=arrival + length)
+    if room_id is not None:
+        room = Room.objects.get(pk=room_id, establishment_id=reservation.establishment_id)
+        room_type = rooms.type_on(room, arrival) or room.room_type
+        if room_type.pk != reservation.room_type_id:
+            changes["room_type_id"] = room_type.pk
+        if room.pk != reservation.room_id:
+            changes["room_id"] = room.pk
+    elif reservation.room_id is not None:
+        changes["room_id"] = None
+    if not changes:
+        return {
+            "old_total": reservation.total,
+            "new_total": reservation.total,
+            "currency": reservation.currency,
+            "reservation": reservation,
+        }
+    return modify(
+        reservation_id,
+        expected_version=expected_version,
+        may_override=may_override,
+        may_overbook=may_overbook,
+        override_reason=override_reason,
+        preview=preview,
+        **changes,
+    )
 
 
 def confirm(reservation_id) -> Reservation:

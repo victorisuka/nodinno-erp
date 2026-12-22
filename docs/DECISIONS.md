@@ -30,6 +30,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0017](decisions/0017-pms-tarifs.md) | PMS : tarifs et calcul du prix (P-L2) | Prix par plan, type, saison et jour, le plus spécifique l'emporte ; un nouveau prix clôt l'ancien, chevauchements refusés par la base ; suppléments par âge ; restrictions signalées ; calcul unique avec les taxes du Socle, jamais de prix inventé |
 | [0018](decisions/0018-pms-reservations.md) | PMS : disponibilité et réservations (P-L3) | Disponibilité calculée ; type verrouillé et recompté, chambre protégée par la base ; prix et règles copiés ; dérogation et sur-réservation sur permission ; pénalité facturée par le Socle |
 | [0019](decisions/0019-retrait-module-demo.md) | Retrait du module fictif `demo` | Tests du CORE portés sur le PMS ; le PMS bloque sa désactivation tant que des réservations sont en cours ; migration de nettoyage des bases existantes |
+| [0020](decisions/0020-pms-planning.md) | PMS : planning graphique (P-L4) | Chambres en lignes, nuits en colonnes, libres par type ; glisser-déposer = modification (mêmes contrôles, prix recalculé) ; clavier ; chargé en quelques requêtes |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

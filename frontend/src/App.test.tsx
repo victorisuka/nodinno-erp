@@ -262,3 +262,40 @@ test('une création de client propose la fiche proche au lieu d’un doublon', a
   expect(screen.getByText(/même téléphone/)).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Créer quand même' })).toBeTruthy()
 })
+
+test('le planning montre les réservations et le motif d’un déplacement refusé', async () => {
+  const iso = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10)
+  const start = iso(-1)
+  const here = {
+    ...context(),
+    establishment: { id: 'e1', permissions: ['reservation.view', 'reservation.edit'], modules: { pms: 'actif' } },
+  }
+  const bar = {
+    room_type_id: 't1', status: 'confirmee', customer_name: 'Awa Diallo', persons: 2,
+    overbooked: false, version: 1, arrival: iso(1), departure: iso(3),
+  }
+  open('/planning', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context()],
+    'GET /api/v1/me/context @e1': [200, here],
+    [`GET /api/v1/pms/planning?start=${start}&days=14 @e1`]: [200, {
+      start, days: 14,
+      types: [{ id: 't1', code: 'DBL', name: 'Double', free: Array(14).fill(1) }],
+      rooms: [{ id: 'r1', number: '101', floor: '', room_type_id: 't1', cleanliness: 'propre' }],
+      blocks: [],
+      reservations: [
+        { ...bar, id: 'a', number: 'RES-1', room_id: 'r1' },
+        { ...bar, id: 'b', number: 'RES-2', room_id: null },
+      ],
+    }],
+    'POST /api/v1/pms/reservations/a/move @e1': [
+      400, { code: 'CHAMBRE_INDISPONIBLE', message: 'Cette chambre n’est pas libre.' },
+    ],
+  })
+  fireEvent.change(await screen.findByLabelText('Établissement actif'), { target: { value: 'e1' } })
+  const placed = await screen.findByRole('button', { name: /RES-1/ })
+  expect(screen.getByText('À placer')).toBeTruthy()
+  expect(screen.getByRole('button', { name: /RES-2/ })).toBeTruthy()
+  fireEvent.keyDown(placed, { key: 'ArrowRight', altKey: true })
+  expect((await screen.findByRole('alert')).textContent).toBe('Cette chambre n’est pas libre.')
+})

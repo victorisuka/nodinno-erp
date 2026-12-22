@@ -1307,6 +1307,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/planning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description E67 Planning : chambres en lignes, nuits en colonnes (5.3). */
+        get: operations["pms_planning_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/prices/quote": {
         parameters: {
             query?: never;
@@ -1622,6 +1639,23 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["pms_reservations_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/reservations/{id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Glisser-déposer : mêmes contrôles qu'une modification ; refusé, rien ne bouge. */
+        post: operations["pms_reservations_move_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5826,6 +5860,16 @@ export interface components {
             subscribed: boolean;
             compatible: boolean;
         };
+        MoveInput: {
+            version: number;
+            /** Format: uuid */
+            room_id: string | null;
+            /** Format: date */
+            arrival: string;
+            /** @default false */
+            preview: boolean;
+            override_reason?: string;
+        };
         NewRateInput: {
             /** Format: decimal */
             value: string;
@@ -6348,6 +6392,60 @@ export interface components {
             name: string;
             type: string;
             status: string;
+        };
+        Planning: {
+            /** Format: date */
+            start: string;
+            days: number;
+            types: components["schemas"]["PlanningType"][];
+            rooms: components["schemas"]["PlanningRoom"][];
+            blocks: components["schemas"]["PlanningBlock"][];
+            reservations: components["schemas"]["PlanningReservation"][];
+        };
+        PlanningBlock: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            room_id: string;
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string | null;
+            reason: string;
+        };
+        PlanningReservation: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: uuid */
+            room_id: string | null;
+            /** Format: uuid */
+            room_type_id: string;
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            status: string;
+            customer_name: string;
+            persons: number;
+            overbooked: boolean;
+            version: number;
+        };
+        PlanningRoom: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            floor: string;
+            /** Format: uuid */
+            room_type_id: string | null;
+            cleanliness: string;
+        };
+        PlanningType: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            free: number[];
         };
         PlatformHealth: {
             database: string;
@@ -9059,6 +9157,31 @@ export interface operations {
             };
         };
     };
+    pms_planning_retrieve: {
+        parameters: {
+            query?: {
+                days?: number;
+                start?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Planning"];
+                };
+            };
+        };
+    };
     pms_prices_quote_create: {
         parameters: {
             query?: never;
@@ -9523,6 +9646,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    pms_reservations_move_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["MoveInput"];
+                "multipart/form-data": components["schemas"]["MoveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationPreview"];
                 };
             };
         };

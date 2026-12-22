@@ -122,7 +122,7 @@ Module « Hébergement », proposé aux hôtels ; il facture, donc active le Soc
 | P-L1 | Parc : types, chambres, équipements, communications, mises hors service | Livré |
 | P-L2 | Tarifs, saisons, restrictions, calcul du prix | Livré |
 | P-L3 | Disponibilité, réservations, protection contre la sur-réservation | Livré |
-| P-L4 | Planning graphique | À faire |
+| P-L4 | Planning graphique | Livré |
 | P-L5 | Arrivée, séjour, changement de chambre, départ | À faire |
 | P-L6 | Folio, charges, facturation via le Socle | À faire |
 | P-L7 | Housekeeping | À faire |
@@ -136,13 +136,14 @@ Services : `services/rooms.py` (`create_type`, `create_room`, `change_type`, `ty
 `set_rate`, suppléments, restrictions, `RATE_IMPACT`) ; `services/pricing.py` (`quote`, le
 calcul unique du prix, et `violations`) ; `services/availability.py` (`nightly`, `free_rooms`,
 `search`) ; `services/reservations.py` (`create`, `modify`, `confirm`, `assign_room`,
-`cancel`, `no_show`, `delete_option`, `expire_options`) ; tâche `expire_options` chaque minute.
+`cancel`, `no_show`, `delete_option`, `expire_options`, `move`) ; `services/planning.py`
+(`board`) ; tâche `expire_options` chaque minute.
 Permissions : `reservation.*`, `room.view/create/edit/block`, `rate.manage`,
 `stay.check_in/check_out`. Désactivation bloquée par les séjours en cours et réservations à
 venir (`blockers`). Le module fictif `demo` a été retiré (décision 0019). Paramètres : `pms.check_in_time`, `pms.check_out_time`,
 `pms.overbooking_rooms`. Numérotation : `reservation` (`RES-…`).
 Écrans : `/types-chambres`, `/chambres`, `/chambres/:id`, `/tarifs`, `/prix`,
-`/disponibilite`, `/reservations`, `/reservations/nouvelle`, `/reservations/:id`.
+`/disponibilite`, `/planning`, `/reservations`, `/reservations/nouvelle`, `/reservations/:id`.
 
 ## Modules métier déclarés (pas encore développés)
 

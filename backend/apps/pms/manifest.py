@@ -58,6 +58,7 @@ MANIFEST = Manifest(
         Menu("menu.pms.rooms", "/chambres", "room.view", 10),
         Menu("menu.pms.roomTypes", "/types-chambres", "room.edit", 20),
         Menu("menu.pms.rates", "/tarifs", "rate.manage", 30),
+        Menu("menu.pms.planning", "/planning", "reservation.view", 4),
         Menu("menu.pms.reservations", "/reservations", "reservation.view", 5),
         Menu("menu.pms.search", "/disponibilite", "reservation.view", 6),
         Menu("menu.pms.quote", "/prix", "reservation.view", 40),
