@@ -45,6 +45,8 @@ def render_confirmation(content: dict, letterhead: dict) -> bytes:
         bottomMargin=16 * mm,
         title=content["number"],
     )
+    # Un groupe a une ligne par sorte de chambre ; une réservation, une ligne par prix de nuit.
+    grouped = "rooms" in content
     hotel = content["hotel"]
     contact = " · ".join(_text(v) for v in (hotel["phone"], hotel["email"]) if v)
     story = [
@@ -59,17 +61,20 @@ def render_confirmation(content: dict, letterhead: dict) -> bytes:
     story += [
         Spacer(1, 6 * mm),
         Paragraph(
-            f'<font color="{colour.hexval()}" size="16"><b>Confirmation de réservation '
+            f'<font color="{colour.hexval()}" size="16"><b>Confirmation de '
+            f"{'groupe' if grouped else 'réservation'} "
             f"{_text(content['number'])}</b></font>",
             body,
         ),
         Spacer(1, 3 * mm),
-        Paragraph(f"Client : <b>{_text(content['guest'])}</b>", body),
+        Paragraph(
+            f"{'Responsable' if grouped else 'Client'} : <b>{_text(content['guest'])}</b>", body
+        ),
         Spacer(1, 3 * mm),
     ]
 
-    def table(rows, widths, extra=()):
-        made = Table(rows, colWidths=[w * mm for w in widths], hAlign="LEFT", repeatRows=0)
+    def table(rows, widths, extra=(), repeat=0):
+        made = Table(rows, colWidths=[w * mm for w in widths], hAlign="LEFT", repeatRows=repeat)
         made.setStyle(
             TableStyle(
                 [
@@ -85,23 +90,41 @@ def render_confirmation(content: dict, letterhead: dict) -> bytes:
     facts = [[label, Paragraph(_text(value), body)] for label, value in content["facts"]]
     story += [table(facts, (45, 125)), Spacer(1, 6 * mm)]
 
-    if content["prices"]:
-        prices = content["prices"]
+    prices = content["prices"]
+    heading = [
+        ("BACKGROUND", (0, 0), (-1, 0), colour),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+    ]
+    if grouped:
+        rows = [["Nb", "Chambre", "Séjour"] + (["HT par chambre", "Total HT"] if prices else [])]
+        for line in content["rooms"]:
+            about = f"<b>{_text(line['type'])}</b><br/>{_text(line['formula'])}<br/>"
+            row = [
+                str(line["count"]),
+                Paragraph(about + _text(line["people"]), small),
+                Paragraph(f"du {line['arrival']}<br/>au {line['departure']}", small),
+            ]
+            if prices:
+                row += [_amount(line[key], prices["currency"]) for key in ("price", "total")]
+            rows.append(row)
+        widths = (12, 68, 30, 30, 30) if prices else (12, 118, 40)
+        style = [*heading, ("ALIGN", (3, 0), (-1, -1), "RIGHT")] if prices else heading
+        story += [table(rows, widths, style, repeat=1), Spacer(1, 3 * mm)]
+    if prices:
         code = prices["currency"]
-        header = [["Nuits", "Prix HT par nuit", "Total HT"]]
-        rows = [
-            [_text(n["label"]), _amount(n["price"], code), _amount(n["total"], code)]
-            for n in prices["nights"]
-        ]
-        style = [
-            ("BACKGROUND", (0, 0), (-1, 0), colour),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
-        ]
-        story += [table(header + rows, (90, 40, 40), style), Spacer(1, 3 * mm)]
+        if not grouped:
+            header = [["Nuits", "Prix HT par nuit", "Total HT"]]
+            rows = [
+                [_text(n["label"]), _amount(n["price"], code), _amount(n["total"], code)]
+                for n in prices["nights"]
+            ]
+            style = [*heading, ("ALIGN", (1, 0), (-1, -1), "RIGHT")]
+            story += [table(header + rows, (90, 40, 40), style), Spacer(1, 3 * mm)]
         summary = [["Total hors taxe", _amount(prices["total_ht"], code)]]
         summary += [[_text(t["name"]), _amount(t["amount"], code)] for t in prices["taxes"]]
-        summary.append(["Total du séjour", _amount(prices["total"], code)])
+        summary.append(
+            ["Total du groupe" if grouped else "Total du séjour", _amount(prices["total"], code)]
+        )
         summary += [[_text(label), _amount(value, code)] for label, value in prices["deposit"]]
         total_row = len(prices["taxes"]) + 1
         story += [

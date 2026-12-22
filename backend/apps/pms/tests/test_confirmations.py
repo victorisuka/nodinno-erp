@@ -219,3 +219,113 @@ def test_api_produces_sends_and_serves_the_file(client, h):
     assert listed["default_email"] == "client@alpha.test" and listed["rows"][0]["current"]
     served = client.get(f"/api/v1/pms/confirmations/{made.json()['id']}/pdf", headers=headers)
     assert served["Content-Type"] == "application/pdf" and served.content.startswith(b"%PDF")
+
+
+# Un groupe entier (6.8, décision 0035).
+
+
+def test_a_group_gets_one_document_and_one_mail(h):
+    group, _ = make_group(h, count=3)
+    row = confirmations.send_group(group.pk)
+    assert confirmations.send_group(group.pk) == row  # Double clic.
+    assert confirmations.deliver() == 1
+    (message,) = outbox.outbox
+    assert message.to == ["client@alpha.test"] and group.number in message.subject
+    assert "votre groupe" in message.body
+    assert message.attachments[0][0] == f"{group.number}.pdf"
+    said, prices = facts(row), row.content["prices"]
+    assert (said["Groupe"], said["Chambres"], said["Personnes"]) == (
+        "Mission OMS",
+        "3",
+        "6 adultes",
+    )
+    (line,) = row.content["rooms"]
+    assert (line["count"], line["price"], line["total"]) == (3, "160.00", "480.00")
+    assert (prices["total_ht"], prices["total"]) == ("480.00", "556.80")
+    assert prices["taxes"] == [{"name": "TVA 16 %", "amount": "76.80"}]
+    row.refresh_from_db()
+    assert row.status == "envoye" and confirmations.is_current(row)
+
+
+def test_the_group_document_names_no_occupant_but_follows_the_rooms(h):
+    group, _ = make_group(h, count=3)
+    row = confirmations.produce_group(group.pk)
+    first, second, _third = group.reservations.order_by("number")
+    entry = {"reservation_id": first.pk, "first_name": "Awa", "last_name": "Diallo"}
+    groups.set_rooming(group.pk, [entry])
+    assert confirmations.produce_group(group.pk) == row  # Nommer ne change rien au document.
+    groups.cancel_rooms(group.pk, [second.pk], reason="x", held=held(h))
+    assert not confirmations.is_current(Confirmation.objects.get(pk=row.pk))
+    assert facts(confirmations.produce_group(group.pk))["Chambres"] == "2"
+
+
+def test_rooms_with_other_dates_have_their_own_line_and_terms(h):
+    group, _ = make_group(h, count=2, offset=5)
+    line = {"room_type_id": h["type"].pk, "plan_id": h["plan"].pk, "rooms": 1, "adults": 1}
+    groups.add_rooms(
+        group.pk,
+        arrival=h["start"] + datetime.timedelta(days=6),
+        departure=h["start"] + datetime.timedelta(days=9),
+        lines=[line],
+        idempotency_key="autres-dates",
+    )
+    content = confirmations.produce_group(group.pk).content
+    assert [(r["count"], r["price"]) for r in content["rooms"]] == [(2, "160.00"), (1, "240.00")]
+    assert dict(content["facts"])["Arrivée"].startswith("du ")
+    assert len(content["terms"]) == 3 and "en annuler une" in content["terms"][-1]
+
+
+def test_a_group_of_payers_hides_prices_and_an_option_is_refused(h):
+    group, _ = make_group(h, count=2, billing="occupant")
+    row = confirmations.produce_group(group.pk)
+    assert row.content["prices"] is None and "80" not in str(row.content["rooms"])
+    assert files.read(row.document).startswith(b"%PDF")
+    assert confirmations.produce_group(group.pk, show_prices=True).content["prices"]
+    until = timezone.now() + datetime.timedelta(days=1)
+    option, _ = make_group(h, count=2, key="option", option_expires_at=until)
+    refused("CONFIRMATION_IMPOSSIBLE", confirmations.produce_group, option.pk)
+
+
+def test_a_group_deposit_adds_what_each_room_still_owes(h):
+    group, _ = make_group(h, count=2)
+    due = h["start"] + datetime.timedelta(days=1)
+    group.reservations.update(deposit_due="50.00", deposit_due_date=due)
+    first = group.reservations.order_by("number").first()
+    payments.record(
+        establishment_id=h["eid"],
+        customer_id=group.leader_id,
+        method_id=h["tenant"].payment_method.pk,
+        amount="70.00",
+        idempotency_key="acompte-groupe",
+        origin_type="reservation",
+        origin_id=str(first.pk),
+    )
+    deposit = confirmations.produce_group(group.pk).content["prices"]["deposit"]
+    assert deposit == [
+        ["Acomptes reçus", "70.00"],
+        [f"Acomptes à verser avant le {due:%d/%m/%Y}", "50.00"],
+    ]
+
+
+def test_api_confirms_a_group(client, h):
+    tenant = h["tenant"]
+    client.force_login(tenant.user)
+    headers = {
+        "X-Organisation-Id": str(tenant.organisation.id),
+        "X-Establishment-Id": str(tenant.establishment.pk),
+    }
+    group, _ = make_group(h, count=2)
+    path = f"/api/v1/pms/groups/{group.pk}/confirmations"
+    made = client.post(path, {"send": True}, content_type="application/json", headers=headers)
+    assert made.status_code == 201, made.content
+    listed = client.get(path, headers=headers).json()
+    assert listed["default_prices"] is True and listed["rows"][0]["current"]
+    served = client.get(f"/api/v1/pms/confirmations/{made.json()['id']}/pdf", headers=headers)
+    assert served.content.startswith(b"%PDF")
+
+
+def test_erasing_the_leader_erases_the_group_document(h):
+    group, _ = make_group(h, count=1)
+    confirmations.produce_group(group.pk)
+    confirmations.forget(group.leader)
+    assert not Confirmation.objects.exists()

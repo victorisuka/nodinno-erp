@@ -6,6 +6,7 @@ import { Button, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
+import { ConfirmationPanel } from './ConfirmationPanel'
 import { OverLimit } from './OverLimit'
 import { CustomerChooser, type Chosen } from './ReservationsPages'
 
@@ -285,6 +286,7 @@ export function GroupPage() {
               if (reason?.trim()) arrive.mutate(reason)
             }}>{t('credit.accept')}</Button>
           )}
+          <ConfirmationPanel target="groups" id={g.id} confirmed={g.reservations.some((r) => r.status === 'confirmee')} />
           {canHere('reservation.edit') && open.length > 0 && (
             <section className="space-y-2">
               <h2 className="font-medium">{t('groups.rooming')}</h2>

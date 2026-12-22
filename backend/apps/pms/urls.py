@@ -168,6 +168,11 @@ urlpatterns = [
         name="pms-group-cancel-rooms",
     ),
     path("groups/<uuid:pk>/check-in", group.GroupCheckInView.as_view(), name="pms-group-check-in"),
+    path(
+        "groups/<uuid:pk>/confirmations",
+        confirmation.GroupConfirmationListView.as_view(),
+        name="pms-group-confirmation-list",
+    ),
     path("waitlist", group.WaitlistView.as_view(), name="pms-waitlist"),
     path(
         "waitlist/<uuid:pk>/convert",

@@ -45,6 +45,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0032](decisions/0032-pms-ajout-chambres-groupe.md) | PMS : ajouter des chambres à un groupe | Toutes ou aucune ; source, option et facturation du groupe ; plafond contrôlé sur tout le groupe à venir |
 | [0033](decisions/0033-systeme-visuel.md) | Système visuel et tableau de bord | Identité tirée du logo, navigation latérale, tableau de bord sur données réelles, format de date réglé enfin appliqué |
 | [0034](decisions/0034-pms-envoi-auto-preenregistrement.md) | PMS : envoi automatique du pré-enregistrement | Désactivé par défaut ; délai réglé par l'hôtel ; un seul lien par client et par jour ; jamais la nuit ni à un client signalé ; échec affiché |
+| [0035](decisions/0035-pms-confirmation-groupe.md) | PMS : confirmation de groupe | Un seul document et un seul message au responsable ; chambres identiques regroupées ; aucun occupant nommé |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

@@ -3180,6 +3180,80 @@ paths:
                 items:
                   $ref: '#/components/schemas/BatchResult'
           description: ''
+  /api/v1/pms/groups/{id}/confirmations:
+    get:
+      operationId: pms_groups_confirmations_retrieve
+      description: Un seul document pour tout le groupe, envoyé au responsable (6.8).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Confirmations'
+          description: ''
+    post:
+      operationId: pms_groups_confirmations_create
+      description: Un seul document pour tout le groupe, envoyé au responsable (6.8).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmationInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConfirmationInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConfirmationInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Confirmation'
+          description: ''
   /api/v1/pms/groups/{id}/rooming:
     post:
       operationId: pms_groups_rooming_create
@@ -14514,7 +14588,7 @@ components:
           readOnly: true
         current:
           type: boolean
-          description: 'Faux : la réservation a changé depuis ce document.'
+          description: 'Faux : la réservation ou le groupe a changé depuis ce document.'
           readOnly: true
       required:
       - created_at

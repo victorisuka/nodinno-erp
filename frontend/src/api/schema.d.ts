@@ -1697,6 +1697,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/groups/{id}/confirmations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un seul document pour tout le groupe, envoyé au responsable (6.8). */
+        get: operations["pms_groups_confirmations_retrieve"];
+        put?: never;
+        /** @description Un seul document pour tout le groupe, envoyé au responsable (6.8). */
+        post: operations["pms_groups_confirmations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/groups/{id}/rooming": {
         parameters: {
             query?: never;
@@ -6852,7 +6870,7 @@ export interface components {
             /** Format: date-time */
             sent_at?: string | null;
             readonly with_prices: boolean;
-            /** @description Faux : la réservation a changé depuis ce document. */
+            /** @description Faux : la réservation ou le groupe a changé depuis ce document. */
             readonly current: boolean;
         };
         ConfirmationInput: {
@@ -12327,6 +12345,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BatchResult"][];
+                };
+            };
+        };
+    };
+    pms_groups_confirmations_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Confirmations"];
+                };
+            };
+        };
+    };
+    pms_groups_confirmations_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConfirmationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConfirmationInput"];
+                "multipart/form-data": components["schemas"]["ConfirmationInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Confirmation"];
                 };
             };
         };

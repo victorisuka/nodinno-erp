@@ -1609,8 +1609,19 @@
     "rejectReason": "Pourquoi refuser cette fiche ?"
   },
   "confirmation": {
-    "title": "Confirmation de réservation",
-    "outdated": "La réservation a changé depuis la dernière confirmation : renvoyez-la au client.",
+    "titles": {
+      "reservations": "Confirmation de réservation",
+      "groups": "Confirmation du groupe"
+    },
+    "groupHelp": "Un seul document pour toutes les chambres confirmées, envoyé au responsable. Les occupants n'y sont pas nommés.",
+    "emails": {
+      "reservations": "E-mail du client",
+      "groups": "E-mail du responsable"
+    },
+    "outdated": {
+      "reservations": "La réservation a changé depuis la dernière confirmation : renvoyez-la au client.",
+      "groups": "Le groupe a changé depuis la dernière confirmation : renvoyez-la au responsable."
+    },
     "statuses": {
       "pret": "document produit, non envoyé",
       "en_attente": "envoi en cours",

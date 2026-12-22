@@ -9,11 +9,11 @@ type Schemas = components['schemas']
 type Row = Schemas['Confirmation']
 type Values = { send: boolean; email?: string }
 
-/** Confirmation (6.2) : voir le document, l'envoyer, suivre l'envoi. */
-export function ConfirmationPanel({ reservation: r }: { reservation: Schemas['Reservation'] }) {
+/** Confirmation d'une réservation ou d'un groupe (6.2, 6.8) : voir, envoyer, suivre l'envoi. */
+export function ConfirmationPanel({ target, id, confirmed }: { target: 'reservations' | 'groups'; id: string; confirmed: boolean }) {
   const { t } = useTranslation()
   const { organisationId, establishmentId, canHere } = useOrganisation()
-  const path = `pms/reservations/${r.id}/confirmations`
+  const path = `pms/${target}/${id}/confirmations`
   const list = useHereQuery<Schemas['Confirmations']>(path)
   const [prices, setPrices] = useState<boolean | null>(null)
   const [pdfError, setPdfError] = useState<unknown>(null)
@@ -26,13 +26,13 @@ export function ConfirmationPanel({ reservation: r }: { reservation: Schemas['Re
   }))
   const retry = useOrgMutation<Row, string>((id) => ({ path: `pms/confirmations/${id}/retry`, here: true }))
   const data = list.data
-  const confirmed = r.status === 'confirmee'
   if (!data || (!confirmed && data.rows.length === 0)) return null
   const last = data.rows[0]
   return (
     <section className="space-y-2">
-      <h2 className="font-medium">{t('confirmation.title')}</h2>
-      {confirmed && last && !last.current && <p className="text-sm text-amber-700">{t('confirmation.outdated')}</p>}
+      <h2 className="font-medium">{t(`confirmation.titles.${target}`)}</h2>
+      {target === 'groups' && <p className="text-sm">{t('confirmation.groupHelp')}</p>}
+      {confirmed && last && !last.current && <p className="text-sm text-amber-700">{t(`confirmation.outdated.${target}`)}</p>}
       <ul className="text-sm">
         {data.rows.map((row) => (
           <li key={row.id}>
@@ -51,7 +51,7 @@ export function ConfirmationPanel({ reservation: r }: { reservation: Schemas['Re
           e.preventDefault()
           produce.mutate({ send: true, email: String(new FormData(e.currentTarget).get('email') ?? '') })
         }}>
-          <Field name="email" type="email" required label={t('preRegistration.email')} defaultValue={data.default_email} />
+          <Field name="email" type="email" required label={t(`confirmation.emails.${target}`)} defaultValue={data.default_email} />
           <label className="flex gap-2 text-sm">
             <input type="checkbox" checked={prices ?? data.default_prices} onChange={(e) => setPrices(e.target.checked)} /> {t('confirmation.showPrices')}
           </label>

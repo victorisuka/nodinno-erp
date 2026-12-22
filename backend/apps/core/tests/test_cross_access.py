@@ -640,6 +640,7 @@ CLIENT_ROUTES = {
     ),
     "pms-waitlist-withdraw": (WAITLIST, {"post": {}}),
     "pms-registration-card": (RESERVATION, {"post": {}}),
+    "pms-group-confirmation-list": (GROUP, {"get": None, "post": {}}),
     "pms-confirmation-list": (RESERVATION, {"get": None, "post": {}}),
     "pms-confirmation-pdf": (CONFIRMATION, {"get": None}),
     "pms-confirmation-retry": (CONFIRMATION, {"post": {}}),

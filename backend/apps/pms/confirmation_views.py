@@ -1,5 +1,6 @@
 """Confirmation de réservation : /api/v1/pms/… (spécifications du PMS, 6.2)."""
 
+from django.db.models import Q
 from django.http import HttpResponse
 from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework import serializers
@@ -8,7 +9,7 @@ from rest_framework.response import Response
 from apps.core.services import files
 from apps.socle.services import customers
 
-from .models import Confirmation
+from .models import Confirmation, ReservationGroup
 from .reservation_views import scoped
 from .services import confirmations
 from .views import PmsView, headers, valid
@@ -36,8 +37,8 @@ class ConfirmationSerializer(serializers.ModelSerializer):
         return row.content["prices"] is not None
 
     def get_current(self, row) -> bool:
-        """Faux : la réservation a changé depuis ce document."""
-        return confirmations.is_current(row)
+        """Faux : la réservation ou le groupe a changé depuis ce document."""
+        return confirmations.is_current(row, self.context.get("contents"))
 
 
 class ConfirmationsSerializer(serializers.Serializer):
@@ -54,8 +55,9 @@ class ConfirmationInput(serializers.Serializer):
 
 def _rows(view):
     return Confirmation.objects.filter(
-        reservation__establishment_id=view.establishment_id
-    ).select_related("reservation__establishment", "document")
+        Q(reservation__establishment_id=view.establishment_id)
+        | Q(group__establishment_id=view.establishment_id)
+    ).select_related("reservation__establishment", "group__establishment", "document")
 
 
 @headers
@@ -72,7 +74,7 @@ class ConfirmationListView(PmsView):
             "default_prices": not confirmations.hides_prices(reservation),
             "rows": _rows(self).filter(reservation=reservation).order_by("-created_at")[:20],
         }
-        return Response(ConfirmationsSerializer(body).data)
+        return Response(ConfirmationsSerializer(body, context={"contents": {}}).data)
 
     @extend_schema(request=ConfirmationInput, responses={201: ConfirmationSerializer})
     def post(self, request, pk):
@@ -84,6 +86,40 @@ class ConfirmationListView(PmsView):
             )
         else:
             row = confirmations.produce(pk, show_prices=data["show_prices"])
+        return Response(ConfirmationSerializer(row).data, status=201)
+
+
+@headers
+class GroupConfirmationListView(PmsView):
+    """Un seul document pour tout le groupe, envoyé au responsable (6.8)."""
+
+    required = {"GET": "reservation.view", "POST": "reservation.edit"}
+
+    def group(self, pk) -> ReservationGroup:
+        return ReservationGroup.objects.select_related("leader").get(
+            pk=pk, establishment_id=self.establishment_id
+        )
+
+    @extend_schema(responses=ConfirmationsSerializer)
+    def get(self, request, pk):
+        group = self.group(pk)
+        body = {
+            "default_email": customers.email_of(group.leader),
+            "default_prices": not confirmations.group_hides_prices(group),
+            "rows": _rows(self).filter(group=group).order_by("-created_at")[:20],
+        }
+        return Response(ConfirmationsSerializer(body, context={"contents": {}}).data)
+
+    @extend_schema(request=ConfirmationInput, responses={201: ConfirmationSerializer})
+    def post(self, request, pk):
+        self.group(pk)
+        data = valid(ConfirmationInput, request)
+        if data["send"]:
+            row = confirmations.send_group(
+                pk, email=data.get("email", ""), show_prices=data["show_prices"]
+            )
+        else:
+            row = confirmations.produce_group(pk, show_prices=data["show_prices"])
         return Response(ConfirmationSerializer(row).data, status=201)
 
 

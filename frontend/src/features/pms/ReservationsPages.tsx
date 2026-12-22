@@ -351,7 +351,7 @@ export function ReservationPage() {
           <WatchPanel reservation={r} />
           <HealthNotes reservationId={r.id} />
           {canHere('lost_item.view') && <LostItemsReminder reservation={r} />}
-          <ConfirmationPanel reservation={r} />
+          <ConfirmationPanel target="reservations" id={r.id} confirmed={r.status === 'confirmee'} />
           <PreRegistrationPanel reservation={r} />
           <StaySummary reservation={r} />
           {canHere('folio.view') && <FolioPanel reservation={r} />}

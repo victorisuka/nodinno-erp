@@ -1063,7 +1063,8 @@ class PreRegistration(TenantModel):
 
 
 class Confirmation(TenantModel):
-    """Confirmation de réservation (6.2) : le document produit, et le suivi de son envoi."""
+    """Confirmation d'une réservation (6.2) ou d'un groupe entier (6.8) : le document produit, et
+    le suivi de son envoi."""
 
     class Status(models.TextChoices):
         READY = "pret"  # Produit, pas envoyé.
@@ -1072,7 +1073,18 @@ class Confirmation(TenantModel):
         FAILED = "echec"
 
     reservation = models.ForeignKey(
-        Reservation, on_delete=models.PROTECT, related_name="confirmations"
+        Reservation,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="confirmations",
+    )
+    group = models.ForeignKey(
+        ReservationGroup,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="confirmations",
     )
     # Personne nommée dans le document : la réservation peut ensuite changer de client.
     customer = models.ForeignKey(
@@ -1089,7 +1101,12 @@ class Confirmation(TenantModel):
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["organisation", "id"], name="confirmation_org_id")
+            models.UniqueConstraint(fields=["organisation", "id"], name="confirmation_org_id"),
+            models.CheckConstraint(
+                condition=models.Q(reservation=None, group__isnull=False)
+                | models.Q(reservation__isnull=False, group=None),
+                name="confirmation_one_target",
+            ),
         ]
         indexes = [
             models.Index(
@@ -1100,7 +1117,12 @@ class Confirmation(TenantModel):
         ]
 
     def __str__(self):
-        return f"{self.reservation_id} {self.status}"
+        return f"{self.group_id or self.reservation_id} {self.status}"
+
+    @property
+    def target(self):
+        """Ce que le document confirme : une réservation ou un groupe."""
+        return self.group if self.group_id else self.reservation
 
 
 class HealthNote(TenantModel):
