@@ -11,6 +11,7 @@ from apps.core.manifest import (
     ORGANISATION_LEVEL,
     Manifest,
     Menu,
+    SequenceType,
     Setting,
     declare,
 )
@@ -43,11 +44,15 @@ MANIFEST = Manifest(
         *declare(PMS, ESTABLISHMENT, "room", "block", ("block",)),
         # Lot P-L2 : plans, saisons, grille, suppléments, restrictions (pms.tarif.gerer).
         *declare(PMS, ESTABLISHMENT, "rate", "manage", ("manage",)),
+        # Lot P-L3 : dérogation (restriction, pénalité) et sur-réservation contrôlée.
+        *declare(PMS, ESTABLISHMENT, "reservation", "override overbook", ("override", "overbook")),
     ),
     menus=(
         Menu("menu.pms.rooms", "/chambres", "room.view", 10),
         Menu("menu.pms.roomTypes", "/types-chambres", "room.edit", 20),
         Menu("menu.pms.rates", "/tarifs", "rate.manage", 30),
+        Menu("menu.pms.reservations", "/reservations", "reservation.view", 5),
+        Menu("menu.pms.search", "/disponibilite", "reservation.view", 6),
         Menu("menu.pms.quote", "/prix", "reservation.view", 40),
     ),
     settings=(
@@ -70,6 +75,21 @@ MANIFEST = Manifest(
             (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
             choices=tuple(f"{h:02d}:00" for h in range(6, 24)),
         ),
+        # Sur-réservation contrôlée (5.5) : chambres vendables au-delà de la capacité, par type
+        # et par nuit ; 0 = désactivée.
+        Setting(
+            "pms.overbooking_rooms",
+            PMS,
+            "settings.overbookingRooms",
+            "integer",
+            0,
+            (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+            minimum=0,
+            maximum=20,
+        ),
+    ),
+    sequences=(
+        SequenceType("reservation", PMS, "sequences.reservation", "RES-{ETB}-{YYYY}-{N}", 6),
     ),
     initialise=initialise,
 )

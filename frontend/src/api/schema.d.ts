@@ -1282,6 +1282,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description E66 Recherche : chambres libres sur toute la période et prix par plan (5.2). */
+        get: operations["pms_availability_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/blocks/{id}/release": {
         parameters: {
             query?: never;
@@ -1301,6 +1318,23 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["pms_blocks_release_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/free-rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Chambres attribuables : inspectées, puis propres, puis sales (7.1). */
+        get: operations["pms_free_rooms_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1470,6 +1504,200 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["pms_rates_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/reservations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pms_reservations_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_reservations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/reservations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pms_reservations_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["pms_reservations_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["pms_reservations_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/pms/reservations/{id}/assign-room": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_reservations_assign_room_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/reservations/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_reservations_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/reservations/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_reservations_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/reservations/{id}/no-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_reservations_no_show_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/reservations/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ancien total, nouveau total et différence, avant d'appliquer (6.3). */
+        post: operations["pms_reservations_preview_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4417,6 +4645,10 @@ export interface components {
          * @enum {string}
          */
         ApprovalStatusEnum: "en_attente" | "approuvee" | "refusee";
+        AssignInput: {
+            /** Format: uuid */
+            room_id: string | null;
+        };
         Assignment: {
             /** Format: uuid */
             id: string;
@@ -4489,6 +4721,16 @@ export interface components {
             support_access_id?: string | null;
             /** Format: date-time */
             readonly created_at: string;
+        };
+        Availability: {
+            /** Format: uuid */
+            room_type_id: string;
+            room_type_code: string;
+            room_type_name: string;
+            free: number;
+            /** Format: date */
+            blocking_night: string | null;
+            offers: components["schemas"]["Offer"][];
         };
         BankImportInput: {
             /** Format: uuid */
@@ -4994,6 +5236,13 @@ export interface components {
             next_attempt_at: string;
             last_error: string;
         };
+        Deposit: {
+            /** Format: uuid */
+            payment_id: string;
+            number: string;
+            amount: string;
+            status: string;
+        };
         /**
          * @description * `aucun` - None
          *     * `montant` - Amount
@@ -5168,6 +5417,13 @@ export interface components {
         FamilyInput: {
             code: string;
             name: string;
+        };
+        FreeRoom: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            floor: string;
+            cleanliness: string;
         };
         GiftCard: {
             /** Format: uuid */
@@ -5655,6 +5911,15 @@ export interface components {
             unread: number;
             results: components["schemas"]["Notification"][];
         };
+        Offer: {
+            /** Format: uuid */
+            plan_id: string;
+            plan_code: string;
+            plan_name: string;
+            total: string | null;
+            violations: string[];
+            error: string;
+        };
         Operation: {
             kind: string;
             amount: string;
@@ -5878,6 +6143,27 @@ export interface components {
             deposit_value?: string;
             deposit_due_days?: number;
             version?: number;
+        };
+        PatchedReservationEdit: {
+            version?: number;
+            /** Format: date */
+            arrival?: string;
+            /** Format: date */
+            departure?: string;
+            adults?: number;
+            children_ages?: number[];
+            extra_beds?: number;
+            /** Format: uuid */
+            room_type_id?: string;
+            /** Format: uuid */
+            plan_id?: string;
+            /** Format: uuid */
+            room_id?: string | null;
+            notes?: string;
+            guest_requests?: string;
+            /** Format: time */
+            expected_arrival_time?: string | null;
+            override_reason?: string;
         };
         PatchedRoleInput: {
             name?: string;
@@ -6243,6 +6529,177 @@ export interface components {
          * @enum {string}
          */
         RefundResultStatusEnum: "rembourse" | "en_attente";
+        Reservation: {
+            /** Format: uuid */
+            readonly id: string;
+            number: string;
+            status: components["schemas"]["ReservationStatusEnum"];
+            /** Format: uuid */
+            readonly customer_id: string;
+            customer_name: string;
+            /** Format: uuid */
+            readonly room_type_id: string;
+            room_type_code: string;
+            /** Format: uuid */
+            readonly room_id: string | null;
+            room_number?: string;
+            plan_code: string;
+            source_code: string;
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            readonly nights_count: number;
+            adults: number;
+            children_ages: number[];
+            readonly total: string;
+            currency: string;
+            /** Format: date-time */
+            option_expires_at?: string | null;
+            overbooked?: boolean;
+            /** Format: uuid */
+            plan_id: string;
+            /** Format: uuid */
+            source_id: string;
+            /** Format: uuid */
+            readonly agent_id: string | null;
+            /** @default  */
+            agent_name: string;
+            external_reference?: string;
+            extra_beds?: number;
+            readonly total_ht: string;
+            policy?: unknown;
+            /** Format: decimal */
+            deposit_due?: string;
+            /** Format: date */
+            deposit_due_date?: string | null;
+            readonly deposit_paid: string;
+            readonly deposits: components["schemas"]["Deposit"][];
+            readonly penalty_now: string;
+            /** Format: date-time */
+            readonly free_cancellation_until: string;
+            /** Format: decimal */
+            penalty?: string;
+            /** Format: uuid */
+            readonly penalty_invoice_id: string | null;
+            override_reason?: string;
+            /** Format: time */
+            expected_arrival_time?: string | null;
+            notes?: string;
+            guest_requests?: string;
+            cancel_reason?: string;
+            version?: number;
+            readonly nights: components["schemas"]["ReservationNight"][];
+        };
+        ReservationCloseInput: {
+            reason?: string;
+            /** @default false */
+            waive: boolean;
+        };
+        ReservationEdit: {
+            version: number;
+            /** Format: date */
+            arrival?: string;
+            /** Format: date */
+            departure?: string;
+            adults?: number;
+            children_ages?: number[];
+            extra_beds?: number;
+            /** Format: uuid */
+            room_type_id?: string;
+            /** Format: uuid */
+            plan_id?: string;
+            /** Format: uuid */
+            room_id?: string | null;
+            notes?: string;
+            guest_requests?: string;
+            /** Format: time */
+            expected_arrival_time?: string | null;
+            override_reason?: string;
+        };
+        ReservationInput: {
+            /** Format: uuid */
+            customer_id: string;
+            /** Format: uuid */
+            room_type_id: string;
+            /** Format: uuid */
+            plan_id: string;
+            /** Format: uuid */
+            source_id: string;
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            adults: number;
+            children_ages?: number[];
+            extra_beds?: number;
+            /** Format: uuid */
+            room_id?: string | null;
+            /** Format: date-time */
+            option_expires_at?: string | null;
+            /** Format: uuid */
+            agent_id?: string | null;
+            external_reference?: string;
+            notes?: string;
+            guest_requests?: string;
+            /** Format: time */
+            expected_arrival_time?: string | null;
+            override_reason?: string;
+        };
+        ReservationNight: {
+            /** Format: date */
+            date: string;
+            base: string;
+            supplements: string;
+            discount: string;
+            total_ht: string;
+            total: string;
+        };
+        ReservationPreview: {
+            old_total: string;
+            new_total: string;
+            difference: string;
+            currency: string;
+        };
+        ReservationRow: {
+            /** Format: uuid */
+            readonly id: string;
+            number: string;
+            status: components["schemas"]["ReservationStatusEnum"];
+            /** Format: uuid */
+            readonly customer_id: string;
+            customer_name: string;
+            /** Format: uuid */
+            readonly room_type_id: string;
+            room_type_code: string;
+            /** Format: uuid */
+            readonly room_id: string | null;
+            room_number?: string;
+            plan_code: string;
+            source_code: string;
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            readonly nights_count: number;
+            adults: number;
+            children_ages: number[];
+            readonly total: string;
+            currency: string;
+            /** Format: date-time */
+            option_expires_at?: string | null;
+            overbooked?: boolean;
+        };
+        /**
+         * @description * `option` - Option
+         *     * `confirmee` - Confirmed
+         *     * `arrivee` - Checked In
+         *     * `depart` - Checked Out
+         *     * `annulee` - Cancelled
+         *     * `non_presentee` - No Show
+         * @enum {string}
+         */
+        ReservationStatusEnum: "option" | "confirmee" | "arrivee" | "depart" | "annulee" | "non_presentee";
         Reset: {
             token: string;
             password: string;
@@ -8616,6 +9073,34 @@ export interface operations {
             };
         };
     };
+    pms_availability_list: {
+        parameters: {
+            query?: {
+                adults?: number;
+                arrival?: string;
+                children?: string;
+                customer?: string;
+                departure?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Availability"][];
+                };
+            };
+        };
+    };
     pms_blocks_release_create: {
         parameters: {
             query?: never;
@@ -8636,6 +9121,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Room"];
+                };
+            };
+        };
+    };
+    pms_free_rooms_list: {
+        parameters: {
+            query?: {
+                arrival?: string;
+                departure?: string;
+                exclude?: string;
+                type?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FreeRoom"][];
                 };
             };
         };
@@ -8878,6 +9390,292 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoomRate"];
+                };
+            };
+        };
+    };
+    pms_reservations_list: {
+        parameters: {
+            query?: {
+                arrival_from?: string;
+                arrival_to?: string;
+                page?: number;
+                q?: string;
+                status?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationRow"][];
+                };
+            };
+        };
+    };
+    pms_reservations_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReservationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReservationInput"];
+                "multipart/form-data": components["schemas"]["ReservationInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    pms_reservations_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    pms_reservations_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pms_reservations_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedReservationEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedReservationEdit"];
+                "multipart/form-data": components["schemas"]["PatchedReservationEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    pms_reservations_assign_room_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssignInput"];
+                "multipart/form-data": components["schemas"]["AssignInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    pms_reservations_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReservationCloseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReservationCloseInput"];
+                "multipart/form-data": components["schemas"]["ReservationCloseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    pms_reservations_confirm_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    pms_reservations_no_show_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReservationCloseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReservationCloseInput"];
+                "multipart/form-data": components["schemas"]["ReservationCloseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    pms_reservations_preview_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReservationEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReservationEdit"];
+                "multipart/form-data": components["schemas"]["ReservationEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationPreview"];
                 };
             };
         };

@@ -28,11 +28,14 @@ const newKey = () => crypto.randomUUID()
 export function PaymentForm({
   customer,
   invoiceId,
+  originId,
   amount,
   onDone,
 }: {
   customer?: { id: string; name: string }
   invoiceId?: string
+  /** Acompte d'une réservation : l'encaissement lui est lié (décision B5). */
+  originId?: string
   amount?: string
   onDone?: (payment: Payment) => void
 }) {
@@ -74,8 +77,8 @@ export function PaymentForm({
           reference: values.reference ?? '',
           comment: values.comment ?? '',
           details,
-          origin_type: values.origin_id ? 'reservation' : '',
-          origin_id: values.origin_id ?? '',
+          origin_type: originId || values.origin_id ? 'reservation' : '',
+          origin_id: originId ?? values.origin_id ?? '',
           ...(invoiceId ? { allocations: [{ invoice_id: invoiceId }] } : { oldest_first: values.oldest_first === 'on' }),
           ...(cash && values.tendered ? { tendered: values.tendered, change_currency: values.change_currency || method?.currency } : {}),
         },
@@ -152,7 +155,7 @@ export function PaymentForm({
       <Field name="comment" label={t('payments.comment')} required={method?.comment_required} />
       {!invoiceId && (
         <>
-          <Field name="origin_id" label={t('payments.depositFor')} />
+          {!originId && <Field name="origin_id" label={t('payments.depositFor')} />}
           <label className="flex gap-2">
             <input type="checkbox" name="oldest_first" /> {t('payments.oldestFirst')}
           </label>

@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import reservation_views as booking
 from . import tariff_views as tariffs
 from . import views
 
@@ -56,4 +57,31 @@ urlpatterns = [
     path("restrictions", tariffs.RestrictionListView.as_view(), name="pms-restriction-list"),
     path("restrictions/<uuid:pk>", tariffs.RestrictionDetailView.as_view(), name="pms-restriction"),
     path("prices/quote", tariffs.QuoteView.as_view(), name="pms-price-quote"),
+    path("availability", booking.AvailabilityView.as_view(), name="pms-availability"),
+    path("free-rooms", booking.FreeRoomsView.as_view(), name="pms-free-rooms"),
+    path("reservations", booking.ReservationListView.as_view(), name="pms-reservation-list"),
+    path("reservations/<uuid:pk>", booking.ReservationDetailView.as_view(), name="pms-reservation"),
+    path(
+        "reservations/<uuid:pk>/preview",
+        booking.ReservationPreviewView.as_view(),
+        name="pms-reservation-preview",
+    ),
+    path(
+        "reservations/<uuid:pk>/confirm",
+        booking.ConfirmView.as_view(),
+        name="pms-reservation-confirm",
+    ),
+    path(
+        "reservations/<uuid:pk>/assign-room",
+        booking.AssignRoomView.as_view(),
+        name="pms-reservation-assign",
+    ),
+    path(
+        "reservations/<uuid:pk>/cancel", booking.CancelView.as_view(), name="pms-reservation-cancel"
+    ),
+    path(
+        "reservations/<uuid:pk>/no-show",
+        booking.NoShowView.as_view(),
+        name="pms-reservation-no-show",
+    ),
 ]

@@ -15,7 +15,7 @@ from apps.core.services import establishments, modules, rights
 from apps.core.services.legal_entities import create_legal_entity
 from apps.core.services.organisations import create_organisation
 from apps.core.services.roles import assign
-from apps.socle.models import Currency, Tax
+from apps.socle.models import Currency, Tax, TaxRate
 from apps.socle.services import customers, invoices, payments, profiles
 
 
@@ -75,6 +75,9 @@ def make_tenant(code: str):
         establishments.activate(establishment.pk)
         establishment.refresh_from_db()
         profiles.apply_profile("CD")
+        # Taux en vigueur de longue date : avant l'heure de bascule, la date d'exploitation
+        # est encore la veille du jour du calendrier où le profil est appliqué.
+        TaxRate.objects.filter(valid_from__gt=date(2020, 1, 1)).update(valid_from=date(2020, 1, 1))
         tax, currency = Tax.objects.get(code="TVA16"), Currency.objects.get(code="USD")
         establishment.main_currency = "USD"
         establishment.accepted_currencies = ["USD", "CDF"]

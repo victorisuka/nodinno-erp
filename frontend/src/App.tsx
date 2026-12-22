@@ -18,6 +18,7 @@ import { useMe, type Me } from '@/features/auth/api'
 import { DemoPage } from '@/features/demo/DemoPage'
 import { ApprovalsPage, TemplatesPage } from '@/features/socle/BillingAdminPages'
 import { QuotePage } from '@/features/pms/QuotePage'
+import { AvailabilityPage, NewReservationPage, ReservationPage, ReservationsPage } from '@/features/pms/ReservationsPages'
 import { RoomPage, RoomsPage } from '@/features/pms/RoomsPages'
 import { TariffsPage } from '@/features/pms/TariffsPage'
 import { RoomTypesPage } from '@/features/pms/RoomTypesPage'
@@ -119,6 +120,10 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/chambres/:id', RoomPage],
   ['/tarifs', TariffsPage],
   ['/prix', QuotePage],
+  ['/disponibilite', AvailabilityPage],
+  ['/reservations', ReservationsPage],
+  ['/reservations/nouvelle', NewReservationPage],
+  ['/reservations/:id', ReservationPage],
   ['/rapprochement', ReconciliationPage],
   ['/clients/doublons', DuplicatesPage],
   ['/factures/:id', InvoicePage],

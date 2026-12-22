@@ -2265,6 +2265,57 @@ paths:
               schema:
                 $ref: '#/components/schemas/Amenity'
           description: ''
+  /api/v1/pms/availability:
+    get:
+      operationId: pms_availability_list
+      description: 'E66 Recherche : chambres libres sur toute la période et prix par
+        plan (5.2).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: adults
+        schema:
+          type: integer
+      - in: query
+        name: arrival
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: children
+        schema:
+          type: string
+      - in: query
+        name: customer
+        schema:
+          type: string
+      - in: query
+        name: departure
+        schema:
+          type: string
+          format: date
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Availability'
+          description: ''
   /api/v1/pms/blocks/{id}/release:
     post:
       operationId: pms_blocks_release_create
@@ -2303,6 +2354,52 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Room'
+          description: ''
+  /api/v1/pms/free-rooms:
+    get:
+      operationId: pms_free_rooms_list
+      description: 'Chambres attribuables : inspectées, puis propres, puis sales (7.1).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: arrival
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: departure
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: exclude
+        schema:
+          type: string
+      - in: query
+        name: type
+        schema:
+          type: string
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FreeRoom'
           description: ''
   /api/v1/pms/prices/quote:
     post:
@@ -2681,6 +2778,474 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RoomRate'
+          description: ''
+  /api/v1/pms/reservations:
+    get:
+      operationId: pms_reservations_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: arrival_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: arrival_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReservationRow'
+          description: ''
+    post:
+      operationId: pms_reservations_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReservationInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReservationInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+          description: ''
+  /api/v1/pms/reservations/{id}:
+    get:
+      operationId: pms_reservations_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+          description: ''
+    patch:
+      operationId: pms_reservations_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedReservationEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedReservationEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedReservationEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+          description: ''
+    delete:
+      operationId: pms_reservations_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/pms/reservations/{id}/assign-room:
+    post:
+      operationId: pms_reservations_assign_room_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssignInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssignInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+          description: ''
+  /api/v1/pms/reservations/{id}/cancel:
+    post:
+      operationId: pms_reservations_cancel_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationCloseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReservationCloseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReservationCloseInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+          description: ''
+  /api/v1/pms/reservations/{id}/confirm:
+    post:
+      operationId: pms_reservations_confirm_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+          description: ''
+  /api/v1/pms/reservations/{id}/no-show:
+    post:
+      operationId: pms_reservations_no_show_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationCloseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReservationCloseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReservationCloseInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+          description: ''
+  /api/v1/pms/reservations/{id}/preview:
+    post:
+      operationId: pms_reservations_preview_create
+      description: Ancien total, nouveau total et différence, avant d'appliquer (6.3).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReservationEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReservationEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationPreview'
           description: ''
   /api/v1/pms/restrictions:
     get:
@@ -8913,6 +9478,15 @@ components:
         * `en_attente` - Pending
         * `approuvee` - Approved
         * `refusee` - Refused
+    AssignInput:
+      type: object
+      properties:
+        room_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - room_id
     Assignment:
       type: object
       properties:
@@ -9090,6 +9664,33 @@ components:
       - id
       - object_id
       - object_type
+    Availability:
+      type: object
+      properties:
+        room_type_id:
+          type: string
+          format: uuid
+        room_type_code:
+          type: string
+        room_type_name:
+          type: string
+        free:
+          type: integer
+        blocking_night:
+          type: string
+          format: date
+          nullable: true
+        offers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Offer'
+      required:
+      - blocking_night
+      - free
+      - offers
+      - room_type_code
+      - room_type_id
+      - room_type_name
     BankImportInput:
       type: object
       properties:
@@ -10374,6 +10975,23 @@ components:
       - last_error
       - next_attempt_at
       - reader
+    Deposit:
+      type: object
+      properties:
+        payment_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        amount:
+          type: string
+        status:
+          type: string
+      required:
+      - amount
+      - number
+      - payment_id
+      - status
     DepositKindEnum:
       enum:
       - aucun
@@ -10824,6 +11442,23 @@ components:
       required:
       - code
       - name
+    FreeRoom:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        floor:
+          type: string
+        cleanliness:
+          type: string
+      required:
+      - cleanliness
+      - floor
+      - id
+      - number
     GiftCard:
       type: object
       properties:
@@ -12071,6 +12706,32 @@ components:
       - previous
       - results
       - unread
+    Offer:
+      type: object
+      properties:
+        plan_id:
+          type: string
+          format: uuid
+        plan_code:
+          type: string
+        plan_name:
+          type: string
+        total:
+          type: string
+          nullable: true
+        violations:
+          type: array
+          items:
+            type: string
+        error:
+          type: string
+      required:
+      - error
+      - plan_code
+      - plan_id
+      - plan_name
+      - total
+      - violations
     Operation:
       type: object
       properties:
@@ -12631,6 +13292,52 @@ components:
           minimum: 0
         version:
           type: integer
+    PatchedReservationEdit:
+      type: object
+      properties:
+        version:
+          type: integer
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+        adults:
+          type: integer
+          maximum: 20
+          minimum: 1
+        children_ages:
+          type: array
+          items:
+            type: integer
+            maximum: 17
+            minimum: 0
+        extra_beds:
+          type: integer
+          maximum: 5
+          minimum: 0
+        room_type_id:
+          type: string
+          format: uuid
+        plan_id:
+          type: string
+          format: uuid
+        room_id:
+          type: string
+          format: uuid
+          nullable: true
+        notes:
+          type: string
+        guest_requests:
+          type: string
+        expected_arrival_time:
+          type: string
+          format: time
+          nullable: true
+        override_reason:
+          type: string
+          maxLength: 200
     PatchedRoleInput:
       type: object
       properties:
@@ -13548,6 +14255,441 @@ components:
       description: |-
         * `rembourse` - rembourse
         * `en_attente` - en_attente
+    Reservation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: string
+          maxLength: 40
+        status:
+          $ref: '#/components/schemas/ReservationStatusEnum'
+        customer_id:
+          type: string
+          format: uuid
+          readOnly: true
+        customer_name:
+          type: string
+        room_type_id:
+          type: string
+          format: uuid
+          readOnly: true
+        room_type_code:
+          type: string
+        room_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        room_number:
+          type: string
+        plan_code:
+          type: string
+        source_code:
+          type: string
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+        nights_count:
+          type: integer
+          readOnly: true
+        adults:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        children_ages:
+          type: array
+          items:
+            type: integer
+        total:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        option_expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        overbooked:
+          type: boolean
+        plan_id:
+          type: string
+          format: uuid
+        source_id:
+          type: string
+          format: uuid
+        agent_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        agent_name:
+          type: string
+          default: ''
+        external_reference:
+          type: string
+          maxLength: 100
+        extra_beds:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        total_ht:
+          type: string
+          readOnly: true
+        policy: {}
+        deposit_due:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        deposit_due_date:
+          type: string
+          format: date
+          nullable: true
+        deposit_paid:
+          type: string
+          readOnly: true
+        deposits:
+          type: array
+          items:
+            $ref: '#/components/schemas/Deposit'
+          readOnly: true
+        penalty_now:
+          type: string
+          readOnly: true
+        free_cancellation_until:
+          type: string
+          format: date-time
+          readOnly: true
+        penalty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        penalty_invoice_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        override_reason:
+          type: string
+          maxLength: 200
+        expected_arrival_time:
+          type: string
+          format: time
+          nullable: true
+        notes:
+          type: string
+        guest_requests:
+          type: string
+        cancel_reason:
+          type: string
+          maxLength: 200
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        nights:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReservationNight'
+          readOnly: true
+      required:
+      - adults
+      - agent_id
+      - arrival
+      - children_ages
+      - currency
+      - customer_id
+      - customer_name
+      - departure
+      - deposit_paid
+      - deposits
+      - free_cancellation_until
+      - id
+      - nights
+      - nights_count
+      - number
+      - penalty_invoice_id
+      - penalty_now
+      - plan_code
+      - plan_id
+      - room_id
+      - room_type_code
+      - room_type_id
+      - source_code
+      - source_id
+      - status
+      - total
+      - total_ht
+    ReservationCloseInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 200
+        waive:
+          type: boolean
+          default: false
+    ReservationEdit:
+      type: object
+      properties:
+        version:
+          type: integer
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+        adults:
+          type: integer
+          maximum: 20
+          minimum: 1
+        children_ages:
+          type: array
+          items:
+            type: integer
+            maximum: 17
+            minimum: 0
+        extra_beds:
+          type: integer
+          maximum: 5
+          minimum: 0
+        room_type_id:
+          type: string
+          format: uuid
+        plan_id:
+          type: string
+          format: uuid
+        room_id:
+          type: string
+          format: uuid
+          nullable: true
+        notes:
+          type: string
+        guest_requests:
+          type: string
+        expected_arrival_time:
+          type: string
+          format: time
+          nullable: true
+        override_reason:
+          type: string
+          maxLength: 200
+      required:
+      - version
+    ReservationInput:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        room_type_id:
+          type: string
+          format: uuid
+        plan_id:
+          type: string
+          format: uuid
+        source_id:
+          type: string
+          format: uuid
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+        adults:
+          type: integer
+          maximum: 20
+          minimum: 1
+        children_ages:
+          type: array
+          items:
+            type: integer
+            maximum: 17
+            minimum: 0
+        extra_beds:
+          type: integer
+          maximum: 5
+          minimum: 0
+        room_id:
+          type: string
+          format: uuid
+          nullable: true
+        option_expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        agent_id:
+          type: string
+          format: uuid
+          nullable: true
+        external_reference:
+          type: string
+          maxLength: 100
+        notes:
+          type: string
+        guest_requests:
+          type: string
+        expected_arrival_time:
+          type: string
+          format: time
+          nullable: true
+        override_reason:
+          type: string
+          maxLength: 200
+      required:
+      - adults
+      - arrival
+      - customer_id
+      - departure
+      - plan_id
+      - room_type_id
+      - source_id
+    ReservationNight:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        base:
+          type: string
+        supplements:
+          type: string
+        discount:
+          type: string
+        total_ht:
+          type: string
+        total:
+          type: string
+      required:
+      - base
+      - date
+      - discount
+      - supplements
+      - total
+      - total_ht
+    ReservationPreview:
+      type: object
+      properties:
+        old_total:
+          type: string
+        new_total:
+          type: string
+        difference:
+          type: string
+        currency:
+          type: string
+      required:
+      - currency
+      - difference
+      - new_total
+      - old_total
+    ReservationRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: string
+          maxLength: 40
+        status:
+          $ref: '#/components/schemas/ReservationStatusEnum'
+        customer_id:
+          type: string
+          format: uuid
+          readOnly: true
+        customer_name:
+          type: string
+        room_type_id:
+          type: string
+          format: uuid
+          readOnly: true
+        room_type_code:
+          type: string
+        room_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        room_number:
+          type: string
+        plan_code:
+          type: string
+        source_code:
+          type: string
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+        nights_count:
+          type: integer
+          readOnly: true
+        adults:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        children_ages:
+          type: array
+          items:
+            type: integer
+        total:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        option_expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        overbooked:
+          type: boolean
+      required:
+      - adults
+      - arrival
+      - children_ages
+      - currency
+      - customer_id
+      - customer_name
+      - departure
+      - id
+      - nights_count
+      - number
+      - plan_code
+      - room_id
+      - room_type_code
+      - room_type_id
+      - source_code
+      - status
+      - total
+    ReservationStatusEnum:
+      enum:
+      - option
+      - confirmee
+      - arrivee
+      - depart
+      - annulee
+      - non_presentee
+      type: string
+      description: |-
+        * `option` - Option
+        * `confirmee` - Confirmed
+        * `arrivee` - Checked In
+        * `depart` - Checked Out
+        * `annulee` - Cancelled
+        * `non_presentee` - No Show
     Reset:
       type: object
       properties:

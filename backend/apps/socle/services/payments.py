@@ -1036,3 +1036,20 @@ def receipt(payment_id) -> Payment:
             payment.receipt = stored
             payment.save(update_fields=["receipt", "updated_at"])
     return payment
+
+
+def by_origin(origin_type, origin_id) -> list[Payment]:
+    """Encaissements liés à un objet d'un module (acompte d'une réservation…), hors contrepassés.
+
+    Interface de service pour les modules (décision S7) : ils ne lisent pas les tables du Socle.
+    """
+    return list(
+        Payment.objects.filter(origin_type=origin_type, origin_id=str(origin_id))
+        .exclude(status=Status.REVERSED)
+        .order_by("received_at")
+    )
+
+
+def received(payment) -> Decimal:
+    """Montant encaissé, net des remboursements."""
+    return payment.amount - refunded(payment) if payment.status != Status.RECORDED else Decimal(0)

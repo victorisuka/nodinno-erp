@@ -199,7 +199,9 @@
       "rooms": "Chambres",
       "roomTypes": "Types de chambres",
       "rates": "Tarifs",
-      "quote": "Calcul de prix"
+      "quote": "Calcul de prix",
+      "reservations": "Réservations",
+      "search": "Disponibilité"
     }
   },
   "context": {
@@ -326,7 +328,8 @@
     "maxSessionHours": "Durée maximale d'une session de caisse ouverte (heures)",
     "cashReceiptThreshold": "Montant de retrait ou de dépense exigeant un justificatif",
     "checkInTime": "Heure normale d'arrivée",
-    "checkOutTime": "Heure normale de départ"
+    "checkOutTime": "Heure normale de départ",
+    "overbookingRooms": "Sur-réservation : chambres vendables au-delà de la capacité (0 = désactivée)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -339,7 +342,8 @@
     "pattern": "Format ({ETB}, {YYYY}, {YY}, {N})",
     "padding": "Nombre de chiffres",
     "payment": "Encaissements",
-    "creditNote": "Avoirs"
+    "creditNote": "Avoirs",
+    "reservation": "Réservations"
   },
   "notifications": {
     "title": "Notifications",
@@ -1130,5 +1134,73 @@
     "discount": "Remise",
     "taxes": "Taxes",
     "totalFor": "Total pour {{count}} nuit(s)"
+  },
+  "booking": {
+    "search": "Chercher",
+    "noType": "Aucun type de chambre n'accueille ce nombre de personnes.",
+    "free_one": "{{count}} chambre libre",
+    "free_other": "{{count}} chambres libres",
+    "full": "complet (nuit du {{date}})",
+    "restricted": "restriction : {{list}}",
+    "book": "Réserver",
+    "new": "Nouvelle réservation",
+    "status": "Statut",
+    "find": "Numéro, client ou référence",
+    "arrivalFrom": "Arrivée à partir du",
+    "none": "Aucune réservation.",
+    "stay_one": "du {{arrival}} au {{departure}} ({{count}} nuit)",
+    "stay_other": "du {{arrival}} au {{departure}} ({{count}} nuits)",
+    "overbooked": "en sur-réservation",
+    "statuses": {
+      "option": "Option",
+      "confirmee": "Confirmée",
+      "arrivee": "Arrivée",
+      "depart": "Partie",
+      "annulee": "Annulée",
+      "non_presentee": "Non présentée"
+    },
+    "typeToFind": "Tapez au moins deux lettres",
+    "customer": "Client",
+    "agent": "Agence ou société",
+    "source": "Source",
+    "chooseSource": "Choisir la source",
+    "externalReference": "Référence de la plateforme",
+    "expectedArrival": "Heure d'arrivée prévue",
+    "asOption": "Poser une option (non confirmée)",
+    "optionUntil": "Échéance de l'option",
+    "requests": "Demandes du client",
+    "notes": "Note interne",
+    "overrideReason": "Motif de dérogation (si une restriction s'applique)",
+    "chooseCustomer": "Choisissez le client avant de créer la réservation.",
+    "create": "Créer la réservation",
+    "reservation": "Réservation",
+    "optionExpires": "option jusqu'au {{date}}",
+    "persons": "{{adults}} adulte(s), {{children}} enfant(s)",
+    "room": "Chambre",
+    "noRoom": "non attribuée",
+    "overridden": "Restriction levée : {{reason}}",
+    "cancelReason": "Motif d'annulation",
+    "freeUntil": "Annulation sans frais jusqu'au {{date}}",
+    "penaltyNow": "Pénalité si annulée maintenant : {{value}}",
+    "noPenalty": "Annulation sans frais à ce jour.",
+    "depositDue": "Acompte demandé : {{value}} (avant le {{date}})",
+    "depositPaid": "reçu : {{value}}",
+    "penaltyBilled": "Pénalité facturée : {{value}}",
+    "seeInvoice": "voir la facture",
+    "confirm": "Confirmer",
+    "edit": "Modifier",
+    "assignRoom": "Attribuer une chambre",
+    "recordDeposit": "Encaisser un acompte",
+    "cancel": "Annuler la réservation",
+    "delete": "Supprimer l'option",
+    "deleteConfirm": "Supprimer définitivement cette option ?",
+    "previewChange": "Voir le nouveau prix",
+    "previewTotals": "Ancien total {{old}} · nouveau total {{new}} · différence {{diff}}",
+    "applyChange": "Appliquer la modification",
+    "noFreeRoom": "Aucune chambre de ce type n'est libre sur tout le séjour.",
+    "unassign": "Retirer la chambre",
+    "cancelNow": "Annuler",
+    "waive": "Lever la pénalité (dérogation)",
+    "noShow": "Déclarer non présenté"
   }
 }

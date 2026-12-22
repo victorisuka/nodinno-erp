@@ -153,6 +153,37 @@ def RESTRICTION(tenant):  # noqa: N802
         return [rule.pk]
 
 
+def RESERVATION(tenant):  # noqa: N802
+    import datetime
+
+    from apps.pms.models import BookingSource
+    from apps.pms.services import reservations, rooms, tariffs
+
+    room = _room(tenant)
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        day = rooms.today(tenant.establishment.pk)
+        plan = _plan(tenant)
+        tariffs.set_rate(
+            establishment_id=tenant.establishment.pk,
+            plan_id=plan.pk,
+            room_type_id=room.room_type_id,
+            price=80,
+            valid_from=day,
+        )
+        reservation, _ = reservations.create(
+            establishment_id=tenant.establishment.pk,
+            customer_id=tenant.customer.pk,
+            room_type_id=room.room_type_id,
+            plan_id=plan.pk,
+            source_id=BookingSource.objects.get(code="COMPTOIR").pk,
+            arrival=day + datetime.timedelta(days=5),
+            departure=day + datetime.timedelta(days=7),
+            adults=2,
+            idempotency_key=f"res-{tenant.organisation.code}",
+        )
+        return [reservation.pk]
+
+
 def REGISTER(tenant):  # noqa: N802
     from apps.socle.services import cash
 
@@ -333,6 +364,15 @@ CLIENT_ROUTES = {
     "pms-restriction-list": (None, {"get": None, "post": None}),
     "pms-restriction": (RESTRICTION, {"delete": {}}),
     "pms-price-quote": (None, {"post": None}),
+    "pms-availability": (None, {"get": None}),
+    "pms-free-rooms": (None, {"get": None}),
+    "pms-reservation-list": (None, {"get": None, "post": None}),
+    "pms-reservation": (RESERVATION, {"get": None, "patch": {"version": 1}, "delete": {}}),
+    "pms-reservation-preview": (RESERVATION, {"post": {"version": 1}}),
+    "pms-reservation-confirm": (RESERVATION, {"post": {}}),
+    "pms-reservation-assign": (RESERVATION, {"post": {"room_id": None}}),
+    "pms-reservation-cancel": (RESERVATION, {"post": {"reason": "x"}}),
+    "pms-reservation-no-show": (RESERVATION, {"post": {}}),
     "socle-cash-register-list": (None, {"get": None, "post": None}),
     "socle-cash-register": (REGISTER, {"patch": {"name": "x"}}),
     "socle-cash-open": (REGISTER, {"post": {}}),

@@ -399,6 +399,10 @@ def _finalize(invoice, day, entity, backdate_reason="") -> Invoice:
     invoice.main_currency = establishment.main_currency or invoice.currency
     zone = ZoneInfo(establishment.timezone or "UTC")
     end_of_day = datetime.datetime.combine(day, datetime.time(23, 59, 59), tzinfo=zone)
+    if day == _today(establishment):
+        # Avant l'heure de bascule, le jour d'exploitation est la veille : le taux saisi
+        # depuis minuit est déjà celui de l'émission.
+        end_of_day = max(end_of_day, timezone.now())
     invoice.exchange_rate = money.rate(invoice.currency, invoice.main_currency, end_of_day)
     number, value, period = sequences.take(establishment.pk, "invoice", day=day)
     invoice.number, invoice.number_value, invoice.series_period = number, value, period

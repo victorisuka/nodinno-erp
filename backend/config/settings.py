@@ -89,7 +89,8 @@ CHANNEL_LAYERS = {
 CELERY_BROKER_URL = f"{REDIS_URL}/2"
 # celery -A config beat : relance chaque minute les événements restés en attente.
 CELERY_BEAT_SCHEDULE = {
-    "redispatch-pending": {"task": "apps.core.tasks.redispatch_pending", "schedule": 60.0}
+    "redispatch-pending": {"task": "apps.core.tasks.redispatch_pending", "schedule": 60.0},
+    "pms-expire-options": {"task": "apps.pms.tasks.expire_options", "schedule": 60.0},
 }
 SESSION_ENGINE = "django.contrib.sessions.backends.cache"
 
@@ -206,6 +207,7 @@ SPECTACULAR_SETTINGS = {
         "TaxModeEnum": "apps.socle.models.Tax.Mode",
         "RoomTypeStatusEnum": "apps.pms.models.RoomType.Status",
         "RoomStatusEnum": "apps.pms.models.Room.Status",
+        "ReservationStatusEnum": "apps.pms.models.Reservation.Status",
         "RoomCleanlinessEnum": "apps.pms.models.Room.Cleanliness",
         "SupplementKindEnum": "apps.pms.models.Supplement.Kind",
         "BookingSourceCategoryEnum": "apps.pms.models.BookingSource.Category",

@@ -1,0 +1,503 @@
+"""Disponibilité et réservations : /api/v1/pms/… (spécifications du PMS, 14.1 ; lot P-L3)."""
+
+from django.db.models import Q
+from drf_spectacular.utils import OpenApiParameter, OpenApiTypes, extend_schema, extend_schema_field
+from rest_framework import serializers
+from rest_framework.response import Response
+
+from apps.core.pagination import DefaultPagination
+from apps.socle.services import money
+
+from .models import Reservation, RoomType
+from .services import availability, reservations
+from .views import PmsView, headers, valid
+
+KEY_HEADER = OpenApiParameter("Idempotency-Key", str, OpenApiParameter.HEADER, required=True)
+
+
+def text(value, currency) -> str:
+    return str(money.quantize(value, currency))
+
+
+class ReservationNightSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    base = serializers.CharField()
+    supplements = serializers.CharField()
+    discount = serializers.CharField()
+    total_ht = serializers.CharField()
+    total = serializers.CharField()
+
+
+class DepositSerializer(serializers.Serializer):
+    payment_id = serializers.UUIDField()
+    number = serializers.CharField()
+    amount = serializers.CharField()
+    status = serializers.CharField()
+
+
+class ReservationRowSerializer(serializers.ModelSerializer):
+    customer_name = serializers.CharField(source="customer.display_name")
+    room_type_code = serializers.CharField(source="room_type.code")
+    room_number = serializers.CharField(source="room.number", default=None)
+    plan_code = serializers.CharField(source="plan.code")
+    children_ages = serializers.ListField(child=serializers.IntegerField())
+    source_code = serializers.CharField(source="source.code")
+    total = serializers.SerializerMethodField()
+    nights_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Reservation
+        fields = [
+            "id",
+            "number",
+            "status",
+            "customer_id",
+            "customer_name",
+            "room_type_id",
+            "room_type_code",
+            "room_id",
+            "room_number",
+            "plan_code",
+            "source_code",
+            "arrival",
+            "departure",
+            "nights_count",
+            "adults",
+            "children_ages",
+            "total",
+            "currency",
+            "option_expires_at",
+            "overbooked",
+        ]
+
+    def get_total(self, reservation) -> str:
+        return text(reservation.total, reservation.currency)
+
+    def get_nights_count(self, reservation) -> int:
+        return (reservation.departure - reservation.arrival).days
+
+
+class ReservationSerializer(ReservationRowSerializer):
+    nights = serializers.SerializerMethodField()
+    deposits = serializers.SerializerMethodField()
+    deposit_paid = serializers.SerializerMethodField()
+    penalty_now = serializers.SerializerMethodField()
+    free_cancellation_until = serializers.SerializerMethodField()
+    agent_name = serializers.CharField(source="agent.display_name", default="")
+    plan_id = serializers.UUIDField()
+    source_id = serializers.UUIDField()
+    total_ht = serializers.SerializerMethodField()
+
+    class Meta(ReservationRowSerializer.Meta):
+        fields = [
+            *ReservationRowSerializer.Meta.fields,
+            "plan_id",
+            "source_id",
+            "agent_id",
+            "agent_name",
+            "external_reference",
+            "extra_beds",
+            "total_ht",
+            "policy",
+            "deposit_due",
+            "deposit_due_date",
+            "deposit_paid",
+            "deposits",
+            "penalty_now",
+            "free_cancellation_until",
+            "penalty",
+            "penalty_invoice_id",
+            "override_reason",
+            "expected_arrival_time",
+            "notes",
+            "guest_requests",
+            "cancel_reason",
+            "version",
+            "nights",
+        ]
+
+    def get_total_ht(self, reservation) -> str:
+        return text(reservation.total_ht, reservation.currency)
+
+    @extend_schema_field(ReservationNightSerializer(many=True))
+    def get_nights(self, reservation):
+        code = reservation.currency
+        return [
+            {
+                "date": n.date,
+                **{
+                    k: text(getattr(n, k), code)
+                    for k in ("base", "supplements", "discount", "total_ht", "total")
+                },
+            }
+            for n in reservation.nights.order_by("date")
+        ]
+
+    @extend_schema_field(DepositSerializer(many=True))
+    def get_deposits(self, reservation):
+        return [
+            {
+                "payment_id": p.pk,
+                "number": p.number,
+                "amount": text(p.amount, p.currency),
+                "status": p.status,
+            }
+            for p in reservations.deposits(reservation)
+        ]
+
+    def get_deposit_paid(self, reservation) -> str:
+        return text(reservations.deposit_paid(reservation), reservation.currency)
+
+    def get_penalty_now(self, reservation) -> str:
+        return text(reservations.penalty(reservation), reservation.currency)
+
+    @extend_schema_field(OpenApiTypes.DATETIME)
+    def get_free_cancellation_until(self, reservation):
+        if not reservation.policy:
+            return None
+        return reservations.deadline(reservation)
+
+
+class ReservationInput(serializers.Serializer):
+    customer_id = serializers.UUIDField()
+    room_type_id = serializers.UUIDField()
+    plan_id = serializers.UUIDField()
+    source_id = serializers.UUIDField()
+    arrival = serializers.DateField()
+    departure = serializers.DateField()
+    adults = serializers.IntegerField(min_value=1, max_value=20)
+    children_ages = serializers.ListField(
+        child=serializers.IntegerField(min_value=0, max_value=17), required=False
+    )
+    extra_beds = serializers.IntegerField(min_value=0, max_value=5, required=False)
+    room_id = serializers.UUIDField(required=False, allow_null=True)
+    option_expires_at = serializers.DateTimeField(required=False, allow_null=True)
+    agent_id = serializers.UUIDField(required=False, allow_null=True)
+    external_reference = serializers.CharField(max_length=100, required=False, allow_blank=True)
+    notes = serializers.CharField(required=False, allow_blank=True)
+    guest_requests = serializers.CharField(required=False, allow_blank=True)
+    expected_arrival_time = serializers.TimeField(required=False, allow_null=True)
+    override_reason = serializers.CharField(max_length=200, required=False, allow_blank=True)
+
+
+class ReservationEdit(serializers.Serializer):
+    version = serializers.IntegerField()
+    arrival = serializers.DateField(required=False)
+    departure = serializers.DateField(required=False)
+    adults = serializers.IntegerField(min_value=1, max_value=20, required=False)
+    children_ages = serializers.ListField(
+        child=serializers.IntegerField(min_value=0, max_value=17), required=False
+    )
+    extra_beds = serializers.IntegerField(min_value=0, max_value=5, required=False)
+    room_type_id = serializers.UUIDField(required=False)
+    plan_id = serializers.UUIDField(required=False)
+    room_id = serializers.UUIDField(required=False, allow_null=True)
+    notes = serializers.CharField(required=False, allow_blank=True)
+    guest_requests = serializers.CharField(required=False, allow_blank=True)
+    expected_arrival_time = serializers.TimeField(required=False, allow_null=True)
+    override_reason = serializers.CharField(max_length=200, required=False, allow_blank=True)
+
+
+class ReservationPreviewSerializer(serializers.Serializer):
+    old_total = serializers.CharField()
+    new_total = serializers.CharField()
+    difference = serializers.CharField()
+    currency = serializers.CharField()
+
+
+class ReservationCloseInput(serializers.Serializer):
+    reason = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    waive = serializers.BooleanField(required=False, default=False)
+
+
+class AssignInput(serializers.Serializer):
+    room_id = serializers.UUIDField(allow_null=True)
+
+
+class OfferSerializer(serializers.Serializer):
+    plan_id = serializers.UUIDField()
+    plan_code = serializers.CharField()
+    plan_name = serializers.CharField()
+    total = serializers.CharField(allow_null=True)
+    violations = serializers.ListField(child=serializers.CharField())
+    error = serializers.CharField()
+
+
+class AvailabilitySerializer(serializers.Serializer):
+    room_type_id = serializers.UUIDField()
+    room_type_code = serializers.CharField()
+    room_type_name = serializers.CharField()
+    free = serializers.IntegerField()
+    blocking_night = serializers.DateField(allow_null=True)
+    offers = OfferSerializer(many=True)
+
+
+class FreeRoomSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.CharField()
+    floor = serializers.CharField()
+    cleanliness = serializers.CharField()
+
+
+def _dates(params, *names):
+    field = serializers.DateField()
+    try:
+        return [field.to_internal_value(params[name]) for name in names]
+    except (KeyError, serializers.ValidationError) as error:
+        raise serializers.ValidationError({"arrival": ["Dates attendues (AAAA-MM-JJ)."]}) from error
+
+
+@headers
+class AvailabilityView(PmsView):
+    """E66 Recherche : chambres libres sur toute la période et prix par plan (5.2)."""
+
+    required = {"GET": "reservation.view"}
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("arrival", OpenApiTypes.DATE),
+            OpenApiParameter("departure", OpenApiTypes.DATE),
+            OpenApiParameter("adults", int),
+            OpenApiParameter("children", str),
+            OpenApiParameter("customer", str),
+        ],
+        responses=AvailabilitySerializer(many=True),
+    )
+    def get(self, request):
+        params = request.query_params
+        if not params.get("arrival"):
+            return Response([])
+        arrival, departure = _dates(params, "arrival", "departure")
+        ages = [int(a) for a in (params.get("children") or "").split(",") if a.strip()]
+        rows = availability.search(
+            establishment_id=self.establishment_id,
+            arrival=arrival,
+            departure=departure,
+            adults=int(params.get("adults") or 1),
+            children_ages=ages,
+            customer_id=params.get("customer") or None,
+        )
+        return Response(
+            [
+                {
+                    "room_type_id": row["room_type"].pk,
+                    "room_type_code": row["room_type"].code,
+                    "room_type_name": row["room_type"].name,
+                    "free": row["free"],
+                    "blocking_night": row["blocking_night"],
+                    "offers": [
+                        {
+                            "plan_id": o["plan"].pk,
+                            "plan_code": o["plan"].code,
+                            "plan_name": o["plan"].name,
+                            "total": text(o["quote"].total, o["quote"].currency)
+                            if o["quote"]
+                            else None,
+                            "violations": o["quote"].violations if o["quote"] else [],
+                            "error": o["error"],
+                        }
+                        for o in row["offers"]
+                    ],
+                }
+                for row in rows
+            ]
+        )
+
+
+@headers
+class FreeRoomsView(PmsView):
+    """Chambres attribuables : inspectées, puis propres, puis sales (7.1)."""
+
+    required = {"GET": "reservation.view"}
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("type", str),
+            OpenApiParameter("arrival", OpenApiTypes.DATE),
+            OpenApiParameter("departure", OpenApiTypes.DATE),
+            OpenApiParameter("exclude", str),
+        ],
+        responses=FreeRoomSerializer(many=True),
+    )
+    def get(self, request):
+        params = request.query_params
+        if not params.get("type") or not params.get("arrival"):
+            return Response([])
+        room_type = RoomType.objects.get(pk=params["type"], establishment_id=self.establishment_id)
+        arrival, departure = _dates(params, "arrival", "departure")
+        rows = availability.free_rooms(
+            room_type, arrival, departure, exclude=params.get("exclude") or None
+        )
+        return Response(FreeRoomSerializer(rows, many=True).data)
+
+
+def scoped(view):
+    return Reservation.objects.filter(establishment_id=view.establishment_id).select_related(
+        "customer", "room_type", "room", "plan", "source", "agent"
+    )
+
+
+@headers
+class ReservationListView(PmsView):
+    required = {"GET": "reservation.view", "POST": "reservation.create"}
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("status", str),
+            OpenApiParameter("q", str),
+            OpenApiParameter("arrival_from", OpenApiTypes.DATE),
+            OpenApiParameter("arrival_to", OpenApiTypes.DATE),
+            OpenApiParameter("page", int),
+        ],
+        responses=ReservationRowSerializer(many=True),
+    )
+    def get(self, request):
+        params = request.query_params
+        rows = scoped(self)
+        if params.get("status"):
+            rows = rows.filter(status__in=params["status"].split(","))
+        if params.get("q"):
+            q = params["q"].strip()
+            rows = rows.filter(
+                Q(number__icontains=q)
+                | Q(customer__search_text__icontains=q.lower())
+                | Q(external_reference__icontains=q)
+            )
+        if params.get("arrival_from"):
+            rows = rows.filter(arrival__gte=params["arrival_from"])
+        if params.get("arrival_to"):
+            rows = rows.filter(arrival__lte=params["arrival_to"])
+        paginator = DefaultPagination()
+        page = paginator.paginate_queryset(rows.order_by("arrival", "number"), request, view=self)
+        return paginator.get_paginated_response(ReservationRowSerializer(page, many=True).data)
+
+    @extend_schema(
+        request=ReservationInput,
+        parameters=[KEY_HEADER],
+        responses={201: ReservationSerializer, 200: ReservationSerializer},
+    )
+    def post(self, request):
+        data = valid(ReservationInput, request)
+        reservation, created = reservations.create(
+            establishment_id=self.establishment_id,
+            idempotency_key=request.headers.get("Idempotency-Key", ""),
+            may_override=self.rights.has("reservation.override", self.establishment_id),
+            may_overbook=self.rights.has("reservation.overbook", self.establishment_id),
+            **data,
+        )
+        body = ReservationSerializer(scoped(self).get(pk=reservation.pk)).data
+        return Response(body, status=201 if created else 200)
+
+
+@headers
+class ReservationDetailView(PmsView):
+    required = {
+        "GET": "reservation.view",
+        "PATCH": "reservation.edit",
+        "DELETE": "reservation.delete",
+    }
+
+    @extend_schema(responses=ReservationSerializer)
+    def get(self, request, pk):
+        return Response(ReservationSerializer(scoped(self).get(pk=pk)).data)
+
+    @extend_schema(request=ReservationEdit, responses=ReservationSerializer)
+    def patch(self, request, pk):
+        scoped(self).get(pk=pk)
+        data = valid(ReservationEdit, request, partial=True)
+        reservations.modify(
+            pk,
+            expected_version=data.pop("version", -1),
+            override_reason=data.pop("override_reason", ""),
+            may_override=self.rights.has("reservation.override", self.establishment_id),
+            may_overbook=self.rights.has("reservation.overbook", self.establishment_id),
+            **data,
+        )
+        return Response(ReservationSerializer(scoped(self).get(pk=pk)).data)
+
+    @extend_schema(responses={204: None})
+    def delete(self, request, pk):
+        scoped(self).get(pk=pk)
+        reservations.delete_option(pk)
+        return Response(status=204)
+
+
+@headers
+class ReservationPreviewView(PmsView):
+    """Ancien total, nouveau total et différence, avant d'appliquer (6.3)."""
+
+    required = {"POST": "reservation.edit"}
+
+    @extend_schema(request=ReservationEdit, responses=ReservationPreviewSerializer)
+    def post(self, request, pk):
+        scoped(self).get(pk=pk)
+        data = valid(ReservationEdit, request, partial=True)
+        result = reservations.modify(
+            pk,
+            expected_version=data.pop("version", -1),
+            override_reason=data.pop("override_reason", ""),
+            may_override=True,
+            preview=True,
+            **data,
+        )
+        code = result["currency"]
+        return Response(
+            {
+                "old_total": text(result["old_total"], code),
+                "new_total": text(result["new_total"], code),
+                "difference": text(result["new_total"] - result["old_total"], code),
+                "currency": code,
+            }
+        )
+
+
+@headers
+class ConfirmView(PmsView):
+    required = {"POST": "reservation.edit"}
+
+    @extend_schema(request=None, responses=ReservationSerializer)
+    def post(self, request, pk):
+        scoped(self).get(pk=pk)
+        reservations.confirm(pk)
+        return Response(ReservationSerializer(scoped(self).get(pk=pk)).data)
+
+
+@headers
+class AssignRoomView(PmsView):
+    required = {"POST": "reservation.edit"}
+
+    @extend_schema(request=AssignInput, responses=ReservationSerializer)
+    def post(self, request, pk):
+        scoped(self).get(pk=pk)
+        reservations.assign_room(pk, valid(AssignInput, request)["room_id"])
+        return Response(ReservationSerializer(scoped(self).get(pk=pk)).data)
+
+
+class _CloseView(PmsView):
+    required = {"POST": "reservation.cancel"}
+    action: str
+
+    @extend_schema(request=ReservationCloseInput, responses=ReservationSerializer)
+    def post(self, request, pk):
+        scoped(self).get(pk=pk)
+        data = valid(ReservationCloseInput, request)
+        options = {
+            "held": self.rights,
+            "waive": data["waive"],
+            "may_waive": self.rights.has("reservation.override", self.establishment_id),
+        }
+        if self.action == "cancel":
+            reservations.cancel(pk, reason=data.get("reason", ""), **options)
+        else:
+            reservations.no_show(pk, reason=data.get("reason") or "Client non présenté", **options)
+        return Response(ReservationSerializer(scoped(self).get(pk=pk)).data)
+
+
+@headers
+class CancelView(_CloseView):
+    action = "cancel"
+
+
+@headers
+class NoShowView(_CloseView):
+    action = "no_show"

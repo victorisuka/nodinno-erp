@@ -28,6 +28,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0015](decisions/0015-socle-facture-partagee.md) | Socle : facture partagée (complément de L3) | Groupe de facturation ; répartition par lignes ou par pourcentage émise en une transaction ; somme des parts exacte au centime, reste à la dernière part ; origine portée par le groupe |
 | [0016](decisions/0016-pms-decisions-parc.md) | PMS : décisions B1 à B9 et parc (P-L1) | Codes anglais, `reservation.delete` limité aux options, date d'exploitation tenue par le PMS, facture du folio sans recalcul, acomptes de folio ; types et chambres archivés jamais supprimés, type daté sans chevauchement, mise hors service bloquée par les conflits |
 | [0017](decisions/0017-pms-tarifs.md) | PMS : tarifs et calcul du prix (P-L2) | Prix par plan, type, saison et jour, le plus spécifique l'emporte ; un nouveau prix clôt l'ancien, chevauchements refusés par la base ; suppléments par âge ; restrictions signalées ; calcul unique avec les taxes du Socle, jamais de prix inventé |
+| [0018](decisions/0018-pms-reservations.md) | PMS : disponibilité et réservations (P-L3) | Disponibilité calculée ; type verrouillé et recompté, chambre protégée par la base ; prix et règles copiés ; dérogation et sur-réservation sur permission ; pénalité facturée par le Socle |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

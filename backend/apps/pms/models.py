@@ -370,3 +370,108 @@ class StayRestriction(TenantModel):
 
     def __str__(self):
         return f"{self.start_date} {self.end_date}"
+
+
+# Réservations (spécifications du PMS, sections 5 et 6 ; lot P-L3).
+
+
+class Reservation(TenantModel):
+    """Engagement de vendre un type pour des dates (décisions P1, P2) ; devient un séjour."""
+
+    class Status(models.TextChoices):
+        OPTION = "option"
+        CONFIRMED = "confirmee"
+        CHECKED_IN = "arrivee"
+        CHECKED_OUT = "depart"
+        CANCELLED = "annulee"
+        NO_SHOW = "non_presentee"
+
+    number = models.CharField(max_length=40)
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    customer = models.ForeignKey("socle.Customer", on_delete=models.PROTECT, related_name="+")
+    room_type = models.ForeignKey(RoomType, on_delete=models.PROTECT, related_name="+")
+    room = models.ForeignKey(
+        Room, null=True, blank=True, on_delete=models.PROTECT, related_name="reservations"
+    )
+    plan = models.ForeignKey(RatePlan, on_delete=models.PROTECT, related_name="+")
+    source = models.ForeignKey(BookingSource, on_delete=models.PROTECT, related_name="+")
+    # Agence ou société apporteuse, selon la source (décision P9).
+    agent = models.ForeignKey(
+        "socle.Customer", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    external_reference = models.CharField(max_length=100, blank=True)
+    arrival = models.DateField()
+    departure = models.DateField()
+    adults = models.PositiveSmallIntegerField()
+    children_ages = models.JSONField(default=list, blank=True)
+    extra_beds = models.PositiveSmallIntegerField(default=0)
+    status = models.CharField(max_length=20, choices=Status)
+    option_expires_at = models.DateTimeField(null=True, blank=True)
+    # Prix copié à la création (décision P6), détail par nuit dans ReservationNight.
+    currency = models.CharField(max_length=3)
+    total_ht = models.DecimalField(max_digits=18, decimal_places=4)
+    total = models.DecimalField(max_digits=18, decimal_places=4)
+    # Règles du plan copiées à la confirmation (RG-RES-05) et garantie demandée.
+    policy = models.JSONField(default=dict, blank=True)
+    deposit_due = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    deposit_due_date = models.DateField(null=True, blank=True)
+    overbooked = models.BooleanField(default=False)
+    override_reason = models.CharField(max_length=200, blank=True)
+    expected_arrival_time = models.TimeField(null=True, blank=True)
+    notes = models.TextField(blank=True)
+    guest_requests = models.TextField(blank=True)  # Consignes du client (EF-PMS-37).
+    cancel_reason = models.CharField(max_length=200, blank=True)
+    penalty = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    penalty_invoice = models.ForeignKey(
+        "socle.Invoice", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    idempotency_key = models.CharField(max_length=100)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="reservation_org_id"),
+            models.UniqueConstraint(
+                fields=["organisation", "idempotency_key"], name="reservation_idempotency"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "number"], name="reservation_number"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(departure__gt=models.F("arrival")), name="reservation_dates"
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "establishment", "room_type", "arrival", "departure"],
+                name="reservation_period",
+            )
+        ]
+
+    def __str__(self):
+        return self.number
+
+
+class ReservationNight(TenantModel):
+    """Prix d'une nuit copié sur la réservation, avec ses taxes (RG-TAR-03)."""
+
+    reservation = models.ForeignKey(Reservation, on_delete=models.CASCADE, related_name="nights")
+    date = models.DateField()
+    base = models.DecimalField(max_digits=18, decimal_places=4)
+    supplements = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    discount = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    price = models.DecimalField(max_digits=18, decimal_places=4)
+    total_ht = models.DecimalField(max_digits=18, decimal_places=4)
+    total = models.DecimalField(max_digits=18, decimal_places=4)
+    taxes = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "reservation", "date"], name="reservation_night_once"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.reservation_id} {self.date}"

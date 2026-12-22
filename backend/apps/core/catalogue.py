@@ -364,6 +364,9 @@ _DIRECTOR = [
     "room.edit",
     "room.block",
     "rate.manage",
+    "reservation.override",
+    "reservation.overbook",
+    "reservation.cancel",
     "invoice.create",
     "invoice.discount",
     "invoice.cancel",
@@ -385,8 +388,9 @@ _DIRECTOR = [
 # Version 2 : clients du Socle ; 3 : taxes et devises ; 4 : émission des factures ;
 # 5 : encaissements ; 6 : avoirs, contrepassations, remboursements ;
 # 7 : caisses et bons cadeaux ; 8 : rapprochement et fusion de clients (Socle, 13.1) ;
-# 9 : parc du PMS (mise hors service, consultation des chambres) ; 10 : tarifs du PMS.
-TEMPLATE_VERSION = 10
+# 9 : parc du PMS (mise hors service, consultation des chambres) ; 10 : tarifs du PMS ;
+# 11 : réservations (dérogation et sur-réservation pour le Directeur).
+TEMPLATE_VERSION = 11
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -397,6 +401,7 @@ TEMPLATES = {
         [
             "reservation.create",
             "reservation.edit",
+            "reservation.cancel",
             "room.view",
             "invoice.create",
             ("invoice.discount", NEEDS_APPROVAL),

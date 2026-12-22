@@ -121,7 +121,7 @@ Module « Hébergement », proposé aux hôtels ; il facture, donc active le Soc
 |---|---|---|
 | P-L1 | Parc : types, chambres, équipements, communications, mises hors service | Livré |
 | P-L2 | Tarifs, saisons, restrictions, calcul du prix | Livré |
-| P-L3 | Disponibilité, réservations, protection contre la sur-réservation | À faire |
+| P-L3 | Disponibilité, réservations, protection contre la sur-réservation | Livré |
 | P-L4 | Planning graphique | À faire |
 | P-L5 | Arrivée, séjour, changement de chambre, départ | À faire |
 | P-L6 | Folio, charges, facturation via le Socle | À faire |
@@ -134,10 +134,14 @@ Services : `services/rooms.py` (`create_type`, `create_room`, `change_type`, `ty
 `block`, `release`, `blocked_on`, `connect`) ; points d'extension `BLOCK_CONFLICTS` et
 `ARCHIVE_BLOCKERS` pour les lots suivants ; `services/tariffs.py` (sources, plans, saisons,
 `set_rate`, suppléments, restrictions, `RATE_IMPACT`) ; `services/pricing.py` (`quote`, le
-calcul unique du prix, et `violations`).
+calcul unique du prix, et `violations`) ; `services/availability.py` (`nightly`, `free_rooms`,
+`search`) ; `services/reservations.py` (`create`, `modify`, `confirm`, `assign_room`,
+`cancel`, `no_show`, `delete_option`, `expire_options`) ; tâche `expire_options` chaque minute.
 Permissions : `reservation.*`, `room.view/create/edit/block`, `rate.manage`,
-`stay.check_in/check_out`. Paramètres : `pms.check_in_time`, `pms.check_out_time`.
-Écrans : `/types-chambres`, `/chambres`, `/chambres/:id`, `/tarifs`, `/prix`.
+`stay.check_in/check_out`. Paramètres : `pms.check_in_time`, `pms.check_out_time`,
+`pms.overbooking_rooms`. Numérotation : `reservation` (`RES-…`).
+Écrans : `/types-chambres`, `/chambres`, `/chambres/:id`, `/tarifs`, `/prix`,
+`/disponibilite`, `/reservations`, `/reservations/nouvelle`, `/reservations/:id`.
 
 ## Module fictif `demo` (`apps/demo`)
 
