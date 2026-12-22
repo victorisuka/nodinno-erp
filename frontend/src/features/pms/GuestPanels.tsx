@@ -4,6 +4,7 @@ import type { components } from '@/api/schema'
 import { ApiError } from '@/api/client'
 import { Button, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
+import { LanguageSelect } from '@/features/admin/shared'
 
 type Schemas = components['schemas']
 type Reservation = Schemas['Reservation']
@@ -55,7 +56,7 @@ export function PreRegistrationPanel({ reservation: r }: { reservation: Reservat
   const current = r.pre_registration
   const received = current?.status === 'recu'
   const send = useOrgMutation<Schemas['SentLink'], Record<string, string>>((v) => ({
-    path: `pms/reservations/${r.id}/pre-registration`, here: true, body: { email: v.email ?? '' },
+    path: `pms/reservations/${r.id}/pre-registration`, here: true, body: { email: v.email ?? '', language: v.language ?? '' },
   }))
   if (r.status !== 'option' && r.status !== 'confirmee') return null
   return (
@@ -75,6 +76,7 @@ export function PreRegistrationPanel({ reservation: r }: { reservation: Reservat
       {!received && canHere('reservation.edit') && (
         <Form onSubmit={send.mutate} pending={send.isPending} error={send.error} submit={t(current ? 'preRegistration.resend' : 'preRegistration.send')}>
           <Field name="email" type="email" label={t('preRegistration.email')} placeholder={t('preRegistration.emailHint')} />
+          <LanguageSelect name="language" label={t('preRegistration.language')} inherit={t('preRegistration.customerLanguage')} />
         </Form>
       )}
       {send.data && (

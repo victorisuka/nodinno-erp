@@ -45,8 +45,8 @@ export function ApprovalsPage() {
   )
 }
 
-/** Documents qui existent aussi en anglais (décision 0036). */
-const TRANSLATED = ['facture', 'avoir', 'confirmation']
+/** Documents qui existent aussi en anglais (décisions 0036 et 0037). */
+const TRANSLATED = ['facture', 'avoir', 'confirmation', 'relance']
 
 /** E56 : modèles de documents par entité juridique ; chaque publication crée une version. */
 export function TemplatesPage() {

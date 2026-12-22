@@ -26,5 +26,5 @@
 |---|---|
 | Arrivée repoussée après l'envoi : l'ancien lien garde sa date limite, aucun autre ne part seul | la réception renvoie le lien |
 | Un nouvel essai après une panne peut partir la nuit | accepté |
-| Message en français seulement | à planifier avec les documents en anglais |
+| Message en français seulement | fait : 0037 |
 | Sans `celery beat` (poste de développement sans Redis), rien ne part seul | lancer la tâche à la main |

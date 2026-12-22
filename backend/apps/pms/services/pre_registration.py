@@ -6,6 +6,9 @@ saisi. La saisie, chiffrée, ne modifie rien : la réception la vérifie, puis e
 
 Le lien part à la demande de la réception, ou seul avant l'arrivée si l'hôtel le règle
 (`pms.pre_registration_days`, décision 0034).
+
+Message et page sont en français ou en anglais (décision 0037) : le lien porte la langue, que le
+client peut changer sur la page.
 """
 
 import datetime
@@ -31,7 +34,7 @@ from apps.core.services import (
 )
 from apps.core.services.tokens import digest, new_token
 from apps.socle.models import Customer
-from apps.socle.services import customers
+from apps.socle.services import customers, languages
 
 from ..models import PreRegistration, Reservation
 from . import rooms, vigilance
@@ -54,12 +57,23 @@ def _expiry(reservation) -> datetime.datetime:
     return datetime.datetime.combine(end, datetime.time.min, tzinfo=zone)
 
 
-def _url(token) -> str:
-    return f"{settings.FRONTEND_URL}/pre-enregistrement/{token}"
+def _url(token, language) -> str:
+    suffix = "?lang=en" if language == languages.ENGLISH else ""
+    return f"{settings.FRONTEND_URL}/pre-enregistrement/{token}{suffix}"
 
 
-def _mail(reservation, url) -> tuple[str, str]:
+def _mail(reservation, url, language) -> tuple[str, str]:
     customer, hotel = reservation.customer, reservation.establishment
+    if language == languages.ENGLISH:
+        return (
+            f"{hotel.name}: prepare your arrival",
+            f"Dear {customer.first_name or customer.last_name},\n\n"
+            f"Your stay at {hotel.name} starts on "
+            f"{languages.day(reservation.arrival, language)}.\n"
+            "To save time at reception, you can fill in your registration form in "
+            f"advance:\n{url}\n\n"
+            "This link is personal and valid until the day of your arrival.\n",
+        )
     return (
         f"{hotel.name} : préparez votre arrivée",
         f"Bonjour {customer.first_name or customer.last_name},\n\n"
@@ -70,7 +84,7 @@ def _mail(reservation, url) -> tuple[str, str]:
     )
 
 
-def send(reservation_id, *, email="") -> tuple[PreRegistration, str]:
+def send(reservation_id, *, email="", language="") -> tuple[PreRegistration, str]:
     """Crée le lien et l'envoie ; un nouveau lien annule le précédent. Renvoie aussi l'adresse
     du lien, montrée une seule fois, pour l'envoyer autrement (messagerie)."""
     with transaction.atomic():
@@ -96,9 +110,13 @@ def send(reservation_id, *, email="") -> tuple[PreRegistration, str]:
             expires_at=_expiry(reservation),
             email=(email or "").strip() or customers.email_of(customer),
         )
-        url = _url(token)
+        if language:
+            language = languages.code(language)
+        else:
+            language = languages.of(customer, reservation.establishment)
+        url = _url(token, language)
         if row.email:
-            mail.message(row.email, *_mail(reservation, url))
+            mail.message(row.email, *_mail(reservation, url, language))
         audit.record("pre_registration.send", reservation, after={"by_email": bool(row.email)})
         events.emit("reservation.changed", payload={"reservation_id": str(reservation.pk)})
     return row, url
@@ -188,7 +206,8 @@ def _message(row):
     if not row.email or row.expires_at <= timezone.now():
         return None
     token, row.token_hash = new_token()
-    return (*_mail(reservation, _url(token)), [])
+    language = languages.of(reservation.customer, reservation.establishment)
+    return (*_mail(reservation, _url(token, language), language), [])
 
 
 def _finished(row) -> None:
@@ -244,15 +263,16 @@ def _expected(row) -> Reservation:
     return reservation
 
 
-def public_view(token) -> dict:
+def public_view(token, language=languages.FRENCH) -> dict:
     row = _find(token)
     with tenant_context(organisation_id=row.organisation_id):
         reservation = _expected(row)
+        room_type = reservation.room_type
         return {
             "hotel": reservation.establishment.name,
             "arrival": reservation.arrival,
             "departure": reservation.departure,
-            "room_type": reservation.room_type.name,
+            "room_type": room_type.translations.get(language) or room_type.name,
             "submitted": row.status == Status.SUBMITTED,
         }
 

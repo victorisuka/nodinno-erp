@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from apps.core.services import files
 
 from .models import Invoice, Reminder
-from .services import money, reminders
+from .services import languages, money, reminders
 from .views import SocleView, headers, valid
 
 
@@ -41,6 +41,7 @@ class OverdueCustomerSerializer(serializers.Serializer):
     customer_name = serializers.CharField(source="customer.display_name")
     is_company = serializers.SerializerMethodField()
     email = serializers.CharField()
+    language = serializers.CharField()
     invoices = OverdueInvoiceSerializer(many=True)
     totals = MoneySerializer(many=True)
     credits = MoneySerializer(many=True)
@@ -87,6 +88,8 @@ class ReminderSerializer(serializers.ModelSerializer):
 class ReminderPreviewInput(serializers.Serializer):
     customer_id = serializers.UUIDField()
     message = serializers.CharField(max_length=1000, required=False, allow_blank=True)
+    # Vide : la langue du client.
+    language = serializers.ChoiceField(choices=languages.CHOICES, required=False, allow_blank=True)
 
 
 class ReminderInput(ReminderPreviewInput):
@@ -102,7 +105,8 @@ class PauseInput(serializers.Serializer):
 
 
 class ReminderMessagesSerializer(serializers.Serializer):
-    messages = serializers.DictField(child=serializers.CharField())
+    # Message proposé, par langue puis par niveau.
+    messages = serializers.DictField(child=serializers.DictField(child=serializers.CharField()))
     customers = OverdueCustomerSerializer(many=True)
 
 
@@ -121,7 +125,10 @@ class OverdueView(SocleView):
     @extend_schema(responses=ReminderMessagesSerializer)
     def get(self, request):
         body = {
-            "messages": {str(k): v for k, v in reminders.MESSAGES.items()},
+            "messages": {
+                language: {str(k): v for k, v in reminders.messages(language).items()}
+                for language in (languages.FRENCH, languages.ENGLISH)
+            },
             "customers": reminders.overview(self.establishment_id),
         }
         return Response(ReminderMessagesSerializer(body).data)
@@ -158,9 +165,7 @@ class ReminderPreviewView(SocleView):
     )
     def post(self, request):
         data = valid(ReminderPreviewInput, request)
-        letter = reminders.prepare(
-            self.establishment_id, data["customer_id"], message=data.get("message", "")
-        )
+        letter = reminders.prepare(self.establishment_id, data.pop("customer_id"), **data)
         return HttpResponse(letter["pdf"], content_type="application/pdf")
 
 

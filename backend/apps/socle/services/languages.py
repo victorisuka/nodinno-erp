@@ -5,6 +5,7 @@ L'interface reste en français. Les deux textes s'écrivent côte à côte, là 
 """
 
 FRENCH, ENGLISH = "fr", "en"
+CHOICES = [FRENCH, ENGLISH]
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
 

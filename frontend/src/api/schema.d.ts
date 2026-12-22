@@ -2185,10 +2185,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Page du client, sans session : son jeton n'ouvre que sa réservation. */
+        /**
+         * @description Page du client, sans session : son jeton n'ouvre que sa réservation. `Accept-Language`,
+         *     choisi par la page, donne la langue du type de chambre et des erreurs de saisie.
+         */
         get: operations["pms_public_pre_registration_retrieve"];
         put?: never;
-        /** @description Page du client, sans session : son jeton n'ouvre que sa réservation. */
+        /**
+         * @description Page du client, sans session : son jeton n'ouvre que sa réservation. `Accept-Language`,
+         *     choisi par la page, donne la langue du type de chambre et des erreurs de saisie.
+         */
         post: operations["pms_public_pre_registration_create"];
         delete?: never;
         options?: never;
@@ -6878,16 +6884,10 @@ export interface components {
             /** @default false */
             send: boolean;
             /** @default  */
-            language: components["schemas"]["ConfirmationInputLanguageEnum"] | components["schemas"]["BlankEnum"];
+            language: components["schemas"]["DocumentLanguageEnum"] | components["schemas"]["BlankEnum"];
             email?: string;
             show_prices?: boolean | null;
         };
-        /**
-         * @description * `fr` - fr
-         *     * `en` - en
-         * @enum {string}
-         */
-        ConfirmationInputLanguageEnum: "fr" | "en";
         /**
          * @description * `pret` - Ready
          *     * `en_attente` - Pending
@@ -7184,6 +7184,12 @@ export interface components {
             valid_until?: string | null;
             country?: string;
         };
+        /**
+         * @description * `fr` - fr
+         *     * `en` - en
+         * @enum {string}
+         */
+        DocumentLanguageEnum: "fr" | "en";
         /**
          * @description * `passeport` - Passeport
          *     * `cni` - Carte d'identité
@@ -8117,6 +8123,7 @@ export interface components {
             customer_name: string;
             readonly is_company: boolean;
             email: string;
+            language: string;
             invoices: components["schemas"]["OverdueInvoice"][];
             totals: components["schemas"]["Money"][];
             credits: components["schemas"]["Money"][];
@@ -8857,6 +8864,7 @@ export interface components {
             /** Format: uuid */
             customer_id: string;
             message?: string;
+            language?: components["schemas"]["DocumentLanguageEnum"] | components["schemas"]["BlankEnum"];
             email?: string;
             /** @default false */
             handed: boolean;
@@ -8866,7 +8874,9 @@ export interface components {
         };
         ReminderMessages: {
             messages: {
-                [key: string]: string;
+                [key: string]: {
+                    [key: string]: string;
+                };
             };
             customers: components["schemas"]["OverdueCustomer"][];
         };
@@ -8874,6 +8884,7 @@ export interface components {
             /** Format: uuid */
             customer_id: string;
             message?: string;
+            language?: components["schemas"]["DocumentLanguageEnum"] | components["schemas"]["BlankEnum"];
         };
         /**
          * @description * `en_attente` - Pending
@@ -9385,6 +9396,7 @@ export interface components {
         };
         SendLinkInput: {
             email?: string;
+            language?: components["schemas"]["DocumentLanguageEnum"] | components["schemas"]["BlankEnum"];
         };
         Sensitive: {
             /** Format: date */

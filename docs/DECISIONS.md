@@ -47,6 +47,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0034](decisions/0034-pms-envoi-auto-preenregistrement.md) | PMS : envoi automatique du pré-enregistrement | Désactivé par défaut ; délai réglé par l'hôtel ; un seul lien par client et par jour ; jamais la nuit ni à un client signalé ; échec affiché |
 | [0035](decisions/0035-pms-confirmation-groupe.md) | PMS : confirmation de groupe | Un seul document et un seul message au responsable ; chambres identiques regroupées ; aucun occupant nommé |
 | [0036](decisions/0036-documents-anglais.md) | Documents en anglais | Langue du client, à défaut celle de l'hôtel ; confirmations entièrement en anglais ; factures, avoirs et reçus bilingues ; modèle français si aucun modèle anglais |
+| [0037](decisions/0037-preenregistrement-relances-anglais.md) | Pré-enregistrement et relances en anglais | Le lien porte la langue, le client peut la changer ; lettre de relance entièrement en anglais ; interface du personnel en français |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

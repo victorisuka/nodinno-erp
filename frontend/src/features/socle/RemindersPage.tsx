@@ -4,12 +4,13 @@ import { Link } from 'react-router'
 import type { components } from '@/api/schema'
 import { Button, ErrorMessage, Field } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
-import { AdminPage } from '@/features/admin/shared'
+import { AdminPage, LanguageSelect } from '@/features/admin/shared'
 import { amount, openPdf } from './billing'
 
 type Schemas = components['schemas']
 type Customer = Schemas['OverdueCustomer']
 type Reminder = Schemas['Reminder']
+type Messages = Schemas['ReminderMessages']['messages']
 type Money = { currency: string; amount: string }
 
 const sums = (rows: readonly Money[]) => rows.map((r) => amount(r.amount, r.currency)).join(' + ')
@@ -40,7 +41,7 @@ export function RemindersPage() {
   )
 }
 
-function CustomerCard({ row, messages }: { row: Customer; messages: Record<string, string> }) {
+function CustomerCard({ row, messages }: { row: Customer; messages: Messages }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const pause = useOrgMutation<void, { id: string; reason?: string }>(({ id, reason }) => ({
@@ -75,19 +76,21 @@ function CustomerCard({ row, messages }: { row: Customer; messages: Record<strin
       </ul>
       <ErrorMessage error={pause.error} />
       {row.invoices.some((i) => !i.pause) && !open && <Button variant="primary" onClick={() => setOpen(true)}>{t('reminders.prepare')}</Button>}
-      {open && <Letter row={row} message={messages[row.level] ?? ''} close={() => setOpen(false)} />}
+      {open && <Letter row={row} messages={messages} close={() => setOpen(false)} />}
     </article>
   )
 }
 
-function Letter({ row, message, close }: { row: Customer; message: string; close: () => void }) {
+function Letter({ row, messages, close }: { row: Customer; messages: Messages; close: () => void }) {
   const { t } = useTranslation()
   const { organisationId, establishmentId } = useOrganisation()
-  const [text, setText] = useState(message)
+  const suggested = (code: string) => messages[code]?.[row.level] ?? ''
+  const [language, setLanguage] = useState(row.language)
+  const [text, setText] = useState(suggested(row.language))
   const [email, setEmail] = useState(row.email)
   const [note, setNote] = useState('')
   const [pdfError, setPdfError] = useState<unknown>(null)
-  const body = { customer_id: row.customer_id, message: text }
+  const body = { customer_id: row.customer_id, message: text, language }
   const again = row.reminded_today
   const create = useOrgMutation<Reminder, boolean>((handed) => ({
     path: 'socle/reminders', here: true, body: { ...body, email: handed ? '' : email, handed, note, again },
@@ -96,6 +99,11 @@ function Letter({ row, message, close }: { row: Customer; message: string; close
     <form className="space-y-3 border-t border-neutral-300 pt-3" onSubmit={(e) => { e.preventDefault(); create.mutate(false) }}>
       <p className="text-sm font-medium">{t(`reminders.levels.${row.level}`)}</p>
       {again && <p className="text-sm text-amber-700">{t('reminders.again')}</p>}
+      <LanguageSelect label={t('reminders.language')} value={language} onChange={(e) => {
+        // Un message retouché n'est jamais remplacé.
+        if (text === suggested(language)) setText(suggested(e.target.value))
+        setLanguage(e.target.value)
+      }} />
       <label className="block space-y-1 text-sm font-medium">
         {t('reminders.message')}
         <textarea className="w-full rounded border border-neutral-300 bg-white p-2 font-normal" rows={4} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} />

@@ -1,5 +1,6 @@
 """Vigilance, objets trouvés, pré-enregistrement : /api/v1/pms/… (lot P-L10)."""
 
+from django.utils.translation import get_language
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
@@ -8,6 +9,7 @@ from rest_framework.response import Response
 from apps.core.auth_views import PublicAPIView
 from apps.core.models import Establishment
 from apps.socle.models import Customer
+from apps.socle.services import languages
 
 from .models import HealthNote, LostItem, PreRegistration, WatchEntry
 from .reservation_views import scoped
@@ -319,6 +321,8 @@ class LostItemDiscardView(PmsView):
 
 class SendLinkInput(serializers.Serializer):
     email = serializers.EmailField(required=False, allow_blank=True)
+    # Vide : la langue du client.
+    language = serializers.ChoiceField(choices=languages.CHOICES, required=False, allow_blank=True)
 
 
 class SentLinkSerializer(serializers.Serializer):
@@ -361,11 +365,13 @@ class RejectInput(serializers.Serializer):
 
 
 class PublicPreRegistrationView(PublicAPIView):
-    """Page du client, sans session : son jeton n'ouvre que sa réservation."""
+    """Page du client, sans session : son jeton n'ouvre que sa réservation. `Accept-Language`,
+    choisi par la page, donne la langue du type de chambre et des erreurs de saisie."""
 
     @extend_schema(responses=PublicPreRegistrationSerializer)
     def get(self, request, token):
-        return Response(PublicPreRegistrationSerializer(pre_registration.public_view(token)).data)
+        view = pre_registration.public_view(token, languages.code(get_language()))
+        return Response(PublicPreRegistrationSerializer(view).data)
 
     @extend_schema(request=PreRegistrationForm, responses={204: None})
     def post(self, request, token):

@@ -4192,7 +4192,9 @@ paths:
   /api/v1/pms/public/pre-registration/{token}:
     get:
       operationId: pms_public_pre_registration_retrieve
-      description: 'Page du client, sans session : son jeton n''ouvre que sa réservation.'
+      description: |-
+        Page du client, sans session : son jeton n'ouvre que sa réservation. `Accept-Language`,
+        choisi par la page, donne la langue du type de chambre et des erreurs de saisie.
       parameters:
       - in: path
         name: token
@@ -4213,7 +4215,9 @@ paths:
           description: ''
     post:
       operationId: pms_public_pre_registration_create
-      description: 'Page du client, sans session : son jeton n''ouvre que sa réservation.'
+      description: |-
+        Page du client, sans session : son jeton n'ouvre que sa réservation. `Accept-Language`,
+        choisi par la page, donne la langue du type de chambre et des erreurs de saisie.
       parameters:
       - in: path
         name: token
@@ -14608,7 +14612,7 @@ components:
         language:
           default: ''
           oneOf:
-          - $ref: '#/components/schemas/ConfirmationInputLanguageEnum'
+          - $ref: '#/components/schemas/DocumentLanguageEnum'
           - $ref: '#/components/schemas/BlankEnum'
         email:
           oneOf:
@@ -14619,14 +14623,6 @@ components:
         show_prices:
           type: boolean
           nullable: true
-    ConfirmationInputLanguageEnum:
-      enum:
-      - fr
-      - en
-      type: string
-      description: |-
-        * `fr` - fr
-        * `en` - en
     ConfirmationStatusEnum:
       enum:
       - pret
@@ -15365,6 +15361,14 @@ components:
       required:
       - doc_type
       - number
+    DocumentLanguageEnum:
+      enum:
+      - fr
+      - en
+      type: string
+      description: |-
+        * `fr` - fr
+        * `en` - en
     DocumentTypeEnum:
       enum:
       - passeport
@@ -17753,6 +17757,8 @@ components:
           readOnly: true
         email:
           type: string
+        language:
+          type: string
         invoices:
           type: array
           items:
@@ -17783,6 +17789,7 @@ components:
       - exhausted
       - invoices
       - is_company
+      - language
       - late
       - level
       - ready
@@ -19604,6 +19611,10 @@ components:
         message:
           type: string
           maxLength: 1000
+        language:
+          oneOf:
+          - $ref: '#/components/schemas/DocumentLanguageEnum'
+          - $ref: '#/components/schemas/BlankEnum'
         email:
           oneOf:
           - type: string
@@ -19627,7 +19638,9 @@ components:
         messages:
           type: object
           additionalProperties:
-            type: string
+            type: object
+            additionalProperties:
+              type: string
         customers:
           type: array
           items:
@@ -19644,6 +19657,10 @@ components:
         message:
           type: string
           maxLength: 1000
+        language:
+          oneOf:
+          - $ref: '#/components/schemas/DocumentLanguageEnum'
+          - $ref: '#/components/schemas/BlankEnum'
       required:
       - customer_id
     ReminderStatusEnum:
@@ -20956,6 +20973,10 @@ components:
             format: email
           - type: string
             maxLength: 0
+        language:
+          oneOf:
+          - $ref: '#/components/schemas/DocumentLanguageEnum'
+          - $ref: '#/components/schemas/BlankEnum'
     Sensitive:
       type: object
       properties:

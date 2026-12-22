@@ -3,6 +3,8 @@
 Le logiciel calcule qui relancer et quand, prépare la lettre et prévient ; une personne
 l'envoie : les relances automatiques sont hors du périmètre du Socle. Trois niveaux, puis
 l'affaire revient à un responsable. Rien n'est ajouté au montant dû : ni frais, ni intérêts.
+
+La lettre est en français ou en anglais (décision 0037) ; sans `language`, elle est en français.
 """
 
 import datetime
@@ -21,7 +23,7 @@ from apps.core.services import audit, events, files, notifications, outgoing, pa
 
 from .. import pdf
 from ..models import Customer, Invoice, Reminder, ReminderLine, ReminderPause
-from . import customers, documents, money, payments
+from . import customers, documents, languages, money, payments
 
 Status = Reminder.Status
 LEVELS = 3
@@ -34,6 +36,19 @@ MESSAGES = {
     3: "Nos relances sont restées sans suite. Nous vous demandons de régler sans délai les "
     "factures ci-dessous, ou de prendre contact avec nous.",
 }
+ENGLISH_TITLES = {1: "Reminder of overdue invoices", 2: "Second reminder", 3: "Final reminder"}
+ENGLISH_MESSAGES = {
+    1: "Unless we are mistaken, the invoices below are past their due date and remain unpaid. "
+    "This may be an oversight: we would be grateful if you could arrange payment.",
+    2: "Despite our reminder, the invoices below remain unpaid. Please pay them as soon as "
+    "possible, or let us know what is preventing payment.",
+    3: "Our reminders have gone unanswered. Please pay the invoices below without delay, or "
+    "contact us.",
+}
+
+
+def messages(language) -> dict:
+    return languages.say(language, MESSAGES, ENGLISH_MESSAGES)
 
 
 def today(establishment_id) -> datetime.date:
@@ -110,6 +125,7 @@ def _sum(rows) -> list[dict]:
 def overview(establishment_id) -> list[dict]:
     """Clients qui ont des factures échues : ceux à relancer d'abord, puis les plus en retard."""
     grouped = defaultdict(list)
+    hotel = Establishment.objects.get(pk=establishment_id)
     day = today(establishment_id)
     for row in _overdue(establishment_id, day):
         grouped[row["invoice"].customer].append(row)
@@ -125,6 +141,7 @@ def overview(establishment_id) -> list[dict]:
             {
                 "customer": customer,
                 "email": customers.email_of(customer),
+                "language": languages.of(customer, hotel),
                 "invoices": rows,
                 "totals": _sum(rows),
                 # Un encaissement non affecté règle peut-être déjà tout : à vérifier d'abord.
@@ -143,7 +160,7 @@ def next_level(rows) -> int:
     return min(max((r["reminders"] for r in rows), default=0) + 1, LEVELS)
 
 
-def prepare(establishment_id, customer_id, *, message="") -> dict:
+def prepare(establishment_id, customer_id, *, message="", language="") -> dict:
     """Lettre : toutes les factures échues du client, sauf celles qui sont suspendues."""
     day = today(establishment_id)
     rows = [r for r in _overdue(establishment_id, day, customer_id) if not r["pause"]]
@@ -152,15 +169,16 @@ def prepare(establishment_id, customer_id, *, message="") -> dict:
     customer = rows[0]["invoice"].customer
     hotel = Establishment.objects.get(pk=establishment_id)
     level = next_level(rows)
+    language = languages.code(language) if language else languages.of(customer, hotel)
 
     def text(value, code):
         return str(money.quantize(value, code))
 
     content = {
         "level": level,
-        "title": TITLES[level],
+        "title": languages.say(language, TITLES, ENGLISH_TITLES)[level],
         "day": day.isoformat(),
-        "message": (message or "").strip() or MESSAGES[level],
+        "message": (message or "").strip() or messages(language)[level],
         "customer": {"number": customer.number, "name": customer.display_name},
         "hotel": {
             "name": hotel.name,
@@ -185,8 +203,10 @@ def prepare(establishment_id, customer_id, *, message="") -> dict:
             for t in _sum(rows)
         ],
     }
+    if language != languages.FRENCH:
+        content["language"] = language
     letterhead = documents.letterhead(
-        hotel, documents.REMINDER, fallback=("header", "color", "bank_details")
+        hotel, documents.REMINDER, language, fallback=("header", "color", "bank_details")
     )
     return {
         "customer": customer,
@@ -197,7 +217,15 @@ def prepare(establishment_id, customer_id, *, message="") -> dict:
 
 
 def create(
-    establishment_id, customer_id, *, email="", message="", handed=False, note="", again=False
+    establishment_id,
+    customer_id,
+    *,
+    email="",
+    message="",
+    language="",
+    handed=False,
+    note="",
+    again=False,
 ) -> Reminder:
     """Envoie la relance par e-mail, ou note qu'elle a été remise autrement."""
     with transaction.atomic():
@@ -211,7 +239,8 @@ def create(
         recipient = (email or "").strip() or customers.email_of(customer)
         if not handed and not recipient:
             raise Refused("Ce client n'a pas d'e-mail : saisissez-en un.", code="EMAIL_OBLIGATOIRE")
-        letter = prepare(establishment_id, customer_id, message=message)
+        letter = prepare(establishment_id, customer_id, message=message, language=language)
+        prefix = languages.say(letter["content"].get("language"), "relance", "reminder")
         reminder = Reminder(
             establishment_id=establishment_id,
             customer=customer,
@@ -220,7 +249,7 @@ def create(
             content=letter["content"],
             document=files.store(
                 letter["pdf"],
-                name=f"relance-{customer.number}-{day.isoformat()}.pdf",
+                name=f"{prefix}-{customer.number}-{day.isoformat()}.pdf",
                 content_type="application/pdf",
             ),
             note=(note or "").strip()[:200],
@@ -339,6 +368,15 @@ def _compose(reminder):
             attachments.append(
                 (f"{invoice.number}.pdf", files.read(invoice.pdf), "application/pdf")
             )
+    if content.get("language") == languages.ENGLISH:
+        return (
+            f"{hotel['name']}: {content['title'].lower()} ({content['customer']['number']})",
+            f"Dear customer,\n\n{content['message']}\n\nAmount outstanding: {totals}.\n"
+            "The details are in the attached document.\n\n"
+            "If your payment has crossed this message, please disregard it.\n\n"
+            f"{signature}\n",
+            attachments,
+        )
     return (
         f"{hotel['name']} : {content['title'].lower()} ({content['customer']['number']})",
         f"Bonjour,\n\n{content['message']}\n\nMontant restant dû : {totals}.\n"

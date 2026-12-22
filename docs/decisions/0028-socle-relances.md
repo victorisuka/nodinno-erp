@@ -27,6 +27,6 @@
 
 | Sujet | Suite |
 |---|---|
-| Lettre en français seulement | comme les factures |
+| Lettre en français seulement | fait : 0037 |
 | Une lettre par établissement, pas par groupe d'hôtels | à planifier si demandé |
 | Pas d'intérêts de retard ni de recouvrement | hors périmètre du Socle |

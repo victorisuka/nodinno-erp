@@ -1,0 +1,40 @@
+{
+  "common": {
+    "loading": "Loading…"
+  },
+  "errors": {
+    "network": "Cannot reach the server. Check your connection and try again.",
+    "unknown": "Something went wrong. Please try again."
+  },
+  "profile": {
+    "firstName": "First name",
+    "lastName": "Last name"
+  },
+  "booking": {
+    "expectedArrival": "Expected arrival time"
+  },
+  "preRegistration": {
+    "title": "Prepare your arrival",
+    "stay": "Your stay from {{arrival}} to {{departure}}, {{type}}.",
+    "intro": "Fill in your registration form in advance: reception will check it with you when you arrive.",
+    "again": "We have already received your form. You can send another one, which will replace it.",
+    "thanks": "Thank you, we have received your form. Please bring your identity document: reception will check it when you arrive.",
+    "submit": "Send my form",
+    "birthDate": "Date of birth",
+    "nationality": "Nationality (2-letter code)",
+    "documentType": "Identity document",
+    "documentNumber": "Document number",
+    "validUntil": "Valid until",
+    "documentCountry": "Country of issue (2-letter code)",
+    "documents": {
+      "passeport": "Passport",
+      "cni": "Identity card",
+      "permis": "Driving licence",
+      "autre": "Other document"
+    },
+    "preferences": "Your requests (pillow, floor…)",
+    "privacy": "This information is used for your registration. What you enter is encrypted, seen only by reception, then deleted once checked. Do not give any health information here: please speak to reception.",
+    "closed": "This link is no longer valid. Please ask the hotel for a new one.",
+    "otherLanguage": "Lire cette page en français"
+  }
+}

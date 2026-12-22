@@ -421,6 +421,26 @@ test('le client remplit son pré-enregistrement sans compte', async () => {
   expect(await screen.findByText(/votre fiche est reçue/)).toBeTruthy()
 })
 
+test('le client étranger lit la page en anglais et peut changer de langue sans perdre sa saisie', async () => {
+  open('/pre-enregistrement/jeton?lang=en', {
+    'GET /api/v1/me': [403, { code: 'NON_AUTHENTIFIE' }],
+    'GET /api/v1/pms/public/pre-registration/jeton': [200, {
+      hotel: 'Hôtel du Lac', arrival: '2030-01-05', departure: '2030-01-07', room_type: 'Double room', submitted: false,
+    }],
+    'POST /api/v1/pms/public/pre-registration/jeton': [404, { code: 'LIEN_INVALIDE', message: 'Ce lien n’est plus valable.' }],
+  })
+  expect(await screen.findByText('Your stay from 5 Jan 2030 to 7 Jan 2030, Double room.')).toBeTruthy()
+  expect(document.documentElement.lang).toBe('en')
+  fireEvent.change(screen.getByLabelText('First name'), { target: { value: 'Awa' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Lire cette page en français' }))
+  expect((await screen.findByLabelText('Prénom') as HTMLInputElement).value).toBe('Awa')
+  fireEvent.click(screen.getByRole('button', { name: 'Read this page in English' }))
+  fireEvent.change(await screen.findByLabelText('Last name'), { target: { value: 'Diallo' } })
+  fireEvent.change(screen.getByLabelText('Document number'), { target: { value: 'OP-1' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Send my form' }))
+  expect(await screen.findByText(/no longer valid/)).toBeTruthy()
+})
+
 test('le PDF d’une confirmation déjà envoyée s’ouvre encore', async () => {
   const here = {
     ...context(),
@@ -464,9 +484,9 @@ test('une relance part avec le message et l’adresse relus à l’écran', asyn
     'GET /api/v1/me/context': [200, context()],
     'GET /api/v1/me/context @e1': [200, here],
     'GET /api/v1/socle/reminders/overdue @e1': [200, {
-      messages: { 1: 'Premier message', 2: 'Deuxième message', 3: 'Dernier message' },
+      messages: { fr: { 1: 'Premier message', 2: 'Deuxième message', 3: 'Dernier message' }, en: { 2: 'Second message' } },
       customers: [{
-        customer_id: 'c1', customer_name: 'Mines SA', is_company: true, email: 'compta@example.test', level: 2, ready: true,
+        customer_id: 'c1', customer_name: 'Mines SA', is_company: true, email: 'compta@example.test', language: 'fr', level: 2, ready: true,
         exhausted: false, reminded_today: false, late: 20, totals: [{ currency: 'USD', amount: '300.00' }],
         credits: [{ currency: 'USD', amount: '50.00' }],
         invoices: [{
@@ -481,12 +501,17 @@ test('une relance part avec le message et l’adresse relus à l’écran', asyn
   fireEvent.change(await screen.findByLabelText('Établissement actif'), { target: { value: 'e1' } })
   expect(await screen.findByText(/encaissements non affectés/)).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Préparer la relance' }))
-  expect((screen.getByLabelText('Message') as HTMLTextAreaElement).value).toBe('Deuxième message')
+  const message = () => screen.getByLabelText('Message') as HTMLTextAreaElement
+  const language = (value: string) => fireEvent.change(screen.getByLabelText('Langue de la lettre et du message'), { target: { value } })
+  expect(message().value).toBe('Deuxième message')
+  language('en')
+  expect(message().value).toBe('Second message')
+  language('fr')
   fireEvent.click(screen.getByRole('button', { name: 'Envoyer la relance' }))
   const sent = () => vi.mocked(fetch).mock.calls.find(([url, init]) => url === '/api/v1/socle/reminders' && init?.method === 'POST')
   await vi.waitFor(() => expect(sent()).toBeTruthy())
   expect(JSON.parse(String(sent()?.[1]?.body))).toMatchObject({
-    customer_id: 'c1', message: 'Deuxième message', email: 'compta@example.test', handed: false,
+    customer_id: 'c1', message: 'Deuxième message', email: 'compta@example.test', handed: false, language: 'fr',
   })
 })
 

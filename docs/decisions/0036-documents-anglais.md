@@ -27,6 +27,6 @@
 
 | Sujet | Suite |
 |---|---|
-| Pré-enregistrement (message et page publique) et relances en français seulement | à planifier |
+| Pré-enregistrement (message et page publique) et relances en français seulement | fait : 0037 |
 | Demandes du client, noms de services et motifs d'avoir dans la langue de saisie | voulu |
 | Autres langues (swahili, lingala, portugais…) | à planifier si besoin |

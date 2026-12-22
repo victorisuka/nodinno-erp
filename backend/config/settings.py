@@ -229,6 +229,7 @@ SPECTACULAR_SETTINGS = {
         "CashSessionStatusEnum": "apps.socle.models.CashSession.Status",
         "StatementLineStatusEnum": "apps.socle.models.StatementLine.Status",
         "BillingGroupModeEnum": "apps.socle.models.BillingGroup.Mode",
+        "DocumentLanguageEnum": "apps.socle.services.languages.CHOICES",
         "TaxModeEnum": "apps.socle.models.Tax.Mode",
         "RoomTypeStatusEnum": "apps.pms.models.RoomType.Status",
         "RoomStatusEnum": "apps.pms.models.Room.Status",

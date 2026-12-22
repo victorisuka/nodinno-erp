@@ -234,3 +234,19 @@ def test_anonymising_erases_the_letters_and_keeps_the_trail(
     assert trail.after["invoices"] == [invoice.number] and "mines" not in str(trail.after).lower()
     invoice.refresh_from_db()
     assert "Mines SARL" in str(invoice.customer_snapshot)  # Pièce fiscale (RG-CLI-09).
+
+
+def test_an_english_client_gets_an_english_letter(alpha):
+    """Décision 0037."""
+    type(alpha.customer).objects.filter(pk=alpha.customer.pk).update(language="en")
+    overdue(alpha)
+    assert reminders.overview(alpha.establishment.pk)[0]["language"] == "en"
+    reminder = send(alpha)
+    assert reminder.content["language"] == "en"
+    assert reminder.content["title"] == "Reminder of overdue invoices"
+    assert reminders.deliver() == 1
+    (message,) = outbox.outbox
+    assert "Amount outstanding" in message.body and "Bonjour" not in message.body
+    assert message.attachments[0][0].startswith("reminder-")
+    french = send(alpha, again=True, language="fr")
+    assert "language" not in french.content and french.content["title"] == "Relance"

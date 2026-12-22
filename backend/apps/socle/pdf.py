@@ -4,6 +4,7 @@ Le document ne lit que la copie figée de la facture et la version de modèle qu
 le régénérer donnerait le même contenu (RG-DOC-01).
 """
 
+import datetime
 import io
 from decimal import Decimal
 from xml.sax.saxutils import escape
@@ -16,7 +17,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from .services import languages, money
-from .services.languages import day
+from .services.languages import day, say
 
 TITLES = {"facture": ("FACTURE", "INVOICE"), "avoir": ("AVOIR", "CREDIT NOTE")}
 
@@ -388,8 +389,10 @@ def render_reminder(content: dict, letterhead: dict) -> bytes:
         title=content["title"],
     )
 
-    def day(value):
-        return "/".join(reversed(value.split("-")))
+    lang = content.get("language", languages.FRENCH)
+
+    def date(value):
+        return day(datetime.date.fromisoformat(value), lang)
 
     hotel, customer = content["hotel"], content["customer"]
     contact = " · ".join(v for v in (hotel["phone"], hotel["email"]) if v)
@@ -399,33 +402,49 @@ def render_reminder(content: dict, letterhead: dict) -> bytes:
         story.append(Paragraph(template["header"].replace("\n", "<br/>"), small))
     story += [
         Spacer(1, 6 * mm),
-        Paragraph(f"<b>{customer['name']}</b><br/>Client {customer['number']}", body),
+        Paragraph(
+            f"<b>{customer['name']}</b><br/>{say(lang, 'Client', 'Customer')} {customer['number']}",
+            body,
+        ),
         Spacer(1, 6 * mm),
         Paragraph(
             f'<font color="{colour.hexval()}" size="16"><b>{content["title"]}</b></font>', body
         ),
         Spacer(1, 2 * mm),
-        Paragraph(f"Le {day(content['day'])}", body),
+        Paragraph(say(lang, "Le ", "") + date(content["day"]), body),
         Spacer(1, 4 * mm),
         Paragraph(content["message"].replace("\n", "<br/>"), body),
         Spacer(1, 4 * mm),
     ]
-    rows = [["Facture", "Émise le", "Échue le", "Retard", "Montant", "Reste dû"]]
+    rows = [
+        say(
+            lang,
+            ["Facture", "Émise le", "Échue le", "Retard", "Montant", "Reste dû"],
+            ["Invoice", "Issued on", "Due on", "Overdue", "Amount", "Outstanding"],
+        )
+    ]
     for line in content["lines"]:
         plural = "s" if line["late"] > 1 else ""
         rows.append(
             [
                 line["number"],
-                day(line["issued"]),
-                day(line["due"]),
-                f"{line['late']} jour{plural}",
-                _amount(line["total"], line["currency"]),
-                _amount(line["balance"], line["currency"]),
+                date(line["issued"]),
+                date(line["due"]),
+                f"{line['late']} {say(lang, 'jour', 'day')}{plural}",
+                _amount(line["total"], line["currency"], lang),
+                _amount(line["balance"], line["currency"], lang),
             ]
         )
     for total in content["totals"]:
         rows.append(
-            ["Total restant dû", "", "", "", "", _amount(total["amount"], total["currency"])]
+            [
+                say(lang, "Total restant dû", "Total outstanding"),
+                "",
+                "",
+                "",
+                "",
+                _amount(total["amount"], total["currency"], lang),
+            ]
         )
     count = len(content["totals"])
     table = Table(rows, colWidths=[w * mm for w in (44, 22, 22, 20, 33, 33)], repeatRows=1)
@@ -445,7 +464,12 @@ def render_reminder(content: dict, letterhead: dict) -> bytes:
         table,
         Spacer(1, 6 * mm),
         Paragraph(
-            "Si votre règlement a croisé ce courrier, merci de ne pas en tenir compte.", body
+            say(
+                lang,
+                "Si votre règlement a croisé ce courrier, merci de ne pas en tenir compte.",
+                "If your payment has crossed this letter, please disregard it.",
+            ),
+            body,
         ),
         Spacer(1, 4 * mm),
     ]

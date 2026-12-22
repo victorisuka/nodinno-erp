@@ -508,3 +508,31 @@ def test_anonymising_erases_every_copy_of_the_identity(h, django_capture_on_comm
     assert not PreRegistration.objects.filter(reservation=old).exclude(email="").exists()
     trail = AuditLog.objects.filter(action__startswith="confirmation.")
     assert not any("awa@" in str(a.after) for a in trail)
+
+
+# En anglais (décision 0037).
+
+
+def test_an_english_guest_gets_an_english_link_and_page(client, h, auto):
+    customer = h["tenant"].customer
+    type(customer).objects.filter(pk=customer.pk).update(language="en")
+    type(h["type"]).objects.filter(pk=h["type"].pk).update(translations={"en": "Double room"})
+    book(h, offset=3)
+    assert auto() == (1, 1)
+    (message,) = outbox.outbox
+    assert "prepare your arrival" in message.subject and "Bonjour" not in message.body
+    token, query = message.body.split("/pre-enregistrement/")[1].split()[0].split("?")
+    assert query == "lang=en"
+    url = f"/api/v1/pms/public/pre-registration/{token}"
+    assert client.get(url, headers={"Accept-Language": "en"}).json()["room_type"] == "Double room"
+    assert client.get(url, headers={"Accept-Language": "fr"}).json()["room_type"] != "Double room"
+    wrong = {**FORM, "document_number": ""}
+    options = {"content_type": "application/json", "headers": {"Accept-Language": "en"}}
+    refusal = client.post(url, wrong, **options)
+    assert refusal.status_code == 400 and "may not be blank" in refusal.content.decode()
+
+
+def test_the_reception_can_choose_the_language_of_the_link(h):
+    reservation = book(h)
+    assert "lang=" not in pre_registration.send(reservation.pk)[1]
+    assert pre_registration.send(reservation.pk, language="en")[1].endswith("?lang=en")

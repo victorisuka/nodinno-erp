@@ -1594,7 +1594,11 @@
     },
     "preferences": "Vos souhaits (oreiller, étage…)",
     "privacy": "Ces informations servent à votre enregistrement. Votre saisie est chiffrée, vue seulement par la réception, puis effacée après vérification. N'indiquez pas ici d'information de santé : parlez-en à la réception.",
+    "closed": "Ce lien n'est plus valable. Demandez-en un nouveau à l'hôtel.",
+    "otherLanguage": "Read this page in English",
     "panel": "Pré-enregistrement",
+    "language": "Langue du message et de la page",
+    "customerLanguage": "Celle du client",
     "statuses": {
       "en_attente": "Envoi du lien en cours",
       "echec": "Le lien n'a pas pu être envoyé : vérifiez l'e-mail du client",
@@ -1673,6 +1677,7 @@
       "3": "Dernière relance"
     },
     "again": "Ce client a déjà été relancé aujourd'hui.",
+    "language": "Langue de la lettre et du message",
     "message": "Message",
     "email": "E-mail du client",
     "send": "Envoyer la relance",

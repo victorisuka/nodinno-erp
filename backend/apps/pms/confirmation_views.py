@@ -57,7 +57,7 @@ class ConfirmationInput(serializers.Serializer):
     send = serializers.BooleanField(required=False, default=False)
     # Vide : la langue du client.
     language = serializers.ChoiceField(
-        choices=["fr", "en"], required=False, allow_blank=True, default=""
+        choices=languages.CHOICES, required=False, allow_blank=True, default=""
     )
     email = serializers.EmailField(required=False, allow_blank=True)
     show_prices = serializers.BooleanField(required=False, allow_null=True, default=None)
