@@ -35,6 +35,8 @@ class RoomType(TenantModel):
     max_adults = models.PositiveSmallIntegerField()
     max_children = models.PositiveSmallIntegerField(default=0)
     max_occupancy = models.PositiveSmallIntegerField()
+    # Adultes compris dans le prix de base ; au-delà, le supplément adulte (section 4.2).
+    base_occupancy = models.PositiveSmallIntegerField(default=2)
     # [{"count": 1, "size": "double"}] : affichage seulement.
     beds = models.JSONField(default=list, blank=True)
     amenities = models.JSONField(default=list, blank=True)  # Codes du catalogue.
@@ -156,3 +158,215 @@ class RoomBlock(TenantModel):
 
     def __str__(self):
         return f"{self.room_id} {self.start_date}"
+
+
+# Tarifs (spécifications du PMS, section 4 ; lot P-L2).
+
+
+class BookingSource(TenantModel):
+    """Origine d'une réservation, obligatoire (EF-PMS-50, décision P9)."""
+
+    class Category(models.TextChoices):
+        DIRECT = "direct"
+        AGENCY = "agence"
+        COMPANY = "societe"
+        PLATFORM = "plateforme"
+
+    code = models.CharField(max_length=30)
+    name = models.CharField(max_length=100)
+    category = models.CharField(max_length=20, choices=Category)
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="booking_source_org_id"),
+            models.UniqueConstraint(fields=["organisation", "code"], name="booking_source_code"),
+        ]
+
+    def __str__(self):
+        return self.code
+
+
+class RatePlan(TenantModel):
+    """Formule vendue et ses règles d'annulation et de garantie (EF-PMS-10, EF-PMS-13)."""
+
+    class Status(models.TextChoices):
+        ACTIVE = "actif"
+        ARCHIVED = "archive"
+
+    class Audience(models.TextChoices):
+        ALL = "tous"
+        CATEGORY = "categorie"
+        COMPANY = "societe"
+
+    class Penalty(models.TextChoices):
+        NONE = "aucune"
+        PERCENT = "pourcentage"
+        NIGHTS = "nuits"
+
+    class Deposit(models.TextChoices):
+        NONE = "aucun"
+        AMOUNT = "montant"
+        PERCENT = "pourcentage"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    code = models.CharField(max_length=20)
+    name = models.CharField(max_length=100)
+    # Services inclus (petit-déjeuner…), qui déclencheront charges ou bons au POS.
+    inclusions = models.JSONField(default=list, blank=True)
+    audience = models.CharField(max_length=20, choices=Audience, default=Audience.ALL)
+    customer_category = models.CharField(max_length=20, blank=True)
+    company = models.ForeignKey(
+        "socle.Customer", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    discount_percent = models.DecimalField(max_digits=7, decimal_places=4, default=0)
+    # Annulation : sans frais jusqu'à N heures avant l'arrivée, puis pénalité.
+    cancellation_hours = models.PositiveIntegerField(default=24)
+    penalty_kind = models.CharField(max_length=20, choices=Penalty, default=Penalty.NIGHTS)
+    penalty_value = models.DecimalField(max_digits=9, decimal_places=4, default=1)
+    deposit_kind = models.CharField(max_length=20, choices=Deposit, default=Deposit.NONE)
+    deposit_value = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    deposit_due_days = models.PositiveSmallIntegerField(default=0)  # Jours avant l'arrivée.
+    status = models.CharField(max_length=20, choices=Status, default=Status.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="rate_plan_org_id"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "code"], name="rate_plan_code"
+            ),
+        ]
+
+    def __str__(self):
+        return self.code
+
+
+class Season(TenantModel):
+    """Saison d'un établissement (haute, basse, fêtes) ; ses plages ne se chevauchent pas."""
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    name = models.CharField(max_length=100)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="season_org_id"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "name"], name="season_name"
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class SeasonPeriod(TenantModel):
+    """Plage de dates d'une saison, fin incluse ; aucune nuit dans deux saisons."""
+
+    season = models.ForeignKey(Season, on_delete=models.CASCADE, related_name="periods")
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    start_date = models.DateField()
+    end_date = models.DateField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(end_date__gte=models.F("start_date")), name="season_period_dates"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.start_date} {self.end_date}"
+
+
+class Rate(TenantModel):
+    """Prix d'une nuit pour un plan, un type, une saison et un jour (section 4.2).
+
+    Saison et jour vides : tarif de base, tous les jours. Un nouveau prix clôt l'ancien
+    (`valid_to`, exclu) ; rien n'est réécrit (RG-TAR-01).
+    """
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    plan = models.ForeignKey(RatePlan, on_delete=models.PROTECT, related_name="rates")
+    room_type = models.ForeignKey(RoomType, on_delete=models.PROTECT, related_name="rates")
+    season = models.ForeignKey(
+        Season, null=True, blank=True, on_delete=models.PROTECT, related_name="rates"
+    )
+    weekday = models.PositiveSmallIntegerField(null=True, blank=True)  # 0 lundi … 6 dimanche.
+    price = models.DecimalField(max_digits=18, decimal_places=4)
+    valid_from = models.DateField()
+    valid_to = models.DateField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(price__gte=0), name="rate_price_positive"),
+            models.CheckConstraint(
+                condition=models.Q(weekday__isnull=True) | models.Q(weekday__lte=6),
+                name="rate_weekday",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(valid_to__isnull=True)
+                | models.Q(valid_to__gt=models.F("valid_from")),
+                name="rate_validity",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.plan_id} {self.room_type_id} {self.price}"
+
+
+class Supplement(TenantModel):
+    """Supplément par nuit : adulte en plus, enfant (règle d'âge), lit (section 4.3)."""
+
+    class Kind(models.TextChoices):
+        ADULT = "adulte"
+        CHILD = "enfant"
+        BED = "lit"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    kind = models.CharField(max_length=20, choices=Kind)
+    # Vide : tous les types ; sinon, propre à un type.
+    room_type = models.ForeignKey(
+        RoomType, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    price = models.DecimalField(max_digits=18, decimal_places=4)
+    # Enfant : [{"up_to_age": 2, "percent": 0}, {"up_to_age": 11, "percent": 50}] ; au-delà,
+    # prix plein du supplément enfant.
+    age_bands = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(price__gte=0), name="supplement_price"),
+        ]
+
+    def __str__(self):
+        return f"{self.kind} {self.price}"
+
+
+class StayRestriction(TenantModel):
+    """Restriction sur une période, un plan et un type (EF-PMS-14)."""
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    plan = models.ForeignKey(
+        RatePlan, null=True, blank=True, on_delete=models.CASCADE, related_name="+"
+    )
+    room_type = models.ForeignKey(
+        RoomType, null=True, blank=True, on_delete=models.CASCADE, related_name="+"
+    )
+    start_date = models.DateField()
+    end_date = models.DateField()  # Incluse.
+    min_stay = models.PositiveSmallIntegerField(null=True, blank=True)
+    closed_to_arrival = models.BooleanField(default=False)
+    closed_to_departure = models.BooleanField(default=False)
+    note = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(end_date__gte=models.F("start_date")),
+                name="stay_restriction_dates",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.start_date} {self.end_date}"

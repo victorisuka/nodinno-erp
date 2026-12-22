@@ -2304,6 +2304,498 @@ paths:
               schema:
                 $ref: '#/components/schemas/Room'
           description: ''
+  /api/v1/pms/prices/quote:
+    post:
+      operationId: pms_prices_quote_create
+      description: Prix d'un séjour, nuit par nuit, par le service unique (4.5, RG-TAR-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QuoteInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QuoteInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+          description: ''
+  /api/v1/pms/rate-plans:
+    get:
+      operationId: pms_rate_plans_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RatePlan'
+          description: ''
+    post:
+      operationId: pms_rate_plans_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RatePlanInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RatePlanInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RatePlanInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatePlan'
+          description: ''
+  /api/v1/pms/rate-plans/{id}:
+    patch:
+      operationId: pms_rate_plans_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRatePlanInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRatePlanInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRatePlanInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatePlan'
+          description: ''
+  /api/v1/pms/rate-plans/{id}/archive:
+    post:
+      operationId: pms_rate_plans_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatePlan'
+          description: ''
+  /api/v1/pms/rate-plans/{id}/reactivate:
+    post:
+      operationId: pms_rate_plans_reactivate_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatePlan'
+          description: ''
+  /api/v1/pms/rates:
+    get:
+      operationId: pms_rates_list
+      description: 'Grille : prix par plan, type, saison et jour, avec leur validité
+        (E65).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: current
+        schema:
+          type: boolean
+      - in: query
+        name: plan
+        schema:
+          type: string
+      - in: query
+        name: type
+        schema:
+          type: string
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoomRate'
+          description: ''
+    post:
+      operationId: pms_rates_create
+      description: 'Grille : prix par plan, type, saison et jour, avec leur validité
+        (E65).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomRateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomRateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomRateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomRate'
+          description: ''
+  /api/v1/pms/rates/{id}/close:
+    post:
+      operationId: pms_rates_close_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomCloseRateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomCloseRateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomCloseRateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomRate'
+          description: ''
+  /api/v1/pms/restrictions:
+    get:
+      operationId: pms_restrictions_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Restriction'
+          description: ''
+    post:
+      operationId: pms_restrictions_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestrictionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RestrictionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RestrictionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Restriction'
+          description: ''
+  /api/v1/pms/restrictions/{id}:
+    delete:
+      operationId: pms_restrictions_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/pms/room-types:
     get:
       operationId: pms_room_types_list
@@ -2996,6 +3488,344 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Room'
+          description: ''
+  /api/v1/pms/seasons:
+    get:
+      operationId: pms_seasons_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Season'
+          description: ''
+    post:
+      operationId: pms_seasons_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SeasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SeasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Season'
+          description: ''
+  /api/v1/pms/seasons/{id}:
+    put:
+      operationId: pms_seasons_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SeasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SeasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Season'
+          description: ''
+  /api/v1/pms/sources:
+    get:
+      operationId: pms_sources_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Source'
+          description: ''
+    post:
+      operationId: pms_sources_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SourceInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SourceInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SourceInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Source'
+          description: ''
+  /api/v1/pms/sources/{id}:
+    patch:
+      operationId: pms_sources_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSourceEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSourceEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSourceEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Source'
+          description: ''
+  /api/v1/pms/supplements:
+    get:
+      operationId: pms_supplements_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Supplement'
+          description: ''
+    post:
+      operationId: pms_supplements_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplementInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplementInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplementInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplement'
           description: ''
   /api/v1/role-assignments/{id}:
     delete:
@@ -7938,6 +8768,20 @@ components:
       - email
       - first_name
       - last_name
+    AgeBand:
+      type: object
+      properties:
+        up_to_age:
+          type: integer
+          maximum: 17
+          minimum: 0
+        percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+      required:
+      - percent
+      - up_to_age
     AllocateInput:
       type: object
       properties:
@@ -8145,6 +8989,16 @@ components:
       required:
       - role_id
       - scope
+    AudienceEnum:
+      enum:
+      - tous
+      - categorie
+      - societe
+      type: string
+      description: |-
+        * `tous` - All
+        * `categorie` - Category
+        * `societe` - Company
     Audit:
       type: object
       properties:
@@ -8479,6 +9333,18 @@ components:
             type: string
       required:
       - blockers
+    BookingSourceCategoryEnum:
+      enum:
+      - direct
+      - agence
+      - societe
+      - plateforme
+      type: string
+      description: |-
+        * `direct` - Direct
+        * `agence` - Agency
+        * `societe` - Company
+        * `plateforme` - Platform
     Calculation:
       type: object
       properties:
@@ -9508,6 +10374,16 @@ components:
       - last_error
       - next_attempt_at
       - reader
+    DepositKindEnum:
+      enum:
+      - aucun
+      - montant
+      - pourcentage
+      type: string
+      description: |-
+        * `aucun` - None
+        * `montant` - Amount
+        * `pourcentage` - Percent
     Document:
       type: object
       properties:
@@ -11077,6 +11953,56 @@ components:
       required:
       - valid_from
       - value
+    Night:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        season:
+          type: string
+        base:
+          type: string
+        supplements:
+          type: string
+        discount:
+          type: string
+        price:
+          type: string
+        total_ht:
+          type: string
+        total_tax:
+          type: string
+        total:
+          type: string
+        taxes:
+          type: array
+          items:
+            $ref: '#/components/schemas/NightTax'
+      required:
+      - base
+      - date
+      - discount
+      - price
+      - season
+      - supplements
+      - taxes
+      - total
+      - total_ht
+      - total_tax
+    NightTax:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        amount:
+          type: string
+      required:
+      - amount
+      - code
+      - name
     Note:
       type: object
       properties:
@@ -11656,6 +12582,55 @@ components:
           type: object
           additionalProperties:
             type: boolean
+    PatchedRatePlanInput:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,20}$
+        name:
+          type: string
+          maxLength: 100
+        inclusions:
+          type: array
+          items:
+            type: string
+            maxLength: 60
+        audience:
+          $ref: '#/components/schemas/AudienceEnum'
+        customer_category:
+          type: string
+          maxLength: 20
+        company_id:
+          type: string
+          format: uuid
+          nullable: true
+        discount_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+        cancellation_hours:
+          type: integer
+          maximum: 8760
+          minimum: 0
+        penalty_kind:
+          $ref: '#/components/schemas/PenaltyKindEnum'
+        penalty_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,4})?$
+        deposit_kind:
+          $ref: '#/components/schemas/DepositKindEnum'
+        deposit_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        deposit_due_days:
+          type: integer
+          maximum: 365
+          minimum: 0
+        version:
+          type: integer
     PatchedRoleInput:
       type: object
       properties:
@@ -11763,6 +12738,14 @@ components:
           type: object
           additionalProperties:
             type: boolean
+    PatchedSourceEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        active:
+          type: boolean
     PatchedStaffEdit:
       type: object
       properties:
@@ -12144,6 +13127,28 @@ components:
         * `en_cours` - Pending
         * `pret` - Ready
         * `echec` - Failed
+    PenaltyKindEnum:
+      enum:
+      - aucune
+      - pourcentage
+      - nuits
+      type: string
+      description: |-
+        * `aucune` - None
+        * `pourcentage` - Percent
+        * `nuits` - Nights
+    Period:
+      type: object
+      properties:
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+      required:
+      - end_date
+      - start_date
     Permission:
       type: object
       properties:
@@ -12228,6 +13233,71 @@ components:
       - currencies
       - families
       - taxes
+    Quote:
+      type: object
+      properties:
+        currency:
+          type: string
+        nights:
+          type: array
+          items:
+            $ref: '#/components/schemas/Night'
+        total_ht:
+          type: string
+        total_tax:
+          type: string
+        total:
+          type: string
+        violations:
+          type: array
+          items:
+            type: string
+      required:
+      - currency
+      - nights
+      - total
+      - total_ht
+      - total_tax
+      - violations
+    QuoteInput:
+      type: object
+      properties:
+        room_type_id:
+          type: string
+          format: uuid
+        plan_id:
+          type: string
+          format: uuid
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+        adults:
+          type: integer
+          maximum: 20
+          minimum: 1
+        children_ages:
+          type: array
+          items:
+            type: integer
+            maximum: 17
+            minimum: 0
+        extra_beds:
+          type: integer
+          maximum: 5
+          minimum: 0
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - adults
+      - arrival
+      - departure
+      - plan_id
+      - room_type_id
     Rate:
       type: object
       properties:
@@ -12279,6 +13349,122 @@ components:
       - rate
       - source
       - target
+    RatePlan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        inclusions:
+          type: array
+          items:
+            type: string
+        audience:
+          $ref: '#/components/schemas/AudienceEnum'
+        customer_category:
+          type: string
+          maxLength: 20
+        company_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        company_name:
+          type: string
+          readOnly: true
+        discount_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+        cancellation_hours:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        penalty_kind:
+          $ref: '#/components/schemas/PenaltyKindEnum'
+        penalty_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,4})?$
+        deposit_kind:
+          $ref: '#/components/schemas/DepositKindEnum'
+        deposit_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        deposit_due_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/RoomTypeStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - code
+      - company_id
+      - company_name
+      - id
+      - inclusions
+      - name
+    RatePlanInput:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,20}$
+        name:
+          type: string
+          maxLength: 100
+        inclusions:
+          type: array
+          items:
+            type: string
+            maxLength: 60
+        audience:
+          $ref: '#/components/schemas/AudienceEnum'
+        customer_category:
+          type: string
+          maxLength: 20
+        company_id:
+          type: string
+          format: uuid
+          nullable: true
+        discount_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+        cancellation_hours:
+          type: integer
+          maximum: 8760
+          minimum: 0
+        penalty_kind:
+          $ref: '#/components/schemas/PenaltyKindEnum'
+        penalty_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,4})?$
+        deposit_kind:
+          $ref: '#/components/schemas/DepositKindEnum'
+        deposit_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        deposit_due_days:
+          type: integer
+          maximum: 365
+          minimum: 0
+        version:
+          type: integer
     ReadInput:
       type: object
       properties:
@@ -12374,6 +13560,85 @@ components:
       required:
       - password
       - token
+    Restriction:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        plan_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        plan_code:
+          type: string
+          default: ''
+        room_type_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        room_type_code:
+          type: string
+          default: ''
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        min_stay:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        closed_to_arrival:
+          type: boolean
+        closed_to_departure:
+          type: boolean
+        note:
+          type: string
+          maxLength: 200
+      required:
+      - end_date
+      - id
+      - plan_id
+      - room_type_id
+      - start_date
+    RestrictionInput:
+      type: object
+      properties:
+        plan_id:
+          type: string
+          format: uuid
+          nullable: true
+        room_type_id:
+          type: string
+          format: uuid
+          nullable: true
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        min_stay:
+          type: integer
+          maximum: 60
+          minimum: 1
+          nullable: true
+        closed_to_arrival:
+          type: boolean
+        closed_to_departure:
+          type: boolean
+        note:
+          type: string
+          maxLength: 200
+      required:
+      - end_date
+      - start_date
     ReverseInput:
       type: object
       properties:
@@ -12551,6 +13816,14 @@ components:
         * `sale` - Dirty
         * `propre` - Clean
         * `inspectee` - Inspected
+    RoomCloseRateInput:
+      type: object
+      properties:
+        valid_to:
+          type: string
+          format: date
+      required:
+      - valid_to
     RoomInput:
       type: object
       properties:
@@ -12581,6 +13854,88 @@ components:
       required:
       - number
       - room_type_id
+    RoomRate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        plan_id:
+          type: string
+          format: uuid
+          readOnly: true
+        plan_code:
+          type: string
+        room_type_id:
+          type: string
+          format: uuid
+          readOnly: true
+        room_type_code:
+          type: string
+        season_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        season_name:
+          type: string
+          default: ''
+        weekday:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        valid_from:
+          type: string
+          format: date
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - id
+      - plan_code
+      - plan_id
+      - price
+      - room_type_code
+      - room_type_id
+      - season_id
+      - valid_from
+    RoomRateInput:
+      type: object
+      properties:
+        plan_id:
+          type: string
+          format: uuid
+        room_type_id:
+          type: string
+          format: uuid
+        season_id:
+          type: string
+          format: uuid
+          nullable: true
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 0
+          nullable: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        valid_from:
+          type: string
+          format: date
+      required:
+      - plan_id
+      - price
+      - room_type_id
+      - valid_from
     RoomRow:
       type: object
       properties:
@@ -12761,6 +14116,38 @@ components:
       description: |-
         * `organisation` - organisation
         * `etablissements` - etablissements
+    Season:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/Period'
+          readOnly: true
+      required:
+      - id
+      - name
+      - periods
+    SeasonInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/Period'
+      required:
+      - name
+      - periods
     Sensitive:
       type: object
       properties:
@@ -12922,6 +14309,43 @@ components:
       required:
       - status
       - steps
+    Source:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 30
+        name:
+          type: string
+          maxLength: 100
+        category:
+          $ref: '#/components/schemas/BookingSourceCategoryEnum'
+        active:
+          type: boolean
+      required:
+      - category
+      - code
+      - id
+      - name
+    SourceInput:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,30}$
+        name:
+          type: string
+          maxLength: 100
+        category:
+          $ref: '#/components/schemas/BookingSourceCategoryEnum'
+      required:
+      - category
+      - code
+      - name
     SplitInput:
       type: object
       properties:
@@ -13123,6 +14547,67 @@ components:
       required:
       - module
       - starts_on
+    Supplement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/SupplementKindEnum'
+        room_type_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        room_type_code:
+          type: string
+          default: ''
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        age_bands:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgeBand'
+      required:
+      - age_bands
+      - id
+      - kind
+      - price
+      - room_type_id
+    SupplementInput:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/SupplementKindEnum'
+        room_type_id:
+          type: string
+          format: uuid
+          nullable: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        age_bands:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgeBand'
+      required:
+      - kind
+      - price
+    SupplementKindEnum:
+      enum:
+      - adulte
+      - enfant
+      - lit
+      type: string
+      description: |-
+        * `adulte` - Adult
+        * `enfant` - Child
+        * `lit` - Bed
     SupportAccess:
       type: object
       properties:

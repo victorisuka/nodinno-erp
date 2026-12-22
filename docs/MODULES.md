@@ -51,7 +51,7 @@ Fin de souscription : 30 jours de lecture seule, puis inactif (calculé à la le
 | Fichiers | Stockage chiffré, empreinte SHA-256 | `files` |
 | E-mails | Envoi par Celery | `mail` |
 
-Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 8`) : Administrateur Organisation
+Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 10`) : Administrateur Organisation
 (tout le catalogue, verrouillé), Directeur, Réceptionniste, Comptable, Magasinier, Serveur,
 Technicien. `manage.py mettre_a_jour_roles_modeles` met à jour les rôles non modifiés.
 
@@ -120,7 +120,7 @@ Module « Hébergement », proposé aux hôtels ; il facture, donc active le Soc
 | Lot | Contenu | État |
 |---|---|---|
 | P-L1 | Parc : types, chambres, équipements, communications, mises hors service | Livré |
-| P-L2 | Tarifs, saisons, restrictions, calcul du prix | À faire |
+| P-L2 | Tarifs, saisons, restrictions, calcul du prix | Livré |
 | P-L3 | Disponibilité, réservations, protection contre la sur-réservation | À faire |
 | P-L4 | Planning graphique | À faire |
 | P-L5 | Arrivée, séjour, changement de chambre, départ | À faire |
@@ -132,9 +132,12 @@ Module « Hébergement », proposé aux hôtels ; il facture, donc active le Soc
 
 Services : `services/rooms.py` (`create_type`, `create_room`, `change_type`, `type_on`,
 `block`, `release`, `blocked_on`, `connect`) ; points d'extension `BLOCK_CONFLICTS` et
-`ARCHIVE_BLOCKERS` pour les lots suivants.
-Permissions : `reservation.*`, `room.view/create/edit/block`, `stay.check_in/check_out`.
-Écrans : `/types-chambres`, `/chambres`, `/chambres/:id`.
+`ARCHIVE_BLOCKERS` pour les lots suivants ; `services/tariffs.py` (sources, plans, saisons,
+`set_rate`, suppléments, restrictions, `RATE_IMPACT`) ; `services/pricing.py` (`quote`, le
+calcul unique du prix, et `violations`).
+Permissions : `reservation.*`, `room.view/create/edit/block`, `rate.manage`,
+`stay.check_in/check_out`. Paramètres : `pms.check_in_time`, `pms.check_out_time`.
+Écrans : `/types-chambres`, `/chambres`, `/chambres/:id`, `/tarifs`, `/prix`.
 
 ## Module fictif `demo` (`apps/demo`)
 

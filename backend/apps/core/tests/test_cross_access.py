@@ -92,6 +92,67 @@ def ROOM_BLOCK(tenant):  # noqa: N802
         return [rooms.block(room.pk, reason="Travaux", start_date=start).pk]
 
 
+def _plan(tenant):
+    from apps.pms.models import RatePlan
+
+    with tenant_context(organisation_id=tenant.organisation.id):
+        return RatePlan.objects.get(establishment=tenant.establishment, code="RO")
+
+
+def PLAN(tenant):  # noqa: N802
+    return [_plan(tenant).pk]
+
+
+def SOURCE(tenant):  # noqa: N802
+    from apps.pms.models import BookingSource
+
+    with tenant_context(organisation_id=tenant.organisation.id):
+        return [BookingSource.objects.get(code="COMPTOIR").pk]
+
+
+def SEASON(tenant):  # noqa: N802
+    import datetime
+
+    from apps.pms.services import tariffs
+
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        day = datetime.date(2031, 1, 1)
+        season = tariffs.save_season(
+            establishment_id=tenant.establishment.pk, name="Haute", periods=[(day, day)]
+        )
+        return [season.pk]
+
+
+def RATE(tenant):  # noqa: N802
+    import datetime
+
+    from apps.pms.services import tariffs
+
+    room = _room(tenant)
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        rate = tariffs.set_rate(
+            establishment_id=tenant.establishment.pk,
+            plan_id=_plan(tenant).pk,
+            room_type_id=room.room_type_id,
+            price=80,
+            valid_from=datetime.date(2031, 1, 1),
+        )
+        return [rate.pk]
+
+
+def RESTRICTION(tenant):  # noqa: N802
+    import datetime
+
+    from apps.pms.services import tariffs
+
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        day = datetime.date(2031, 1, 1)
+        rule = tariffs.add_restriction(
+            establishment_id=tenant.establishment.pk, start_date=day, end_date=day, min_stay=2
+        )
+        return [rule.pk]
+
+
 def REGISTER(tenant):  # noqa: N802
     from apps.socle.services import cash
 
@@ -258,6 +319,20 @@ CLIENT_ROUTES = {
     "pms-room-disconnect": (ROOM, {"post": {"other_id": str(uuid4())}}),
     "pms-room-block": (ROOM, {"post": {"reason": "x", "start_date": "2030-01-01"}}),
     "pms-block-release": (ROOM_BLOCK, {"post": {}}),
+    "pms-source-list": (None, {"get": None, "post": None}),
+    "pms-source": (SOURCE, {"patch": {"name": "x"}}),
+    "pms-rate-plan-list": (None, {"get": None, "post": None}),
+    "pms-rate-plan": (PLAN, {"patch": {"version": 1}}),
+    "pms-rate-plan-archive": (PLAN, {"post": {}}),
+    "pms-rate-plan-reactivate": (PLAN, {"post": {}}),
+    "pms-season-list": (None, {"get": None, "post": None}),
+    "pms-season": (SEASON, {"put": {"name": "x", "periods": []}}),
+    "pms-rate-list": (None, {"get": None, "post": None}),
+    "pms-rate-close": (RATE, {"post": {"valid_to": "2040-01-01"}}),
+    "pms-supplement-list": (None, {"get": None, "post": None}),
+    "pms-restriction-list": (None, {"get": None, "post": None}),
+    "pms-restriction": (RESTRICTION, {"delete": {}}),
+    "pms-price-quote": (None, {"post": None}),
     "socle-cash-register-list": (None, {"get": None, "post": None}),
     "socle-cash-register": (REGISTER, {"patch": {"name": "x"}}),
     "socle-cash-open": (REGISTER, {"post": {}}),

@@ -197,7 +197,9 @@
     "events": "Événements publiés",
     "pms": {
       "rooms": "Chambres",
-      "roomTypes": "Types de chambres"
+      "roomTypes": "Types de chambres",
+      "rates": "Tarifs",
+      "quote": "Calcul de prix"
     }
   },
   "context": {
@@ -322,7 +324,9 @@
     "cashDiscrepancyThreshold": "Seuil d'écart de caisse exigeant un motif (devise principale)",
     "blindCount": "Comptage de caisse à l'aveugle",
     "maxSessionHours": "Durée maximale d'une session de caisse ouverte (heures)",
-    "cashReceiptThreshold": "Montant de retrait ou de dépense exigeant un justificatif"
+    "cashReceiptThreshold": "Montant de retrait ou de dépense exigeant un justificatif",
+    "checkInTime": "Heure normale d'arrivée",
+    "checkOutTime": "Heure normale de départ"
   },
   "sequences": {
     "title": "Numérotation",
@@ -1019,5 +1023,112 @@
     "start": "Début",
     "endOptional": "Fin (facultative)",
     "confirmArchive": "Archiver la chambre {{number}} ? Elle quittera la vente mais restera dans l'historique."
+  },
+  "tariffs": {
+    "tabs": {
+      "plans": "Plans",
+      "seasons": "Saisons",
+      "grid": "Grille",
+      "supplements": "Suppléments",
+      "restrictions": "Restrictions",
+      "sources": "Sources"
+    },
+    "discount": "remise {{value}} %",
+    "penalty": {
+      "aucune": "annulation sans frais",
+      "nuits": "annulation gratuite jusqu'à {{hours}} h avant, puis {{value}} nuit(s)",
+      "pourcentage": "annulation gratuite jusqu'à {{hours}} h avant, puis {{value}} % du séjour"
+    },
+    "deposit": {
+      "montant": "acompte {{value}}, {{days}} j avant",
+      "pourcentage": "acompte {{value}} %, {{days}} j avant"
+    },
+    "forCompany": "réservé à {{name}}",
+    "newPlan": "Nouveau plan",
+    "planExample": "Chambre et petit-déjeuner",
+    "inclusions": "Services inclus (séparés par des virgules)",
+    "inclusionsExample": "petit-déjeuner",
+    "discountPercent": "Remise du plan (%)",
+    "cancellationHours": "Annulation sans frais jusqu'à (heures avant l'arrivée)",
+    "penaltyKind": "Pénalité ensuite",
+    "penaltyKinds": {
+      "aucune": "Aucune",
+      "nuits": "En nuits",
+      "pourcentage": "En % du séjour"
+    },
+    "penaltyValue": "Valeur de la pénalité",
+    "depositKind": "Acompte demandé",
+    "depositKinds": {
+      "aucun": "Aucun",
+      "montant": "Montant",
+      "pourcentage": "Pourcentage du séjour"
+    },
+    "depositValue": "Valeur de l'acompte",
+    "depositDueDays": "Échéance de l'acompte (jours avant l'arrivée)",
+    "seasonsIntro": "Une saison regroupe des plages de dates ; deux saisons ne se chevauchent jamais.",
+    "seasonExample": "Haute saison",
+    "endIncluded": "Fin (incluse)",
+    "gridIntro": "Le tarif le plus précis l'emporte : saison et jour, puis saison, puis jour, puis base. Un nouveau prix clôt l'ancien à sa date de début ; les réservations gardent leur prix.",
+    "noRate": "Aucun prix en vigueur.",
+    "plan": "Plan tarifaire",
+    "season": "Saison",
+    "weekday": "Jour",
+    "price": "Prix",
+    "validity": "Validité",
+    "base": "Base",
+    "everyDay": "Tous les jours",
+    "days": {
+      "0": "Lundi",
+      "1": "Mardi",
+      "2": "Mercredi",
+      "3": "Jeudi",
+      "4": "Vendredi",
+      "5": "Samedi",
+      "6": "Dimanche"
+    },
+    "close": "clore",
+    "closeOn": "Dernier jour de validité + 1 (date de fin, exclue) :",
+    "newPrice": "Nouveau prix",
+    "setPrice": "Enregistrer le prix",
+    "pricePerNight": "Prix par nuit",
+    "supplementsIntro": "Adulte au-delà des occupants inclus dans le type, enfant selon l'âge à l'arrivée, lit supplémentaire.",
+    "kinds": {
+      "adulte": "Adulte supplémentaire",
+      "enfant": "Enfant",
+      "lit": "Lit supplémentaire"
+    },
+    "band": "jusqu'à {{age}} ans : {{percent}} %",
+    "supplementKind": "Supplément",
+    "freeUntil": "Enfant gratuit jusqu'à (âge)",
+    "halfUntil": "Enfant à demi-tarif jusqu'à (âge)",
+    "allPlans": "Tous les plans",
+    "allTypes": "Tous les types",
+    "minStay": "séjour minimal {{count}} nuit(s)",
+    "minStayLabel": "Séjour minimal (nuits)",
+    "cta": "arrivée interdite",
+    "ctd": "départ interdit",
+    "remove": "retirer",
+    "category": "Catégorie",
+    "categories": {
+      "direct": "Direct",
+      "agence": "Agence",
+      "societe": "Société",
+      "plateforme": "Plateforme"
+    }
+  },
+  "quote": {
+    "compute": "Calculer le prix",
+    "arrival": "Arrivée",
+    "departure": "Départ",
+    "adults": "Adultes",
+    "childrenAges": "Âges des enfants (séparés par des virgules)",
+    "extraBeds": "Lits supplémentaires",
+    "restricted": "Ce séjour enfreint une restriction : il faudra une dérogation d'un responsable pour réserver.",
+    "night": "Nuit",
+    "base": "Tarif",
+    "supplements": "Suppléments",
+    "discount": "Remise",
+    "taxes": "Taxes",
+    "totalFor": "Total pour {{count}} nuit(s)"
   }
 }

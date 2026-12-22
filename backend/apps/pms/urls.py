@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import tariff_views as tariffs
 from . import views
 
 urlpatterns = [
@@ -33,4 +34,26 @@ urlpatterns = [
     ),
     path("rooms/<uuid:pk>/blocks", views.BlockRoomView.as_view(), name="pms-room-block"),
     path("blocks/<uuid:pk>/release", views.ReleaseBlockView.as_view(), name="pms-block-release"),
+    path("sources", tariffs.SourceListView.as_view(), name="pms-source-list"),
+    path("sources/<uuid:pk>", tariffs.SourceDetailView.as_view(), name="pms-source"),
+    path("rate-plans", tariffs.RatePlanListView.as_view(), name="pms-rate-plan-list"),
+    path("rate-plans/<uuid:pk>", tariffs.RatePlanDetailView.as_view(), name="pms-rate-plan"),
+    path(
+        "rate-plans/<uuid:pk>/archive",
+        tariffs.ArchivePlanView.as_view(),
+        name="pms-rate-plan-archive",
+    ),
+    path(
+        "rate-plans/<uuid:pk>/reactivate",
+        tariffs.ReactivatePlanView.as_view(),
+        name="pms-rate-plan-reactivate",
+    ),
+    path("seasons", tariffs.SeasonListView.as_view(), name="pms-season-list"),
+    path("seasons/<uuid:pk>", tariffs.SeasonDetailView.as_view(), name="pms-season"),
+    path("rates", tariffs.RateListView.as_view(), name="pms-rate-list"),
+    path("rates/<uuid:pk>/close", tariffs.CloseRateView.as_view(), name="pms-rate-close"),
+    path("supplements", tariffs.SupplementListView.as_view(), name="pms-supplement-list"),
+    path("restrictions", tariffs.RestrictionListView.as_view(), name="pms-restriction-list"),
+    path("restrictions/<uuid:pk>", tariffs.RestrictionDetailView.as_view(), name="pms-restriction"),
+    path("prices/quote", tariffs.QuoteView.as_view(), name="pms-price-quote"),
 ]

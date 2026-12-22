@@ -363,6 +363,7 @@ _DIRECTOR = [
     "room.create",
     "room.edit",
     "room.block",
+    "rate.manage",
     "invoice.create",
     "invoice.discount",
     "invoice.cancel",
@@ -384,8 +385,8 @@ _DIRECTOR = [
 # Version 2 : clients du Socle ; 3 : taxes et devises ; 4 : émission des factures ;
 # 5 : encaissements ; 6 : avoirs, contrepassations, remboursements ;
 # 7 : caisses et bons cadeaux ; 8 : rapprochement et fusion de clients (Socle, 13.1) ;
-# 9 : parc du PMS (mise hors service, consultation des chambres).
-TEMPLATE_VERSION = 9
+# 9 : parc du PMS (mise hors service, consultation des chambres) ; 10 : tarifs du PMS.
+TEMPLATE_VERSION = 10
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {

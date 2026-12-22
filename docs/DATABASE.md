@@ -199,10 +199,19 @@ Contraintes notables :
 | `pms_roomtypeperiod` | Type d'une chambre sur une période (historique daté) | → room, → roomtype |
 | `pms_connectingroom` | Paire de chambres communicantes (A avant B) | → room ×2 |
 | `pms_roomblock` | Mise hors service : motif, début, fin (exclue, facultative), levée | → room |
+| `pms_bookingsource` | Source de réservation (direct, agence, société, plateforme) | — |
+| `pms_rateplan` | Plan tarifaire : public, remise, annulation, acompte, statut | → establishment, → socle_customer (société) |
+| `pms_season` / `pms_seasonperiod` | Saison et ses plages (fin incluse) | → establishment, → season |
+| `pms_rate` | Prix par nuit : plan, type, saison ou base, jour ou tous, validité | → rateplan, → roomtype, → season |
+| `pms_supplement` | Supplément adulte, enfant (tranches d'âge) ou lit, général ou par type | → roomtype |
+| `pms_stayrestriction` | Séjour minimal, arrivée ou départ interdit, sur une période | → rateplan, → roomtype |
 
 Contraintes d'exclusion (`btree_gist`) : une chambre n'a qu'un type par nuit
 (`room_type_period_no_overlap`) et pas deux mises hors service qui se chevauchent
 (`room_block_no_overlap`). Numéro de chambre et code de type uniques par établissement.
+Aussi : aucune nuit dans deux saisons (`season_period_no_overlap`), aucun chevauchement de
+deux prix de même plan, type, saison et jour (`rate_no_overlap`), un supplément par sorte
+et par type (index uniques partiels).
 
 ## Module `demo`
 

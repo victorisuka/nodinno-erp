@@ -207,5 +207,7 @@ SPECTACULAR_SETTINGS = {
         "RoomTypeStatusEnum": "apps.pms.models.RoomType.Status",
         "RoomStatusEnum": "apps.pms.models.Room.Status",
         "RoomCleanlinessEnum": "apps.pms.models.Room.Cleanliness",
+        "SupplementKindEnum": "apps.pms.models.Supplement.Kind",
+        "BookingSourceCategoryEnum": "apps.pms.models.BookingSource.Category",
     },
 }

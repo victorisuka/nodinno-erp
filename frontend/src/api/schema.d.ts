@@ -1307,6 +1307,234 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/prices/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Prix d'un séjour, nuit par nuit, par le service unique (4.5, RG-TAR-07). */
+        post: operations["pms_prices_quote_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/rate-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pms_rate_plans_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_rate_plans_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/rate-plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["pms_rate_plans_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/pms/rate-plans/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_rate_plans_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/rate-plans/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_rate_plans_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Grille : prix par plan, type, saison et jour, avec leur validité (E65). */
+        get: operations["pms_rates_list"];
+        put?: never;
+        /** @description Grille : prix par plan, type, saison et jour, avec leur validité (E65). */
+        post: operations["pms_rates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/rates/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_rates_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/restrictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pms_restrictions_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_restrictions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/restrictions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["pms_restrictions_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/room-types": {
         parameters: {
             query?: never;
@@ -1613,6 +1841,158 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["pms_rooms_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/seasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pms_seasons_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_seasons_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/seasons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["pms_seasons_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pms_sources_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_sources_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/sources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["pms_sources_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/pms/supplements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pms_supplements_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_supplements_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3978,6 +4358,11 @@ export interface components {
             first_name: string;
             last_name: string;
         };
+        AgeBand: {
+            up_to_age: number;
+            /** Format: decimal */
+            percent: string;
+        };
         AllocateInput: {
             allocations?: components["schemas"]["AllocationInput"][];
             oldest_first?: boolean;
@@ -4062,6 +4447,13 @@ export interface components {
             /** Format: date-time */
             valid_to?: string | null;
         };
+        /**
+         * @description * `tous` - All
+         *     * `categorie` - Category
+         *     * `societe` - Company
+         * @enum {string}
+         */
+        AudienceEnum: "tous" | "categorie" | "societe";
         Audit: {
             /** Format: uuid */
             readonly id: string;
@@ -4194,6 +4586,14 @@ export interface components {
         Blockers: {
             blockers: string[];
         };
+        /**
+         * @description * `direct` - Direct
+         *     * `agence` - Agency
+         *     * `societe` - Company
+         *     * `plateforme` - Platform
+         * @enum {string}
+         */
+        BookingSourceCategoryEnum: "direct" | "agence" | "societe" | "plateforme";
         Calculation: {
             currency: string;
             /** Format: date */
@@ -4594,6 +4994,13 @@ export interface components {
             next_attempt_at: string;
             last_error: string;
         };
+        /**
+         * @description * `aucun` - None
+         *     * `montant` - Amount
+         *     * `pourcentage` - Percent
+         * @enum {string}
+         */
+        DepositKindEnum: "aucun" | "montant" | "pourcentage";
         Document: {
             doc_type: string;
             number: string;
@@ -5205,6 +5612,24 @@ export interface components {
             valid_from: string;
             currency?: string;
         };
+        Night: {
+            /** Format: date */
+            date: string;
+            season: string;
+            base: string;
+            supplements: string;
+            discount: string;
+            price: string;
+            total_ht: string;
+            total_tax: string;
+            total: string;
+            taxes: components["schemas"]["NightTax"][];
+        };
+        NightTax: {
+            code: string;
+            name: string;
+            amount: string;
+        };
         Note: {
             /** Format: uuid */
             readonly id: string;
@@ -5434,6 +5859,26 @@ export interface components {
                 [key: string]: boolean;
             };
         };
+        PatchedRatePlanInput: {
+            code?: string;
+            name?: string;
+            inclusions?: string[];
+            audience?: components["schemas"]["AudienceEnum"];
+            customer_category?: string;
+            /** Format: uuid */
+            company_id?: string | null;
+            /** Format: decimal */
+            discount_percent?: string;
+            cancellation_hours?: number;
+            penalty_kind?: components["schemas"]["PenaltyKindEnum"];
+            /** Format: decimal */
+            penalty_value?: string;
+            deposit_kind?: components["schemas"]["DepositKindEnum"];
+            /** Format: decimal */
+            deposit_value?: string;
+            deposit_due_days?: number;
+            version?: number;
+        };
         PatchedRoleInput: {
             name?: string;
             description?: string;
@@ -5477,6 +5922,10 @@ export interface components {
             locks?: {
                 [key: string]: boolean;
             };
+        };
+        PatchedSourceEdit: {
+            name?: string;
+            active?: boolean;
         };
         PatchedStaffEdit: {
             permissions?: string[];
@@ -5629,6 +6078,19 @@ export interface components {
          * @enum {string}
          */
         PdfStatusEnum: "aucun" | "en_cours" | "pret" | "echec";
+        /**
+         * @description * `aucune` - None
+         *     * `pourcentage` - Percent
+         *     * `nuits` - Nights
+         * @enum {string}
+         */
+        PenaltyKindEnum: "aucune" | "pourcentage" | "nuits";
+        Period: {
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+        };
         Permission: {
             code: string;
             module: string;
@@ -5659,6 +6121,29 @@ export interface components {
             families: string[];
             taxes: string[];
         };
+        Quote: {
+            currency: string;
+            nights: components["schemas"]["Night"][];
+            total_ht: string;
+            total_tax: string;
+            total: string;
+            violations: string[];
+        };
+        QuoteInput: {
+            /** Format: uuid */
+            room_type_id: string;
+            /** Format: uuid */
+            plan_id: string;
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            adults: number;
+            children_ages?: number[];
+            extra_beds?: number;
+            /** Format: uuid */
+            customer_id?: string | null;
+        };
         Rate: {
             /** Format: uuid */
             readonly id: string;
@@ -5678,6 +6163,50 @@ export interface components {
             rate: string;
             /** Format: date-time */
             valid_at?: string;
+        };
+        RatePlan: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            name: string;
+            inclusions: string[];
+            audience?: components["schemas"]["AudienceEnum"];
+            customer_category?: string;
+            /** Format: uuid */
+            readonly company_id: string | null;
+            readonly company_name: string;
+            /** Format: decimal */
+            discount_percent?: string;
+            cancellation_hours?: number;
+            penalty_kind?: components["schemas"]["PenaltyKindEnum"];
+            /** Format: decimal */
+            penalty_value?: string;
+            deposit_kind?: components["schemas"]["DepositKindEnum"];
+            /** Format: decimal */
+            deposit_value?: string;
+            deposit_due_days?: number;
+            status?: components["schemas"]["RoomTypeStatusEnum"];
+            version?: number;
+        };
+        RatePlanInput: {
+            code?: string;
+            name?: string;
+            inclusions?: string[];
+            audience?: components["schemas"]["AudienceEnum"];
+            customer_category?: string;
+            /** Format: uuid */
+            company_id?: string | null;
+            /** Format: decimal */
+            discount_percent?: string;
+            cancellation_hours?: number;
+            penalty_kind?: components["schemas"]["PenaltyKindEnum"];
+            /** Format: decimal */
+            penalty_value?: string;
+            deposit_kind?: components["schemas"]["DepositKindEnum"];
+            /** Format: decimal */
+            deposit_value?: string;
+            deposit_due_days?: number;
+            version?: number;
         };
         ReadInput: {
             ids?: string[];
@@ -5717,6 +6246,40 @@ export interface components {
         Reset: {
             token: string;
             password: string;
+        };
+        Restriction: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly plan_id: string | null;
+            /** @default  */
+            plan_code: string;
+            /** Format: uuid */
+            readonly room_type_id: string | null;
+            /** @default  */
+            room_type_code: string;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            min_stay?: number | null;
+            closed_to_arrival?: boolean;
+            closed_to_departure?: boolean;
+            note?: string;
+        };
+        RestrictionInput: {
+            /** Format: uuid */
+            plan_id?: string | null;
+            /** Format: uuid */
+            room_type_id?: string | null;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            min_stay?: number | null;
+            closed_to_arrival?: boolean;
+            closed_to_departure?: boolean;
+            note?: string;
         };
         ReverseInput: {
             reason: string;
@@ -5784,6 +6347,10 @@ export interface components {
          * @enum {string}
          */
         RoomCleanlinessEnum: "sale" | "propre" | "inspectee";
+        RoomCloseRateInput: {
+            /** Format: date */
+            valid_to: string;
+        };
         RoomInput: {
             number: string;
             /** Format: uuid */
@@ -5793,6 +6360,40 @@ export interface components {
             amenities_added?: string[];
             amenities_removed?: string[];
             notes?: string;
+        };
+        RoomRate: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly plan_id: string;
+            plan_code: string;
+            /** Format: uuid */
+            readonly room_type_id: string;
+            room_type_code: string;
+            /** Format: uuid */
+            readonly season_id: string | null;
+            /** @default  */
+            season_name: string;
+            weekday?: number | null;
+            /** Format: decimal */
+            price: string;
+            /** Format: date */
+            valid_from: string;
+            /** Format: date */
+            valid_to?: string | null;
+        };
+        RoomRateInput: {
+            /** Format: uuid */
+            plan_id: string;
+            /** Format: uuid */
+            room_type_id: string;
+            /** Format: uuid */
+            season_id?: string | null;
+            weekday?: number | null;
+            /** Format: decimal */
+            price: string;
+            /** Format: date */
+            valid_from: string;
         };
         RoomRow: {
             /** Format: uuid */
@@ -5868,6 +6469,16 @@ export interface components {
          * @enum {string}
          */
         ScopeEnum: "organisation" | "etablissements";
+        Season: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            readonly periods: components["schemas"]["Period"][];
+        };
+        SeasonInput: {
+            name: string;
+            periods: components["schemas"]["Period"][];
+        };
         Sensitive: {
             /** Format: date */
             birth_date: string | null;
@@ -5923,6 +6534,19 @@ export interface components {
         Setup: {
             status: string;
             steps: components["schemas"]["Step"][];
+        };
+        Source: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            name: string;
+            category: components["schemas"]["BookingSourceCategoryEnum"];
+            active?: boolean;
+        };
+        SourceInput: {
+            code: string;
+            name: string;
+            category: components["schemas"]["BookingSourceCategoryEnum"];
         };
         SplitInput: {
             mode: components["schemas"]["BillingGroupModeEnum"];
@@ -6007,6 +6631,33 @@ export interface components {
             /** Format: date */
             ends_on?: string | null;
         };
+        Supplement: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["SupplementKindEnum"];
+            /** Format: uuid */
+            readonly room_type_id: string | null;
+            /** @default  */
+            room_type_code: string;
+            /** Format: decimal */
+            price: string;
+            age_bands: components["schemas"]["AgeBand"][];
+        };
+        SupplementInput: {
+            kind: components["schemas"]["SupplementKindEnum"];
+            /** Format: uuid */
+            room_type_id?: string | null;
+            /** Format: decimal */
+            price: string;
+            age_bands?: components["schemas"]["AgeBand"][];
+        };
+        /**
+         * @description * `adulte` - Adult
+         *     * `enfant` - Child
+         *     * `lit` - Bed
+         * @enum {string}
+         */
+        SupplementKindEnum: "adulte" | "enfant" | "lit";
         SupportAccess: {
             /** Format: uuid */
             readonly id: string;
@@ -7989,6 +8640,321 @@ export interface operations {
             };
         };
     };
+    pms_prices_quote_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuoteInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["QuoteInput"];
+                "multipart/form-data": components["schemas"]["QuoteInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Quote"];
+                };
+            };
+        };
+    };
+    pms_rate_plans_list: {
+        parameters: {
+            query?: {
+                archived?: boolean;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatePlan"][];
+                };
+            };
+        };
+    };
+    pms_rate_plans_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RatePlanInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RatePlanInput"];
+                "multipart/form-data": components["schemas"]["RatePlanInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatePlan"];
+                };
+            };
+        };
+    };
+    pms_rate_plans_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRatePlanInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRatePlanInput"];
+                "multipart/form-data": components["schemas"]["PatchedRatePlanInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatePlan"];
+                };
+            };
+        };
+    };
+    pms_rate_plans_archive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatePlan"];
+                };
+            };
+        };
+    };
+    pms_rate_plans_reactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatePlan"];
+                };
+            };
+        };
+    };
+    pms_rates_list: {
+        parameters: {
+            query?: {
+                current?: boolean;
+                plan?: string;
+                type?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomRate"][];
+                };
+            };
+        };
+    };
+    pms_rates_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomRateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RoomRateInput"];
+                "multipart/form-data": components["schemas"]["RoomRateInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomRate"];
+                };
+            };
+        };
+    };
+    pms_rates_close_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomCloseRateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RoomCloseRateInput"];
+                "multipart/form-data": components["schemas"]["RoomCloseRateInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomRate"];
+                };
+            };
+        };
+    };
+    pms_restrictions_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Restriction"][];
+                };
+            };
+        };
+    };
+    pms_restrictions_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestrictionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RestrictionInput"];
+                "multipart/form-data": components["schemas"]["RestrictionInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Restriction"];
+                };
+            };
+        };
+    };
+    pms_restrictions_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     pms_room_types_list: {
         parameters: {
             query?: {
@@ -8416,6 +9382,216 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Room"];
+                };
+            };
+        };
+    };
+    pms_seasons_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Season"][];
+                };
+            };
+        };
+    };
+    pms_seasons_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SeasonInput"];
+                "multipart/form-data": components["schemas"]["SeasonInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Season"];
+                };
+            };
+        };
+    };
+    pms_seasons_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SeasonInput"];
+                "multipart/form-data": components["schemas"]["SeasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Season"];
+                };
+            };
+        };
+    };
+    pms_sources_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Source"][];
+                };
+            };
+        };
+    };
+    pms_sources_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SourceInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SourceInput"];
+                "multipart/form-data": components["schemas"]["SourceInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Source"];
+                };
+            };
+        };
+    };
+    pms_sources_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSourceEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSourceEdit"];
+                "multipart/form-data": components["schemas"]["PatchedSourceEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Source"];
+                };
+            };
+        };
+    };
+    pms_supplements_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplement"][];
+                };
+            };
+        };
+    };
+    pms_supplements_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplementInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SupplementInput"];
+                "multipart/form-data": components["schemas"]["SupplementInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplement"];
                 };
             };
         };
