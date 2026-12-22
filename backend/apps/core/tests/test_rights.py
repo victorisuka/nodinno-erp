@@ -275,7 +275,7 @@ def test_impact_is_announced_and_change_audited(alpha):
     assert roles.impact(target.pk, **change) == {
         "people": 1,
         "gained": ["room.edit", "room.view"],
-        "lost": ["work_order.close", "work_order.create", "work_order.view"],
+        "lost": ["room_issue.resolve", "work_order.close", "work_order.create", "work_order.view"],
     }
     roles.update_role(target.pk, actor=of(alpha.membership), name="Tech", **change)
     assert of(membership).has("room.edit")

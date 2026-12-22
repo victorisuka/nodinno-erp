@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import folio_views as folio
+from . import housekeeping_views as hk
 from . import reservation_views as booking
 from . import tariff_views as tariffs
 from . import views
@@ -116,4 +117,22 @@ urlpatterns = [
     path(
         "charges/<uuid:pk>/transfer", folio.TransferChargeView.as_view(), name="pms-charge-transfer"
     ),
+    path("housekeeping/board", hk.BoardView.as_view(), name="pms-hk-board"),
+    path("housekeeping/plan", hk.PlanView.as_view(), name="pms-hk-plan"),
+    path("housekeeping/staff", hk.StaffView.as_view(), name="pms-hk-staff"),
+    path("housekeeping/propose", hk.ProposeView.as_view(), name="pms-hk-propose"),
+    path("housekeeping/my-tasks", hk.MyTasksView.as_view(), name="pms-hk-my-tasks"),
+    path("housekeeping/tasks/<uuid:pk>/assign", hk.AssignTaskView.as_view(), name="pms-hk-assign"),
+    path("housekeeping/tasks/<uuid:pk>/start", hk.StartTaskView.as_view(), name="pms-hk-start"),
+    path("housekeeping/tasks/<uuid:pk>/finish", hk.FinishTaskView.as_view(), name="pms-hk-finish"),
+    path("rooms/<uuid:pk>/inspect", hk.InspectRoomView.as_view(), name="pms-room-inspect"),
+    path(
+        "rooms/<uuid:pk>/cleanliness",
+        hk.RoomCleanlinessView.as_view(),
+        name="pms-room-cleanliness",
+    ),
+    path("rooms/<uuid:pk>/service", hk.RoomServiceView.as_view(), name="pms-room-service"),
+    path("rooms/<uuid:pk>/issues", hk.ReportIssueView.as_view(), name="pms-room-issue"),
+    path("issues", hk.IssueListView.as_view(), name="pms-issue-list"),
+    path("issues/<uuid:pk>/resolve", hk.ResolveIssueView.as_view(), name="pms-issue-resolve"),
 ]

@@ -12,10 +12,18 @@ from django.db.models import F, Q
 
 from apps.core.errors_identity import Refused
 from apps.core.models import Establishment
-from apps.core.services import audit, sequences
+from apps.core.services import audit, domain_events, events, sequences
 from apps.core.services.legal_entities import VersionConflict
 
-from ..models import Amenity, ConnectingRoom, Room, RoomBlock, RoomType, RoomTypePeriod
+from ..models import (
+    Amenity,
+    CleanlinessEvent,
+    ConnectingRoom,
+    Room,
+    RoomBlock,
+    RoomType,
+    RoomTypePeriod,
+)
 
 # Fonctions (chambre, début, fin) -> [motifs] : réservations ou séjours touchés.
 BLOCK_CONFLICTS = []
@@ -455,8 +463,32 @@ def release(block_id, *, user_id) -> Room:
             blocked.released_by_id = user_id
             blocked.save()
             audit.record("room.release", blocked, after={**after, "to": day.isoformat()})
-            room.cleanliness = Room.Cleanliness.DIRTY
-            room.save(update_fields=["cleanliness", "updated_at"])
+            set_cleanliness(room, Room.Cleanliness.DIRTY, reason="Remise en service")
+    return room
+
+
+def set_cleanliness(room, state, *, reason="") -> Room:
+    """Change la propreté d'une chambre, tracée et publiée (10.1, RG-HSK-03)."""
+    if state not in Room.Cleanliness.values:
+        raise Refused("État de propreté inconnu.")
+    before = room.cleanliness
+    if before == state:
+        return room
+    room.cleanliness = state
+    room.save(update_fields=["cleanliness", "updated_at"])
+    CleanlinessEvent.objects.create(room=room, before=before, after=state, reason=reason[:200])
+    domain_events.publish(
+        "room.cleanliness_changed",
+        {
+            "room_id": str(room.pk),
+            "number": room.number,
+            "establishment_id": str(room.establishment_id),
+            "before": before,
+            "after": state,
+        },
+        producer="pms",
+    )
+    events.emit("room.changed", payload={"room_id": str(room.pk)})
     return room
 
 

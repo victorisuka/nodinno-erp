@@ -149,11 +149,12 @@ class RoomBlock(TenantModel):
 
     class Meta:
         constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="room_block_org_id"),
             models.CheckConstraint(
                 condition=models.Q(end_date__isnull=True)
                 | models.Q(end_date__gt=models.F("start_date")),
                 name="room_block_dates",
-            )
+            ),
         ]
 
     def __str__(self):
@@ -494,6 +495,14 @@ class Stay(TenantModel):
         "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
 
+    class Service(models.TextChoices):
+        """Souhait du client pour le ménage de sa chambre occupée (10.2)."""
+
+        CLEAN = "a_nettoyer"
+        DO_NOT_DISTURB = "ne_pas_deranger"
+
+    service_request = models.CharField(max_length=20, choices=Service, default=Service.CLEAN)
+
     class Meta:
         constraints = [models.UniqueConstraint(fields=["organisation", "id"], name="stay_org_id")]
 
@@ -629,3 +638,90 @@ class Charge(TenantModel):
 
     def __str__(self):
         return self.label
+
+
+class CleanlinessEvent(TenantModel):
+    """Trace d'un changement de propreté : qui, quand, avant, après (RG-HSK-03)."""
+
+    room = models.ForeignKey(Room, on_delete=models.PROTECT, related_name="cleanliness_events")
+    before = models.CharField(max_length=20)
+    after = models.CharField(max_length=20)
+    reason = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="cleanliness_event_org_id")
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "room", "-created_at"], name="cleanliness_room")
+        ]
+
+    def __str__(self):
+        return f"{self.room_id} {self.before}→{self.after}"
+
+
+class HousekeepingTask(TenantModel):
+    """Chambre à faire un jour donné, attribuée à une personne du ménage (10.2)."""
+
+    class Status(models.TextChoices):
+        TODO = "a_faire"
+        STARTED = "en_cours"
+        DONE = "terminee"
+
+    class Reason(models.TextChoices):
+        DEPARTURE = "depart"
+        OCCUPIED = "recouche"
+        ARRIVAL = "arrivee"
+        VACANT = "libre_sale"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    room = models.ForeignKey(Room, on_delete=models.PROTECT, related_name="tasks")
+    day = models.DateField()
+    reason = models.CharField(max_length=20, choices=Reason)
+    priority = models.PositiveSmallIntegerField(default=0)
+    assignee = models.ForeignKey(
+        "core.Membership", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    status = models.CharField(max_length=20, choices=Status, default=Status.TODO)
+    started_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="housekeeping_task_org_id"),
+            models.UniqueConstraint(
+                fields=["organisation", "room", "day"], name="housekeeping_task_once"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.room_id} {self.day}"
+
+
+class RoomIssue(TenantModel):
+    """Panne signalée (10.3) : reste dans le PMS, même sans le module Maintenance."""
+
+    class Status(models.TextChoices):
+        OPEN = "ouvert"
+        RESOLVED = "resolu"
+
+    room = models.ForeignKey(Room, on_delete=models.PROTECT, related_name="issues")
+    description = models.CharField(max_length=500)
+    blocking = models.BooleanField(default=False)
+    # Une mise hors service levée avant d'avoir commencé disparaît : le lien se vide.
+    block = models.ForeignKey(
+        RoomBlock, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    status = models.CharField(max_length=20, choices=Status, default=Status.OPEN)
+    # Référence d'une demande du module Maintenance, quand il est actif (décision B8).
+    maintenance_reference = models.CharField(max_length=64, blank=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    resolution = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="room_issue_org_id")
+        ]
+
+    def __str__(self):
+        return self.description[:40]

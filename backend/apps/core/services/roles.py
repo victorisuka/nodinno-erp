@@ -32,18 +32,24 @@ def _template_grants(entries) -> dict:
     return catalogue.with_implied_views(grants)
 
 
+def _copy_template(code) -> Role:
+    name, entries = catalogue.TEMPLATES[code]
+    role = Role.objects.create(
+        code=code,
+        name=name,
+        template_code=code,
+        template_version=catalogue.TEMPLATE_VERSION,
+        is_locked=code == catalogue.ADMIN,
+    )
+    for permission, limit in _template_grants(entries).items():
+        RolePermission.objects.create(role=role, code=permission, limit_value=limit)
+    return role
+
+
 def copy_templates() -> None:
     """Copie les rôles modèles dans une nouvelle organisation."""
-    for code, (name, entries) in catalogue.TEMPLATES.items():
-        role = Role.objects.create(
-            code=code,
-            name=name,
-            template_code=code,
-            template_version=catalogue.TEMPLATE_VERSION,
-            is_locked=code == catalogue.ADMIN,
-        )
-        for permission, limit in _template_grants(entries).items():
-            RolePermission.objects.create(role=role, code=permission, limit_value=limit)
+    for code in catalogue.TEMPLATES:
+        _copy_template(code)
 
 
 def refresh_templates() -> list[str]:
@@ -74,6 +80,18 @@ def refresh_templates() -> list[str]:
                 after=_serialise(rights.role_permissions(role)),
             )
             updated.append(role.code)
+        # Un rôle modèle ajouté au catalogue (Gouvernante…) rejoint les organisations
+        # existantes ; un rôle du client qui porterait déjà ce code n'est pas touché.
+        taken = set(Role.objects.values_list("code", flat=True)) | set(
+            Role.objects.exclude(template_code="").values_list("template_code", flat=True)
+        )
+        for code in catalogue.TEMPLATES:
+            if code not in taken:
+                role = _copy_template(code)
+                audit.record(
+                    "role.template_added", role, after=_serialise(rights.role_permissions(role))
+                )
+                updated.append(role.code)
         if updated:
             rights.invalidate()
     return updated

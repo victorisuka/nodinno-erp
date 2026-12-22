@@ -56,12 +56,18 @@ MANIFEST = Manifest(
         # Lot P-L6 : folio et départ non soldé (RG-PMS-03).
         *declare(PMS, ESTABLISHMENT, "folio", "view post transfer"),
         *declare(PMS, ESTABLISHMENT, "stay", "unpaid_departure", ("unpaid_departure",)),
+        # Lot P-L7 : ménage (gouvernante, femme de chambre) et signalements.
+        *declare(PMS, ESTABLISHMENT, "housekeeping", "manage execute"),
+        *declare(PMS, ESTABLISHMENT, "room_issue", "report resolve"),
     ),
     menus=(
         Menu("menu.pms.rooms", "/chambres", "room.view", 10),
         Menu("menu.pms.roomTypes", "/types-chambres", "room.edit", 20),
         Menu("menu.pms.rates", "/tarifs", "rate.manage", 30),
         Menu("menu.pms.today", "/aujourdhui", "reservation.view", 3),
+        Menu("menu.pms.housekeeping", "/menage", "housekeeping.manage", 20),
+        Menu("menu.pms.myTasks", "/mes-taches", "housekeeping.execute", 21),
+        Menu("menu.pms.issues", "/signalements", "room_issue.report", 22),
         Menu("menu.pms.planning", "/planning", "reservation.view", 4),
         Menu("menu.pms.reservations", "/reservations", "reservation.view", 5),
         Menu("menu.pms.search", "/disponibilite", "reservation.view", 6),
@@ -119,6 +125,16 @@ MANIFEST = Manifest(
             (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
             minimum=0,
             maximum=100,
+        ),
+        # Ménage (10.1) : « propre » ne suffit à attribuer qu'une fois contrôlée, sauf si le
+        # contrôle par la gouvernante est désactivé.
+        Setting(
+            "pms.inspection_required",
+            PMS,
+            "settings.inspectionRequired",
+            "boolean",
+            True,
+            (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
         ),
         # Arrivée (7.1) : une pièce d'identité du client principal est enregistrée au Socle.
         Setting(

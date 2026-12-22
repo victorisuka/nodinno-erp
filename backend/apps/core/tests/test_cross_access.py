@@ -228,6 +228,26 @@ def _stay(tenant):
         return found.folios.first(), Charge.objects.filter(stay=found).first()
 
 
+def TASK(tenant):  # noqa: N802
+    from apps.pms.models import Room
+    from apps.pms.services import housekeeping, rooms
+
+    room = _room(tenant)
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        rooms.set_cleanliness(Room.objects.get(pk=room.pk), "sale")
+        return [housekeeping.plan(tenant.establishment.pk)[0].pk]
+
+
+def ISSUE(tenant):  # noqa: N802
+    from apps.pms.models import RoomIssue
+    from apps.pms.services import housekeeping
+
+    room = _room(tenant)
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        found = RoomIssue.objects.first() or housekeeping.report(room.pk, description="Fuite")
+        return [found.pk]
+
+
 def FOLIO(tenant):  # noqa: N802
     return [_stay(tenant)[0].pk]
 
@@ -441,6 +461,20 @@ CLIENT_ROUTES = {
     "pms-folio-invoice": (FOLIO, {"post": {}}),
     "pms-charge-correct": (CHARGE, {"post": {"reason": "x"}}),
     "pms-charge-transfer": (CHARGE, {"post": {"folio_id": str(uuid4()), "reason": "x"}}),
+    "pms-hk-board": (None, {"get": None}),
+    "pms-hk-plan": (None, {"post": {}}),
+    "pms-hk-staff": (None, {"get": None}),
+    "pms-hk-propose": (None, {"post": {"member_ids": []}}),
+    "pms-hk-my-tasks": (None, {"get": None}),
+    "pms-hk-assign": (TASK, {"post": {"member_id": None}}),
+    "pms-hk-start": (TASK, {"post": {}}),
+    "pms-hk-finish": (TASK, {"post": {}}),
+    "pms-room-inspect": (ROOM, {"post": {"passed": True}}),
+    "pms-room-cleanliness": (ROOM, {"post": {"state": "sale", "reason": "x"}}),
+    "pms-room-service": (ROOM, {"post": {"request": "ne_pas_deranger"}}),
+    "pms-room-issue": (ROOM, {"post": {"description": "x"}}),
+    "pms-issue-list": (None, {"get": None}),
+    "pms-issue-resolve": (ISSUE, {"post": {}}),
     "pms-reservation-move": (
         RESERVATION,
         {"post": {"version": 1, "room_id": None, "arrival": "2030-01-01"}},

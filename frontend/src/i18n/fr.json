@@ -199,7 +199,10 @@
       "reservations": "Réservations",
       "search": "Disponibilité",
       "planning": "Planning",
-      "today": "Aujourd'hui"
+      "today": "Aujourd'hui",
+      "housekeeping": "Ménage",
+      "myTasks": "Mes tâches",
+      "issues": "Signalements"
     }
   },
   "context": {
@@ -323,7 +326,8 @@
     "overbookingRooms": "Sur-réservation : chambres vendables au-delà de la capacité (0 = désactivée)",
     "identityRequired": "Exiger une pièce d'identité du client à l'arrivée",
     "earlyCheckInPercent": "Supplément d’arrivée anticipée (pourcentage de la nuit, 0 = aucun)",
-    "lateCheckOutPercent": "Supplément de départ tardif (pourcentage de la nuit, 0 = aucun)"
+    "lateCheckOutPercent": "Supplément de départ tardif (pourcentage de la nuit, 0 = aucun)",
+    "inspectionRequired": "Contrôle des chambres par la gouvernante avant attribution"
   },
   "sequences": {
     "title": "Numérotation",
@@ -1291,5 +1295,58 @@
     "payer": "Payeur",
     "routes": "Charges envoyées d’office vers ce folio",
     "pendingNights": "Nuitées à poster au départ : {{nights}} · à régler en tout : {{total}}"
+  },
+  "housekeeping": {
+    "summary": "Journée du {{date}} · {{todo}} chambre(s) à faire",
+    "inspectionOn": "contrôle par la gouvernante",
+    "inspectionOff": "« propre » suffit pour attribuer",
+    "plan": "Produire la liste du jour",
+    "people": "Personnes du ménage",
+    "propose": "Répartir équitablement",
+    "floor": "Étage {{floor}}",
+    "badges": {
+      "outOfService": "hors service",
+      "occupied": "occupée",
+      "departure": "départ",
+      "arrival": "arrivée",
+      "dnd": "ne pas déranger",
+      "issues_one": "{{count}} panne",
+      "issues_other": "{{count}} pannes"
+    },
+    "reasons": {
+      "depart": "Départ",
+      "recouche": "Recouche",
+      "arrivee": "Arrivée",
+      "libre_sale": "Libre et sale"
+    },
+    "statuses": {
+      "a_faire": "À faire",
+      "en_cours": "En cours",
+      "terminee": "Terminée"
+    },
+    "assignee": "Attribuée à",
+    "nobody": "Personne",
+    "inspectOk": "Contrôle réussi",
+    "inspectRefuse": "Refuser",
+    "refuseReason": "Motif du refus (la chambre repasse à faire) :",
+    "report": "Signaler un problème",
+    "issuePrompt": "Décrivez le problème (fuite, ampoule, climatisation…) :",
+    "blockingConfirm": "Le problème empêche-t-il de louer la chambre ? (OK = mettre hors service)",
+    "noTask": "Aucune tâche pour vous aujourd'hui.",
+    "room": "Chambre {{number}}",
+    "requests": "Consignes : {{text}}",
+    "start": "Commencé",
+    "finish": "Terminé",
+    "setDnd": "Ne pas déranger",
+    "clearDnd": "Le client accepte le ménage",
+    "issueStatus": "État",
+    "issueStatuses": {
+      "ouvert": "Ouverts",
+      "resolu": "Réglés"
+    },
+    "noIssue": "Aucun signalement.",
+    "blocking": "chambre hors service",
+    "resolve": "Marquer réglé",
+    "resolutionPrompt": "Ce qui a été fait (facultatif) :"
   }
 }

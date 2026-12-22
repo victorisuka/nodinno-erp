@@ -1399,6 +1399,224 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/housekeeping/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description E78 : plan des chambres par état, tâches et pannes. */
+        get: operations["pms_housekeeping_board_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/housekeeping/my-tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description E79 : les tâches du jour de la personne connectée. */
+        get: operations["pms_housekeeping_my_tasks_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/housekeeping/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Produit la liste du jour ; la relancer ne crée pas de doublon. */
+        post: operations["pms_housekeeping_plan_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/housekeeping/propose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Répartition équilibrée des tâches à faire entre les personnes choisies. */
+        post: operations["pms_housekeeping_propose_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/housekeeping/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pms_housekeeping_staff_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/housekeeping/tasks/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_housekeeping_tasks_assign_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/housekeeping/tasks/{id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_housekeeping_tasks_finish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/housekeeping/tasks/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_housekeeping_tasks_start_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pms_issues_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/issues/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_issues_resolve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/planning": {
         parameters: {
             query?: never;
@@ -2253,6 +2471,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/rooms/{id}/cleanliness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_rooms_cleanliness_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/rooms/{id}/connect": {
         parameters: {
             query?: never;
@@ -2303,6 +2546,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/rooms/{id}/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Contrôle de la gouvernante : inspectée, ou refusée avec motif et remise à faire. */
+        post: operations["pms_rooms_inspect_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/rooms/{id}/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Signalement (10.3) ; bloquant, il met la chambre hors service avec la permission. */
+        post: operations["pms_rooms_issues_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/rooms/{id}/reactivate": {
         parameters: {
             query?: never;
@@ -2322,6 +2599,23 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["pms_rooms_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/rooms/{id}/service": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description « Ne pas déranger » ou « à nettoyer » pour une chambre occupée. */
+        post: operations["pms_rooms_service_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4919,6 +5213,10 @@ export interface components {
             /** Format: uuid */
             room_id: string | null;
         };
+        AssignTaskInput: {
+            /** Format: uuid */
+            member_id: string | null;
+        };
         Assignment: {
             /** Format: uuid */
             id: string;
@@ -5097,6 +5395,29 @@ export interface components {
         };
         Blockers: {
             blockers: string[];
+        };
+        Board: {
+            /** Format: date */
+            day: string;
+            inspection_required: boolean;
+            rooms: components["schemas"]["BoardRoom"][];
+        };
+        BoardRoom: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            floor: string;
+            building: string;
+            room_type_code: string;
+            cleanliness: string;
+            out_of_service: boolean;
+            occupied: boolean;
+            departure_today: boolean;
+            arrival_today: boolean;
+            service_request: string | null;
+            requests: string;
+            open_issues: number;
+            task: components["schemas"]["Task"] | null;
         };
         /**
          * @description * `direct` - Direct
@@ -5365,6 +5686,10 @@ export interface components {
             allow_unpaid: boolean;
             reason?: string;
         };
+        CleanlinessInput: {
+            state: components["schemas"]["RoomCleanlinessEnum"];
+            reason?: string;
+        };
         CloseInput: {
             /** Format: date */
             on?: string;
@@ -5557,6 +5882,10 @@ export interface components {
          * @enum {string}
          */
         CustomerStatusEnum: "actif" | "archive" | "fusionne" | "anonymise";
+        DayInput: {
+            /** Format: date */
+            date?: string;
+        };
         DayLists: {
             /** Format: date */
             date: string;
@@ -5869,6 +6198,11 @@ export interface components {
          * @enum {string}
          */
         HealthStatusEnum: "ok" | "unavailable";
+        Housekeeper: {
+            /** Format: uuid */
+            id: string;
+            readonly name: string;
+        };
         Identifier: {
             type: string;
             value: string;
@@ -5877,6 +6211,10 @@ export interface components {
             people: number;
             gained: string[];
             lost: string[];
+        };
+        InspectInput: {
+            passed: boolean;
+            reason?: string;
         };
         Invitation: {
             organisation: string;
@@ -6036,11 +6374,35 @@ export interface components {
          * @enum {string}
          */
         InvoiceStatusEnum: "brouillon" | "emise" | "partiellement_reglee" | "soldee" | "annulee";
+        Issue: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly room_id: string;
+            room_number: string;
+            description: string;
+            blocking?: boolean;
+            /** Format: uuid */
+            block_id: string | null;
+            status?: components["schemas"]["IssueStatusEnum"];
+            maintenance_reference?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            resolved_at?: string | null;
+            resolution?: string;
+        };
         IssueInput: {
             /** Format: date */
             issue_date?: string;
             backdate_reason?: string;
         };
+        /**
+         * @description * `ouvert` - Open
+         *     * `resolu` - Resolved
+         * @enum {string}
+         */
+        IssueStatusEnum: "ouvert" | "resolu";
         /**
          * @description * `fr` - fr
          * @enum {string}
@@ -6837,6 +7199,11 @@ export interface components {
             families: string[];
             taxes: string[];
         };
+        ProposeInput: {
+            /** Format: date */
+            date?: string;
+            member_ids: string[];
+        };
         Quote: {
             currency: string;
             nights: components["schemas"]["Night"][];
@@ -6927,6 +7294,14 @@ export interface components {
         ReadInput: {
             ids?: string[];
         };
+        /**
+         * @description * `depart` - Departure
+         *     * `recouche` - Occupied
+         *     * `arrivee` - Arrival
+         *     * `libre_sale` - Vacant
+         * @enum {string}
+         */
+        ReasonEnum: "depart" | "recouche" | "arrivee" | "libre_sale";
         ReasonInput: {
             reason?: string;
         };
@@ -6962,6 +7337,12 @@ export interface components {
          * @enum {string}
          */
         RefundResultStatusEnum: "rembourse" | "en_attente";
+        /**
+         * @description * `a_nettoyer` - Clean
+         *     * `ne_pas_deranger` - Do Not Disturb
+         * @enum {string}
+         */
+        RequestEnum: "a_nettoyer" | "ne_pas_deranger";
         Reservation: {
             /** Format: uuid */
             readonly id: string;
@@ -7138,6 +7519,9 @@ export interface components {
             token: string;
             password: string;
         };
+        ResolveInput: {
+            resolution?: string;
+        };
         Restriction: {
             /** Format: uuid */
             readonly id: string;
@@ -7252,6 +7636,11 @@ export interface components {
             amenities_removed?: string[];
             notes?: string;
         };
+        RoomIssueInput: {
+            description: string;
+            /** @default false */
+            blocking: boolean;
+        };
         RoomRate: {
             /** Format: uuid */
             readonly id: string;
@@ -7299,6 +7688,9 @@ export interface components {
             status?: components["schemas"]["RoomStatusEnum"];
             cleanliness?: components["schemas"]["RoomCleanlinessEnum"];
             readonly out_of_service: boolean;
+        };
+        RoomServiceInput: {
+            request: components["schemas"]["RequestEnum"];
         };
         /**
          * @description * `active` - Active
@@ -7631,6 +8023,37 @@ export interface components {
          * @enum {string}
          */
         SupportRequestInputLevelEnum: "lecture" | "ecriture";
+        Task: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: date */
+            day: string;
+            /** Format: uuid */
+            room_id: string;
+            room_number: string;
+            floor: string;
+            room_type_code: string;
+            cleanliness: string;
+            reason: components["schemas"]["ReasonEnum"];
+            priority?: number;
+            status?: components["schemas"]["TaskStatusEnum"];
+            /** Format: uuid */
+            assignee_id: string | null;
+            readonly assignee_name: string;
+            /** Format: date-time */
+            started_at?: string | null;
+            /** Format: date-time */
+            finished_at?: string | null;
+            readonly requests: string;
+            readonly service_request: string | null;
+        };
+        /**
+         * @description * `a_faire` - Todo
+         *     * `en_cours` - Started
+         *     * `terminee` - Done
+         * @enum {string}
+         */
+        TaskStatusEnum: "a_faire" | "en_cours" | "terminee";
         Tax: {
             /** Format: uuid */
             readonly id: string;
@@ -9729,6 +10152,262 @@ export interface operations {
             };
         };
     };
+    pms_housekeeping_board_retrieve: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Board"];
+                };
+            };
+        };
+    };
+    pms_housekeeping_my_tasks_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"][];
+                };
+            };
+        };
+    };
+    pms_housekeeping_plan_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DayInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DayInput"];
+                "multipart/form-data": components["schemas"]["DayInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"][];
+                };
+            };
+        };
+    };
+    pms_housekeeping_propose_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProposeInput"];
+                "multipart/form-data": components["schemas"]["ProposeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"][];
+                };
+            };
+        };
+    };
+    pms_housekeeping_staff_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Housekeeper"][];
+                };
+            };
+        };
+    };
+    pms_housekeeping_tasks_assign_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignTaskInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssignTaskInput"];
+                "multipart/form-data": components["schemas"]["AssignTaskInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"];
+                };
+            };
+        };
+    };
+    pms_housekeeping_tasks_finish_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"];
+                };
+            };
+        };
+    };
+    pms_housekeeping_tasks_start_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"];
+                };
+            };
+        };
+    };
+    pms_issues_list: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Issue"][];
+                };
+            };
+        };
+    };
+    pms_issues_resolve_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ResolveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ResolveInput"];
+                "multipart/form-data": components["schemas"]["ResolveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Issue"];
+                };
+            };
+        };
+    };
     pms_planning_retrieve: {
         parameters: {
             query?: {
@@ -10990,6 +11669,35 @@ export interface operations {
             };
         };
     };
+    pms_rooms_cleanliness_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CleanlinessInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CleanlinessInput"];
+                "multipart/form-data": components["schemas"]["CleanlinessInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     pms_rooms_connect_create: {
         parameters: {
             query?: never;
@@ -11050,6 +11758,65 @@ export interface operations {
             };
         };
     };
+    pms_rooms_inspect_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["InspectInput"];
+                "multipart/form-data": components["schemas"]["InspectInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pms_rooms_issues_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomIssueInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RoomIssueInput"];
+                "multipart/form-data": components["schemas"]["RoomIssueInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Issue"];
+                };
+            };
+        };
+    };
     pms_rooms_reactivate_create: {
         parameters: {
             query?: never;
@@ -11071,6 +11838,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Room"];
                 };
+            };
+        };
+    };
+    pms_rooms_service_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomServiceInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RoomServiceInput"];
+                "multipart/form-data": components["schemas"]["RoomServiceInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

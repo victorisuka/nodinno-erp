@@ -2491,6 +2491,397 @@ paths:
                 items:
                   $ref: '#/components/schemas/FreeRoom'
           description: ''
+  /api/v1/pms/housekeeping/board:
+    get:
+      operationId: pms_housekeeping_board_retrieve
+      description: 'E78 : plan des chambres par état, tâches et pannes.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Board'
+          description: ''
+  /api/v1/pms/housekeeping/my-tasks:
+    get:
+      operationId: pms_housekeeping_my_tasks_list
+      description: 'E79 : les tâches du jour de la personne connectée.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+          description: ''
+  /api/v1/pms/housekeeping/plan:
+    post:
+      operationId: pms_housekeeping_plan_create
+      description: Produit la liste du jour ; la relancer ne crée pas de doublon.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DayInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DayInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DayInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+          description: ''
+  /api/v1/pms/housekeeping/propose:
+    post:
+      operationId: pms_housekeeping_propose_create
+      description: Répartition équilibrée des tâches à faire entre les personnes choisies.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProposeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProposeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProposeInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+          description: ''
+  /api/v1/pms/housekeeping/staff:
+    get:
+      operationId: pms_housekeeping_staff_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Housekeeper'
+          description: ''
+  /api/v1/pms/housekeeping/tasks/{id}/assign:
+    post:
+      operationId: pms_housekeeping_tasks_assign_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignTaskInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssignTaskInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssignTaskInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+  /api/v1/pms/housekeeping/tasks/{id}/finish:
+    post:
+      operationId: pms_housekeeping_tasks_finish_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+  /api/v1/pms/housekeeping/tasks/{id}/start:
+    post:
+      operationId: pms_housekeeping_tasks_start_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+  /api/v1/pms/issues:
+    get:
+      operationId: pms_issues_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Issue'
+          description: ''
+  /api/v1/pms/issues/{id}/resolve:
+    post:
+      operationId: pms_issues_resolve_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResolveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResolveInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue'
+          description: ''
   /api/v1/pms/planning:
     get:
       operationId: pms_planning_retrieve
@@ -4487,6 +4878,53 @@ paths:
               schema:
                 $ref: '#/components/schemas/Room'
           description: ''
+  /api/v1/pms/rooms/{id}/cleanliness:
+    post:
+      operationId: pms_rooms_cleanliness_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CleanlinessInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CleanlinessInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CleanlinessInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/pms/rooms/{id}/connect:
     post:
       operationId: pms_rooms_connect_create
@@ -4589,6 +5027,92 @@ paths:
               schema:
                 $ref: '#/components/schemas/Room'
           description: ''
+  /api/v1/pms/rooms/{id}/inspect:
+    post:
+      operationId: pms_rooms_inspect_create
+      description: 'Contrôle de la gouvernante : inspectée, ou refusée avec motif
+        et remise à faire.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InspectInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InspectInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InspectInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/pms/rooms/{id}/issues:
+    post:
+      operationId: pms_rooms_issues_create
+      description: Signalement (10.3) ; bloquant, il met la chambre hors service avec
+        la permission.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomIssueInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomIssueInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomIssueInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue'
+          description: ''
   /api/v1/pms/rooms/{id}/reactivate:
     post:
       operationId: pms_rooms_reactivate_create
@@ -4628,6 +5152,46 @@ paths:
               schema:
                 $ref: '#/components/schemas/Room'
           description: ''
+  /api/v1/pms/rooms/{id}/service:
+    post:
+      operationId: pms_rooms_service_create
+      description: « Ne pas déranger » ou « à nettoyer » pour une chambre occupée.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomServiceInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomServiceInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomServiceInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/pms/seasons:
     get:
       operationId: pms_seasons_list
@@ -10088,6 +10652,15 @@ components:
           nullable: true
       required:
       - room_id
+    AssignTaskInput:
+      type: object
+      properties:
+        member_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - member_id
     Assignment:
       type: object
       properties:
@@ -10535,6 +11108,72 @@ components:
             type: string
       required:
       - blockers
+    Board:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        inspection_required:
+          type: boolean
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoardRoom'
+      required:
+      - day
+      - inspection_required
+      - rooms
+    BoardRoom:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        floor:
+          type: string
+        building:
+          type: string
+        room_type_code:
+          type: string
+        cleanliness:
+          type: string
+        out_of_service:
+          type: boolean
+        occupied:
+          type: boolean
+        departure_today:
+          type: boolean
+        arrival_today:
+          type: boolean
+        service_request:
+          type: string
+          nullable: true
+        requests:
+          type: string
+        open_issues:
+          type: integer
+        task:
+          allOf:
+          - $ref: '#/components/schemas/Task'
+          nullable: true
+      required:
+      - arrival_today
+      - building
+      - cleanliness
+      - departure_today
+      - floor
+      - id
+      - number
+      - occupied
+      - open_issues
+      - out_of_service
+      - requests
+      - room_type_code
+      - service_request
+      - task
     BookingSourceCategoryEnum:
       enum:
       - direct
@@ -11183,6 +11822,16 @@ components:
         reason:
           type: string
           maxLength: 200
+    CleanlinessInput:
+      type: object
+      properties:
+        state:
+          $ref: '#/components/schemas/RoomCleanlinessEnum'
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - state
     CloseInput:
       type: object
       properties:
@@ -11683,6 +12332,12 @@ components:
         * `archive` - Archived
         * `fusionne` - Merged
         * `anonymise` - Anonymised
+    DayInput:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
     DayLists:
       type: object
       properties:
@@ -12503,6 +13158,18 @@ components:
       description: |-
         * `ok` - ok
         * `unavailable` - unavailable
+    Housekeeper:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - name
     Identifier:
       type: object
       properties:
@@ -12532,6 +13199,16 @@ components:
       - gained
       - lost
       - people
+    InspectInput:
+      type: object
+      properties:
+        passed:
+          type: boolean
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - passed
     Invitation:
       type: object
       properties:
@@ -12937,6 +13614,51 @@ components:
         * `partiellement_reglee` - Partially Paid
         * `soldee` - Paid
         * `annulee` - Cancelled
+    Issue:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        room_id:
+          type: string
+          format: uuid
+          readOnly: true
+        room_number:
+          type: string
+        description:
+          type: string
+          maxLength: 500
+        blocking:
+          type: boolean
+        block_id:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          $ref: '#/components/schemas/IssueStatusEnum'
+        maintenance_reference:
+          type: string
+          maxLength: 64
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+        resolution:
+          type: string
+          maxLength: 200
+      required:
+      - block_id
+      - created_at
+      - description
+      - id
+      - room_id
+      - room_number
     IssueInput:
       type: object
       properties:
@@ -12946,6 +13668,14 @@ components:
         backdate_reason:
           type: string
           maxLength: 200
+    IssueStatusEnum:
+      enum:
+      - ouvert
+      - resolu
+      type: string
+      description: |-
+        * `ouvert` - Open
+        * `resolu` - Resolved
     LanguageEnum:
       enum:
       - fr
@@ -14935,6 +15665,19 @@ components:
       - currencies
       - families
       - taxes
+    ProposeInput:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        member_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - member_ids
     Quote:
       type: object
       properties:
@@ -15175,6 +15918,18 @@ components:
           items:
             type: string
             format: uuid
+    ReasonEnum:
+      enum:
+      - depart
+      - recouche
+      - arrivee
+      - libre_sale
+      type: string
+      description: |-
+        * `depart` - Departure
+        * `recouche` - Occupied
+        * `arrivee` - Arrival
+        * `libre_sale` - Vacant
     ReasonInput:
       type: object
       properties:
@@ -15256,6 +16011,14 @@ components:
       description: |-
         * `rembourse` - rembourse
         * `en_attente` - en_attente
+    RequestEnum:
+      enum:
+      - a_nettoyer
+      - ne_pas_deranger
+      type: string
+      description: |-
+        * `a_nettoyer` - Clean
+        * `ne_pas_deranger` - Do Not Disturb
     Reservation:
       type: object
       properties:
@@ -15709,6 +16472,12 @@ components:
       required:
       - password
       - token
+    ResolveInput:
+      type: object
+      properties:
+        resolution:
+          type: string
+          maxLength: 200
     Restriction:
       type: object
       properties:
@@ -16003,6 +16772,17 @@ components:
       required:
       - number
       - room_type_id
+    RoomIssueInput:
+      type: object
+      properties:
+        description:
+          type: string
+          maxLength: 500
+        blocking:
+          type: boolean
+          default: false
+      required:
+      - description
     RoomRate:
       type: object
       properties:
@@ -16123,6 +16903,13 @@ components:
       - room_type_code
       - room_type_id
       - room_type_name
+    RoomServiceInput:
+      type: object
+      properties:
+        request:
+          $ref: '#/components/schemas/RequestEnum'
+      required:
+      - request
     RoomStatusEnum:
       enum:
       - active
@@ -16942,6 +17729,80 @@ components:
       description: |-
         * `lecture` - lecture
         * `ecriture` - ecriture
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        day:
+          type: string
+          format: date
+        room_id:
+          type: string
+          format: uuid
+        room_number:
+          type: string
+        floor:
+          type: string
+        room_type_code:
+          type: string
+        cleanliness:
+          type: string
+        reason:
+          $ref: '#/components/schemas/ReasonEnum'
+        priority:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/TaskStatusEnum'
+        assignee_id:
+          type: string
+          format: uuid
+          nullable: true
+        assignee_name:
+          type: string
+          readOnly: true
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        requests:
+          type: string
+          readOnly: true
+        service_request:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - assignee_id
+      - assignee_name
+      - cleanliness
+      - day
+      - floor
+      - id
+      - reason
+      - requests
+      - room_id
+      - room_number
+      - room_type_code
+      - service_request
+    TaskStatusEnum:
+      enum:
+      - a_faire
+      - en_cours
+      - terminee
+      type: string
+      description: |-
+        * `a_faire` - Todo
+        * `en_cours` - Started
+        * `terminee` - Done
     Tax:
       type: object
       properties:

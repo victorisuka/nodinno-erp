@@ -16,6 +16,7 @@ import { HomePage } from '@/features/account/HomePage'
 import { ProfilePage } from '@/features/account/ProfilePage'
 import { useMe, type Me } from '@/features/auth/api'
 import { ApprovalsPage, TemplatesPage } from '@/features/socle/BillingAdminPages'
+import { HousekeepingPage, IssuesPage, MyTasksPage } from '@/features/pms/HousekeepingPages'
 import { PlanningPage } from '@/features/pms/PlanningPage'
 import { TodayPage } from '@/features/pms/TodayPage'
 import { QuotePage } from '@/features/pms/QuotePage'
@@ -123,6 +124,9 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/disponibilite', AvailabilityPage],
   ['/planning', PlanningPage],
   ['/aujourdhui', TodayPage],
+  ['/menage', HousekeepingPage],
+  ['/mes-taches', MyTasksPage],
+  ['/signalements', IssuesPage],
   ['/reservations', ReservationsPage],
   ['/reservations/nouvelle', NewReservationPage],
   ['/reservations/:id', ReservationPage],

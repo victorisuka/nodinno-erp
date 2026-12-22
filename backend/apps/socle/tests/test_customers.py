@@ -224,7 +224,7 @@ def test_unmodified_template_roles_are_refreshed(alpha):
     assert "customer.create" in roles.rights.role_permissions(reception)
     role.refresh_from_db()
     assert role.template_version == 1  # Modifié par le client : jamais touché.
-    assert catalogue.TEMPLATE_VERSION == 13
+    assert catalogue.TEMPLATE_VERSION == 14
 
 
 def headers(tenant):
@@ -306,3 +306,16 @@ def test_core_never_imports_the_socle():
                 names = [alias.name for alias in node.names]
             assert not any(n.startswith(("apps.socle", "apps.pms")) for n in names), path
     assert Customer.Status.ACTIVE == "actif"
+
+
+def test_new_templates_join_existing_organisations(alpha):
+    """Un rôle modèle ajouté au catalogue est créé ; un code déjà pris n'est pas touché."""
+    Role.objects.filter(code="gouvernante").update(code="gouvernante_client", template_code="")
+    maid = Role.objects.get(code="femme_de_chambre")
+    maid.permissions.all().delete()
+    maid.delete()
+    added = roles.refresh_templates()
+    assert set(added) == {"gouvernante", "femme_de_chambre"}
+    granted = roles.rights.role_permissions(Role.objects.get(code="femme_de_chambre"))
+    assert "housekeeping.execute" in granted and "folio.view" not in granted
+    assert roles.refresh_templates() == []

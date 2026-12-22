@@ -373,6 +373,10 @@ _DIRECTOR = [
     "folio.view",
     "folio.post",
     "folio.transfer",
+    "housekeeping.manage",
+    "housekeeping.execute",
+    "room_issue.report",
+    "room_issue.resolve",
     "invoice.create",
     "invoice.discount",
     "invoice.cancel",
@@ -396,8 +400,8 @@ _DIRECTOR = [
 # 7 : caisses et bons cadeaux ; 8 : rapprochement et fusion de clients (Socle, 13.1) ;
 # 9 : parc du PMS (mise hors service, consultation des chambres) ; 10 : tarifs du PMS ;
 # 11 : réservations (dérogation et sur-réservation pour le Directeur) ; 12 : arrivée et départ ;
-# 13 : folio et départ non soldé.
-TEMPLATE_VERSION = 13
+# 13 : folio et départ non soldé ; 14 : ménage (Gouvernante, Femme de chambre).
+TEMPLATE_VERSION = 14
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -414,6 +418,7 @@ TEMPLATES = {
             "folio.view",
             "folio.post",
             "folio.transfer",
+            "room_issue.report",
             "room.view",
             "invoice.create",
             ("invoice.discount", NEEDS_APPROVAL),
@@ -462,7 +467,20 @@ TEMPLATES = {
             "customer.create",
         ],
     ),
-    "technicien": ("Technicien", ["work_order.create", "work_order.close"]),
+    "technicien": ("Technicien", ["work_order.create", "work_order.close", "room_issue.resolve"]),
+    "gouvernante": (
+        "Gouvernante",
+        [
+            "housekeeping.manage",
+            "housekeeping.execute",
+            "room_issue.report",
+            "room_issue.resolve",
+            "room.view",
+            "room.block",
+        ],
+    ),
+    # Ni folio ni identité du client (RG-HSK-04).
+    "femme_de_chambre": ("Femme de chambre", ["housekeeping.execute", "room_issue.report"]),
 }
 
 

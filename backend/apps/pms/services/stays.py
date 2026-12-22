@@ -189,8 +189,7 @@ def change_room(
         reservation.room, reservation.room_from = room, since
         reservation.version += 1
         reservations.save(reservation)
-        old_room.cleanliness = Room.Cleanliness.DIRTY
-        old_room.save(update_fields=["cleanliness", "updated_at"])
+        rooms.set_cleanliness(old_room, Room.Cleanliness.DIRTY, reason="Changement de chambre")
         audit.record(
             "stay.change_room",
             reservation,
@@ -296,8 +295,7 @@ def check_out(
         stay.checked_out_at, stay.checked_out_by_id = timezone.now(), user_id
         stay.save()
         room = reservation.room
-        room.cleanliness = Room.Cleanliness.DIRTY
-        room.save(update_fields=["cleanliness", "updated_at"])
+        rooms.set_cleanliness(room, Room.Cleanliness.DIRTY, reason="Départ")
         audit.record(
             "stay.check_out",
             reservation,

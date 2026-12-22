@@ -333,3 +333,27 @@ test('les listes du jour comptent les arrivées et montrent le refus d’arrivé
   expect((await screen.findByRole('alert')).textContent).toBe('Enregistrez d’abord une pièce d’identité.')
   expect(screen.getByRole('link', { name: "Enregistrer la pièce d'identité du client" })).toBeTruthy()
 })
+
+test('la femme de chambre voit ses tâches, ne commence pas une chambre « ne pas déranger »', async () => {
+  const here = {
+    ...context(),
+    establishment: { id: 'e1', permissions: ['housekeeping.execute', 'room_issue.report'], modules: { pms: 'actif' } },
+  }
+  const task = {
+    id: 't1', day: '2030-01-01', room_id: 'r1', room_number: '102', floor: '1', room_type_code: 'DBL',
+    cleanliness: 'sale', reason: 'recouche', priority: 20, status: 'a_faire', assignee_id: 'm1',
+    assignee_name: 'Awa', started_at: null, finished_at: null, requests: 'Oreiller ferme',
+    service_request: 'ne_pas_deranger',
+  }
+  open('/mes-taches', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context()],
+    'GET /api/v1/me/context @e1': [200, here],
+    'GET /api/v1/pms/housekeeping/my-tasks @e1': [200, [task]],
+  })
+  fireEvent.change(await screen.findByLabelText('Établissement actif'), { target: { value: 'e1' } })
+  expect(await screen.findByText('Chambre 102')).toBeTruthy()
+  expect(screen.getByText('Consignes : Oreiller ferme')).toBeTruthy()
+  expect((screen.getByRole('button', { name: 'Commencé' }) as HTMLButtonElement).disabled).toBe(true)
+  expect(screen.getByRole('button', { name: 'Le client accepte le ménage' })).toBeTruthy()
+})

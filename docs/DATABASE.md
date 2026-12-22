@@ -206,11 +206,14 @@ Contraintes notables :
 | `pms_supplement` | Supplément adulte, enfant (tranches d'âge) ou lit, général ou par type | → roomtype |
 | `pms_stayrestriction` | Séjour minimal, arrivée ou départ interdit, sur une période | → rateplan, → roomtype |
 | `pms_reservation` | Réservation : numéro, dates, personnes, statut, option, totaux, règles copiées, acompte demandé, pénalité, dérogation, clé d'idempotence, version | → establishment, → socle_customer (client, apporteur), → roomtype, → room, → rateplan, → bookingsource, → socle_invoice (pénalité) |
-| `pms_stay` | Séjour : arrivée et départ réels, par qui | → reservation (unique), → establishment |
+| `pms_stay` | Séjour : arrivée et départ réels, par qui, souhait de ménage (à nettoyer, ne pas déranger) | → reservation (unique), → establishment |
 | `pms_stayroom` | Chambre d'un séjour sur une période (fin exclue), motif du changement | → stay, → room |
 | `pms_occupant` | Personne logée (client principal ou accompagnant) | → stay, → socle_customer |
 | `pms_folio` | Folio d'un séjour : payeur, routage, état, facture du Socle | → stay, → socle_customer, → socle_invoice |
 | `pms_charge` | Charge immuable : journée, sorte, origine, référence, montants et taxes copiés, charge inversée, motif | → stay, → folio, → charge |
+| `pms_cleanlinessevent` | Trace d'un changement de propreté : avant, après, motif | → room |
+| `pms_housekeepingtask` | Tâche de ménage d'une chambre un jour : motif, priorité, personne, état, heures | → establishment, → room, → core_membership |
+| `pms_roomissue` | Panne signalée : description, bloquante, mise hors service, état, résolution | → room, → roomblock |
 | `pms_reservationnight` | Prix copié d'une nuit : tarif, suppléments, remise, hors taxe, taxes, total | → reservation |
 
 Contraintes d'exclusion (`btree_gist`) : une chambre n'a qu'un type par nuit
@@ -222,7 +225,8 @@ et par type (index uniques partiels). Une chambre n'est jamais attribuée à deu
 actives (option, confirmée, arrivée) sur une même nuit (`reservation_room_no_overlap`, à partir
 de `room_from`, date depuis laquelle la réservation tient sa chambre) ; jamais deux séjours dans
 une chambre la même nuit, historique compris (`stay_room_no_overlap`) ; une charge postée ne se modifie ni ne se supprime
-(déclencheur `charge_immutable`), une nuitée par séjour et par nuit (`charge_night_once`) ;
+(déclencheur `charge_immutable`), une nuitée par séjour et par nuit (`charge_night_once`) ; une
+tâche de ménage par chambre et par jour (`housekeeping_task_once`) ;
 numéro et clé d'idempotence uniques.
 
 ## Migrations
