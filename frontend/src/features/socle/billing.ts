@@ -1,11 +1,9 @@
 import { ApiError, request } from '@/api/client'
 
-/** Ouvre un PDF servi par l'API : il faut les en-têtes du contexte, pas un simple lien. */
-export async function openPdf(
-  path: string,
-  context: { organisationId: string; establishmentId: string | null },
-  body?: unknown,
-) {
+type Context = { organisationId: string; establishmentId: string | null }
+
+/** Fichier servi par l'API : il faut les en-têtes du contexte, pas un simple lien. */
+async function fetchFile(path: string, context: Context, body?: unknown) {
   const csrf = /(?:^|; )csrftoken=([^;]+)/.exec(document.cookie)?.[1] ?? ''
   if (body !== undefined && !csrf) await request('auth/csrf')
   const headers: Record<string, string> = { 'X-Organisation-Id': context.organisationId }
@@ -21,9 +19,23 @@ export async function openPdf(
   })
   if (!response.ok) {
     const data = await response.json().catch(() => ({}))
-    throw new Error(data.message ?? 'PDF indisponible')
+    throw new ApiError(response.status, data.code ?? 'ERREUR', data.message ?? '', data.fields, data)
   }
+  return response
+}
+
+export async function openPdf(path: string, context: Context, body?: unknown) {
+  const response = await fetchFile(path, context, body)
   window.open(URL.createObjectURL(await response.blob()), '_blank')
+}
+
+/** Enregistre un fichier sous le nom donné par l'API. */
+export async function download(path: string, context: Context) {
+  const response = await fetchFile(path, context)
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(await response.blob())
+  link.download = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') ?? '')?.[1] ?? 'export.xlsx'
+  link.click()
 }
 
 /** Montant avec sa devise, toujours (principes communs des écrans, section 10). */

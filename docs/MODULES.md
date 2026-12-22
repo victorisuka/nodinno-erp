@@ -103,6 +103,7 @@ Services exposés aux modules :
 - `services/documents.py` : `letterhead` (mentions légales et modèle d'un document de module).
 - `services/languages.py` : langue des documents remis au client, `code`, `of`, `say`, `day` (décisions 0036 et 0037).
 - `services/cash_reports.py` : `report`, rapport de caisse d'une session fermée (décision 0039).
+- `services/exports.py` : `invoices`, `receipts`, `cash_sessions`, classeurs d'une période ; écrits par `core/services/spreadsheet.py` (décision 0040).
 - `services/statements.py` : relevé de compte client, `accounts` (écran) et `document` (PDF) (décision 0038).
 - `services/reminders.py` : relances (`overview`, `prepare`, `create`, `pause`, `resume`, `retry`),
   décision 0028 ; tâches `redispatch_reminders` (chaque minute) et `notify_due_reminders`
@@ -151,7 +152,7 @@ calcul unique du prix, et `violations`) ; `services/availability.py` (`nightly`,
 `correct`, `transfer`, `balance`, `invoice`, `settle_for_departure`) ;
 `services/housekeeping.py` (`plan`, `propose`, `start`, `finish`, `inspect`, `report`, `resolve`,
 `board`) ; `rooms.set_cleanliness` (propreté tracée) ; `rooms.today` (date d'exploitation, avancée
-par la clôture) ; `services/closing.py` (`checks`, `close`, `figures`, `period`, `balances`,
+par la clôture) ; `services/exports.py` (`operations`, classeur du rapport, décision 0040) ; `services/closing.py` (`checks`, `close`, `figures`, `period`, `balances`,
 `remind`) ; `services/agencies.py` (`save_agency`, `sync`, `settle`, `by_source`),
 `services/credit.py` (`situation`, `check`, `covers`), `services/groups.py` (`create`, `add_rooms`,
 `set_rooming`, `cancel_rooms`, `check_in_batch`), `services/waitlist.py` (`add`, `scan`,

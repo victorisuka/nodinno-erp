@@ -4619,6 +4619,43 @@ paths:
                 items:
                   $ref: '#/components/schemas/BalanceRow'
           description: ''
+  /api/v1/pms/reports/export:
+    get:
+      operationId: pms_reports_export_retrieve
+      description: Les mêmes rapports dans un classeur (décision 0040).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/pms/reports/no-shows:
     get:
       operationId: pms_reports_no_shows_list
@@ -9931,6 +9968,117 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Exemption'
+          description: ''
+  /api/v1/socle/exports/cash-sessions:
+    get:
+      operationId: socle_exports_cash_sessions_retrieve
+      description: Une période, un classeur ; la permission est celle de l'écran correspondant.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/socle/exports/invoices:
+    get:
+      operationId: socle_exports_invoices_retrieve
+      description: Une période, un classeur ; la permission est celle de l'écran correspondant.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/socle/exports/payments:
+    get:
+      operationId: socle_exports_payments_retrieve
+      description: Une période, un classeur ; la permission est celle de l'écran correspondant.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/v1/socle/gift-cards:
     get:

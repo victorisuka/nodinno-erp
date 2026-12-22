@@ -925,6 +925,16 @@
     "mainCurrency": "Devise principale",
     "otherCurrencies": "Autres devises acceptées (séparées par des virgules)"
   },
+  "export": {
+    "title": "Exporter vers un tableur",
+    "excel": "Télécharger (Excel)",
+    "pending": "Préparation…",
+    "from": "Du",
+    "to": "Au",
+    "invoices": "Factures et avoirs émis sur la période, avec le détail des taxes et des lignes. Les avoirs sont en négatif.",
+    "payments": "Encaissements reçus sur la période, remboursements et affectations aux factures.",
+    "cash": "Sessions de caisse fermées sur la période, avec tous leurs mouvements."
+  },
   "giftCards": {
     "intro": "La vente d'un bon est un encaissement qui crée une dette envers le porteur ; son usage se fait comme moyen de paiement « bon cadeau ».",
     "sell": "Vendre un bon",

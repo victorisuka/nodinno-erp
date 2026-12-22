@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import cash_views as till
+from . import export_views as tables
 from . import invoice_views as billing
 from . import merge_views as merging
 from . import payment_views as cash
@@ -147,6 +148,9 @@ urlpatterns = [
     path(
         "cash-registers/<uuid:pk>/sessions", till.OpenSessionView.as_view(), name="socle-cash-open"
     ),
+    path("exports/invoices", tables.InvoiceExportView.as_view(), name="socle-export-invoices"),
+    path("exports/payments", tables.PaymentExportView.as_view(), name="socle-export-payments"),
+    path("exports/cash-sessions", tables.CashExportView.as_view(), name="socle-export-cash"),
     path("cash-sessions", till.SessionListView.as_view(), name="socle-cash-session-list"),
     path(
         "cash-sessions/current",

@@ -33,6 +33,6 @@
 | Sujet | Lot |
 |---|---|
 | Rapport par source et commissions | P-L9 |
-| Exports (tableur) des rapports | à planifier |
+| Exports (tableur) des rapports | fait : 0040 |
 | Corrections de nuitées dans le revenu figé : elles comptent dans les charges du jour où elles sont faites, pas dans le revenu de la nuit d'origine | — |
 | Un départ le jour même de l'arrivée compte une nuit (départ au lendemain) | — |

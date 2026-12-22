@@ -6,6 +6,7 @@ import { Button, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { amount, openPdf } from './billing'
+import { ExportPanel } from './ExportPanel'
 
 type Register = components['schemas']['CashRegister']
 type Session = components['schemas']['CashSession']
@@ -295,6 +296,7 @@ export function CashValidationPage() {
         ))}
       </ul>
       <RecentSessions status="validee" title={t('cash.validated')} />
+      <ExportPanel path="socle/exports/cash-sessions" info={t('export.cash')} />
     </AdminPage>
   )
 }

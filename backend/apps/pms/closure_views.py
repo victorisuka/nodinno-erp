@@ -6,8 +6,10 @@ from drf_spectacular.utils import OpenApiParameter, OpenApiTypes, extend_schema
 from rest_framework import serializers
 from rest_framework.response import Response
 
+from apps.core import downloads
+
 from .models import Closure
-from .services import closing, rooms
+from .services import closing, exports, rooms
 from .views import PmsView, headers
 
 
@@ -189,3 +191,16 @@ class NoShowReportView(PmsView):
         start, end = _range(self, request)
         rows = closing.no_shows(self.establishment_id, start, end)
         return Response(NoShowSerializer(rows, many=True).data)
+
+
+@headers
+class ReportExportView(PmsView):
+    """Les mêmes rapports dans un classeur (décision 0040)."""
+
+    required = {"GET": "report.view"}
+
+    @extend_schema(parameters=downloads.PERIOD, responses=downloads.RESPONSES)
+    def get(self, request):
+        yesterday = rooms.today(self.establishment_id) - datetime.timedelta(days=1)
+        made = exports.operations(self.establishment_id, *downloads.period(request, yesterday))
+        return downloads.workbook(made["name"], made["content"])

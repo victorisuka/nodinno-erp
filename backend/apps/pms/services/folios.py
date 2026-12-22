@@ -16,6 +16,7 @@ from django.utils import timezone
 
 from apps.core.errors_identity import Refused
 from apps.core.services import audit, domain_events, events, parameters
+from apps.socle.models import Tax
 from apps.socle.services import customers, invoices, languages, money, payments, taxes
 
 from ..models import Charge, Folio, Reservation, ReservationGroup, Stay
@@ -35,12 +36,16 @@ TIME_SUPPLEMENTS = {
 
 
 def _taxes(rows) -> list[dict]:
+    """Taxes figées sur la ligne. Une nuit réservée avant la décision 0040 n'a ni type ni mode :
+    ils viennent de la taxe, où ils ne changent jamais."""
+    missing = [t["code"] for t in rows if not t.get("kind") or not t.get("mode")]
+    known = {t.code: t for t in Tax.objects.filter(code__in=missing)} if missing else {}
     return [
         {
             "code": t["code"],
             "name": t["name"],
-            "kind": t.get("kind", ""),
-            "mode": t.get("mode", ""),
+            "kind": t.get("kind") or getattr(known.get(t["code"]), "kind", ""),
+            "mode": t.get("mode") or getattr(known.get(t["code"]), "mode", ""),
             "rate": str(t["rate"]),
             "amount": str(t["amount"]),
         }

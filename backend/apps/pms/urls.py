@@ -144,6 +144,7 @@ urlpatterns = [
     path("closure/check", closure.ClosureCheckView.as_view(), name="pms-closure-check"),
     path("closures", closure.ClosureListView.as_view(), name="pms-closure-list"),
     path("reports/period", closure.PeriodReportView.as_view(), name="pms-report-period"),
+    path("reports/export", closure.ReportExportView.as_view(), name="pms-report-export"),
     path("reports/balances", closure.BalancesReportView.as_view(), name="pms-report-balances"),
     path("reports/no-shows", closure.NoShowReportView.as_view(), name="pms-report-no-shows"),
     path("agencies", partner.AgencyListView.as_view(), name="pms-agency-list"),

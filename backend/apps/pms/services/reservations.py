@@ -208,21 +208,22 @@ def _write_nights(reservation, quote, keep=None) -> None:
                 "price": night.price,
                 "total_ht": night.total_ht,
                 "total": night.total,
-                "taxes": [
-                    {
-                        "code": t["code"],
-                        "name": t["name"],
-                        "rate": str(t["rate"]),
-                        "amount": str(t["amount"]),
-                    }
-                    for t in night.taxes
-                ],
+                "taxes": _taxes(night),
             }
         )
         ReservationNight.objects.create(reservation=reservation, date=night.date, **values)
         total_ht += Decimal(values["total_ht"])
         total += Decimal(values["total"])
     reservation.total_ht, reservation.total = total_ht, total
+
+
+def _taxes(night) -> list[dict]:
+    """Taxes figées avec la nuit, type et mode compris : la facture les reprend telles quelles."""
+    return [
+        {key: t[key] for key in ("code", "name", "kind", "mode")}
+        | {"rate": str(t["rate"]), "amount": str(t["amount"])}
+        for t in night.taxes
+    ]
 
 
 def add_nights(reservation, quote) -> None:
@@ -237,15 +238,7 @@ def add_nights(reservation, quote) -> None:
             price=night.price,
             total_ht=night.total_ht,
             total=night.total,
-            taxes=[
-                {
-                    "code": t["code"],
-                    "name": t["name"],
-                    "rate": str(t["rate"]),
-                    "amount": str(t["amount"]),
-                }
-                for t in night.taxes
-            ],
+            taxes=_taxes(night),
         )
     retotal(reservation)
 

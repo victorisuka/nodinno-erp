@@ -9,7 +9,7 @@ from django.db import DatabaseError, transaction
 from apps.core.context import tenant_context
 from apps.core.models import Notification
 from apps.pms.models import Charge, Closure, HousekeepingTask
-from apps.pms.services import closing, folios, reservations, rooms, stays
+from apps.pms.services import closing, exports, folios, reservations, rooms, stays
 from apps.socle.services import cash, customers
 
 from .test_reservations import book, held, prepare, refused
@@ -136,6 +136,33 @@ def test_period_report_adds_up_the_frozen_days(h, monkeypatch):
     assert report["by_type"] == [{"code": "DBL", "rooms": 4, "revenue": "320.00"}]
     balances = closing.balances(h["eid"])
     assert [row["balance"] for row in balances] == ["185.60", "185.60"]
+
+
+def test_the_workbook_repeats_the_reports(h):
+    staying(h, nights=3)
+    closing.close(h["eid"])
+    made = exports.operations(h["eid"], h["start"], h["start"])
+    sheets = {sheet.name: sheet.rows for sheet in made["sheets"]}
+    (day,) = sheets["Journées"]
+    assert day[:4] == [h["start"], 3, 1, D("0.3333")] and day[5] == D("80.00")
+    assert sheets["Par type"] == [[h["start"], "DBL", 1, "USD", D("80.00")]]
+    assert sheets["Par famille"][0][3] == D("80.00")
+    assert [row[-1] for row in sheets["Soldes à ce jour"]] == [D("92.80")]
+    assert made["content"].startswith(b"PK")
+
+
+def test_an_invoiced_night_keeps_the_kind_of_its_tax(h):
+    new, old = book(h, offset=0, nights=1), book(h, offset=0, nights=1)
+    for night in old.nights.all():  # Réservée avant la correction.
+        night.taxes = [{k: t[k] for k in ("code", "name", "rate", "amount")} for t in night.taxes]
+        night.save()
+    for rank, reservation in enumerate((new, old)):
+        stays.check_in(reservation.pk, room_id=h["rooms"][rank].pk)
+    closing.close(h["eid"])
+    nights = Charge.objects.filter(origin=Charge.Origin.NIGHT)
+    assert [[(t["kind"], t["mode"]) for t in charge.taxes] for charge in nights] == [
+        [("pourcentage", "ajoutee")]
+    ] * 2
 
 
 def test_forgotten_closure_notifies_once(h, monkeypatch):

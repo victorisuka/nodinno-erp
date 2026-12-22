@@ -6,6 +6,7 @@ import { Badge, Button, ErrorMessage, Field, Form, type Tone } from '@/component
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { amount, openPdf } from './billing'
+import { ExportPanel } from './ExportPanel'
 import { PaymentForm } from './PaymentForm'
 
 type Row = components['schemas']['PaymentRow']
@@ -72,6 +73,7 @@ export function PaymentsPage() {
           <Button disabled={!list.data.next} onClick={() => setPage(page + 1)}>{t('common.next')}</Button>
         </div>
       )}
+      <ExportPanel path="socle/exports/payments" info={t('export.payments')} />
     </AdminPage>
   )
 }

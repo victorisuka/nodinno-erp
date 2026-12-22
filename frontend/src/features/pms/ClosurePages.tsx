@@ -7,6 +7,7 @@ import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/
 import { AdminPage } from '@/features/admin/shared'
 import { showDates } from '@/lib/dates'
 import { amount } from '@/features/socle/billing'
+import { ExportButton } from '@/features/socle/ExportPanel'
 
 type Schemas = components['schemas']
 type Check = Schemas['ClosureCheck']
@@ -120,6 +121,7 @@ export function ReportsPage() {
         <Field label={t('reports.from')} type="date" value={range.start} onChange={(e) => e.target.value && setRange({ ...range, start: e.target.value })} />
         <Field label={t('reports.to')} type="date" value={range.end} onChange={(e) => e.target.value && setRange({ ...range, end: e.target.value })} />
         <Button onClick={() => window.print()}>{t('stay.print')}</Button>
+        <ExportButton path={`pms/reports/export?from=${range.start}&to=${range.end}`} />
       </div>
       {p && p.days.length === 0 && <p>{t('reports.noClosure')}</p>}
       {p && p.days.length > 0 && (

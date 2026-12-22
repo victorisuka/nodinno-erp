@@ -6,6 +6,7 @@ import { Badge, Button, ErrorMessage, Field, type Tone } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { amount } from './billing'
+import { ExportPanel } from './ExportPanel'
 import { LinesEditor, type EditableLine } from './LinesEditor'
 
 type Row = components['schemas']['InvoiceRow']
@@ -84,6 +85,7 @@ export function InvoicesPage() {
           <Button disabled={!list.data.next} onClick={() => setPage(page + 1)}>{t('common.next')}</Button>
         </div>
       )}
+      <ExportPanel path="socle/exports/invoices" info={t('export.invoices')} />
       {continuity.data && continuity.data.length > 0 && (
         <section className="text-sm">
           <h2 className="font-medium">{t('invoices.continuity')}</h2>

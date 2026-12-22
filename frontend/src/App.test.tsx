@@ -641,3 +641,29 @@ test('le comptage de caisse additionne les coupures et les envoie en détail', a
     })
   })
 })
+
+test('les factures d’une période se téléchargent pour un tableur', async () => {
+  const here = {
+    ...context(),
+    establishment: { id: 'e1', permissions: ['invoice.view'], modules: { socle: 'actif' } },
+  }
+  URL.createObjectURL = () => 'blob:essai'
+  const clicked = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)
+  open('/factures', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context()],
+    'GET /api/v1/me/context @e1': [200, here],
+    'GET /api/v1/socle/invoices?status=&kind=&q=&page=1 @e1': [200, { count: 0, next: null, results: [] }],
+    'GET /api/v1/socle/exports/invoices?from=2026-01-01&to=2026-01-31 @e1': [200, {}],
+    'GET /api/v1/socle/exports/invoices?from=2020-01-01&to=2026-01-31 @e1': [409, { code: 'EXPORT_TROP_GRAND', message: 'Période trop longue' }],
+  })
+  fireEvent.change(await screen.findByLabelText('Établissement actif'), { target: { value: 'e1' } })
+  fireEvent.change(await screen.findByLabelText('Du'), { target: { value: '2026-01-01' } })
+  fireEvent.change(screen.getByLabelText('Au'), { target: { value: '2026-01-31' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Télécharger (Excel)' }))
+  await vi.waitFor(() => expect(clicked).toHaveBeenCalledOnce())
+  fireEvent.change(screen.getByLabelText('Du'), { target: { value: '2020-01-01' } })
+  fireEvent.click(await screen.findByRole('button', { name: 'Télécharger (Excel)' }))
+  expect(await screen.findByText(/Période trop longue/)).toBeTruthy()
+  clicked.mockRestore()
+})

@@ -50,6 +50,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0037](decisions/0037-preenregistrement-relances-anglais.md) | Pré-enregistrement et relances en anglais | Le lien porte la langue, le client peut la changer ; lettre de relance entièrement en anglais ; interface du personnel en français |
 | [0038](decisions/0038-socle-releve-compte.md) | Relevé de compte client | Par devise et par période, solde égal à celui du compte ; règlements pour un autre client ou dans une autre devise visibles ; rien n'est conservé |
 | [0039](decisions/0039-socle-rapport-caisse.md) | Rapport de caisse | Comptage par coupure ; rapport PDF à signer, une fois la session fermée ; `cash.validate` suffit pour lire les sessions |
+| [0040](decisions/0040-exports-tableur.md) | Exports vers un tableur | Classeurs .xlsx par période (factures, encaissements, caisses, exploitation), sans dépendance ni nouvelle permission, tracés dans l'audit |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

@@ -1,5 +1,7 @@
 """Accès croisé par l'API (RG-TEN-01 à RG-TEN-05)."""
 
+import io
+import zipfile
 from datetime import timedelta
 from uuid import uuid4
 
@@ -605,6 +607,7 @@ CLIENT_ROUTES = {
     "pms-closure-check": (None, {"get": None}),
     "pms-closure-list": (None, {"get": None, "post": None}),
     "pms-report-period": (None, {"get": None}),
+    "pms-report-export": (None, {"get": None}),
     "pms-report-balances": (None, {"get": None}),
     "pms-report-no-shows": (None, {"get": None}),
     "pms-agency-list": (None, {"get": None, "post": None}),
@@ -679,6 +682,9 @@ CLIENT_ROUTES = {
     "socle-cash-register-list": (None, {"get": None, "post": None}),
     "socle-cash-register": (REGISTER, {"patch": {"name": "x"}}),
     "socle-cash-open": (REGISTER, {"post": {}}),
+    "socle-export-invoices": (None, {"get": None}),
+    "socle-export-payments": (None, {"get": None}),
+    "socle-export-cash": (None, {"get": None}),
     "socle-cash-session-list": (None, {"get": None}),
     "socle-cash-session-current": (None, {"get": None}),
     "socle-cash-session": (CASH_SESSION, {"get": None}),
@@ -838,7 +844,11 @@ def test_own_data_only(client, tenants, name):
     client.force_login(alpha.user)
     response = client.get(url_for(name, alpha), headers=headers_for(alpha))
     assert response.status_code in (200, 204), response.content  # 204 : rien à montrer.
-    body = response.content.decode(errors="replace")  # Un PDF est binaire.
+    body = response.content
+    if body.startswith(b"PK"):  # Un classeur est un ZIP : on lit ses feuilles.
+        with zipfile.ZipFile(io.BytesIO(body)) as archive:
+            body = b"".join(archive.read(name) for name in archive.namelist())
+    body = body.decode(errors="replace")  # Un PDF est binaire.
     assert "BETA" not in body
     for foreign in (
         beta.entity,
