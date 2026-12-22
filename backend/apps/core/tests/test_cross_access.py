@@ -320,6 +320,26 @@ def CONFIRMATION(tenant):  # noqa: N802
         return [confirmations.produce(reservation_id).pk]
 
 
+def REMINDER(tenant):  # noqa: N802
+    from datetime import date
+
+    from apps.core.services import files
+    from apps.socle.models import Reminder
+
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        return [
+            Reminder.objects.create(
+                establishment=tenant.establishment,
+                customer=tenant.customer,
+                level=1,
+                day=date(2026, 1, 1),
+                content={"totals": [], "lines": []},
+                document=files.store(b"%PDF", name="r.pdf", content_type="application/pdf"),
+                status="remise",
+            ).pk
+        ]
+
+
 def TASK(tenant):  # noqa: N802
     from apps.pms.models import Room
     from apps.pms.services import housekeeping, rooms
@@ -638,6 +658,12 @@ CLIENT_ROUTES = {
     "socle-gift-card": (GIFT_CARD, {"get": None}),
     "socle-customer-account": ("customer", {"get": None}),
     "socle-customer-statement": ("customer", {"get": None}),
+    "socle-overdue": (None, {"get": None}),
+    "socle-reminder-list": (None, {"get": None, "post": None}),
+    "socle-reminder-preview": (None, {"post": None}),
+    "socle-reminder-pdf": (REMINDER, {"get": None}),
+    "socle-reminder-retry": (REMINDER, {"post": {}}),
+    "socle-reminder-pause": ("invoice", {"post": {"reason": "x"}, "delete": {}}),
     "socle-invoice-list": (None, {"get": None, "post": None}),
     "socle-invoice-continuity": (None, {"get": None}),
     "socle-invoice": ("invoice", {"get": None, "patch": {"version": 1}, "delete": {}}),

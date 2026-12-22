@@ -48,6 +48,8 @@ MANIFEST = Manifest(
         *declare(SHARED, ESTABLISHMENT, "gift_card", "manage"),
         # Rapprochement avec les relevés (lot L7).
         *declare(SHARED, ESTABLISHMENT, "payment", "reconcile", ("reconcile",)),
+        # Relances des factures échues : préparées par le logiciel, envoyées par une personne.
+        *declare(SHARED, ESTABLISHMENT, "reminder", "send"),
         *declare(SHARED, ESTABLISHMENT, "payment_method", "manage", ("manage",)),
         *declare(SHARED, ORGANISATION, "tax", "manage", sensitive=("manage",)),
         *declare(SHARED, ORGANISATION, "currency", "manage", sensitive=("manage",)),
@@ -63,6 +65,7 @@ MANIFEST = Manifest(
         Menu("menu.socle.cashValidation", "/caisses-a-valider", "cash.validate", 36),
         Menu("menu.socle.giftCards", "/bons-cadeaux", "gift_card.manage", 40),
         Menu("menu.socle.reconciliation", "/rapprochement", "payment.reconcile", 45),
+        Menu("menu.socle.reminders", "/relances", "reminder.send", 27),
         Menu("menu.socle.duplicates", "/clients/doublons", "customer.merge", 15),
         Menu("menu.socle.templates", "/modeles-documents", "document_template.manage", 70),
         Menu("menu.socle.taxes", "/taxes", "tax.manage", 80),
@@ -77,6 +80,27 @@ MANIFEST = Manifest(
             30,
             (PLATFORM_LEVEL, ORGANISATION_LEVEL),
             minimum=0,
+            maximum=365,
+        ),
+        # Relances : jours après l'échéance avant la première, puis entre deux.
+        Setting(
+            "socle.reminder_first_days",
+            SHARED,
+            "settings.reminderFirstDays",
+            "integer",
+            3,
+            (PLATFORM_LEVEL, ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+            minimum=1,
+            maximum=365,
+        ),
+        Setting(
+            "socle.reminder_interval_days",
+            SHARED,
+            "settings.reminderIntervalDays",
+            "integer",
+            15,
+            (PLATFORM_LEVEL, ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+            minimum=1,
             maximum=365,
         ),
         # Au-delà, en devise principale, un remboursement attend l'accord d'un responsable.

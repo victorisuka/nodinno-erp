@@ -577,7 +577,7 @@ def merge(keep_id, drop_id, *, choices=None) -> Customer:
     encaissements, bons, contacts, adresses, pièces et exonérations passent à la fiche
     conservée ; les pièces émises gardent le nom figé à leur émission (RG-CLI-05).
     """
-    from ..models import GiftCard, Invoice, Payment, TaxExemption
+    from ..models import GiftCard, Invoice, Payment, Reminder, TaxExemption
 
     choices = choices or {}
     unknown = set(choices) - set(MERGE_FIELDS)
@@ -637,6 +637,7 @@ def merge(keep_id, drop_id, *, choices=None) -> Customer:
             "invoices": Invoice.objects.filter(customer=drop).update(customer=keep),
             "payments": Payment.objects.filter(customer=drop).update(customer=keep),
             "gift_cards": GiftCard.objects.filter(customer=drop).update(customer=keep),
+            "reminders": Reminder.objects.filter(customer=drop).update(customer=keep),
         }
         for handler in MERGE_HANDLERS:
             handler(keep, drop)

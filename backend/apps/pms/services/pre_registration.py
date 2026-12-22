@@ -16,13 +16,13 @@ from django.utils import timezone
 from apps.core.context import lookup, tenant_context
 from apps.core.errors_identity import InvalidLink, Refused
 from apps.core.models import Establishment, Organisation
-from apps.core.services import audit, events, mail, mfa, modules
+from apps.core.services import audit, events, mail, mfa, modules, notifications
 from apps.core.services.tokens import digest, new_token
 from apps.socle.models import Customer
 from apps.socle.services import customers
 
 from ..models import PreRegistration, Reservation
-from . import alerts, rooms
+from . import rooms
 
 Status = PreRegistration.Status
 OPEN = (Status.SENT, Status.SUBMITTED)
@@ -132,7 +132,7 @@ def submit(token, data) -> None:
         row.save()
         audit.record("pre_registration.submit", reservation, after={"status": row.status})
         if first:
-            alerts.notify_holders(
+            notifications.notify_holders(
                 "stay.check_in",
                 reservation.establishment_id,
                 "pre_registration.received",

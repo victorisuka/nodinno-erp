@@ -9,10 +9,10 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.core.errors_identity import Refused
-from apps.core.services import audit, events
+from apps.core.services import audit, events, notifications
 
 from ..models import RoomType, WaitlistEntry
-from . import alerts, availability, reservations, rooms
+from . import availability, reservations, rooms
 
 Status = WaitlistEntry.Status
 
@@ -77,7 +77,7 @@ def scan(establishment_id) -> int:
         available = free(entry) > 0
         if available and entry.alerted_at is None:
             entry.alerted_at = timezone.now()
-            alerts.notify_holders(
+            notifications.notify_holders(
                 "reservation.create",
                 establishment_id,
                 "waitlist.available",

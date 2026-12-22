@@ -302,3 +302,95 @@ def render_receipt(payment) -> bytes:
     story.append(Paragraph("Ce reçu atteste la réception du paiement.", small))
     document.build(story)
     return buffer.getvalue()
+
+
+def render_reminder(content: dict, letterhead: dict) -> bytes:
+    """Lettre de relance : factures échues et restant dû, par devise."""
+    content, legal, template = map(_plain, (content, letterhead["legal"], letterhead["template"]))
+    styles = getSampleStyleSheet()
+    body = styles["BodyText"]
+    small = body.clone("small", fontSize=8, leading=10)
+    colour = colors.HexColor(template.get("color") or "#1f2937")
+    buffer = io.BytesIO()
+    document = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+        topMargin=16 * mm,
+        bottomMargin=16 * mm,
+        title=content["title"],
+    )
+
+    def day(value):
+        return "/".join(reversed(value.split("-")))
+
+    hotel, customer = content["hotel"], content["customer"]
+    contact = " · ".join(v for v in (hotel["phone"], hotel["email"]) if v)
+    sender = [f'<font size="14"><b>{hotel["name"]}</b></font>', hotel["address"], contact]
+    story = [Paragraph("<br/>".join(v for v in sender if v), body)]
+    if template.get("header"):
+        story.append(Paragraph(template["header"].replace("\n", "<br/>"), small))
+    story += [
+        Spacer(1, 6 * mm),
+        Paragraph(f"<b>{customer['name']}</b><br/>Client {customer['number']}", body),
+        Spacer(1, 6 * mm),
+        Paragraph(
+            f'<font color="{colour.hexval()}" size="16"><b>{content["title"]}</b></font>', body
+        ),
+        Spacer(1, 2 * mm),
+        Paragraph(f"Le {day(content['day'])}", body),
+        Spacer(1, 4 * mm),
+        Paragraph(content["message"].replace("\n", "<br/>"), body),
+        Spacer(1, 4 * mm),
+    ]
+    rows = [["Facture", "Émise le", "Échue le", "Retard", "Montant", "Reste dû"]]
+    for line in content["lines"]:
+        plural = "s" if line["late"] > 1 else ""
+        rows.append(
+            [
+                line["number"],
+                day(line["issued"]),
+                day(line["due"]),
+                f"{line['late']} jour{plural}",
+                _amount(line["total"], line["currency"]),
+                _amount(line["balance"], line["currency"]),
+            ]
+        )
+    for total in content["totals"]:
+        rows.append(
+            ["Total restant dû", "", "", "", "", _amount(total["amount"], total["currency"])]
+        )
+    count = len(content["totals"])
+    table = Table(rows, colWidths=[w * mm for w in (44, 22, 22, 20, 33, 33)], repeatRows=1)
+    table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colour),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("ALIGN", (3, 0), (-1, -1), "RIGHT"),
+                ("LINEBELOW", (0, 1), (-1, -1), 0.25, colors.lightgrey),
+                ("FONTNAME", (0, -count), (-1, -1), "Helvetica-Bold"),
+            ]
+        )
+    )
+    story += [
+        table,
+        Spacer(1, 6 * mm),
+        Paragraph(
+            "Si votre règlement a croisé ce courrier, merci de ne pas en tenir compte.", body
+        ),
+        Spacer(1, 4 * mm),
+    ]
+    for key in ("bank_details", "conditions", "thanks", "footer"):
+        if template.get(key):
+            story += [Paragraph(template[key].replace("\n", "<br/>"), small), Spacer(1, 2 * mm)]
+    issuer = [
+        f"{legal.get('legal_name', '')} – {legal.get('legal_form', '')}",
+        legal.get("address"),
+    ]
+    issuer += [f"{i.get('type')} : {i.get('value')}" for i in legal.get("identifiers", [])]
+    story.append(Paragraph(" · ".join(v for v in issuer if v), small))
+    document.build(story)
+    return buffer.getvalue()

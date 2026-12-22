@@ -5,6 +5,7 @@ from . import invoice_views as billing
 from . import merge_views as merging
 from . import payment_views as cash
 from . import reconciliation_views as matching
+from . import reminder_views as reminder
 from . import settings_views as config
 from . import views
 
@@ -204,4 +205,20 @@ urlpatterns = [
         name="socle-invoice-split-preview",
     ),
     path("invoices/<uuid:pk>/split", billing.SplitIssueView.as_view(), name="socle-invoice-split"),
+    path("reminders/overdue", reminder.OverdueView.as_view(), name="socle-overdue"),
+    path("reminders", reminder.ReminderListView.as_view(), name="socle-reminder-list"),
+    path(
+        "reminders/preview", reminder.ReminderPreviewView.as_view(), name="socle-reminder-preview"
+    ),
+    path("reminders/<uuid:pk>/pdf", reminder.ReminderPdfView.as_view(), name="socle-reminder-pdf"),
+    path(
+        "reminders/<uuid:pk>/retry",
+        reminder.ReminderRetryView.as_view(),
+        name="socle-reminder-retry",
+    ),
+    path(
+        "invoices/<uuid:pk>/reminder-pause",
+        reminder.PauseView.as_view(),
+        name="socle-reminder-pause",
+    ),
 ]

@@ -381,6 +381,7 @@ _DIRECTOR = [
     "report.view",
     "agency.manage",
     "credit.override",
+    "reminder.send",
     "watchlist.view",
     "watchlist.manage",
     "lost_item.view",
@@ -411,8 +412,8 @@ _DIRECTOR = [
 # 11 : réservations (dérogation et sur-réservation pour le Directeur) ; 12 : arrivée et départ ;
 # 13 : folio et départ non soldé ; 14 : ménage (Gouvernante, Femme de chambre) ;
 # 15 : clôture de journée et rapports ; 16 : agences et plafond de crédit ;
-# 17 : vigilance et objets trouvés.
-TEMPLATE_VERSION = 17
+# 17 : vigilance et objets trouvés ; 18 : relances.
+TEMPLATE_VERSION = 18
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -452,6 +453,7 @@ TEMPLATES = {
             "audit.view",
             "report.view",
             "agency.manage",
+            "reminder.send",
             "invoice.create",
             "invoice.cancel",
             "customer.view",

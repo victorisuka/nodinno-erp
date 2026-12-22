@@ -10108,6 +10108,72 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/v1/socle/invoices/{id}/reminder-pause:
+    post:
+      operationId: socle_invoices_reminder_pause_create
+      description: Suspend les relances d'une facture contestée ; DELETE les reprend.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PauseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PauseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PauseInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+    delete:
+      operationId: socle_invoices_reminder_pause_destroy
+      description: Suspend les relances d'une facture contestée ; DELETE les reprend.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/socle/invoices/{id}/split:
     post:
       operationId: socle_invoices_split_create
@@ -10900,6 +10966,233 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RefundRequest'
+          description: ''
+  /api/v1/socle/reminders:
+    get:
+      operationId: socle_reminders_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: customer
+        schema:
+          type: string
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reminder'
+          description: ''
+    post:
+      operationId: socle_reminders_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReminderInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReminderInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReminderInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reminder'
+          description: ''
+  /api/v1/socle/reminders/{id}/pdf:
+    get:
+      operationId: socle_reminders_pdf_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/socle/reminders/{id}/retry:
+    post:
+      operationId: socle_reminders_retry_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reminder'
+          description: ''
+  /api/v1/socle/reminders/overdue:
+    get:
+      operationId: socle_reminders_overdue_retrieve
+      description: Clients qui ont des factures échues, ceux à relancer d'abord.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReminderMessages'
+          description: ''
+  /api/v1/socle/reminders/preview:
+    post:
+      operationId: socle_reminders_preview_create
+      description: La lettre telle qu'elle partirait, sans rien enregistrer.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReminderPreviewInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReminderPreviewInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReminderPreviewInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/v1/socle/sales-families:
     get:
@@ -14641,11 +14934,13 @@ components:
       - facture
       - avoir
       - confirmation
+      - relance
       type: string
       description: |-
         * `facture` - Invoice
         * `avoir` - Credit Note
         * `confirmation` - Confirmation de réservation
+        * `relance` - Relance
     Document:
       type: object
       properties:
@@ -16588,6 +16883,17 @@ components:
       - compatible
       - state
       - subscribed
+    Money:
+      type: object
+      properties:
+        currency:
+          type: string
+        amount:
+          type: string
+          readOnly: true
+      required:
+      - amount
+      - currency
     MoveInput:
       type: object
       properties:
@@ -16978,6 +17284,93 @@ components:
         * `active` - Active
         * `suspendue` - Suspended
         * `resiliee` - Terminated
+    OverdueCustomer:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        customer_name:
+          type: string
+        is_company:
+          type: boolean
+          readOnly: true
+        email:
+          type: string
+        invoices:
+          type: array
+          items:
+            $ref: '#/components/schemas/OverdueInvoice'
+        totals:
+          type: array
+          items:
+            $ref: '#/components/schemas/Money'
+        credits:
+          type: array
+          items:
+            $ref: '#/components/schemas/Money'
+        level:
+          type: integer
+        ready:
+          type: boolean
+        exhausted:
+          type: boolean
+        reminded_today:
+          type: boolean
+        late:
+          type: integer
+      required:
+      - credits
+      - customer_id
+      - customer_name
+      - email
+      - exhausted
+      - invoices
+      - is_company
+      - late
+      - level
+      - ready
+      - reminded_today
+      - totals
+    OverdueInvoice:
+      type: object
+      properties:
+        invoice_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        due_date:
+          type: string
+          format: date
+        currency:
+          type: string
+        balance:
+          type: string
+          readOnly: true
+        late:
+          type: integer
+        reminders:
+          type: integer
+        last:
+          type: string
+          format: date
+          nullable: true
+        pause:
+          type: string
+        ready:
+          type: boolean
+      required:
+      - balance
+      - currency
+      - due_date
+      - invoice_id
+      - last
+      - late
+      - number
+      - pause
+      - ready
+      - reminders
     PaginatedLegalEntityList:
       type: object
       required:
@@ -17553,6 +17946,12 @@ components:
         job_title:
           type: string
           maxLength: 150
+    PauseInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 200
     Payment:
       type: object
       properties:
@@ -18656,6 +19055,127 @@ components:
         note:
           type: string
           maxLength: 200
+    Reminder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        customer_id:
+          type: string
+          format: uuid
+        customer_name:
+          type: string
+        level:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        day:
+          type: string
+          format: date
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        note:
+          type: string
+          maxLength: 200
+        status:
+          $ref: '#/components/schemas/ReminderStatusEnum'
+        attempts:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        totals:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        invoices:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - customer_id
+      - customer_name
+      - day
+      - id
+      - invoices
+      - level
+      - status
+      - totals
+    ReminderInput:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        message:
+          type: string
+          maxLength: 1000
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        handed:
+          type: boolean
+          default: false
+        note:
+          type: string
+          maxLength: 200
+        again:
+          type: boolean
+          default: false
+      required:
+      - customer_id
+    ReminderMessages:
+      type: object
+      properties:
+        messages:
+          type: object
+          additionalProperties:
+            type: string
+        customers:
+          type: array
+          items:
+            $ref: '#/components/schemas/OverdueCustomer'
+      required:
+      - customers
+      - messages
+    ReminderPreviewInput:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        message:
+          type: string
+          maxLength: 1000
+      required:
+      - customer_id
+    ReminderStatusEnum:
+      enum:
+      - en_attente
+      - envoye
+      - echec
+      - remise
+      type: string
+      description: |-
+        * `en_attente` - Pending
+        * `envoye` - Sent
+        * `echec` - Failed
+        * `remise` - Handed
     RequestEnum:
       enum:
       - a_nettoyer

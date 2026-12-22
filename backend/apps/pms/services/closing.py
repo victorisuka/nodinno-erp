@@ -19,7 +19,7 @@ from apps.core.services import audit, domain_events, events, notifications
 from apps.socle.services import cash, customers, money, payments
 
 from ..models import Charge, Closure, Folio, Reservation, Room, Stay
-from . import alerts, credit, folios, housekeeping, rooms
+from . import credit, folios, housekeeping, rooms
 
 Status = Reservation.Status
 DAY = datetime.timedelta(days=1)
@@ -284,7 +284,7 @@ def remind(establishment_id) -> int:
         return 0
     establishment = Establishment.objects.get(pk=establishment_id)
     sent = 0
-    for membership in alerts.holders("closure.run", establishment_id):
+    for membership in notifications.holders("closure.run", establishment_id):
         already = Notification.objects.filter(
             membership=membership,
             kind="closure.late",

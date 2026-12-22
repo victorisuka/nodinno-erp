@@ -34,3 +34,42 @@ def certify_invoice(self, invoice_id: str) -> None:
         if self.request.retries >= self.max_retries:
             invoices.certification_failed(invoice_id)
         raise
+
+
+def _each_organisation(work) -> int:
+    from apps.core.context import platform_context, tenant_context
+    from apps.core.models import Organisation
+
+    with platform_context(None):
+        organisation_ids = list(Organisation.objects.values_list("id", flat=True))
+    done = 0
+    for organisation_id in organisation_ids:
+        with tenant_context(organisation_id=organisation_id):
+            done += work()
+    return done
+
+
+@shared_task(base=TenantTask)
+def deliver_reminders() -> int:
+    """Envoie les relances demandées dans l'organisation."""
+    from .services import reminders
+
+    return reminders.deliver()
+
+
+@shared_task
+def redispatch_reminders() -> int:
+    """Chaque minute : rejoue les envois en échec ou laissés par un worker arrêté."""
+    from .services import reminders
+
+    return _each_organisation(reminders.deliver)
+
+
+@shared_task
+def notify_due_reminders() -> int:
+    """Chaque jour : prévient des nouveaux clients à relancer ; n'écrit jamais au client."""
+    from .services import reminders
+
+    return _each_organisation(
+        lambda: sum(map(reminders.remind_staff, reminders.establishments_with_overdue()))
+    )

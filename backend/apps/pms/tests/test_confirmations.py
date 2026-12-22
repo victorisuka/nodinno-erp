@@ -7,7 +7,7 @@ from django.core import mail as outbox
 from django.utils import timezone
 
 from apps.core.context import tenant_context
-from apps.core.services import files
+from apps.core.services import files, outgoing
 from apps.pms.models import Confirmation, RatePlan
 from apps.pms.services import confirmations, groups, reservations
 from apps.pms.tasks import redispatch_confirmations
@@ -173,7 +173,7 @@ def test_a_failure_is_replayed_then_left_to_a_person(h, monkeypatch, settings):
     row = confirmations.send(book(h).pk)
     settings.EMAIL_BACKEND = "apps.pms.tests.test_confirmations.Broken"
     clock = timezone.now()
-    for attempt in range(1, len(confirmations.DELAYS) + 2):
+    for attempt in range(1, len(outgoing.DELAYS) + 2):
         monkeypatch.setattr(timezone, "now", lambda now=clock: now)
         assert confirmations.deliver() == 0
         row.refresh_from_db()

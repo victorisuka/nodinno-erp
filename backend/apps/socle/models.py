@@ -944,3 +944,80 @@ class StatementLine(TenantModel):
 
     def __str__(self):
         return f"{self.date} {self.amount}"
+
+
+# Relances (compte client, EF-SOC-14 ; PMS 9.2).
+
+
+class Reminder(TenantModel):
+    """Relance d'un client pour ses factures échues : préparée par le logiciel, envoyée par une
+    personne. La lettre et la liste des factures sont figées."""
+
+    class Status(models.TextChoices):
+        PENDING = "en_attente"
+        SENT = "envoye"
+        FAILED = "echec"
+        HANDED = "remise"  # Remise autrement : courrier, téléphone, en main propre.
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name="+")
+    level = models.PositiveSmallIntegerField()
+    day = models.DateField()
+    content = models.JSONField()
+    document = models.ForeignKey("core.StoredFile", on_delete=models.PROTECT, related_name="+")
+    email = models.EmailField(blank=True)
+    note = models.CharField(max_length=200, blank=True)
+    status = models.CharField(max_length=20, choices=Status)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="reminder_org_id")
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "customer", "-day"], name="reminder_customer")
+        ]
+
+    def __str__(self):
+        return f"{self.customer_id} {self.day}"
+
+
+class ReminderLine(TenantModel):
+    """Facture citée dans une relance, avec ce qui restait dû ce jour-là."""
+
+    reminder = models.ForeignKey(Reminder, on_delete=models.PROTECT, related_name="lines")
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="reminders")
+    balance = models.DecimalField(max_digits=20, decimal_places=4)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "reminder", "invoice"], name="reminder_line_once"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.reminder_id} {self.invoice_id}"
+
+
+class ReminderPause(TenantModel):
+    """Facture contestée ou en discussion : elle n'est plus relancée jusqu'à la reprise."""
+
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="pauses")
+    reason = models.CharField(max_length=200)
+    active = models.BooleanField(default=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "invoice"],
+                condition=models.Q(active=True),
+                name="reminder_pause_active",
+            )
+        ]
+
+    def __str__(self):
+        return self.reason[:40]

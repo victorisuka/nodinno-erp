@@ -2,8 +2,8 @@
 
 from django.utils import timezone
 
-from ..models import Notification
-from . import events
+from ..models import Membership, Notification
+from . import events, rights
 
 
 def notify(membership_id, kind: str, **params) -> Notification:
@@ -20,3 +20,19 @@ def mark_read(membership_id, ids=None) -> int:
     if ids is not None:
         queryset = queryset.filter(pk__in=ids)
     return queryset.update(read_at=timezone.now())
+
+
+def holders(permission, establishment_id) -> list[Membership]:
+    """Membres actifs qui détiennent une permission dans l'établissement."""
+    return [
+        membership
+        for membership in Membership.objects.filter(status=Membership.Status.ACTIVE)
+        if rights.for_membership(membership.pk).has(permission, establishment_id)
+    ]
+
+
+def notify_holders(permission, establishment_id, kind, **params) -> int:
+    people = holders(permission, establishment_id)
+    for membership in people:
+        notify(membership.pk, kind, **params)
+    return len(people)

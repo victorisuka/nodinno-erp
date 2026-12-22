@@ -48,7 +48,7 @@
 
 | Sujet | Suite |
 |---|---|
-| Relances des factures de société à échéance (9.2) | non fait, à planifier au Socle |
+| Relances des factures de société à échéance (9.2) | fait au Socle : décision 0028 |
 | Le règlement d'une commission est enregistré, pas payé : le Socle n'a pas de paiement sortant | à décider |
 | Commission sur la taxe de séjour (point ouvert 16.8) : exclue, comme toute taxe | à confirmer par le comptable |
 | L'encours ne compte pas les réservations futures déjà confirmées | à confirmer |

@@ -4841,6 +4841,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/socle/invoices/{id}/reminder-pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Suspend les relances d'une facture contestée ; DELETE les reprend. */
+        post: operations["socle_invoices_reminder_pause_create"];
+        /** @description Suspend les relances d'une facture contestée ; DELETE les reprend. */
+        delete: operations["socle_invoices_reminder_pause_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/socle/invoices/{id}/split": {
         parameters: {
             query?: never;
@@ -5181,6 +5199,124 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["socle_refund_requests_refuse_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_reminders_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_reminders_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/reminders/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["socle_reminders_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/reminders/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["socle_reminders_retry_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/reminders/overdue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Clients qui ont des factures échues, ceux à relancer d'abord. */
+        get: operations["socle_reminders_overdue_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/reminders/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description La lettre telle qu'elle partirait, sans rien enregistrer. */
+        post: operations["socle_reminders_preview_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6870,9 +7006,10 @@ export interface components {
          * @description * `facture` - Invoice
          *     * `avoir` - Credit Note
          *     * `confirmation` - Confirmation de réservation
+         *     * `relance` - Relance
          * @enum {string}
          */
-        DocTypeEnum: "facture" | "avoir" | "confirmation";
+        DocTypeEnum: "facture" | "avoir" | "confirmation" | "relance";
         Document: {
             doc_type: string;
             number: string;
@@ -7636,6 +7773,10 @@ export interface components {
             subscribed: boolean;
             compatible: boolean;
         };
+        Money: {
+            currency: string;
+            readonly amount: string;
+        };
         MoveInput: {
             version: number;
             /** Format: uuid */
@@ -7782,6 +7923,36 @@ export interface components {
          * @enum {string}
          */
         OrganisationStatusEnum: "en_preparation" | "active" | "suspendue" | "resiliee";
+        OverdueCustomer: {
+            /** Format: uuid */
+            customer_id: string;
+            customer_name: string;
+            readonly is_company: boolean;
+            email: string;
+            invoices: components["schemas"]["OverdueInvoice"][];
+            totals: components["schemas"]["Money"][];
+            credits: components["schemas"]["Money"][];
+            level: number;
+            ready: boolean;
+            exhausted: boolean;
+            reminded_today: boolean;
+            late: number;
+        };
+        OverdueInvoice: {
+            /** Format: uuid */
+            invoice_id: string;
+            number: string;
+            /** Format: date */
+            due_date: string;
+            currency: string;
+            readonly balance: string;
+            late: number;
+            reminders: number;
+            /** Format: date */
+            last: string | null;
+            pause: string;
+            ready: boolean;
+        };
         PaginatedLegalEntityList: {
             /** @example 123 */
             count: number;
@@ -8023,6 +8194,9 @@ export interface components {
         };
         PatchedUserEdit: {
             job_title?: string;
+        };
+        PauseInput: {
+            reason?: string;
         };
         Payment: {
             /** Format: uuid */
@@ -8460,6 +8634,54 @@ export interface components {
         RejectInput: {
             note?: string;
         };
+        Reminder: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            customer_id: string;
+            customer_name: string;
+            level: number;
+            /** Format: date */
+            day: string;
+            email?: string;
+            note?: string;
+            status: components["schemas"]["ReminderStatusEnum"];
+            attempts?: number;
+            /** Format: date-time */
+            sent_at?: string | null;
+            readonly totals: string[];
+            readonly invoices: string[];
+        };
+        ReminderInput: {
+            /** Format: uuid */
+            customer_id: string;
+            message?: string;
+            email?: string;
+            /** @default false */
+            handed: boolean;
+            note?: string;
+            /** @default false */
+            again: boolean;
+        };
+        ReminderMessages: {
+            messages: {
+                [key: string]: string;
+            };
+            customers: components["schemas"]["OverdueCustomer"][];
+        };
+        ReminderPreviewInput: {
+            /** Format: uuid */
+            customer_id: string;
+            message?: string;
+        };
+        /**
+         * @description * `en_attente` - Pending
+         *     * `envoye` - Sent
+         *     * `echec` - Failed
+         *     * `remise` - Handed
+         * @enum {string}
+         */
+        ReminderStatusEnum: "en_attente" | "envoye" | "echec" | "remise";
         /**
          * @description * `a_nettoyer` - Clean
          *     * `ne_pas_deranger` - Do Not Disturb
@@ -16444,6 +16666,58 @@ export interface operations {
             };
         };
     };
+    socle_invoices_reminder_pause_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PauseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PauseInput"];
+                "multipart/form-data": components["schemas"]["PauseInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    socle_invoices_reminder_pause_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     socle_invoices_split_create: {
         parameters: {
             query?: never;
@@ -16950,6 +17224,156 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RefundRequest"];
+                };
+            };
+        };
+    };
+    socle_reminders_list: {
+        parameters: {
+            query?: {
+                customer?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reminder"][];
+                };
+            };
+        };
+    };
+    socle_reminders_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReminderInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReminderInput"];
+                "multipart/form-data": components["schemas"]["ReminderInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reminder"];
+                };
+            };
+        };
+    };
+    socle_reminders_pdf_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    socle_reminders_retry_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reminder"];
+                };
+            };
+        };
+    };
+    socle_reminders_overdue_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderMessages"];
+                };
+            };
+        };
+    };
+    socle_reminders_preview_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReminderPreviewInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReminderPreviewInput"];
+                "multipart/form-data": components["schemas"]["ReminderPreviewInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
         };

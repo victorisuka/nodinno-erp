@@ -6,6 +6,8 @@ from ..models import DocumentTemplate, Invoice
 from . import invoices
 
 CONFIRMATION = "confirmation"
+REMINDER = "relance"
+MODULE_TYPES = [(CONFIRMATION, "Confirmation de réservation"), (REMINDER, "Relance")]
 
 
 def _latest(entity, doc_type, language):
@@ -17,12 +19,12 @@ def _latest(entity, doc_type, language):
     return None
 
 
-def letterhead(establishment, doc_type, language="fr") -> dict:
-    """Mentions légales de l'entité et modèle publié ; à défaut, la couleur et l'en-tête des
-    factures, jamais leurs conditions, qui parlent d'une autre pièce."""
+def letterhead(establishment, doc_type, language="fr", *, fallback=("header", "color")) -> dict:
+    """Mentions légales de l'entité et modèle publié ; à défaut, seulement ces champs du modèle
+    des factures, jamais leurs conditions, qui parlent d'une autre pièce."""
     entity = LegalEntity.objects.get(pk=establishment.legal_entity_id)
     template = _latest(entity, doc_type, language)
     if template is None:
         invoice = _latest(entity, Invoice.Kind.INVOICE, language) or {}
-        template = {key: invoice[key] for key in ("header", "color") if invoice.get(key)}
+        template = {key: invoice[key] for key in fallback if invoice.get(key)}
     return {"legal": invoices._snapshot_entity(entity), "template": template}

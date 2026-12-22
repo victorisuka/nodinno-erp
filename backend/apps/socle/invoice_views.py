@@ -303,7 +303,7 @@ class TemplateSerializer(serializers.ModelSerializer):
 class TemplateInput(serializers.Serializer):
     legal_entity_id = serializers.UUIDField()
     doc_type = serializers.ChoiceField(
-        choices=[*Invoice.Kind.choices, (documents.CONFIRMATION, "Confirmation de réservation")],
+        choices=[*Invoice.Kind.choices, *documents.MODULE_TYPES],
         required=False,
     )
     language = serializers.CharField(max_length=10, required=False)

@@ -161,6 +161,9 @@ Les modules, permissions et rôles modèles ne sont **pas** en base : ils vivent
 |---|---|---|
 | `socle_bankstatement` | Relevé importé : nom, moyen, devise | → establishment, → paymentmethod |
 | `socle_statementline` | Ligne : date, montant, référence, libellé (figés), état, encaissement pointé, écart | → bankstatement, → payment |
+| `socle_reminder` | Relance : niveau, lettre figée, document, destinataire, état et essais d'envoi | → establishment, → customer, → storedfile |
+| `socle_reminderline` | Facture citée dans une relance et reste dû ce jour-là | → reminder, → invoice |
+| `socle_reminderpause` | Suspension des relances d'une facture : motif, reprise (une seule active) | → invoice |
 
 `statement_line_payment_once` : un encaissement n'est pointé qu'une fois. Fusion de clients :
 les déclencheurs des factures et encaissements n'acceptent un changement de client que vers

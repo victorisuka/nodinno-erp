@@ -89,6 +89,14 @@ CELERY_BROKER_URL = f"{REDIS_URL}/2"
 # celery -A config beat : relance chaque minute les événements restés en attente.
 CELERY_BEAT_SCHEDULE = {
     "redispatch-pending": {"task": "apps.core.tasks.redispatch_pending", "schedule": 60.0},
+    "socle-redispatch-reminders": {
+        "task": "apps.socle.tasks.redispatch_reminders",
+        "schedule": 60.0,
+    },
+    "socle-notify-due-reminders": {
+        "task": "apps.socle.tasks.notify_due_reminders",
+        "schedule": 86400.0,
+    },
     "pms-expire-options": {"task": "apps.pms.tasks.expire_options", "schedule": 60.0},
     "pms-redispatch-confirmations": {
         "task": "apps.pms.tasks.redispatch_confirmations",

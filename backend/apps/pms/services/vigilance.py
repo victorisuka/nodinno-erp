@@ -10,11 +10,10 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.core.errors_identity import Refused
-from apps.core.services import audit, events
+from apps.core.services import audit, events, notifications
 from apps.socle.services import customers
 
 from ..models import Occupant, Reservation, WatchDecision, WatchEntry
-from . import alerts
 
 NONE, PENDING, ACCEPTED, REFUSED = "aucune", "a_decider", "acceptee", "refusee"
 
@@ -109,7 +108,7 @@ def decide(reservation_id, *, accepted, comment, occupant_ids=()) -> WatchDecisi
 def alert(reservation) -> None:
     """À la création, ou quand l'occupant est nommé : les responsables sont prévenus."""
     if state(reservation) == PENDING:
-        alerts.notify_holders(
+        notifications.notify_holders(
             "watchlist.manage",
             reservation.establishment_id,
             "watchlist.booking",

@@ -72,7 +72,7 @@ export function TemplatesPage() {
         {entities.data?.results.map((entity) => <option key={entity.id} value={entity.id}>{entity.legal_name}</option>)}
       </Select>
       <Select label={t('templates.document')} value={docType} onChange={(e) => setDocType(e.target.value)}>
-        {['facture', 'avoir', 'confirmation'].map((d) => <option key={d} value={d}>{t(`templates.documents.${d}`)}</option>)}
+        {['facture', 'avoir', 'confirmation', 'relance'].map((d) => <option key={d} value={d}>{t(`templates.documents.${d}`)}</option>)}
       </Select>
       <p className="text-sm">{current ? t('templates.version', { version: current.version }) : t('templates.none')}</p>
       <p className="text-sm text-neutral-600">{t('templates.mandatory')}</p>
@@ -82,7 +82,7 @@ export function TemplatesPage() {
         ))}
         <Field name="color" label={t('templates.fields.color')} placeholder="#1f2937" defaultValue={current?.content.color ?? ''} />
       </Form>
-      {docType !== 'confirmation' && <Button
+      {['facture', 'avoir'].includes(docType) && <Button
         onClick={() => {
           const form = document.querySelector<HTMLFormElement>('main form')
           const content = form ? Object.fromEntries(new FormData(form)) : {}

@@ -5,27 +5,21 @@ si le client a reçu des informations à jour. L'envoi se rejoue seul en cas d'�
 plus tard, puis attend une personne.
 """
 
-import datetime
-import logging
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from django.db import transaction
-from django.utils import timezone
 
 from apps.core.context import current
 from apps.core.errors_identity import Refused
-from apps.core.services import audit, events, files, mail, parameters
+from apps.core.services import audit, events, files, outgoing, parameters
 from apps.socle.services import customers, documents, money
 
 from .. import pdf
 from ..models import Confirmation, RatePlan, Reservation, ReservationGroup
 from . import reservations
 
-logger = logging.getLogger(__name__)
 Status = Confirmation.Status
-# Délais entre deux essais : près d'une journée, le temps d'une panne de réseau.
-DELAYS = [datetime.timedelta(minutes=m) for m in (1, 5, 15, 60, 240, 960)]
 
 
 def _day(value) -> str:
@@ -207,7 +201,7 @@ def send(reservation_id, *, email="", show_prices=None) -> Confirmation:
             row = Confirmation(
                 reservation=reservation, content=row.content, document_id=row.document_id
             )
-        row.email, row.status, row.next_attempt_at = recipient, Status.PENDING, timezone.now()
+        outgoing.queue(row, recipient)
         row.save()
         audit.record("confirmation.send", reservation, after={"to": recipient})
         _queue()
@@ -220,7 +214,7 @@ def retry(row_id) -> Confirmation:
         row = Confirmation.objects.select_for_update().get(pk=row_id)
         if row.status != Status.FAILED:
             raise Refused("Cet envoi n'est pas en échec.", code="ENVOI_NON_ECHOUE")
-        row.status, row.attempts, row.next_attempt_at = Status.PENDING, 0, timezone.now()
+        outgoing.queue(row, row.email)
         row.save()
         audit.record("confirmation.retry", row.reservation, after={"to": row.email})
         _queue()
@@ -238,7 +232,7 @@ def _queue() -> None:
     transaction.on_commit(later)
 
 
-def _message(row) -> tuple[str, str]:
+def _message(row):
     content = row.content
     hotel = content["hotel"]
     signature = "\n".join(v for v in (hotel["name"], hotel["phone"], hotel["email"]) if v)
@@ -248,46 +242,15 @@ def _message(row) -> tuple[str, str]:
         "Votre réservation est confirmée. Vous trouverez le détail dans le document joint.\n\n"
         + "\n".join(f"{label} : {value}" for label, value in content["facts"][:2])
         + f"\n\nAu plaisir de vous accueillir,\n{signature}\n",
+        [(row.document.name, files.read(row.document), "application/pdf")],
     )
 
 
+def _finished(row) -> None:
+    audit.record("confirmation.result", row.reservation, after={"status": row.status})
+    events.emit("reservation.changed", payload={"reservation_id": str(row.reservation_id)})
+
+
 def deliver() -> int:
-    """Envoie ce qui est dû dans l'organisation du contexte ; un échec n'arrête pas les autres."""
-    sent = 0
-    now = timezone.now()
-    for pk in list(
-        Confirmation.objects.filter(status=Status.PENDING, next_attempt_at__lte=now).values_list(
-            "pk", flat=True
-        )[:50]
-    ):
-        with transaction.atomic():
-            # Une autre tâche l'envoie déjà : on passe.
-            row = (
-                Confirmation.objects.select_for_update(skip_locked=True, of=("self",))
-                .select_related("document", "reservation")
-                .filter(pk=pk, status=Status.PENDING)
-                .first()
-            )
-            if row is None:
-                continue
-            subject, body = _message(row)
-            attachment = (row.document.name, files.read(row.document), "application/pdf")
-            row.attempts += 1
-            try:
-                mail.deliver(row.email, subject, body, attachments=[attachment])
-            except Exception:  # noqa: BLE001 (réseau, serveur, adresse refusée : tout se rejoue)
-                logger.warning("Confirmation %s non envoyée (essai %s)", row.pk, row.attempts)
-                if row.attempts <= len(DELAYS):
-                    row.next_attempt_at = timezone.now() + DELAYS[row.attempts - 1]
-                else:
-                    row.status, row.next_attempt_at = Status.FAILED, None
-            else:
-                row.status, row.sent_at, row.next_attempt_at = Status.SENT, timezone.now(), None
-                sent += 1
-            row.save()
-            if row.status != Status.PENDING:
-                audit.record("confirmation.result", row.reservation, after={"status": row.status})
-                events.emit(
-                    "reservation.changed", payload={"reservation_id": str(row.reservation_id)}
-                )
-    return sent
+    """Envoie ce qui est dû dans l'organisation du contexte."""
+    return outgoing.deliver(Confirmation, _message, _finished)

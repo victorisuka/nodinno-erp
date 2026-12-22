@@ -188,7 +188,8 @@
       "cashValidation": "Caisses à valider",
       "giftCards": "Bons cadeaux",
       "reconciliation": "Rapprochement",
-      "duplicates": "Doublons de clients"
+      "duplicates": "Doublons de clients",
+      "reminders": "Relances"
     },
     "events": "Événements publiés",
     "pms": {
@@ -335,7 +336,9 @@
     "earlyCheckInPercent": "Supplément d’arrivée anticipée (pourcentage de la nuit, 0 = aucun)",
     "lateCheckOutPercent": "Supplément de départ tardif (pourcentage de la nuit, 0 = aucun)",
     "inspectionRequired": "Contrôle des chambres par la gouvernante avant attribution",
-    "commissionBasis": "Base des commissions, hors taxe (hebergement : chambre seule ; sejour : tout le séjour)"
+    "commissionBasis": "Base des commissions, hors taxe (hebergement : chambre seule ; sejour : tout le séjour)",
+    "reminderFirstDays": "Première relance : jours après l'échéance",
+    "reminderIntervalDays": "Délai entre deux relances (jours)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -363,7 +366,8 @@
       "closure.late": "La journée du {{day}} ({{establishment}}) attend sa clôture.",
       "waitlist.available": "Une chambre {{type}} s'est libérée du {{arrival}} au {{departure}} : un client est en liste d'attente.",
       "watchlist.booking": "La réservation {{number}} (arrivée le {{arrival}}) concerne un client signalé : votre décision est attendue.",
-      "pre_registration.received": "Le client de la réservation {{number}} a rempli son pré-enregistrement : à vérifier."
+      "pre_registration.received": "Le client de la réservation {{number}} a rempli son pré-enregistrement : à vérifier.",
+      "reminder.due": "Factures échues ({{establishment}}) : {{count}} client(s) à relancer."
     }
   },
   "organisationStatus": {
@@ -697,7 +701,8 @@
     "documents": {
       "facture": "Facture",
       "avoir": "Avoir",
-      "confirmation": "Confirmation de réservation"
+      "confirmation": "Confirmation de réservation",
+      "relance": "Lettre de relance"
     }
   },
   "payments": {
@@ -1607,5 +1612,44 @@
     "showPrices": "Montrer les prix",
     "send": "Envoyer la confirmation",
     "view": "Voir le PDF"
+  },
+  "reminders": {
+    "intro": "Le logiciel prépare les lettres ; rien ne part au client sans votre envoi.",
+    "none": "Aucune facture échue.",
+    "ready_one": "À relancer ({{count}} client)",
+    "ready_other": "À relancer ({{count}} clients)",
+    "others": "Échues, pas à relancer pour le moment",
+    "late_one": "{{count}} jour de retard",
+    "late_other": "jusqu'à {{count}} jours de retard",
+    "credit": "Ce client a {{value}} d'encaissements non affectés : vérifiez avant de relancer.",
+    "exhausted": "La dernière relance est déjà partie : un responsable doit décider de la suite.",
+    "past_one": "1 relance, le {{date}}",
+    "past_other": "{{count}} relances, la dernière le {{date}}",
+    "paused": "relances suspendues : {{reason}}",
+    "pause": "Suspendre les relances",
+    "resume": "Reprendre les relances",
+    "pauseReason": "Motif de la suspension (facture contestée, accord en cours…) :",
+    "prepare": "Préparer la relance",
+    "levels": {
+      "1": "Premier rappel",
+      "2": "Deuxième relance",
+      "3": "Dernière relance"
+    },
+    "again": "Ce client a déjà été relancé aujourd'hui.",
+    "message": "Message",
+    "email": "E-mail du client",
+    "send": "Envoyer la relance",
+    "preview": "Voir la lettre",
+    "cancel": "Fermer",
+    "handed": "Relance faite autrement (courrier, téléphone…)",
+    "note": "Comment, et avec qui",
+    "record": "Noter la relance",
+    "history": "Relances faites",
+    "statuses": {
+      "en_attente": "envoi en cours",
+      "envoye": "envoyée",
+      "echec": "non envoyée",
+      "remise": "faite autrement"
+    }
   }
 }

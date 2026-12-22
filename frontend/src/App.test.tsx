@@ -444,3 +444,39 @@ test('le PDF d’une confirmation déjà envoyée s’ouvre encore', async () =>
   fireEvent.click(screen.getByRole('button', { name: 'Voir le PDF' }))
   await vi.waitFor(() => expect(opened).toHaveBeenCalledWith('blob:essai', '_blank'))
 })
+
+test('une relance part avec le message et l’adresse relus à l’écran', async () => {
+  const here = {
+    ...context(),
+    establishment: { id: 'e1', permissions: ['reminder.send'], modules: { socle: 'actif' } },
+  }
+  open('/relances', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context()],
+    'GET /api/v1/me/context @e1': [200, here],
+    'GET /api/v1/socle/reminders/overdue @e1': [200, {
+      messages: { 1: 'Premier message', 2: 'Deuxième message', 3: 'Dernier message' },
+      customers: [{
+        customer_id: 'c1', customer_name: 'Mines SA', is_company: true, email: 'compta@example.test', level: 2, ready: true,
+        exhausted: false, reminded_today: false, late: 20, totals: [{ currency: 'USD', amount: '300.00' }],
+        credits: [{ currency: 'USD', amount: '50.00' }],
+        invoices: [{
+          invoice_id: 'i1', number: 'FAC-1', due_date: '2030-01-01', currency: 'USD', balance: '300.00', late: 20,
+          reminders: 1, last: '2030-01-05', pause: '', ready: true,
+        }],
+      }],
+    }],
+    'GET /api/v1/socle/reminders @e1': [200, []],
+    'POST /api/v1/socle/reminders @e1': [201, { id: 'r1' }],
+  })
+  fireEvent.change(await screen.findByLabelText('Établissement actif'), { target: { value: 'e1' } })
+  expect(await screen.findByText(/encaissements non affectés/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Préparer la relance' }))
+  expect((screen.getByLabelText('Message') as HTMLTextAreaElement).value).toBe('Deuxième message')
+  fireEvent.click(screen.getByRole('button', { name: 'Envoyer la relance' }))
+  const sent = () => vi.mocked(fetch).mock.calls.find(([url, init]) => url === '/api/v1/socle/reminders' && init?.method === 'POST')
+  await vi.waitFor(() => expect(sent()).toBeTruthy())
+  expect(JSON.parse(String(sent()?.[1]?.body))).toMatchObject({
+    customer_id: 'c1', message: 'Deuxième message', email: 'compta@example.test', handed: false,
+  })
+})
