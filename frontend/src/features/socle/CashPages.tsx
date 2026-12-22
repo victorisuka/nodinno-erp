@@ -5,10 +5,11 @@ import type { components } from '@/api/schema'
 import { Button, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
-import { amount } from './billing'
+import { amount, openPdf } from './billing'
 
 type Register = components['schemas']['CashRegister']
 type Session = components['schemas']['CashSession']
+type Count = Session['counts'][number]
 type SessionRow = components['schemas']['CashSessionRow']
 
 function NeedEstablishment({ title }: { title: string }) {
@@ -26,7 +27,7 @@ export function CashPage() {
   return (
     <AdminPage title={t('menu.socle.cash')} loading={current.isPending} error={current.error}>
       {current.isSuccess && (current.data?.id ? <SessionSheet session={current.data} /> : <OpenSession />)}
-      <MySessions />
+      <RecentSessions status="fermee,validee" title={t('cash.history')} />
     </AdminPage>
   )
 }
@@ -128,11 +129,22 @@ function SessionSheet({ session }: { session: Session }) {
 /** Comptage par devise ; l'attendu n'apparaît qu'ensuite si le comptage est à l'aveugle. */
 function CountForm({ session }: { session: Session }) {
   const { t } = useTranslation()
+  // Par devise : nombre de chaque coupure, et « other » pour les pièces et le reste.
+  const [typed, setTyped] = useState<Record<string, Record<string, string>>>({})
+  const set = (currency: string, key: string, value: string) =>
+    setTyped((all) => ({ ...all, [currency]: { ...all[currency], [key]: value } }))
+  const quantities = (c: Count) =>
+    Object.fromEntries(c.faces.map((face) => [face, Number(typed[c.currency]?.[face]) || 0]).filter(([, n]) => n))
+  // En centimes, pour que la somme reste exacte.
+  const total = (c: Count) =>
+    (Object.entries(quantities(c)).reduce((sum, [face, n]) => sum + Math.round(Number(face) * 100) * Number(n), 0)
+      + Math.round((Number(typed[c.currency]?.other) || 0) * 100)) / 100
   const close = useOrgMutation<Session, Record<string, string>>((v) => ({
     path: `socle/cash-sessions/${session.id}/close`,
     here: true,
     body: {
-      counted: Object.fromEntries(session.counts.map((c) => [c.currency, v[`counted_${c.currency}`] || '0'])),
+      counted: Object.fromEntries(session.counts.map((c) => [c.currency, total(c).toFixed(2)])),
+      denominations: Object.fromEntries(session.counts.map((c) => [c.currency, quantities(c)])),
       reason: v.reason ?? '',
     },
   }))
@@ -142,8 +154,23 @@ function CountForm({ session }: { session: Session }) {
       <p className="text-sm">{t(session.blind ? 'cash.blindInfo' : 'cash.countInfo')}</p>
       <Form onSubmit={close.mutate} pending={close.isPending} error={close.error} submit={t('cash.close')}>
         {session.counts.map((c) => (
-          <Field key={c.currency} name={`counted_${c.currency}`} type="number" min="0" step="0.01"
-            label={t('cash.counted', { currency: c.currency })} required />
+          <fieldset key={c.currency} className="col-span-full space-y-3">
+            <legend className="font-medium">
+              {t('cash.countedTotal', { currency: c.currency, total: amount(total(c), c.currency) })}
+            </legend>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+              {c.faces.map((face) => (
+                <Field key={face} type="number" min="0" max="999999" step="1" inputMode="numeric"
+                  label={t('cash.face', { face: Number(face).toLocaleString('fr-FR'), currency: c.currency })}
+                  value={typed[c.currency]?.[face] ?? ''} onChange={(e) => set(c.currency, face, e.target.value)} />
+              ))}
+              <Field type="number" min="0" step="0.01" inputMode="decimal"
+                label={t(c.faces.length ? 'cash.other' : 'cash.counted', { currency: c.currency })}
+                // Un tiroir vide se déclare : rien de saisi n'est pas un comptage.
+                required={Object.values(typed[c.currency] ?? {}).every((v) => v === '')}
+                value={typed[c.currency]?.other ?? ''} onChange={(e) => set(c.currency, 'other', e.target.value)} />
+            </div>
+          </fieldset>
         ))}
         <Field name="reason" label={t('cash.discrepancyReason')} />
       </Form>
@@ -151,30 +178,58 @@ function CountForm({ session }: { session: Session }) {
   )
 }
 
+/** Rapport de caisse à imprimer et à signer, une fois la session fermée (décision 0039). */
+function ReportButton({ id }: { id: string }) {
+  const { t } = useTranslation()
+  const { organisationId, establishmentId } = useOrganisation()
+  const [error, setError] = useState<unknown>(null)
+  const show = () => {
+    setError(null)
+    openPdf(`socle/cash-sessions/${id}/report`, { organisationId, establishmentId }).catch(setError)
+  }
+  return (
+    <>
+      <Button onClick={show}>{t('cash.report')}</Button>
+      <ErrorMessage error={error} />
+    </>
+  )
+}
+
 function Counts({ session }: { session: Session }) {
   const { t } = useTranslation()
+  const detailed = session.counts.filter((c) => c.denominations.length > 0)
   return (
-    <table className="text-sm">
-      <thead>
-        <tr className="text-left">
-          <th className="pr-4">{t('paymentMethods.currency')}</th><th className="pr-4">{t('cash.floatShort')}</th>
-          <th className="pr-4">{t('cash.expected')}</th><th className="pr-4">{t('cash.countedShort')}</th><th>{t('cash.difference')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {session.counts.map((c) => (
-          <tr key={c.currency} className="border-t">
-            <td className="pr-4">{c.currency}</td>
-            <td className="pr-4">{amount(c.opening_float, c.currency)}</td>
-            <td className="pr-4">{c.expected === null ? t('cash.hidden') : amount(c.expected, c.currency)}</td>
-            <td className="pr-4">{c.counted === null ? '—' : amount(c.counted, c.currency)}</td>
-            <td className={Number(c.difference) ? 'font-medium text-red-700' : ''}>
-              {c.difference === null ? '—' : amount(c.difference, c.currency)}
-            </td>
+    <div className="space-y-2 overflow-x-auto">
+      <table className="text-sm">
+        <thead>
+          <tr className="text-left">
+            <th className="pr-4">{t('paymentMethods.currency')}</th><th className="pr-4">{t('cash.floatShort')}</th>
+            <th className="pr-4">{t('cash.expected')}</th><th className="pr-4">{t('cash.countedShort')}</th><th>{t('cash.difference')}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {session.counts.map((c) => (
+            <tr key={c.currency} className="border-t">
+              <td className="pr-4">{c.currency}</td>
+              <td className="pr-4">{amount(c.opening_float, c.currency)}</td>
+              <td className="pr-4">{c.expected === null ? t('cash.hidden') : amount(c.expected, c.currency)}</td>
+              <td className="pr-4">{c.counted === null ? '—' : amount(c.counted, c.currency)}</td>
+              <td className={Number(c.difference) ? 'font-medium text-red-700' : ''}>
+                {c.difference === null ? '—' : amount(c.difference, c.currency)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {detailed.map((c) => (
+        <p key={c.currency} className="text-sm">
+          {t('cash.faces', {
+            currency: c.currency,
+            list: c.denominations.map((d) => `${d.quantity} × ${Number(d.face).toLocaleString('fr-FR')}`).join(', '),
+          })}
+        </p>
+      ))}
+    </div>
   )
 }
 
@@ -196,18 +251,21 @@ function Movements({ session }: { session: Session }) {
   )
 }
 
-function MySessions() {
+function RecentSessions({ status, title }: { status: string; title: string }) {
   const { t } = useTranslation()
-  const list = useHereQuery<SessionRow[]>('socle/cash-sessions?status=fermee,validee')
+  const list = useHereQuery<SessionRow[]>(`socle/cash-sessions?status=${status}`)
   if (!list.data?.length) return null
   return (
     <section className="text-sm">
-      <h2 className="font-medium">{t('cash.history')}</h2>
+      <h2 className="font-medium">{title}</h2>
       {list.data.slice(0, 10).map((s) => (
-        <p key={s.id}>
-          {s.register_code} · {new Date(s.opened_at).toLocaleString('fr-FR')} · {t(`cash.statuses.${s.status}`)}
-          {s.has_difference && ` · ${t('cash.withDifference')}`}
-        </p>
+        <div key={s.id} className="flex flex-wrap items-center gap-3 py-1">
+          <span>
+            {s.register_code} · {s.cashier} · {new Date(s.opened_at).toLocaleString('fr-FR')} · {t(`cash.statuses.${s.status}`)}
+            {s.has_difference && ` · ${t('cash.withDifference')}`}
+          </span>
+          <ReportButton id={s.id} />
+        </div>
       ))}
     </section>
   )
@@ -236,6 +294,7 @@ export function CashValidationPage() {
           </li>
         ))}
       </ul>
+      <RecentSessions status="validee" title={t('cash.validated')} />
     </AdminPage>
   )
 }
@@ -256,6 +315,7 @@ function ValidateSession({ id }: { id: string }) {
       <Counts session={s} />
       {s.discrepancy_reason && <p className="text-sm">{t('cash.reasonGiven', { reason: s.discrepancy_reason })}</p>}
       <Movements session={s} />
+      {s.status === 'fermee' && <ReportButton id={s.id} />}
       {s.status === 'fermee' && (
         <Form onSubmit={validate.mutate} pending={validate.isPending} error={validate.error} submit={t('cash.validate')}>
           <Field name="note" label={t('cash.validationNote')} />

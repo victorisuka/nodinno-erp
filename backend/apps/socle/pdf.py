@@ -14,7 +14,14 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import mm
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import (
+    CondPageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 from .services import languages, money
 from .services.languages import day, say
@@ -654,4 +661,166 @@ def render_statement(content: dict, letterhead: dict) -> bytes:
         title=title,
     )
     document.build(story, onFirstPage=page_number, onLaterPages=page_number)
+    return buffer.getvalue()
+
+
+def render_cash_report(content: dict, letterhead: dict) -> bytes:
+    """Rapport de caisse, document interne en français : synthèse, coupures, hors tiroir,
+    signatures, puis tous les mouvements."""
+    content, legal, template = map(_plain, (content, letterhead["legal"], letterhead["template"]))
+    body = getSampleStyleSheet()["BodyText"]
+    small = body.clone("small", fontSize=8, leading=10)
+    head = body.clone("head", fontSize=11, leading=14, spaceBefore=6, spaceAfter=4, keepWithNext=1)
+    colour = colors.HexColor(template.get("color") or "#1f2937")
+    title = "Rapport de caisse"
+    ruled = [
+        ("BACKGROUND", (0, 0), (-1, 0), colour),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTSIZE", (0, 0), (-1, -1), 8),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LINEBELOW", (0, 1), (-1, -1), 0.25, colors.lightgrey),
+    ]
+
+    def table(rows, widths, *extra, **options):
+        made = Table(rows, colWidths=[w * mm for w in widths], repeatRows=1, **options)
+        made.setStyle(TableStyle([*ruled, *extra]))
+        return made
+
+    def figure(value, currency):
+        return _amount(value, currency).removesuffix(f" {currency}")
+
+    def signed(value, currency):
+        return f"{'+' if Decimal(value) > 0 else ''}{figure(value, currency)}"
+
+    hotel, register = content["hotel"], content["register"]
+    contact = " · ".join(v for v in (hotel["phone"], hotel["email"]) if v)
+    sender = [f'<font size="14"><b>{hotel["name"]}</b></font>', hotel["address"], contact]
+    facts = [
+        f"<b>Caisse {register['code']}</b> – {register['name']}",
+        f"Caissier : {content['cashier']}",
+        f"Session ouverte le {content['opened_at']}, fermée le {content['closed_at']}",
+    ]
+    if content["handover"]:
+        facts.append("Fonds de départ repris du comptage de la session précédente")
+    if content["forced_by"]:
+        facts.append(f"Clôture d'office par {content['forced_by']}")
+    if content["validated_by"]:
+        facts.append(f"Validée par {content['validated_by']} le {content['validated_at']}")
+    else:
+        facts.append("<b>Pas encore validée par un responsable</b>")
+    story = [
+        Paragraph("<br/>".join(v for v in sender if v), body),
+        Spacer(1, 6 * mm),
+        Paragraph(f'<font color="{colour.hexval()}" size="16"><b>{title}</b></font>', body),
+        Spacer(1, 2 * mm),
+        Paragraph("<br/>".join(facts), body),
+        Spacer(1, 3 * mm),
+        Paragraph("<b>Espèces du tiroir</b>", head),
+    ]
+    counts, right = content["counts"], ("ALIGN", (1, 0), (-1, -1), "RIGHT")
+    # Quatre devises par tableau : au-delà, un autre tableau suit.
+    for group in (counts[i : i + 4] for i in range(0, len(counts), 4)):
+        rows = [["", *(c["currency"] for c in group)]]
+        rows.append(["Fonds de départ", *(figure(c["opening"], c["currency"]) for c in group)])
+        for kind, label in content["labels"].items():
+            if any(Decimal(c["moves"][kind]) for c in counts):
+                rows.append([label, *(signed(c["moves"][kind], c["currency"]) for c in group)])
+        for key, label in (("expected", "Attendu"), ("counted", "Compté")):
+            rows.append([label, *(figure(c[key], c["currency"]) for c in group)])
+        rows.append(["Écart", *(signed(c["difference"], c["currency"]) for c in group)])
+        bold = [("FONTNAME", (0, -3), (-1, -1), "Helvetica-Bold")]
+        bold += [
+            ("TEXTCOLOR", (i, -1), (i, -1), colors.HexColor("#b91c1c"))
+            for i, c in enumerate(group, 1)
+            if Decimal(c["difference"])
+        ]
+        story += [table(rows, (58, *[116 / len(group)] * len(group)), right, *bold)]
+        story.append(Spacer(1, 3 * mm))
+    if content["reason"]:
+        story.append(Paragraph(f"<b>Motif de l'écart :</b> {content['reason']}", body))
+    if content["note"]:
+        story.append(Paragraph(f"<b>Note de validation :</b> {content['note']}", body))
+    for count in (c for c in counts if c["faces"]):
+        code = count["currency"]
+        rows = [["Coupure", "Nombre", "Montant"]]
+        rows += [
+            [figure(f["face"], code).removesuffix(",00"), f["quantity"], figure(f["amount"], code)]
+            for f in count["faces"]
+        ]
+        if Decimal(count["other"]):
+            rows.append(["Pièces et autres", "", figure(count["other"], code)])
+        rows.append(["Total compté", "", figure(count["counted"], code)])
+        story += [
+            Paragraph(f"<b>Coupures comptées en {code}</b>", head),
+            table(
+                rows,
+                (40, 25, 35),
+                right,
+                ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+                hAlign="LEFT",
+            ),
+            Spacer(1, 3 * mm),
+        ]
+    if content["other_methods"]:
+        rows = [["Moyen de paiement", "Encaissé"]]
+        rows += [
+            [Paragraph(o["method"], small), _amount(o["total"], o["currency"])]
+            for o in content["other_methods"]
+        ]
+        story += [
+            Paragraph("<b>Hors tiroir</b>", head),
+            table(rows, (60, 40), right, hAlign="LEFT"),
+            Spacer(1, 3 * mm),
+        ]
+    blank = "<br/><br/>Date et signature :"
+    boxes = [
+        Paragraph(f"<b>Caissier</b><br/>{content['cashier']}{blank}", body),
+        Paragraph(f"<b>Responsable</b><br/>{content['validated_by']}{blank}", body),
+    ]
+    signatures = Table([boxes], colWidths=[87 * mm] * 2, rowHeights=[34 * mm])
+    signatures.setStyle(
+        TableStyle(
+            [("GRID", (0, 0), (-1, -1), 0.5, colors.grey), ("VALIGN", (0, 0), (-1, -1), "TOP")]
+        )
+    )
+    story += [Spacer(1, 3 * mm), signatures, Spacer(1, 4 * mm)]
+    if content["movements"]:
+        rows = [["Heure", "Mouvement", "Pièce", "Motif et justificatif", "Montant"]]
+        rows += [
+            [
+                m["at"],
+                m["label"],
+                Paragraph(m["number"], small),
+                Paragraph(m["detail"], small),
+                f"{'+' if Decimal(m['amount']) > 0 else ''}{_amount(m['amount'], m['currency'])}",
+            ]
+            for m in content["movements"]
+        ]
+        story += [
+            CondPageBreak(30 * mm),  # Le titre ne reste pas seul en bas de page.
+            Paragraph("<b>Mouvements du tiroir</b>", head.clone("list", keepWithNext=0)),
+            table(rows, (22, 28, 42, 48, 34), ("ALIGN", (-1, 0), (-1, -1), "RIGHT")),
+            Spacer(1, 4 * mm),
+        ]
+    issuer = f"{legal.get('legal_name', '')} – {legal.get('legal_form', '')}"
+    story.append(Paragraph(f"{issuer} · Imprimé le {content['printed_at']}", small))
+
+    def page_number(canvas, document):
+        canvas.setFont("Helvetica", 8)
+        canvas.drawRightString(
+            A4[0] - 18 * mm,
+            10 * mm,
+            f"Caisse {register['code']} · {content['closed_at']} · {document.page}",
+        )
+
+    buffer = io.BytesIO()
+    SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+        topMargin=16 * mm,
+        bottomMargin=16 * mm,
+        title=title,
+    ).build(story, onFirstPage=page_number, onLaterPages=page_number)
     return buffer.getvalue()

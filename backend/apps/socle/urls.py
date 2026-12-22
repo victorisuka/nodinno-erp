@@ -162,6 +162,11 @@ urlpatterns = [
         till.StartClosingView.as_view(),
         name="socle-cash-start-closing",
     ),
+    path(
+        "cash-sessions/<uuid:pk>/report",
+        till.SessionReportView.as_view(),
+        name="socle-cash-report",
+    ),
     path("cash-sessions/<uuid:pk>/close", till.CloseSessionView.as_view(), name="socle-cash-close"),
     path(
         "cash-sessions/<uuid:pk>/validate",

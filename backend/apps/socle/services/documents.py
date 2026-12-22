@@ -9,6 +9,7 @@ CONFIRMATION = "confirmation"
 REMINDER = "relance"
 REGISTRATION = "fiche_enregistrement"
 STATEMENT = "releve"
+CASH_REPORT = "rapport_caisse"  # Document interne : pas de modèle, seulement la couleur.
 MODULE_TYPES = [
     (CONFIRMATION, "Confirmation de réservation"),
     (REMINDER, "Relance"),

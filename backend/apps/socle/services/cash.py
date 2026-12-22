@@ -24,6 +24,12 @@ Move = CashMovement.Kind
 # Mouvements saisis à la main ; les autres viennent des encaissements et remboursements.
 MANUAL = (Move.DEPOSIT, Move.WITHDRAWAL, Move.EXPENSE)
 OUTGOING = (Move.WITHDRAWAL, Move.EXPENSE)
+# Coupures proposées au comptage ; une autre devise se compte en un seul montant.
+FACES = {
+    "USD": ["100", "50", "20", "10", "5", "2", "1"],
+    "CDF": ["20000", "10000", "5000", "1000", "500", "200", "100", "50"],
+    "EUR": ["500", "200", "100", "50", "20", "10", "5", "2", "1"],
+}
 
 
 # Caisses.
@@ -312,8 +318,34 @@ def _threshold(session) -> Decimal:
     )
 
 
-def close(session_id, *, user_id, counted, reason="") -> CashSession:
-    """Comptage par devise, attendu, écart ; motif obligatoire au-delà du seuil (RG-CAI-06)."""
+def _faces(quantities, counted, currency) -> list[dict]:
+    """Coupures comptées ; ce qu'elles n'expliquent pas du compté reste « pièces et autres »."""
+    rows = {}
+    for face, quantity in (quantities or {}).items():
+        try:
+            face = Decimal(face)
+            wrong = quantity < 0 or face <= 0 or money.quantize(face, currency) != face
+        except ArithmeticError:
+            wrong = True
+        if wrong:
+            raise Refused(f"Coupure invalide en {currency}.", code="MONTANT_INVALIDE")
+        if quantity:
+            rows[face] = rows.get(face, 0) + quantity
+    if sum((face * quantity for face, quantity in rows.items()), Decimal(0)) > counted:
+        raise Refused(
+            f"Les coupures dépassent le montant compté en {currency}.", code="COMPTAGE_INCOHERENT"
+        )
+    return [
+        {"face": f"{face.normalize():f}", "quantity": rows[face]}
+        for face in sorted(rows, reverse=True)
+    ]
+
+
+def close(session_id, *, user_id, counted, denominations=None, reason="") -> CashSession:
+    """Comptage par devise, attendu, écart ; motif obligatoire au-delà du seuil (RG-CAI-06).
+
+    `denominations` détaille le compté : {"USD": {"50": 3}}, facultatif (décision 0039).
+    """
     with transaction.atomic():
         session = (
             CashSession.objects.select_for_update().select_related("register").get(pk=session_id)
@@ -333,6 +365,12 @@ def close(session_id, *, user_id, counted, reason="") -> CashSession:
             raise Refused(
                 f"Saisissez le comptage pour : {', '.join(missing)}.", code="COMPTAGE_INCOMPLET"
             )
+        details = {code.upper(): faces for code, faces in (denominations or {}).items()}
+        unknown = [code for code in details if code not in amounts]
+        if unknown:
+            raise Refused(
+                f"La caisse n'accepte pas la devise {unknown[0]}.", code="DEVISE_NON_ACCEPTEE"
+            )
         attendu = expected(session)
         main = session.establishment.main_currency or session.register.currency
         gap = Decimal(0)
@@ -340,6 +378,7 @@ def close(session_id, *, user_id, counted, reason="") -> CashSession:
             count.expected = attendu.get(count.currency, Decimal(0))
             count.counted = amounts[count.currency]
             count.difference = count.counted - count.expected
+            count.denominations = _faces(details.get(count.currency), count.counted, count.currency)
             count.save()
             if count.difference:
                 gap += abs(count.difference) * money.rate(count.currency, main)

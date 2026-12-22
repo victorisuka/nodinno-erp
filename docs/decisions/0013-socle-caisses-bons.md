@@ -62,7 +62,8 @@ Réceptionniste : `cash.use`, `gift_card.manage` ; Serveur : `cash.use` ; Compta
 | Sujet | Où |
 |---|---|
 | Sort du solde des bons expirés (produit ou dette) | Comptable, profil pays |
-| Détail des coupures au comptage | à planifier |
-| PDF du bon cadeau et rapport de caisse imprimé | à planifier |
+| Détail des coupures au comptage | fait : 0039 |
+| Rapport de caisse imprimé | fait : 0039 |
+| PDF du bon cadeau | à planifier |
 | Clôture de journée du PMS bloquée par une session ouverte (RG-CAI-07) | PMS |
 | Événements de caisse et de bons lus par la Comptabilité | L7 |

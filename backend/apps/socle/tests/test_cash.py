@@ -10,10 +10,10 @@ from django.utils import timezone
 
 from apps.core.context import tenant_context
 from apps.core.errors_identity import Refused
-from apps.core.models import Membership, Role
+from apps.core.models import Membership, Role, User
 from apps.core.services import accounts, roles
 from apps.socle.models import CashMovement, GiftCardUse
-from apps.socle.services import cash, gift_cards, money, payments
+from apps.socle.services import cash, cash_reports, gift_cards, money, payments
 
 pytestmark = pytest.mark.django_db
 D = Decimal
@@ -419,3 +419,84 @@ def test_api_session_flow_with_blind_count(client, alpha):
     ).json()
     usd = next(c for c in closed["counts"] if c["currency"] == "USD")
     assert (closed["status"], usd["expected"], usd["difference"]) == ("fermee", "166.00", "0.00")
+
+
+def test_the_count_can_be_detailed_by_face(alpha):
+    session = opened(alpha)  # 50 USD de fonds.
+    cash.start_closing(session.pk, user_id=alpha.user.pk)
+
+    def count(usd, faces, code="USD"):
+        return cash.close(
+            session.pk,
+            user_id=alpha.user.pk,
+            counted={"USD": usd, "CDF": 0},
+            denominations={code: faces},
+            reason="x",
+        )
+
+    refused("COMPTAGE_INCOHERENT", count, 50, {"50": 1, "1": 1})
+    refused("DEVISE_NON_ACCEPTEE", count, 50, {"50": 1}, "EUR")
+    for wrong in ("0", "-5", "abc", "NaN", "Infinity", "0.001"):
+        refused("MONTANT_INVALIDE", count, 50, {wrong: 1})
+    closed = count(50, {"5": 1, "20": 2, "100": 0})
+    assert counts(closed)["USD"].denominations == [
+        {"face": "20", "quantity": 2},
+        {"face": "5", "quantity": 1},
+    ]
+    assert counts(closed)["CDF"].denominations == []
+
+
+def test_report_of_a_closed_session(alpha):
+    session = opened(alpha)
+    refused("SESSION_NON_FERMEE", cash_reports.report, session)  # L'attendu reste caché.
+    pay(alpha, 116, method(alpha, "ESP", "especes"), alpha.invoice, tendered=120)
+    pay(alpha, 30, method(alpha, "TPE", "carte"))
+    cash.add_movement(
+        session.pk,
+        user_id=alpha.user.pk,
+        kind="depense",
+        amount=6,
+        currency="USD",
+        reason="Eau < 5 & <img src='x'/>",
+        key="d1",
+    )
+    closed = cash.close(
+        session.pk,
+        user_id=alpha.user.pk,
+        counted={"USD": 150, "CDF": 0},
+        denominations={"USD": {"100": 1, "20": 2}},
+        reason="Billet manquant",
+    )
+    made = cash_reports.report(closed)
+    assert made["pdf"].startswith(b"%PDF") and made["name"].startswith("caisse-C1-")
+    usd = next(c for c in made["content"]["counts"] if c["currency"] == "USD")
+    assert (usd["expected"], usd["counted"], usd["difference"]) == ("160.00", "150.00", "-10.00")
+    assert D(usd["opening"]) + sum(map(D, usd["moves"].values())) == D(usd["expected"])
+    assert [f["amount"] for f in usd["faces"]] == ["100.00", "40.00"] and usd["other"] == "10.00"
+    assert [m["method"] for m in made["content"]["other_methods"]] == ["TPE"]
+    assert made["content"]["validated_by"] == ""
+    validated = cash.validate(closed.pk, user_id=colleague(), note="Vu")
+    content = cash_reports.report(validated)["content"]
+    assert content["validated_by"] == "dir X" and content["note"] == "Vu"
+
+
+def test_an_accountant_reads_every_session_but_a_cashier_only_theirs(client, alpha):
+    session = opened(alpha)
+    cash.close(session.pk, user_id=alpha.user.pk, counted={"USD": 50, "CDF": 0})
+    base = "/api/v1/socle/cash-sessions"
+    # Le comptable a cash.validate sans cash.use.
+    for role, listed, status in (("comptable", 1, 200), ("receptionniste", 0, 404)):
+        membership, _ = accounts.create_local_account(username=role, first_name=role, last_name="X")
+        Membership.objects.filter(pk=membership.pk).update(status="active")
+        User.objects.filter(pk=membership.user_id).update(must_change_password=False)
+        roles.assign(
+            actor=None,
+            membership_id=membership.pk,
+            role_id=Role.objects.get(code=role).pk,
+            scope="organisation",
+        )
+        client.force_login(User.objects.get(pk=membership.user_id))
+        assert len(client.get(base, headers=headers(alpha)).json()) == listed
+        for path in ("", "/report"):
+            response = client.get(f"{base}/{session.pk}{path}", headers=headers(alpha))
+            assert response.status_code == status, response.content

@@ -610,3 +610,34 @@ test('le relevé d’un client s’affiche par devise et s’ouvre en PDF dans l
   fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le relevé en PDF' }))
   await vi.waitFor(() => expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).endsWith(`statement/pdf?from=${year}-01-01&language=en`))).toBe(true))
 })
+
+test('le comptage de caisse additionne les coupures et les envoie en détail', async () => {
+  const here = {
+    ...context(),
+    establishment: { id: 'e1', permissions: ['cash.use'], modules: { socle: 'actif' } },
+  }
+  const count = { opening_float: '50.00', expected: null, counted: null, difference: null, denominations: [] }
+  open('/caisse', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context()],
+    'GET /api/v1/me/context @e1': [200, here],
+    'GET /api/v1/socle/cash-sessions/current @e1': [200, {
+      id: 's1', status: 'en_cloture', register_code: 'R1', register_name: 'Réception', opened_at: '2026-12-22T08:00:00Z', blind: true,
+      counts: [{ ...count, currency: 'USD', faces: ['50', '20'] }, { ...count, currency: 'XAF', faces: [] }], movements: [], other_methods: [],
+    }],
+  })
+  fireEvent.change(await screen.findByLabelText('Établissement actif'), { target: { value: 'e1' } })
+  fireEvent.change(await screen.findByLabelText('Coupures de 50 USD'), { target: { value: '2' } })
+  fireEvent.change(screen.getByLabelText('Pièces et autres (USD)'), { target: { value: '1.10' } })
+  expect(screen.getByText(/Compté en USD : 101,10 USD/)).toBeTruthy()
+  // Rien n'est saisi en francs : le navigateur demande au moins un zéro.
+  expect((screen.getByLabelText('Compté en XAF') as HTMLInputElement).required).toBe(true)
+  fireEvent.change(screen.getByLabelText('Compté en XAF'), { target: { value: '0' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Fermer la session' }))
+  await vi.waitFor(() => {
+    const call = vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith('/close'))
+    expect(JSON.parse(String(call?.[1]?.body))).toEqual({
+      counted: { USD: '101.10', XAF: '0.00' }, denominations: { USD: { 50: 2 }, XAF: {} }, reason: '',
+    })
+  })
+})

@@ -1,16 +1,20 @@
 """Caisses, sessions de caisse et bons cadeaux : /api/v1/socle/… (Socle, 11.1, lot L6)."""
 
 from decimal import Decimal
+from uuid import UUID
 
+from django.http import HttpResponse
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_field
 from rest_framework import serializers
 from rest_framework.response import Response
 
 from apps.core.models import Establishment, User
+from apps.core.tenant import ESTABLISHMENT_HEADER
 
 from .models import CashRegister, CashSession, GiftCard
 from .payment_views import KEY_HEADER, text
-from .services import cash, gift_cards, money
+from .services import cash, cash_reports, gift_cards, money
 from .views import SocleView, headers, valid
 
 
@@ -51,12 +55,19 @@ def cashier(session) -> str:
     return f"{user.first_name} {user.last_name}".strip() if user else ""
 
 
+class CashFaceSerializer(serializers.Serializer):
+    face = serializers.CharField()
+    quantity = serializers.IntegerField()
+
+
 class CashCountSerializer(serializers.Serializer):
     currency = serializers.CharField()
     opening_float = serializers.CharField()
     expected = serializers.CharField(allow_null=True)
     counted = serializers.CharField(allow_null=True)
     difference = serializers.CharField(allow_null=True)
+    denominations = CashFaceSerializer(many=True)
+    faces = serializers.ListField(child=serializers.CharField())  # Coupures à proposer.
 
 
 class CashMovementSerializer(serializers.Serializer):
@@ -148,6 +159,8 @@ class CashSessionSerializer(CashSessionRowSerializer):
                     "difference": None
                     if count.difference is None
                     else text(count.difference, code),
+                    "denominations": count.denominations,
+                    "faces": cash.FACES.get(code, []),
                 }
             )
         return rows
@@ -193,6 +206,10 @@ class CashMovementInput(serializers.Serializer):
 
 class CashCloseInput(serializers.Serializer):
     counted = serializers.DictField(child=serializers.DecimalField(max_digits=18, decimal_places=4))
+    denominations = serializers.DictField(
+        child=serializers.DictField(child=serializers.IntegerField(min_value=0, max_value=999999)),
+        required=False,
+    )
     reason = serializers.CharField(max_length=300, required=False, allow_blank=True)
 
 
@@ -220,6 +237,20 @@ def readable(view, session):
     if view.rights.has("cash.validate", view.establishment_id):
         return session
     raise CashSession.DoesNotExist
+
+
+class SessionView(SocleView):
+    """Lire et compter une session : avec cash.use, ou avec cash.validate seul (le comptable)."""
+
+    def enter_establishment(self, membership, code):
+        try:
+            place = UUID(self.request.headers.get(ESTABLISHMENT_HEADER) or "")
+        except ValueError:
+            place = None
+        if code == "cash.use" and place and not self.rights.has(code, place):
+            if self.rights.has("cash.validate", place):
+                code = "cash.validate"
+        super().enter_establishment(membership, code)
 
 
 @headers
@@ -272,7 +303,7 @@ class OpenSessionView(SocleView):
 
 
 @headers
-class SessionListView(SocleView):
+class SessionListView(SessionView):
     """Ses sessions ; toutes celles de l'établissement avec cash.validate (E54)."""
 
     required = {"GET": "cash.use"}
@@ -313,13 +344,27 @@ class CurrentSessionView(SocleView):
 
 
 @headers
-class SessionDetailView(SocleView):
+class SessionDetailView(SessionView):
     required = {"GET": "cash.use"}
 
     @extend_schema(responses=CashSessionSerializer)
     def get(self, request, pk):
         session = readable(self, sessions(self).get(pk=pk))
         return Response(CashSessionSerializer(session).data)
+
+
+@headers
+class SessionReportView(SessionView):
+    """Rapport de caisse à imprimer et à signer (décision 0039)."""
+
+    required = {"GET": "cash.use"}
+
+    @extend_schema(responses={(200, "application/pdf"): OpenApiTypes.BINARY})
+    def get(self, request, pk):
+        made = cash_reports.report(readable(self, sessions(self).get(pk=pk)))
+        response = HttpResponse(made["pdf"], content_type="application/pdf")
+        response["Content-Disposition"] = f'inline; filename="{made["name"]}"'
+        return response
 
 
 @headers
@@ -355,7 +400,7 @@ class StartClosingView(SocleView):
 
 
 @headers
-class CloseSessionView(SocleView):
+class CloseSessionView(SessionView):
     required = {"POST": "cash.use"}
 
     @extend_schema(request=CashCloseInput, responses=CashSessionSerializer)
@@ -363,7 +408,11 @@ class CloseSessionView(SocleView):
         sessions(self).get(pk=pk)
         data = valid(CashCloseInput, request)
         session = cash.close(
-            pk, user_id=request.user.pk, counted=data["counted"], reason=data.get("reason", "")
+            pk,
+            user_id=request.user.pk,
+            counted=data["counted"],
+            denominations=data.get("denominations"),
+            reason=data.get("reason", ""),
         )
         return Response(CashSessionSerializer(session).data)
 

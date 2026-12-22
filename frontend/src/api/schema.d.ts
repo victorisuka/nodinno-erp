@@ -4102,15 +4102,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * @description Base de toute route cliente : une transaction et une organisation par requête.
-         *
-         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-         *
-         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
-         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
-         */
+        /** @description Lire et compter une session : avec cash.use, ou avec cash.validate seul (le comptable). */
         get: operations["socle_cash_sessions_retrieve"];
         put?: never;
         post?: never;
@@ -4129,15 +4121,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * @description Base de toute route cliente : une transaction et une organisation par requête.
-         *
-         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-         *
-         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
-         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
-         */
+        /** @description Lire et compter une session : avec cash.use, ou avec cash.validate seul (le comptable). */
         post: operations["socle_cash_sessions_close_create"];
         delete?: never;
         options?: never;
@@ -4173,6 +4157,23 @@ export interface paths {
         put?: never;
         /** @description Dépôt, retrait ou dépense de petite caisse (RG-CAI-08). */
         post: operations["socle_cash_sessions_movements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/cash-sessions/{id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Rapport de caisse à imprimer et à signer (décision 0039). */
+        get: operations["socle_cash_sessions_report_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6571,6 +6572,11 @@ export interface components {
             counted: {
                 [key: string]: string;
             };
+            denominations?: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
             reason?: string;
         };
         CashCount: {
@@ -6579,6 +6585,12 @@ export interface components {
             expected: string | null;
             counted: string | null;
             difference: string | null;
+            denominations: components["schemas"]["CashFace"][];
+            faces: string[];
+        };
+        CashFace: {
+            face: string;
+            quantity: number;
         };
         CashMovement: {
             kind: string;
@@ -15927,6 +15939,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CashSession"];
+                };
+            };
+        };
+    };
+    socle_cash_sessions_report_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
         };

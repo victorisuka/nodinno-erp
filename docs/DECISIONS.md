@@ -49,6 +49,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0036](decisions/0036-documents-anglais.md) | Documents en anglais | Langue du client, à défaut celle de l'hôtel ; confirmations entièrement en anglais ; factures, avoirs et reçus bilingues ; modèle français si aucun modèle anglais |
 | [0037](decisions/0037-preenregistrement-relances-anglais.md) | Pré-enregistrement et relances en anglais | Le lien porte la langue, le client peut la changer ; lettre de relance entièrement en anglais ; interface du personnel en français |
 | [0038](decisions/0038-socle-releve-compte.md) | Relevé de compte client | Par devise et par période, solde égal à celui du compte ; règlements pour un autre client ou dans une autre devise visibles ; rien n'est conservé |
+| [0039](decisions/0039-socle-rapport-caisse.md) | Rapport de caisse | Comptage par coupure ; rapport PDF à signer, une fois la session fermée ; `cash.validate` suffit pour lire les sessions |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

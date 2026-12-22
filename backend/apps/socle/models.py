@@ -787,6 +787,8 @@ class CashCount(TenantModel):
     expected = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
     counted = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
     difference = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    # Détail facultatif du compté : [{"face": "50", "quantity": 3}], plus grande coupure d'abord.
+    denominations = models.JSONField(default=list, blank=True)
 
     class Meta:
         constraints = [

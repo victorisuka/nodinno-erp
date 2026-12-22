@@ -8442,14 +8442,8 @@ paths:
   /api/v1/socle/cash-sessions/{id}:
     get:
       operationId: socle_cash_sessions_retrieve
-      description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      description: 'Lire et compter une session : avec cash.use, ou avec cash.validate
+        seul (le comptable).'
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -8481,14 +8475,8 @@ paths:
   /api/v1/socle/cash-sessions/{id}/close:
     post:
       operationId: socle_cash_sessions_close_create
-      description: |-
-        Base de toute route cliente : une transaction et une organisation par requête.
-
-        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
-        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
-
-        `module` désigne le module métier d'une route d'établissement : l'en-tête
-        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      description: 'Lire et compter une session : avec cash.use, ou avec cash.validate
+        seul (le comptable).'
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -8609,6 +8597,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CashSession'
+          description: ''
+  /api/v1/socle/cash-sessions/{id}/report:
+    get:
+      operationId: socle_cash_sessions_report_retrieve
+      description: Rapport de caisse à imprimer et à signer (décision 0039).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/v1/socle/cash-sessions/{id}/start-closing:
     post:
@@ -13861,6 +13882,14 @@ components:
             type: string
             format: decimal
             pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        denominations:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: integer
+              maximum: 999999
+              minimum: 0
         reason:
           type: string
           maxLength: 300
@@ -13882,12 +13911,32 @@ components:
         difference:
           type: string
           nullable: true
+        denominations:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashFace'
+        faces:
+          type: array
+          items:
+            type: string
       required:
       - counted
       - currency
+      - denominations
       - difference
       - expected
+      - faces
       - opening_float
+    CashFace:
+      type: object
+      properties:
+        face:
+          type: string
+        quantity:
+          type: integer
+      required:
+      - face
+      - quantity
     CashMovement:
       type: object
       properties:

@@ -102,6 +102,7 @@ Services exposés aux modules :
   d'un folio du PMS, décision 0022).
 - `services/documents.py` : `letterhead` (mentions légales et modèle d'un document de module).
 - `services/languages.py` : langue des documents remis au client, `code`, `of`, `say`, `day` (décisions 0036 et 0037).
+- `services/cash_reports.py` : `report`, rapport de caisse d'une session fermée (décision 0039).
 - `services/statements.py` : relevé de compte client, `accounts` (écran) et `document` (PDF) (décision 0038).
 - `services/reminders.py` : relances (`overview`, `prepare`, `create`, `pause`, `resume`, `retry`),
   décision 0028 ; tâches `redispatch_reminders` (chaque minute) et `notify_due_reminders`

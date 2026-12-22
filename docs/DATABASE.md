@@ -148,7 +148,7 @@ Les modules, permissions et rôles modèles ne sont **pas** en base : ils vivent
 |---|---|---|
 | `socle_cashregister` | Caisse : code, devise principale, devises acceptées, active | → establishment |
 | `socle_cashsession` | Session : caissier, état, ouverture, clôture, validation, motif d'écart, passation | → establishment, → cashregister, → cashsession (précédente), → user |
-| `socle_cashcount` | Par devise : fonds, attendu, compté, écart | → cashsession |
+| `socle_cashcount` | Par devise : fonds, attendu, compté (et ses coupures), écart | → cashsession |
 | `socle_cashmovement` | Mouvement signé du tiroir, motif, justificatif, encaissement lié, clé d'idempotence | → cashsession, → payment |
 | `socle_giftcard` | Bon : code unique, montant, devise, validité, encaissement de vente, annulation | → establishment, → customer, → payment |
 | `socle_giftcarduse` | Usage d'un bon par un encaissement | → giftcard, → payment |

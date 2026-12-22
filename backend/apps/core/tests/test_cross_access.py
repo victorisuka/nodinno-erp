@@ -393,6 +393,14 @@ def CASH_SESSION(tenant):  # noqa: N802
         return [cash.open(register_id, user_id=tenant.user.id).pk]
 
 
+def CLOSED_SESSION(tenant):  # noqa: N802
+    from apps.socle.services import cash
+
+    (session_id,) = CASH_SESSION(tenant)
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        return [cash.close(session_id, user_id=tenant.user.id, counted={"USD": 0}).pk]
+
+
 def GIFT_CARD(tenant):  # noqa: N802
     from apps.socle.services import gift_cards
 
@@ -680,6 +688,7 @@ CLIENT_ROUTES = {
     ),
     "socle-cash-start-closing": (CASH_SESSION, {"post": {}}),
     "socle-cash-close": (CASH_SESSION, {"post": {"counted": {"USD": "0"}}}),
+    "socle-cash-report": (CLOSED_SESSION, {"get": None}),
     "socle-cash-validate": (CASH_SESSION, {"post": {}}),
     "socle-cash-force-closing": (CASH_SESSION, {"post": {}}),
     "socle-payment-change": (None, {"get": None}),
