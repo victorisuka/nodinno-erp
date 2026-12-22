@@ -357,3 +357,41 @@ test('la femme de chambre voit ses tâches, ne commence pas une chambre « ne pa
   expect((screen.getByRole('button', { name: 'Commencé' }) as HTMLButtonElement).disabled).toBe(true)
   expect(screen.getByRole('button', { name: 'Le client accepte le ménage' })).toBeTruthy()
 })
+
+test('l’arrivée par lot d’un groupe dit quelle chambre a été refusée', async () => {
+  const here = {
+    ...context(),
+    establishment: { id: 'e1', permissions: ['reservation.view', 'reservation.edit', 'stay.check_in'], modules: { pms: 'actif' } },
+  }
+  const row = {
+    status: 'confirmee', customer_id: 'c1', customer_name: 'ONG Santé', room_type_id: 't1', room_type_code: 'DBL',
+    room_id: null, room_number: null, plan_code: 'RO', source_code: 'COMPTOIR', arrival: '2030-01-01', departure: '2030-01-03',
+    nights_count: 2, adults: 2, children_ages: [], total: '185.60', currency: 'USD', option_expires_at: null,
+    overbooked: false, group_id: 'g1',
+  }
+  open('/groupes/g1', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context()],
+    'GET /api/v1/me/context @e1': [200, here],
+    'GET /api/v1/pms/groups/g1 @e1': [200, {
+      id: 'g1', number: 'GRP-1', name: 'Mission', leader_id: 'c1', leader_name: 'ONG Santé', billing: 'responsable',
+      rooms: 2, arrival: '2030-01-01', departure: '2030-01-03', notes: '', total: '371.20', currency: 'USD',
+      reservations: [{ ...row, id: 'a', number: 'RES-1' }, { ...row, id: 'b', number: 'RES-2' }],
+    }],
+    'POST /api/v1/pms/groups/g1/check-in @e1': [200, [
+      { reservation_id: 'a', number: 'RES-1', done: true, room: '101', code: '', message: '' },
+      { reservation_id: 'b', number: 'RES-2', done: false, room: '', code: 'CHAMBRE_OBLIGATOIRE', message: 'Attribuez une chambre.' },
+    ]],
+  })
+  fireEvent.change(await screen.findByLabelText('Établissement actif'), { target: { value: 'e1' } })
+  fireEvent.click(await screen.findByRole('button', { name: 'Tout cocher ou décocher' }))
+  fireEvent.click(screen.getByRole('button', { name: "Enregistrer l'arrivée (2 chambres)" }))
+  expect(await screen.findByText('RES-1 : arrivée enregistrée, chambre 101')).toBeTruthy()
+  expect(screen.getByText('RES-2 : Attribuez une chambre.')).toBeTruthy()
+  // Seule la chambre refusée reste cochée, prête à être reprise.
+  expect((screen.getByRole('checkbox', { name: 'RES-1' }) as HTMLInputElement).checked).toBe(false)
+  expect((screen.getByRole('checkbox', { name: 'RES-2' }) as HTMLInputElement).checked).toBe(true)
+  fireEvent.change(screen.getByLabelText('Occupants'), { target: { value: 'Awa Diallo\nMarie;Ba Ndiaye' } })
+  expect(screen.getByText('RES-1 → Awa Diallo')).toBeTruthy()
+  expect(screen.getByText('RES-2 → Marie Ba Ndiaye')).toBeTruthy()
+})

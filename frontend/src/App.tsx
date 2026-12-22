@@ -17,7 +17,9 @@ import { ProfilePage } from '@/features/account/ProfilePage'
 import { useMe, type Me } from '@/features/auth/api'
 import { ApprovalsPage, TemplatesPage } from '@/features/socle/BillingAdminPages'
 import { HousekeepingPage, IssuesPage, MyTasksPage } from '@/features/pms/HousekeepingPages'
+import { AgenciesPage } from '@/features/pms/AgenciesPage'
 import { ClosurePage, ReportsPage } from '@/features/pms/ClosurePages'
+import { GroupPage, GroupsPage, NewGroupPage, WaitlistPage } from '@/features/pms/GroupsPages'
 import { PlanningPage } from '@/features/pms/PlanningPage'
 import { TodayPage } from '@/features/pms/TodayPage'
 import { QuotePage } from '@/features/pms/QuotePage'
@@ -130,6 +132,11 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/signalements', IssuesPage],
   ['/cloture', ClosurePage],
   ['/rapports', ReportsPage],
+  ['/agences', AgenciesPage],
+  ['/groupes', GroupsPage],
+  ['/groupes/nouveau', NewGroupPage],
+  ['/groupes/:id', GroupPage],
+  ['/liste-attente', WaitlistPage],
   ['/reservations', ReservationsPage],
   ['/reservations/nouvelle', NewReservationPage],
   ['/reservations/:id', ReservationPage],

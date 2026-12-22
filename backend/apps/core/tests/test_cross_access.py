@@ -228,6 +228,59 @@ def _stay(tenant):
         return found.folios.first(), Charge.objects.filter(stay=found).first()
 
 
+def COMMISSION(tenant):  # noqa: N802
+    from apps.pms.models import Agency, Commission, Reservation
+
+    (reservation_id,) = RESERVATION(tenant)
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        agency = Agency.objects.create(customer=tenant.customer, commission_percent=10)
+        return [
+            Commission.objects.create(
+                agency=agency,
+                reservation=Reservation.objects.get(pk=reservation_id),
+                kind="commission",
+                base=100,
+                percent=10,
+                amount=10,
+                currency="USD",
+            ).pk
+        ]
+
+
+def GROUP(tenant):  # noqa: N802
+    from apps.pms.models import ReservationGroup
+
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        return [
+            ReservationGroup.objects.create(
+                establishment=tenant.establishment,
+                number="GRP-1",
+                name="Mission",
+                leader=tenant.customer,
+                idempotency_key="g",
+            ).pk
+        ]
+
+
+def WAITLIST(tenant):  # noqa: N802
+    from datetime import date
+
+    from apps.pms.models import WaitlistEntry
+
+    room = _room(tenant)
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        return [
+            WaitlistEntry.objects.create(
+                establishment=tenant.establishment,
+                customer=tenant.customer,
+                room_type_id=room.room_type_id,
+                arrival=date(2040, 1, 1),
+                departure=date(2040, 1, 2),
+                adults=1,
+            ).pk
+        ]
+
+
 def TASK(tenant):  # noqa: N802
     from apps.pms.models import Room
     from apps.pms.services import housekeeping, rooms
@@ -480,6 +533,29 @@ CLIENT_ROUTES = {
     "pms-report-period": (None, {"get": None}),
     "pms-report-balances": (None, {"get": None}),
     "pms-report-no-shows": (None, {"get": None}),
+    "pms-agency-list": (None, {"get": None, "post": None}),
+    "pms-commission-list": (None, {"get": None}),
+    "pms-commission-settle": (None, {"post": None}),
+    "pms-commission-cancel": (COMMISSION, {"post": {"reason": "x"}}),
+    "pms-company-accounts": (None, {"get": None}),
+    "pms-report-sources": (None, {"get": None}),
+    "pms-group-list": (None, {"get": None, "post": None}),
+    "pms-group": (GROUP, {"get": None}),
+    "pms-group-rooming": (
+        GROUP,
+        {"post": {"entries": [{"reservation_id": str(uuid4()), "last_name": "x"}]}},
+    ),
+    "pms-group-cancel-rooms": (
+        GROUP,
+        {"post": {"reservation_ids": [str(uuid4())], "reason": "x"}},
+    ),
+    "pms-group-check-in": (GROUP, {"post": {"items": [{"reservation_id": str(uuid4())}]}}),
+    "pms-waitlist": (None, {"get": None, "post": None}),
+    "pms-waitlist-convert": (
+        WAITLIST,
+        {"post": {"plan_id": str(uuid4()), "source_id": str(uuid4())}},
+    ),
+    "pms-waitlist-withdraw": (WAITLIST, {"post": {}}),
     "pms-reservation-move": (
         RESERVATION,
         {"post": {"version": 1, "room_id": None, "arrival": "2030-01-01"}},

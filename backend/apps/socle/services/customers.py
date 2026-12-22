@@ -7,6 +7,7 @@ s'exécutent dans le contexte d'une organisation.
 import hashlib
 import hmac
 import unicodedata
+from decimal import Decimal
 
 import phonenumbers
 from django.conf import settings
@@ -657,3 +658,20 @@ def merge(keep_id, drop_id, *, choices=None) -> Customer:
 
         published.customer_merged(keep, drop)
     return keep
+
+
+def credit_limit(customer) -> tuple[Decimal, str] | None:
+    """Plafond d'un compte société et sa devise ; None : pas de compte à crédit."""
+    if customer.kind != Kind.COMPANY or customer.credit_limit is None:
+        return None
+    organisation = Organisation.objects.get(pk=customer.organisation_id)
+    return customer.credit_limit, customer.currency or organisation.base_currency
+
+
+def credit_accounts() -> list[Customer]:
+    """Sociétés actives qui règlent sur compte (plafond de crédit renseigné)."""
+    return list(
+        Customer.objects.filter(
+            kind=Kind.COMPANY, status=Status.ACTIVE, credit_limit__isnull=False
+        ).order_by("company_name")
+    )

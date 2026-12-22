@@ -116,6 +116,8 @@ class ServiceInput(serializers.Serializer):
     family = serializers.CharField(max_length=40)
     folio_id = serializers.UUIDField(required=False, allow_null=True)
     reason = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    # Accord d'un responsable pour dépasser le plafond du payeur (RG-FOL-07).
+    accept_over_limit = serializers.BooleanField(required=False, default=False)
 
 
 class TimeSupplementInput(serializers.Serializer):
@@ -129,6 +131,7 @@ class ReasonInput(serializers.Serializer):
 
 class TransferInput(ReasonInput):
     folio_id = serializers.UUIDField()
+    accept_over_limit = serializers.BooleanField(required=False, default=False)
 
 
 def _folios(view, pk):
@@ -188,7 +191,9 @@ class PostServiceView(PmsView):
     def post(self, request, pk):
         scoped(self).get(pk=pk)
         data = valid(ServiceInput, request)
-        folios.post_service(pk, **data)
+        folios.post_service(
+            pk, may_exceed=self.rights.has("credit.override", self.establishment_id), **data
+        )
         return _folios(self, pk)
 
 
@@ -237,7 +242,13 @@ class TransferChargeView(PmsView):
         _charge(self, pk)
         data = valid(TransferInput, request)
         _folio(self, data["folio_id"])
-        folios.transfer(pk, folio_id=data["folio_id"], reason=data.get("reason", ""))
+        folios.transfer(
+            pk,
+            folio_id=data["folio_id"],
+            reason=data.get("reason", ""),
+            accept_over_limit=data["accept_over_limit"],
+            may_exceed=self.rights.has("credit.override", self.establishment_id),
+        )
         return Response(status=204)
 
 

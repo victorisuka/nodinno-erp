@@ -14,12 +14,12 @@ from django.db import IntegrityError, transaction
 from django.db.models import Sum
 
 from apps.core.errors_identity import Refused
-from apps.core.models import Establishment, Membership, Notification
-from apps.core.services import audit, domain_events, events, notifications, rights
-from apps.socle.services import cash, money, payments
+from apps.core.models import Establishment, Notification
+from apps.core.services import audit, domain_events, events, notifications
+from apps.socle.services import cash, customers, money, payments
 
 from ..models import Charge, Closure, Folio, Reservation, Room, Stay
-from . import folios, housekeeping, rooms
+from . import alerts, credit, folios, housekeeping, rooms
 
 Status = Reservation.Status
 DAY = datetime.timedelta(days=1)
@@ -66,12 +66,23 @@ def checks(establishment_id) -> dict:
                 payments.balance_due(f.invoice)
                 for f in Folio.objects.filter(
                     stay__reservation=r, invoice__isnull=False
-                ).select_related("invoice")
+                ).select_related("invoice", "payer")
+                # Une société qui règle sur compte n'est pas un départ non soldé (9.2).
+                if customers.credit_limit(f.payer) is None
             ),
             Decimal(0),
         )
         if due > 0:
             warnings.append(f"Départ non soldé : {r.number}, {due:.2f} {r.currency} dus.")
+    debtors = {
+        folio.payer_id: folio.payer
+        for folio in Folio.objects.filter(
+            stay__establishment_id=establishment_id, status=Folio.Status.OPEN
+        ).select_related("payer")
+    }
+    for payer in debtors.values():
+        if customers.credit_limit(payer) and not credit.covers(payer):
+            warnings.append(f"Plafond de crédit dépassé : {payer.display_name} (RG-AGE-05).")
     return {"day": day, "clock_day": clock, "blockers": blockers, "warnings": warnings}
 
 
@@ -273,9 +284,7 @@ def remind(establishment_id) -> int:
         return 0
     establishment = Establishment.objects.get(pk=establishment_id)
     sent = 0
-    for membership in Membership.objects.filter(status=Membership.Status.ACTIVE):
-        if not rights.for_membership(membership.pk).has("closure.run", establishment_id):
-            continue
+    for membership in alerts.holders("closure.run", establishment_id):
         already = Notification.objects.filter(
             membership=membership,
             kind="closure.late",

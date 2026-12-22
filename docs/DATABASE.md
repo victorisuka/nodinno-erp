@@ -214,6 +214,10 @@ Contraintes notables :
 | `pms_cleanlinessevent` | Trace d'un changement de propreté : avant, après, motif | → room |
 | `pms_housekeepingtask` | Tâche de ménage d'une chambre un jour : motif, priorité, personne, état, heures | → establishment, → room, → core_membership |
 | `pms_roomissue` | Panne signalée : description, bloquante, mise hors service, état, résolution | → room, → roomblock |
+| `pms_reservationgroup` | Groupe : nom, responsable, règle de facturation, clé d'idempotence | → establishment, → socle_customer |
+| `pms_agency` / `pms_agencyrate` | Conditions d'une agence et taux particuliers par plan ou type | → socle_customer ; → agency, → rateplan, → roomtype |
+| `pms_commission` | Commission ou ajustement : base, taux, montant, état, règlement | → agency, → reservation |
+| `pms_waitlistentry` | Client en attente d'un type complet : dates, personnes, dernière alerte | → establishment, → socle_customer, → roomtype, → reservation |
 | `pms_closure` | Journée clôturée : jour, rapport figé, avertissements, par qui | → establishment |
 | `pms_reservationnight` | Prix copié d'une nuit : tarif, suppléments, remise, hors taxe, taxes, total | → reservation |
 
@@ -229,7 +233,8 @@ une chambre la même nuit, historique compris (`stay_room_no_overlap`) ; une cha
 (déclencheur `charge_immutable`), une nuitée par séjour et par nuit (`charge_night_once`) ; une
 tâche de ménage par chambre et par jour (`housekeeping_task_once`) ; une clôture par
 établissement et par jour (`closure_once`), jamais modifiée ni supprimée (déclencheur
-`closure_frozen`) ;
+`closure_frozen`) ; une commission par réservation (`commission_once`), figée une fois payée
+(déclencheur `commission_frozen`) ;
 numéro et clé d'idempotence uniques.
 
 ## Migrations

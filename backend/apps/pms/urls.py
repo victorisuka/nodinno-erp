@@ -2,7 +2,9 @@ from django.urls import path
 
 from . import closure_views as closure
 from . import folio_views as folio
+from . import group_views as group
 from . import housekeeping_views as hk
+from . import partner_views as partner
 from . import reservation_views as booking
 from . import tariff_views as tariffs
 from . import views
@@ -141,4 +143,36 @@ urlpatterns = [
     path("reports/period", closure.PeriodReportView.as_view(), name="pms-report-period"),
     path("reports/balances", closure.BalancesReportView.as_view(), name="pms-report-balances"),
     path("reports/no-shows", closure.NoShowReportView.as_view(), name="pms-report-no-shows"),
+    path("agencies", partner.AgencyListView.as_view(), name="pms-agency-list"),
+    path("commissions", partner.CommissionListView.as_view(), name="pms-commission-list"),
+    path(
+        "commissions/settle", partner.SettleCommissionsView.as_view(), name="pms-commission-settle"
+    ),
+    path(
+        "commissions/<uuid:pk>/cancel",
+        partner.CancelCommissionView.as_view(),
+        name="pms-commission-cancel",
+    ),
+    path("company-accounts", partner.CompanyAccountsView.as_view(), name="pms-company-accounts"),
+    path("reports/sources", partner.SourceReportView.as_view(), name="pms-report-sources"),
+    path("groups", group.GroupListView.as_view(), name="pms-group-list"),
+    path("groups/<uuid:pk>", group.GroupDetailView.as_view(), name="pms-group"),
+    path("groups/<uuid:pk>/rooming", group.GroupRoomingView.as_view(), name="pms-group-rooming"),
+    path(
+        "groups/<uuid:pk>/cancel-rooms",
+        group.GroupCancelRoomsView.as_view(),
+        name="pms-group-cancel-rooms",
+    ),
+    path("groups/<uuid:pk>/check-in", group.GroupCheckInView.as_view(), name="pms-group-check-in"),
+    path("waitlist", group.WaitlistView.as_view(), name="pms-waitlist"),
+    path(
+        "waitlist/<uuid:pk>/convert",
+        group.WaitlistConvertView.as_view(),
+        name="pms-waitlist-convert",
+    ),
+    path(
+        "waitlist/<uuid:pk>/withdraw",
+        group.WaitlistWithdrawView.as_view(),
+        name="pms-waitlist-withdraw",
+    ),
 ]

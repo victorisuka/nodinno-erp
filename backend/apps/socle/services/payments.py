@@ -1053,3 +1053,24 @@ def by_origin(origin_type, origin_id) -> list[Payment]:
 def received(payment) -> Decimal:
     """Montant encaissé, net des remboursements."""
     return payment.amount - refunded(payment) if payment.status != Status.RECORDED else Decimal(0)
+
+
+def can_settle(payment, customer_id) -> bool:
+    """Cet encaissement peut-il régler une facture de ce client (le sien, ou sa société) ?"""
+    return customer_id in _payers(payment.customer_id)
+
+
+def outstanding(customer_id, currency) -> Decimal:
+    """Factures dues d'un client dans toute l'organisation : son plafond vaut partout."""
+    total = Decimal(0)
+    for invoice in Invoice.objects.filter(
+        customer_id=customer_id, status__in=DUE, kind=Invoice.Kind.INVOICE
+    ):
+        due = balance_due(invoice)
+        if due > 0:
+            total += (
+                due
+                if invoice.currency == currency
+                else money.convert(due, invoice.currency, currency)["amount"]
+            )
+    return total

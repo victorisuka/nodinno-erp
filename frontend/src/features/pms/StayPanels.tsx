@@ -7,6 +7,7 @@ import { Button, ErrorMessage, Field } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
+import { OverLimit } from './OverLimit'
 
 type Schemas = components['schemas']
 type Reservation = Schemas['Reservation']
@@ -37,11 +38,11 @@ export function CheckInPanel({ reservation: r, onDone }: { reservation: Arriving
   const { t } = useTranslation()
   const free = useHereQuery<FreeRoom[]>(freeRooms(r.room_type_id, r.arrival, r.departure, r.id))
   const [roomId, setRoomId] = useState(r.room_id ?? '')
-  const checkIn = useOrgMutation<Reservation, { roomId: string; acceptDirty: boolean }>(
-    ({ roomId, acceptDirty }) => ({
+  const checkIn = useOrgMutation<Reservation, { roomId: string; acceptDirty: boolean; creditReason?: string }>(
+    ({ roomId, acceptDirty, creditReason }) => ({
       path: `pms/reservations/${r.id}/check-in`,
       here: true,
-      body: { room_id: roomId || null, accept_dirty: acceptDirty },
+      body: { room_id: roomId || null, accept_dirty: acceptDirty, accept_over_limit: !!creditReason, credit_reason: creditReason ?? '' },
     }),
     onDone,
   )
@@ -62,6 +63,7 @@ export function CheckInPanel({ reservation: r, onDone }: { reservation: Arriving
       )}
       {room?.cleanliness === 'sale' && <p className="text-sm text-amber-700">{t('stay.dirtyWarning')}</p>}
       <ErrorMessage error={checkIn.error} />
+      <OverLimit error={checkIn.error} onAccept={(creditReason) => checkIn.variables && checkIn.mutate({ ...checkIn.variables, creditReason })} />
       {missingIdentity && (
         <Link className="underline" to={`/clients/${r.customer_id}`}>{t('stay.recordIdentity')}</Link>
       )}

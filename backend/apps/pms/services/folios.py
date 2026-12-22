@@ -16,7 +16,8 @@ from apps.core.errors_identity import Refused
 from apps.core.services import audit, domain_events, events, parameters
 from apps.socle.services import customers, invoices, money, payments, taxes
 
-from ..models import Charge, Folio, Reservation, Stay
+from ..models import Charge, Folio, Reservation, ReservationGroup, Stay
+from . import credit as accounts
 from . import pricing, rooms
 
 Kind = Charge.Kind
@@ -55,7 +56,30 @@ def main_folio(stay) -> Folio:
     folio = stay.folios.filter(status=Folio.Status.OPEN).order_by("sequence").first()
     if folio is not None:
         return folio
-    return open_folio(stay, payer_id=stay.reservation.customer_id)
+    return open_folio(stay, payer_id=_default_payer(stay.reservation))
+
+
+def _default_payer(reservation):
+    group = reservation.group
+    if group is not None and group.billing == ReservationGroup.Billing.LEADER:
+        return group.leader_id
+    return reservation.customer_id
+
+
+def open_for_stay(stay) -> None:
+    """Folios à l'arrivée : un seul, ou deux quand un groupe se facture en mixte (6.8)."""
+    reservation = stay.reservation
+    group = reservation.group
+    mixed = group is not None and group.billing == ReservationGroup.Billing.MIXED
+    if mixed and group.leader_id != reservation.customer_id:
+        open_folio(stay, payer_id=group.leader_id, routes=[Kind.NIGHT])
+        open_folio(
+            stay,
+            payer_id=reservation.customer_id,
+            routes=[Kind.SUPPLEMENT, Kind.SERVICE, Kind.ADJUSTMENT],
+        )
+    else:
+        open_folio(stay, payer_id=_default_payer(reservation))
 
 
 def open_folio(stay, *, payer_id, routes=()) -> Folio:
@@ -202,7 +226,17 @@ def post_due_nights(reservation_id) -> list[Charge]:
 
 
 def post_service(
-    reservation_id, *, label, quantity, unit_price, family, folio_id=None, reason="", kind=None
+    reservation_id,
+    *,
+    label,
+    quantity,
+    unit_price,
+    family,
+    folio_id=None,
+    reason="",
+    kind=None,
+    accept_over_limit=False,
+    may_exceed=False,
 ) -> Charge:
     """Service ou ajustement saisi (8.1, 8.3) ; un montant négatif exige un motif.
 
@@ -244,6 +278,14 @@ def post_service(
             taxes=_negated(rows) if negative else rows,
             reason=reason,
         )
+        if not negative:
+            accounts.check(
+                charge.folio.payer,
+                target=charge,
+                accept=accept_over_limit,
+                may_exceed=may_exceed,
+                reason=reason,
+            )
         audit.record(
             "folio.post",
             charge,
@@ -335,7 +377,7 @@ def correct(charge_id, *, reason) -> Charge:
     return reversal
 
 
-def transfer(charge_id, *, folio_id, reason) -> Charge:
+def transfer(charge_id, *, folio_id, reason, accept_over_limit=False, may_exceed=False) -> Charge:
     """Transfert (8.2, RG-FOL-03) : deux charges opposées ; le total du séjour ne bouge pas."""
     reason = (reason or "").strip()
     if not reason:
@@ -362,6 +404,13 @@ def transfer(charge_id, *, folio_id, reason) -> Charge:
             night_date=None,
             reason=reason,
         )
+        accounts.check(
+            target.payer,
+            target=copy,
+            accept=accept_over_limit,
+            may_exceed=may_exceed,
+            reason=reason,
+        )
         audit.record(
             "folio.transfer",
             charge,
@@ -375,11 +424,21 @@ def transfer(charge_id, *, folio_id, reason) -> Charge:
 
 
 def _payments(folio) -> list:
-    """Encaissements du folio ; les acomptes de la réservation vont au folio principal."""
-    found = payments.by_origin(FOLIO_ORIGIN, folio.pk)
-    first = folio.stay.folios.order_by("sequence").first()
-    if first and first.pk == folio.pk:
-        found += payments.by_origin(DEPOSIT_ORIGIN, folio.stay.reservation_id)
+    """Encaissements qui peuvent régler ce folio.
+
+    Un acompte de la réservation va au premier folio ouvert dont le payeur est celui qui l'a
+    versé (ou une personne de sa société) : le Socle refuse de régler la facture d'un tiers.
+    """
+    found = [
+        p
+        for p in payments.by_origin(FOLIO_ORIGIN, folio.pk)
+        if payments.can_settle(p, folio.payer_id)
+    ]
+    opened = list(folio.stay.folios.filter(status=Folio.Status.OPEN).order_by("sequence"))
+    for payment in payments.by_origin(DEPOSIT_ORIGIN, folio.stay.reservation_id):
+        target = next((f for f in opened if payments.can_settle(payment, f.payer_id)), None)
+        if target is not None and target.pk == folio.pk:
+            found.append(payment)
     return found
 
 
@@ -491,7 +550,12 @@ def settle_for_departure(stay, *, held, allow_unpaid=False, may_allow=False, rea
     """
     open_folios = list(stay.folios.filter(status=Folio.Status.OPEN).order_by("sequence"))
     due = {f.sequence: balance(f) for f in open_folios}
-    owing = {k: v for k, v in due.items() if v > 0}
+    # Compte société (9.2) : dans son plafond, elle paiera sa facture à l'échéance.
+    owing = {
+        f.sequence: due[f.sequence]
+        for f in open_folios
+        if due[f.sequence] > 0 and not accounts.covers(f.payer)
+    }
     if owing:
         if not allow_unpaid:
             code = stay.reservation.currency

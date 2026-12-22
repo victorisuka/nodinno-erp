@@ -24,7 +24,7 @@ from apps.socle.models import Customer
 from apps.socle.services import customers, invoices, money, payments
 
 from ..models import BookingSource, RatePlan, Reservation, ReservationNight, Room, RoomType
-from . import availability, pricing, rooms, tariffs
+from . import agencies, availability, credit, pricing, rooms, tariffs
 
 Status = Reservation.Status
 OPEN = (Status.OPTION, Status.CONFIRMED)
@@ -53,6 +53,9 @@ def _publish(kind, reservation, **extra):
         producer="pms",
     )
     events.emit("reservation.changed", payload={"reservation_id": str(reservation.pk)})
+    from . import waitlist  # Une nuit libérée peut servir la liste d'attente (6.9).
+
+    waitlist.scan(reservation.establishment_id)
 
 
 def _key(idempotency_key) -> str:
@@ -312,8 +315,14 @@ def create(
     override_reason="",
     may_override=False,
     may_overbook=False,
+    accept_over_limit=False,
+    may_exceed=False,
+    group=None,
 ) -> tuple[Reservation, bool]:
-    """Workflow 12.1 ; une option si une échéance est donnée, sinon une réservation confirmée."""
+    """Workflow 12.1 ; une option si une échéance est donnée, sinon une réservation confirmée.
+
+    Une réservation de groupe (`group`) laisse le groupe contrôler le plafond sur son total.
+    """
     key = _key(idempotency_key)
     existing = Reservation.objects.filter(idempotency_key=key).first()
     if existing:
@@ -335,6 +344,7 @@ def create(
         plan=plan,
         source=source,
         agent=agent,
+        group=group,
         external_reference=external_reference.strip(),
         arrival=arrival,
         departure=departure,
@@ -378,6 +388,16 @@ def create(
                     "overbooked": reservation.overbooked,
                 },
             )
+            if group is None:
+                credit.check(
+                    credit.debtor(reservation),
+                    target=reservation,
+                    extra=reservation.total,
+                    currency=reservation.currency,
+                    accept=accept_over_limit,
+                    may_exceed=may_exceed,
+                    reason=override_reason,
+                )
             _publish("reservation.created", reservation)
     except IntegrityError:
         existing = Reservation.objects.filter(idempotency_key=key).first()
@@ -539,6 +559,26 @@ def move(
     )
 
 
+def set_guest(reservation_id, customer) -> Reservation:
+    """Nomme l'occupant d'une chambre de groupe, jusqu'à l'arrivée ; le prix ne change pas."""
+    with transaction.atomic():
+        reservation = _open(reservation_id)
+        if reservation.customer_id == customer.pk:
+            return reservation
+        before = reservation.customer.number
+        reservation.customer = customer
+        reservation.version += 1
+        reservation.save()
+        audit.record(
+            "reservation.guest",
+            reservation,
+            before={"customer": before},
+            after={"customer": customer.number},
+        )
+        events.emit("reservation.changed", payload={"reservation_id": str(reservation.pk)})
+    return reservation
+
+
 def confirm(reservation_id) -> Reservation:
     """Une option devient ferme ; échue, elle doit retrouver de la place."""
     with transaction.atomic():
@@ -613,11 +653,20 @@ def deposit_paid(reservation) -> Decimal:
     return sum((payments.received(p) for p in deposits(reservation)), Decimal(0))
 
 
+def _penalty_payer(reservation):
+    """Le responsable paie les pénalités de son groupe, sauf facturation par occupant."""
+    group = reservation.group
+    if group is not None and group.billing != group.Billing.OCCUPANT:
+        return group.leader_id
+    return reservation.customer_id
+
+
 def _charge_penalty(reservation, amount, held, label) -> None:
     """Facture la pénalité par le Socle, puis y affecte les acomptes (6.6)."""
+    payer_id = _penalty_payer(reservation)
     draft = invoices.create_draft(
         establishment_id=reservation.establishment_id,
-        customer_id=reservation.customer_id,
+        customer_id=payer_id,
         currency=reservation.currency,
         origin_type=PENALTY_ORIGIN,
         origin_id=str(reservation.pk),
@@ -633,6 +682,8 @@ def _charge_penalty(reservation, amount, held, label) -> None:
     issued = invoices.issue(draft.pk, held=held)
     reservation.penalty_invoice = issued
     for payment in deposits(reservation):
+        if not payments.can_settle(payment, payer_id):
+            continue  # Acompte d'un autre client : il reste un crédit sur son compte.
         if payments.available(payment) > 0 and payments.balance_due(issued) > 0:
             payments.allocate(payment.pk, [{"invoice_id": issued.pk}])
             issued.refresh_from_db()
@@ -678,6 +729,7 @@ def _close(reservation_id, *, status, reason, held, waive, may_waive, label, che
             reservation,
             penalty=str(amount),
         )
+        agencies.sync(reservation)
     return reservation
 
 
@@ -734,7 +786,11 @@ def delete_option(reservation_id) -> None:
                 "Un acompte est lié : annulez la réservation.", code="SUPPRESSION_IMPOSSIBLE"
             )
         audit.record("reservation.delete", reservation, before={"number": reservation.number})
+        establishment_id = reservation.establishment_id
         reservation.delete()
+        from . import waitlist
+
+        waitlist.scan(establishment_id)
 
 
 def expire_options(now=None) -> int:
@@ -792,3 +848,5 @@ def rate_impact(rate) -> list[str]:
 check_availability = _check_availability
 save = _save
 publish = _publish
+require_key = _key
+active_customer = _customer

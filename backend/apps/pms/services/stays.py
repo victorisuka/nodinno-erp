@@ -16,7 +16,7 @@ from apps.core.services import audit, events, parameters
 from apps.socle.services import customers
 
 from ..models import Occupant, Reservation, Room, Stay, StayRoom
-from . import availability, folios, reservations, rooms
+from . import agencies, availability, credit, folios, reservations, rooms
 
 Status = Reservation.Status
 DAY = datetime.timedelta(days=1)
@@ -68,7 +68,17 @@ def _publish(kind, reservation, **extra):
     reservations.publish(kind, reservation, room=reservation.room.number, **extra)
 
 
-def check_in(reservation_id, *, room_id=None, accept_dirty=False, occupant_ids=(), user_id=None):
+def check_in(
+    reservation_id,
+    *,
+    room_id=None,
+    accept_dirty=False,
+    occupant_ids=(),
+    user_id=None,
+    accept_over_limit=False,
+    may_exceed=False,
+    credit_reason="",
+):
     """Workflow 12.2 : chambre libre et active, identité vérifiée, séjour ouvert."""
     with transaction.atomic():
         reservation = Reservation.objects.select_for_update().get(pk=reservation_id)
@@ -107,6 +117,15 @@ def check_in(reservation_id, *, room_id=None, accept_dirty=False, occupant_ids=(
                 f"La chambre {room.number} est sale : confirmez pour l'attribuer quand même.",
                 code="CHAMBRE_SALE",
             )
+        credit.check(
+            credit.debtor(reservation),
+            target=reservation,
+            extra=max(reservation.total - reservations.deposit_paid(reservation), 0),
+            currency=reservation.currency,
+            accept=accept_over_limit,
+            may_exceed=may_exceed,
+            reason=credit_reason,
+        )
         before = reservation.room.number if reservation.room_id else None
         reservation.room, reservation.room_from = room, None
         reservation.status = Status.CHECKED_IN
@@ -122,7 +141,7 @@ def check_in(reservation_id, *, room_id=None, accept_dirty=False, occupant_ids=(
             stay=stay, room=room, start=reservation.arrival, end=reservation.departure
         )
         Occupant.objects.create(stay=stay, customer_id=reservation.customer_id, primary=True)
-        folios.open_folio(stay, payer_id=reservation.customer_id)
+        folios.open_for_stay(stay)
         for customer_id in dict.fromkeys(occupant_ids):
             if str(customer_id) != str(reservation.customer_id):
                 Occupant.objects.create(stay=stay, customer=customers.resolve(customer_id))
@@ -306,6 +325,7 @@ def check_out(
             },
         )
         _publish("stay.closed", reservation, early=reservation.departure < planned)
+        agencies.sync(reservation)
         events.emit("room.changed", payload={"room_id": str(room.pk)})
     return reservation
 

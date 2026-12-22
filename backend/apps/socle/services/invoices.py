@@ -1004,3 +1004,17 @@ def issue_split(
             },
         )
     return group
+
+
+def net_by_family(invoice_id) -> dict[str, Decimal]:
+    """Hors-taxe facturé par famille de vente, net des avoirs émis (interface des modules)."""
+    totals = {}
+    pieces = Invoice.objects.filter(
+        models.Q(pk=invoice_id)
+        | models.Q(original_invoice_id=invoice_id, kind=Invoice.Kind.CREDIT_NOTE)
+    ).exclude(status=Invoice.Status.DRAFT)
+    for piece in pieces:
+        sign = -1 if piece.kind == Invoice.Kind.CREDIT_NOTE else 1
+        for line in piece.lines.all():
+            totals[line.family] = totals.get(line.family, Decimal(0)) + sign * line.total_ht
+    return totals

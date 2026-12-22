@@ -72,6 +72,7 @@ class ReservationRowSerializer(serializers.ModelSerializer):
     room_type_code = serializers.CharField(source="room_type.code")
     room_number = serializers.CharField(source="room.number", default=None)
     plan_code = serializers.CharField(source="plan.code")
+    group_id = serializers.UUIDField(allow_null=True)
     children_ages = serializers.ListField(child=serializers.IntegerField())
     source_code = serializers.CharField(source="source.code")
     total = serializers.SerializerMethodField()
@@ -100,6 +101,7 @@ class ReservationRowSerializer(serializers.ModelSerializer):
             "currency",
             "option_expires_at",
             "overbooked",
+            "group_id",
         ]
 
     def get_total(self, reservation) -> str:
@@ -218,6 +220,8 @@ class ReservationInput(serializers.Serializer):
     guest_requests = serializers.CharField(required=False, allow_blank=True)
     expected_arrival_time = serializers.TimeField(required=False, allow_null=True)
     override_reason = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    # Accord d'un responsable pour dépasser le plafond d'une société (RG-AGE-05).
+    accept_over_limit = serializers.BooleanField(required=False, default=False)
 
 
 class ReservationEdit(serializers.Serializer):
@@ -432,6 +436,7 @@ class ReservationListView(PmsView):
             idempotency_key=request.headers.get("Idempotency-Key", ""),
             may_override=self.rights.has("reservation.override", self.establishment_id),
             may_overbook=self.rights.has("reservation.overbook", self.establishment_id),
+            may_exceed=self.rights.has("credit.override", self.establishment_id),
             **data,
         )
         body = ReservationSerializer(scoped(self).get(pk=reservation.pk)).data
@@ -696,6 +701,8 @@ class CheckInInput(serializers.Serializer):
     room_id = serializers.UUIDField(required=False, allow_null=True)
     accept_dirty = serializers.BooleanField(required=False, default=False)
     occupant_ids = serializers.ListField(child=serializers.UUIDField(), required=False)
+    accept_over_limit = serializers.BooleanField(required=False, default=False)
+    credit_reason = serializers.CharField(max_length=200, required=False, allow_blank=True)
 
 
 class ChangeRoomInput(serializers.Serializer):
@@ -752,6 +759,9 @@ class CheckInView(PmsView):
             accept_dirty=data["accept_dirty"],
             occupant_ids=data.get("occupant_ids", []),
             user_id=request.user.pk,
+            accept_over_limit=data["accept_over_limit"],
+            credit_reason=data.get("credit_reason", ""),
+            may_exceed=self.rights.has("credit.override", self.establishment_id),
         )
         return Response(ReservationSerializer(scoped(self).get(pk=pk)).data)
 

@@ -379,6 +379,8 @@ _DIRECTOR = [
     "room_issue.resolve",
     "closure.run",
     "report.view",
+    "agency.manage",
+    "credit.override",
     "invoice.create",
     "invoice.discount",
     "invoice.cancel",
@@ -403,8 +405,8 @@ _DIRECTOR = [
 # 9 : parc du PMS (mise hors service, consultation des chambres) ; 10 : tarifs du PMS ;
 # 11 : réservations (dérogation et sur-réservation pour le Directeur) ; 12 : arrivée et départ ;
 # 13 : folio et départ non soldé ; 14 : ménage (Gouvernante, Femme de chambre) ;
-# 15 : clôture de journée et rapports.
-TEMPLATE_VERSION = 15
+# 15 : clôture de journée et rapports ; 16 : agences et plafond de crédit.
+TEMPLATE_VERSION = 16
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -440,6 +442,7 @@ TEMPLATES = {
         [
             "audit.view",
             "report.view",
+            "agency.manage",
             "invoice.create",
             "invoice.cancel",
             "customer.view",

@@ -403,6 +403,14 @@ class Reservation(TenantModel):
     agent = models.ForeignKey(
         "socle.Customer", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
+    # Réservation de groupe (6.8) : le responsable est sur le groupe, l'occupant ici.
+    group = models.ForeignKey(
+        "ReservationGroup",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="reservations",
+    )
     external_reference = models.CharField(max_length=100, blank=True)
     arrival = models.DateField()
     departure = models.DateField()
@@ -745,3 +753,173 @@ class Closure(TenantModel):
 
     def __str__(self):
         return f"{self.establishment_id} {self.day}"
+
+
+# Agences, groupes et liste d'attente (sections 6.8, 6.9 et 9 ; lot P-L9).
+
+
+class ReservationGroup(TenantModel):
+    """Réservations liées, avec un responsable et une règle de facturation (6.8)."""
+
+    class Billing(models.TextChoices):
+        LEADER = "responsable"
+        OCCUPANT = "occupant"
+        MIXED = "mixte"  # Nuitées au responsable, le reste à l'occupant.
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    number = models.CharField(max_length=40)
+    name = models.CharField(max_length=150)
+    leader = models.ForeignKey("socle.Customer", on_delete=models.PROTECT, related_name="+")
+    billing = models.CharField(max_length=20, choices=Billing, default=Billing.LEADER)
+    notes = models.TextField(blank=True)
+    idempotency_key = models.CharField(max_length=100)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="reservation_group_org_id"),
+            models.UniqueConstraint(
+                fields=["organisation", "idempotency_key"], name="reservation_group_idempotency"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.number} {self.name}"
+
+
+class Agency(TenantModel):
+    """Conditions d'une agence, client du Socle de catégorie agence (9.1)."""
+
+    customer = models.ForeignKey("socle.Customer", on_delete=models.PROTECT, related_name="+")
+    commission_percent = models.DecimalField(max_digits=7, decimal_places=4)
+    # RG-AGE-02 : une pénalité d'annulation donne-t-elle droit à commission ?
+    on_penalty = models.BooleanField(default=False)
+    conditions = models.TextField(blank=True)
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="agency_org_id"),
+            models.UniqueConstraint(fields=["organisation", "customer"], name="agency_customer"),
+            models.CheckConstraint(
+                condition=models.Q(commission_percent__gte=0, commission_percent__lte=100),
+                name="agency_percent",
+            ),
+        ]
+
+    def __str__(self):
+        return str(self.customer_id)
+
+
+class AgencyRate(TenantModel):
+    """Taux particulier d'une agence pour un plan, un type, ou les deux (9.1)."""
+
+    agency = models.ForeignKey(Agency, on_delete=models.CASCADE, related_name="rates")
+    plan = models.ForeignKey(
+        RatePlan, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    room_type = models.ForeignKey(
+        RoomType, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    percent = models.DecimalField(max_digits=7, decimal_places=4)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "agency", "plan", "room_type"],
+                name="agency_rate_once",
+                nulls_distinct=False,
+            ),
+            models.CheckConstraint(
+                condition=models.Q(plan__isnull=False) | models.Q(room_type__isnull=False),
+                name="agency_rate_target",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(percent__gte=0, percent__lte=100), name="agency_rate_percent"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.agency_id} {self.percent}"
+
+
+class Commission(TenantModel):
+    """Montant dû à une agence pour une réservation ; payé, il est figé (RG-AGE-03)."""
+
+    class Kind(models.TextChoices):
+        COMMISSION = "commission"
+        ADJUSTMENT = "ajustement"
+
+    class Status(models.TextChoices):
+        DUE = "a_payer"
+        PAID = "payee"
+        CANCELLED = "annulee"
+
+    class Settlement(models.TextChoices):
+        PAYMENT = "versement"
+        DEDUCTION = "deduction"  # Retenue par l'agence sur ce qu'elle nous verse.
+
+    agency = models.ForeignKey(Agency, on_delete=models.PROTECT, related_name="commissions")
+    reservation = models.ForeignKey(
+        Reservation, on_delete=models.PROTECT, related_name="commissions"
+    )
+    kind = models.CharField(max_length=20, choices=Kind)
+    base = models.DecimalField(max_digits=18, decimal_places=4)
+    percent = models.DecimalField(max_digits=7, decimal_places=4)
+    amount = models.DecimalField(max_digits=18, decimal_places=4)
+    currency = models.CharField(max_length=3)
+    status = models.CharField(max_length=20, choices=Status, default=Status.DUE)
+    settlement = models.CharField(max_length=20, choices=Settlement, blank=True)
+    settlement_reference = models.CharField(max_length=100, blank=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    reason = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="commission_org_id"),
+            models.UniqueConstraint(
+                fields=["organisation", "reservation"],
+                condition=models.Q(kind="commission"),
+                name="commission_once",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "agency", "status"], name="commission_status")
+        ]
+
+    def __str__(self):
+        return f"{self.reservation_id} {self.amount}"
+
+
+class WaitlistEntry(TenantModel):
+    """Client en attente d'une chambre d'un type complet (6.9)."""
+
+    class Status(models.TextChoices):
+        WAITING = "en_attente"
+        CONVERTED = "convertie"
+        CANCELLED = "annulee"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    customer = models.ForeignKey("socle.Customer", on_delete=models.PROTECT, related_name="+")
+    room_type = models.ForeignKey(RoomType, on_delete=models.PROTECT, related_name="+")
+    arrival = models.DateField()
+    departure = models.DateField()
+    adults = models.PositiveSmallIntegerField()
+    children_ages = models.JSONField(default=list, blank=True)
+    notes = models.CharField(max_length=300, blank=True)
+    status = models.CharField(max_length=20, choices=Status, default=Status.WAITING)
+    # Dernière alerte ; vidée quand le type redevient complet, pour alerter à nouveau.
+    alerted_at = models.DateTimeField(null=True, blank=True)
+    reservation = models.ForeignKey(
+        Reservation, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="waitlist_org_id"),
+            models.CheckConstraint(
+                condition=models.Q(departure__gt=models.F("arrival")), name="waitlist_dates"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.customer_id} {self.arrival}"

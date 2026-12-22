@@ -66,7 +66,7 @@ def book(h, offset=5, nights=2, key=None, **options):
         customer_id=h["tenant"].customer.pk,
         room_type_id=h["type"].pk,
         plan_id=h["plan"].pk,
-        source_id=h["source"].pk,
+        source_id=options.pop("source_id", h["source"].pk),
         arrival=arrival,
         departure=arrival + nights * DAY,
         adults=options.pop("adults", 2),

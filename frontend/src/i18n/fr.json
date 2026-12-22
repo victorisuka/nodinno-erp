@@ -204,7 +204,10 @@
       "myTasks": "Mes tâches",
       "issues": "Signalements",
       "closure": "Clôture de journée",
-      "reports": "Rapports"
+      "reports": "Rapports",
+      "groups": "Groupes",
+      "waitlist": "Liste d'attente",
+      "agencies": "Agences et sociétés"
     }
   },
   "context": {
@@ -329,7 +332,8 @@
     "identityRequired": "Exiger une pièce d'identité du client à l'arrivée",
     "earlyCheckInPercent": "Supplément d’arrivée anticipée (pourcentage de la nuit, 0 = aucun)",
     "lateCheckOutPercent": "Supplément de départ tardif (pourcentage de la nuit, 0 = aucun)",
-    "inspectionRequired": "Contrôle des chambres par la gouvernante avant attribution"
+    "inspectionRequired": "Contrôle des chambres par la gouvernante avant attribution",
+    "commissionBasis": "Base des commissions, hors taxe (hebergement : chambre seule ; sejour : tout le séjour)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -342,7 +346,8 @@
     "padding": "Nombre de chiffres",
     "payment": "Encaissements",
     "creditNote": "Avoirs",
-    "reservation": "Réservations"
+    "reservation": "Réservations",
+    "reservationGroup": "Groupes"
   },
   "notifications": {
     "title": "Notifications",
@@ -353,7 +358,8 @@
       "role.assigned": "Le rôle {{role}} vous a été attribué.",
       "role.removed": "Le rôle {{role}} vous a été retiré.",
       "support.requested": "L'équipe Nodinno demande un accès support ({{level}}).",
-      "closure.late": "La journée du {{day}} ({{establishment}}) attend sa clôture."
+      "closure.late": "La journée du {{day}} ({{establishment}}) attend sa clôture.",
+      "waitlist.available": "Une chambre {{type}} s'est libérée du {{arrival}} au {{departure}} : un client est en liste d'attente."
     }
   },
   "organisationStatus": {
@@ -1381,6 +1387,101 @@
     "noShowTitle": "Non-présentations",
     "penalty": "pénalité {{value}}",
     "balances": "Balance clients (folios ouverts et factures dues)",
-    "none": "Rien à signaler."
+    "none": "Rien à signaler.",
+    "bySource": "Par source",
+    "nightsSold": "Nuits vendues",
+    "lost": "Annulations et non-présentations",
+    "lostLine": "{{cancelled}} + {{noShows}} sur {{total}} ({{percent}} %)",
+    "commissionDue": "Commissions dues",
+    "commissionPaid": "Commissions payées"
+  },
+  "credit": {
+    "accept": "Accepter le dépassement du plafond",
+    "reason": "Motif de l'accord (journalisé) :"
+  },
+  "groups": {
+    "new": "Nouveau groupe",
+    "find": "Nom du groupe",
+    "none": "Aucun groupe.",
+    "rooms_one": "{{count}} chambre",
+    "rooms_other": "{{count}} chambres",
+    "leader": "Responsable du groupe",
+    "name": "Nom du groupe",
+    "roomCount": "Nombre de chambres",
+    "adultsPerRoom": "Adultes par chambre",
+    "addLine": "Ajouter un autre type de chambre",
+    "removeLine": "Retirer",
+    "create": "Réserver toutes les chambres",
+    "billing": "Facturation",
+    "billings": {
+      "responsable": "Tout au responsable",
+      "occupant": "Par occupant",
+      "mixte": "Nuitées au responsable, le reste aux occupants"
+    },
+    "selectAll": "Tout cocher ou décocher",
+    "checkIn_one": "Enregistrer l'arrivée ({{count}} chambre)",
+    "checkIn_other": "Enregistrer l'arrivée ({{count}} chambres)",
+    "cancelRooms_one": "Annuler {{count}} chambre",
+    "cancelRooms_other": "Annuler {{count}} chambres",
+    "cancelReason": "Motif de l'annulation (pénalité sur les seules chambres retirées) :",
+    "arrived": "arrivée enregistrée, chambre {{room}}",
+    "rooming": "Liste des occupants",
+    "roomingHelp": "Un nom par ligne, dans l'ordre des chambres : « Awa Diallo » ou « Awa;Diallo ».",
+    "names": "Occupants",
+    "importFile": "Importer un fichier CSV ou texte",
+    "tooMany": "{{names}} noms pour {{rooms}} chambres.",
+    "saveRooming": "Enregistrer les occupants",
+    "seeGroup": "Voir le groupe"
+  },
+  "waitlist": {
+    "none": "Personne en attente.",
+    "add": "Inscrire en liste d'attente",
+    "register": "Inscrire",
+    "stillFull": "toujours complet",
+    "convert": "Convertir en réservation",
+    "withdraw": "Retirer",
+    "withdrawConfirm": "Retirer ce client de la liste d'attente ?"
+  },
+  "agencies": {
+    "tabs": {
+      "commissions": "Commissions",
+      "agencies": "Agences",
+      "companies": "Comptes société"
+    },
+    "statuses": {
+      "a_payer": "À payer",
+      "payee": "Payées",
+      "annulee": "Annulées"
+    },
+    "agency": "Agence",
+    "noCommission": "Aucune commission.",
+    "adjustment": "ajustement",
+    "computed": "{{percent}} % de {{base}} hors taxe · départ le {{departure}}",
+    "cancel": "Annuler",
+    "cancelReason": "Motif de l'annulation :",
+    "settle": "Marquer réglées",
+    "selected_one": "{{count}} commission choisie : {{total}}",
+    "selected_other": "{{count}} commissions choisies : {{total}}",
+    "settlement": "Règlement",
+    "settlements": {
+      "versement": "Versée à l'agence",
+      "deduction": "Déduite du versement de l'agence"
+    },
+    "settleHelp": "Le règlement est enregistré ici ; le paiement lui-même se fait hors du logiciel.",
+    "new": "Nouvelle agence",
+    "none": "Aucune agence.",
+    "inactive": "inactive",
+    "customer": "Client de catégorie agence",
+    "percent": "Commission (%)",
+    "exceptions": "Taux particuliers",
+    "addException": "Ajouter un taux particulier",
+    "onPenalty": "Commission aussi sur les pénalités",
+    "active": "Active",
+    "conditions": "Conditions",
+    "save": "Enregistrer",
+    "companiesHelp": "Une société règle sur compte quand sa fiche client porte un plafond de crédit.",
+    "noCompany": "Aucune société avec un plafond de crédit.",
+    "exceeded": "plafond dépassé",
+    "account": "Encours {{exposure}} sur {{limit}} · disponible {{available}}"
   }
 }

@@ -13,6 +13,7 @@ from apps.core.manifest import (
     Menu,
     SequenceType,
     Setting,
+    Subscription,
     declare,
 )
 
@@ -62,6 +63,9 @@ MANIFEST = Manifest(
         # Lot P-L8 : clôture de journée (sensible) et rapports.
         *declare(PMS, ESTABLISHMENT, "closure", "run", ("run",)),
         *declare(PMS, ESTABLISHMENT, "report", "view"),
+        # Lot P-L9 : agences et commissions, dépassement d'un plafond de crédit.
+        *declare(PMS, ESTABLISHMENT, "agency", "manage"),
+        *declare(PMS, ESTABLISHMENT, "credit", "override", ("override",)),
     ),
     menus=(
         Menu("menu.pms.rooms", "/chambres", "room.view", 10),
@@ -76,6 +80,9 @@ MANIFEST = Manifest(
         Menu("menu.pms.planning", "/planning", "reservation.view", 4),
         Menu("menu.pms.reservations", "/reservations", "reservation.view", 5),
         Menu("menu.pms.search", "/disponibilite", "reservation.view", 6),
+        Menu("menu.pms.groups", "/groupes", "reservation.view", 7),
+        Menu("menu.pms.waitlist", "/liste-attente", "reservation.view", 8),
+        Menu("menu.pms.agencies", "/agences", "agency.manage", 32),
         Menu("menu.pms.quote", "/prix", "reservation.view", 40),
     ),
     settings=(
@@ -131,6 +138,16 @@ MANIFEST = Manifest(
             minimum=0,
             maximum=100,
         ),
+        # Base des commissions d'agence (9.1), toujours hors taxe : hébergement ou tout le séjour.
+        Setting(
+            "pms.commission_basis",
+            PMS,
+            "settings.commissionBasis",
+            "choice",
+            "hebergement",
+            (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+            choices=("hebergement", "sejour"),
+        ),
         # Ménage (10.1) : « propre » ne suffit à attribuer qu'une fois contrôlée, sauf si le
         # contrôle par la gouvernante est désactivé.
         Setting(
@@ -153,6 +170,17 @@ MANIFEST = Manifest(
     ),
     sequences=(
         SequenceType("reservation", PMS, "sequences.reservation", "RES-{ETB}-{YYYY}-{N}", 6),
+        SequenceType(
+            "reservation_group", PMS, "sequences.reservationGroup", "GRP-{ETB}-{YYYY}-{N}", 4
+        ),
+    ),
+    # Un avoir change le prix facturé, donc la commission (RG-AGE-01).
+    subscriptions=(
+        Subscription(
+            "credit_note.issued",
+            "pms-commissions",
+            "apps.pms.services.agencies:on_credit_note",
+        ),
     ),
     initialise=initialise,
     blockers=blockers,

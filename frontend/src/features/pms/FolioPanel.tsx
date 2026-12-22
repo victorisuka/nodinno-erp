@@ -7,6 +7,7 @@ import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/
 import { Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
 import { PaymentForm } from '@/features/socle/PaymentForm'
+import { OverLimit } from './OverLimit'
 
 type Schemas = components['schemas']
 type Reservation = Schemas['Reservation']
@@ -134,8 +135,8 @@ function ChargeRow({ charge: c, folio, others, editable }: { charge: Charge; fol
   const { t } = useTranslation()
   const { canHere } = useOrganisation()
   const correct = useOrgMutation<null, string>((reason) => ({ path: `pms/charges/${c.id}/correct`, here: true, body: { reason } }))
-  const transfer = useOrgMutation<null, { folioId: string; reason: string }>(({ folioId, reason }) => ({
-    path: `pms/charges/${c.id}/transfer`, here: true, body: { folio_id: folioId, reason },
+  const transfer = useOrgMutation<null, { folioId: string; reason: string; accept?: boolean }>(({ folioId, reason, accept }) => ({
+    path: `pms/charges/${c.id}/transfer`, here: true, body: { folio_id: folioId, reason, accept_over_limit: !!accept },
   }))
   const live = editable && !c.cancelled && !c.reverses_id
   return (
@@ -145,6 +146,7 @@ function ChargeRow({ charge: c, folio, others, editable }: { charge: Charge; fol
         {c.label}
         {c.reason && <span className="block text-xs text-neutral-600 no-underline">{c.reason}</span>}
         <ErrorMessage error={correct.error ?? transfer.error} />
+        <OverLimit error={transfer.error} onAccept={(reason) => transfer.variables && transfer.mutate({ ...transfer.variables, reason, accept: true })} />
       </td>
       <td>{c.quantity}</td>
       <td>{amount(c.total_ht, folio.currency)}</td>
@@ -176,7 +178,8 @@ function ChargeForm({ reservation: r, folios, onDone }: { reservation: Reservati
     here: true,
     body: {
       label: v.label, quantity: v.quantity || '1', unit_price: v.unit_price, family: v.family,
-      folio_id: v.folio_id || null, reason: v.reason ?? '',
+      folio_id: v.folio_id || null, reason: v.credit_reason || (v.reason ?? ''),
+      accept_over_limit: !!v.credit_reason,
     },
   }), onDone)
   return (
@@ -196,6 +199,7 @@ function ChargeForm({ reservation: r, folios, onDone }: { reservation: Reservati
       </div>
       {Number(price) < 0 && <Field name="reason" label={t('folio.negativeReason')} required />}
       <ErrorMessage error={post.error} />
+      <OverLimit error={post.error} onAccept={(reason) => post.mutate({ ...post.variables, credit_reason: reason } as Record<string, string>)} />
       <Button type="submit" disabled={post.isPending}>{t('folio.post')}</Button>
     </form>
   )

@@ -30,6 +30,8 @@ from ..models import (
 BLOCK_CONFLICTS = []
 # Fonctions (chambre) -> [motifs] : ce qui empêche d'archiver une chambre.
 ARCHIVE_BLOCKERS = []
+# Appelés quand une chambre revient à la vente : [(establishment_id)].
+ROOM_FREED = []
 
 DEFAULT_AMENITIES = [
     ("CLIM", "Climatisation"),
@@ -477,6 +479,8 @@ def release(block_id, *, user_id) -> Room:
             blocked.save()
             audit.record("room.release", blocked, after={**after, "to": day.isoformat()})
             set_cleanliness(room, Room.Cleanliness.DIRTY, reason="Remise en service")
+        for freed in ROOM_FREED:
+            freed(room.establishment_id)
     return room
 
 

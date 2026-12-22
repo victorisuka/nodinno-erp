@@ -14,6 +14,7 @@ type DayReport = Schemas['DayReport']
 type Period = Schemas['PeriodReport']
 type BalanceRow = Schemas['BalanceRow']
 type NoShow = Schemas['NoShow']
+type SourceRow = Schemas['SourceRow']
 
 const percent = (ratio: string) => `${(Number(ratio) * 100).toFixed(1)} %`
 const iso = (date: Date) => date.toISOString().slice(0, 10)
@@ -109,6 +110,7 @@ export function ReportsPage() {
   const period = useHereQuery<Period>(`pms/reports/period?${query}`)
   const noShows = useHereQuery<NoShow[]>(`pms/reports/no-shows?${query}`)
   const balances = useHereQuery<BalanceRow[]>('pms/reports/balances')
+  const sources = useHereQuery<SourceRow[]>(`pms/reports/sources?${query}`)
   if (!establishmentId) return <NeedEstablishment title={t('menu.pms.reports')} />
   const p = period.data
   return (
@@ -149,6 +151,32 @@ export function ReportsPage() {
               <li key={row.code}>{t('reports.typeLine', { code: row.code, rooms: row.rooms, revenue: amount(row.revenue, p.currency) })}</li>
             ))}
           </ul>
+        </section>
+      )}
+      {sources.data && sources.data.length > 0 && (
+        <section className="space-y-1">
+          <h2 className="font-medium">{t('reports.bySource')}</h2>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left">
+                <th>{t('booking.source')}</th><th>{t('reports.nightsSold')}</th><th>{t('closure.revenue')}</th>
+                <th>{t('reports.lost')}</th><th>{t('reports.commissionDue')}</th><th>{t('reports.commissionPaid')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sources.data.map((s) => (
+                <tr key={`${s.source}-${s.agent}`} className="border-t">
+                  <td>{s.source}{s.agent && ` · ${s.agent}`}</td><td>{s.nights}</td>
+                  <td>
+                    {amount(s.revenue, s.currency)}
+                    {s.by_type.length > 1 && <span className="block text-xs">{s.by_type.map((x) => `${x.code} ${amount(x.revenue, s.currency)}`).join(' · ')}</span>}
+                  </td>
+                  <td>{t('reports.lostLine', { cancelled: s.cancelled, noShows: s.no_shows, total: s.reservations, percent: s.lost_percent })}</td>
+                  <td>{amount(s.commission_due, s.currency)}</td><td>{amount(s.commission_paid, s.currency)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
       )}
       <section className="space-y-1">

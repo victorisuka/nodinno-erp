@@ -31,7 +31,7 @@ nodinno-erp/
 │   │   ├── core/          CORE : tenant, identité, droits, établissements, modules,
 │   │   │                  paramètres, numérotation, audit, temps réel, console, fichiers
 │   │   ├── socle/         Socle partagé : clients, devises, taxes, factures, PDF
-│   │   └── pms/           PMS, la réception : parc, tarifs, réservations, planning, séjour, folio, ménage, clôture (lots P-L1 à P-L8)
+│   │   └── pms/           PMS, la réception : parc, tarifs, réservations, planning, séjour, folio, ménage, clôture, agences, groupes (lots P-L1 à P-L9)
 │   ├── conftest.py        Fixtures pytest (organisations de test « alpha » et « beta »)
 │   ├── schema.yml         Schéma OpenAPI versionné (généré)
 │   └── requirements*.txt

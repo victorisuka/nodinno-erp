@@ -8,6 +8,7 @@ import { AdminPage, Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
 import { PaymentForm } from '@/features/socle/PaymentForm'
 import { FolioPanel } from './FolioPanel'
+import { OverLimit } from './OverLimit'
 import { ChangeRoomPanel, CheckInPanel, CheckOutButton, DeparturePanel, StaySummary } from './StayPanels'
 
 type Schemas = components['schemas']
@@ -64,6 +65,14 @@ export function AvailabilityPage() {
               {row.free > 0
                 ? t('booking.free', { count: row.free })
                 : <span className="text-red-700">{t('booking.full', { date: row.blocking_night })}</span>}
+              {row.free <= 0 && criteria && canHere('reservation.create') && (
+                <>
+                  {' '}
+                  <Link className="underline" to={`/liste-attente?${new URLSearchParams({
+                    type: row.room_type_id, arrival: criteria.arrival, departure: criteria.departure, adults: criteria.adults || '1',
+                  })}`}>{t('waitlist.add')}</Link>
+                </>
+              )}
             </p>
             <ul className="text-sm">
               {row.offers.map((offer) => (
@@ -146,8 +155,10 @@ export function ReservationsPage() {
   )
 }
 
+export type Chosen = { id: string; name: string } | null
+
 /** Choix d'un client par recherche (fiche du Socle partagé). */
-function CustomerChooser({
+export function CustomerChooser({
   label, chosen, onChoose,
 }: {
   label: string
@@ -217,7 +228,8 @@ export function NewReservationPage() {
         expected_arrival_time: v.expected_arrival_time || null,
         notes: v.notes ?? '',
         guest_requests: v.guest_requests ?? '',
-        override_reason: v.override_reason ?? '',
+        override_reason: v.credit_reason || (v.override_reason ?? ''),
+        accept_over_limit: !!v.credit_reason,
       },
     }),
     (reservation) => {
@@ -261,6 +273,7 @@ export function NewReservationPage() {
         {canHere('reservation.override') && <Field name="override_reason" label={t('booking.overrideReason')} />}
         {!customer && <p className="text-sm text-amber-700">{t('booking.chooseCustomer')}</p>}
       </Form>
+      <OverLimit error={create.error} onAccept={(reason) => create.mutate({ ...create.variables, credit_reason: reason } as Record<string, string>)} />
     </AdminPage>
   )
 }
@@ -301,6 +314,7 @@ export function ReservationPage() {
               {r.room_type_code} · {r.plan_code} · {t('booking.persons', { adults: r.adults, children: r.children_ages.length })}
               {' '}· {t('booking.room')} : {r.room_number ?? t('booking.noRoom')}
             </p>
+            {r.group_id && <p><Link className="underline" to={`/groupes/${r.group_id}`}>{t('groups.seeGroup')}</Link></p>}
             <p>{t('booking.source')} : {r.source_code}{r.external_reference && ` (${r.external_reference})`}</p>
             {r.override_reason && <p className="text-amber-700">{t('booking.overridden', { reason: r.override_reason })}</p>}
             {r.guest_requests && <p>{t('booking.requests')} : {r.guest_requests}</p>}
