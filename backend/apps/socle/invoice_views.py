@@ -23,7 +23,7 @@ from apps.core.services import audit, files
 
 from . import pdf
 from .models import ApprovalRequest, BillingGroup, DocumentTemplate, Invoice, InvoiceLine
-from .services import documents, invoices, money, payments
+from .services import documents, invoices, languages, money, payments
 from .views import SocleView, headers, valid
 
 
@@ -535,7 +535,7 @@ class TemplateListView(SocleView):
         data = valid(TemplateInput, request)
         entity = LegalEntity.objects.get(pk=data["legal_entity_id"])
         doc_type = data.get("doc_type") or Invoice.Kind.INVOICE
-        language = data.get("language") or "fr"
+        language = languages.code(data.get("language"))
         current = (
             DocumentTemplate.objects.filter(
                 legal_entity=entity, doc_type=doc_type, language=language
@@ -572,6 +572,7 @@ class TemplatePreviewView(SocleView):
         sample = Invoice(
             kind="facture",
             number="EXEMPLE-0001",
+            language=languages.code(data.get("language")),
             currency=self.situation_currency(),
             issue_date=datetime.date.today(),
             due_date=datetime.date.today() + datetime.timedelta(days=30),

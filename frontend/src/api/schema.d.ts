@@ -6870,15 +6870,24 @@ export interface components {
             /** Format: date-time */
             sent_at?: string | null;
             readonly with_prices: boolean;
+            readonly language: string;
             /** @description Faux : la réservation ou le groupe a changé depuis ce document. */
             readonly current: boolean;
         };
         ConfirmationInput: {
             /** @default false */
             send: boolean;
+            /** @default  */
+            language: components["schemas"]["ConfirmationInputLanguageEnum"] | components["schemas"]["BlankEnum"];
             email?: string;
             show_prices?: boolean | null;
         };
+        /**
+         * @description * `fr` - fr
+         *     * `en` - en
+         * @enum {string}
+         */
+        ConfirmationInputLanguageEnum: "fr" | "en";
         /**
          * @description * `pret` - Ready
          *     * `en_attente` - Pending
@@ -6890,6 +6899,7 @@ export interface components {
         Confirmations: {
             default_email: string;
             default_prices: boolean;
+            default_language: string;
             rows: components["schemas"]["Confirmation"][];
         };
         ConnectInput: {
@@ -7717,11 +7727,6 @@ export interface components {
          * @enum {string}
          */
         IssueStatusEnum: "ouvert" | "resolu";
-        /**
-         * @description * `fr` - fr
-         * @enum {string}
-         */
-        LanguageEnum: "fr";
         LegalEntity: {
             /** Format: uuid */
             readonly id: string;
@@ -7857,7 +7862,7 @@ export interface components {
             readonly email: string | null;
             first_name: string;
             last_name: string;
-            language: components["schemas"]["LanguageEnum"];
+            language: components["schemas"]["MeLanguageEnum"];
             readonly mfa_enabled: boolean;
             readonly must_change_password: boolean;
             readonly organisations: components["schemas"]["MembershipSummary"][];
@@ -7865,6 +7870,11 @@ export interface components {
             is_platform_staff: boolean;
             platform_permissions?: string[];
         };
+        /**
+         * @description * `fr` - fr
+         * @enum {string}
+         */
+        MeLanguageEnum: "fr";
         MemberSession: {
             /** Format: uuid */
             id: string;
@@ -8226,7 +8236,7 @@ export interface components {
             readonly email?: string | null;
             first_name?: string;
             last_name?: string;
-            language?: components["schemas"]["LanguageEnum"];
+            language?: components["schemas"]["MeLanguageEnum"];
             readonly mfa_enabled?: boolean;
             readonly must_change_password?: boolean;
             readonly organisations?: components["schemas"]["MembershipSummary"][];
@@ -8276,6 +8286,9 @@ export interface components {
             code?: string;
             name?: string;
             inclusions?: string[];
+            translations?: {
+                [key: string]: string;
+            };
             audience?: components["schemas"]["AudienceEnum"];
             customer_category?: string;
             /** Format: uuid */
@@ -8729,6 +8742,9 @@ export interface components {
             code: string;
             name: string;
             inclusions: string[];
+            translations: {
+                [key: string]: string;
+            };
             audience?: components["schemas"]["AudienceEnum"];
             customer_category?: string;
             /** Format: uuid */
@@ -8751,6 +8767,9 @@ export interface components {
             code?: string;
             name?: string;
             inclusions?: string[];
+            translations?: {
+                [key: string]: string;
+            };
             audience?: components["schemas"]["AudienceEnum"];
             customer_category?: string;
             /** Format: uuid */

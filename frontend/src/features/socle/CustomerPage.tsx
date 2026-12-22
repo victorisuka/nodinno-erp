@@ -5,7 +5,7 @@ import { ApiError, request } from '@/api/client'
 import type { components } from '@/api/schema'
 import { Button, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
-import { AdminPage, Select } from '@/features/admin/shared'
+import { AdminPage, LanguageSelect, Select } from '@/features/admin/shared'
 import { showDates } from '@/lib/dates'
 import { HealthNotes } from '@/features/pms/HealthNotes'
 import { amount } from './billing'
@@ -90,7 +90,7 @@ function Sheet({ customer }: { customer: Customer }) {
                 <option key={c} value={c}>{t(`customers.categories.${c}`)}</option>
               ))}
             </Select>
-            <Field name="language" label={t('organisation.language')} defaultValue={customer.language} maxLength={10} />
+            <LanguageSelect name="language" label={t('customers.language')} inherit={t('customers.hotelLanguage')} defaultValue={customer.language} />
             <Field name="currency" label={t('establishment.currency')} defaultValue={customer.currency} maxLength={3} />
             {!customer.is_walk_in && (
               <>

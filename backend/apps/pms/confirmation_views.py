@@ -7,7 +7,7 @@ from rest_framework import serializers
 from rest_framework.response import Response
 
 from apps.core.services import files
-from apps.socle.services import customers
+from apps.socle.services import customers, languages
 
 from .models import Confirmation, ReservationGroup
 from .reservation_views import scoped
@@ -17,6 +17,7 @@ from .views import PmsView, headers, valid
 
 class ConfirmationSerializer(serializers.ModelSerializer):
     with_prices = serializers.SerializerMethodField()
+    language = serializers.SerializerMethodField()
     current = serializers.SerializerMethodField()
 
     class Meta:
@@ -30,11 +31,15 @@ class ConfirmationSerializer(serializers.ModelSerializer):
             "next_attempt_at",
             "sent_at",
             "with_prices",
+            "language",
             "current",
         ]
 
     def get_with_prices(self, row) -> bool:
         return row.content["prices"] is not None
+
+    def get_language(self, row) -> str:
+        return confirmations.language_of(row)
 
     def get_current(self, row) -> bool:
         """Faux : la réservation ou le groupe a changé depuis ce document."""
@@ -44,11 +49,16 @@ class ConfirmationSerializer(serializers.ModelSerializer):
 class ConfirmationsSerializer(serializers.Serializer):
     default_email = serializers.CharField()
     default_prices = serializers.BooleanField()
+    default_language = serializers.CharField()
     rows = ConfirmationSerializer(many=True)
 
 
 class ConfirmationInput(serializers.Serializer):
     send = serializers.BooleanField(required=False, default=False)
+    # Vide : la langue du client.
+    language = serializers.ChoiceField(
+        choices=["fr", "en"], required=False, allow_blank=True, default=""
+    )
     email = serializers.EmailField(required=False, allow_blank=True)
     show_prices = serializers.BooleanField(required=False, allow_null=True, default=None)
 
@@ -72,6 +82,7 @@ class ConfirmationListView(PmsView):
         body = {
             "default_email": customers.email_of(reservation.customer),
             "default_prices": not confirmations.hides_prices(reservation),
+            "default_language": languages.of(reservation.customer, reservation.establishment),
             "rows": _rows(self).filter(reservation=reservation).order_by("-created_at")[:20],
         }
         return Response(ConfirmationsSerializer(body, context={"contents": {}}).data)
@@ -80,12 +91,11 @@ class ConfirmationListView(PmsView):
     def post(self, request, pk):
         scoped(self).get(pk=pk)
         data = valid(ConfirmationInput, request)
+        options = {"show_prices": data["show_prices"], "language": data["language"]}
         if data["send"]:
-            row = confirmations.send(
-                pk, email=data.get("email", ""), show_prices=data["show_prices"]
-            )
+            row = confirmations.send(pk, email=data.get("email", ""), **options)
         else:
-            row = confirmations.produce(pk, show_prices=data["show_prices"])
+            row = confirmations.produce(pk, **options)
         return Response(ConfirmationSerializer(row).data, status=201)
 
 
@@ -106,6 +116,7 @@ class GroupConfirmationListView(PmsView):
         body = {
             "default_email": customers.email_of(group.leader),
             "default_prices": not confirmations.group_hides_prices(group),
+            "default_language": languages.of(group.leader, group.establishment),
             "rows": _rows(self).filter(group=group).order_by("-created_at")[:20],
         }
         return Response(ConfirmationsSerializer(body, context={"contents": {}}).data)
@@ -114,12 +125,11 @@ class GroupConfirmationListView(PmsView):
     def post(self, request, pk):
         self.group(pk)
         data = valid(ConfirmationInput, request)
+        options = {"show_prices": data["show_prices"], "language": data["language"]}
         if data["send"]:
-            row = confirmations.send_group(
-                pk, email=data.get("email", ""), show_prices=data["show_prices"]
-            )
+            row = confirmations.send_group(pk, email=data.get("email", ""), **options)
         else:
-            row = confirmations.produce_group(pk, show_prices=data["show_prices"])
+            row = confirmations.produce_group(pk, **options)
         return Response(ConfirmationSerializer(row).data, status=201)
 
 

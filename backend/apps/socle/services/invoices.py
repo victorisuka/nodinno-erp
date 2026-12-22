@@ -28,7 +28,7 @@ from ..models import (
     InvoiceLineTax,
     Tax,
 )
-from . import customers, money, published, taxes
+from . import customers, languages, money, published, taxes
 
 Status = Invoice.Status
 HUNDRED = Decimal(100)
@@ -165,7 +165,9 @@ def create_draft(
             legal_entity_id=establishment.legal_entity_id,
             customer=customer,
             currency=_currency(establishment, currency),
-            language=language or customer.language or establishment.language or "fr",
+            language=languages.code(language)
+            if language
+            else languages.of(customer, establishment),
             origin_type=origin_type,
             origin_id=str(origin_id or ""),
             internal_notes=internal_notes,
@@ -256,6 +258,8 @@ def update_draft(invoice_id, *, expected_version, lines=None, **changes) -> Invo
             invoice.customer = _customer(changes.pop("customer_id"))
         if "currency" in changes:
             invoice.currency = _currency(invoice.establishment, changes.pop("currency"))
+        if "language" in changes:
+            invoice.language = languages.code(changes.pop("language"))
         for name, value in changes.items():
             setattr(invoice, name, value)
         if lines is not None:
@@ -454,6 +458,23 @@ def _checks(invoice, *, held, issue_date, backdate_reason, may_backdate):
     return day, entity
 
 
+def _choose_template(invoice) -> None:
+    """Dernier modèle publié dans la langue de la pièce ; à défaut, le français : sans lui, les
+    coordonnées bancaires et les conditions manqueraient."""
+    for language in dict.fromkeys((languages.code(invoice.language), languages.FRENCH)):
+        template = (
+            DocumentTemplate.objects.filter(
+                legal_entity_id=invoice.legal_entity_id, doc_type=invoice.kind, language=language
+            )
+            .order_by("-version")
+            .first()
+        )
+        if template is not None:
+            invoice.template_version, invoice.template_language = template.version, language
+            return
+    invoice.template_version, invoice.template_language = None, ""
+
+
 def _finalize(invoice, day, entity, backdate_reason="") -> Invoice:
     """Numéro, copies figées, échéance, état, audit et événements d'une pièce aux totaux connus."""
     customer = _customer(invoice.customer_id)
@@ -476,14 +497,7 @@ def _finalize(invoice, day, entity, backdate_reason="") -> Invoice:
     invoice.due_date = day + datetime.timedelta(days=days)
     invoice.customer_snapshot = _snapshot_customer(customer)
     invoice.legal_snapshot = _snapshot_entity(entity)
-    template = (
-        DocumentTemplate.objects.filter(
-            legal_entity=entity, doc_type=invoice.kind, language=invoice.language
-        )
-        .order_by("-version")
-        .first()
-    )
-    invoice.template_version = template.version if template else None
+    _choose_template(invoice)
     invoice.certification_status = (
         Invoice.Certification.PENDING
         if certification.enabled()
@@ -602,7 +616,7 @@ def render_pdf(invoice_id) -> Invoice:
         template = DocumentTemplate.objects.filter(
             legal_entity_id=invoice.legal_entity_id,
             doc_type=invoice.kind,
-            language=invoice.language,
+            language=invoice.template_language or invoice.language,
             version=invoice.template_version,
         ).first()
         content = pdf.render_invoice(invoice, template.content if template else {})
@@ -760,16 +774,7 @@ def credit(invoice_id, *, reason, lines=None) -> Invoice:
         note.issue_date = day
         note.customer_snapshot = original.customer_snapshot
         note.legal_snapshot = original.legal_snapshot
-        template = (
-            DocumentTemplate.objects.filter(
-                legal_entity_id=original.legal_entity_id,
-                doc_type=Invoice.Kind.CREDIT_NOTE,
-                language=note.language,
-            )
-            .order_by("-version")
-            .first()
-        )
-        note.template_version = template.version if template else None
+        _choose_template(note)
         note.certification_status = (
             Invoice.Certification.PENDING
             if certification.enabled()

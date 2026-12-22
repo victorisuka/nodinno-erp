@@ -471,6 +471,8 @@
     "lastSeen": "dernière activité {{date}}"
   },
   "customers": {
+    "language": "Langue des documents",
+    "hotelLanguage": "Celle de l'hôtel",
     "search": "Rechercher un client",
     "searchHint": "Nom, téléphone, e-mail, numéro client ou de pièce",
     "kind": "Type",
@@ -622,6 +624,7 @@
     "roundingLabel": "Règle d'arrondi"
   },
   "invoices": {
+    "language": "Langue de la facture",
     "new": "Nouvelle facture",
     "none": "Aucune facture.",
     "draft": "Brouillon",
@@ -687,7 +690,13 @@
     "approve": "Approuver",
     "refuse": "Refuser"
   },
+  "languages": {
+    "fr": "Français",
+    "en": "Anglais"
+  },
   "templates": {
+    "language": "Langue du modèle",
+    "noneEnglish": "Aucun modèle anglais publié : le modèle français sert aussi pour les documents en anglais.",
     "version": "Version publiée : {{version}}. Une nouvelle publication crée la version suivante ; les documents déjà produits gardent la leur.",
     "none": "Aucun modèle publié : ce document utilise la mise en page par défaut.",
     "mandatory": "Les mentions légales de l'entité (raison sociale, forme, identifiants, siège) figurent toujours sur la facture et ne peuvent pas être retirées.",
@@ -1000,6 +1009,7 @@
     "partOf": "Part {{part}} sur {{count}} d'une note partagée de {{total}} :"
   },
   "pms": {
+    "nameEnglish": "Nom en anglais",
     "showArchived": "Afficher les éléments archivés",
     "noType": "Aucun type de chambre.",
     "noRoom": "Aucune chambre.",
@@ -1076,6 +1086,9 @@
     },
     "forCompany": "réservé à {{name}}",
     "newPlan": "Nouveau plan",
+    "english": "Nom anglais",
+    "inEnglish": "en anglais : {{name}}",
+    "formulaEnglish": "Formule en anglais, services compris",
     "planExample": "Chambre et petit-déjeuner",
     "inclusions": "Services inclus (séparés par des virgules)",
     "inclusionsExample": "petit-déjeuner",
@@ -1609,6 +1622,7 @@
     "rejectReason": "Pourquoi refuser cette fiche ?"
   },
   "confirmation": {
+    "language": "Langue du document et du message",
     "titles": {
       "reservations": "Confirmation de réservation",
       "groups": "Confirmation du groupe"

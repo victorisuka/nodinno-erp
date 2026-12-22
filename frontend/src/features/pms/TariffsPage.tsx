@@ -49,6 +49,7 @@ function Plans() {
     path: 'pms/rate-plans', here: true,
     body: {
       code: v.code, name: v.name,
+      translations: v.name_en?.trim() ? { en: v.name_en.trim() } : {},
       inclusions: (v.inclusions ?? '').split(',').map((s) => s.trim()).filter(Boolean),
       discount_percent: v.discount_percent || '0',
       cancellation_hours: Number(v.cancellation_hours || 24),
@@ -56,6 +57,10 @@ function Plans() {
       deposit_kind: v.deposit_kind, deposit_value: v.deposit_value || '0',
       deposit_due_days: Number(v.deposit_due_days || 0),
     },
+  }))
+  const translate = useOrgMutation<Plan, { plan: Plan; name: string }>(({ plan, name }) => ({
+    path: `pms/rate-plans/${plan.id}`, method: 'PATCH', here: true,
+    body: { version: plan.version, translations: name ? { en: name.slice(0, 200) } : {} },
   }))
   const status = useOrgMutation<Plan, Plan>((p) => ({ path: `pms/rate-plans/${p.id}/${p.status === 'actif' ? 'archive' : 'reactivate'}`, here: true }))
   return (
@@ -66,22 +71,30 @@ function Plans() {
             <span>
               <strong>{p.code}</strong> · {p.name}
               {p.inclusions.length > 0 && ` · ${p.inclusions.join(', ')}`}
+              {p.translations.en && ` · ${t('tariffs.inEnglish', { name: p.translations.en })}`}
               {Number(p.discount_percent) > 0 && ` · ${t('tariffs.discount', { value: Number(p.discount_percent) })}`}
               {' '}· {t(`tariffs.penalty.${p.penalty_kind}`, { hours: p.cancellation_hours, value: Number(p.penalty_value) })}
               {p.deposit_kind !== 'aucun' && ` · ${t(`tariffs.deposit.${p.deposit_kind}`, { value: Number(p.deposit_value), days: p.deposit_due_days })}`}
               {p.audience === 'societe' && ` · ${t('tariffs.forCompany', { name: p.company_name })}`}
               {p.status === 'archive' && ` · ${t('pms.archived')}`}
             </span>
+            <span className="flex shrink-0 gap-2">
+            <Button onClick={() => {
+              const name = window.prompt(t('tariffs.formulaEnglish'), p.translations.en ?? '')
+              if (name !== null) translate.mutate({ plan: p, name: name.trim() })
+            }}>{t('tariffs.english')}</Button>
             <Button onClick={() => status.mutate(p)}>{t(p.status === 'actif' ? 'pms.archive' : 'pms.reactivate')}</Button>
+            </span>
           </li>
         ))}
       </ul>
-      <ErrorMessage error={status.error} />
+      <ErrorMessage error={status.error ?? translate.error} />
       <h2 className="font-medium">{t('tariffs.newPlan')}</h2>
       <Form onSubmit={create.mutate} pending={create.isPending} error={create.error} submit={t('pms.create')}>
         <Field name="code" label={t('pms.code')} placeholder="BB" required />
         <Field name="name" label={t('pms.name')} placeholder={t('tariffs.planExample')} required />
         <Field name="inclusions" label={t('tariffs.inclusions')} placeholder={t('tariffs.inclusionsExample')} />
+        <Field name="name_en" label={t('tariffs.formulaEnglish')} placeholder="Bed and breakfast" maxLength={200} />
         <Field name="discount_percent" type="number" min="0" max="99" step="0.01" label={t('tariffs.discountPercent')} />
         <Field name="cancellation_hours" type="number" min="0" defaultValue="24" label={t('tariffs.cancellationHours')} />
         <Select name="penalty_kind" label={t('tariffs.penaltyKind')} defaultValue="nuits">

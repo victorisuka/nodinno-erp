@@ -14586,6 +14586,9 @@ components:
         with_prices:
           type: boolean
           readOnly: true
+        language:
+          type: string
+          readOnly: true
         current:
           type: boolean
           description: 'Faux : la réservation ou le groupe a changé depuis ce document.'
@@ -14594,6 +14597,7 @@ components:
       - created_at
       - current
       - id
+      - language
       - with_prices
     ConfirmationInput:
       type: object
@@ -14601,6 +14605,11 @@ components:
         send:
           type: boolean
           default: false
+        language:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/ConfirmationInputLanguageEnum'
+          - $ref: '#/components/schemas/BlankEnum'
         email:
           oneOf:
           - type: string
@@ -14610,6 +14619,14 @@ components:
         show_prices:
           type: boolean
           nullable: true
+    ConfirmationInputLanguageEnum:
+      enum:
+      - fr
+      - en
+      type: string
+      description: |-
+        * `fr` - fr
+        * `en` - en
     ConfirmationStatusEnum:
       enum:
       - pret
@@ -14629,12 +14646,15 @@ components:
           type: string
         default_prices:
           type: boolean
+        default_language:
+          type: string
         rows:
           type: array
           items:
             $ref: '#/components/schemas/Confirmation'
       required:
       - default_email
+      - default_language
       - default_prices
       - rows
     ConnectInput:
@@ -16744,11 +16764,6 @@ components:
       description: |-
         * `ouvert` - Open
         * `resolu` - Resolved
-    LanguageEnum:
-      enum:
-      - fr
-      type: string
-      description: '* `fr` - fr'
     LegalEntity:
       type: object
       properties:
@@ -17075,7 +17090,7 @@ components:
           type: string
           maxLength: 150
         language:
-          $ref: '#/components/schemas/LanguageEnum'
+          $ref: '#/components/schemas/MeLanguageEnum'
         mfa_enabled:
           type: boolean
           readOnly: true
@@ -17103,6 +17118,11 @@ components:
       - mfa_enabled
       - must_change_password
       - organisations
+    MeLanguageEnum:
+      enum:
+      - fr
+      type: string
+      description: '* `fr` - fr'
     MemberSession:
       type: object
       properties:
@@ -18037,7 +18057,7 @@ components:
           type: string
           maxLength: 150
         language:
-          $ref: '#/components/schemas/LanguageEnum'
+          $ref: '#/components/schemas/MeLanguageEnum'
         mfa_enabled:
           type: boolean
           readOnly: true
@@ -18154,6 +18174,11 @@ components:
           items:
             type: string
             maxLength: 60
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 200
         audience:
           $ref: '#/components/schemas/AudienceEnum'
         customer_category:
@@ -19296,6 +19321,10 @@ components:
           type: array
           items:
             type: string
+        translations:
+          type: object
+          additionalProperties:
+            type: string
         audience:
           $ref: '#/components/schemas/AudienceEnum'
         customer_category:
@@ -19346,6 +19375,7 @@ components:
       - id
       - inclusions
       - name
+      - translations
     RatePlanInput:
       type: object
       properties:
@@ -19360,6 +19390,11 @@ components:
           items:
             type: string
             maxLength: 60
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 200
         audience:
           $ref: '#/components/schemas/AudienceEnum'
         customer_category:

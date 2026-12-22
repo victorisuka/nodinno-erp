@@ -34,6 +34,7 @@ class SourceEdit(serializers.Serializer):
 
 class RatePlanSerializer(serializers.ModelSerializer):
     inclusions = serializers.ListField(child=serializers.CharField())
+    translations = serializers.DictField(child=serializers.CharField())
     company_name = serializers.SerializerMethodField()
 
     class Meta:
@@ -43,6 +44,7 @@ class RatePlanSerializer(serializers.ModelSerializer):
             "code",
             "name",
             "inclusions",
+            "translations",
             "audience",
             "customer_category",
             "company_id",
@@ -66,6 +68,9 @@ class RatePlanInput(serializers.Serializer):
     code = serializers.RegexField(r"^[A-Za-z0-9_-]{1,20}$", required=False)
     name = serializers.CharField(max_length=100, required=False)
     inclusions = serializers.ListField(child=serializers.CharField(max_length=60), required=False)
+    translations = serializers.DictField(
+        child=serializers.CharField(max_length=200), required=False
+    )
     audience = serializers.ChoiceField(choices=RatePlan.Audience.choices, required=False)
     customer_category = serializers.CharField(max_length=20, required=False, allow_blank=True)
     company_id = serializers.UUIDField(required=False, allow_null=True)

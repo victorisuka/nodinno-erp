@@ -101,6 +101,7 @@ Services exposés aux modules :
   `split_preview`, `issue_split` (facture partagée), `create_from_lines` (facture précalculée
   d'un folio du PMS, décision 0022).
 - `services/documents.py` : `letterhead` (mentions légales et modèle d'un document de module).
+- `services/languages.py` : langue des documents remis au client, `code`, `of`, `say`, `day` (décision 0036).
 - `services/reminders.py` : relances (`overview`, `prepare`, `create`, `pause`, `resume`, `retry`),
   décision 0028 ; tâches `redispatch_reminders` (chaque minute) et `notify_due_reminders`
   (chaque jour). Tout e-mail suivi passe par `core/services/outgoing.py`.
@@ -155,7 +156,7 @@ par la clôture) ; `services/closing.py` (`checks`, `close`, `figures`, `period`
 `convert`), `services/vigilance.py` (`add`, `state`, `decide`, `check_arrival`),
 `services/lost_items.py`, `services/pre_registration.py` (`send`, `schedule`, `deliver`, `submit`, `approve`, `purge`),
 `services/guests.py` (fusion et anonymisation d'un client), `services/health.py` (consignes de santé, décision
-0029 : `instructions` pour le personnel, `reveal` journalisé), `services/confirmations.py`
+0029 : `instructions` pour le personnel, `reveal` journalisé), `services/confirmations.py` (en français ou en anglais, décision 0036)
 (`produce`, `send`, `produce_group`, `send_group`, `retry`, `deliver`), `services/registration.py` (fiche d'enregistrement à
 signer, décision 0031) et `pdf.py` ; tâches `redispatch_confirmations` (chaque
 minute), `send_pre_registrations` (toutes les cinq minutes, décision 0034), `purge_pre_registrations`

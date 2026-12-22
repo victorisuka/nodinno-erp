@@ -21,7 +21,7 @@ from apps.core.models import Establishment
 from apps.core.services import audit, domain_events, events, parameters, sequences
 from apps.core.services.legal_entities import VersionConflict
 from apps.socle.models import Customer
-from apps.socle.services import customers, invoices, money, payments
+from apps.socle.services import customers, invoices, languages, money, payments
 
 from ..models import BookingSource, RatePlan, Reservation, ReservationNight, Room, RoomType
 from . import agencies, availability, credit, pricing, rooms, tariffs, vigilance
@@ -663,9 +663,18 @@ def _penalty_payer(reservation):
     return reservation.customer_id
 
 
+CANCELLATION_FEE, NO_SHOW_FEE = "Pénalité d'annulation", "Non-présentation"
+PENALTY_ENGLISH = {CANCELLATION_FEE: "Cancellation fee", NO_SHOW_FEE: "No-show"}
+
+
 def _charge_penalty(reservation, amount, held, label) -> None:
     """Facture la pénalité par le Socle, puis y affecte les acomptes (6.6)."""
     payer_id = _penalty_payer(reservation)
+    payer = Customer.objects.get(pk=payer_id)
+    english = PENALTY_ENGLISH[label]
+    label = f"{label} {reservation.number}"
+    if languages.of(payer, reservation.establishment) == languages.ENGLISH:
+        label = f"{label} / {english}"  # Le français reste (décision 0036).
     draft = invoices.create_draft(
         establishment_id=reservation.establishment_id,
         customer_id=payer_id,
@@ -674,7 +683,7 @@ def _charge_penalty(reservation, amount, held, label) -> None:
         origin_id=str(reservation.pk),
         lines=[
             {
-                "label": f"{label} {reservation.number}",
+                "label": label,
                 "quantity": 1,
                 "unit_price": amount,
                 "family": pricing.ROOM_FAMILY,
@@ -744,7 +753,7 @@ def cancel(reservation_id, *, reason, held, waive=False, may_waive=False) -> Res
         held=held,
         waive=waive,
         may_waive=may_waive,
-        label="Pénalité d'annulation",
+        label=CANCELLATION_FEE,
     )
 
 
@@ -769,7 +778,7 @@ def no_show(reservation_id, *, held, reason="Client non présenté", waive=False
         held=held,
         waive=waive,
         may_waive=may_waive,
-        label="Non-présentation",
+        label=NO_SHOW_FEE,
         check=check,
     )
 

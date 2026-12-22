@@ -5,7 +5,7 @@ import { ApiError } from '@/api/client'
 import type { components } from '@/api/schema'
 import { Button, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
-import { AdminPage, Select } from '@/features/admin/shared'
+import { AdminPage, LanguageSelect, Select } from '@/features/admin/shared'
 
 type Row = components['schemas']['CustomerRow']
 type Customer = components['schemas']['Customer']
@@ -105,8 +105,8 @@ function QuickCreate() {
     ].filter(Boolean)
     const body =
       kind === 'societe'
-        ? { kind, category: 'societe', company_name: values.company_name, contacts }
-        : { kind, first_name: values.first_name, last_name: values.last_name, contacts }
+        ? { kind, category: 'societe', company_name: values.company_name, language: values.language, contacts }
+        : { kind, first_name: values.first_name, last_name: values.last_name, language: values.language, contacts }
     setPending(body)
     create.mutate(body)
   }
@@ -153,6 +153,7 @@ function QuickCreate() {
           )}
           <Field name="phone" type="tel" label={t('establishment.phone')} placeholder="081 234 5678" />
           <Field name="email" type="email" label={t('login.email')} />
+          <LanguageSelect name="language" label={t('customers.language')} inherit={t('customers.hotelLanguage')} />
         </Form>
       )}
     </section>

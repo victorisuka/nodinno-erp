@@ -1,5 +1,20 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ErrorMessage, Loading, Page } from '@/components/ui'
+
+/** Langue des documents remis au client (décision 0036). `inherit` : texte du choix vide. */
+export function LanguageSelect({ inherit, value, defaultValue, ...props }: Omit<ComponentProps<'select'>, 'children'> & { label: string; inherit?: string }) {
+  const { t } = useTranslation()
+  // Les anciennes fiches acceptaient un texte libre : même lecture que le serveur.
+  const known = (v: unknown) => (typeof v !== 'string' || !v.trim() ? '' : /^(en|ang)/i.test(v.trim()) ? 'en' : 'fr')
+  const chosen = value !== undefined ? { value: known(value) } : { defaultValue: known(defaultValue) }
+  return (
+    <Select {...props} {...chosen}>
+      {inherit && <option value="">{inherit}</option>}
+      {['fr', 'en'].map((code) => <option key={code} value={code}>{t(`languages.${code}`)}</option>)}
+    </Select>
+  )
+}
 
 export function Select({
   label,

@@ -21,5 +21,5 @@
 
 | Sujet | Suite |
 |---|---|
-| Document en français seulement | à planifier avec les documents en anglais |
+| Document en français seulement | fait : 0036 |
 | Liste des occupants à joindre à la confirmation | à planifier si besoin |

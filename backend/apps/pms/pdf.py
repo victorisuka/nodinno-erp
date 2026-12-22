@@ -23,6 +23,7 @@ from reportlab.platypus import (
 )
 
 from apps.socle.pdf import _amount
+from apps.socle.services.languages import say
 
 
 def _text(value) -> str:
@@ -45,6 +46,7 @@ def render_confirmation(content: dict, letterhead: dict) -> bytes:
         bottomMargin=16 * mm,
         title=content["number"],
     )
+    lang = content.get("language", "fr")
     # Un groupe a une ligne par sorte de chambre ; une réservation, une ligne par prix de nuit.
     grouped = "rooms" in content
     hotel = content["hotel"]
@@ -61,14 +63,24 @@ def render_confirmation(content: dict, letterhead: dict) -> bytes:
     story += [
         Spacer(1, 6 * mm),
         Paragraph(
-            f'<font color="{colour.hexval()}" size="16"><b>Confirmation de '
-            f"{'groupe' if grouped else 'réservation'} "
-            f"{_text(content['number'])}</b></font>",
+            f'<font color="{colour.hexval()}" size="16"><b>'
+            + say(
+                lang,
+                f"Confirmation de {'groupe' if grouped else 'réservation'} ",
+                f"{'Group' if grouped else 'Booking'} confirmation ",
+            )
+            + f"{_text(content['number'])}</b></font>",
             body,
         ),
         Spacer(1, 3 * mm),
         Paragraph(
-            f"{'Responsable' if grouped else 'Client'} : <b>{_text(content['guest'])}</b>", body
+            say(
+                lang,
+                f"{'Responsable' if grouped else 'Client'} : ",
+                f"{'Group leader' if grouped else 'Guest'}: ",
+            )
+            + f"<b>{_text(content['guest'])}</b>",
+            body,
         ),
         Spacer(1, 3 * mm),
     ]
@@ -96,16 +108,27 @@ def render_confirmation(content: dict, letterhead: dict) -> bytes:
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
     ]
     if grouped:
-        rows = [["Nb", "Chambre", "Séjour"] + (["HT par chambre", "Total HT"] if prices else [])]
+        heads = say(lang, ["Nb", "Chambre", "Séjour"], ["No.", "Room", "Stay"])
+        if prices:
+            heads = heads + say(
+                lang, ["HT par chambre", "Total HT"], ["Per room, excl. tax", "Total excl. tax"]
+            )
+        rows = [heads]
         for line in content["rooms"]:
             about = f"<b>{_text(line['type'])}</b><br/>{_text(line['formula'])}<br/>"
             row = [
                 str(line["count"]),
                 Paragraph(about + _text(line["people"]), small),
-                Paragraph(f"du {line['arrival']}<br/>au {line['departure']}", small),
+                Paragraph(
+                    say(lang, "du ", "")
+                    + line["arrival"]
+                    + say(lang, "<br/>au ", "<br/>to ")
+                    + line["departure"],
+                    small,
+                ),
             ]
             if prices:
-                row += [_amount(line[key], prices["currency"]) for key in ("price", "total")]
+                row += [_amount(line[key], prices["currency"], lang) for key in ("price", "total")]
             rows.append(row)
         widths = (12, 68, 30, 30, 30) if prices else (12, 118, 40)
         style = [*heading, ("ALIGN", (3, 0), (-1, -1), "RIGHT")] if prices else heading
@@ -113,19 +136,43 @@ def render_confirmation(content: dict, letterhead: dict) -> bytes:
     if prices:
         code = prices["currency"]
         if not grouped:
-            header = [["Nuits", "Prix HT par nuit", "Total HT"]]
+            header = [
+                say(
+                    lang,
+                    ["Nuits", "Prix HT par nuit", "Total HT"],
+                    ["Nights", "Per night, excl. tax", "Total excl. tax"],
+                )
+            ]
             rows = [
-                [_text(n["label"]), _amount(n["price"], code), _amount(n["total"], code)]
+                [
+                    _text(n["label"]),
+                    _amount(n["price"], code, lang),
+                    _amount(n["total"], code, lang),
+                ]
                 for n in prices["nights"]
             ]
             style = [*heading, ("ALIGN", (1, 0), (-1, -1), "RIGHT")]
             story += [table(header + rows, (90, 40, 40), style), Spacer(1, 3 * mm)]
-        summary = [["Total hors taxe", _amount(prices["total_ht"], code)]]
-        summary += [[_text(t["name"]), _amount(t["amount"], code)] for t in prices["taxes"]]
+        summary = [
+            [
+                say(lang, "Total hors taxe", "Total excluding tax"),
+                _amount(prices["total_ht"], code, lang),
+            ]
+        ]
+        summary += [[_text(t["name"]), _amount(t["amount"], code, lang)] for t in prices["taxes"]]
         summary.append(
-            ["Total du groupe" if grouped else "Total du séjour", _amount(prices["total"], code)]
+            [
+                say(
+                    lang,
+                    "Total du groupe" if grouped else "Total du séjour",
+                    "Total for the group" if grouped else "Total for the stay",
+                ),
+                _amount(prices["total"], code, lang),
+            ]
         )
-        summary += [[_text(label), _amount(value, code)] for label, value in prices["deposit"]]
+        summary += [
+            [_text(label), _amount(value, code, lang)] for label, value in prices["deposit"]
+        ]
         total_row = len(prices["taxes"]) + 1
         story += [
             table(
@@ -151,7 +198,14 @@ def render_confirmation(content: dict, letterhead: dict) -> bytes:
     issuer += [f"{i.get('type')} : {i.get('value')}" for i in legal.get("identifiers", [])]
     story += [
         Spacer(1, 6 * mm),
-        Paragraph("Ce document confirme une réservation ; ce n'est pas une facture.", small),
+        Paragraph(
+            say(
+                lang,
+                "Ce document confirme une réservation ; ce n'est pas une facture.",
+                "This document confirms a booking; it is not an invoice.",
+            ),
+            small,
+        ),
         Paragraph(" · ".join(_text(v) for v in issuer if v), small),
     ]
     document.build(story)

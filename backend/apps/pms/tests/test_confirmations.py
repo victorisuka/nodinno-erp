@@ -329,3 +329,54 @@ def test_erasing_the_leader_erases_the_group_document(h):
     confirmations.produce_group(group.pk)
     confirmations.forget(group.leader)
     assert not Confirmation.objects.exists()
+
+
+# En anglais (décision 0036).
+
+
+def english(h):
+    customer = h["tenant"].customer
+    type(customer).objects.filter(pk=customer.pk).update(language="en")
+
+
+def test_an_english_guest_gets_an_english_document_and_mail(h):
+    english(h)
+    RatePlan.objects.filter(pk=h["plan"].pk).update(inclusions=["Petit-déjeuner"])
+    row = confirmations.send(book(h, nights=3, guest_requests="Late arrival").pk)
+    said, content = facts(row), row.content
+    assert content["language"] == "en" and said["Length of stay"] == "3 nights"
+    assert said["Rate"] == "Room only, Breakfast" and said["Guests"] == "2 adults"
+    assert said["Departure"].endswith("before 12:00")
+    assert content["prices"]["taxes"][0]["name"] == "VAT (TVA) 16 %"
+    assert "Free cancellation until" in content["terms"][0]
+    assert not any(word in str(content["facts"]) for word in ("Arrivée", "nuit", "adulte"))
+    assert files.read(row.document).startswith(b"%PDF")
+    assert confirmations.deliver() == 1
+    (message,) = outbox.outbox
+    assert "confirmation of your booking" in message.subject and "Dear" in message.body
+    assert "Bonjour" not in message.body
+    assert confirmations.is_current(Confirmation.objects.get(pk=row.pk))
+
+
+def test_the_reception_can_choose_the_language(h):
+    reservation = book(h)
+    french = confirmations.produce(reservation.pk)
+    assert "language" not in french.content  # Les anciens documents restent à jour.
+    row = confirmations.produce(reservation.pk, language="en")
+    assert row != french and row.content["language"] == "en"
+    assert confirmations.is_current(french) and confirmations.is_current(row)
+
+
+def test_names_given_by_the_hotel_win(h):
+    type(h["type"]).objects.filter(pk=h["type"].pk).update(translations={"en": "Double room"})
+    RatePlan.objects.filter(pk=h["plan"].pk).update(translations={"en": "Bed and breakfast"})
+    said = facts(confirmations.produce(book(h).pk, language="en"))
+    assert (said["Room"], said["Rate"]) == ("Double room", "Bed and breakfast")
+
+
+def test_an_english_group_document(h):
+    english(h)
+    group, _ = make_group(h, count=2)
+    row = confirmations.send_group(group.pk)
+    assert facts(row)["Rooms"] == "2" and "each room" in row.content["terms"][-1]
+    assert confirmations.deliver() == 1 and "your group" in outbox.outbox[0].subject

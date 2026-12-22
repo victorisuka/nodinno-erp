@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { components } from '@/api/schema'
 import { Button, ErrorMessage, Field } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
+import { LanguageSelect } from '@/features/admin/shared'
 import { openPdf } from '@/features/socle/billing'
 
 type Schemas = components['schemas']
@@ -16,13 +17,14 @@ export function ConfirmationPanel({ target, id, confirmed }: { target: 'reservat
   const path = `pms/${target}/${id}/confirmations`
   const list = useHereQuery<Schemas['Confirmations']>(path)
   const [prices, setPrices] = useState<boolean | null>(null)
+  const [language, setLanguage] = useState('')
   const [pdfError, setPdfError] = useState<unknown>(null)
   const show = (row: Row) => {
     setPdfError(null)
     openPdf(`pms/confirmations/${row.id}/pdf`, { organisationId, establishmentId }).catch(setPdfError)
   }
   const produce = useOrgMutation<Row, Values>((v) => ({
-    path, here: true, body: { ...v, show_prices: prices ?? list.data?.default_prices },
+    path, here: true, body: { ...v, show_prices: prices ?? list.data?.default_prices, language },
   }))
   const retry = useOrgMutation<Row, string>((id) => ({ path: `pms/confirmations/${id}/retry`, here: true }))
   const data = list.data
@@ -38,6 +40,7 @@ export function ConfirmationPanel({ target, id, confirmed }: { target: 'reservat
           <li key={row.id}>
             <button type="button" className="underline" onClick={() => show(row)}>{new Date(row.created_at).toLocaleString()}</button>
             {' '}· {t(`confirmation.statuses.${row.status}`)}{row.email && ` · ${row.email}`}
+            {row.language !== 'fr' && ` · ${t(`languages.${row.language}`)}`}
             {!row.with_prices && ` · ${t('confirmation.withoutPrices')}`}
             {row.status === 'en_attente' && !!row.attempts && ` · ${t('confirmation.attempts', { count: row.attempts })}`}
             {row.status === 'echec' && canHere('reservation.edit') && (
@@ -52,6 +55,7 @@ export function ConfirmationPanel({ target, id, confirmed }: { target: 'reservat
           produce.mutate({ send: true, email: String(new FormData(e.currentTarget).get('email') ?? '') })
         }}>
           <Field name="email" type="email" required label={t(`confirmation.emails.${target}`)} defaultValue={data.default_email} />
+          <LanguageSelect label={t('confirmation.language')} value={language || data.default_language} onChange={(e) => setLanguage(e.target.value)} />
           <label className="flex gap-2 text-sm">
             <input type="checkbox" checked={prices ?? data.default_prices} onChange={(e) => setPrices(e.target.checked)} /> {t('confirmation.showPrices')}
           </label>

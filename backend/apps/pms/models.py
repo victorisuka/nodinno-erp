@@ -215,6 +215,8 @@ class RatePlan(TenantModel):
     name = models.CharField(max_length=100)
     # Services inclus (petit-déjeuner…), qui déclencheront charges ou bons au POS.
     inclusions = models.JSONField(default=list, blank=True)
+    # Formule entière dans une autre langue, services compris : {"en": "Bed and breakfast"}.
+    translations = models.JSONField(default=dict, blank=True)
     audience = models.CharField(max_length=20, choices=Audience, default=Audience.ALL)
     customer_category = models.CharField(max_length=20, blank=True)
     company = models.ForeignKey(

@@ -6,6 +6,8 @@ Les nuitées se postent une seule fois par nuit : à la demande, au départ, pui
 par la clôture de journée (lot P-L8).
 """
 
+import datetime
+import re
 from decimal import Decimal
 
 from django.db import IntegrityError, transaction
@@ -14,7 +16,7 @@ from django.utils import timezone
 
 from apps.core.errors_identity import Refused
 from apps.core.services import audit, domain_events, events, parameters
-from apps.socle.services import customers, invoices, money, payments, taxes
+from apps.socle.services import customers, invoices, languages, money, payments, taxes
 
 from ..models import Charge, Folio, Reservation, ReservationGroup, Stay
 from . import credit as accounts
@@ -24,6 +26,8 @@ Kind = Charge.Kind
 Origin = Charge.Origin
 FOLIO_ORIGIN = "folio"
 DEPOSIT_ORIGIN = "reservation"
+NIGHT_LABEL = re.compile(r"Nuitée du (\d{2})/(\d{2})/(\d{4}) — chambre ?(.*)")
+ENGLISH_LABELS = {"Arrivée anticipée": "Early check-in", "Départ tardif": "Late check-out"}
 TIME_SUPPLEMENTS = {
     "early_check_in": ("pms.early_check_in_percent", "Arrivée anticipée"),
     "late_check_out": ("pms.late_check_out_percent", "Départ tardif"),
@@ -475,7 +479,26 @@ def stay_balance(stay) -> Decimal:
 # Facture.
 
 
-def _lines(folio) -> list[dict]:
+def _english(label) -> str:
+    """Traduction des libellés écrits par le logiciel ; vide pour un libellé saisi."""
+    if label.startswith("Annulation : "):
+        inner = _english(label.removeprefix("Annulation : "))
+        return f"Cancellation: {inner}" if inner else ""
+    night = NIGHT_LABEL.fullmatch(label)
+    if night:
+        day, month, year, room = night.groups()
+        date = datetime.date(int(year), int(month), int(day))
+        return f"Night of {languages.day(date, 'en')}" + (f", room {room}" if room else "")
+    return ENGLISH_LABELS.get(label, "")
+
+
+def _label(label, language) -> str:
+    """Une facture en anglais garde le libellé français du folio (décision 0036)."""
+    english = _english(label) if language == languages.ENGLISH else ""
+    return f"{label} / {english}" if english else label
+
+
+def _lines(folio, language=languages.FRENCH) -> list[dict]:
     """Lignes facturables : une charge annulée et son inverse sur le même folio s'effacent."""
     rows = list(folio.charges.order_by("operating_date", "created_at"))
     cancelled = {c.reverses_id for c in rows if c.reverses_id} | {
@@ -483,7 +506,7 @@ def _lines(folio) -> list[dict]:
     }
     return [
         {
-            "label": c.label,
+            "label": _label(c.label, language),
             "quantity": c.quantity,
             "unit_price": c.unit_price,
             "family": c.family,
@@ -505,7 +528,8 @@ def invoice(folio_id, *, held) -> Folio:
         folio = _open_folio(folio_id)
         stay = folio.stay
         reservation = stay.reservation
-        lines = _lines(folio)
+        language = languages.of(folio.payer, stay.establishment)
+        lines = _lines(folio, language)
         total = sum((Decimal(line["total"]) for line in lines), Decimal(0))
         if total < 0:
             raise Refused(
@@ -520,6 +544,7 @@ def invoice(folio_id, *, held) -> Folio:
                 lines=lines,
                 origin_type=FOLIO_ORIGIN,
                 origin_id=str(folio.pk),
+                language=language,
             )
             issued = invoices.issue(draft.pk, held=held)
             for payment in _payments(folio):

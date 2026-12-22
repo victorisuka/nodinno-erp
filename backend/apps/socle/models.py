@@ -402,6 +402,8 @@ class Invoice(TenantModel):
     customer_snapshot = models.JSONField(default=dict, blank=True)
     legal_snapshot = models.JSONField(default=dict, blank=True)
     template_version = models.PositiveIntegerField(null=True, blank=True)
+    # Langue de ce modèle : le français sert quand l'hôtel n'en a pas publié d'anglais.
+    template_language = models.CharField(max_length=10, blank=True, default="", db_default="")
     certification_status = models.CharField(
         max_length=20, choices=Certification, default=Certification.NOT_REQUIRED
     )

@@ -8,6 +8,9 @@ import { AdminPage } from '@/features/admin/shared'
 type RoomType = components['schemas']['RoomType']
 type Amenity = components['schemas']['Amenity']
 
+/** Nom repris sur les documents en anglais ; vide, le nom français sert. */
+const english = (name?: string): Record<string, string> => (name?.trim() ? { en: name.trim() } : {})
+
 /** E61 Types de chambres : ce que l'on vend, avec sa capacité (section 3.1). */
 export function RoomTypesPage() {
   const { t } = useTranslation()
@@ -22,6 +25,7 @@ export function RoomTypesPage() {
     body: {
       code: v.code,
       name: v.name,
+      translations: english(v.name_en),
       max_adults: Number(v.max_adults),
       max_children: Number(v.max_children || 0),
       ...(v.max_occupancy ? { max_occupancy: Number(v.max_occupancy) } : {}),
@@ -68,6 +72,7 @@ export function RoomTypesPage() {
           <Form onSubmit={create.mutate} pending={create.isPending} error={create.error} submit={t('pms.create')}>
             <Field name="code" label={t('pms.code')} placeholder="DBL" required />
             <Field name="name" label={t('pms.name')} required />
+            <Field name="name_en" label={t('pms.nameEnglish')} placeholder="Double room" maxLength={100} />
             <Field name="max_adults" type="number" min="1" defaultValue="2" label={t('pms.maxAdults')} required />
             <Field name="max_children" type="number" min="0" defaultValue="0" label={t('pms.maxChildren')} />
             <Field name="max_occupancy" type="number" min="1" label={t('pms.maxOccupancy')} />
@@ -97,6 +102,7 @@ function EditType({ roomType, onDone }: { roomType: RoomType; onDone: () => void
       body: {
         version: roomType.version,
         name: v.name,
+        translations: { ...roomType.translations, en: undefined, ...english(v.name_en) },
         max_adults: Number(v.max_adults),
         max_children: Number(v.max_children),
         max_occupancy: Number(v.max_occupancy),
@@ -109,6 +115,7 @@ function EditType({ roomType, onDone }: { roomType: RoomType; onDone: () => void
   return (
     <Form onSubmit={save.mutate} pending={save.isPending} error={save.error} submit={t('profile.save')}>
       <Field name="name" label={t('pms.name')} defaultValue={roomType.name} required />
+      <Field name="name_en" label={t('pms.nameEnglish')} defaultValue={roomType.translations.en ?? ''} maxLength={100} />
       <Field name="max_adults" type="number" min="1" label={t('pms.maxAdults')} defaultValue={String(roomType.max_adults)} />
       <Field name="max_children" type="number" min="0" label={t('pms.maxChildren')} defaultValue={String(roomType.max_children)} />
       <Field name="max_occupancy" type="number" min="1" label={t('pms.maxOccupancy')} defaultValue={String(roomType.max_occupancy)} />

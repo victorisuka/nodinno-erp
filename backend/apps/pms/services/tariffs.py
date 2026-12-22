@@ -39,6 +39,7 @@ DEFAULT_SOURCES = [
 PLAN_FIELDS = {
     "name",
     "inclusions",
+    "translations",
     "audience",
     "customer_category",
     "company_id",

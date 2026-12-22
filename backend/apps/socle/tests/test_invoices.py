@@ -348,6 +348,38 @@ def test_template_versions_and_preview(client, alpha):
     assert issued.template_version == 2
 
 
+def test_an_english_invoice_keeps_the_french_and_the_french_template(alpha):
+    """Sans modèle anglais, le modèle français sert : les coordonnées bancaires restent."""
+    from apps.socle.models import DocumentTemplate
+
+    options = {"legal_entity_id": alpha.entity.pk, "doc_type": "facture"}
+    DocumentTemplate.objects.create(**options, version=1, content={"bank_details": "Compte 1"})
+    type(alpha.customer).objects.filter(pk=alpha.customer.pk).update(language="Anglais")
+    first = invoices.issue(draft(alpha).pk, held=admin(alpha))
+    assert (first.language, first.template_version, first.template_language) == ("en", 1, "fr")
+    assert files.read(invoices.render_pdf(first.pk).pdf).startswith(b"%PDF")
+    DocumentTemplate.objects.create(**options, language="en", version=1, content={})
+    second = invoices.issue(draft(alpha).pk, held=admin(alpha))
+    assert second.template_language == "en"
+
+
+def test_an_english_document_shows_both_languages(alpha, monkeypatch):
+    from apps.socle import pdf
+
+    seen = []
+    real = pdf.Paragraph
+    monkeypatch.setattr(
+        pdf, "Paragraph", lambda text, style: seen.append(text) or real(text, style)
+    )
+    invoice = invoices.issue(draft(alpha).pk, held=admin(alpha))
+    pdf.render_invoice(invoice, {})
+    assert "INVOICE" not in str(seen)
+    seen.clear()
+    invoice.language = "en"
+    pdf.render_invoice(invoice, {})
+    assert "FACTURE / INVOICE" in str(seen) and "Émise le" in str(seen) and "Issued on" in str(seen)
+
+
 # Concurrence (15.1 : émissions simultanées, numéros consécutifs, aucun trou).
 
 

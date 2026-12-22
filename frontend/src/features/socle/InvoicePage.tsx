@@ -5,7 +5,7 @@ import { ApiError } from '@/api/client'
 import type { components } from '@/api/schema'
 import { Button, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
-import { AdminPage } from '@/features/admin/shared'
+import { AdminPage, LanguageSelect } from '@/features/admin/shared'
 import { amount, openPdf } from './billing'
 import { CreditNoteSection } from './CreditNoteForm'
 import { LinesEditor, type EditableLine } from './LinesEditor'
@@ -98,6 +98,8 @@ function Sheet({ invoice }: { invoice: Invoice }) {
 
       {draft && canHere('invoice.create') ? (
         <section className="space-y-2">
+          <LanguageSelect label={t('invoices.language')} value={invoice.language} disabled={save.isPending}
+            onChange={(e) => save.mutate({ language: e.target.value, lines: lines.filter((l) => l.label.trim()) })} />
           <LinesEditor lines={lines} onChange={setLines} />
           <Button disabled={save.isPending} onClick={() => save.mutate({ lines: lines.filter((l) => l.label.trim()) })}>
             {t('invoices.saveDraft')}

@@ -15,14 +15,28 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from .services import money
+from .services import languages, money
+from .services.languages import day
 
-TITLES = {"facture": "FACTURE", "avoir": "AVOIR"}
+TITLES = {"facture": ("FACTURE", "INVOICE"), "avoir": ("AVOIR", "CREDIT NOTE")}
 
 
-def _amount(value, currency) -> str:
+def _bilingual(language):
+    """Une pièce comptable remise en anglais garde son texte français : le client la comprend et
+    elle reste lisible par l'administration (décision 0036). `join` sépare les deux textes."""
+    english = languages.code(language) == languages.ENGLISH
+
+    def both(french, translated, join=" / "):
+        return f"{french}{join}{translated}" if english else french
+
+    return english, both
+
+
+def _amount(value, currency, language=languages.FRENCH) -> str:
     quantized = money.quantize(Decimal(value), currency)
     whole, _, cents = f"{quantized:.{max(0, -quantized.as_tuple().exponent)}f}".partition(".")
+    if language == languages.ENGLISH:
+        return f"{int(whole):,}{'.' + cents if cents else ''} {currency}"
     grouped = f"{int(whole):,}".replace(",", " ")
     return f"{grouped},{cents} {currency}" if cents else f"{grouped} {currency}"
 
@@ -77,6 +91,7 @@ def render_invoice(invoice, template: dict, *, sample: bool = False) -> bytes:
         bottomMargin=16 * mm,
         title=invoice.number,
     )
+    english, both = _bilingual(invoice.language)
     legal, client = _plain(invoice.legal_snapshot), _plain(invoice.customer_snapshot)
     template = _plain(template)
     story = []
@@ -91,7 +106,7 @@ def render_invoice(invoice, template: dict, *, sample: bool = False) -> bytes:
     story.append(Paragraph("<br/>".join(issuer), styles["BodyText"]))
     story.append(Spacer(1, 6 * mm))
 
-    title = f"{TITLES.get(invoice.kind, 'PIÈCE')} N° {invoice.number}"
+    title = f"{both(*TITLES.get(invoice.kind, ('PIÈCE', 'DOCUMENT')))} N° {invoice.number}"
     story.append(
         Paragraph(
             f'<font color="{colour.hexval()}" size="16"><b>{title}</b></font>', styles["BodyText"]
@@ -100,14 +115,22 @@ def render_invoice(invoice, template: dict, *, sample: bool = False) -> bytes:
     dates = f"Émise le {invoice.issue_date:%d/%m/%Y}"
     if invoice.due_date:
         dates += f" · échéance le {invoice.due_date:%d/%m/%Y}"
+    if english:
+        dates += f"<br/>Issued on {day(invoice.issue_date, 'en')}"
+        if invoice.due_date:
+            dates += f" · due on {day(invoice.due_date, 'en')}"
     story.append(Paragraph(dates, styles["BodyText"]))
     if invoice.billing_group_id:
         group = invoice.billing_group
         count = group.parts.count()
         story.append(
             Paragraph(
-                f"Note partagée entre {count} payeurs : part {invoice.part_number} sur {count} "
-                f"d'un total de {_amount(group.original_total, group.currency)}",
+                both(
+                    f"Note partagée entre {count} payeurs : part {invoice.part_number} sur "
+                    f"{count} d'un total de {_amount(group.original_total, group.currency)}",
+                    f"Bill shared between {count} payers: part {invoice.part_number} of {count}",
+                    "<br/>",
+                ),
                 styles["BodyText"],
             )
         )
@@ -115,14 +138,22 @@ def render_invoice(invoice, template: dict, *, sample: bool = False) -> bytes:
         original = invoice.original_invoice
         story.append(
             Paragraph(
-                f"Avoir sur la facture N° {original.number} du {original.issue_date:%d/%m/%Y}"
-                f"<br/>Motif : {_plain(invoice.reason)}",
+                both(
+                    f"Avoir sur la facture N° {original.number} du {original.issue_date:%d/%m/%Y}",
+                    f"Credit note for invoice No. {original.number} "
+                    f"of {day(original.issue_date, 'en')}",
+                    "<br/>",
+                )
+                + f"<br/>{both('Motif', 'Reason')} : {_plain(invoice.reason)}",
                 styles["BodyText"],
             )
         )
     story.append(Spacer(1, 4 * mm))
 
-    customer = [f"<b>Client {client.get('number', '')}</b>", client.get("name", "")]
+    customer = [
+        f"<b>{both('Client', 'Customer')} {client.get('number', '')}</b>",
+        client.get("name", ""),
+    ]
     address = client.get("address")
     if address:
         customer.append(address.get("lines", ""))
@@ -139,7 +170,15 @@ def render_invoice(invoice, template: dict, *, sample: bool = False) -> bytes:
 
     currency = invoice.currency
     lines, totals = _sample(invoice) if sample else _rows(invoice)
-    rows = [["Désignation", "Qté", "Prix unitaire", "Remise", "Total HT"]]
+    rows = [
+        [
+            both("Désignation", "Description", "\n"),
+            both("Qté", "Qty", "\n"),
+            both("Prix unitaire", "Unit price", "\n"),
+            both("Remise", "Discount", "\n"),
+            both("Total HT", "Excl. tax", "\n"),
+        ]
+    ]
     for label, quantity, unit_price, discount, total_ht in lines:
         rows.append(
             [
@@ -166,18 +205,22 @@ def render_invoice(invoice, template: dict, *, sample: bool = False) -> bytes:
     story.append(table)
     story.append(Spacer(1, 4 * mm))
 
-    summary = [["Total hors taxe", _amount(invoice.total_ht, currency)]]
+    summary = [[both("Total hors taxe", "Excl. tax"), _amount(invoice.total_ht, currency)]]
     for (name, _rate, mode), amount in totals.items():
-        suffix = " (incluse)" if mode == "incluse" else ""
+        suffix = f" ({both('incluse', 'included')})" if mode == "incluse" else ""
         summary.append([f"{name}{suffix}", _amount(amount, currency)])
-    final = "Total crédité" if invoice.kind == "avoir" else "Total à payer"
+    final = both("Total à payer", "Total due")
+    if invoice.kind == "avoir":
+        final = both("Total crédité", "Total credited")
     summary.append([final, _amount(invoice.total, currency)])
     if invoice.main_currency and invoice.main_currency != currency and invoice.exchange_rate:
         converted = invoice.total * invoice.exchange_rate
         rate = f"{invoice.exchange_rate.normalize():f}"
         label = f"Contre-valeur ({invoice.main_currency}, taux {rate})"
+        if english:
+            label = f"Contre-valeur / Equivalent\n({invoice.main_currency}, taux / rate {rate})"
         summary.append([label, _amount(converted, invoice.main_currency)])
-    box = Table(summary, colWidths=[60 * mm, 40 * mm], hAlign="RIGHT")
+    box = Table(summary, colWidths=[(70 if english else 60) * mm, 40 * mm], hAlign="RIGHT")
     box.setStyle(
         TableStyle(
             [
@@ -196,18 +239,19 @@ def render_invoice(invoice, template: dict, *, sample: bool = False) -> bytes:
             story.append(Paragraph(template[key].replace("\n", "<br/>"), small))
             story.append(Spacer(1, 2 * mm))
     if invoice.certification_id:
-        story.append(Paragraph(f"Identifiant de certification : {invoice.certification_id}", small))
+        label = both("Identifiant de certification", "Certification ID")
+        story.append(Paragraph(f"{label} : {invoice.certification_id}", small))
 
     document.build(story)
     return buffer.getvalue()
 
 
 KIND_LABELS = {
-    "especes": "Espèces",
-    "carte": "Carte",
-    "virement": "Virement",
-    "cheque": "Chèque",
-    "mobile_money": "Mobile money",
+    "especes": ("Espèces", "Cash"),
+    "carte": ("Carte", "Card"),
+    "virement": ("Virement", "Bank transfer"),
+    "cheque": ("Chèque", "Cheque"),
+    "mobile_money": ("Mobile money", "Mobile money"),
 }
 
 
@@ -219,6 +263,7 @@ def render_receipt(payment) -> bytes:
 
     styles = getSampleStyleSheet()
     small = styles["BodyText"].clone("small", fontSize=8, leading=10)
+    english, both = _bilingual(languages.of(payment.customer, payment.establishment))
     entity = LegalEntity.objects.get(pk=payment.establishment.legal_entity_id)
     legal = _plain(invoices._snapshot_entity(entity))
     buffer = io.BytesIO()
@@ -236,46 +281,57 @@ def render_receipt(payment) -> bytes:
     issuer += [f"{i.get('type')} : {i.get('value')}" for i in legal.get("identifiers", [])]
     story = [Paragraph("<br/>".join(issuer), styles["BodyText"]), Spacer(1, 6 * mm)]
     story.append(
-        Paragraph(f'<font size="16"><b>REÇU N° {payment.number}</b></font>', styles["BodyText"])
+        Paragraph(
+            f'<font size="16"><b>{both("REÇU", "RECEIPT")} N° {payment.number}</b></font>',
+            styles["BodyText"],
+        )
     )
     # Heure locale de l'établissement, comme à l'écran.
     zone = ZoneInfo(payment.establishment.timezone or "UTC")
     received = payment.received_at.astimezone(zone)
-    story.append(Paragraph(f"Le {received:%d/%m/%Y à %H:%M}", styles["BodyText"]))
+    when = both(
+        f"Le {received:%d/%m/%Y à %H:%M}", f"{day(received, 'en')} at {received:%H:%M}", "<br/>"
+    )
+    story.append(Paragraph(when, styles["BodyText"]))
     story.append(Spacer(1, 4 * mm))
     customer = payment.customer
     story.append(
         Paragraph(
-            f"<b>Reçu de {customer.number}</b><br/>{_plain(customer.display_name)}",
+            f"<b>{both('Reçu de', 'Received from')} {customer.number}</b>"
+            f"<br/>{_plain(customer.display_name)}",
             styles["BodyText"],
         )
     )
     story.append(Spacer(1, 6 * mm))
 
-    method = f"{KIND_LABELS.get(payment.method.kind, payment.method.kind)} – {payment.method.name}"
+    french, translated = KIND_LABELS.get(payment.method.kind, (payment.method.kind,) * 2)
+    kind = french if french == translated else both(french, translated)
+    method = f"{kind} – {payment.method.name}"
     rows = [
-        ["Moyen de paiement", method],
-        ["Montant reçu", _amount(payment.amount, payment.currency)],
+        [both("Moyen de paiement", "Payment method"), method],
+        [both("Montant reçu", "Amount received"), _amount(payment.amount, payment.currency)],
     ]
     if payment.reference:
-        rows.append(["Référence", payment.reference])
+        rows.append([both("Référence", "Reference"), payment.reference])
     if payment.details.get("last4"):
-        rows.append(["Carte", f"•••• {payment.details['last4']}"])
+        rows.append([both("Carte", "Card"), f"•••• {payment.details['last4']}"])
     if payment.main_currency != payment.currency:
         rate = f"{payment.exchange_rate.normalize():f}"
         rows.append(
             [
-                f"Contre-valeur ({payment.main_currency}, taux {rate})",
+                both("Contre-valeur", "Equivalent")
+                + f" ({payment.main_currency}, {both('taux', 'rate')} {rate})",
                 _amount(payment.amount * payment.exchange_rate, payment.main_currency),
             ]
         )
-    table = Table(rows, colWidths=[60 * mm, 100 * mm], hAlign="LEFT")
+    widths = [(80 if english else 60) * mm, (94 if english else 100) * mm]
+    table = Table(rows, colWidths=widths, hAlign="LEFT")
     table.setStyle(TableStyle([("FONTSIZE", (0, 0), (-1, -1), 9)]))
     story += [table, Spacer(1, 6 * mm)]
 
     allocations = list(payment.allocations.select_related("invoice").order_by("created_at"))
     if allocations:
-        lines = [["Facture réglée", "Montant"]]
+        lines = [[both("Facture réglée", "Invoice paid"), both("Montant", "Amount")]]
         for allocation in allocations:
             invoice = allocation.invoice
             lines.append([invoice.number, _amount(allocation.invoice_amount, invoice.currency)])
@@ -294,12 +350,22 @@ def render_receipt(payment) -> bytes:
     if free > 0:
         story.append(
             Paragraph(
-                f"Montant non affecté, disponible en crédit : {_amount(free, payment.currency)}",
+                both("Montant non affecté, disponible en crédit", "Unallocated, kept as credit")
+                + f" : {_amount(free, payment.currency)}",
                 styles["BodyText"],
             )
         )
     story.append(Spacer(1, 8 * mm))
-    story.append(Paragraph("Ce reçu atteste la réception du paiement.", small))
+    story.append(
+        Paragraph(
+            both(
+                "Ce reçu atteste la réception du paiement.",
+                "This receipt confirms that the payment was received.",
+                "<br/>",
+            ),
+            small,
+        )
+    )
     document.build(story)
     return buffer.getvalue()
 

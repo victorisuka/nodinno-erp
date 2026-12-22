@@ -126,7 +126,7 @@ Les modules, permissions et rôles modèles ne sont **pas** en base : ils vivent
 
 | Table | Rôle | Relations |
 |---|---|---|
-| `socle_invoice` | Facture ou avoir (`kind`, `original_invoice`, motif `reason`, part `billing_group` / `part_number`) : statut, numéro (`number`, `number_value`, `series_period`), devise et taux figé, dates, origine, totaux, copies du client et des mentions légales, version du modèle, certification, PDF ; `precomputed` : lignes calculées par un module (folio), jamais recalculées | → legalentity, → establishment, → customer, → invoice (avoir), → storedfile |
+| `socle_invoice` | Facture ou avoir (`kind`, `original_invoice`, motif `reason`, part `billing_group` / `part_number`) : statut, numéro (`number`, `number_value`, `series_period`), devise et taux figé, dates, origine, totaux, copies du client et des mentions légales, version et langue du modèle (`template_language`), certification, PDF ; `precomputed` : lignes calculées par un module (folio), jamais recalculées | → legalentity, → establishment, → customer, → invoice (avoir), → storedfile |
 | `socle_billinggroup` | Note partagée entre payeurs : mode, devise, total d'origine, objet facturé | → establishment |
 | `socle_invoiceline` | Ligne : libellé, quantité, prix, remise, famille, totaux ; ligne d'origine pour un avoir | → invoice, → invoiceline |
 | `socle_invoicelinetax` | Taxe appliquée à une ligne (copie du code, nom, taux, montant) | → invoiceline |
@@ -203,7 +203,7 @@ Contraintes notables :
 | `pms_connectingroom` | Paire de chambres communicantes (A avant B) | → room ×2 |
 | `pms_roomblock` | Mise hors service : motif, début, fin (exclue, facultative), levée | → room |
 | `pms_bookingsource` | Source de réservation (direct, agence, société, plateforme) | — |
-| `pms_rateplan` | Plan tarifaire : public, remise, annulation, acompte, statut | → establishment, → socle_customer (société) |
+| `pms_rateplan` | Plan tarifaire : public, remise, annulation, acompte, formule en anglais (`translations`), statut | → establishment, → socle_customer (société) |
 | `pms_season` / `pms_seasonperiod` | Saison et ses plages (fin incluse) | → establishment, → season |
 | `pms_rate` | Prix par nuit : plan, type, saison ou base, jour ou tous, validité | → rateplan, → roomtype, → season |
 | `pms_supplement` | Supplément adulte, enfant (tranches d'âge) ou lit, général ou par type | → roomtype |

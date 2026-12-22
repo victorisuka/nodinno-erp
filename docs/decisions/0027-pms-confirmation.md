@@ -30,6 +30,6 @@
 
 | Sujet | Suite |
 |---|---|
-| Document en français seulement, comme les factures | à planifier |
+| Document en français seulement, comme les factures | fait : 0036 |
 | Une seule confirmation pour tout un groupe | fait : décision 0035 |
 | L'envoi reste une action de la réception, pas automatique | conforme à 6.2 (« propose ») |

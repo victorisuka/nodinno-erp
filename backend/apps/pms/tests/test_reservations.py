@@ -16,7 +16,7 @@ from apps.core.services import parameters, rights
 from apps.pms.models import BookingSource, RatePlan, Reservation
 from apps.pms.services import availability, reservations, rooms, tariffs
 from apps.socle.models import Invoice
-from apps.socle.services import payments
+from apps.socle.services import invoices, payments
 
 pytestmark = pytest.mark.django_db
 D = Decimal
@@ -299,6 +299,20 @@ def test_late_cancellation_bills_the_penalty_and_uses_the_deposit(h, monkeypatch
     invoice = Invoice.objects.get(pk=cancelled.penalty_invoice_id)
     assert (invoice.total, invoice.status) == (D("92.80"), "partiellement_reglee")
     assert payments.balance_due(invoice) == D("42.80")
+
+
+@pytest.mark.parametrize(("language", "ending"), [("", ""), ("en", " / Cancellation fee")])
+def test_penalty_label_follows_the_payer_language(h, monkeypatch, language, ending):
+    customer = h["tenant"].customer
+    type(customer).objects.filter(pk=customer.pk).update(language=language)
+    seen = {}
+    draft = invoices.create_draft
+    monkeypatch.setattr(
+        invoices, "create_draft", lambda **values: seen.update(values) or draft(**values)
+    )
+    reservation = book(h)
+    reservations._charge_penalty(reservation, D(10), held(h), reservations.CANCELLATION_FEE)
+    assert seen["lines"][0]["label"] == f"Pénalité d'annulation {reservation.number}{ending}"
 
 
 def test_no_show_on_the_arrival_day(h, monkeypatch):

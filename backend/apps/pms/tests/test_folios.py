@@ -11,7 +11,7 @@ from apps.core.models import Establishment
 from apps.core.services import parameters
 from apps.pms.models import Charge, Room
 from apps.pms.services import folios, rooms, stays
-from apps.socle.models import Invoice
+from apps.socle.models import Invoice, Payment
 from apps.socle.services import customers, invoices, payments
 
 from .test_reservations import book, held, prepare, refused
@@ -300,3 +300,32 @@ def test_pending_nights_show_on_the_night_folio(h):
     parking(reservation)
     rows = folios.summary(reservation.stay)
     assert (rows[0]["balance"], rows[0]["pending"]) == (D("5.80"), D("185.60"))
+
+
+def test_labels_written_by_the_software_are_translated():
+    """Une facture en anglais garde le libellé du folio, suivi de sa traduction (0036)."""
+    label = "Nuitée du 05/01/2027 — chambre 101"
+    assert folios._label(label, "fr") == label
+    assert folios._label(label, "en") == f"{label} / Night of 5 Jan 2027, room 101"
+    assert folios._label("Départ tardif", "en") == "Départ tardif / Late check-out"
+    assert folios._label("Annulation : Départ tardif", "en").endswith(
+        "Cancellation: Late check-out"
+    )
+    assert folios._label("Massage", "en") == "Massage"
+
+
+def test_an_english_guest_leaves_with_a_bilingual_invoice(h, monkeypatch):
+    customer = h["tenant"].customer
+    type(customer).objects.filter(pk=customer.pk).update(language="en")
+    reservation = arrive(h, nights=1)
+    later(monkeypatch, h, 1)
+    pay(h, reservation, D("92.80"))
+    stays.check_out(reservation.pk, held=held(h))
+    invoice = reservation.stay.folios.get().invoice
+    (line,) = invoice.lines.all()
+    assert invoice.language == "en" and invoice.total == D("92.80")
+    assert line.label.startswith("Nuitée du ") and " / Night of " in line.label
+    charge = Charge.objects.get(folio__stay=reservation.stay)
+    assert "Night" not in charge.label  # Le folio, lui, reste en français.
+    receipt = payments.receipt(Payment.objects.get(origin_id=str(reservation.pk)).pk)
+    assert receipt.receipt_id
