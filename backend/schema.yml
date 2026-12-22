@@ -9440,7 +9440,7 @@ paths:
   /api/v1/socle/customers/{id}/statement:
     get:
       operationId: socle_customers_statement_list
-      description: 'Relevé de compte : débits, crédits et solde cumulé par devise.'
+      description: 'Relevé de compte : débits, crédits et solde cumulé, par devise.'
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -9479,7 +9479,57 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/StatementLine'
+                  $ref: '#/components/schemas/Statement'
+          description: ''
+  /api/v1/socle/customers/{id}/statement/pdf:
+    get:
+      operationId: socle_customers_statement_pdf_retrieve
+      description: Le même relevé, à remettre au client.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: language
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/v1/socle/customers/duplicate-pairs:
     get:
@@ -15335,6 +15385,7 @@ components:
       - confirmation
       - relance
       - fiche_enregistrement
+      - releve
       type: string
       description: |-
         * `facture` - Invoice
@@ -15342,6 +15393,7 @@ components:
         * `confirmation` - Confirmation de réservation
         * `relance` - Relance
         * `fiche_enregistrement` - Fiche d'enregistrement
+        * `releve` - Relevé de compte
     Document:
       type: object
       properties:
@@ -21414,15 +21466,40 @@ components:
       - first_name
       - last_name
       - permissions
+    Statement:
+      type: object
+      description: Une devise du relevé.
+      properties:
+        currency:
+          type: string
+        opening:
+          type: string
+        debit:
+          type: string
+        credit:
+          type: string
+        closing:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatementLine'
+      required:
+      - closing
+      - credit
+      - currency
+      - debit
+      - lines
+      - opening
     StatementLine:
       type: object
       properties:
         date:
           type: string
           format: date
-        reference:
+        kind:
           type: string
-        currency:
+        reference:
           type: string
         debit:
           type: string
@@ -21433,9 +21510,9 @@ components:
       required:
       - balance
       - credit
-      - currency
       - date
       - debit
+      - kind
       - reference
     StatementLineStatusEnum:
       enum:

@@ -717,6 +717,7 @@
       "avoir": "Avoir",
       "confirmation": "Confirmation de réservation",
       "relance": "Lettre de relance",
+      "releve": "Relevé de compte",
       "fiche_enregistrement": "Fiche d'enregistrement"
     }
   },
@@ -804,6 +805,23 @@
     "balanced": "compte soldé",
     "statement": "Afficher le relevé",
     "hideStatement": "Masquer le relevé",
+    "from": "Depuis le",
+    "to": "Jusqu'au (aujourd'hui si vide)",
+    "language": "Langue du relevé",
+    "pdf": "Ouvrir le relevé en PDF",
+    "noMovement": "Aucun mouvement ni solde sur cette période.",
+    "in": "Compte en {{currency}}",
+    "operation": "Opération",
+    "opening": "Solde précédent",
+    "total": "Total de la période",
+    "kinds": {
+      "facture": "Facture",
+      "avoir": "Avoir",
+      "encaissement": "Paiement reçu",
+      "remboursement": "Remboursement",
+      "contrepassation": "Paiement annulé",
+      "affectation": "Paiement affecté"
+    },
     "date": "Date",
     "reference": "Pièce",
     "debit": "Débit",

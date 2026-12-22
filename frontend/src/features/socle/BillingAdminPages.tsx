@@ -46,7 +46,7 @@ export function ApprovalsPage() {
 }
 
 /** Documents qui existent aussi en anglais (décisions 0036 et 0037). */
-const TRANSLATED = ['facture', 'avoir', 'confirmation', 'relance']
+const TRANSLATED = ['facture', 'avoir', 'confirmation', 'relance', 'releve']
 
 /** E56 : modèles de documents par entité juridique ; chaque publication crée une version. */
 export function TemplatesPage() {
@@ -76,7 +76,7 @@ export function TemplatesPage() {
         {entities.data?.results.map((entity) => <option key={entity.id} value={entity.id}>{entity.legal_name}</option>)}
       </Select>
       <Select label={t('templates.document')} value={docType} onChange={(e) => { setDocType(e.target.value); setLanguage('fr') }}>
-        {['facture', 'avoir', 'confirmation', 'relance', 'fiche_enregistrement'].map((d) => <option key={d} value={d}>{t(`templates.documents.${d}`)}</option>)}
+        {['facture', 'avoir', 'confirmation', 'relance', 'releve', 'fiche_enregistrement'].map((d) => <option key={d} value={d}>{t(`templates.documents.${d}`)}</option>)}
       </Select>
       {TRANSLATED.includes(docType) && (
         <LanguageSelect label={t('templates.language')} value={language} onChange={(e) => setLanguage(e.target.value)} />

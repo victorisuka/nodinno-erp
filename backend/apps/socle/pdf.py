@@ -484,3 +484,174 @@ def render_reminder(content: dict, letterhead: dict) -> bytes:
     story.append(Paragraph(" · ".join(v for v in issuer if v), small))
     document.build(story)
     return buffer.getvalue()
+
+
+def render_statement(content: dict, letterhead: dict) -> bytes:
+    """Relevé de compte : un tableau par devise, puis les factures qui restent à régler."""
+    content, legal, template = map(_plain, (content, letterhead["legal"], letterhead["template"]))
+    lang = content["language"]
+    styles = getSampleStyleSheet()
+    body = styles["BodyText"]
+    small = body.clone("small", fontSize=8, leading=10)
+    head = body.clone("head", fontSize=11, leading=14, spaceBefore=6, spaceAfter=4)
+    colour = colors.HexColor(template.get("color") or "#1f2937")
+    title = say(lang, "Relevé de compte", "Statement of account")
+
+    def date(value):
+        return day(datetime.date.fromisoformat(value), lang)
+
+    def money_text(value, currency):
+        return _amount(value, currency, lang)
+
+    def figure(value, currency):
+        """Sans la devise, qui est dans le titre : les grands montants en francs tiennent."""
+        return money_text(value, currency).removesuffix(f" {currency}")
+
+    def table(rows, widths, extra):
+        made = Table(rows, colWidths=[w * mm for w in widths], repeatRows=1)
+        made.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colour),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LINEBELOW", (0, 1), (-1, -1), 0.25, colors.lightgrey),
+                    *extra,
+                ]
+            )
+        )
+        return made
+
+    end = date(content["end"])
+    if content["start"]:
+        start = date(content["start"])
+        period = say(lang, f"Du {start} au {end}", f"From {start} to {end}")
+    else:
+        period = say(lang, f"Jusqu'au {end}", f"Up to {end}")
+    hotel, customer = content["hotel"], content["customer"]
+    contact = " · ".join(v for v in (hotel["phone"], hotel["email"]) if v)
+    sender = [f'<font size="14"><b>{hotel["name"]}</b></font>', hotel["address"], contact]
+    story = [Paragraph("<br/>".join(v for v in sender if v), body)]
+    if template.get("header"):
+        story.append(Paragraph(template["header"].replace("\n", "<br/>"), small))
+    story += [
+        Spacer(1, 6 * mm),
+        Paragraph(
+            f"<b>{customer['name']}</b><br/>{say(lang, 'Client', 'Customer')} {customer['number']}",
+            body,
+        ),
+        Spacer(1, 6 * mm),
+        Paragraph(f'<font color="{colour.hexval()}" size="16"><b>{title}</b></font>', body),
+        Spacer(1, 2 * mm),
+        Paragraph(
+            f"{period}<br/>{say(lang, 'Établi le', 'Issued on')} {date(content['day'])}", body
+        ),
+        Spacer(1, 4 * mm),
+    ]
+    if not content["accounts"]:
+        story.append(
+            Paragraph(say(lang, "Aucun mouvement ni solde.", "No activity and no balance."), body)
+        )
+    for account in content["accounts"]:
+        code, closing = account["currency"], Decimal(account["closing"])
+        rows = [
+            say(
+                lang,
+                ["Date", "Opération", "Pièce", "Débit", "Crédit", "Solde"],
+                ["Date", "Transaction", "Reference", "Debit", "Credit", "Balance"],
+            )
+        ]
+        if content["start"]:
+            label = say(lang, "Solde précédent", "Opening balance")
+            rows.append(["", label, "", "", "", figure(account["opening"], code)])
+        for line in account["lines"]:
+            rows.append(
+                [
+                    date(line["date"]),
+                    line["label"],
+                    Paragraph(line["reference"].replace(" &gt; ", "<br/>"), small),
+                    *(
+                        figure(line[key], code) if Decimal(line[key]) else ""
+                        for key in ("debit", "credit")
+                    ),
+                    figure(line["balance"], code),
+                ]
+            )
+        rows.append(
+            [
+                "",
+                say(lang, "Total de la période", "Total for the period"),
+                "",
+                figure(account["debit"], code),
+                figure(account["credit"], code),
+                figure(account["closing"], code),
+            ]
+        )
+        if closing > 0:
+            result = say(lang, "Solde à régler", "Balance due")
+        elif closing < 0:
+            result = say(lang, "Solde en votre faveur", "Balance in your favour")
+        else:
+            result = say(lang, "Compte soldé", "Account settled")
+        if closing:
+            result += f"{say(lang, ' ', '')}: {money_text(str(abs(closing)), code)}"
+        extra = [("ALIGN", (3, 0), (-1, -1), "RIGHT")]
+        extra.append(("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"))
+        story += [
+            Paragraph(f"<b>{say(lang, 'Compte en', 'Account in')} {code}</b>", head),
+            table(rows, (21, 33, 42, 26, 26, 26), extra),
+            Spacer(1, 2 * mm),
+            Paragraph(f"<b>{result}</b>", body),
+            Spacer(1, 4 * mm),
+        ]
+    if content["dues"]:
+        rows = [
+            say(
+                lang,
+                ["Facture", "Échéance", "Retard", "Reste dû"],
+                ["Invoice", "Due on", "Overdue", "Outstanding"],
+            )
+        ]
+        for due in content["dues"]:
+            late, plural = due["late"], "s" if due["late"] > 1 else ""
+            rows.append(
+                [
+                    due["number"],
+                    date(due["due"]) if due["due"] else "",
+                    f"{late} {say(lang, 'jour', 'day')}{plural}" if late else "",
+                    money_text(due["balance"], due["currency"]),
+                ]
+            )
+        heading = say(lang, "Factures à régler", "Unpaid invoices")
+        story += [
+            Paragraph(f"<b>{heading}</b>", head),
+            table(rows, (60, 38, 36, 40), [("ALIGN", (2, 0), (-1, -1), "RIGHT")]),
+            Spacer(1, 4 * mm),
+        ]
+    for key in ("bank_details", "conditions", "thanks", "footer"):
+        if template.get(key):
+            story += [Paragraph(template[key].replace("\n", "<br/>"), small), Spacer(1, 2 * mm)]
+    issuer = [
+        f"{legal.get('legal_name', '')} – {legal.get('legal_form', '')}",
+        legal.get("address"),
+    ]
+    issuer += [f"{i.get('type')} : {i.get('value')}" for i in legal.get("identifiers", [])]
+    story.append(Paragraph(" · ".join(v for v in issuer if v), small))
+
+    def page_number(canvas, document):
+        canvas.setFont("Helvetica", 8)
+        canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, f"{customer['number']} · {document.page}")
+
+    buffer = io.BytesIO()
+    document = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+        topMargin=16 * mm,
+        bottomMargin=16 * mm,
+        title=title,
+    )
+    document.build(story, onFirstPage=page_number, onLaterPages=page_number)
+    return buffer.getvalue()

@@ -11,7 +11,7 @@ from apps.core.context import tenant_context
 from apps.core.errors_identity import Refused
 from apps.core.services import rights
 from apps.socle.models import Payment, PaymentAllocation
-from apps.socle.services import customers, invoices, money, payments
+from apps.socle.services import customers, invoices, money, payments, statements
 
 pytestmark = pytest.mark.django_db
 D = Decimal
@@ -290,7 +290,8 @@ def test_customer_account_and_statement(alpha):
     (usd,) = account["totals"]
     assert (usd["credit"], usd["due"], usd["net"]) == (D(50), D(116), D(66))
     payments.allocate(alpha.payment.pk, [{"invoice_id": alpha.invoice.pk}])
-    lines = payments.statement(alpha.customer.pk, alpha.establishment.pk)
+    (statement,) = statements.accounts(alpha.customer.pk, alpha.establishment.pk)
+    lines = statement["lines"]
     assert [(line["debit"], line["credit"], line["balance"]) for line in lines] == [
         (D(116), 0, D(116)),
         (0, D(50), D(66)),

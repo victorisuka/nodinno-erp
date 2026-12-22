@@ -114,6 +114,11 @@ urlpatterns = [
         name="socle-customer-statement",
     ),
     path(
+        "customers/<uuid:pk>/statement/pdf",
+        cash.CustomerStatementPdfView.as_view(),
+        name="socle-customer-statement-pdf",
+    ),
+    path(
         "payments/<uuid:pk>/reverse",
         cash.ReversePaymentView.as_view(),
         name="socle-payment-reverse",

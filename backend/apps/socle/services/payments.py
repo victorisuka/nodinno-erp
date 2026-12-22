@@ -666,44 +666,6 @@ def account(customer_id, establishment_id) -> dict:
     }
 
 
-def statement(customer_id, establishment_id, start=None, end=None) -> list[dict]:
-    """Relevé : factures et opérations au débit, avoirs et encaissements au crédit, par devise."""
-    customer = customers.resolve(customer_id)
-    scope = {"customer": customer, "establishment_id": establishment_id}
-    entries = []
-    pieces = Invoice.objects.filter(**scope).exclude(status=Invoice.Status.DRAFT)
-    for piece in pieces:
-        credit_note = piece.kind == Invoice.Kind.CREDIT_NOTE
-        debit, credit = (0, piece.total) if credit_note else (piece.total, 0)
-        entries.append((piece.issue_date, 0, piece.currency, piece.number, debit, credit))
-    payments = Payment.objects.filter(**scope).exclude(status=Status.RECORDED)
-    for payment in payments:
-        day = timezone.localdate(payment.received_at)
-        entries.append((day, 1, payment.currency, payment.number, 0, payment.amount))
-        for operation in payment.operations.all():
-            label = f"{payment.number} ({operation.get_kind_display()})"
-            day = timezone.localdate(operation.created_at)
-            entries.append((day, 2, payment.currency, label, operation.amount, 0))
-    entries.sort(key=lambda e: (e[0], e[1], e[3]))
-    balances, lines = {}, []
-    for day, _order, currency, reference, debit, credit in entries:
-        balance = balances.get(currency, Decimal(0)) + debit - credit
-        balances[currency] = balance
-        if (start and day < start) or (end and day > end):
-            continue
-        lines.append(
-            {
-                "date": day,
-                "reference": reference,
-                "currency": currency,
-                "debit": debit,
-                "credit": credit,
-                "balance": balance,
-            }
-        )
-    return lines
-
-
 def anonymisation_blockers(customer) -> list[str]:
     """Un client qui doit de l'argent, ou à qui on en doit, ne s'anonymise pas (RG-CLI-08)."""
     reasons = []

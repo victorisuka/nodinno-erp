@@ -13,7 +13,7 @@ from apps.core.errors_identity import Refused
 from apps.core.models import Membership, Role
 from apps.core.services import accounts, files, roles
 from apps.socle.models import Invoice, InvoiceLineTax, PaymentOperation
-from apps.socle.services import invoices, payments, taxes
+from apps.socle.services import invoices, payments, statements, taxes
 
 pytestmark = pytest.mark.django_db
 D = Decimal
@@ -372,7 +372,8 @@ def test_statement_shows_credit_notes_and_refunds(alpha):
     payments.refund(
         alpha.payment.pk, amount=10, reason="x", idempotency_key="rb9", user_id=alpha.user.pk
     )
-    lines = payments.statement(alpha.customer.pk, alpha.establishment.pk)
+    (statement,) = statements.accounts(alpha.customer.pk, alpha.establishment.pk)
+    lines = statement["lines"]
     moves = [(line["debit"], line["credit"]) for line in lines]
     assert (D(116), 0) in moves and (0, D("58.00")) in moves and (D(10), 0) in moves
     # 116 dû − 58 crédités − 50 encaissés + 10 remboursés = 18.

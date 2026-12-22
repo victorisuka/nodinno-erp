@@ -78,4 +78,4 @@ Réceptionniste, Serveur et Directeur : `payment.create` ; Comptable : `payment.
 | Rapprochement des virements, chèques et mobile money | L7 |
 | Événements `paiement.valide` lus par la Comptabilité, écart de change | L7, Comptabilité |
 | Imputation chambre (RG-PAI-07) | PMS |
-| Relevé de compte en PDF | à planifier |
+| Relevé de compte en PDF | fait : 0038 |

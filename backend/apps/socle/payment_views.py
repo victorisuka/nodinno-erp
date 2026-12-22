@@ -18,7 +18,7 @@ from apps.core.pagination import DefaultPagination
 from apps.core.services import files
 
 from .models import ApprovalRequest, Payment, PaymentAllocation, PaymentMethod
-from .services import money, payments
+from .services import languages, money, payments, statements
 from .views import SocleView, headers, valid
 
 
@@ -247,11 +247,35 @@ class AccountSerializer(serializers.Serializer):
 
 class StatementLineSerializer(serializers.Serializer):
     date = serializers.DateField()
+    kind = serializers.CharField()
     reference = serializers.CharField()
-    currency = serializers.CharField()
     debit = serializers.CharField()
     credit = serializers.CharField()
     balance = serializers.CharField()
+
+
+class StatementSerializer(serializers.Serializer):
+    """Une devise du relevé."""
+
+    currency = serializers.CharField()
+    opening = serializers.CharField()
+    debit = serializers.CharField()
+    credit = serializers.CharField()
+    closing = serializers.CharField()
+    lines = StatementLineSerializer(many=True)
+
+
+PERIOD = [OpenApiParameter("from", OpenApiTypes.DATE), OpenApiParameter("to", OpenApiTypes.DATE)]
+
+
+def period(request) -> tuple:
+    dates = serializers.DateField()
+    return tuple(
+        dates.to_internal_value(request.query_params[key])
+        if request.query_params.get(key)
+        else None
+        for key in ("from", "to")
+    )
 
 
 def scoped(view):
@@ -446,40 +470,53 @@ class CustomerAccountView(SocleView):
 
 @headers
 class CustomerStatementView(SocleView):
-    """Relevé de compte : débits, crédits et solde cumulé par devise."""
+    """Relevé de compte : débits, crédits et solde cumulé, par devise."""
+
+    required = {"GET": "customer.view"}
+
+    @extend_schema(parameters=PERIOD, responses=StatementSerializer(many=True))
+    def get(self, request, pk):
+        self.get_customer(pk)
+        rows = statements.accounts(pk, self.establishment_id, *period(request))
+
+        def amounts(row, currency, *keys):
+            return {key: text(row[key], currency) for key in keys}
+
+        body = [
+            {
+                "currency": row["currency"],
+                **amounts(row, row["currency"], "opening", "debit", "credit", "closing"),
+                "lines": [
+                    {**line, **amounts(line, row["currency"], "debit", "credit", "balance")}
+                    for line in row["lines"]
+                ],
+            }
+            for row in rows
+        ]
+        return Response(StatementSerializer(body, many=True).data)
+
+
+@headers
+class CustomerStatementPdfView(SocleView):
+    """Le même relevé, à remettre au client."""
 
     required = {"GET": "customer.view"}
 
     @extend_schema(
-        parameters=[
-            OpenApiParameter("from", OpenApiTypes.DATE),
-            OpenApiParameter("to", OpenApiTypes.DATE),
-        ],
-        responses=StatementLineSerializer(many=True),
+        parameters=[*PERIOD, OpenApiParameter("language", str, enum=languages.CHOICES)],
+        responses={(200, "application/pdf"): OpenApiTypes.BINARY},
     )
     def get(self, request, pk):
         self.get_customer(pk)
-        dates = serializers.DateField(required=False, allow_null=True)
-        start = (
-            dates.to_internal_value(request.query_params["from"])
-            if request.query_params.get("from")
-            else None
+        made = statements.document(
+            pk,
+            self.establishment_id,
+            *period(request),
+            language=request.query_params.get("language", ""),
         )
-        end = (
-            dates.to_internal_value(request.query_params["to"])
-            if request.query_params.get("to")
-            else None
-        )
-        lines = payments.statement(pk, self.establishment_id, start, end)
-        return Response(
-            [
-                {
-                    **line,
-                    **{k: text(line[k], line["currency"]) for k in ("debit", "credit", "balance")},
-                }
-                for line in lines
-            ]
-        )
+        response = HttpResponse(made["pdf"], content_type="application/pdf")
+        response["Content-Disposition"] = f'inline; filename="{made["name"]}"'
+        return response
 
 
 KEY_HEADER = OpenApiParameter("Idempotency-Key", str, OpenApiParameter.HEADER, required=True)

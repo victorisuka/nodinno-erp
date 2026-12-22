@@ -4558,8 +4558,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Relevé de compte : débits, crédits et solde cumulé par devise. */
+        /** @description Relevé de compte : débits, crédits et solde cumulé, par devise. */
         get: operations["socle_customers_statement_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/customers/{id}/statement/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Le même relevé, à remettre au client. */
+        get: operations["socle_customers_statement_pdf_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7174,9 +7191,10 @@ export interface components {
          *     * `confirmation` - Confirmation de réservation
          *     * `relance` - Relance
          *     * `fiche_enregistrement` - Fiche d'enregistrement
+         *     * `releve` - Relevé de compte
          * @enum {string}
          */
-        DocTypeEnum: "facture" | "avoir" | "confirmation" | "relance" | "fiche_enregistrement";
+        DocTypeEnum: "facture" | "avoir" | "confirmation" | "relance" | "fiche_enregistrement" | "releve";
         Document: {
             doc_type: string;
             number: string;
@@ -9561,11 +9579,20 @@ export interface components {
             last_name: string;
             permissions: string[];
         };
+        /** @description Une devise du relevé. */
+        Statement: {
+            currency: string;
+            opening: string;
+            debit: string;
+            credit: string;
+            closing: string;
+            lines: components["schemas"]["StatementLine"][];
+        };
         StatementLine: {
             /** Format: date */
             date: string;
+            kind: string;
             reference: string;
-            currency: string;
             debit: string;
             credit: string;
             balance: string;
@@ -16469,7 +16496,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StatementLine"][];
+                    "application/json": components["schemas"]["Statement"][];
+                };
+            };
+        };
+    };
+    socle_customers_statement_pdf_retrieve: {
+        parameters: {
+            query?: {
+                from?: string;
+                language?: "en" | "fr";
+                to?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
         };

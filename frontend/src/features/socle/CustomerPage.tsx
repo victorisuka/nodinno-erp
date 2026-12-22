@@ -8,7 +8,7 @@ import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/
 import { AdminPage, LanguageSelect, Select } from '@/features/admin/shared'
 import { showDates } from '@/lib/dates'
 import { HealthNotes } from '@/features/pms/HealthNotes'
-import { amount } from './billing'
+import { amount, openPdf } from './billing'
 
 type Customer = components['schemas']['Customer']
 type Contact = Customer['contacts'][number]
@@ -186,7 +186,7 @@ function Sheet({ customer }: { customer: Customer }) {
       {canHere('customer.sensitive') && !customer.is_walk_in && !locked && <SensitivePart customer={customer} />}
       {customer.kind === 'personne' && !customer.is_walk_in && !locked && <HealthNotes customerId={customer.id} />}
 
-      <CustomerAccount customerId={customer.id} />
+      <CustomerAccount customer={customer} />
 
       <section className="space-y-2">
         <h2 className="text-lg font-medium">{t('establishment.lifecycle')}</h2>
@@ -277,14 +277,10 @@ function SensitivePart({ customer }: { customer: Customer }) {
 }
 
 /** E51 Compte client : crédits, factures dues, solde net par devise, relevé. */
-function CustomerAccount({ customerId }: { customerId: string }) {
+function CustomerAccount({ customer }: { customer: Customer }) {
   const { t } = useTranslation()
   const [showStatement, setShowStatement] = useState(false)
-  const account = useHereQuery<components['schemas']['Account']>(`socle/customers/${customerId}/account`)
-  const statement = useHereQuery<components['schemas']['StatementLine'][]>(
-    `socle/customers/${customerId}/statement`,
-    showStatement,
-  )
+  const account = useHereQuery<components['schemas']['Account']>(`socle/customers/${customer.id}/account`)
   const data = account.data
   return (
     <section className="space-y-2">
@@ -321,27 +317,71 @@ function CustomerAccount({ customerId }: { customerId: string }) {
           ))}
         </ul>
       )}
-      <Button onClick={() => setShowStatement(!showStatement)}>{t(showStatement ? 'account.hideStatement' : 'account.statement')}</Button>
-      {showStatement && statement.data && (
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left">
-              <th>{t('account.date')}</th><th>{t('account.reference')}</th><th>{t('account.debit')}</th>
-              <th>{t('account.credit')}</th><th>{t('account.balance')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {statement.data.map((line) => (
-              <tr key={`${line.reference}-${line.date}`} className="border-t">
-                <td>{showDates(line.date)}</td><td>{line.reference}</td>
-                <td>{Number(line.debit) ? amount(line.debit, line.currency) : ''}</td>
-                <td>{Number(line.credit) ? amount(line.credit, line.currency) : ''}</td>
-                <td>{amount(line.balance, line.currency)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {!customer.is_walk_in && (
+        <Button onClick={() => setShowStatement(!showStatement)}>{t(showStatement ? 'account.hideStatement' : 'account.statement')}</Button>
       )}
+      {showStatement && <Statement customer={customer} />}
     </section>
+  )
+}
+
+/** Relevé d'une période, par devise, et sa version PDF à remettre au client (décision 0038). */
+function Statement({ customer }: { customer: Customer }) {
+  const { t } = useTranslation()
+  const { organisationId, establishmentId } = useOrganisation()
+  const [start, setStart] = useState(() => `${new Date().getFullYear()}-01-01`)
+  const [end, setEnd] = useState('')
+  const [language, setLanguage] = useState('')
+  const [pdfError, setPdfError] = useState<unknown>(null)
+  const query = new URLSearchParams({ ...(start && { from: start }), ...(end && { to: end }) })
+  const path = `socle/customers/${customer.id}/statement`
+  const statement = useHereQuery<components['schemas']['Statement'][]>(`${path}?${query}`)
+  const openStatement = () => {
+    setPdfError(null)
+    openPdf(`${path}/pdf?${new URLSearchParams([...query, ['language', language]])}`, { organisationId, establishmentId }).catch(setPdfError)
+  }
+  const money = (value: string, currency: string) => (Number(value) ? amount(value, currency) : '')
+  return (
+    <div className="space-y-3">
+      <div className="form-grid">
+        <Field type="date" label={t('account.from')} value={start} onChange={(e) => setStart(e.target.value)} />
+        <Field type="date" label={t('account.to')} value={end} onChange={(e) => setEnd(e.target.value)} />
+        <LanguageSelect label={t('account.language')} inherit={t('preRegistration.customerLanguage')} value={language} onChange={(e) => setLanguage(e.target.value)} />
+        <Button onClick={openStatement}>{t('account.pdf')}</Button>
+      </div>
+      <ErrorMessage error={statement.error ?? pdfError} />
+      {statement.data?.length === 0 && <p className="text-sm">{t('account.noMovement')}</p>}
+      {statement.data?.map((account) => (
+        <div key={account.currency} className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <caption className="py-1 text-left font-medium">{t('account.in', { currency: account.currency })}</caption>
+            <thead>
+              <tr className="text-left">
+                <th>{t('account.date')}</th><th>{t('account.operation')}</th><th>{t('account.reference')}</th>
+                <th>{t('account.debit')}</th><th>{t('account.credit')}</th><th>{t('account.balance')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {start && (
+                <tr className="border-t">
+                  <td /><td colSpan={4}>{t('account.opening')}</td><td>{amount(account.opening, account.currency)}</td>
+                </tr>
+              )}
+              {account.lines.map((line, index) => (
+                <tr key={index} className="border-t">
+                  <td>{showDates(line.date)}</td><td>{t(`account.kinds.${line.kind}`)}</td><td>{line.reference}</td>
+                  <td>{money(line.debit, account.currency)}</td><td>{money(line.credit, account.currency)}</td>
+                  <td>{amount(line.balance, account.currency)}</td>
+                </tr>
+              ))}
+              <tr className="border-t font-medium">
+                <td /><td colSpan={2}>{t('account.total')}</td><td>{amount(account.debit, account.currency)}</td>
+                <td>{amount(account.credit, account.currency)}</td><td>{amount(account.closing, account.currency)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </div>
   )
 }

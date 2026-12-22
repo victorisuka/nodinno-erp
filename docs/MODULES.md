@@ -88,7 +88,7 @@ Services exposés aux modules :
 - `services/invoices.py` : `create_draft`, `update_draft`, `issue`, `request_approval`,
   `decide`, `render_pdf`, `continuity`.
 - `services/payments.py` : `record` (enregistrer_paiement, poster_acompte), `validate`,
-  `allocate`, `release`, `reverse`, `refund`, `decide_refund`, `account`, `statement`,
+  `allocate`, `release`, `reverse`, `refund`, `decide_refund`, `account`,
   rendu de monnaie en espèces.
 - `services/cash.py` : caisses, `open`, `current` (session_ouverte), `add_movement`,
   `start_closing`, `close`, `validate`, `expected`, `open_sessions` (pour le PMS).
@@ -102,6 +102,7 @@ Services exposés aux modules :
   d'un folio du PMS, décision 0022).
 - `services/documents.py` : `letterhead` (mentions légales et modèle d'un document de module).
 - `services/languages.py` : langue des documents remis au client, `code`, `of`, `say`, `day` (décisions 0036 et 0037).
+- `services/statements.py` : relevé de compte client, `accounts` (écran) et `document` (PDF) (décision 0038).
 - `services/reminders.py` : relances (`overview`, `prepare`, `create`, `pause`, `resume`, `retry`),
   décision 0028 ; tâches `redispatch_reminders` (chaque minute) et `notify_due_reminders`
   (chaque jour). Tout e-mail suivi passe par `core/services/outgoing.py`.

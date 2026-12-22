@@ -48,6 +48,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0035](decisions/0035-pms-confirmation-groupe.md) | PMS : confirmation de groupe | Un seul document et un seul message au responsable ; chambres identiques regroupées ; aucun occupant nommé |
 | [0036](decisions/0036-documents-anglais.md) | Documents en anglais | Langue du client, à défaut celle de l'hôtel ; confirmations entièrement en anglais ; factures, avoirs et reçus bilingues ; modèle français si aucun modèle anglais |
 | [0037](decisions/0037-preenregistrement-relances-anglais.md) | Pré-enregistrement et relances en anglais | Le lien porte la langue, le client peut la changer ; lettre de relance entièrement en anglais ; interface du personnel en français |
+| [0038](decisions/0038-socle-releve-compte.md) | Relevé de compte client | Par devise et par période, solde égal à celui du compte ; règlements pour un autre client ou dans une autre devise visibles ; rien n'est conservé |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

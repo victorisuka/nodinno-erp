@@ -578,3 +578,35 @@ test('le tableau de bord ne montre que ce que la personne peut lire, dans le for
   fireEvent.keyDown(search, { key: 'Enter' })
   expect(await screen.findByText("Journée d'exploitation du 2030-01-01")).toBeTruthy()
 })
+
+test('le relevé d’un client s’affiche par devise et s’ouvre en PDF dans la langue choisie', async () => {
+  const here = {
+    ...context(),
+    establishment: { id: 'e1', permissions: ['customer.view'], modules: { socle: 'actif' } },
+  }
+  const year = new Date().getFullYear()
+  vi.stubGlobal('open', vi.fn())
+  URL.createObjectURL = () => 'blob:essai'
+  open('/clients/c1', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context()],
+    'GET /api/v1/me/context @e1': [200, here],
+    'GET /api/v1/socle/customers/c1 @e1': [200, {
+      id: 'c1', number: 'C000001', name: 'Mines SA', kind: 'societe', status: 'actif', category: 'societe', company_name: 'Mines SA',
+      contacts: [], addresses: [], language: '', currency: '', notes: '', version: 1, is_walk_in: false,
+    }],
+    'GET /api/v1/socle/customers/c1/account @e1': [200, { credits: [], invoices: [], totals: [] }],
+    [`GET /api/v1/socle/customers/c1/statement?from=${year}-01-01 @e1`]: [200, [{
+      currency: 'USD', opening: '10.00', debit: '116.00', credit: '0.00', closing: '126.00',
+      lines: [{ date: `${year}-01-05`, kind: 'facture', reference: 'FAC-1', debit: '116.00', credit: '0.00', balance: '126.00' }],
+    }]],
+    [`GET /api/v1/socle/customers/c1/statement/pdf?from=${year}-01-01&language=en @e1`]: [200, {}],
+  })
+  fireEvent.change(await screen.findByLabelText('Établissement actif'), { target: { value: 'e1' } })
+  fireEvent.click(await screen.findByRole('button', { name: 'Afficher le relevé' }))
+  expect(await screen.findByText('Compte en USD')).toBeTruthy()
+  expect(screen.getByText('Solde précédent')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Langue du relevé'), { target: { value: 'en' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le relevé en PDF' }))
+  await vi.waitFor(() => expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).endsWith(`statement/pdf?from=${year}-01-01&language=en`))).toBe(true))
+})

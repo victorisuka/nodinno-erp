@@ -8,10 +8,12 @@ from . import invoices
 CONFIRMATION = "confirmation"
 REMINDER = "relance"
 REGISTRATION = "fiche_enregistrement"
+STATEMENT = "releve"
 MODULE_TYPES = [
     (CONFIRMATION, "Confirmation de réservation"),
     (REMINDER, "Relance"),
     (REGISTRATION, "Fiche d'enregistrement"),
+    (STATEMENT, "Relevé de compte"),
 ]
 
 
