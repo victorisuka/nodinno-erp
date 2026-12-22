@@ -92,7 +92,8 @@ Services exposés aux modules :
   rendu de monnaie en espèces.
 - `services/cash.py` : caisses, `open`, `current` (session_ouverte), `add_movement`,
   `start_closing`, `close`, `validate`, `expected`, `open_sessions` (pour le PMS).
-- `services/gift_cards.py` : `sell`, `find`, `balance`, `redeem` (via un encaissement).
+- `services/gift_cards.py` : `sell`, `find`, `balance`, `redeem` (via un encaissement),
+  `document` (bon à offrir en PDF, décision 0042).
 - `services/customers.py` : aussi `merge`, `duplicate_pairs`, `MERGE_HANDLERS`.
 - `services/reconciliation.py` : `import_statement`, `match`, `unmatch`, `suggestions`.
 - `services/published.py` : contenu de chaque événement métier publié.

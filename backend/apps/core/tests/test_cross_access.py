@@ -723,6 +723,7 @@ CLIENT_ROUTES = {
     "socle-gift-card-list": (None, {"get": None, "post": None}),
     "socle-gift-card-lookup": (None, {"get": None}),
     "socle-gift-card": (GIFT_CARD, {"get": None}),
+    "socle-gift-card-document": (GIFT_CARD, {"post": {}}),
     "socle-customer-account": ("customer", {"get": None}),
     "socle-customer-statement": ("customer", {"get": None}),
     "socle-customer-statement-pdf": ("customer", {"get": None}),

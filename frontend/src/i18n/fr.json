@@ -718,7 +718,8 @@
       "confirmation": "Confirmation de réservation",
       "relance": "Lettre de relance",
       "releve": "Relevé de compte",
-      "fiche_enregistrement": "Fiche d'enregistrement"
+      "fiche_enregistrement": "Fiche d'enregistrement",
+      "bon_cadeau": "Bon cadeau"
     }
   },
   "payments": {
@@ -969,7 +970,17 @@
     "unused": "Jamais utilisé.",
     "buyer": "Acheteur",
     "findBuyer": "Rechercher l'acheteur",
-    "validUntil": "Valable jusqu'au (par défaut : un an)"
+    "validUntil": "Valable jusqu'au (par défaut : un an)",
+    "print": {
+      "title": "Bon à offrir",
+      "to": "Pour (facultatif)",
+      "from": "De la part de (facultatif)",
+      "message": "Message (facultatif)",
+      "language": "Langue du bon",
+      "buyerLanguage": "Celle de l'acheteur",
+      "open": "Ouvrir le bon en PDF",
+      "help": "Les noms et le message sont imprimés sur le bon, sans être conservés."
+    }
   },
   "events": {
     "intro": "Chaque pièce émise publie un événement, dans la même transaction. Les modules lecteurs (Comptabilité, CRM) le reçoivent jusqu'à leur accusé de réception.",

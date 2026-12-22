@@ -705,3 +705,36 @@ test('le relevé s’envoie par e-mail, avec une confirmation s’il est déjà 
   expect(bodies().map((b) => b.again)).toEqual([false, true])
   expect(bodies()[0]).toMatchObject({ start: `${year}-01-01`, end: null, email: 'compta@mines.test' })
 })
+
+test('un bon cadeau s’ouvre en PDF, les noms hors de l’adresse ; pas un bon épuisé', async () => {
+  const here = {
+    ...context(),
+    establishment: { id: 'e1', permissions: ['gift_card.manage'], modules: { socle: 'actif' } },
+  }
+  const card = {
+    id: 'g1', code: 'AAAA-BBBB-CCCC', customer_id: 'c1', customer_name: 'Hélène', amount: '100.00', currency: 'USD', balance: '100.00',
+    valid_until: '2027-12-22', state: 'actif', sale_number: 'ENC-1', created_at: '2026-12-22T08:00:00Z',
+  }
+  const spent = { ...card, id: 'g2', code: 'DDDD-EEEE-FFFF', balance: '0.00', state: 'epuise' }
+  vi.stubGlobal('open', vi.fn())
+  URL.createObjectURL = () => 'blob:essai'
+  open('/bons-cadeaux', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context()],
+    'GET /api/v1/me/context @e1': [200, here],
+    'GET /api/v1/socle/gift-cards?q= @e1': [200, [card, spent]],
+    'GET /api/v1/socle/gift-cards/g1 @e1': [200, { ...card, uses: [] }],
+    'GET /api/v1/socle/gift-cards/g2 @e1': [200, { ...spent, uses: [] }],
+    'POST /api/v1/socle/gift-cards/g1/document @e1': [200, {}],
+  })
+  fireEvent.change(await screen.findByLabelText('Établissement actif'), { target: { value: 'e1' } })
+  fireEvent.click(await screen.findByRole('button', { name: spent.code }))
+  expect(await screen.findByText(/ENC-1/)).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Ouvrir le bon en PDF' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: card.code }))
+  fireEvent.change(await screen.findByLabelText('Pour (facultatif)'), { target: { value: 'Maman' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le bon en PDF' }))
+  await vi.waitFor(() => expect(window.open).toHaveBeenCalledOnce())
+  const call = vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith('/g1/document'))
+  expect(JSON.parse(String(call?.[1]?.body))).toEqual({ to: 'Maman', sender: '', language: '', message: '' })
+})

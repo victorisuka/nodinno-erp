@@ -10,8 +10,9 @@ from django.utils import timezone
 
 from apps.core.context import tenant_context
 from apps.core.errors_identity import Refused
-from apps.core.models import Membership, Role, User
+from apps.core.models import AuditLog, Membership, Role, User
 from apps.core.services import accounts, roles
+from apps.socle import pdf
 from apps.socle.models import CashMovement, GiftCardUse
 from apps.socle.services import cash, cash_reports, gift_cards, money, payments
 
@@ -352,6 +353,51 @@ def test_reversals_restore_or_cancel_gift_cards(alpha):
     payments.reverse(card.sale_payment_id, reason="Vente annulée", idempotency_key="rv3")
     card.refresh_from_db()
     assert gift_cards.state(card) == "annule"
+
+
+def test_the_voucher_shows_what_the_card_is_still_worth(alpha):
+    """Décision 0042."""
+    card = sell(alpha)
+    made = gift_cards.document(card, to=" Hélène ", sender="A < B", message="Bonne fête\n<img/>")
+    assert made["pdf"].startswith(b"%PDF") and made["name"] == f"bon-cadeau-{card.code}.pdf"
+    content = made["content"]
+    assert (content["value"], content["to"]) == ("100,00 USD", "Hélène")
+    trail = AuditLog.objects.get(action="gift_card.print")
+    assert trail.after == {"language": "fr"}  # Ni les noms ni le message.
+    bon = method(alpha, "BON", "bon_cadeau")
+    pay(alpha, 30, bon, details={"code": card.code})
+    type(alpha.customer).objects.filter(pk=alpha.customer.pk).update(language="en")
+    card = type(card).objects.get(pk=card.pk)
+    english = gift_cards.document(card)
+    assert english["name"].startswith("gift-voucher-")
+    assert english["content"]["value"] == "70.00 USD"
+    assert gift_cards.document(card, language="fr")["name"].startswith("bon-cadeau-")
+    pay(alpha, 70, bon, details={"code": card.code})
+    refused("BON_INVALIDE", gift_cards.document, card)
+
+
+def test_a_cancelled_or_expired_card_is_not_printed(alpha, monkeypatch):
+    cancelled = sell(alpha)
+    payments.reverse(cancelled.sale_payment_id, reason="x", idempotency_key="an")
+    cancelled.refresh_from_db()
+    refused("BON_INVALIDE", gift_cards.document, cancelled)
+    card = sell(alpha, valid_until=timezone.localdate() + datetime.timedelta(days=1))
+    moved = timezone.now() + datetime.timedelta(days=3)
+    monkeypatch.setattr(timezone, "now", lambda: moved)
+    refused("BON_INVALIDE", gift_cards.document, card)
+
+
+@pytest.mark.parametrize("colour", [None, "#fde68a", "#0b7299"])
+def test_long_texts_still_fit_on_one_page(colour):
+    hotel = {"name": "H" * 150, "address": "A" * 300, "phone": "1", "email": "e@h.test"}
+    content = {
+        "language": "fr", "code": "K7QM-4XWP-9TRB", "value": "12 500 000 CDF",
+        "valid_until": "22/12/2027", "to": "W" * 80, "from": "W" * 80, "message": "x\n" * 150,
+        "hotel": hotel,
+    }  # fmt: skip
+    template = {"color": colour, "conditions": "Texte long. " * 150}
+    made = pdf.render_gift_card(content, {"template": template})
+    assert made.count(b"/Type /Page\n") == 1
 
 
 def test_the_database_refuses_overspending_a_gift_card(alpha):

@@ -17,8 +17,9 @@ from django.utils import timezone
 from apps.core.errors_identity import Refused
 from apps.core.services import audit, events, sequences
 
+from .. import pdf
 from ..models import GiftCard, GiftCardUse, Payment, PaymentMethod
-from . import payments, published
+from . import documents, languages, payments, published
 
 GIFT = payments.GIFT_SALE
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # Sans O, 0, I ni 1 : lisible au téléphone.
@@ -164,3 +165,34 @@ def cancel_sale(payment) -> None:
     card.cancelled_at = timezone.now()
     card.save(update_fields=["cancelled_at", "updated_at"])
     audit.record("gift_card.cancel", card, after={"code": card.code})
+
+
+def document(card, *, to="", sender="", message="", language="") -> dict:
+    """Le bon à offrir, en PDF. Les noms et le message s'impriment sans être conservés. Un bon
+    entamé montre ce qu'il vaut encore ; celui qui ne vaut plus rien ne s'imprime pas."""
+    if state(card) != "actif":
+        raise Refused("Ce bon n'est plus utilisable : il ne s'imprime pas.", code="BON_INVALIDE")
+    hotel = card.establishment
+    if language:
+        language = languages.code(language)
+    else:
+        language = languages.of(card.customer, hotel) if card.customer else hotel.language
+        language = languages.code(language)
+    content = {
+        "language": language,
+        "code": card.code,
+        "value": pdf._amount(balance(card), card.currency, language),
+        "valid_until": languages.day(card.valid_until, language),
+        "to": (to or "").strip(),
+        "from": (sender or "").strip(),
+        "message": (message or "").strip(),
+        "hotel": {key: getattr(hotel, key) for key in ("name", "address", "phone", "email")},
+    }
+    letterhead = documents.letterhead(hotel, documents.GIFT_CARD, language, fallback=("color",))
+    audit.record("gift_card.print", card, after={"language": language})
+    prefix = languages.say(language, "bon-cadeau", "gift-voucher")
+    return {
+        "name": f"{prefix}-{card.code}.pdf",
+        "content": content,
+        "pdf": pdf.render_gift_card(content, letterhead),
+    }

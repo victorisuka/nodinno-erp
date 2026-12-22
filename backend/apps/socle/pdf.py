@@ -11,11 +11,14 @@ from xml.sax.saxutils import escape
 from zoneinfo import ZoneInfo
 
 from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import A4, A5, landscape
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import mm
+from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import (
     CondPageBreak,
+    KeepInFrame,
     Paragraph,
     SimpleDocTemplate,
     Spacer,
@@ -823,4 +826,84 @@ def render_cash_report(content: dict, letterhead: dict) -> bytes:
         bottomMargin=16 * mm,
         title=title,
     ).build(story, onFirstPage=page_number, onLaterPages=page_number)
+    return buffer.getvalue()
+
+
+def render_gift_card(content: dict, letterhead: dict) -> bytes:
+    """Bon cadeau à offrir : une page A5 en largeur, deux par feuille A4 à l'impression."""
+    content, template = map(_plain, (content, letterhead["template"]))
+    lang, hotel = content["language"], content["hotel"]
+    colour = colors.HexColor(template.get("color") or "#1f2937")
+    grey = colors.HexColor("#4b5563")
+    # Une couleur claire ne se lit pas sur du blanc, ni du blanc sur elle.
+    light = 0.299 * colour.red + 0.587 * colour.green + 0.114 * colour.blue > 0.6
+    ink, on_colour = (colors.HexColor("#1f2937"),) * 2 if light else (colour, colors.white)
+    base = getSampleStyleSheet()["BodyText"].clone("gift", alignment=TA_CENTER, spaceBefore=0)
+
+    def line(value, size, color=grey, font="Helvetica", after=0):
+        style = base.clone(
+            "x", fontName=font, fontSize=size, leading=size * 1.25, textColor=color,
+            spaceAfter=after * mm,
+        )  # fmt: skip
+        return Paragraph(value.replace("\n", "<br/>"), style)
+
+    width, height = landscape(A5)
+    buffer = io.BytesIO()
+    page = Canvas(buffer, pagesize=(width, height))
+    page.setTitle(say(lang, "Bon cadeau", "Gift voucher"))
+
+    def put(story, x, y, w, h):
+        """Texte réduit s'il déborde de son cadre : un message long ne chasse rien."""
+        box = KeepInFrame(w, h, story, mode="shrink", hAlign="CENTER")
+        _, used = box.wrapOn(page, w, h)
+        box.drawOn(page, x, y + (h - used) / 2)
+
+    margin, band = 8 * mm, 30 * mm
+    inner = width - 2 * margin
+    page.setFillColor(colour)
+    page.rect(margin, height - margin - band, inner, band, stroke=0, fill=1)
+    page.setStrokeColor(colour)
+    page.setLineWidth(1.2)
+    page.rect(margin, margin, inner, height - 2 * margin)
+    top = [
+        line(f"<b>{hotel['name']}</b>", 13, on_colour, after=1.5),
+        line(say(lang, "Bon cadeau", "Gift voucher"), 26, on_colour, "Times-Italic"),
+    ]
+    put(top, margin + 6 * mm, height - margin - band, inner - 12 * mm, band)
+
+    middle = []
+    if content["to"]:
+        middle.append(line(say(lang, "Pour", "For") + f" <b>{content['to']}</b>", 13, after=1.5))
+    middle.append(line(f"<b>{content['value']}</b>", 34, ink, after=2))
+    if content["message"]:
+        middle.append(line(content["message"], 11.5, grey, "Times-Italic", after=2))
+    if content["from"]:
+        middle.append(line(say(lang, "De la part de", "From") + f" <b>{content['from']}</b>", 11))
+    bottom = margin + 45 * mm
+    put(middle, margin + 12 * mm, bottom, inner - 24 * mm, height - margin - band - bottom - 3 * mm)
+
+    code = [
+        line(say(lang, "Code à présenter au paiement", "Code to present when paying"), 8, after=1),
+        line(content["code"], 17, ink, "Courier-Bold", after=1),
+        line(
+            say(lang, "Valable jusqu'au", "Valid until") + f" <b>{content['valid_until']}</b>", 10
+        ),
+    ]
+    page.setDash(3, 2)
+    page.setLineWidth(0.8)
+    page.roundRect(width / 2 - 45 * mm, margin + 21 * mm, 90 * mm, 21 * mm, 2 * mm)
+    page.setDash()
+    put(code, width / 2 - 43 * mm, margin + 21 * mm, 86 * mm, 21 * mm)
+
+    contact = " · ".join(v for v in (hotel["address"], hotel["phone"], hotel["email"]) if v)
+    usage = say(
+        lang,
+        "Utilisable en une ou plusieurs fois. Gardez ce code pour vous : il vaut le bon.",
+        "May be used in one or several payments. Keep this code private: it is the voucher.",
+    )
+    notes = [usage, *(template.get(key, "") for key in ("conditions", "footer")), contact]
+    small = [line(note, 7.5) for note in notes if note]
+    put(small, margin + 6 * mm, margin + 2 * mm, inner - 12 * mm, 17 * mm)
+    page.showPage()
+    page.save()
     return buffer.getvalue()

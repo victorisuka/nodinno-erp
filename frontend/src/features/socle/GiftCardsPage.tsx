@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { components } from '@/api/schema'
 import { Button, ErrorMessage, Field } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
-import { AdminPage, Select } from '@/features/admin/shared'
-import { amount } from './billing'
+import { AdminPage, LanguageSelect, Select } from '@/features/admin/shared'
+import { amount, openPdf } from './billing'
 
 type Card = components['schemas']['GiftCard']
 type CardDetail = components['schemas']['GiftCardDetail']
@@ -38,11 +38,43 @@ export function GiftCardsPage() {
             · {t('giftCards.balance', { value: amount(card.balance, card.currency), total: amount(card.amount, card.currency) })}
             {' '}· {t(`giftCards.states.${card.state}`)} · {t('giftCards.until', { date: card.valid_until })}
             {card.customer_name && ` · ${card.customer_name}`}
+            {chosen === card.id && card.state === 'actif' && <PrintForm id={card.id} />}
             {chosen === card.id && <Uses id={card.id} />}
           </li>
         ))}
       </ul>
     </AdminPage>
+  )
+}
+
+/** Le bon en PDF, à imprimer ou à remettre. */
+function PrintForm({ id }: { id: string }) {
+  const { t } = useTranslation()
+  const { organisationId, establishmentId } = useOrganisation()
+  const [error, setError] = useState<unknown>(null)
+  return (
+    <form
+      className="mt-2 space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        setError(null)
+        openPdf(`socle/gift-cards/${id}/document`, { organisationId, establishmentId }, Object.fromEntries(new FormData(e.currentTarget))).catch(setError)
+      }}
+    >
+      <h3 className="font-medium">{t('giftCards.print.title')}</h3>
+      <div className="form-grid">
+        <Field name="to" maxLength={80} label={t('giftCards.print.to')} />
+        <Field name="sender" maxLength={80} label={t('giftCards.print.from')} />
+        <LanguageSelect name="language" defaultValue="" label={t('giftCards.print.language')} inherit={t('giftCards.print.buyerLanguage')} />
+      </div>
+      <label className="block space-y-1 text-sm font-medium">
+        {t('giftCards.print.message')}
+        <textarea name="message" className="w-full rounded border border-neutral-300 bg-white p-2 font-normal" rows={2} maxLength={300} />
+      </label>
+      <p className="text-sm text-neutral-600">{t('giftCards.print.help')}</p>
+      <Button type="submit">{t('giftCards.print.open')}</Button>
+      <ErrorMessage error={error} />
+    </form>
   )
 }
 

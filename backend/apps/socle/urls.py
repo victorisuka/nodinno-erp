@@ -197,6 +197,11 @@ urlpatterns = [
     path("gift-cards/lookup", till.GiftCardLookupView.as_view(), name="socle-gift-card-lookup"),
     path("gift-cards/<uuid:pk>", till.GiftCardDetailView.as_view(), name="socle-gift-card"),
     path(
+        "gift-cards/<uuid:pk>/document",
+        till.GiftCardDocumentView.as_view(),
+        name="socle-gift-card-document",
+    ),
+    path(
         "invoices/<uuid:pk>/certify",
         billing.RetryCertificationView.as_view(),
         name="socle-invoice-certify",

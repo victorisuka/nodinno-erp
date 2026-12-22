@@ -14,7 +14,7 @@ from apps.core.tenant import ESTABLISHMENT_HEADER
 
 from .models import CashRegister, CashSession, GiftCard
 from .payment_views import KEY_HEADER, text
-from .services import cash, cash_reports, gift_cards, money
+from .services import cash, cash_reports, gift_cards, languages, money
 from .views import SocleView, headers, valid
 
 
@@ -595,6 +595,32 @@ class GiftCardDetailView(SocleView):
     @extend_schema(responses=GiftCardDetailSerializer)
     def get(self, request, pk):
         return Response(GiftCardDetailSerializer(GiftCard.objects.get(pk=pk)).data)
+
+
+class GiftCardDocumentInput(serializers.Serializer):
+    # Pour qui, de la part de qui : facultatifs, imprimés sans être conservés.
+    to = serializers.CharField(max_length=80, required=False, allow_blank=True)
+    sender = serializers.CharField(max_length=80, required=False, allow_blank=True)
+    message = serializers.CharField(max_length=300, required=False, allow_blank=True)
+    # Vide : la langue de l'acheteur.
+    language = serializers.ChoiceField(choices=languages.CHOICES, required=False, allow_blank=True)
+
+
+@headers
+class GiftCardDocumentView(SocleView):
+    """Le bon à offrir, en PDF ; en POST, pour que les noms ne passent pas dans l'adresse."""
+
+    required = {"POST": "gift_card.manage"}
+
+    @extend_schema(
+        request=GiftCardDocumentInput, responses={(200, "application/pdf"): OpenApiTypes.BINARY}
+    )
+    def post(self, request, pk):
+        card = GiftCard.objects.select_related("customer", "establishment").get(pk=pk)
+        made = gift_cards.document(card, **valid(GiftCardDocumentInput, request))
+        response = HttpResponse(made["pdf"], content_type="application/pdf")
+        response["Content-Disposition"] = f'inline; filename="{made["name"]}"'
+        return response
 
 
 @headers

@@ -10291,6 +10291,51 @@ paths:
               schema:
                 $ref: '#/components/schemas/GiftCardDetail'
           description: ''
+  /api/v1/socle/gift-cards/{id}/document:
+    post:
+      operationId: socle_gift_cards_document_create
+      description: Le bon à offrir, en PDF ; en POST, pour que les noms ne passent
+        pas dans l'adresse.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GiftCardDocumentInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GiftCardDocumentInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GiftCardDocumentInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/socle/gift-cards/lookup:
     get:
       operationId: socle_gift_cards_lookup_retrieve
@@ -15694,6 +15739,7 @@ components:
       - relance
       - fiche_enregistrement
       - releve
+      - bon_cadeau
       type: string
       description: |-
         * `facture` - Invoice
@@ -15702,6 +15748,7 @@ components:
         * `relance` - Relance
         * `fiche_enregistrement` - Fiche d'enregistrement
         * `releve` - Relevé de compte
+        * `bon_cadeau` - Bon cadeau
     Document:
       type: object
       properties:
@@ -16359,6 +16406,22 @@ components:
       - state
       - uses
       - valid_until
+    GiftCardDocumentInput:
+      type: object
+      properties:
+        to:
+          type: string
+          maxLength: 80
+        sender:
+          type: string
+          maxLength: 80
+        message:
+          type: string
+          maxLength: 300
+        language:
+          oneOf:
+          - $ref: '#/components/schemas/DocumentLanguageEnum'
+          - $ref: '#/components/schemas/BlankEnum'
     GiftCardInput:
       type: object
       properties:

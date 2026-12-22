@@ -4901,6 +4901,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/socle/gift-cards/{id}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Le bon à offrir, en PDF ; en POST, pour que les noms ne passent pas dans l'adresse. */
+        post: operations["socle_gift_cards_document_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/socle/gift-cards/lookup": {
         parameters: {
             query?: never;
@@ -7307,9 +7324,10 @@ export interface components {
          *     * `relance` - Relance
          *     * `fiche_enregistrement` - Fiche d'enregistrement
          *     * `releve` - Relevé de compte
+         *     * `bon_cadeau` - Bon cadeau
          * @enum {string}
          */
-        DocTypeEnum: "facture" | "avoir" | "confirmation" | "relance" | "fiche_enregistrement" | "releve";
+        DocTypeEnum: "facture" | "avoir" | "confirmation" | "relance" | "fiche_enregistrement" | "releve" | "bon_cadeau";
         Document: {
             doc_type: string;
             number: string;
@@ -7557,6 +7575,12 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
             readonly uses: components["schemas"]["GiftUse"][];
+        };
+        GiftCardDocumentInput: {
+            to?: string;
+            sender?: string;
+            message?: string;
+            language?: components["schemas"]["DocumentLanguageEnum"] | components["schemas"]["BlankEnum"];
         };
         GiftCardInput: {
             /** Format: uuid */
@@ -17198,6 +17222,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GiftCardDetail"];
+                };
+            };
+        };
+    };
+    socle_gift_cards_document_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GiftCardDocumentInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["GiftCardDocumentInput"];
+                "multipart/form-data": components["schemas"]["GiftCardDocumentInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
         };

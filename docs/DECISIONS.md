@@ -52,6 +52,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0039](decisions/0039-socle-rapport-caisse.md) | Rapport de caisse | Comptage par coupure ; rapport PDF à signer, une fois la session fermée ; `cash.validate` suffit pour lire les sessions |
 | [0040](decisions/0040-exports-tableur.md) | Exports vers un tableur | Classeurs .xlsx par période (factures, encaissements, caisses, exploitation), sans dépendance ni nouvelle permission, tracés dans l'audit |
 | [0041](decisions/0041-envoi-releve.md) | Envoi du relevé de compte | Envoyé par une personne depuis la fiche client (`reminder.send`), document conservé, double envoi confirmé, suivi commun des e-mails |
+| [0042](decisions/0042-bon-cadeau-pdf.md) | Bon cadeau en PDF | Page A5 à offrir, montant restant, noms et message imprimés sans être conservés, impression tracée |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
