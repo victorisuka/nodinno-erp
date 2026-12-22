@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from apps.core.errors_identity import Refused
 
-from ..models import Reservation, Room, RoomBlock, RoomType, RoomTypePeriod
+from ..models import Reservation, Room, RoomBlock, RoomType, RoomTypePeriod, StayRoom
 from .availability import nights
 
 Status = Reservation.Status
@@ -60,6 +60,14 @@ def board(establishment_id, start: datetime.date, days: int) -> dict:
         .select_related("customer", "room_type")
         .order_by("arrival", "number")
     )
+
+    segments = defaultdict(list)
+    for segment in (
+        StayRoom.objects.filter(stay__reservation__in=reservations, start__lt=end, end__gt=start)
+        .select_related("stay")
+        .order_by("start")
+    ):
+        segments[segment.stay.reservation_id].append(segment)
 
     def type_of(room, day):
         found = next((p for p in periods[room.pk] if _covers(p, day)), None)
@@ -117,20 +125,31 @@ def board(establishment_id, start: datetime.date, days: int) -> dict:
             }
             for b in blocks
         ],
-        "reservations": [
-            {
-                "id": r.pk,
-                "number": r.number,
-                "room_id": r.room_id,
-                "room_type_id": r.room_type_id,
-                "arrival": r.arrival,
-                "departure": r.departure,
-                "status": r.status,
-                "customer_name": r.customer.display_name,
-                "persons": r.adults + len(r.children_ages or []),
-                "overbooked": r.overbooked,
-                "version": r.version,
-            }
-            for r in reservations
-        ],
+        "reservations": [bar for r in reservations for bar in _bars(r, segments.get(r.pk))],
     }
+
+
+def _bars(reservation, segments):
+    """Une barre par réservation ; un séjour en a une par chambre occupée (RG-SEJ-04)."""
+    base = {
+        "id": reservation.pk,
+        "number": reservation.number,
+        "room_type_id": reservation.room_type_id,
+        "status": reservation.status,
+        "customer_name": reservation.customer.display_name,
+        "persons": reservation.adults + len(reservation.children_ages or []),
+        "overbooked": reservation.overbooked,
+        "version": reservation.version,
+    }
+    if not segments:
+        return [
+            {
+                **base,
+                "room_id": reservation.room_id,
+                "arrival": reservation.arrival,
+                "departure": reservation.departure,
+            }
+        ]
+    return [
+        {**base, "room_id": s.room_id, "arrival": s.start, "departure": s.end} for s in segments
+    ]

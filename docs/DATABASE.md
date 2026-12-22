@@ -206,6 +206,9 @@ Contraintes notables :
 | `pms_supplement` | Supplément adulte, enfant (tranches d'âge) ou lit, général ou par type | → roomtype |
 | `pms_stayrestriction` | Séjour minimal, arrivée ou départ interdit, sur une période | → rateplan, → roomtype |
 | `pms_reservation` | Réservation : numéro, dates, personnes, statut, option, totaux, règles copiées, acompte demandé, pénalité, dérogation, clé d'idempotence, version | → establishment, → socle_customer (client, apporteur), → roomtype, → room, → rateplan, → bookingsource, → socle_invoice (pénalité) |
+| `pms_stay` | Séjour : arrivée et départ réels, par qui | → reservation (unique), → establishment |
+| `pms_stayroom` | Chambre d'un séjour sur une période (fin exclue), motif du changement | → stay, → room |
+| `pms_occupant` | Personne logée (client principal ou accompagnant) | → stay, → socle_customer |
 | `pms_reservationnight` | Prix copié d'une nuit : tarif, suppléments, remise, hors taxe, taxes, total | → reservation |
 
 Contraintes d'exclusion (`btree_gist`) : une chambre n'a qu'un type par nuit
@@ -214,7 +217,9 @@ Contraintes d'exclusion (`btree_gist`) : une chambre n'a qu'un type par nuit
 Aussi : aucune nuit dans deux saisons (`season_period_no_overlap`), aucun chevauchement de
 deux prix de même plan, type, saison et jour (`rate_no_overlap`), un supplément par sorte
 et par type (index uniques partiels). Une chambre n'est jamais attribuée à deux réservations
-actives (option, confirmée, arrivée) sur une même nuit (`reservation_room_no_overlap`) ;
+actives (option, confirmée, arrivée) sur une même nuit (`reservation_room_no_overlap`, à partir
+de `room_from`, date depuis laquelle la réservation tient sa chambre) ; jamais deux séjours dans
+une chambre la même nuit, historique compris (`stay_room_no_overlap`) ;
 numéro et clé d'idempotence uniques.
 
 ## Migrations

@@ -58,6 +58,7 @@ MANIFEST = Manifest(
         Menu("menu.pms.rooms", "/chambres", "room.view", 10),
         Menu("menu.pms.roomTypes", "/types-chambres", "room.edit", 20),
         Menu("menu.pms.rates", "/tarifs", "rate.manage", 30),
+        Menu("menu.pms.today", "/aujourdhui", "reservation.view", 3),
         Menu("menu.pms.planning", "/planning", "reservation.view", 4),
         Menu("menu.pms.reservations", "/reservations", "reservation.view", 5),
         Menu("menu.pms.search", "/disponibilite", "reservation.view", 6),
@@ -94,6 +95,15 @@ MANIFEST = Manifest(
             (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
             minimum=0,
             maximum=20,
+        ),
+        # Arrivée (7.1) : une pièce d'identité du client principal est enregistrée au Socle.
+        Setting(
+            "pms.identity_required",
+            PMS,
+            "settings.identityRequired",
+            "boolean",
+            True,
+            (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
         ),
     ),
     sequences=(

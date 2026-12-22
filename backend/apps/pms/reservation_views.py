@@ -8,8 +8,8 @@ from rest_framework.response import Response
 from apps.core.pagination import DefaultPagination
 from apps.socle.services import money
 
-from .models import Reservation, RoomType
-from .services import availability, planning, reservations, rooms
+from .models import Reservation, RoomType, Stay
+from .services import availability, planning, reservations, rooms, stays
 from .views import PmsView, headers, valid
 
 KEY_HEADER = OpenApiParameter("Idempotency-Key", str, OpenApiParameter.HEADER, required=True)
@@ -33,6 +33,38 @@ class DepositSerializer(serializers.Serializer):
     number = serializers.CharField()
     amount = serializers.CharField()
     status = serializers.CharField()
+
+
+class StayRoomSerializer(serializers.Serializer):
+    room_id = serializers.UUIDField()
+    room_number = serializers.CharField(source="room.number")
+    start = serializers.DateField()
+    end = serializers.DateField()
+    reason = serializers.CharField()
+
+
+class OccupantSerializer(serializers.Serializer):
+    customer_id = serializers.UUIDField()
+    name = serializers.CharField(source="customer.display_name")
+    primary = serializers.BooleanField()
+
+
+class StaySerializer(serializers.Serializer):
+    checked_in_at = serializers.DateTimeField()
+    checked_out_at = serializers.DateTimeField(allow_null=True)
+    rooms = serializers.SerializerMethodField()
+    occupants = serializers.SerializerMethodField()
+
+    @extend_schema_field(StayRoomSerializer(many=True))
+    def get_rooms(self, stay):
+        return StayRoomSerializer(
+            stay.rooms.select_related("room").order_by("start"), many=True
+        ).data
+
+    @extend_schema_field(OccupantSerializer(many=True))
+    def get_occupants(self, stay):
+        rows = stay.occupants.select_related("customer").order_by("-primary", "created_at")
+        return OccupantSerializer(rows, many=True).data
 
 
 class ReservationRowSerializer(serializers.ModelSerializer):
@@ -114,7 +146,15 @@ class ReservationSerializer(ReservationRowSerializer):
             "cancel_reason",
             "version",
             "nights",
+            "stay",
         ]
+
+    stay = serializers.SerializerMethodField()
+
+    @extend_schema_field(StaySerializer(allow_null=True))
+    def get_stay(self, reservation):
+        stay = Stay.objects.filter(reservation=reservation).first()
+        return StaySerializer(stay).data if stay else None
 
     def get_total_ht(self, reservation) -> str:
         return text(reservation.total_ht, reservation.currency)
@@ -237,6 +277,8 @@ class FreeRoomSerializer(serializers.Serializer):
     number = serializers.CharField()
     floor = serializers.CharField()
     cleanliness = serializers.CharField()
+    # Un client encore installé (départ du jour non enregistré) : pas d'arrivée dedans.
+    occupied = serializers.BooleanField()
 
 
 def _dates(params, *names):
@@ -328,6 +370,13 @@ class FreeRoomsView(PmsView):
         rows = availability.free_rooms(
             room_type, arrival, departure, exclude=params.get("exclude") or None
         )
+        busy = set(
+            Reservation.objects.filter(status=Reservation.Status.CHECKED_IN).values_list(
+                "room_id", flat=True
+            )
+        )
+        for room in rows:
+            room.occupied = room.pk in busy
         return Response(FreeRoomSerializer(rows, many=True).data)
 
 
@@ -610,3 +659,135 @@ class MoveView(PmsView):
                 "currency": code,
             }
         )
+
+
+class TodayRowSerializer(ReservationRowSerializer):
+    room_cleanliness = serializers.CharField(source="room.cleanliness", default=None)
+    expected_arrival_time = serializers.TimeField(allow_null=True)
+    guest_requests = serializers.CharField()
+
+    class Meta(ReservationRowSerializer.Meta):
+        fields = [
+            *ReservationRowSerializer.Meta.fields,
+            "room_cleanliness",
+            "expected_arrival_time",
+            "guest_requests",
+        ]
+
+
+class DayListsSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    arrivals = TodayRowSerializer(many=True)
+    departures = TodayRowSerializer(many=True)
+    in_house = TodayRowSerializer(many=True)
+    no_shows = TodayRowSerializer(many=True)
+
+
+class CheckInInput(serializers.Serializer):
+    room_id = serializers.UUIDField(required=False, allow_null=True)
+    accept_dirty = serializers.BooleanField(required=False, default=False)
+    occupant_ids = serializers.ListField(child=serializers.UUIDField(), required=False)
+
+
+class ChangeRoomInput(serializers.Serializer):
+    room_id = serializers.UUIDField()
+    reason = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    charge_difference = serializers.BooleanField(required=False, default=False)
+    preview = serializers.BooleanField(required=False, default=False)
+
+
+class ChangeDepartureInput(serializers.Serializer):
+    departure = serializers.DateField()
+    preview = serializers.BooleanField(required=False, default=False)
+
+
+def totals(result):
+    code = result["currency"]
+    return Response(
+        {
+            "old_total": text(result["old_total"], code),
+            "new_total": text(result["new_total"], code),
+            "difference": text(result["new_total"] - result["old_total"], code),
+            "currency": code,
+        }
+    )
+
+
+@headers
+class DayListsView(PmsView):
+    """Listes du jour (7.6) : arrivées, départs, clients présents, non présentés."""
+
+    required = {"GET": "reservation.view"}
+
+    @extend_schema(responses=DayListsSerializer)
+    def get(self, request):
+        return Response(DayListsSerializer(stays.day_lists(self.establishment_id)).data)
+
+
+@headers
+class CheckInView(PmsView):
+    required = {"POST": "stay.check_in"}
+
+    @extend_schema(request=CheckInInput, responses=ReservationSerializer)
+    def post(self, request, pk):
+        scoped(self).get(pk=pk)
+        data = valid(CheckInInput, request)
+        stays.check_in(
+            pk,
+            room_id=data.get("room_id"),
+            accept_dirty=data["accept_dirty"],
+            occupant_ids=data.get("occupant_ids", []),
+            user_id=request.user.pk,
+        )
+        return Response(ReservationSerializer(scoped(self).get(pk=pk)).data)
+
+
+@headers
+class ChangeRoomView(PmsView):
+    required = {"POST": "stay.check_in"}
+
+    @extend_schema(request=ChangeRoomInput, responses=ReservationPreviewSerializer)
+    def post(self, request, pk):
+        scoped(self).get(pk=pk)
+        data = valid(ChangeRoomInput, request)
+        return totals(
+            stays.change_room(
+                pk,
+                room_id=data["room_id"],
+                reason=data.get("reason", ""),
+                charge_difference=data["charge_difference"],
+                preview=data["preview"],
+                may_overbook=self.rights.has("reservation.overbook", self.establishment_id),
+            )
+        )
+
+
+@headers
+class ChangeDepartureView(PmsView):
+    """Prolongation ou départ anticipé d'un client installé (7.4)."""
+
+    required = {"POST": "reservation.edit"}
+
+    @extend_schema(request=ChangeDepartureInput, responses=ReservationPreviewSerializer)
+    def post(self, request, pk):
+        scoped(self).get(pk=pk)
+        data = valid(ChangeDepartureInput, request)
+        return totals(
+            stays.change_departure(
+                pk,
+                departure=data["departure"],
+                preview=data["preview"],
+                may_overbook=self.rights.has("reservation.overbook", self.establishment_id),
+            )
+        )
+
+
+@headers
+class CheckOutView(PmsView):
+    required = {"POST": "stay.check_out"}
+
+    @extend_schema(request=None, responses=ReservationSerializer)
+    def post(self, request, pk):
+        scoped(self).get(pk=pk)
+        stays.check_out(pk, user_id=request.user.pk)
+        return Response(ReservationSerializer(scoped(self).get(pk=pk)).data)

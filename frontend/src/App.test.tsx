@@ -299,3 +299,37 @@ test('le planning montre les réservations et le motif d’un déplacement refus
   fireEvent.keyDown(placed, { key: 'ArrowRight', altKey: true })
   expect((await screen.findByRole('alert')).textContent).toBe('Cette chambre n’est pas libre.')
 })
+
+test('les listes du jour comptent les arrivées et montrent le refus d’arrivée sans pièce', async () => {
+  const here = {
+    ...context(),
+    establishment: { id: 'e1', permissions: ['reservation.view', 'stay.check_in'], modules: { pms: 'actif' } },
+  }
+  const row = {
+    id: 'a', number: 'RES-1', status: 'confirmee', customer_id: 'c1', customer_name: 'Awa Diallo',
+    room_type_id: 't1', room_type_code: 'DBL', room_id: null, room_number: null, plan_code: 'RO',
+    source_code: 'COMPTOIR', arrival: '2030-01-01', departure: '2030-01-03', nights_count: 2,
+    adults: 2, children_ages: [], total: '185.60', currency: 'USD', option_expires_at: null,
+    overbooked: false, room_cleanliness: null, expected_arrival_time: '15:00:00', guest_requests: '',
+  }
+  open('/aujourdhui', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context()],
+    'GET /api/v1/me/context @e1': [200, here],
+    'GET /api/v1/pms/today @e1': [200, { date: '2030-01-01', arrivals: [row], departures: [], in_house: [], no_shows: [] }],
+    'GET /api/v1/pms/free-rooms?type=t1&arrival=2030-01-01&departure=2030-01-03&exclude=a @e1': [
+      200, [{ id: 'r1', number: '101', floor: '1', cleanliness: 'propre', occupied: false }],
+    ],
+    'POST /api/v1/pms/reservations/a/check-in @e1': [
+      400, { code: 'IDENTITE_MANQUANTE', message: 'Enregistrez d’abord une pièce d’identité.' },
+    ],
+  })
+  fireEvent.change(await screen.findByLabelText('Établissement actif'), { target: { value: 'e1' } })
+  expect(await screen.findByRole('tab', { name: 'Arrivées (1)' })).toBeTruthy()
+  expect(screen.getByText(/attendu à 15:00/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: "Enregistrer l'arrivée" }))
+  await screen.findByRole('option', { name: /101/ })
+  fireEvent.click(screen.getByRole('button', { name: "Enregistrer l'arrivée" }))
+  expect((await screen.findByRole('alert')).textContent).toBe('Enregistrez d’abord une pièce d’identité.')
+  expect(screen.getByRole('link', { name: "Enregistrer la pièce d'identité du client" })).toBeTruthy()
+})

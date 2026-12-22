@@ -86,4 +86,17 @@ urlpatterns = [
     ),
     path("planning", booking.PlanningView.as_view(), name="pms-planning"),
     path("reservations/<uuid:pk>/move", booking.MoveView.as_view(), name="pms-reservation-move"),
+    path("today", booking.DayListsView.as_view(), name="pms-today"),
+    path("reservations/<uuid:pk>/check-in", booking.CheckInView.as_view(), name="pms-check-in"),
+    path(
+        "reservations/<uuid:pk>/change-room",
+        booking.ChangeRoomView.as_view(),
+        name="pms-change-room",
+    ),
+    path(
+        "reservations/<uuid:pk>/change-departure",
+        booking.ChangeDepartureView.as_view(),
+        name="pms-change-departure",
+    ),
+    path("reservations/<uuid:pk>/check-out", booking.CheckOutView.as_view(), name="pms-check-out"),
 ]

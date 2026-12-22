@@ -402,6 +402,11 @@ def find_or_create(*, name: str, phone: str = "", email: str = "", origin_module
 # Données sensibles (EF-SOC-03).
 
 
+def has_identity(customer_id) -> bool:
+    """Une pièce d'identité est enregistrée ; aucune valeur lue, donc rien à journaliser."""
+    return CustomerIdentityDocument.objects.filter(customer_id=customer_id).exists()
+
+
 def read_sensitive(customer_id) -> dict:
     """Chaque consultation est journalisée, sans les valeurs elles-mêmes."""
     customer = Customer.objects.get(pk=customer_id)

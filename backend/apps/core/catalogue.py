@@ -367,6 +367,8 @@ _DIRECTOR = [
     "reservation.override",
     "reservation.overbook",
     "reservation.cancel",
+    "stay.check_in",
+    "stay.check_out",
     "invoice.create",
     "invoice.discount",
     "invoice.cancel",
@@ -389,8 +391,8 @@ _DIRECTOR = [
 # 5 : encaissements ; 6 : avoirs, contrepassations, remboursements ;
 # 7 : caisses et bons cadeaux ; 8 : rapprochement et fusion de clients (Socle, 13.1) ;
 # 9 : parc du PMS (mise hors service, consultation des chambres) ; 10 : tarifs du PMS ;
-# 11 : réservations (dérogation et sur-réservation pour le Directeur).
-TEMPLATE_VERSION = 11
+# 11 : réservations (dérogation et sur-réservation pour le Directeur) ; 12 : arrivée et départ.
+TEMPLATE_VERSION = 12
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -402,6 +404,8 @@ TEMPLATES = {
             "reservation.create",
             "reservation.edit",
             "reservation.cancel",
+            "stay.check_in",
+            "stay.check_out",
             "room.view",
             "invoice.create",
             ("invoice.discount", NEEDS_APPROVAL),

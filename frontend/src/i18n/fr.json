@@ -198,7 +198,8 @@
       "quote": "Calcul de prix",
       "reservations": "Réservations",
       "search": "Disponibilité",
-      "planning": "Planning"
+      "planning": "Planning",
+      "today": "Aujourd'hui"
     }
   },
   "context": {
@@ -319,7 +320,8 @@
     "cashReceiptThreshold": "Montant de retrait ou de dépense exigeant un justificatif",
     "checkInTime": "Heure normale d'arrivée",
     "checkOutTime": "Heure normale de départ",
-    "overbookingRooms": "Sur-réservation : chambres vendables au-delà de la capacité (0 = désactivée)"
+    "overbookingRooms": "Sur-réservation : chambres vendables au-delà de la capacité (0 = désactivée)",
+    "identityRequired": "Exiger une pièce d'identité du client à l'arrivée"
   },
   "sequences": {
     "title": "Numérotation",
@@ -1208,5 +1210,37 @@
     "freeTitle_other": "{{count}} chambres libres",
     "toPlace": "À placer",
     "noRoom": "Aucune chambre active : créez d'abord le parc."
+  },
+  "stay": {
+    "room": "Chambre",
+    "occupied": "encore occupée",
+    "dirtyWarning": "Cette chambre est sale : le ménage n'est pas fait.",
+    "dirtyConfirm": "La chambre {{room}} est sale. L'attribuer quand même ?",
+    "recordIdentity": "Enregistrer la pièce d'identité du client",
+    "checkIn": "Enregistrer l'arrivée",
+    "title": "Séjour",
+    "checkedInAt": "Arrivé le {{date}}",
+    "checkedOutAt": "parti le {{date}}",
+    "roomLine": "Chambre {{room}} du {{start}} au {{end}}",
+    "occupants": "Occupants",
+    "newRoom": "Nouvelle chambre",
+    "chooseRoom": "Choisir la chambre",
+    "reason": "Motif du changement",
+    "chargeDifference": "Facturer le surclassement (sinon, offert au prix actuel)",
+    "changeRoom": "Changer de chambre",
+    "changeDeparture": "Prolonger ou avancer le départ",
+    "newDeparture": "Nouvelle date de départ",
+    "checkOut": "Enregistrer le départ",
+    "checkOutConfirm": "Enregistrer le départ de {{number}} ? La chambre passera à l’état sale.",
+    "operatingDate": "Journée d'exploitation du {{date}}",
+    "lists": {
+      "arrivals": "Arrivées",
+      "departures": "Départs",
+      "in_house": "Présents",
+      "no_shows": "Non présentés"
+    },
+    "print": "Imprimer",
+    "emptyList": "Personne dans cette liste.",
+    "expectedAt": "attendu à {{time}}"
   }
 }

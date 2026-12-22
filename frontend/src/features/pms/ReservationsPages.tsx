@@ -7,6 +7,7 @@ import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/
 import { AdminPage, Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
 import { PaymentForm } from '@/features/socle/PaymentForm'
+import { ChangeRoomPanel, CheckInPanel, CheckOutButton, DeparturePanel, StaySummary } from './StayPanels'
 
 type Schemas = components['schemas']
 type Availability = Schemas['Availability']
@@ -278,7 +279,7 @@ export function ReservationPage() {
     () => ({ path: `pms/reservations/${id}`, method: 'DELETE', here: true }),
     () => navigate('/reservations'),
   )
-  const [panel, setPanel] = useState<'' | 'edit' | 'room' | 'cancel' | 'deposit'>('')
+  const [panel, setPanel] = useState<'' | 'edit' | 'room' | 'cancel' | 'deposit' | 'checkin' | 'move' | 'departure'>('')
   return (
     <AdminPage title={r ? `${t('booking.reservation')} ${r.number}` : t('booking.reservation')} back="/reservations"
       loading={reservation.isPending} error={reservation.error}>
@@ -324,6 +325,7 @@ export function ReservationPage() {
               </tr>
             </tbody>
           </table>
+          <StaySummary reservation={r} />
           <section className="space-y-1">
             {r.free_cancellation_until && (
               <p>{t('booking.freeUntil', { date: new Date(r.free_cancellation_until).toLocaleString() })}</p>
@@ -359,6 +361,9 @@ export function ReservationPage() {
               {r.status === 'option' && canHere('reservation.edit') && (
                 <Button onClick={() => action.mutate({ path: '/confirm' })}>{t('booking.confirm')}</Button>
               )}
+              {r.status === 'confirmee' && canHere('stay.check_in') && (
+                <Button onClick={() => setPanel(panel === 'checkin' ? '' : 'checkin')}>{t('stay.checkIn')}</Button>
+              )}
               {canHere('reservation.edit') && <Button onClick={() => setPanel(panel === 'edit' ? '' : 'edit')}>{t('booking.edit')}</Button>}
               {canHere('reservation.edit') && <Button onClick={() => setPanel(panel === 'room' ? '' : 'room')}>{t('booking.assignRoom')}</Button>}
               {canHere('payment.create') && <Button onClick={() => setPanel(panel === 'deposit' ? '' : 'deposit')}>{t('booking.recordDeposit')}</Button>}
@@ -368,6 +373,17 @@ export function ReservationPage() {
               )}
             </div>
           )}
+          {r.status === 'arrivee' && (
+            <div className="flex flex-wrap gap-2">
+              {canHere('stay.check_in') && <Button onClick={() => setPanel(panel === 'move' ? '' : 'move')}>{t('stay.changeRoom')}</Button>}
+              {canHere('reservation.edit') && <Button onClick={() => setPanel(panel === 'departure' ? '' : 'departure')}>{t('stay.changeDeparture')}</Button>}
+              {canHere('payment.create') && <Button onClick={() => setPanel(panel === 'deposit' ? '' : 'deposit')}>{t('booking.recordDeposit')}</Button>}
+              {canHere('stay.check_out') && <CheckOutButton reservation={r} />}
+            </div>
+          )}
+          {panel === 'checkin' && <CheckInPanel reservation={r} onDone={() => setPanel('')} />}
+          {panel === 'move' && <ChangeRoomPanel reservation={r} onDone={() => setPanel('')} />}
+          {panel === 'departure' && <DeparturePanel reservation={r} onDone={() => setPanel('')} />}
           {panel === 'edit' && <EditPanel reservation={r} onDone={() => setPanel('')} />}
           {panel === 'room' && <RoomPanel reservation={r} onDone={() => setPanel('')} />}
           {panel === 'cancel' && <CancelPanel reservation={r} onDone={() => setPanel('')} />}

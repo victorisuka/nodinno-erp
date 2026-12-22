@@ -373,6 +373,11 @@ CLIENT_ROUTES = {
     "pms-reservation-cancel": (RESERVATION, {"post": {"reason": "x"}}),
     "pms-reservation-no-show": (RESERVATION, {"post": {}}),
     "pms-planning": (None, {"get": None}),
+    "pms-today": (None, {"get": None}),
+    "pms-check-in": (RESERVATION, {"post": {}}),
+    "pms-change-room": (RESERVATION, {"post": {"room_id": str(uuid4()), "reason": "x"}}),
+    "pms-change-departure": (RESERVATION, {"post": {"departure": "2030-01-01"}}),
+    "pms-check-out": (RESERVATION, {"post": {}}),
     "pms-reservation-move": (
         RESERVATION,
         {"post": {"version": 1, "room_id": None, "arrival": "2030-01-01"}},

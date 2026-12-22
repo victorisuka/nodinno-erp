@@ -393,6 +393,9 @@ class Reservation(TenantModel):
     room = models.ForeignKey(
         Room, null=True, blank=True, on_delete=models.PROTECT, related_name="reservations"
     )
+    # Date depuis laquelle `room` est la chambre (vide = l'arrivée) : après un changement de
+    # chambre, les nuits passées restent dans l'historique du séjour (RG-SEJ-04).
+    room_from = models.DateField(null=True, blank=True)
     plan = models.ForeignKey(RatePlan, on_delete=models.PROTECT, related_name="+")
     source = models.ForeignKey(BookingSource, on_delete=models.PROTECT, related_name="+")
     # Agence ou société apporteuse, selon la source (décision P9).
@@ -475,3 +478,64 @@ class ReservationNight(TenantModel):
 
     def __str__(self):
         return f"{self.reservation_id} {self.date}"
+
+
+class Stay(TenantModel):
+    """Séjour : naît à l'arrivée, vit jusqu'au départ (section 7)."""
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    reservation = models.OneToOneField(Reservation, on_delete=models.PROTECT, related_name="stay")
+    checked_in_at = models.DateTimeField()
+    checked_in_by = models.ForeignKey(
+        "core.User", null=True, on_delete=models.PROTECT, related_name="+"
+    )
+    checked_out_at = models.DateTimeField(null=True, blank=True)
+    checked_out_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["organisation", "id"], name="stay_org_id")]
+
+    def __str__(self):
+        return str(self.reservation_id)
+
+
+class StayRoom(TenantModel):
+    """Chambre d'un séjour sur une période (fin exclue) : on sait où le client a dormi."""
+
+    stay = models.ForeignKey(Stay, on_delete=models.PROTECT, related_name="rooms")
+    room = models.ForeignKey(Room, on_delete=models.PROTECT, related_name="stays")
+    start = models.DateField()
+    end = models.DateField()
+    reason = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="stay_room_org_id"),
+            models.CheckConstraint(
+                condition=models.Q(end__gt=models.F("start")), name="stay_room_dates"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.room_id} {self.start}–{self.end}"
+
+
+class Occupant(TenantModel):
+    """Personne logée ; son identité reste chiffrée dans le Socle (décision B6)."""
+
+    stay = models.ForeignKey(Stay, on_delete=models.PROTECT, related_name="occupants")
+    customer = models.ForeignKey("socle.Customer", on_delete=models.PROTECT, related_name="+")
+    primary = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="occupant_org_id"),
+            models.UniqueConstraint(
+                fields=["organisation", "stay", "customer"], name="occupant_once"
+            ),
+        ]
+
+    def __str__(self):
+        return str(self.customer_id)

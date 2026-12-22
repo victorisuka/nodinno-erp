@@ -9,6 +9,7 @@ si la tâche qui l'annule n'est pas encore passée (RG-DIS-05).
 import datetime
 
 from django.db.models import Q
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from apps.core.errors_identity import Refused
@@ -27,6 +28,12 @@ def occupying(now=None):
         Q(status__in=[Status.CONFIRMED, Status.CHECKED_IN])
         | Q(status=Status.OPTION, option_expires_at__gt=now)
     )
+
+
+def room_claims(rows=None):
+    """Réservations avec la date depuis laquelle elles retiennent leur chambre."""
+    rows = occupying() if rows is None else rows
+    return rows.filter(room__isnull=False).annotate(claim=Coalesce("room_from", "arrival"))
 
 
 def nights(arrival, departure):
@@ -75,7 +82,7 @@ def free_rooms(room_type, arrival, departure, *, exclude=None) -> list[Room]:
     for day in nights(arrival, departure):
         ids = set(_rooms_of_type(room_type, day).values_list("pk", flat=True))
         candidates = ids if candidates is None else candidates & ids
-    taken = occupying().filter(room__isnull=False, arrival__lt=departure, departure__gt=arrival)
+    taken = room_claims().filter(claim__lt=departure, departure__gt=arrival)
     if exclude is not None:
         taken = taken.exclude(pk=exclude)
     rooms = Room.objects.filter(pk__in=candidates or []).exclude(pk__in=taken.values("room_id"))

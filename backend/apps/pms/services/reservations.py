@@ -13,6 +13,7 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from django.db import IntegrityError, transaction
+from django.db.models import Sum
 from django.utils import timezone
 
 from apps.core.errors_identity import Refused
@@ -149,11 +150,15 @@ def _restrictions(quote, may_override, override_reason) -> str:
     return reason
 
 
-def _check_availability(reservation, *, may_overbook) -> bool:
-    """Recompte sous verrou du type ; renvoie vrai si la réservation est en sur-réservation."""
+def _check_availability(reservation, *, may_overbook, since=None) -> bool:
+    """Recompte sous verrou du type ; renvoie vrai si la réservation est en sur-réservation.
+
+    `since` limite le recompte aux nuits à venir d'un séjour (le passé ne se revend pas).
+    """
     RoomType.objects.select_for_update().get(pk=reservation.room_type_id)
+    start = max(reservation.arrival, since) if since else reservation.arrival
     per_night = availability.nightly(
-        reservation.room_type, reservation.arrival, reservation.departure, exclude=reservation.pk
+        reservation.room_type, start, reservation.departure, exclude=reservation.pk
     )
     short = [row for row in per_night if row["free"] < 1]
     if not short:
@@ -215,6 +220,60 @@ def _write_nights(reservation, quote, keep=None) -> None:
         total_ht += Decimal(values["total_ht"])
         total += Decimal(values["total"])
     reservation.total_ht, reservation.total = total_ht, total
+
+
+def add_nights(reservation, quote) -> None:
+    """Ajoute les nuits d'un calcul (prolongation, surclassement) sans toucher aux autres."""
+    for night in quote.nights:
+        ReservationNight.objects.create(
+            reservation=reservation,
+            date=night.date,
+            base=night.base,
+            supplements=night.supplements,
+            discount=night.discount,
+            price=night.price,
+            total_ht=night.total_ht,
+            total=night.total,
+            taxes=[
+                {
+                    "code": t["code"],
+                    "name": t["name"],
+                    "rate": str(t["rate"]),
+                    "amount": str(t["amount"]),
+                }
+                for t in night.taxes
+            ],
+        )
+    retotal(reservation)
+
+
+def drop_nights(reservation, since) -> None:
+    """Retire les nuits à partir d'une date (départ anticipé, surclassement)."""
+    ReservationNight.objects.filter(reservation=reservation, date__gte=since).delete()
+    retotal(reservation)
+
+
+def retotal(reservation) -> None:
+    totals = ReservationNight.objects.filter(reservation=reservation).aggregate(
+        ht=Sum("total_ht"), ttc=Sum("total")
+    )
+    reservation.total_ht = totals["ht"] or Decimal(0)
+    reservation.total = totals["ttc"] or Decimal(0)
+
+
+def quote_nights(reservation, start, end):
+    """Prix des nuits [start, end) au tarif en vigueur, pour le type et le plan actuels."""
+    return pricing.quote(
+        establishment_id=reservation.establishment_id,
+        room_type_id=reservation.room_type_id,
+        plan_id=reservation.plan_id,
+        arrival=start,
+        departure=end,
+        adults=reservation.adults,
+        children_ages=reservation.children_ages,
+        extra_beds=reservation.extra_beds,
+        customer_id=reservation.customer_id,
+    )
 
 
 def _save(reservation) -> None:
@@ -707,9 +766,9 @@ def pending(establishment_id) -> list[str]:
 
 def block_conflicts(room, start, end) -> list[str]:
     """Réservations attribuées à la chambre sur la période d'une mise hors service (RG-PAR-05)."""
-    rows = availability.occupying().filter(room=room, departure__gt=start)
+    rows = availability.room_claims().filter(room=room, departure__gt=start)
     if end is not None:
-        rows = rows.filter(arrival__lt=end)
+        rows = rows.filter(claim__lt=end)
     return [f"{r.number} du {r.arrival:%d/%m} au {r.departure:%d/%m}" for r in rows]
 
 
@@ -727,3 +786,9 @@ def rate_impact(rate) -> list[str]:
     if rate.valid_to:
         rows = rows.filter(arrival__lt=rate.valid_to)
     return [r.number for r in rows]
+
+
+# Interface pour le service des séjours (même module, mêmes contrôles).
+check_availability = _check_availability
+save = _save
+publish = _publish
