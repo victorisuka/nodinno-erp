@@ -1,6 +1,7 @@
 from datetime import date
 
 from django.core.management.base import BaseCommand, CommandError
+from django.utils import timezone
 
 from apps.core import catalogue
 from apps.core.context import tenant_context
@@ -20,7 +21,9 @@ class Command(BaseCommand):
         organisation = identity.find_organisation(options["organisation"])
         if organisation is None:
             raise CommandError("Organisation inconnue.")
-        starts_on = date.fromisoformat(options["debut"]) if options["debut"] else date.today()
+        starts_on = (
+            date.fromisoformat(options["debut"]) if options["debut"] else timezone.localdate()
+        )
         ends_on = date.fromisoformat(options["fin"]) if options["fin"] else None
         with tenant_context(organisation_id=organisation.id):
             modules.subscribe(options["module"], starts_on=starts_on, ends_on=ends_on)

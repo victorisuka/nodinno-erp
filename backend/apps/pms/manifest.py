@@ -27,6 +27,12 @@ def initialise(establishment_id):
     tariffs.defaults(establishment_id)
 
 
+def discard(establishment_id):
+    from .services import tariffs
+
+    tariffs.discard(establishment_id)
+
+
 def blockers(establishment_id):
     """Clients présents et réservations à venir empêchent la désactivation (RG-MOD-04)."""
     from .services import reservations
@@ -202,5 +208,6 @@ MANIFEST = Manifest(
         ),
     ),
     initialise=initialise,
+    discard=discard,
     blockers=blockers,
 )

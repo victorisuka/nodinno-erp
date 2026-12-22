@@ -1,0 +1,70 @@
+"""Manifeste du point de vente (spécifications du POS ; décisions V1 à V9 et C1 à C9).
+
+`order.view/create/cancel` et `cash_session.open/close` étaient publiés avant le module et le
+restent (RG-PER-03). La caisse se tient avec les droits du Socle, `cash.use` et `cash.validate` :
+les deux codes `cash_session.*` n'ont donc aucun effet (décision C6).
+"""
+
+from apps.core.manifest import (
+    BAR,
+    ESTABLISHMENT,
+    ESTABLISHMENT_LEVEL,
+    EVENTS,
+    ORGANISATION_LEVEL,
+    RESTAURANT,
+    Manifest,
+    Menu,
+    Setting,
+    declare,
+)
+
+POS = "pos"
+
+
+def initialise(establishment_id):
+    from .services import stations
+
+    stations.defaults(establishment_id)
+
+
+def discard(establishment_id):
+    from .services import stations
+
+    stations.discard(establishment_id)
+
+
+MANIFEST = Manifest(
+    code=POS,
+    name="Point de vente",
+    version="0.1.0",
+    optional=("pms", "inventory"),
+    suggested_for=(RESTAURANT, BAR, EVENTS),
+    bills=True,
+    permissions=(
+        *declare(POS, ESTABLISHMENT, "order", "view create cancel", (), ("cancel",)),
+        *declare(POS, ESTABLISHMENT, "cash_session", "open close"),
+        # Lot V-L1 : carte, articles épuisés, lieux et terminaux.
+        *declare(POS, ESTABLISHMENT, "menu_item", "view edit set_availability"),
+        *declare(POS, ESTABLISHMENT, "pos_config", "manage", ("manage",)),
+    ),
+    menus=(
+        Menu("menu.pos.menu", "/carte", "menu_item.view", 20),
+        Menu("menu.pos.availability", "/articles-epuises", "menu_item.set_availability", 21),
+        Menu("menu.pos.outlets", "/points-de-vente", "pos_config.manage", 50),
+        Menu("menu.pos.terminals", "/terminaux", "pos_config.manage", 51),
+        Menu("menu.pos.device", "/cet-appareil", "order.view", 52),
+    ),
+    settings=(
+        # 14.2 : le profil de la RDC affiche des prix taxes comprises.
+        Setting(
+            "pos.prices_include_tax",
+            POS,
+            "settings.posPricesIncludeTax",
+            "boolean",
+            True,
+            (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+        ),
+    ),
+    initialise=initialise,
+    discard=discard,
+)

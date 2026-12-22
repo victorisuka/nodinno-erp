@@ -130,18 +130,6 @@ CORE_MENUS = [
 E = ESTABLISHMENT
 _BUILT_IN = [
     Manifest(
-        "pos",
-        "Point de vente",
-        "0.1.0",
-        optional=("pms", "inventory"),
-        suggested_for=(RESTAURANT, BAR, EVENTS),
-        bills=True,
-        permissions=(
-            *declare("pos", E, "order", "view create cancel", (), ("cancel",)),
-            *declare("pos", E, "cash_session", "open close"),
-        ),
-    ),
-    Manifest(
         "inventory",
         "Stock",
         "0.1.0",
@@ -394,6 +382,8 @@ _DIRECTOR = [
     "invoice.cancel",
     "order.create",
     "order.cancel",
+    "menu_item.edit",
+    "menu_item.set_availability",
     "stock_movement.create",
     "purchase_order.create",
     ("purchase_order.approve", NEEDS_APPROVAL),
@@ -415,8 +405,8 @@ _DIRECTOR = [
 # 13 : folio et départ non soldé ; 14 : ménage (Gouvernante, Femme de chambre) ;
 # 15 : clôture de journée et rapports ; 16 : agences et plafond de crédit ;
 # 17 : vigilance et objets trouvés ; 18 : relances ;
-# 19 : consignes de santé (Directeur, Réceptionniste).
-TEMPLATE_VERSION = 19
+# 19 : consignes de santé (Directeur, Réceptionniste) ; 20 : carte du point de vente.
+TEMPLATE_VERSION = 20
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -483,6 +473,7 @@ TEMPLATES = {
         "Serveur",
         [
             "order.create",
+            "menu_item.view",
             ("order.cancel", NEEDS_APPROVAL),
             "payment.create",
             "cash.use",

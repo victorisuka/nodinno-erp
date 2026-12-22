@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.socle",
     "apps.pms",
+    "apps.pos",
 ]
 
 MIDDLEWARE = [
@@ -236,7 +237,7 @@ SPECTACULAR_SETTINGS = {
         "BillingGroupModeEnum": "apps.socle.models.BillingGroup.Mode",
         "DocumentLanguageEnum": "apps.socle.services.languages.CHOICES",
         "TaxModeEnum": "apps.socle.models.Tax.Mode",
-        "RoomTypeStatusEnum": "apps.pms.models.RoomType.Status",
+        "RecordStatusEnum": "apps.pos.models.RecordStatus",
         "RoomStatusEnum": "apps.pms.models.Room.Status",
         "ReservationStatusEnum": "apps.pms.models.Reservation.Status",
         "ChargeKindEnum": "apps.pms.models.Charge.Kind",
@@ -246,6 +247,9 @@ SPECTACULAR_SETTINGS = {
         "LostItemStatusEnum": "apps.pms.models.LostItem.Status",
         "RoomCleanlinessEnum": "apps.pms.models.Room.Cleanliness",
         "SupplementKindEnum": "apps.pms.models.Supplement.Kind",
+        "OutletKindEnum": "apps.pos.models.Outlet.Kind",
+        "TerminalStatusEnum": "apps.pos.models.Terminal.Status",
+        "OptionGroupKindEnum": "apps.pos.models.OptionGroup.Kind",
         "BookingSourceCategoryEnum": "apps.pms.models.BookingSource.Category",
     },
 }

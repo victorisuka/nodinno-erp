@@ -97,6 +97,8 @@ class Manifest:
     subscriptions: tuple = ()
     # Prépare les données par défaut d'un établissement ; doit pouvoir être rejoué.
     initialise: Callable | None = field(default=None, compare=False)
+    # Efface ces données quand l'établissement, resté brouillon, est supprimé (RG-ETB-06).
+    discard: Callable | None = field(default=None, compare=False)
     # Opérations en cours qui empêchent de désactiver le module ou de fermer l'établissement.
     blockers: Callable | None = field(default=None, compare=False)
 

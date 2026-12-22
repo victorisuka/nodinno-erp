@@ -24,7 +24,7 @@ premier jet rédigé le même jour, non conservé dans le dépôt.
 | C6 | `cash_session.open`, `.close`, `.validate` : la caisse livrée utilise `cash.use` et `cash.validate`. | Garder les permissions du Socle ; les deux codes déjà publiés restent sans effet. |
 | C7 | PIN unique dans l'établissement : un refus « déjà pris » révèle le code d'un collègue. | Le serveur choisit son nom, puis saisit son PIN ; pas d'unicité. |
 | C8 | Une commande est rattachée à une session, mais un point de vente peut en avoir plusieurs. | Celle du serveur s'il en a une, sinon la seule ouverte du lieu, sinon il choisit. |
-| C9 | L'heure de bascule manque dans les paramètres pour un restaurant sans PMS. | Paramètre par établissement, 6 h par défaut ; avec le PMS, sa date d'exploitation. |
+| C9 | L'heure de bascule manque dans les paramètres pour un restaurant sans PMS. | Celle de l'établissement, déjà au CORE (6 h par défaut) ; avec le PMS, sa date d'exploitation. |
 
 Conventions du code (décisions A1 et B1) : en-tête `X-Establishment-Id`, `customer_id` et non
 `client_id`, noms d'événements sans préfixe (`bill.settled`, producteur `pos`).

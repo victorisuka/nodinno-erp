@@ -3710,6 +3710,723 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pos_categories_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pos_categories_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["pos_categories_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/pos/categories/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Archivage ou réactivation, selon la route. */
+        post: operations["pos_categories_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/categories/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Archivage ou réactivation, selon la route. */
+        post: operations["pos_categories_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/menu-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pos_menu_items_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pos_menu_items_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/menu-items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["pos_menu_items_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/pos/menu-items/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pos_menu_items_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/menu-items/{id}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pos_menu_items_availability_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/menu-items/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pos_menu_items_photo_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pos_menu_items_photo_create"];
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["pos_menu_items_photo_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/menu-items/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pos_menu_items_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/option-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pos_option_groups_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pos_option_groups_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/option-groups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["pos_option_groups_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/pos/option-groups/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Archivage ou réactivation, selon la route. */
+        post: operations["pos_option_groups_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/option-groups/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Archivage ou réactivation, selon la route. */
+        post: operations["pos_option_groups_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/outlets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pos_outlets_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pos_outlets_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/outlets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["pos_outlets_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/pos/outlets/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Archivage ou réactivation, selon la route. */
+        post: operations["pos_outlets_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/outlets/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Archivage ou réactivation, selon la route. */
+        post: operations["pos_outlets_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Ce que les écrans de réglage empruntent au Socle, sans exiger ses permissions. */
+        get: operations["pos_setup_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/stations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pos_stations_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pos_stations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/stations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["pos_stations_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/pos/stations/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Archivage ou réactivation, selon la route. */
+        post: operations["pos_stations_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/stations/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Archivage ou réactivation, selon la route. */
+        post: operations["pos_stations_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/terminals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pos_terminals_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pos_terminals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/terminals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["pos_terminals_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/pos/terminals/{id}/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pos_terminals_code_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/terminals/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pos_terminals_revoke_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/terminals/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pos_terminals_current_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/terminals/pair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description L'appareil échange le code du responsable contre sa clé. */
+        post: operations["pos_terminals_pair_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/role-assignments/{id}": {
         parameters: {
             query?: never;
@@ -6420,6 +7137,24 @@ export interface components {
             /** Format: decimal */
             percent: string;
         };
+        /**
+         * @description * `gluten` - gluten
+         *     * `crustaces` - crustaces
+         *     * `oeufs` - oeufs
+         *     * `poisson` - poisson
+         *     * `arachides` - arachides
+         *     * `soja` - soja
+         *     * `lait` - lait
+         *     * `fruits_a_coque` - fruits_a_coque
+         *     * `celeri` - celeri
+         *     * `moutarde` - moutarde
+         *     * `sesame` - sesame
+         *     * `sulfites` - sulfites
+         *     * `lupin` - lupin
+         *     * `mollusques` - mollusques
+         * @enum {string}
+         */
+        AllergensEnum: "gluten" | "crustaces" | "oeufs" | "poisson" | "arachides" | "soja" | "lait" | "fruits_a_coque" | "celeri" | "moutarde" | "sesame" | "sulfites" | "lupin" | "mollusques";
         AllocateInput: {
             allocations?: components["schemas"]["AllocationInput"][];
             oldest_first?: boolean;
@@ -6576,6 +7311,12 @@ export interface components {
             blocking_night: string | null;
             offers: components["schemas"]["Offer"][];
         };
+        AvailabilityInput: {
+            sold_out: boolean;
+            remaining_quantity?: number | null;
+            /** @default false */
+            until_further_notice: boolean;
+        };
         BalanceRow: {
             /** Format: uuid */
             reservation_id: string;
@@ -6715,6 +7456,14 @@ export interface components {
         Blockers: {
             blockers: string[];
         };
+        /**
+         * @description * `archive` - archive
+         *     * `sans_prix` - sans_prix
+         *     * `epuise` - epuise
+         *     * `hors_horaire` - hors_horaire
+         * @enum {string}
+         */
+        BlockersEnum: "archive" | "sans_prix" | "epuise" | "hors_horaire";
         Board: {
             /** Format: date */
             day: string;
@@ -6930,6 +7679,33 @@ export interface components {
             optional: string[];
             types: string[];
             permissions: string[];
+        };
+        Category: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            translations: {
+                [key: string]: string;
+            };
+            color?: string;
+            sales_family: string;
+            /** Format: uuid */
+            readonly station_id: string | null;
+            readonly station_name: string | null;
+            display_order?: number;
+            status?: components["schemas"]["RecordStatusEnum"];
+            version?: number;
+        };
+        CategoryInput: {
+            name: string;
+            translations?: {
+                [key: string]: string;
+            };
+            color?: string;
+            sales_family: string;
+            /** Format: uuid */
+            station_id?: string | null;
+            display_order?: number;
         };
         /**
          * @description * `non_requise` - Not Required
@@ -8247,6 +9023,15 @@ export interface components {
             preview: boolean;
             override_reason?: string;
         };
+        NamedCode: {
+            code: string;
+            name: string;
+        };
+        NamedRegister: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         NewRateInput: {
             /** Format: decimal */
             value: string;
@@ -8328,6 +9113,47 @@ export interface components {
             /** Format: date-time */
             created_at: string;
         };
+        Option: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: decimal */
+            price: string;
+        };
+        OptionGroup: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            kind?: components["schemas"]["OptionGroupKindEnum"];
+            minimum?: number;
+            maximum?: number | null;
+            readonly options: components["schemas"]["Option"][];
+            status?: components["schemas"]["RecordStatusEnum"];
+            version?: number;
+        };
+        OptionGroupInput: {
+            name: string;
+            kind?: components["schemas"]["OptionGroupKindEnum"];
+            minimum?: number;
+            maximum?: number | null;
+            options: components["schemas"]["OptionInput"][];
+        };
+        /**
+         * @description * `choix` - Choice
+         *     * `retrait` - Removal
+         * @enum {string}
+         */
+        OptionGroupKindEnum: "choix" | "retrait";
+        OptionInput: {
+            /** Format: uuid */
+            id?: string | null;
+            name: string;
+            /**
+             * Format: decimal
+             * @default 0.0000
+             */
+            price: string;
+        };
         Organisation: {
             /** Format: uuid */
             readonly id: string;
@@ -8383,6 +9209,33 @@ export interface components {
          * @enum {string}
          */
         OrganisationStatusEnum: "en_preparation" | "active" | "suspendue" | "resiliee";
+        Outlet: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            name: string;
+            kind: components["schemas"]["OutletKindEnum"];
+            services: components["schemas"]["ServicePeriod"][];
+            readonly register_ids: string[];
+            status?: components["schemas"]["RecordStatusEnum"];
+            version?: number;
+        };
+        OutletInput: {
+            code: string;
+            name: string;
+            kind: components["schemas"]["OutletKindEnum"];
+            services?: components["schemas"]["ServicePeriod"][];
+            register_ids?: string[];
+        };
+        /**
+         * @description * `salle` - Room
+         *     * `terrasse` - Terrace
+         *     * `bar` - Bar
+         *     * `comptoir` - Counter
+         *     * `service_en_chambre` - Room Service
+         * @enum {string}
+         */
+        OutletKindEnum: "salle" | "terrasse" | "bar" | "comptoir" | "service_en_chambre";
         OverdueCustomer: {
             /** Format: uuid */
             customer_id: string;
@@ -8429,6 +9282,9 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["LegalEntity"][];
         };
+        PairInput: {
+            code: string;
+        };
         Password: {
             provisional_password: string;
         };
@@ -8436,6 +9292,18 @@ export interface components {
             name?: string;
             currencies?: string[];
             active?: boolean;
+        };
+        PatchedCategoryEdit: {
+            name?: string;
+            translations?: {
+                [key: string]: string;
+            };
+            color?: string;
+            sales_family?: string;
+            /** Format: uuid */
+            station_id?: string | null;
+            display_order?: number;
+            version?: number;
         };
         PatchedCurrencyEdit: {
             name?: string;
@@ -8517,6 +9385,14 @@ export interface components {
             is_platform_staff: boolean;
             platform_permissions?: string[];
         };
+        PatchedOptionGroupEdit: {
+            name?: string;
+            kind?: components["schemas"]["OptionGroupKindEnum"];
+            minimum?: number;
+            maximum?: number | null;
+            options?: components["schemas"]["OptionInput"][];
+            version?: number;
+        };
         PatchedOrganisationEdit: {
             name?: string;
             language?: string;
@@ -8525,6 +9401,13 @@ export interface components {
             /** Format: email */
             contact_email?: string;
             contact_phone?: string;
+        };
+        PatchedOutletEdit: {
+            version?: number;
+            name?: string;
+            kind?: components["schemas"]["OutletKindEnum"];
+            services?: components["schemas"]["ServicePeriod"][];
+            register_ids?: string[];
         };
         PatchedPaymentMethodEdit: {
             name?: string;
@@ -8554,6 +9437,29 @@ export interface components {
             locks?: {
                 [key: string]: boolean;
             };
+        };
+        PatchedPosItemEdit: {
+            /** Format: uuid */
+            category_id?: string;
+            name?: string;
+            short_name?: string;
+            translations?: {
+                [key: string]: string;
+            };
+            description?: string;
+            allergens?: components["schemas"]["AllergensEnum"][];
+            /** Format: decimal */
+            price?: string | null;
+            open_price?: boolean;
+            takeaway_family?: string;
+            prepared?: boolean;
+            /** Format: uuid */
+            station_id?: string | null;
+            hours?: components["schemas"]["SaleHours"][];
+            display_order?: number;
+            outlet_ids?: string[];
+            group_ids?: string[];
+            version?: number;
         };
         PatchedRatePlanInput: {
             code?: string;
@@ -8650,11 +9556,23 @@ export interface components {
         PatchedStaffEdit: {
             permissions?: string[];
         };
+        PatchedStationEdit: {
+            name?: string;
+            version?: number;
+        };
         PatchedTaxEdit: {
             name?: string;
             sequence?: number;
             families?: string[];
             establishment_ids?: string[];
+        };
+        PatchedTerminalEdit: {
+            name?: string;
+            /** Format: uuid */
+            outlet_id?: string;
+            /** Format: uuid */
+            register_id?: string | null;
+            version?: number;
         };
         PatchedUserEdit: {
             job_title?: string;
@@ -8845,6 +9763,10 @@ export interface components {
             sensitive: boolean;
             accepts_limit: boolean;
         };
+        PhotoInput: {
+            /** Format: uri */
+            file: string;
+        };
         Place: {
             /** Format: uuid */
             id: string;
@@ -8916,6 +9838,68 @@ export interface components {
         PlatformPermission: {
             code: string;
             label: string;
+        };
+        PosItem: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly category_id: string;
+            category_name: string;
+            name: string;
+            short_name: string;
+            translations: {
+                [key: string]: string;
+            };
+            description?: string;
+            allergens: string[];
+            /** Format: decimal */
+            price?: string | null;
+            open_price?: boolean;
+            takeaway_family?: string;
+            prepared?: boolean;
+            /** Format: uuid */
+            readonly station_id: string | null;
+            readonly effective_station: string | null;
+            /** Format: uuid */
+            readonly photo_id: string | null;
+            hours: components["schemas"]["SaleHours"][];
+            readonly outlet_ids: string[];
+            readonly group_ids: string[];
+            readonly sold_out: boolean;
+            readonly remaining_quantity: number | null;
+            readonly blockers: components["schemas"]["BlockersEnum"][];
+            readonly untaxed: boolean;
+            display_order?: number;
+            status?: components["schemas"]["RecordStatusEnum"];
+            version?: number;
+        };
+        PosItemInput: {
+            /** Format: uuid */
+            category_id: string;
+            name: string;
+            short_name?: string;
+            translations?: {
+                [key: string]: string;
+            };
+            description?: string;
+            allergens?: components["schemas"]["AllergensEnum"][];
+            /** Format: decimal */
+            price?: string | null;
+            open_price?: boolean;
+            takeaway_family?: string;
+            prepared?: boolean;
+            /** Format: uuid */
+            station_id?: string | null;
+            hours?: components["schemas"]["SaleHours"][];
+            display_order?: number;
+            outlet_ids?: string[];
+            group_ids?: string[];
+        };
+        PosSetup: {
+            currency: string;
+            prices_include_tax: boolean;
+            sales_families: components["schemas"]["NamedCode"][];
+            registers: components["schemas"]["NamedRegister"][];
         };
         /** @description Suivi du lien, sans la saisie du client. */
         PreRegistration: {
@@ -9033,7 +10017,7 @@ export interface components {
             /** Format: decimal */
             deposit_value?: string;
             deposit_due_days?: number;
-            status?: components["schemas"]["RoomTypeStatusEnum"];
+            status?: components["schemas"]["RecordStatusEnum"];
             version?: number;
         };
         RatePlanInput: {
@@ -9073,6 +10057,12 @@ export interface components {
         ReasonInput: {
             reason?: string;
         };
+        /**
+         * @description * `actif` - Active
+         *     * `archive` - Archived
+         * @enum {string}
+         */
+        RecordStatusEnum: "actif" | "archive";
         RefundInput: {
             /** Format: decimal */
             amount: string;
@@ -9597,7 +10587,7 @@ export interface components {
             amenities: string[];
             description?: string;
             display_order?: number;
-            status?: components["schemas"]["RoomTypeStatusEnum"];
+            status?: components["schemas"]["RecordStatusEnum"];
             readonly sellable: number;
             version?: number;
         };
@@ -9617,12 +10607,6 @@ export interface components {
             /** @default 0 */
             display_order: number;
         };
-        /**
-         * @description * `actif` - Active
-         *     * `archive` - Archived
-         * @enum {string}
-         */
-        RoomTypeStatusEnum: "actif" | "archive";
         RoomingEntryInput: {
             /** Format: uuid */
             reservation_id: string;
@@ -9643,6 +10627,12 @@ export interface components {
         RoundingEnum: "demi_superieur" | "bancaire" | "inferieur";
         RoutesInput: {
             routes: components["schemas"]["ChargeKindEnum"][];
+        };
+        /** @description Jours de 1 (lundi) à 7 ; une plage peut passer minuit. */
+        SaleHours: {
+            days: number[];
+            start: string;
+            end: string;
         };
         /**
          * @description * `organisation` - organisation
@@ -9706,6 +10696,11 @@ export interface components {
             reason?: string;
             /** @default false */
             accept_over_limit: boolean;
+        };
+        ServicePeriod: {
+            name: string;
+            start: string;
+            end: string;
         };
         Session: {
             /** Format: uuid */
@@ -9937,6 +10932,16 @@ export interface components {
          * @enum {string}
          */
         StatementSendingStatusEnum: "en_attente" | "envoye" | "echec";
+        Station: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            status?: components["schemas"]["RecordStatusEnum"];
+            version?: number;
+        };
+        StationInput: {
+            name: string;
+        };
         Stay: {
             /** Format: date-time */
             checked_in_at: string;
@@ -10175,6 +11180,47 @@ export interface components {
             language?: string;
             content: components["schemas"]["TemplateContent"];
         };
+        Terminal: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** Format: uuid */
+            readonly outlet_id: string;
+            outlet_name: string;
+            /** Format: uuid */
+            readonly register_id: string | null;
+            readonly register_name: string | null;
+            status?: components["schemas"]["TerminalStatusEnum"];
+            /** Format: date-time */
+            last_seen_at?: string | null;
+            version?: number;
+        };
+        /** @description Le code n'est montré qu'une fois. */
+        TerminalCode: {
+            terminal: components["schemas"]["Terminal"];
+            code: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        TerminalInput: {
+            name: string;
+            /** Format: uuid */
+            outlet_id: string;
+            /** Format: uuid */
+            register_id?: string | null;
+        };
+        /** @description La clé reste sur l'appareil ; elle ne se relit pas. */
+        TerminalKey: {
+            terminal: components["schemas"]["Terminal"];
+            key: string;
+        };
+        /**
+         * @description * `a_associer` - Pending
+         *     * `actif` - Active
+         *     * `revoque` - Revoked
+         * @enum {string}
+         */
+        TerminalStatusEnum: "a_associer" | "actif" | "revoque";
         TimeSupplementInput: {
             which: components["schemas"]["WhichEnum"];
             /** Format: uuid */
@@ -15732,6 +16778,976 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WatchEntry"];
+                };
+            };
+        };
+    };
+    pos_categories_list: {
+        parameters: {
+            query?: {
+                archived?: boolean;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"][];
+                };
+            };
+        };
+    };
+    pos_categories_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CategoryInput"];
+                "multipart/form-data": components["schemas"]["CategoryInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+        };
+    };
+    pos_categories_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCategoryEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCategoryEdit"];
+                "multipart/form-data": components["schemas"]["PatchedCategoryEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+        };
+    };
+    pos_categories_archive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+        };
+    };
+    pos_categories_reactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+        };
+    };
+    pos_menu_items_list: {
+        parameters: {
+            query?: {
+                archived?: boolean;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosItem"][];
+                };
+            };
+        };
+    };
+    pos_menu_items_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PosItemInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PosItemInput"];
+                "multipart/form-data": components["schemas"]["PosItemInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosItem"];
+                };
+            };
+        };
+    };
+    pos_menu_items_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPosItemEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPosItemEdit"];
+                "multipart/form-data": components["schemas"]["PatchedPosItemEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosItem"];
+                };
+            };
+        };
+    };
+    pos_menu_items_archive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosItem"];
+                };
+            };
+        };
+    };
+    pos_menu_items_availability_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AvailabilityInput"];
+                "multipart/form-data": components["schemas"]["AvailabilityInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosItem"];
+                };
+            };
+        };
+    };
+    pos_menu_items_photo_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pos_menu_items_photo_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PhotoInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosItem"];
+                };
+            };
+        };
+    };
+    pos_menu_items_photo_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pos_menu_items_reactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosItem"];
+                };
+            };
+        };
+    };
+    pos_option_groups_list: {
+        parameters: {
+            query?: {
+                archived?: boolean;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionGroup"][];
+                };
+            };
+        };
+    };
+    pos_option_groups_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptionGroupInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OptionGroupInput"];
+                "multipart/form-data": components["schemas"]["OptionGroupInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionGroup"];
+                };
+            };
+        };
+    };
+    pos_option_groups_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedOptionGroupEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedOptionGroupEdit"];
+                "multipart/form-data": components["schemas"]["PatchedOptionGroupEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionGroup"];
+                };
+            };
+        };
+    };
+    pos_option_groups_archive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionGroup"];
+                };
+            };
+        };
+    };
+    pos_option_groups_reactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionGroup"];
+                };
+            };
+        };
+    };
+    pos_outlets_list: {
+        parameters: {
+            query?: {
+                archived?: boolean;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Outlet"][];
+                };
+            };
+        };
+    };
+    pos_outlets_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutletInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OutletInput"];
+                "multipart/form-data": components["schemas"]["OutletInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Outlet"];
+                };
+            };
+        };
+    };
+    pos_outlets_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedOutletEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedOutletEdit"];
+                "multipart/form-data": components["schemas"]["PatchedOutletEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Outlet"];
+                };
+            };
+        };
+    };
+    pos_outlets_archive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Outlet"];
+                };
+            };
+        };
+    };
+    pos_outlets_reactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Outlet"];
+                };
+            };
+        };
+    };
+    pos_setup_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosSetup"];
+                };
+            };
+        };
+    };
+    pos_stations_list: {
+        parameters: {
+            query?: {
+                archived?: boolean;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Station"][];
+                };
+            };
+        };
+    };
+    pos_stations_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["StationInput"];
+                "multipart/form-data": components["schemas"]["StationInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Station"];
+                };
+            };
+        };
+    };
+    pos_stations_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedStationEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedStationEdit"];
+                "multipart/form-data": components["schemas"]["PatchedStationEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Station"];
+                };
+            };
+        };
+    };
+    pos_stations_archive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Station"];
+                };
+            };
+        };
+    };
+    pos_stations_reactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Station"];
+                };
+            };
+        };
+    };
+    pos_terminals_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Terminal"][];
+                };
+            };
+        };
+    };
+    pos_terminals_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TerminalInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TerminalInput"];
+                "multipart/form-data": components["schemas"]["TerminalInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TerminalCode"];
+                };
+            };
+        };
+    };
+    pos_terminals_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTerminalEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTerminalEdit"];
+                "multipart/form-data": components["schemas"]["PatchedTerminalEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Terminal"];
+                };
+            };
+        };
+    };
+    pos_terminals_code_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TerminalCode"];
+                };
+            };
+        };
+    };
+    pos_terminals_revoke_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Terminal"];
+                };
+            };
+        };
+    };
+    pos_terminals_current_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+                "X-Terminal-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Terminal"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pos_terminals_pair_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PairInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PairInput"];
+                "multipart/form-data": components["schemas"]["PairInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TerminalKey"];
                 };
             };
         };

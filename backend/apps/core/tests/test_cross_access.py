@@ -2,7 +2,7 @@
 
 import io
 import zipfile
-from datetime import timedelta
+from datetime import date, timedelta
 from uuid import uuid4
 
 import pytest
@@ -12,7 +12,19 @@ from django.utils import timezone
 from apps.core.catalogue import MODULES, PERMISSIONS
 from apps.core.context import current, tenant_context
 from apps.core.models import AuditLog, Membership, Organisation, SupportAccess, User
+from apps.core.services import modules
 from apps.core.tenant import TenantAPIView
+
+
+@pytest.fixture
+def tenants(tenants):
+    """Le point de vente s'ajoute à l'hébergement : ses routes exigent un module actif."""
+    for tenant in tenants:
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            modules.subscribe("pos", starts_on=date(2020, 1, 1))
+            modules.activate(tenant.establishment.pk, "pos")
+    return tenants
+
 
 ROLE_BODY = {"name": "x", "permissions": {}}
 ASSIGNMENT_BODY = {"role_id": str(uuid4()), "scope": "organisation"}
@@ -73,6 +85,31 @@ def _room(tenant):
         return rooms.create_room(
             establishment_id=tenant.establishment.pk, number="101", room_type_id=room_type.pk
         )
+
+
+def _pos(kind):
+    """Élément du point de vente créé dans l'organisation du client."""
+
+    def create(tenant):
+        from apps.pos.services import menu, outlets, stations, terminals
+
+        here = {"establishment_id": tenant.establishment.pk}
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            if kind == "station":
+                return [stations.create(name="Pâtisserie", **here).pk]
+            if kind == "outlet":
+                return [outlets.create(code="BAR", name="Bar", kind="bar", **here).pk]
+            if kind == "terminal":
+                outlet = outlets.create(code="BAR", name="Bar", kind="bar", **here)
+                return [terminals.create(outlet_id=outlet.pk, name="Tablette", **here)[0].pk]
+            if kind == "group":
+                return [menu.create_group(name="Cuisson", options=[{"name": "Bleu"}], **here).pk]
+            category = menu.create_category(name="Plats", sales_family="restauration", **here)
+            if kind == "category":
+                return [category.pk]
+            return [menu.create_item(name="Plat", category_id=category.pk, price=5, **here).pk]
+
+    return create
 
 
 def ROOM_TYPE(tenant):  # noqa: N802
@@ -556,6 +593,35 @@ CLIENT_ROUTES = {
     "socle-unmatched-payments": (None, {"get": None}),
     "event-list": (None, {"get": None}),
     "event-detail": (DOMAIN_EVENT, {"get": None}),
+    "pos-setup": (None, {"get": None}),
+    "pos-station-list": (None, {"get": None, "post": None}),
+    "pos-station": (_pos("station"), {"patch": {"version": 1, "name": "x"}}),
+    "pos-station-archive": (_pos("station"), {"post": {}}),
+    "pos-station-reactivate": (_pos("station"), {"post": {}}),
+    "pos-outlet-list": (None, {"get": None, "post": None}),
+    "pos-outlet": (_pos("outlet"), {"patch": {"version": 1}}),
+    "pos-outlet-archive": (_pos("outlet"), {"post": {}}),
+    "pos-outlet-reactivate": (_pos("outlet"), {"post": {}}),
+    "pos-category-list": (None, {"get": None, "post": None}),
+    "pos-category": (_pos("category"), {"patch": {"version": 1}}),
+    "pos-category-archive": (_pos("category"), {"post": {}}),
+    "pos-category-reactivate": (_pos("category"), {"post": {}}),
+    "pos-option-group-list": (None, {"get": None, "post": None}),
+    "pos-option-group": (_pos("group"), {"patch": {"version": 1}}),
+    "pos-option-group-archive": (_pos("group"), {"post": {}}),
+    "pos-option-group-reactivate": (_pos("group"), {"post": {}}),
+    "pos-menu-item-list": (None, {"get": None, "post": None}),
+    "pos-menu-item": (_pos("item"), {"patch": {"version": 1}}),
+    "pos-menu-item-archive": (_pos("item"), {"post": {}}),
+    "pos-menu-item-reactivate": (_pos("item"), {"post": {}}),
+    "pos-availability": (_pos("item"), {"post": {"sold_out": True}}),
+    "pos-photo": (_pos("item"), {"get": None, "post": None, "delete": {}}),
+    "pos-terminal-list": (None, {"get": None, "post": None}),
+    "pos-terminal-pair": (None, {"post": None}),
+    "pos-terminal-current": (None, {"get": None}),
+    "pos-terminal": (_pos("terminal"), {"patch": {"version": 1}}),
+    "pos-terminal-code": (_pos("terminal"), {"post": {}}),
+    "pos-terminal-revoke": (_pos("terminal"), {"post": {}}),
     "pms-amenity-list": (None, {"get": None, "post": None}),
     "pms-room-type-list": (None, {"get": None, "post": None}),
     "pms-room-type": (ROOM_TYPE, {"get": None, "patch": {"version": 1}}),

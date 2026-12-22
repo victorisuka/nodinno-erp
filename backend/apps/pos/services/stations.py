@@ -1,0 +1,56 @@
+"""Postes de préparation. Leur sortie, ticket ou écran, vient avec l'envoi (lot V-L3)."""
+
+from django.db import transaction
+
+from apps.core.services import audit
+
+from ..models import RecordStatus, Station
+from . import common
+
+DUPLICATE = "Un poste actif porte déjà ce nom."
+DEFAULTS = ("Cuisine", "Bar")
+
+
+def defaults(establishment_id) -> None:
+    """Deux postes de départ, à l'activation du module ; rejouable."""
+    if not Station.objects.filter(establishment_id=establishment_id).exists():
+        for name in DEFAULTS:
+            Station.objects.create(establishment_id=establishment_id, name=name)
+
+
+def discard(establishment_id) -> None:
+    """Un brouillon supprimé n'a que les postes de `defaults` : aucune route ne l'ouvre."""
+    Station.objects.filter(establishment_id=establishment_id).delete()
+
+
+def create(*, establishment_id, name) -> Station:
+    with transaction.atomic():
+        station = Station(establishment_id=establishment_id, name=name.strip())
+        common.save(station, DUPLICATE)
+        audit.record("station.create", station, after={"name": station.name})
+    return station
+
+
+def rename(station_id, *, expected_version, name) -> Station:
+    with transaction.atomic():
+        station = common.locked(Station, station_id, expected_version)
+        common.apply(station, {"name": name.strip()}, action="station.edit", duplicate=DUPLICATE)
+    return station
+
+
+def _users(station):
+    active = {"status": RecordStatus.ACTIVE}
+    categories = station.categories.filter(**active).order_by("name")
+    items = station.items.filter(**active).order_by("name")
+    found = []
+    if categories:
+        found.append(f"poste des familles {common.names(categories)}")
+    if items:
+        found.append(f"poste des articles {common.names(items)}")
+    return found
+
+
+def set_archived(station_id, archived: bool) -> Station:
+    return common.set_archived(
+        Station, station_id, archived, resource="station", duplicate=DUPLICATE, blockers=_users
+    )

@@ -7768,6 +7768,1487 @@ paths:
               schema:
                 $ref: '#/components/schemas/WatchEntry'
           description: ''
+  /api/v1/pos/categories:
+    get:
+      operationId: pos_categories_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+    post:
+      operationId: pos_categories_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CategoryInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoryInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/pos/categories/{id}:
+    patch:
+      operationId: pos_categories_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/pos/categories/{id}/archive:
+    post:
+      operationId: pos_categories_archive_create
+      description: Archivage ou réactivation, selon la route.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/pos/categories/{id}/reactivate:
+    post:
+      operationId: pos_categories_reactivate_create
+      description: Archivage ou réactivation, selon la route.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/pos/menu-items:
+    get:
+      operationId: pos_menu_items_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PosItem'
+          description: ''
+    post:
+      operationId: pos_menu_items_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosItemInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosItemInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosItemInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosItem'
+          description: ''
+  /api/v1/pos/menu-items/{id}:
+    patch:
+      operationId: pos_menu_items_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPosItemEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPosItemEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPosItemEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosItem'
+          description: ''
+  /api/v1/pos/menu-items/{id}/archive:
+    post:
+      operationId: pos_menu_items_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosItem'
+          description: ''
+  /api/v1/pos/menu-items/{id}/availability:
+    post:
+      operationId: pos_menu_items_availability_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AvailabilityInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AvailabilityInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosItem'
+          description: ''
+  /api/v1/pos/menu-items/{id}/photo:
+    get:
+      operationId: pos_menu_items_photo_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '204':
+          description: No response body
+    post:
+      operationId: pos_menu_items_photo_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhotoInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosItem'
+          description: ''
+    delete:
+      operationId: pos_menu_items_photo_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/pos/menu-items/{id}/reactivate:
+    post:
+      operationId: pos_menu_items_reactivate_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosItem'
+          description: ''
+  /api/v1/pos/option-groups:
+    get:
+      operationId: pos_option_groups_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OptionGroup'
+          description: ''
+    post:
+      operationId: pos_option_groups_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OptionGroupInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OptionGroupInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OptionGroupInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptionGroup'
+          description: ''
+  /api/v1/pos/option-groups/{id}:
+    patch:
+      operationId: pos_option_groups_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOptionGroupEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOptionGroupEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOptionGroupEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptionGroup'
+          description: ''
+  /api/v1/pos/option-groups/{id}/archive:
+    post:
+      operationId: pos_option_groups_archive_create
+      description: Archivage ou réactivation, selon la route.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptionGroup'
+          description: ''
+  /api/v1/pos/option-groups/{id}/reactivate:
+    post:
+      operationId: pos_option_groups_reactivate_create
+      description: Archivage ou réactivation, selon la route.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptionGroup'
+          description: ''
+  /api/v1/pos/outlets:
+    get:
+      operationId: pos_outlets_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Outlet'
+          description: ''
+    post:
+      operationId: pos_outlets_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OutletInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OutletInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OutletInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Outlet'
+          description: ''
+  /api/v1/pos/outlets/{id}:
+    patch:
+      operationId: pos_outlets_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOutletEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOutletEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOutletEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Outlet'
+          description: ''
+  /api/v1/pos/outlets/{id}/archive:
+    post:
+      operationId: pos_outlets_archive_create
+      description: Archivage ou réactivation, selon la route.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Outlet'
+          description: ''
+  /api/v1/pos/outlets/{id}/reactivate:
+    post:
+      operationId: pos_outlets_reactivate_create
+      description: Archivage ou réactivation, selon la route.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Outlet'
+          description: ''
+  /api/v1/pos/setup:
+    get:
+      operationId: pos_setup_retrieve
+      description: Ce que les écrans de réglage empruntent au Socle, sans exiger ses
+        permissions.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosSetup'
+          description: ''
+  /api/v1/pos/stations:
+    get:
+      operationId: pos_stations_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Station'
+          description: ''
+    post:
+      operationId: pos_stations_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StationInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StationInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StationInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Station'
+          description: ''
+  /api/v1/pos/stations/{id}:
+    patch:
+      operationId: pos_stations_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStationEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStationEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStationEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Station'
+          description: ''
+  /api/v1/pos/stations/{id}/archive:
+    post:
+      operationId: pos_stations_archive_create
+      description: Archivage ou réactivation, selon la route.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Station'
+          description: ''
+  /api/v1/pos/stations/{id}/reactivate:
+    post:
+      operationId: pos_stations_reactivate_create
+      description: Archivage ou réactivation, selon la route.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Station'
+          description: ''
+  /api/v1/pos/terminals:
+    get:
+      operationId: pos_terminals_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Terminal'
+          description: ''
+    post:
+      operationId: pos_terminals_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TerminalInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TerminalInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TerminalInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TerminalCode'
+          description: ''
+  /api/v1/pos/terminals/{id}:
+    patch:
+      operationId: pos_terminals_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTerminalEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTerminalEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTerminalEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Terminal'
+          description: ''
+  /api/v1/pos/terminals/{id}/code:
+    post:
+      operationId: pos_terminals_code_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TerminalCode'
+          description: ''
+  /api/v1/pos/terminals/{id}/revoke:
+    post:
+      operationId: pos_terminals_revoke_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Terminal'
+          description: ''
+  /api/v1/pos/terminals/current:
+    get:
+      operationId: pos_terminals_current_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Terminal-Key
+        schema:
+          type: string
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Terminal'
+          description: ''
+        '204':
+          description: No response body
+  /api/v1/pos/terminals/pair:
+    post:
+      operationId: pos_terminals_pair_create
+      description: L'appareil échange le code du responsable contre sa clé.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PairInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PairInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PairInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TerminalKey'
+          description: ''
   /api/v1/role-assignments/{id}:
     delete:
       operationId: role_assignments_destroy
@@ -13585,6 +15066,38 @@ components:
           pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
       required:
       - percent
+    AllergensEnum:
+      enum:
+      - gluten
+      - crustaces
+      - oeufs
+      - poisson
+      - arachides
+      - soja
+      - lait
+      - fruits_a_coque
+      - celeri
+      - moutarde
+      - sesame
+      - sulfites
+      - lupin
+      - mollusques
+      type: string
+      description: |-
+        * `gluten` - gluten
+        * `crustaces` - crustaces
+        * `oeufs` - oeufs
+        * `poisson` - poisson
+        * `arachides` - arachides
+        * `soja` - soja
+        * `lait` - lait
+        * `fruits_a_coque` - fruits_a_coque
+        * `celeri` - celeri
+        * `moutarde` - moutarde
+        * `sesame` - sesame
+        * `sulfites` - sulfites
+        * `lupin` - lupin
+        * `mollusques` - mollusques
     AllocateInput:
       type: object
       properties:
@@ -13958,6 +15471,21 @@ components:
       - room_type_code
       - room_type_id
       - room_type_name
+    AvailabilityInput:
+      type: object
+      properties:
+        sold_out:
+          type: boolean
+        remaining_quantity:
+          type: integer
+          maximum: 100000
+          minimum: 0
+          nullable: true
+        until_further_notice:
+          type: boolean
+          default: false
+      required:
+      - sold_out
     BalanceRow:
       type: object
       properties:
@@ -14298,6 +15826,18 @@ components:
             type: string
       required:
       - blockers
+    BlockersEnum:
+      enum:
+      - archive
+      - sans_prix
+      - epuise
+      - hors_horaire
+      type: string
+      description: |-
+        * `archive` - archive
+        * `sans_prix` - sans_prix
+        * `epuise` - epuise
+        * `hors_horaire` - hors_horaire
     Board:
       type: object
       properties:
@@ -14868,6 +16408,80 @@ components:
       - status
       - types
       - version
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+        color:
+          type: string
+          maxLength: 7
+        sales_family:
+          type: string
+          maxLength: 40
+        station_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        station_name:
+          type: string
+          nullable: true
+          readOnly: true
+        display_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - id
+      - name
+      - sales_family
+      - station_id
+      - station_name
+      - translations
+    CategoryInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 60
+        color:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        sales_family:
+          type: string
+          maxLength: 40
+        station_id:
+          type: string
+          format: uuid
+          nullable: true
+        display_order:
+          type: integer
+          maximum: 9999
+          minimum: 0
+      required:
+      - name
+      - sales_family
     CertificationStatusEnum:
       enum:
       - non_requise
@@ -18133,6 +19747,27 @@ components:
       - arrival
       - room_id
       - version
+    NamedCode:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+      required:
+      - code
+      - name
+    NamedRegister:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
     NewRateInput:
       type: object
       properties:
@@ -18343,6 +19978,107 @@ components:
       - kind
       - reason
       - reference
+    Option:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+      required:
+      - id
+      - name
+      - price
+    OptionGroup:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        kind:
+          $ref: '#/components/schemas/OptionGroupKindEnum'
+        minimum:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        maximum:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/Option'
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - id
+      - name
+      - options
+    OptionGroupInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        kind:
+          $ref: '#/components/schemas/OptionGroupKindEnum'
+        minimum:
+          type: integer
+          maximum: 50
+          minimum: 0
+        maximum:
+          type: integer
+          maximum: 50
+          minimum: 1
+          nullable: true
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionInput'
+      required:
+      - name
+      - options
+    OptionGroupKindEnum:
+      enum:
+      - choix
+      - retrait
+      type: string
+      description: |-
+        * `choix` - Choice
+        * `retrait` - Removal
+    OptionInput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          maxLength: 60
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          default: '0.0000'
+      required:
+      - name
     Organisation:
       type: object
       properties:
@@ -18501,6 +20237,82 @@ components:
         * `active` - Active
         * `suspendue` - Suspended
         * `resiliee` - Terminated
+    Outlet:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        kind:
+          $ref: '#/components/schemas/OutletKindEnum'
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServicePeriod'
+        register_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - code
+      - id
+      - kind
+      - name
+      - register_ids
+      - services
+    OutletInput:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,20}$
+        name:
+          type: string
+          maxLength: 100
+        kind:
+          $ref: '#/components/schemas/OutletKindEnum'
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServicePeriod'
+        register_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - code
+      - kind
+      - name
+    OutletKindEnum:
+      enum:
+      - salle
+      - terrasse
+      - bar
+      - comptoir
+      - service_en_chambre
+      type: string
+      description: |-
+        * `salle` - Room
+        * `terrasse` - Terrace
+        * `bar` - Bar
+        * `comptoir` - Counter
+        * `service_en_chambre` - Room Service
     OverdueCustomer:
       type: object
       properties:
@@ -18614,6 +20426,14 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/LegalEntity'
+    PairInput:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 20
+      required:
+      - code
     Password:
       type: object
       properties:
@@ -18634,6 +20454,33 @@ components:
             maxLength: 3
         active:
           type: boolean
+    PatchedCategoryEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 60
+        color:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        sales_family:
+          type: string
+          maxLength: 40
+        station_id:
+          type: string
+          format: uuid
+          nullable: true
+        display_order:
+          type: integer
+          maximum: 9999
+          minimum: 0
+        version:
+          type: integer
     PatchedCurrencyEdit:
       type: object
       properties:
@@ -18840,6 +20687,29 @@ components:
           type: array
           items:
             type: string
+    PatchedOptionGroupEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        kind:
+          $ref: '#/components/schemas/OptionGroupKindEnum'
+        minimum:
+          type: integer
+          maximum: 50
+          minimum: 0
+        maximum:
+          type: integer
+          maximum: 50
+          minimum: 1
+          nullable: true
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionInput'
+        version:
+          type: integer
     PatchedOrganisationEdit:
       type: object
       properties:
@@ -18861,6 +20731,25 @@ components:
         contact_phone:
           type: string
           maxLength: 30
+    PatchedOutletEdit:
+      type: object
+      properties:
+        version:
+          type: integer
+        name:
+          type: string
+          maxLength: 100
+        kind:
+          $ref: '#/components/schemas/OutletKindEnum'
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServicePeriod'
+        register_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
     PatchedPaymentMethodEdit:
       type: object
       properties:
@@ -18924,6 +20813,66 @@ components:
           type: object
           additionalProperties:
             type: boolean
+    PatchedPosItemEdit:
+      type: object
+      properties:
+        category_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 100
+        short_name:
+          type: string
+          maxLength: 30
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        description:
+          type: string
+          maxLength: 1000
+        allergens:
+          type: array
+          items:
+            $ref: '#/components/schemas/AllergensEnum'
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        open_price:
+          type: boolean
+        takeaway_family:
+          type: string
+          maxLength: 40
+        prepared:
+          type: boolean
+        station_id:
+          type: string
+          format: uuid
+          nullable: true
+        hours:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleHours'
+        display_order:
+          type: integer
+          maximum: 9999
+          minimum: 0
+        outlet_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        group_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        version:
+          type: integer
     PatchedRatePlanInput:
       type: object
       properties:
@@ -19146,6 +21095,14 @@ components:
           type: array
           items:
             type: string
+    PatchedStationEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        version:
+          type: integer
     PatchedTaxEdit:
       type: object
       properties:
@@ -19165,6 +21122,21 @@ components:
           items:
             type: string
             format: uuid
+    PatchedTerminalEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        outlet_id:
+          type: string
+          format: uuid
+        register_id:
+          type: string
+          format: uuid
+          nullable: true
+        version:
+          type: integer
     PatchedUserEdit:
       type: object
       properties:
@@ -19633,6 +21605,14 @@ components:
       - module
       - scope
       - sensitive
+    PhotoInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+      required:
+      - file
     Place:
       type: object
       properties:
@@ -19818,6 +21798,201 @@ components:
       required:
       - code
       - label
+    PosItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        category_id:
+          type: string
+          format: uuid
+          readOnly: true
+        category_name:
+          type: string
+        name:
+          type: string
+          maxLength: 100
+        short_name:
+          type: string
+          maxLength: 30
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+        description:
+          type: string
+        allergens:
+          type: array
+          items:
+            type: string
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        open_price:
+          type: boolean
+        takeaway_family:
+          type: string
+          maxLength: 40
+        prepared:
+          type: boolean
+        station_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        effective_station:
+          type: string
+          nullable: true
+          readOnly: true
+        photo_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        hours:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleHours'
+        outlet_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          readOnly: true
+        group_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          readOnly: true
+        sold_out:
+          type: boolean
+          readOnly: true
+        remaining_quantity:
+          type: integer
+          nullable: true
+          readOnly: true
+        blockers:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlockersEnum'
+          readOnly: true
+        untaxed:
+          type: boolean
+          readOnly: true
+        display_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - allergens
+      - blockers
+      - category_id
+      - category_name
+      - effective_station
+      - group_ids
+      - hours
+      - id
+      - name
+      - outlet_ids
+      - photo_id
+      - remaining_quantity
+      - short_name
+      - sold_out
+      - station_id
+      - translations
+      - untaxed
+    PosItemInput:
+      type: object
+      properties:
+        category_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 100
+        short_name:
+          type: string
+          maxLength: 30
+        translations:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        description:
+          type: string
+          maxLength: 1000
+        allergens:
+          type: array
+          items:
+            $ref: '#/components/schemas/AllergensEnum'
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        open_price:
+          type: boolean
+        takeaway_family:
+          type: string
+          maxLength: 40
+        prepared:
+          type: boolean
+        station_id:
+          type: string
+          format: uuid
+          nullable: true
+        hours:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleHours'
+        display_order:
+          type: integer
+          maximum: 9999
+          minimum: 0
+        outlet_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        group_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - category_id
+      - name
+    PosSetup:
+      type: object
+      properties:
+        currency:
+          type: string
+        prices_include_tax:
+          type: boolean
+        sales_families:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedCode'
+        registers:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedRegister'
+      required:
+      - currency
+      - prices_include_tax
+      - registers
+      - sales_families
     PreRegistration:
       type: object
       description: Suivi du lien, sans la saisie du client.
@@ -20127,7 +22302,7 @@ components:
           maximum: 32767
           minimum: 0
         status:
-          $ref: '#/components/schemas/RoomTypeStatusEnum'
+          $ref: '#/components/schemas/RecordStatusEnum'
         version:
           type: integer
           maximum: 2147483647
@@ -20220,6 +22395,14 @@ components:
         reason:
           type: string
           maxLength: 200
+    RecordStatusEnum:
+      enum:
+      - actif
+      - archive
+      type: string
+      description: |-
+        * `actif` - Active
+        * `archive` - Archived
     RefundInput:
       type: object
       properties:
@@ -21563,7 +23746,7 @@ components:
           maximum: 32767
           minimum: 0
         status:
-          $ref: '#/components/schemas/RoomTypeStatusEnum'
+          $ref: '#/components/schemas/RecordStatusEnum'
         sellable:
           type: integer
           readOnly: true
@@ -21627,14 +23810,6 @@ components:
       - code
       - max_adults
       - name
-    RoomTypeStatusEnum:
-      enum:
-      - actif
-      - archive
-      type: string
-      description: |-
-        * `actif` - Active
-        * `archive` - Archived
     RoomingEntryInput:
       type: object
       properties:
@@ -21681,6 +23856,26 @@ components:
             $ref: '#/components/schemas/ChargeKindEnum'
       required:
       - routes
+    SaleHours:
+      type: object
+      description: Jours de 1 (lundi) à 7 ; une plage peut passer minuit.
+      properties:
+        days:
+          type: array
+          items:
+            type: integer
+            maximum: 7
+            minimum: 1
+        start:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+        end:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+      required:
+      - days
+      - end
+      - start
     ScopeEnum:
       enum:
       - organisation
@@ -21847,6 +24042,22 @@ components:
       - label
       - quantity
       - unit_price
+    ServicePeriod:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 40
+        start:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+        end:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+      required:
+      - end
+      - name
+      - start
     Session:
       type: object
       properties:
@@ -22431,6 +24642,33 @@ components:
         * `en_attente` - Pending
         * `envoye` - Sent
         * `echec` - Failed
+    Station:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - id
+      - name
+    StationInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+      required:
+      - name
     Stay:
       type: object
       properties:
@@ -23005,6 +25243,100 @@ components:
       required:
       - content
       - legal_entity_id
+    Terminal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        outlet_id:
+          type: string
+          format: uuid
+          readOnly: true
+        outlet_name:
+          type: string
+        register_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        register_name:
+          type: string
+          nullable: true
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/TerminalStatusEnum'
+        last_seen_at:
+          type: string
+          format: date-time
+          nullable: true
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - id
+      - name
+      - outlet_id
+      - outlet_name
+      - register_id
+      - register_name
+    TerminalCode:
+      type: object
+      description: Le code n'est montré qu'une fois.
+      properties:
+        terminal:
+          $ref: '#/components/schemas/Terminal'
+        code:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - code
+      - expires_at
+      - terminal
+    TerminalInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        outlet_id:
+          type: string
+          format: uuid
+        register_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - name
+      - outlet_id
+    TerminalKey:
+      type: object
+      description: La clé reste sur l'appareil ; elle ne se relit pas.
+      properties:
+        terminal:
+          $ref: '#/components/schemas/Terminal'
+        key:
+          type: string
+      required:
+      - key
+      - terminal
+    TerminalStatusEnum:
+      enum:
+      - a_associer
+      - actif
+      - revoque
+      type: string
+      description: |-
+        * `a_associer` - Pending
+        * `actif` - Active
+        * `revoque` - Revoked
     TimeSupplementInput:
       type: object
       properties:

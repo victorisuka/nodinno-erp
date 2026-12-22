@@ -1,6 +1,6 @@
 """Établissements et modules (spécifications 5, 6, 10.2 et 10.3)."""
 
-from datetime import date, timedelta
+from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
@@ -29,7 +29,7 @@ from apps.core.services import (
 from apps.pms.models import Reservation
 
 pytestmark = pytest.mark.django_db
-TODAY = date.today()
+TODAY = timezone.localdate()  # Même jour que les services, en temps universel.
 
 
 @pytest.fixture
@@ -70,7 +70,7 @@ def test_creation_starts_as_a_draft_with_organisation_defaults(alpha):
     assert (created.code, created.status) == ("R1", "brouillon")
     assert (created.timezone, created.main_currency) == ("Africa/Kinshasa", "USD")
     assert created.accepted_currencies == ["USD"]
-    assert establishments.suggested_modules(created) == ["pos", "inventory", "purchasing"]
+    assert sorted(establishments.suggested_modules(created)) == ["inventory", "pos", "purchasing"]
     refused("CODE_EXISTANT", new, alpha, code="R1")
 
 
@@ -144,6 +144,9 @@ def test_only_an_unused_draft_can_be_deleted(alpha):
         establishments.delete(draft.pk)
     other = new(alpha, code="R2")
     modules.activate(other.pk, "pos")
+    hotel = new(alpha, code="H2", type="hotel")
+    modules.activate(hotel.pk, "pms")
+    establishments.delete(hotel.pk)
     establishments.delete(other.pk)
     assert not Establishment.objects.filter(pk=other.pk).exists()
     assert AuditLog.objects.filter(action="establishment.delete").exists()

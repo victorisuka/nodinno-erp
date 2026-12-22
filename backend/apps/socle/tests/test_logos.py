@@ -74,7 +74,7 @@ def test_what_is_not_a_usable_picture_is_refused(hotel, monkeypatch):
     refused("LOGO_INVALIDE", picture(kind="GIF"))
     refused("LOGO_INVALIDE", picture()[:60])  # Fichier coupé.
     refused("LOGO_TROP_LOURD", b"x" * (logos.MAX_BYTES + 1))
-    monkeypatch.setattr(logos, "MAX_PIXELS", 100)
+    monkeypatch.setattr("apps.core.services.images.MAX_PIXELS", 100)
     refused("LOGO_TROP_LOURD", picture())
     Establishment.objects.filter(pk=hotel.pk).update(status="ferme")
     refused("LOGO_TROP_LOURD", picture())

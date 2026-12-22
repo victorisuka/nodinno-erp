@@ -246,6 +246,22 @@ tâche de ménage par chambre et par jour (`housekeeping_task_once`) ; une clôt
 (déclencheur `commission_frozen`) ;
 numéro et clé d'idempotence uniques.
 
+## Point de vente (`apps/pos`)
+
+| Table | Rôle | Relations |
+|---|---|---|
+| `pos_outlet` / `pos_outletregister` | Point de vente, type, horaires des services ; caisses utilisées | → establishment ; → outlet, → socle_cashregister |
+| `pos_station` | Poste de préparation | → establishment |
+| `pos_terminal` | Appareil déclaré : empreintes du code et de la clé, échéance, dernière connexion | → establishment, → outlet, → socle_cashregister |
+| `pos_category` | Famille de la carte : couleur, famille de vente, poste | → establishment, → station |
+| `pos_menuitem` | Article : noms, prix, préparation, horaires, disponibilité et journée où elle vaut | → establishment, → category, → station, → core_storedfile |
+| `pos_menuitemoutlet` | Lieu où l'article se vend ; aucune ligne : partout | → menuitem, → outlet |
+| `pos_optiongroup` / `pos_option` | Groupe d'options (choix ou retrait, minimum, maximum) et ses choix | → establishment ; → optiongroup |
+| `pos_menuitemoptiongroup` | Groupe proposé sur un article, dans l'ordre | → menuitem, → optiongroup |
+
+Noms uniques parmi les éléments actifs d'un établissement (index partiels) ; clé d'un terminal unique ;
+prix et quantité restante jamais négatifs.
+
 ## Migrations
 
 - Ordre : migration générée (`00xx_<sujet>.py`), puis migration SQL d'isolation

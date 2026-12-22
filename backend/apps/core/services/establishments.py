@@ -257,7 +257,12 @@ def delete(establishment_id) -> None:
         if RoleAssignmentEstablishment.objects.filter(establishment=establishment).exists():
             raise Refused("Retirez d'abord les rôles donnés sur cet établissement.")
         audit.record("establishment.delete", establishment, before=audit.snapshot(establishment))
-        EstablishmentModule.objects.filter(establishment=establishment).delete()
+        rows = EstablishmentModule.objects.filter(establishment=establishment)
+        for code in rows.values_list("module_code", flat=True):
+            manifest = catalogue.MODULES.get(code)
+            if manifest and manifest.discard:
+                manifest.discard(establishment.pk)
+        rows.delete()
         establishment.delete()
         rights.invalidate()
 

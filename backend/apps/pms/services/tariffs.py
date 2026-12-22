@@ -66,6 +66,11 @@ def defaults(establishment_id) -> None:
     )
 
 
+def discard(establishment_id) -> None:
+    """Un brouillon supprimé n'a que le plan créé par `defaults` : aucune route ne l'ouvre."""
+    RatePlan.objects.filter(establishment_id=establishment_id).delete()
+
+
 # Sources (4.6).
 
 

@@ -843,3 +843,60 @@ test('les relevés partent en une fois, sauf aux clients déjà servis ou sans a
     { customer_id: 'a', email: 'a@example.test', again: false }, { customer_id: 'c', email: 'c@example.test', again: false },
   ])
 })
+
+function pointOfSale(path: string, permissions: string[], replies: Record<string, Reply>) {
+  useActiveEstablishment.setState({ byOrganisation: { a: 'e1' } })
+  open(path, {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context()],
+    'GET /api/v1/me/context @e1': [200, {
+      ...context(), establishment: { id: 'e1', permissions, modules: { pos: 'actif' } },
+    }],
+    'GET /api/v1/pos/setup @e1': [200, { currency: 'USD', prices_include_tax: true, sales_families: [{ code: 'restauration', name: 'Restauration' }], registers: [] }],
+    ...replies,
+  })
+}
+
+const dish = {
+  id: 'i1', category_id: 'c1', category_name: 'Plats', name: 'Poulet', short_name: 'Poulet', translations: {}, description: '',
+  allergens: ['lait'], price: null, open_price: false, takeaway_family: '', prepared: true, station_id: null, effective_station: 'Cuisine',
+  photo_id: null, hours: [], outlet_ids: [], group_ids: [], sold_out: false, remaining_quantity: null, blockers: ['sans_prix'],
+  untaxed: true, display_order: 0, status: 'actif', version: 1,
+}
+
+test('la carte signale un article sans prix et une famille sans taxe', async () => {
+  pointOfSale('/carte', ['menu_item.view'], {
+    'GET /api/v1/pos/menu-items @e1': [200, [dish]],
+    'GET /api/v1/pos/categories @e1': [200, []],
+  })
+  expect(await screen.findByText('Sans prix : pas en vente')).toBeTruthy()
+  expect(screen.getByText('Aucune taxe sur cette famille')).toBeTruthy()
+  expect(screen.getByText('Prix en USD, taxes comprises.')).toBeTruthy()
+  // Sans le droit de modifier, rien ne le propose.
+  expect(screen.queryByRole('button', { name: 'Modifier Poulet' })).toBeNull()
+})
+
+test('un article se marque épuisé en un geste', async () => {
+  pointOfSale('/articles-epuises', ['menu_item.set_availability'], {
+    'GET /api/v1/pos/menu-items @e1': [200, [{ ...dish, blockers: [] }]],
+    'POST /api/v1/pos/menu-items/i1/availability @e1': [200, { ...dish, sold_out: true }],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Marquer Poulet épuisé' }))
+  await vi.waitFor(() => {
+    const sent = vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith('/availability'))
+    expect(JSON.parse(String(sent?.[1]?.body))).toEqual({ sold_out: true, until_further_notice: false })
+  })
+})
+
+test('un appareil révoqué le dit et peut être déclaré de nouveau', async () => {
+  localStorage.setItem('nodinno.terminal.a.e1', 'ancienne')
+  pointOfSale('/cet-appareil', ['order.view'], {
+    'GET /api/v1/pos/terminals/current @e1': [409, { code: 'TERMINAL_REVOQUE', message: 'Ce terminal est révoqué.' }],
+    'POST /api/v1/pos/terminals/pair @e1': [200, { key: 'nouvelle', terminal: {} }],
+  })
+  expect((await screen.findByRole('alert')).textContent).toBe('Ce terminal est révoqué.')
+  fireEvent.change(screen.getByLabelText('Code du responsable'), { target: { value: 'ABCD-2345' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Associer cet appareil' }))
+  await vi.waitFor(() => expect(localStorage.getItem('nodinno.terminal.a.e1')).toBe('nouvelle'))
+  localStorage.clear()
+})

@@ -26,9 +26,10 @@ Voir aussi : [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE.md](DATABASE.md),
 `SequenceType`. Un manifeste déclare : code, nom, version, statut, dépendances obligatoires et
 facultatives, types d'établissement compatibles et suggérés, `bills` (le module facture),
 permissions (portée organisation ou établissement, sensibles, à plafond), menus, paramètres,
-types de numérotation, et deux fonctions : `initialise(establishment_id)` (données par
+types de numérotation, et des fonctions facultatives : `initialise(establishment_id)` (données par
 défaut, rejouable, exécutée dans la transaction d'activation) et `blockers(establishment_id)`
-(opérations en cours qui empêchent la désactivation).
+(opérations en cours qui empêchent la désactivation). `discard(establishment_id)` efface ces
+données par défaut quand un établissement resté brouillon est supprimé.
 
 Cycle d'un module dans un établissement : inactif → actif → lecture seule → inactif.
 Fin de souscription : 30 jours de lecture seule, puis inactif (calculé à la lecture).
@@ -51,7 +52,7 @@ Fin de souscription : 30 jours de lecture seule, puis inactif (calculé à la le
 | Fichiers | Stockage chiffré, empreinte SHA-256 | `files` |
 | E-mails | Envoi par Celery | `mail` |
 
-Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 19`) : Administrateur Organisation
+Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 20`) : Administrateur Organisation
 (tout le catalogue, verrouillé), Directeur, Réceptionniste, Comptable, Magasinier, Serveur,
 Technicien, Gouvernante, Femme de chambre. `manage.py mettre_a_jour_roles_modeles` met à jour
 les rôles non modifiés et crée les rôles modèles ajoutés au catalogue.
@@ -177,13 +178,39 @@ venir (`blockers`). Le module fictif `demo` a été retiré (décision 0019). Pa
 `/groupes`, `/groupes/nouveau`, `/groupes/:id`, `/liste-attente`, `/vigilance`,
 `/objets-trouves`, `/pre-enregistrement/:token` (publique), `/disponibilite`, `/planning`, `/reservations`, `/reservations/nouvelle`, `/reservations/:id`.
 
+## Point de vente (`apps/pos`) — en cours (lot V-L1 livré)
+
+Module « Point de vente », proposé aux restaurants, bars et centres événementiels ; il facture, donc
+active le Socle. Routes sous `/api/v1/pos/`. Spécifications et adaptations C1 à C9 : décision 0046.
+
+| Lot | Contenu | État |
+|---|---|---|
+| V-L1 | Points de vente, postes, terminaux, carte, options (décision 0047) | Livré |
+| V-L2 | Plan de salle, commandes, saisie sur tablette | À faire |
+| V-L3 | Envoi, écran de préparation, annulations, code PIN, agent d'impression (C1, C2) | À faire |
+| V-L4 | Addition, partage, encaissement, ticket, remboursement | À faire |
+| V-L5 | Fin de service, transfert à une autre session, rapports (C3) | À faire |
+| V-L6 | Imputation sur chambre, prestations incluses | À faire |
+| V-L7 | Remises, offerts, menus, prix par période, tables et fusion | À faire |
+| V-L8 | À emporter, service en chambre, réservations de tables | À faire |
+| V-L9 | Mode hors ligne | À faire |
+| V-L10 | Recettes et stock | À faire |
+
+Services : `services/outlets.py`, `services/stations.py`, `services/terminals.py` (`create`,
+`renew_code`, `pair`, `identify`, `revoke`), `services/menu.py` (familles, groupes d'options, articles,
+`set_photo`, `set_availability`, `SaleState` : ce qui empêche de vendre un article maintenant),
+`services/clock.py` (`today` : date du PMS s'il est actif, sinon heure de bascule du lieu),
+`services/common.py` (version, unicité, archivage). Événement `menu_item.sold_out`.
+Permissions : `menu_item.view/edit/set_availability`, `pos_config.manage`, `order.view/create/cancel` ;
+la caisse reste sous `cash.use` et `cash.validate` (C6). Paramètre : `pos.prices_include_tax`.
+Écrans : `/carte`, `/articles-epuises`, `/points-de-vente`, `/terminaux`, `/cet-appareil`.
+
 ## Modules métier déclarés (pas encore développés)
 
 Déclarés dans `apps/core/catalogue.py` (permissions et dépendances), sans application Django :
 
 | Code | Nom | Obligatoire | Facultatif | Facture |
 |---|---|---|---|---|
-| `pos` | Point de vente | — | pms, inventory | oui |
 | `inventory` | Stock | — | accounting | non |
 | `purchasing` | Achats | inventory | accounting | non |
 | `accounting` | Comptabilité | — | — | non |
