@@ -231,6 +231,7 @@ SPECTACULAR_SETTINGS = {
         "PaymentMethodKindEnum": "apps.socle.models.PaymentMethod.Kind",
         "PaymentStatusEnum": "apps.socle.models.Payment.Status",
         "CashSessionStatusEnum": "apps.socle.models.CashSession.Status",
+        "StatementSendingStatusEnum": "apps.socle.models.StatementSending.Status",
         "StatementLineStatusEnum": "apps.socle.models.StatementLine.Status",
         "BillingGroupModeEnum": "apps.socle.models.BillingGroup.Mode",
         "DocumentLanguageEnum": "apps.socle.services.languages.CHOICES",

@@ -131,6 +131,20 @@ def accounts(customer_id, establishment_id, start=None, end=None) -> list[dict]:
     return _by_currency(_entries(_customer(customer_id), hotel), start, end)
 
 
+def balances(customer_id, establishment_id, *ends) -> list[list[dict]]:
+    """Soldes non nuls par devise à chacune de ces dates ; `None` : aujourd'hui compris."""
+    hotel = Establishment.objects.get(pk=establishment_id)
+    entries = _entries(_customer(customer_id), hotel)
+    return [
+        [
+            {"currency": account["currency"], "amount": account["closing"]}
+            for account in _by_currency(entries, None, end)
+            if account["closing"]
+        ]
+        for end in ends
+    ]
+
+
 def document(customer_id, establishment_id, start=None, end=None, *, language="") -> dict:
     """Le relevé en PDF, dans la langue du client sauf choix contraire. Il n'est pas conservé :
     il se refait à tout moment depuis les pièces, qui ne changent pas."""

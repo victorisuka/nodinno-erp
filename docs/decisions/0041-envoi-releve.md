@@ -22,6 +22,6 @@
 
 | Sujet | Suite |
 |---|---|
-| Envoi groupé à toutes les sociétés, ou chaque fin de mois | à planifier si demandé |
+| Envoi groupé à toutes les sociétés | fait : 0045 |
 | Factures jointes au relevé | non : la relance les joint déjà |
 | Savoir si le client a ouvert l'e-mail | non prévu |

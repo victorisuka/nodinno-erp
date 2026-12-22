@@ -1,6 +1,7 @@
 """Envoi du relevé de compte par e-mail (décision 0041)."""
 
 import datetime
+import uuid
 from pathlib import Path
 
 import pytest
@@ -109,6 +110,90 @@ def test_a_merge_keeps_and_an_anonymisation_erases(  # noqa: F811
         customers.anonymise(keep.pk)
     assert not StatementSending.objects.exists() and not path.exists()
     refused("CLIENT_ANONYMISE", send, alpha, keep)
+
+
+def owing(tenant, **options):
+    return statement_sendings.owing(tenant.establishment.pk, **options)
+
+
+def test_only_customers_who_still_owe_are_listed(alpha):  # noqa: F811
+    paid = customers.create(kind="societe", company_name="Payé SA")
+    bill = invoice(alpha, customer=paid)
+    pay(alpha, 116, customer=paid, allocations=[{"invoice_id": bill.pk}])
+    covered = customers.create(kind="societe", company_name="Couvert SA")
+    invoice(alpha, customer=covered)
+    pay(alpha, 200, customer=covered)  # Pas encore affecté, mais il ne doit plus rien.
+    (row,) = owing(alpha)
+    assert (row["customer"], row["sent"], row["last"]) == (alpha.customer, False, None)
+    assert [(b["currency"], b["amount"]) for b in row["balances"]] == [("USD", 66)]
+    # À une date où il ne devait encore rien.
+    assert owing(alpha, end=timezone.localdate() - 400 * DAY) == []
+    today = timezone.localdate()
+    refused("PERIODE_INVALIDE", owing, alpha, start=today, end=today - DAY)
+
+
+def test_a_customer_already_served_for_the_period_is_marked(alpha):  # noqa: F811
+    today = timezone.localdate()
+    send(alpha)
+    StatementSending.objects.update(end=today - DAY)
+    (row,) = owing(alpha, start=today - 30 * DAY)
+    assert row["sent"] and row["last"].email == TO
+    assert not owing(alpha, start=today)[0]["sent"]  # Une autre période.
+    StatementSending.objects.update(status="echec")
+    (row,) = owing(alpha, start=today - 30 * DAY)
+    assert not row["sent"] and row["last"].status == "echec"
+
+
+def test_a_refusal_does_not_stop_the_others(  # noqa: F811
+    alpha,  # noqa: F811
+    monkeypatch,
+    django_capture_on_commit_callbacks,
+):
+    started = []
+    monkeypatch.setattr(
+        "apps.socle.tasks.deliver_statements.delay", lambda **options: started.append(options)
+    )
+    empty = customers.create(kind="personne", last_name="Sans pièce")
+    second = customers.create(kind="societe", company_name="Mines SARL")
+    invoice(alpha, customer=second)
+    items = [
+        {"customer_id": empty.pk, "email": TO},
+        {"customer_id": alpha.customer.pk, "email": TO},
+        {"customer_id": uuid.uuid4(), "email": TO},
+        {"customer_id": second.pk},
+        {"customer_id": second.pk, "email": "b@client.test"},
+    ]
+    with django_capture_on_commit_callbacks(execute=True):
+        results = statement_sendings.create_many(
+            alpha.establishment.pk, items, message="Bonne année"
+        )
+    codes = [r["code"] for r in results]
+    assert codes == ["RELEVE_VIDE", "", "INTROUVABLE", "EMAIL_OBLIGATOIRE", ""]
+    assert len(started) == 1  # Une seule tâche pour tout le lot.
+    assert statement_sendings.deliver() == 2
+    assert all("Bonne année" in message.body for message in outbox.outbox)
+
+
+def test_api_batch(client, alpha):  # noqa: F811
+    client.force_login(alpha.user)
+    options = {
+        "content_type": "application/json",
+        "headers": {
+            "X-Organisation-Id": str(alpha.organisation.id),
+            "X-Establishment-Id": str(alpha.establishment.pk),
+        },
+    }
+    url = "/api/v1/socle/statement-sendings"
+    (row,) = client.get(f"{url}/owing?from=2026-01-01", **options).json()
+    assert row["balances"] == [{"currency": "USD", "amount": "66.00"}]
+    item = {"customer_id": row["customer_id"], "email": TO}
+    made = client.post(url, {"items": [item]}, **options)
+    assert made.status_code == 200 and made.json()[0]["done"], made.content
+    assert client.post(url, {"items": [item]}, **options).json()[0]["code"] == "DEJA_ENVOYE"
+    assert client.post(url, {"items": [{**item, "again": True}]}, **options).json()[0]["done"]
+    assert client.post(url, {"items": [item] * 51}, **options).status_code == 400
+    assert len(client.get(url, **options).json()) == 2
+    assert client.get(f"{url}?status=echec", **options).json() == []
 
 
 def test_api(client, alpha):  # noqa: F811

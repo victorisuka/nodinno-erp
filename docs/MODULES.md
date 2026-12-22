@@ -106,7 +106,7 @@ Services exposés aux modules :
 - `services/cash_reports.py` : `report`, rapport de caisse d'une session fermée (décision 0039).
 - `services/exports.py` : `invoices`, `receipts`, `cash_sessions`, classeurs d'une période ; écrits par `core/services/spreadsheet.py` (décision 0040).
 - `services/statements.py` : relevé de compte client, `accounts` (écran) et `document` (PDF) (décision 0038).
-- `services/statement_sendings.py` : envoi du relevé par e-mail (`create`, `deliver`), tâche `redispatch_statements` chaque minute (décision 0041).
+- `services/statement_sendings.py` : envoi du relevé par e-mail (`create`, `deliver`), envoi groupé (`owing`, `create_many`), tâche `redispatch_statements` chaque minute (décisions 0041 et 0045).
 - `services/reminders.py` : relances (`overview`, `prepare`, `create`, `pause`, `resume`, `retry`),
   décision 0028 ; tâches `redispatch_reminders` (chaque minute) et `notify_due_reminders`
   (chaque jour). Tout e-mail suivi passe par `core/services/outgoing.py`.
@@ -122,7 +122,7 @@ Paramètres : `socle.payment_days` (30 par défaut), `socle.refund_approval_thre
 Numérotations : `invoice` et `credit_note` (fiscales), `payment` (`ENC-…`).
 Écrans : `/clients`, `/factures`, `/encaissements`, `/approbations`, `/modeles-documents`,
 `/moyens-paiement`, `/remboursements`, `/caisse`, `/caisses-a-valider`, `/bons-cadeaux`,
-`/rapprochement`, `/clients/doublons`, `/taxes`, `/devises`.
+`/rapprochement`, `/clients/doublons`, `/taxes`, `/devises`, `/relances`, `/releves`.
 
 ## PMS (`apps/pms`) — livré (lots P-L1 à P-L10)
 

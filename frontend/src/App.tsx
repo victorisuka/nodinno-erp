@@ -35,6 +35,7 @@ import { DuplicatesPage } from '@/features/socle/DuplicatesPage'
 import { GiftCardsPage } from '@/features/socle/GiftCardsPage'
 import { ReconciliationPage } from '@/features/socle/ReconciliationPage'
 import { RemindersPage } from '@/features/socle/RemindersPage'
+import { StatementsPage } from '@/features/socle/StatementsPage'
 import { InvoicePage } from '@/features/socle/InvoicePage'
 import { InvoicesPage } from '@/features/socle/InvoicesPage'
 import {
@@ -147,6 +148,7 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/reservations/:id', ReservationPage],
   ['/rapprochement', ReconciliationPage],
   ['/relances', RemindersPage],
+  ['/releves', StatementsPage],
   ['/clients/doublons', DuplicatesPage],
   ['/factures/:id', InvoicePage],
   ['/approbations', ApprovalsPage],

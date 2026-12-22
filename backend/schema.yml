@@ -12277,6 +12277,77 @@ paths:
               schema:
                 $ref: '#/components/schemas/BankStatementLine'
           description: ''
+  /api/v1/socle/statement-sendings:
+    get:
+      operationId: socle_statement_sendings_list
+      description: Derniers relevés envoyés, tous clients réunis, et envoi groupé.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StatementSendingRow'
+          description: ''
+    post:
+      operationId: socle_statement_sendings_create
+      description: Derniers relevés envoyés, tous clients réunis, et envoi groupé.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - socle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatementBatchInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StatementBatchInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StatementBatchInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StatementBatchResult'
+          description: ''
   /api/v1/socle/statement-sendings/{id}/pdf:
     get:
       operationId: socle_statement_sendings_pdf_retrieve
@@ -12309,6 +12380,44 @@ paths:
               schema:
                 type: string
                 format: binary
+          description: ''
+  /api/v1/socle/statement-sendings/owing:
+    get:
+      operationId: socle_statement_sendings_owing_list
+      description: Clients qui ont un solde à régler, à qui envoyer leur relevé.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - socle
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StatementOwing'
           description: ''
   /api/v1/socle/taxes:
     get:
@@ -22087,6 +22196,60 @@ components:
       - debit
       - lines
       - opening
+    StatementBatchInput:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+          nullable: true
+        end:
+          type: string
+          format: date
+          nullable: true
+        message:
+          type: string
+          maxLength: 1000
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatementBatchItemInput'
+      required:
+      - items
+    StatementBatchItemInput:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        again:
+          type: boolean
+          default: false
+      required:
+      - customer_id
+    StatementBatchResult:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        done:
+          type: boolean
+        code:
+          type: string
+        message:
+          type: string
+      required:
+      - code
+      - customer_id
+      - done
+      - message
     StatementLine:
       type: object
       properties:
@@ -22120,6 +22283,36 @@ components:
         * `non_pointe` - Open
         * `pointe` - Matched
         * `ecart` - Gap
+    StatementOwing:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+        customer_name:
+          type: string
+        email:
+          type: string
+        language:
+          type: string
+        balances:
+          type: array
+          items:
+            $ref: '#/components/schemas/Money'
+        last:
+          allOf:
+          - $ref: '#/components/schemas/StatementSending'
+          nullable: true
+        sent:
+          type: boolean
+      required:
+      - balances
+      - customer_id
+      - customer_name
+      - email
+      - language
+      - last
+      - sent
     StatementSending:
       type: object
       properties:
@@ -22184,6 +22377,50 @@ components:
         again:
           type: boolean
           default: false
+    StatementSendingRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        day:
+          type: string
+          format: date
+        start:
+          type: string
+          format: date
+          nullable: true
+        end:
+          type: string
+          format: date
+        language:
+          type: string
+          maxLength: 5
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        status:
+          $ref: '#/components/schemas/StatementSendingStatusEnum'
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        customer_id:
+          type: string
+          format: uuid
+        customer_name:
+          type: string
+      required:
+      - customer_id
+      - customer_name
+      - day
+      - email
+      - end
+      - id
+      - language
+      - status
     StatementSendingStatusEnum:
       enum:
       - en_attente

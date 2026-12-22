@@ -192,7 +192,8 @@
       "giftCards": "Bons cadeaux",
       "reconciliation": "Rapprochement",
       "duplicates": "Doublons de clients",
-      "reminders": "Relances"
+      "reminders": "Relances",
+      "statements": "Relevés de compte"
     },
     "events": "Événements publiés",
     "pms": {
@@ -1738,6 +1739,25 @@
     "showPrices": "Montrer les prix",
     "send": "Envoyer la confirmation",
     "view": "Voir le PDF"
+  },
+  "statements": {
+    "intro": "Clients qui ont un solde à régler. Chacun reçoit son relevé en PDF, dans sa langue ; rien ne part sans votre envoi.",
+    "owing_one": "À envoyer ({{count}} client)",
+    "owing_other": "À envoyer ({{count}} clients)",
+    "none": "Aucun client n'a de solde à régler à cette date.",
+    "english": "en anglais",
+    "last": "Dernier relevé le {{date}} : {{status}}",
+    "missing": "Pas d'e-mail sur sa fiche : adresse pour cet envoi",
+    "message": "Message ajouté à tous les e-mails, sans traduction (facultatif)",
+    "send_one": "Envoyer {{count}} relevé",
+    "send_other": "Envoyer {{count}} relevés",
+    "progress": "Envoi en cours : {{done}} sur {{total}}",
+    "confirm_one": "Envoyer son relevé à {{count}} client ?",
+    "confirm_other": "Envoyer leur relevé à {{count}} clients ?",
+    "queued_one": "{{count}} relevé part par e-mail. Son état s'affiche ci-dessous.",
+    "queued_other": "{{count}} relevés partent par e-mail. Leur état s'affiche ci-dessous.",
+    "failedOnly": "Seulement les envois échoués",
+    "noHistory": "Aucun relevé envoyé."
   },
   "reminders": {
     "intro": "Le logiciel prépare les lettres ; rien ne part au client sans votre envoi.",

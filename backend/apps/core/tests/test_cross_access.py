@@ -734,6 +734,8 @@ CLIENT_ROUTES = {
         "customer",
         {"get": None, "post": {"email": "client@example.test"}},
     ),
+    "socle-statement-sendings": (None, {"get": None, "post": None}),
+    "socle-statement-owing": (None, {"get": None}),
     "socle-statement-sending-pdf": (STATEMENT_SENDING, {"get": None}),
     "socle-overdue": (None, {"get": None}),
     "socle-reminder-list": (None, {"get": None, "post": None}),

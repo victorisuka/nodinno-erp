@@ -12,11 +12,12 @@ from django.db import transaction
 
 from apps.core.context import current
 from apps.core.errors_identity import Refused
+from apps.core.models import Establishment
 from apps.core.services import audit, events, files, outgoing
 
 from .. import pdf
-from ..models import Customer, StatementSending
-from . import customers, languages, statements
+from ..models import Customer, Invoice, StatementSending
+from . import customers, languages, payments, reminders, statements
 
 
 def create(
@@ -29,7 +30,9 @@ def create(
     message="",
     language="",
     again=False,
+    soon=True,
 ) -> StatementSending:
+    """`soon=False` : un envoi groupé lance la tâche une seule fois, à la fin."""
     with transaction.atomic():
         customer = Customer.objects.select_for_update().get(pk=customers.resolve(customer_id).pk)
         if customer.status == Customer.Status.ANONYMISED:
@@ -84,8 +87,78 @@ def create(
             },
         )
         _announce(sending)
-        _deliver_soon()
+        if soon:
+            _deliver_soon()
     return sending
+
+
+def owing(establishment_id, start=None, end=None) -> list[dict]:
+    """Clients qui doivent à la date de fin et doivent encore aujourd'hui, avec leur dernier envoi.
+
+    `sent` : un relevé de cette période est déjà parti ; l'écran ne le propose pas une autre fois.
+    """
+    hotel = Establishment.objects.get(pk=establishment_id)
+    if start and end and start > end:
+        raise Refused("La période est inversée.", code="PERIODE_INVALIDE")
+    ids = Invoice.objects.filter(
+        establishment=hotel, kind=Invoice.Kind.INVOICE, status__in=payments.DUE
+    ).values("customer_id")
+    found = Customer.objects.filter(pk__in=ids, walk_in_establishment=None).exclude(
+        status=Customer.Status.ANONYMISED
+    )
+    past = StatementSending.objects.filter(establishment=hotel, customer__in=found)
+    last = {
+        row.customer_id: row
+        for row in past.order_by("customer_id", "-created_at").distinct("customer_id")
+    }
+    since = start or end or reminders.today(establishment_id)
+    sent = set(
+        past.filter(end__gte=since)
+        .exclude(status=outgoing.FAILED)
+        .values_list("customer_id", flat=True)
+    )
+    result = []
+    for customer in found:
+        then, now = statements.balances(customer.pk, hotel.pk, end, None)
+        if not all(any(b["amount"] > 0 for b in rows) for rows in (then, now)):
+            continue  # Soldé depuis, ou couvert par un crédit : rien à lui réclamer.
+        result.append(
+            {
+                "customer": customer,
+                "email": customers.email_of(customer),
+                "language": languages.of(customer, hotel),
+                "balances": then,
+                "last": last.get(customer.pk),
+                "sent": customer.pk in sent,
+            }
+        )
+    return sorted(result, key=lambda row: row["customer"].display_name.casefold())
+
+
+def create_many(establishment_id, items, *, start=None, end=None, message="") -> list[dict]:
+    """Un relevé par client ; un refus n'empêche pas les autres de partir."""
+    results = []
+    for item in items:
+        result = {"customer_id": item["customer_id"], "done": True, "code": "", "message": ""}
+        try:
+            create(
+                item["customer_id"],
+                establishment_id,
+                start=start,
+                end=end,
+                message=message,
+                email=item.get("email", ""),
+                again=item.get("again", False),
+                soon=False,
+            )
+        except Refused as error:
+            result.update(done=False, code=error.detail.code, message=str(error.detail))
+        except Customer.DoesNotExist:
+            result.update(done=False, code="INTROUVABLE", message="Client introuvable.")
+        results.append(result)
+    if any(result["done"] for result in results):
+        _deliver_soon()
+    return results
 
 
 def _announce(sending) -> None:

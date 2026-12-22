@@ -8,6 +8,7 @@ from . import payment_views as cash
 from . import reconciliation_views as matching
 from . import reminder_views as reminder
 from . import settings_views as config
+from . import statement_views as sendings
 from . import views
 
 urlpatterns = [
@@ -123,6 +124,12 @@ urlpatterns = [
         "customers/<uuid:pk>/statement/sendings",
         cash.CustomerStatementSendingView.as_view(),
         name="socle-customer-statement-sendings",
+    ),
+    path("statement-sendings", sendings.SendingListView.as_view(), name="socle-statement-sendings"),
+    path(
+        "statement-sendings/owing",
+        sendings.OwingView.as_view(),
+        name="socle-statement-owing",
     ),
     path(
         "statement-sendings/<uuid:pk>/pdf",

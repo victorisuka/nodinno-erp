@@ -28,6 +28,7 @@ const LOOK: Record<string, [IconName, string?]> = {
   '/clients/doublons': ['group', 'customers'],
   '/bons-cadeaux': ['gift', 'customers'],
   '/factures': ['invoice', 'billing'],
+  '/releves': ['document', 'billing'],
   '/relances': ['mail', 'billing'],
   '/approbations': ['check', 'billing'],
   '/caisse': ['register', 'money'],

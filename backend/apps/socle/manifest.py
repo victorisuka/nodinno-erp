@@ -66,6 +66,7 @@ MANIFEST = Manifest(
         Menu("menu.socle.giftCards", "/bons-cadeaux", "gift_card.manage", 40),
         Menu("menu.socle.reconciliation", "/rapprochement", "payment.reconcile", 45),
         Menu("menu.socle.reminders", "/relances", "reminder.send", 27),
+        Menu("menu.socle.statements", "/releves", "reminder.send", 26),
         Menu("menu.socle.duplicates", "/clients/doublons", "customer.merge", 15),
         Menu("menu.socle.templates", "/modeles-documents", "document_template.manage", 70),
         Menu("menu.socle.taxes", "/taxes", "tax.manage", 80),

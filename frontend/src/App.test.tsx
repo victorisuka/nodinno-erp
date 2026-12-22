@@ -804,3 +804,42 @@ test('le logo d’un établissement se choisit, se voit et se retire', async () 
   fireEvent.click(screen.getByRole('button', { name: 'Retirer le logo' }))
   expect(await screen.findByText('Aucun logo.')).toBeTruthy()
 })
+
+test('les relevés partent en une fois, sauf aux clients déjà servis ou sans adresse', async () => {
+  const here = {
+    ...context(),
+    establishment: { id: 'e1', permissions: ['reminder.send'], modules: { socle: 'actif' } },
+  }
+  const last = { id: 's1', day: '2030-01-31', start: null, end: '2030-01-31', language: 'fr', email: 'b@example.test', status: 'envoye', sent_at: null }
+  const client = (id: string, name: string, more = {}) => ({
+    customer_id: id, customer_name: name, email: `${id}@example.test`, language: 'fr', balances: [{ currency: 'USD', amount: '300.00' }], last: null, sent: false, ...more,
+  })
+  open('/releves', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context()],
+    'GET /api/v1/me/context @e1': [200, here],
+    'GET /api/v1/socle/statement-sendings/owing? @e1': [200, [
+      client('a', 'Mines SA'), client('b', 'ONG Santé', { last, sent: true }), client('c', 'Sans adresse', { email: '' }), client('d', 'Autre SA'),
+    ]],
+    'GET /api/v1/socle/statement-sendings @e1': [200, [{ ...last, customer_id: 'b', customer_name: 'ONG Santé' }]],
+    'POST /api/v1/socle/statement-sendings @e1': [200, [
+      { customer_id: 'a', done: true, code: '', message: '' },
+      { customer_id: 'c', done: false, code: 'RELEVE_VIDE', message: 'Aucun mouvement.' },
+    ]],
+  })
+  fireEvent.change(await screen.findByLabelText('Établissement actif'), { target: { value: 'e1' } })
+  fireEvent.change(await screen.findByLabelText('Depuis le'), { target: { value: '' } })
+  const box = (name: string) => screen.getByRole('checkbox', { name }) as HTMLInputElement
+  await screen.findByRole('checkbox', { name: 'Mines SA' })
+  expect([box('Mines SA').checked, box('ONG Santé').checked, box('Sans adresse').disabled]).toEqual([true, false, true])
+  fireEvent.change(screen.getByLabelText(/Pas d'e-mail/), { target: { value: 'c@example.test' } })
+  fireEvent.click(box('Autre SA'))
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Envoyer 2 relevés' }))
+  expect(await screen.findByText('Sans adresse : Aucun mouvement.')).toBeTruthy()
+  expect(screen.getByText(/^1 relevé part par e-mail/)).toBeTruthy()
+  const sent = vi.mocked(fetch).mock.calls.find(([, init]) => init?.method === 'POST')
+  expect(JSON.parse(String(sent?.[1]?.body)).items).toEqual([
+    { customer_id: 'a', email: 'a@example.test', again: false }, { customer_id: 'c', email: 'c@example.test', again: false },
+  ])
+})

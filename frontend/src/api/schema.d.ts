@@ -5749,6 +5749,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/socle/statement-sendings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Derniers relevés envoyés, tous clients réunis, et envoi groupé. */
+        get: operations["socle_statement_sendings_list"];
+        put?: never;
+        /** @description Derniers relevés envoyés, tous clients réunis, et envoi groupé. */
+        post: operations["socle_statement_sendings_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/socle/statement-sendings/{id}/pdf": {
         parameters: {
             query?: never;
@@ -5758,6 +5776,23 @@ export interface paths {
         };
         /** @description Le relevé tel que le client l'a reçu. */
         get: operations["socle_statement_sendings_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/socle/statement-sendings/owing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Clients qui ont un solde à régler, à qui envoyer leur relevé. */
+        get: operations["socle_statement_sendings_owing_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9801,6 +9836,28 @@ export interface components {
             closing: string;
             lines: components["schemas"]["StatementLine"][];
         };
+        StatementBatchInput: {
+            /** Format: date */
+            start?: string | null;
+            /** Format: date */
+            end?: string | null;
+            message?: string;
+            items: components["schemas"]["StatementBatchItemInput"][];
+        };
+        StatementBatchItemInput: {
+            /** Format: uuid */
+            customer_id: string;
+            email?: string;
+            /** @default false */
+            again: boolean;
+        };
+        StatementBatchResult: {
+            /** Format: uuid */
+            customer_id: string;
+            done: boolean;
+            code: string;
+            message: string;
+        };
         StatementLine: {
             /** Format: date */
             date: string;
@@ -9817,6 +9874,16 @@ export interface components {
          * @enum {string}
          */
         StatementLineStatusEnum: "non_pointe" | "pointe" | "ecart";
+        StatementOwing: {
+            /** Format: uuid */
+            customer_id: string;
+            customer_name: string;
+            email: string;
+            language: string;
+            balances: components["schemas"]["Money"][];
+            last: components["schemas"]["StatementSending"] | null;
+            sent: boolean;
+        };
         StatementSending: {
             /** Format: uuid */
             readonly id: string;
@@ -9843,6 +9910,25 @@ export interface components {
             message?: string;
             /** @default false */
             again: boolean;
+        };
+        StatementSendingRow: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: date */
+            day: string;
+            /** Format: date */
+            start?: string | null;
+            /** Format: date */
+            end: string;
+            language: string;
+            /** Format: email */
+            email: string;
+            status: components["schemas"]["StatementSendingStatusEnum"];
+            /** Format: date-time */
+            sent_at?: string | null;
+            /** Format: uuid */
+            customer_id: string;
+            customer_name: string;
         };
         /**
          * @description * `en_attente` - Pending
@@ -10788,6 +10874,13 @@ export interface operations {
                 content: {
                     "image/png": string;
                 };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -18608,6 +18701,58 @@ export interface operations {
             };
         };
     };
+    socle_statement_sendings_list: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementSendingRow"][];
+                };
+            };
+        };
+    };
+    socle_statement_sendings_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatementBatchInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["StatementBatchInput"];
+                "multipart/form-data": components["schemas"]["StatementBatchInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementBatchResult"][];
+                };
+            };
+        };
+    };
     socle_statement_sendings_pdf_retrieve: {
         parameters: {
             query?: never;
@@ -18628,6 +18773,31 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": string;
+                };
+            };
+        };
+    };
+    socle_statement_sendings_owing_list: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementOwing"][];
                 };
             };
         };
