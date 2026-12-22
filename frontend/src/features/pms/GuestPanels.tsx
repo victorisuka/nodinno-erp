@@ -64,6 +64,9 @@ export function PreRegistrationPanel({ reservation: r }: { reservation: Reservat
       {current && (
         <p className="text-sm">
           {t(`preRegistration.statuses.${current.status}`)}{current.email && ` · ${current.email}`}
+          {current.automatic && ` · ${t('preRegistration.automatic')}`}
+          {current.sent_at && ` · ${new Date(current.sent_at).toLocaleString()}`}
+          {current.status === 'en_attente' && !!current.attempts && ` · ${t('confirmation.attempts', { count: current.attempts })}`}
         </p>
       )}
       {received && canHere('stay.check_in') && canHere('customer.sensitive') && (

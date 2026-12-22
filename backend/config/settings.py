@@ -102,6 +102,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.pms.tasks.redispatch_confirmations",
         "schedule": 60.0,
     },
+    "pms-send-pre-registrations": {
+        "task": "apps.pms.tasks.send_pre_registrations",
+        "schedule": 300.0,
+    },
     "pms-purge-pre-registrations": {
         "task": "apps.pms.tasks.purge_pre_registrations",
         "schedule": 86400.0,

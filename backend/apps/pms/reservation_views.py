@@ -73,6 +73,9 @@ class PreRegistrationSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     status = serializers.CharField()
     email = serializers.CharField()
+    automatic = serializers.BooleanField()
+    attempts = serializers.IntegerField()
+    sent_at = serializers.DateTimeField(allow_null=True)
     expires_at = serializers.DateTimeField()
     submitted_at = serializers.DateTimeField(allow_null=True)
 

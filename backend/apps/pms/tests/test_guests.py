@@ -2,6 +2,7 @@
 
 import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 from django.conf import settings
@@ -10,8 +11,9 @@ from django.db import connection
 from django.utils import timezone
 
 from apps.core.context import tenant_context
+from apps.core.manifest import ESTABLISHMENT_LEVEL
 from apps.core.models import AuditLog, Membership, Notification, Role
-from apps.core.services import modules, rights, roles
+from apps.core.services import modules, outgoing, parameters, rights, roles
 from apps.pms.models import Confirmation, Folio, LostItem, PreRegistration, Reservation, WatchEntry
 from apps.pms.services import (
     confirmations,
@@ -22,6 +24,7 @@ from apps.pms.services import (
     stays,
     vigilance,
 )
+from apps.pms.tasks import send_pre_registrations
 from apps.socle.services import customers, payments
 
 from .test_housekeeping import maid
@@ -309,6 +312,132 @@ def test_the_link_is_mailed_once_the_transaction_holds(h, django_capture_on_comm
     assert row.email == "client@alpha.test"
     sent = [m for m in outbox.outbox if m.to == [row.email]]
     assert len(sent) == 1 and "/pre-enregistrement/" in sent[0].body
+
+
+# Envoi automatique (décision 0034).
+
+
+@pytest.fixture
+def auto(h, monkeypatch):
+    """Réglage à 3 jours, à midi, avec une adresse pour chaque envoi."""
+    parameters.update(
+        ESTABLISHMENT_LEVEL,
+        values={"pms.pre_registration_days": 3},
+        establishment=h["tenant"].establishment,
+    )
+    noon = timezone.now().astimezone(ZoneInfo(h["tenant"].establishment.timezone or "UTC"))
+    noon = noon.replace(hour=12, minute=0)
+
+    def run(hour=12):
+        queued = pre_registration.schedule(noon.replace(hour=hour))
+        return queued, pre_registration.deliver()
+
+    return run
+
+
+def test_nothing_leaves_without_the_setting(h):
+    book(h, offset=1)
+    assert pre_registration.schedule() == 0
+    assert not PreRegistration.objects.exists()
+
+
+def test_the_link_leaves_alone_once_and_works(client, h, auto):
+    reservation = book(h, offset=3)
+    assert auto(hour=3) == (0, 0)  # Pas la nuit.
+    assert auto() == (1, 1)
+    assert auto() == (0, 0)
+    row = PreRegistration.objects.get()
+    assert (row.status, row.automatic, row.email) == ("envoye", True, "client@alpha.test")
+    assert row.sent_at and row.reservation == reservation
+    (message,) = outbox.outbox
+    token = message.body.split("/pre-enregistrement/")[1].split()[0]
+    assert token not in str(PreRegistration.objects.values().get())
+    assert public(client, token, FORM).status_code == 204
+
+
+def test_only_expected_guests_are_written_to(h, auto):
+    book(h, offset=0)  # Arrive aujourd'hui : déjà à la réception.
+    book(h, offset=4)
+    book(h, offset=1, option_expires_at=timezone.now() + DAY)
+    assert auto() == (0, 0)
+
+
+def test_a_guest_with_several_rooms_gets_one_link(h, auto):
+    book(h, offset=2)
+    book(h, offset=2)
+    assert auto() == (1, 1)
+
+
+def test_a_known_identity_or_a_manual_link_stops_the_automatic_one(h, auto):
+    reservation = book(h, offset=2)
+    pre_registration.send(reservation.pk)
+    assert auto() == (0, 0)
+    book(h, offset=3)
+    identify(h)
+    assert auto() == (0, 0)
+
+
+def test_a_watched_guest_waits_for_the_decision(h, auto):
+    watch(h)
+    reservation = book(h, offset=2)
+    assert auto() == (0, 0)
+    vigilance.decide(reservation.pk, accepted=True, comment="Vu")
+    assert auto() == (1, 1)
+
+
+def test_no_address_no_link_and_a_module_switched_off_is_silent(h, auto):
+    guest = customers.create(kind="personne", first_name="Awa", last_name="Diallo")
+    reservations.set_guest(book(h, offset=2).pk, guest)
+    assert auto() == (0, 0)
+    book(h, offset=1)
+    modules.read_only(h["eid"], "pms")
+    assert auto() == (0, 0)
+
+
+def test_what_changed_since_the_queue_is_respected(h, auto):
+    first, second = book(h, offset=2), book(h, offset=3)
+    noon = timezone.now().replace(hour=11)
+    assert pre_registration.schedule(noon) == 2
+    guest = customers.create(
+        kind="personne",
+        first_name="Awa",
+        last_name="Diallo",
+        contacts=[{"channel": "email", "value": "awa@example.test"}],
+    )
+    reservations.set_guest(first.pk, guest)
+    reservations.cancel(second.pk, reason="x", held=held(h))
+    assert pre_registration.deliver() == 1
+    assert [m.to for m in outbox.outbox] == [["awa@example.test"]]
+    assert PreRegistration.objects.get(reservation=second).status == "clos"
+    assert not Notification.objects.filter(kind="pre_registration.failed").exists()
+
+
+def test_a_refused_address_is_retried_then_reported(h, auto, settings, monkeypatch):
+    reservation = book(h, offset=3)
+    working, settings.EMAIL_BACKEND = (
+        settings.EMAIL_BACKEND,
+        "apps.pms.tests.test_confirmations.Broken",
+    )
+    assert auto() == (1, 0)
+    for _ in outgoing.DELAYS:
+        row = PreRegistration.objects.get()
+        assert row.status == "en_attente"
+        monkeypatch.setattr(timezone, "now", lambda clock=row.next_attempt_at: clock)
+        pre_registration.deliver()
+    monkeypatch.undo()
+    assert PreRegistration.objects.get().status == "echec"
+    assert Notification.objects.filter(kind="pre_registration.failed").exists()
+    assert auto() == (0, 0)
+    settings.EMAIL_BACKEND = working
+    row, _url = pre_registration.send(reservation.pk, email="bon@example.test")
+    assert row.status == "envoye"
+    assert PreRegistration.objects.exclude(pk=row.pk).get().status == "clos"
+
+
+def test_the_task_covers_every_organisation(h, auto):
+    book(h, offset=2)
+    pre_registration.schedule(timezone.now().replace(hour=11))
+    assert send_pre_registrations() == 1
 
 
 # Fusion et anonymisation de clients.

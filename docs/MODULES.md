@@ -153,17 +153,17 @@ par la clôture) ; `services/closing.py` (`checks`, `close`, `figures`, `period`
 `services/credit.py` (`situation`, `check`, `covers`), `services/groups.py` (`create`, `add_rooms`,
 `set_rooming`, `cancel_rooms`, `check_in_batch`), `services/waitlist.py` (`add`, `scan`,
 `convert`), `services/vigilance.py` (`add`, `state`, `decide`, `check_arrival`),
-`services/lost_items.py`, `services/pre_registration.py` (`send`, `submit`, `approve`, `purge`),
+`services/lost_items.py`, `services/pre_registration.py` (`send`, `schedule`, `deliver`, `submit`, `approve`, `purge`),
 `services/guests.py` (fusion et anonymisation d'un client), `services/health.py` (consignes de santé, décision
 0029 : `instructions` pour le personnel, `reveal` journalisé), `services/confirmations.py`
 (`produce`, `send`, `retry`, `deliver`), `services/registration.py` (fiche d'enregistrement à
 signer, décision 0031) et `pdf.py` ; tâches `redispatch_confirmations` (chaque
-minute), `purge_pre_registrations`
+minute), `send_pre_registrations` (toutes les cinq minutes, décision 0034), `purge_pre_registrations`
 (chaque jour), `expire_options` (chaque minute) et `remind_late_closures` (chaque heure) ; tâche `expire_options` chaque minute.
 Permissions : `reservation.*`, `room.view/create/edit/block`, `rate.manage`,
 `stay.check_in/check_out`. Désactivation bloquée par les séjours en cours et réservations à
 venir (`blockers`). Le module fictif `demo` a été retiré (décision 0019). Paramètres : `pms.check_in_time`, `pms.check_out_time`,
-`pms.overbooking_rooms`, `pms.identity_required`, `pms.early_check_in_percent`,
+`pms.overbooking_rooms`, `pms.identity_required`, `pms.pre_registration_days`, `pms.early_check_in_percent`,
 `pms.late_check_out_percent`, `pms.inspection_required`, `pms.commission_basis`. Numérotations : `reservation`
 (`RES-…`) et `reservation_group` (`GRP-…`). Lecteur de `credit_note.issued` (commissions).
 Écrans : `/types-chambres`, `/chambres`, `/chambres/:id`, `/tarifs`, `/prix`,

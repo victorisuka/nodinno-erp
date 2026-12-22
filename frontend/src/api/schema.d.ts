@@ -8619,6 +8619,10 @@ export interface components {
             id: string;
             status: string;
             email: string;
+            automatic: boolean;
+            attempts: number;
+            /** Format: date-time */
+            sent_at: string | null;
             /** Format: date-time */
             expires_at: string;
             /** Format: date-time */

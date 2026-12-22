@@ -223,7 +223,7 @@ Contraintes notables :
 | `pms_waitlistentry` | Client en attente d'un type complet : dates, personnes, dernière alerte | → establishment, → socle_customer, → roomtype, → reservation |
 | `pms_watchentry` / `pms_watchdecision` | Client signalé et motif ; décision d'un responsable sur une arrivée | → socle_customer ; → reservation |
 | `pms_lostitem` | Objet trouvé : lieu, rangement, état, restitution | → establishment, → room, → reservation |
-| `pms_preregistration` | Lien envoyé au client : empreinte du jeton, échéance, saisie chiffrée ; lisible sans organisation par le seul jeton (`token_select`) | → reservation |
+| `pms_preregistration` | Lien envoyé au client : empreinte du jeton, échéance, état et essais de l'envoi automatique, saisie chiffrée ; lisible sans organisation par le seul jeton (`token_select`) | → reservation |
 | `pms_confirmation` | Confirmation : contenu figé, document, destinataire, état et essais d'envoi ; `customer` : personne nommée | → reservation, → socle_customer, → storedfile |
 | `pms_healthnote` | Consigne de santé : détail chiffré, consigne pratique | → socle_customer |
 | `pms_closure` | Journée clôturée : jour, rapport figé, avertissements, par qui | → establishment |

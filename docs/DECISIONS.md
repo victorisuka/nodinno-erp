@@ -44,6 +44,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0031](decisions/0031-pms-fiche-enregistrement.md) | PMS : fiche d'enregistrement à signer | A4 bilingue, produite à la demande et jamais conservée ; cases inconnues à remplir à la main ; conformité au formulaire de la RDC à valider |
 | [0032](decisions/0032-pms-ajout-chambres-groupe.md) | PMS : ajouter des chambres à un groupe | Toutes ou aucune ; source, option et facturation du groupe ; plafond contrôlé sur tout le groupe à venir |
 | [0033](decisions/0033-systeme-visuel.md) | Système visuel et tableau de bord | Identité tirée du logo, navigation latérale, tableau de bord sur données réelles, format de date réglé enfin appliqué |
+| [0034](decisions/0034-pms-envoi-auto-preenregistrement.md) | PMS : envoi automatique du pré-enregistrement | Désactivé par défaut ; délai réglé par l'hôtel ; un seul lien par client et par jour ; jamais la nuit ni à un client signalé ; échec affiché |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

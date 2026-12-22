@@ -46,4 +46,4 @@
 | Consignes de santé à accès restreint ; le formulaire public demande de ne pas en saisir | EF-PMS-37, fait : décision 0029 |
 | Relances des factures de société | 9.2, fait : décision 0028 |
 | Consultation hors ligne en lecture seule | 16.3 |
-| Envoi automatique du lien de pré-enregistrement | 6.10 |
+| Envoi automatique du lien de pré-enregistrement | 6.10, fait : décision 0034 |

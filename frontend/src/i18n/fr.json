@@ -336,6 +336,7 @@
     "checkOutTime": "Heure normale de départ",
     "overbookingRooms": "Sur-réservation : chambres vendables au-delà de la capacité (0 = désactivée)",
     "identityRequired": "Exiger une pièce d'identité du client à l'arrivée",
+    "preRegistrationDays": "Pré-enregistrement : jours avant l'arrivée où le lien est envoyé seul au client (0 = jamais)",
     "earlyCheckInPercent": "Supplément d’arrivée anticipée (pourcentage de la nuit, 0 = aucun)",
     "lateCheckOutPercent": "Supplément de départ tardif (pourcentage de la nuit, 0 = aucun)",
     "inspectionRequired": "Contrôle des chambres par la gouvernante avant attribution",
@@ -370,6 +371,7 @@
       "waitlist.available": "Une chambre {{type}} s'est libérée du {{arrival}} au {{departure}} : un client est en liste d'attente.",
       "watchlist.booking": "La réservation {{number}} (arrivée le {{arrival}}) concerne un client signalé : votre décision est attendue.",
       "pre_registration.received": "Le client de la réservation {{number}} a rempli son pré-enregistrement : à vérifier.",
+      "pre_registration.failed": "Le lien de pré-enregistrement de la réservation {{number}} n'a pas pu être envoyé : vérifiez l'e-mail du client.",
       "reminder.due": "Factures échues ({{establishment}}) : {{count}} client(s) à relancer."
     }
   },
@@ -1581,12 +1583,15 @@
     "privacy": "Ces informations servent à votre enregistrement. Votre saisie est chiffrée, vue seulement par la réception, puis effacée après vérification. N'indiquez pas ici d'information de santé : parlez-en à la réception.",
     "panel": "Pré-enregistrement",
     "statuses": {
+      "en_attente": "Envoi du lien en cours",
+      "echec": "Le lien n'a pas pu être envoyé : vérifiez l'e-mail du client",
       "envoye": "Lien envoyé, en attente du client",
       "recu": "Fiche reçue, à vérifier",
       "valide": "Fiche vérifiée",
       "refuse": "Fiche refusée",
       "clos": "Lien fermé"
     },
+    "automatic": "envoi automatique",
     "check": "Vérifier la fiche",
     "send": "Envoyer le lien",
     "resend": "Envoyer un nouveau lien",

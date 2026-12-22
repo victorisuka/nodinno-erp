@@ -174,6 +174,18 @@ MANIFEST = Manifest(
             True,
             (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
         ),
+        # Pré-enregistrement (6.10) : jours avant l'arrivée où le lien part seul ; 0 = l'hôtel
+        # n'écrit au client que si la réception le demande.
+        Setting(
+            "pms.pre_registration_days",
+            PMS,
+            "settings.preRegistrationDays",
+            "integer",
+            0,
+            (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+            minimum=0,
+            maximum=30,
+        ),
     ),
     sequences=(
         SequenceType("reservation", PMS, "sequences.reservation", "RES-{ETB}-{YYYY}-{N}", 6),

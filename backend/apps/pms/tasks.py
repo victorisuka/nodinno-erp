@@ -58,6 +58,26 @@ def purge_pre_registrations() -> int:
     return purged
 
 
+@shared_task
+def send_pre_registrations() -> int:
+    """Toutes les cinq minutes : liens de pré-enregistrement dus avant l'arrivée (0034)."""
+    from apps.core.context import platform_context, tenant_context
+    from apps.core.models import Organisation
+
+    from .services import pre_registration
+
+    with platform_context(None):
+        organisation_ids = list(Organisation.objects.values_list("id", flat=True))
+    sent = 0
+    for organisation_id in organisation_ids:
+        with tenant_context(organisation_id=organisation_id):
+            pre_registration.schedule()
+        # Autre transaction : les réservations ne restent pas verrouillées pendant l'envoi.
+        with tenant_context(organisation_id=organisation_id):
+            sent += pre_registration.deliver()
+    return sent
+
+
 @shared_task(base=TenantTask)
 def deliver_confirmations() -> int:
     """Envoie les confirmations dues de l'organisation (6.2)."""

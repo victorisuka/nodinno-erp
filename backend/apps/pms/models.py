@@ -1016,6 +1016,9 @@ class PreRegistration(TenantModel):
     """Lien envoyé au client avant l'arrivée (6.10) ; seule l'empreinte du jeton est gardée."""
 
     class Status(models.TextChoices):
+        # En attente et échec : seulement pour l'envoi automatique, suivi et rejoué.
+        PENDING = "en_attente"
+        FAILED = "echec"
         SENT = "envoye"
         SUBMITTED = "recu"
         APPROVED = "valide"
@@ -1028,7 +1031,11 @@ class PreRegistration(TenantModel):
     token_hash = models.CharField(max_length=64, unique=True)
     expires_at = models.DateTimeField()
     email = models.EmailField(blank=True)
+    automatic = models.BooleanField(default=False)
     status = models.CharField(max_length=20, choices=Status, default=Status.SENT)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
     submitted_at = models.DateTimeField(null=True, blank=True)
     # Saisie du client chiffrée, effacée dès qu'elle est traitée.
     payload_encrypted = models.TextField(blank=True)
@@ -1039,9 +1046,16 @@ class PreRegistration(TenantModel):
             models.UniqueConstraint(fields=["organisation", "id"], name="pre_registration_org_id"),
             models.UniqueConstraint(
                 fields=["organisation", "reservation"],
-                condition=models.Q(status__in=["envoye", "recu"]),
+                condition=models.Q(status__in=["en_attente", "envoye", "recu"]),
                 name="pre_registration_open",
             ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "next_attempt_at"],
+                condition=models.Q(status="en_attente"),
+                name="pre_registration_due",
+            )
         ]
 
     def __str__(self):

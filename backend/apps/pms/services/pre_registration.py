@@ -3,6 +3,9 @@
 Le client n'a pas de compte : il présente un jeton, dont seule l'empreinte est gardée. La
 page publique ne montre que l'hôtel, les dates et le type ; elle ne relit jamais ce qui a été
 saisi. La saisie, chiffrée, ne modifie rien : la réception la vérifie, puis elle est effacée.
+
+Le lien part à la demande de la réception, ou seul avant l'arrivée si l'hôtel le règle
+(`pms.pre_registration_days`, décision 0034).
 """
 
 import datetime
@@ -13,21 +16,58 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
-from apps.core.context import lookup, tenant_context
+from apps.core.context import current, lookup, tenant_context
 from apps.core.errors_identity import InvalidLink, Refused
 from apps.core.models import Establishment, Organisation
-from apps.core.services import audit, events, mail, mfa, modules, notifications
+from apps.core.services import (
+    audit,
+    events,
+    mail,
+    mfa,
+    modules,
+    notifications,
+    outgoing,
+    parameters,
+)
 from apps.core.services.tokens import digest, new_token
 from apps.socle.models import Customer
 from apps.socle.services import customers
 
 from ..models import PreRegistration, Reservation
-from . import rooms
+from . import rooms, vigilance
 
 Status = PreRegistration.Status
 OPEN = (Status.SENT, Status.SUBMITTED)
 EXPECTED = (Reservation.Status.OPTION, Reservation.Status.CONFIRMED)
+RUNNING = (Organisation.Status.ACTIVE, Organisation.Status.SETUP)
 KEEP = datetime.timedelta(days=30)
+# Un message automatique ne part pas la nuit, à l'heure de l'hôtel.
+HOURS = range(8, 20)
+# Un client signalé attend la décision du responsable avant qu'on lui écrive.
+VIGILANCE_OK = (vigilance.NONE, vigilance.ACCEPTED)
+
+
+def _expiry(reservation) -> datetime.datetime:
+    """Valable jusqu'à la fin du jour d'arrivée, à l'heure de l'hôtel."""
+    zone = ZoneInfo(reservation.establishment.timezone or "UTC")
+    end = reservation.arrival + datetime.timedelta(days=1)
+    return datetime.datetime.combine(end, datetime.time.min, tzinfo=zone)
+
+
+def _url(token) -> str:
+    return f"{settings.FRONTEND_URL}/pre-enregistrement/{token}"
+
+
+def _mail(reservation, url) -> tuple[str, str]:
+    customer, hotel = reservation.customer, reservation.establishment
+    return (
+        f"{hotel.name} : préparez votre arrivée",
+        f"Bonjour {customer.first_name or customer.last_name},\n\n"
+        f"Votre séjour à {hotel.name} commence le {reservation.arrival:%d/%m/%Y}.\n"
+        "Pour gagner du temps à la réception, vous pouvez remplir votre fiche à "
+        f"l'avance :\n{url}\n\n"
+        "Ce lien est personnel et valable jusqu'au jour de votre arrivée.\n",
+    )
 
 
 def send(reservation_id, *, email="") -> tuple[PreRegistration, str]:
@@ -46,33 +86,133 @@ def send(reservation_id, *, email="") -> tuple[PreRegistration, str]:
             raise Refused(
                 "Une saisie attend déjà votre vérification.", code="PRE_ENREGISTREMENT_RECU"
             )
-        reservation.pre_registrations.filter(status__in=OPEN).update(status=Status.CLOSED)
-        establishment = reservation.establishment
-        zone = ZoneInfo(establishment.timezone or "UTC")
+        reservation.pre_registrations.filter(
+            status__in=(*OPEN, Status.PENDING, Status.FAILED)
+        ).update(status=Status.CLOSED, next_attempt_at=None)
         token, token_hash = new_token()
         row = PreRegistration.objects.create(
             reservation=reservation,
             token_hash=token_hash,
-            # Valable jusqu'à la fin du jour d'arrivée, à l'heure de l'hôtel.
-            expires_at=datetime.datetime.combine(
-                reservation.arrival + datetime.timedelta(days=1), datetime.time.min, tzinfo=zone
-            ),
+            expires_at=_expiry(reservation),
             email=(email or "").strip() or customers.email_of(customer),
         )
-        url = f"{settings.FRONTEND_URL}/pre-enregistrement/{token}"
+        url = _url(token)
         if row.email:
-            mail.message(
-                row.email,
-                f"{establishment.name} : préparez votre arrivée",
-                f"Bonjour {customer.first_name or customer.last_name},\n\n"
-                f"Votre séjour à {establishment.name} commence le {reservation.arrival:%d/%m/%Y}.\n"
-                "Pour gagner du temps à la réception, vous pouvez remplir votre fiche à "
-                f"l'avance :\n{url}\n\n"
-                "Ce lien est personnel et valable jusqu'au jour de votre arrivée.\n",
-            )
+            mail.message(row.email, *_mail(reservation, url))
         audit.record("pre_registration.send", reservation, after={"by_email": bool(row.email)})
         events.emit("reservation.changed", payload={"reservation_id": str(reservation.pk)})
     return row, url
+
+
+# Envoi automatique avant l'arrivée.
+
+
+def _wanted(reservation, today, last) -> bool:
+    """Le client n'a encore rien reçu ni donné, et rien ne s'oppose à lui écrire."""
+    customer = reservation.customer
+    return (
+        reservation.status == Reservation.Status.CONFIRMED
+        and today < reservation.arrival <= last
+        and customer.kind == Customer.Kind.PERSON
+        and bool(customers.email_of(customer))
+        and not customers.has_identity(customer.pk)
+        # Déjà un lien, même fermé : la réception a pris la main. Un client qui a réservé
+        # plusieurs chambres pour le même jour n'en reçoit qu'un.
+        and not PreRegistration.objects.filter(
+            reservation__customer=customer,
+            reservation__establishment_id=reservation.establishment_id,
+            reservation__arrival=reservation.arrival,
+        ).exists()
+        and vigilance.state(reservation) in VIGILANCE_OK
+    )
+
+
+def schedule(now=None) -> int:
+    """Met à l'envoi les liens dus dans l'organisation du contexte. Sans réglage, rien ne part."""
+    now = now or timezone.now()
+    organisation = Organisation.objects.filter(pk=current().organisation_id).first()
+    if organisation is None or organisation.status not in RUNNING:
+        return 0
+    situation, queued = modules.situation(fresh=True), 0
+    for hotel in Establishment.objects.filter(status=Establishment.Status.ACTIVE):
+        if situation.state(hotel.pk, "pms") != modules.State.ACTIVE:
+            continue
+        days = parameters.get("pms.pre_registration_days", establishment_id=hotel.pk)
+        if not days or now.astimezone(ZoneInfo(hotel.timezone or "UTC")).hour not in HOURS:
+            continue
+        # Une clôture oubliée laisse la date d'exploitation en retard : l'horloge compte aussi.
+        today = max(rooms.today(hotel.pk), rooms.clock_day(hotel.pk))
+        last = today + datetime.timedelta(days=days)
+        due = Reservation.objects.filter(
+            establishment=hotel,
+            status=Reservation.Status.CONFIRMED,
+            arrival__gt=today,
+            arrival__lte=last,
+            pre_registrations=None,
+        ).order_by("arrival", "number")
+        for pk in list(due.values_list("pk", flat=True)):
+            queued += _enqueue(pk, today, last)
+    return queued
+
+
+def _enqueue(reservation_id, today, last) -> bool:
+    with transaction.atomic():
+        reservation = (
+            Reservation.objects.select_for_update(skip_locked=True)
+            .filter(pk=reservation_id)
+            .first()
+        )
+        if reservation is None or not _wanted(reservation, today, last):
+            return False
+        # Le jeton définitif est tiré au moment de l'envoi : il n'est jamais gardé en clair.
+        row = PreRegistration(
+            reservation=reservation,
+            token_hash=new_token()[1],
+            expires_at=_expiry(reservation),
+            automatic=True,
+        )
+        outgoing.queue(row, customers.email_of(reservation.customer))
+        row.save()
+    return True
+
+
+def _message(row):
+    """Message d'un envoi automatique, avec un jeton neuf à chaque essai ; None s'il n'a plus
+    lieu d'être. La réservation a pu changer de client ou de date depuis la mise en file."""
+    try:
+        reservation = _expected(row)
+    except InvalidLink:
+        return None
+    row.email = customers.email_of(reservation.customer)
+    row.expires_at = _expiry(reservation)
+    if not row.email or row.expires_at <= timezone.now():
+        return None
+    token, row.token_hash = new_token()
+    return (*_mail(reservation, _url(token)), [])
+
+
+def _finished(row) -> None:
+    if row.status == Status.FAILED and row.attempts <= len(outgoing.DELAYS):
+        row.status = Status.CLOSED  # Abandonné sans objet : ce n'est pas un échec.
+        row.save()
+    elif row.status == Status.FAILED:
+        notifications.notify_holders(
+            "stay.check_in",
+            row.reservation.establishment_id,
+            "pre_registration.failed",
+            number=row.reservation.number,
+        )
+    audit.record(
+        "pre_registration.send",
+        row.reservation,
+        after={"by_email": True, "automatic": True, "status": row.status},
+    )
+    events.emit("reservation.changed", payload={"reservation_id": str(row.reservation_id)})
+
+
+def deliver() -> int:
+    """Envoie les liens automatiques dus dans l'organisation du contexte."""
+    return outgoing.deliver(PreRegistration, _message, _finished)
 
 
 # Côté client, sans session.
@@ -95,7 +235,7 @@ def _expected(row) -> Reservation:
     )
     establishment = reservation.establishment
     if (
-        organisation.status not in (Organisation.Status.ACTIVE, Organisation.Status.SETUP)
+        organisation.status not in RUNNING
         or establishment.status != Establishment.Status.ACTIVE
         or modules.situation(fresh=True).state(establishment.pk, "pms") != modules.State.ACTIVE
         or reservation.status not in EXPECTED
