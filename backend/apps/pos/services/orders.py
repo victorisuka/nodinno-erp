@@ -1,0 +1,569 @@
+"""Commandes (4.3 à 4.5) : ouverture, saisie des lignes, annulation avant l'envoi."""
+
+import datetime
+from dataclasses import dataclass
+from decimal import Decimal
+
+from django.db import transaction
+from django.db.models import Max, Sum
+from django.utils import timezone
+
+from apps.core.errors_identity import PermissionRefused, Refused
+from apps.core.models import Establishment, User
+from apps.core.services import audit, domain_events, events, parameters
+from apps.core.services.legal_entities import VersionConflict
+from apps.socle.models import CashSession
+from apps.socle.services import money, taxes
+
+from ..models import (
+    Option,
+    OptionGroup,
+    Order,
+    OrderLine,
+    OrderLineOption,
+    OrderOperation,
+    Outlet,
+    RecordStatus,
+    Table,
+)
+from . import menu
+from .clock import today
+
+Status, Mode = Order.Status, Order.Mode
+MAX_QUANTITY = 999
+POPULAR_DAYS = 30
+POPULAR_COUNT = 12
+REASONS = {
+    "archive": "n'est plus à la carte",
+    "sans_prix": "n'a pas de prix",
+    "epuise": "est épuisé",
+    "hors_horaire": "ne se vend pas à cette heure",
+}
+
+
+@dataclass(frozen=True)
+class Actor:
+    """Personne qui agit, et ce qu'elle peut de plus qu'un serveur (RG-CMD-07)."""
+
+    user_id: object
+    sees_all: bool = False
+    may_price: bool = False
+
+
+def orders():
+    return Order.objects.select_related("outlet", "table", "session__register")
+
+
+def names(user_ids) -> dict:
+    """Lus à part : une personne hors de l'organisation (assistance) y est invisible, et une
+    jointure ferait disparaître sa commande avec elle."""
+    users = User.objects.filter(pk__in=set(user_ids))
+    return {user.pk: f"{user.first_name} {user.last_name}".strip() for user in users}
+
+
+def visible(order, actor) -> bool:
+    return actor.sees_all or order.server_id == actor.user_id
+
+
+def _allow(order, actor) -> None:
+    if not visible(order, actor):
+        raise PermissionRefused("Cette commande est suivie par une autre personne.")
+
+
+def get(order_id, actor) -> Order:
+    order = orders().get(pk=order_id)
+    _allow(order, actor)
+    return order
+
+
+def _locked(order_id, actor, expected_version=None) -> Order:
+    """Commande ouverte, à la version lue par l'écran (RG-CMD-06)."""
+    order = Order.objects.select_for_update().get(pk=order_id)
+    _allow(order, actor)
+    if order.status != Status.OPEN:
+        raise Refused("Cette commande n'est plus ouverte.", code="COMMANDE_FERMEE")
+    if expected_version is not None and order.version != expected_version:
+        raise VersionConflict
+    return order
+
+
+def _changed(order) -> Order:
+    order.version += 1
+    order.save()
+    events.emit("order.changed")
+    return orders().get(pk=order.pk)
+
+
+# Caisse du point de vente (RG-CMD-01, décision C8).
+
+
+def sessions(outlet):
+    """Sessions ouvertes sur les caisses rattachées au lieu."""
+    return (
+        CashSession.objects.filter(
+            status=CashSession.Status.OPEN,
+            register_id__in=outlet.register_links.values("register_id"),
+        )
+        .select_related("register")
+        .order_by("register__name")
+    )
+
+
+def _session(outlet, user_id, session_id):
+    """Celle choisie, sinon celle du serveur, sinon la seule ouverte."""
+    found = list(sessions(outlet))
+    if not found:
+        raise Refused(
+            f"Aucune caisse n'est ouverte pour {outlet.name}.", code="AUCUNE_CAISSE_OUVERTE"
+        )
+    if session_id:
+        chosen = [s for s in found if str(s.pk) == str(session_id)]
+        if not chosen:
+            raise Refused("Cette caisse n'est pas ouverte ici.", code="CAISSE_INCONNUE")
+        return chosen[0]
+    own = [s for s in found if s.opened_by_id == user_id]
+    if own:
+        return own[0]
+    if len(found) > 1:
+        raise Refused(
+            "Plusieurs caisses sont ouvertes : choisissez-en une.", code="CAISSE_A_CHOISIR"
+        )
+    return found[0]
+
+
+# Ouverture (4.3).
+
+
+def _table(outlet, table_id, share) -> Table:
+    table = Table.objects.filter(pk=table_id, outlet=outlet, status=RecordStatus.ACTIVE).first()
+    if table is None:
+        raise Refused("Table inconnue dans ce point de vente.", code="TABLE_INCONNUE")
+    if not share and table.orders.filter(status=Status.OPEN).exists():
+        raise Refused(
+            f"Une commande est déjà ouverte sur la table {table.number}.", code="TABLE_OCCUPEE"
+        )
+    return table
+
+
+def open_order(
+    *,
+    establishment_id,
+    outlet_id,
+    actor,
+    key,
+    table_id=None,
+    covers=None,
+    session_id=None,
+    share=False,
+) -> Order:
+    """`share` : un second groupe s'installe à une table déjà occupée."""
+    if not key:
+        raise Refused("En-tête Idempotency-Key obligatoire.", code="CLE_OBLIGATOIRE")
+    with transaction.atomic():
+        # Le verrou du lieu protège à la fois la table, le numéro du jour et le double envoi.
+        outlet = (
+            Outlet.objects.select_for_update()
+            .filter(pk=outlet_id, establishment_id=establishment_id)
+            .first()
+        )
+        if outlet is None:
+            raise Refused("Point de vente inconnu.", code="POINT_DE_VENTE_INCONNU")
+        existing = orders().filter(idempotency_key=key).first()
+        if existing:
+            _allow(existing, actor)
+            return existing
+        if outlet.status != RecordStatus.ACTIVE:
+            raise Refused("Ce point de vente est archivé.", code="POINT_DE_VENTE_ARCHIVE")
+        session = _session(outlet, actor.user_id, session_id)
+        table = _table(outlet, table_id, share) if table_id else None
+        if table and not covers:
+            raise Refused("Indiquez le nombre de couverts.", code="COUVERTS_OBLIGATOIRES")
+        day = today(establishment_id)
+        last = Order.objects.filter(outlet=outlet, business_date=day).aggregate(n=Max("number"))
+        order = Order.objects.create(
+            establishment_id=establishment_id,
+            outlet=outlet,
+            table=table,
+            session=session,
+            server_id=actor.user_id,
+            business_date=day,
+            number=(last["n"] or 0) + 1,
+            mode=Mode.TABLE if table else Mode.COUNTER,
+            covers=covers,
+            currency=Establishment.objects.get(pk=establishment_id).main_currency,
+            prices_include_tax=parameters.get("pos.prices_include_tax", establishment_id),
+            opened_at=timezone.now(),
+            idempotency_key=key,
+        )
+        audit.record(
+            "order.open",
+            order,
+            after={
+                "number": order.number,
+                "outlet": outlet.code,
+                "table": table.number if table else None,
+                "covers": covers,
+            },
+        )
+        domain_events.publish(
+            "order.opened",
+            {"order_id": str(order.pk), "establishment_id": str(establishment_id)},
+            producer="pos",
+        )
+        events.emit("order.changed")
+    return orders().get(pk=order.pk)
+
+
+def set_covers(order_id, *, actor, expected_version, covers) -> Order:
+    with transaction.atomic():
+        order = _locked(order_id, actor, expected_version)
+        order.covers = covers
+        return _changed(order)
+
+
+# Lignes (4.4).
+
+
+def _check_sale(item, outlet, quantity) -> None:
+    links = {link.outlet_id for link in item.outlet_links.all()}
+    if links and outlet.pk not in links:
+        raise Refused(f"{item.name} ne se vend pas ici.", code="ARTICLE_INDISPONIBLE")
+    state = menu.SaleState(item.establishment_id)
+    found = state.blockers(item)
+    if found:
+        code = "ARTICLE_EPUISE" if "epuise" in found else "ARTICLE_INDISPONIBLE"
+        raise Refused(f"{item.name} {REASONS[found[0]]}.", code=code)
+    _, left = state.availability(item)
+    if left is not None and quantity > left:
+        raise Refused(f"Il ne reste que {left} {item.name}.", code="ARTICLE_EPUISE")
+
+
+def _chosen(item, option_ids) -> list[Option]:
+    """Choix valables pour l'article, groupe par groupe (3.3)."""
+    ids = {str(pk) for pk in option_ids}
+    result = []
+    links = item.group_links.select_related("group").order_by("position")
+    for link in links:
+        group = link.group
+        active = group.options.filter(status=RecordStatus.ACTIVE).order_by("position")
+        picked = [o for o in active if str(o.pk) in ids]
+        if len(picked) < group.minimum:
+            raise Refused(
+                f"{item.name} : choisissez {group.name.lower()} ({group.minimum} au moins).",
+                code="OPTION_OBLIGATOIRE",
+            )
+        if group.maximum is not None and len(picked) > group.maximum:
+            raise Refused(
+                f"{item.name} : {group.maximum} choix au plus pour {group.name.lower()}.",
+                code="OPTION_EN_TROP",
+            )
+        for option in picked:
+            option.group = group
+        result += picked
+    if len(result) != len(ids):
+        raise Refused(f"Un choix n'est pas proposé pour {item.name}.", code="OPTION_INCONNUE")
+    return result
+
+
+def _price(item, unit_price, order, actor) -> Decimal:
+    if not item.open_price:
+        if unit_price is not None and Decimal(unit_price) != item.price:
+            raise Refused(f"Le prix de {item.name} est fixé par la carte.", code="PRIX_FIXE")
+        return item.price
+    if unit_price is None:
+        if item.price is None:
+            raise Refused(f"Saisissez le prix de {item.name}.", code="PRIX_OBLIGATOIRE")
+        return item.price
+    amount = Decimal(unit_price)
+    if amount != item.price and not actor.may_price:
+        raise PermissionRefused("Vous n'avez pas le droit de saisir un prix libre.")
+    if amount < 0 or money.quantize(amount, order.currency) != amount:
+        raise Refused("Prix invalide pour cette devise.", code="PRIX_INVALIDE")
+    return amount
+
+
+def _taxes(order, family) -> list[dict]:
+    found = taxes.applicable(
+        establishment_id=order.establishment_id,
+        family=family,
+        on_date=today(order.establishment_id),
+    )
+    return [
+        {
+            "code": tax.code,
+            "name": tax.name,
+            "kind": tax.kind,
+            "mode": tax.mode,
+            "rate": str(rate.value),
+            "currency": rate.currency,
+        }
+        for tax, rate in found
+    ]
+
+
+def _set_options(line, chosen) -> None:
+    """Un choix gardé garde aussi le prix copié à sa première saisie."""
+    kept = {o.option_id: o for o in line.options.all()}
+    line.options.exclude(option_id__in=[o.pk for o in chosen]).delete()
+    for position, option in enumerate(chosen):
+        row = kept.get(option.pk) or OrderLineOption(
+            line=line,
+            option=option,
+            name=option.name,
+            kind=option.group.kind,
+            price=option.price if option.group.kind == OptionGroup.Kind.CHOICE else 0,
+        )
+        row.position = position
+        row.save()
+
+
+def _signature(line_values, options):
+    return (
+        *(line_values[f] for f in ("unit_price", "name", "sales_family", "taxes")),
+        *(line_values[f] for f in ("guest", "course", "note", "allergy")),
+        sorted((str(pk), Decimal(price)) for pk, price in options),
+    )
+
+
+def _same(order, item, actor, values, chosen):
+    """Ligne identique déjà saisie par la même personne : la quantité s'y ajoute."""
+    wanted = _signature(values, [(o.pk, o.price) for o in chosen])
+    rows = order.lines.filter(
+        item=item, created_by_id=actor.user_id, status=OrderLine.Status.ENTERED
+    ).prefetch_related("options")
+    for line in rows:
+        options = [(o.option_id, o.price) for o in line.options.all()]
+        if _signature(vars(line), options) == wanted:
+            return line
+    return None
+
+
+def _guest(order, guest) -> None:
+    if guest and order.covers and guest > order.covers:
+        raise Refused(f"Cette commande compte {order.covers} couverts.", code="CONVIVE_INCONNU")
+
+
+def _quantity(line_total) -> None:
+    if line_total > MAX_QUANTITY:
+        raise Refused(f"{MAX_QUANTITY} au plus par ligne.", code="QUANTITE_INVALIDE")
+
+
+def add_line(
+    order_id,
+    *,
+    actor,
+    operation_id,
+    item_id,
+    quantity=1,
+    option_ids=(),
+    unit_price=None,
+    guest=None,
+    course="",
+    note="",
+    allergy="",
+) -> Order:
+    """Ajouter n'écrase rien : aucune version n'est demandée, l'identifiant évite le doublon."""
+    with transaction.atomic():
+        order = _locked(order_id, actor)
+        known = OrderOperation.objects.filter(operation_id=operation_id).first()
+        if known:
+            if known.order_id != order.pk:
+                raise Refused("Saisie déjà reçue pour une autre commande.", code="DOUBLON")
+            return orders().get(pk=order.pk)
+        item = menu.items().filter(pk=item_id, establishment_id=order.establishment_id).first()
+        if item is None:
+            raise Refused("Article inconnu.", code="ARTICLE_INCONNU")
+        _guest(order, guest)
+        chosen = _chosen(item, option_ids)
+        family = item.category.sales_family
+        values = {
+            "name": item.name,
+            "unit_price": _price(item, unit_price, order, actor),
+            "sales_family": family,
+            "taxes": _taxes(order, family),
+            "guest": guest,
+            "course": course,
+            "note": note.strip(),
+            "allergy": allergy.strip(),
+        }
+        entered = order.lines.filter(item=item, status=OrderLine.Status.ENTERED)
+        already = entered.aggregate(n=Sum("quantity"))["n"] or 0
+        _check_sale(item, order.outlet, already + quantity)
+        line = _same(order, item, actor, values, chosen)
+        if line:
+            line.quantity += quantity
+            _quantity(line.quantity)
+            line.save()
+        else:
+            _quantity(quantity)
+            line = OrderLine.objects.create(
+                order=order,
+                item=item,
+                short_name=item.short_name,
+                quantity=quantity,
+                created_by_id=actor.user_id,
+                **values,
+            )
+            _set_options(line, chosen)
+        if item.open_price and values["unit_price"] != item.price:
+            audit.record(
+                "order.open_price",
+                order,
+                after={"item": item.name, "price": str(values["unit_price"])},
+            )
+        OrderOperation.objects.create(order=order, operation_id=operation_id)
+        return _changed(order)
+
+
+LINE_FIELDS = {"quantity", "guest", "course", "note", "allergy"}
+
+
+def _entered(line_id, actor, expected_version):
+    order_id = OrderLine.objects.values_list("order_id", flat=True).get(pk=line_id)
+    order = _locked(order_id, actor, expected_version)
+    # Relue sous le verrou : un autre terminal a pu la retirer entre-temps.
+    line = order.lines.filter(pk=line_id).first()
+    if line is None:
+        raise VersionConflict
+    return order, line
+
+
+def update_line(line_id, *, actor, expected_version, option_ids=None, **changes) -> Order:
+    """Une ligne non envoyée se corrige ; son prix copié ne change pas."""
+    unknown = set(changes) - LINE_FIELDS
+    if unknown:
+        raise Refused(f"Champ non modifiable : {', '.join(sorted(unknown))}.")
+    with transaction.atomic():
+        order, line = _entered(line_id, actor, expected_version)
+        item = menu.items().get(pk=line.item_id)
+        _guest(order, changes.get("guest"))
+        more = changes.get("quantity", line.quantity) - line.quantity
+        if more > 0:
+            entered = order.lines.filter(item=item).aggregate(n=Sum("quantity"))["n"]
+            _check_sale(item, order.outlet, entered + more)
+        for field, value in changes.items():
+            setattr(line, field, value.strip() if isinstance(value, str) else value)
+        _quantity(line.quantity)
+        line.save()
+        if option_ids is not None:
+            _set_options(line, _chosen(item, option_ids))
+        return _changed(order)
+
+
+def remove_line(line_id, *, actor, expected_version) -> Order:
+    """Avant l'envoi, la ligne disparaît sans trace en cuisine (4.5)."""
+    with transaction.atomic():
+        order, line = _entered(line_id, actor, expected_version)
+        line.delete()
+        return _changed(order)
+
+
+def cancel(order_id, *, actor, expected_version, reason="") -> Order:
+    """Rien n'est encore envoyé : le serveur annule lui-même, avec un motif s'il y a des lignes."""
+    with transaction.atomic():
+        order = _locked(order_id, actor, expected_version)
+        count = order.lines.count()
+        reason = reason.strip()
+        if count and not reason:
+            raise Refused("Indiquez pourquoi cette commande est annulée.", code="MOTIF_OBLIGATOIRE")
+        order.status, order.closed_at = Status.CANCELLED, timezone.now()
+        order.cancel_reason = reason
+        audit.record(
+            "order.cancel",
+            order,
+            before={"status": Status.OPEN, "lines": count},
+            after={"status": order.status, "reason": reason},
+        )
+        return _changed(order)
+
+
+# Lecture.
+
+
+def summary(order) -> dict:
+    """Lignes et total à payer. Prix hors taxes : la taxe s'ajoute, calculée par le Socle."""
+    rows, lines = [], order.lines.prefetch_related("options")
+    for line in lines.order_by("created_at", "id"):
+        options = sorted(line.options.all(), key=lambda o: o.position)
+        unit = line.unit_price + sum((o.price for o in options), Decimal(0))
+        rows.append((line, options, unit))
+    totals = {"subtotal": None, "tax": None}
+    amounts = [money.quantize(unit * line.quantity, order.currency) for line, _, unit in rows]
+    total = money.quantize(sum(amounts, Decimal(0)), order.currency)
+    if not order.prices_include_tax:
+        detail = taxes.calculate(
+            [
+                taxes.Line(quantity=line.quantity, unit_price=unit, family=line.sales_family)
+                for line, _, unit in rows
+            ],
+            establishment_id=order.establishment_id,
+            currency=order.currency,
+            on_date=order.business_date,
+        )
+        zero = money.quantize(0, order.currency)
+        totals = {"subtotal": detail["total_ht"] or zero, "tax": detail["total_tax"] or zero}
+        total = detail["total"] or zero
+    return {
+        "lines": [
+            {
+                "line": line,
+                "by": line.created_by_id,
+                "options": options,
+                "unit": unit,
+                "amount": amount,
+            }
+            for (line, options, unit), amount in zip(rows, amounts, strict=True)
+        ],
+        "names": names([order.server_id, *(line.created_by_id for line, _, _ in rows)]),
+        "total": total,
+        **totals,
+    }
+
+
+def popular(outlet) -> list:
+    """Articles les plus commandés du lieu ces trente derniers jours (EF-POS-16)."""
+    since = today(outlet.establishment_id) - datetime.timedelta(days=POPULAR_DAYS)
+    rows = (
+        OrderLine.objects.filter(order__outlet=outlet, order__business_date__gte=since)
+        .exclude(order__status=Status.CANCELLED)
+        .values("item_id")
+        .annotate(sold=Sum("quantity"))
+        .order_by("-sold", "item_id")
+    )
+    return [row["item_id"] for row in rows[:POPULAR_COUNT]]
+
+
+def sale_menu(outlet) -> dict:
+    """Ce que la tablette propose : ni article hors horaire, ni article d'un autre lieu."""
+    state = menu.SaleState(outlet.establishment_id)
+    rows = (
+        menu.items()
+        .filter(establishment_id=outlet.establishment_id, status=RecordStatus.ACTIVE)
+        .order_by("category__display_order", "category__name", "display_order", "name")
+    )
+    items = []
+    for item in rows:
+        links = {link.outlet_id for link in item.outlet_links.all()}
+        if (links and outlet.pk not in links) or set(state.blockers(item)) - {"epuise"}:
+            continue  # Un article épuisé reste montré, marqué comme tel.
+        items.append(item)
+    groups = OptionGroup.objects.filter(
+        establishment_id=outlet.establishment_id, status=RecordStatus.ACTIVE
+    ).prefetch_related("options")
+    return {
+        "state": state,
+        "items": items,
+        "categories": list(dict.fromkeys(item.category for item in items)),
+        "groups": groups,
+        "popular": popular(outlet),
+    }
+
+
+def open_in(outlet):
+    return orders().filter(outlet=outlet, status=Status.OPEN).order_by("opened_at")
+
+
+def pending(establishment_id) -> list[str]:
+    """Une commande ouverte empêche de désactiver le module (14.3)."""
+    count = Order.objects.filter(establishment_id=establishment_id, status=Status.OPEN).count()
+    return [f"{count} commande(s) ouverte(s)"] if count else []

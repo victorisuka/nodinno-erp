@@ -258,7 +258,13 @@ numéro et clé d'idempotence uniques.
 | `pos_menuitemoutlet` | Lieu où l'article se vend ; aucune ligne : partout | → menuitem, → outlet |
 | `pos_optiongroup` / `pos_option` | Groupe d'options (choix ou retrait, minimum, maximum) et ses choix | → establishment ; → optiongroup |
 | `pos_menuitemoptiongroup` | Groupe proposé sur un article, dans l'ordre | → menuitem, → optiongroup |
+| `pos_area` / `pos_table` | Zone du plan ; table : numéro, places, forme, case sur la grille | → outlet ; → outlet, → area |
+| `pos_order` | Commande : numéro du jour, mode, couverts, serveur, état, clé d'idempotence | → establishment, → outlet, → table, → socle_cashsession, → core_user |
+| `pos_orderline` / `pos_orderlineoption` | Ligne : nom, prix et taxes copiés, quantité, convive, étape, note, allergie ; choix copiés | → order, → menuitem ; → orderline, → option |
+| `pos_orderoperation` | Saisie déjà reçue d'un appareil | → order |
 
+Numéro de commande unique par lieu et par date d'exploitation (non fiscal, un trou est permis) ; clé
+d'ouverture et identifiant de saisie uniques ; une commande sur place a une table et des couverts.
 Noms uniques parmi les éléments actifs d'un établissement (index partiels) ; clé d'un terminal unique ;
 prix et quantité restante jamais négatifs.
 

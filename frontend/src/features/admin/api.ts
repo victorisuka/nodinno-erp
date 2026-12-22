@@ -69,8 +69,8 @@ export function useOrgQuery<T>(path: string, enabled = true) {
   })
 }
 
-/** Ressource de l'établissement actif : sa clé de cache le contient aussi. */
-export function useHereQuery<T>(path: string, enabled = true) {
+/** Ressource de l'établissement actif : sa clé de cache le contient aussi. `every` : relecture régulière (ms). */
+export function useHereQuery<T>(path: string, enabled = true, every?: number) {
   const { organisationId, establishmentId } = useOrganisation()
   const queryKey = ['org', organisationId, 'here', establishmentId, path]
   return useQuery({
@@ -78,6 +78,7 @@ export function useHereQuery<T>(path: string, enabled = true) {
     placeholderData: (previous, from) => (sameList(queryKey, from?.queryKey) ? previous : undefined),
     queryFn: () => request<T>(path, { organisationId, establishmentId }),
     enabled: !!establishmentId && enabled,
+    refetchInterval: every,
   })
 }
 

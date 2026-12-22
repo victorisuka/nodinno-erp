@@ -8544,6 +8544,293 @@ paths:
               schema:
                 $ref: '#/components/schemas/OptionGroup'
           description: ''
+  /api/v1/pos/order-lines/{id}:
+    patch:
+      operationId: pos_order_lines_partial_update
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPosLineEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPosLineEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPosLineEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+    delete:
+      operationId: pos_order_lines_destroy
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: version
+        schema:
+          type: integer
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/pos/orders:
+    post:
+      operationId: pos_orders_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/orders/{id}:
+    get:
+      operationId: pos_orders_retrieve
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+    patch:
+      operationId: pos_orders_partial_update
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCoversInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCoversInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCoversInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/orders/{id}/cancel:
+    post:
+      operationId: pos_orders_cancel_create
+      description: Avant tout envoi ; une ligne envoyée s'annulera avec `order.cancel`
+        (lot V-L3).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCancelInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderCancelInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderCancelInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/orders/{id}/lines:
+    post:
+      operationId: pos_orders_lines_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PosLineInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PosLineInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PosLineInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
   /api/v1/pos/outlets:
     get:
       operationId: pos_outlets_list
@@ -8709,6 +8996,95 @@ paths:
               schema:
                 $ref: '#/components/schemas/Outlet'
           description: ''
+  /api/v1/pos/outlets/{id}/floor-plan:
+    get:
+      operationId: pos_outlets_floor_plan_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FloorPlan'
+          description: ''
+    put:
+      operationId: pos_outlets_floor_plan_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FloorPlanInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FloorPlanInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FloorPlanInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FloorPlan'
+          description: ''
   /api/v1/pos/outlets/{id}/reactivate:
     post:
       operationId: pos_outlets_reactivate_create
@@ -8740,6 +9116,72 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Outlet'
+          description: ''
+  /api/v1/pos/outlets/{id}/sale-menu:
+    get:
+      operationId: pos_outlets_sale_menu_retrieve
+      description: 'Carte d''un lieu, à cet instant : de quoi saisir une commande
+        sans autre appel.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaleMenu'
+          description: ''
+  /api/v1/pos/outlets/{id}/service:
+    get:
+      operationId: pos_outlets_service_retrieve
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
           description: ''
   /api/v1/pos/setup:
     get:
@@ -17130,6 +17572,16 @@ components:
       required:
       - plan_id
       - source_id
+    CourseEnum:
+      enum:
+      - entree
+      - plat
+      - dessert
+      type: string
+      description: |-
+        * `entree` - Starter
+        * `plat` - Main
+        * `dessert` - Dessert
     Credit:
       type: object
       properties:
@@ -18159,6 +18611,43 @@ components:
       required:
       - code
       - name
+    FloorPlan:
+      type: object
+      properties:
+        outlet_id:
+          type: string
+          format: uuid
+        outlet_name:
+          type: string
+        version:
+          type: integer
+        columns:
+          type: integer
+        rows:
+          type: integer
+        areas:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanArea'
+      required:
+      - areas
+      - columns
+      - outlet_id
+      - outlet_name
+      - rows
+      - version
+    FloorPlanInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        areas:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanAreaInput'
+      required:
+      - areas
+      - version
     Folio:
       type: object
       properties:
@@ -19958,6 +20447,43 @@ components:
             $ref: '#/components/schemas/ChargeKindEnum'
       required:
       - payer_id
+    OpenOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        table_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        covers:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        server_name:
+          type: string
+          readOnly: true
+        opened_at:
+          type: string
+          format: date-time
+        accessible:
+          type: boolean
+          readOnly: true
+      required:
+      - accessible
+      - id
+      - number
+      - opened_at
+      - server_name
+      - table_id
     Operation:
       type: object
       properties:
@@ -20079,6 +20605,41 @@ components:
           default: '0.0000'
       required:
       - name
+    OrderCancelInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        reason:
+          type: string
+          default: ''
+          maxLength: 300
+      required:
+      - version
+    OrderInput:
+      type: object
+      properties:
+        outlet_id:
+          type: string
+          format: uuid
+        table_id:
+          type: string
+          format: uuid
+          nullable: true
+        covers:
+          type: integer
+          maximum: 999
+          minimum: 1
+          nullable: true
+        session_id:
+          type: string
+          format: uuid
+          nullable: true
+        share:
+          type: boolean
+          default: false
+      required:
+      - outlet_id
     Organisation:
       type: object
       properties:
@@ -20481,6 +21042,15 @@ components:
           minimum: 0
         version:
           type: integer
+    PatchedCoversInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        covers:
+          type: integer
+          maximum: 999
+          minimum: 1
     PatchedCurrencyEdit:
       type: object
       properties:
@@ -20873,6 +21443,37 @@ components:
             format: uuid
         version:
           type: integer
+    PatchedPosLineEdit:
+      type: object
+      properties:
+        option_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+        guest:
+          type: integer
+          maximum: 999
+          minimum: 1
+          nullable: true
+        course:
+          oneOf:
+          - $ref: '#/components/schemas/CourseEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        note:
+          type: string
+          maxLength: 140
+        allergy:
+          type: string
+          maxLength: 140
+        version:
+          type: integer
+          description: Version de la commande
+        quantity:
+          type: integer
+          maximum: 999
+          minimum: 1
     PatchedRatePlanInput:
       type: object
       properties:
@@ -21633,6 +22234,96 @@ components:
       - name
       - status
       - type
+    PlanArea:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        tables:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanTable'
+      required:
+      - id
+      - name
+      - tables
+    PlanAreaInput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          maxLength: 60
+        tables:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanTableInput'
+      required:
+      - name
+      - tables
+    PlanTable:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: string
+          maxLength: 10
+        seats:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        shape:
+          $ref: '#/components/schemas/ShapeEnum'
+        x:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        y:
+          type: integer
+          maximum: 32767
+          minimum: 0
+      required:
+      - id
+      - number
+    PlanTableInput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        number:
+          type: string
+          maxLength: 10
+        seats:
+          type: integer
+          maximum: 99
+          minimum: 1
+        shape:
+          $ref: '#/components/schemas/ShapeEnum'
+        x:
+          type: integer
+          maximum: 24
+          minimum: 0
+        y:
+          type: integer
+          maximum: 24
+          minimum: 0
+      required:
+      - number
+      - seats
+      - shape
+      - x
+      - y
     Planning:
       type: object
       properties:
@@ -21973,6 +22664,227 @@ components:
       required:
       - category_id
       - name
+    PosLineInput:
+      type: object
+      properties:
+        option_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+        guest:
+          type: integer
+          maximum: 999
+          minimum: 1
+          nullable: true
+        course:
+          oneOf:
+          - $ref: '#/components/schemas/CourseEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        note:
+          type: string
+          maxLength: 140
+        allergy:
+          type: string
+          maxLength: 140
+        operation_id:
+          type: string
+          format: uuid
+        item_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          maximum: 999
+          minimum: 1
+          default: 1
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+      required:
+      - item_id
+      - operation_id
+    PosLineOption:
+      type: object
+      properties:
+        option_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/PosLineOptionKindEnum'
+        price:
+          type: string
+          format: decimal
+      required:
+      - kind
+      - name
+      - option_id
+      - price
+    PosLineOptionKindEnum:
+      enum:
+      - choix
+      - retrait
+      type: string
+      description: |-
+        * `choix` - choix
+        * `retrait` - retrait
+    PosOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        business_date:
+          type: string
+          format: date
+        outlet_id:
+          type: string
+          format: uuid
+          readOnly: true
+        outlet_name:
+          type: string
+        table_number:
+          type: string
+          nullable: true
+          readOnly: true
+        register_name:
+          type: string
+        server_name:
+          type: string
+          readOnly: true
+        mode:
+          $ref: '#/components/schemas/PosOrderModeEnum'
+        covers:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        currency:
+          type: string
+          maxLength: 3
+        prices_include_tax:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/PosOrderStatusEnum'
+        cancel_reason:
+          type: string
+          maxLength: 300
+        opened_at:
+          type: string
+          format: date-time
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosOrderLine'
+          readOnly: true
+        subtotal:
+          type: string
+          nullable: true
+          readOnly: true
+        tax:
+          type: string
+          nullable: true
+          readOnly: true
+        total:
+          type: string
+          readOnly: true
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - business_date
+      - currency
+      - id
+      - lines
+      - mode
+      - number
+      - opened_at
+      - outlet_id
+      - outlet_name
+      - prices_include_tax
+      - register_name
+      - server_name
+      - subtotal
+      - table_number
+      - tax
+      - total
+    PosOrderLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        quantity:
+          type: integer
+        unit_price:
+          type: string
+          format: decimal
+        amount:
+          type: string
+          format: decimal
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosLineOption'
+        guest:
+          type: integer
+          nullable: true
+        course:
+          oneOf:
+          - $ref: '#/components/schemas/CourseEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        note:
+          type: string
+        allergy:
+          type: string
+        created_by_name:
+          type: string
+          readOnly: true
+      required:
+      - allergy
+      - amount
+      - course
+      - created_by_name
+      - guest
+      - id
+      - item_id
+      - name
+      - note
+      - options
+      - quantity
+      - unit_price
+    PosOrderModeEnum:
+      enum:
+      - sur_place
+      - comptoir
+      type: string
+      description: |-
+        * `sur_place` - Table
+        * `comptoir` - Counter
+    PosOrderStatusEnum:
+      enum:
+      - ouverte
+      - annulee
+      type: string
+      description: |-
+        * `ouverte` - Open
+        * `annulee` - Cancelled
     PosSetup:
       type: object
       properties:
@@ -23876,6 +24788,31 @@ components:
       - days
       - end
       - start
+    SaleMenu:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosItem'
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionGroup'
+        popular:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - categories
+      - groups
+      - items
+      - popular
     ScopeEnum:
       enum:
       - organisation
@@ -24010,6 +24947,32 @@ components:
       - padding
       - pattern
       - period
+    Service:
+      type: object
+      properties:
+        outlet_id:
+          type: string
+          format: uuid
+        columns:
+          type: integer
+        areas:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanArea'
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpenOrder'
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceSession'
+      required:
+      - areas
+      - columns
+      - orders
+      - outlet_id
+      - sessions
     ServiceInput:
       type: object
       properties:
@@ -24058,6 +25021,21 @@ components:
       - end
       - name
       - start
+    ServiceSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        register_name:
+          type: string
+        mine:
+          type: boolean
+          readOnly: true
+      required:
+      - id
+      - mine
+      - register_name
     Session:
       type: object
       properties:
@@ -24176,6 +25154,16 @@ components:
       required:
       - status
       - steps
+    ShapeEnum:
+      enum:
+      - carree
+      - ronde
+      - longue
+      type: string
+      description: |-
+        * `carree` - Square
+        * `ronde` - Round
+        * `longue` - Long
     Source:
       type: object
       properties:

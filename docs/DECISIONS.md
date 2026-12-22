@@ -58,6 +58,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0045](decisions/0045-envoi-groupe-releves.md) | Envoi groupé des relevés | Clients qui doivent, cochés sauf déjà servis, envoi par une personne, refus sans effet sur les autres |
 | [0046](decisions/0046-pos-specifications.md) | Point de vente : spécifications | Document du porteur repris ; adaptations C1 à C9 validées ; ajouts au Socle |
 | [0047](decisions/0047-pos-carte.md) | Point de vente : carte et terminaux | Appareil associé par un code à usage unique ; « épuisé » expire avec la journée ; article sans prix invendable, sans taxe averti |
+| [0048](decisions/0048-pos-commandes.md) | Point de vente : salle et commandes | Ajout idempotent sans version, correction avec version ; saisie gardée pendant une coupure ; prix et taxes copiés |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

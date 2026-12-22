@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import views
+from . import order_views, views
 
 
 def element(prefix, name, resource):
@@ -38,6 +38,16 @@ urlpatterns = [
         name="pos-availability",
     ),
     path("menu-items/<uuid:pk>/photo", views.MenuItemPhotoView.as_view(), name="pos-photo"),
+    path(
+        "outlets/<uuid:pk>/floor-plan", order_views.FloorPlanView.as_view(), name="pos-floor-plan"
+    ),
+    path("outlets/<uuid:pk>/service", order_views.ServiceView.as_view(), name="pos-service"),
+    path("outlets/<uuid:pk>/sale-menu", order_views.SaleMenuView.as_view(), name="pos-sale-menu"),
+    path("orders", order_views.OrderListView.as_view(), name="pos-order-list"),
+    path("orders/<uuid:pk>", order_views.OrderDetailView.as_view(), name="pos-order"),
+    path("orders/<uuid:pk>/cancel", order_views.OrderCancelView.as_view(), name="pos-order-cancel"),
+    path("orders/<uuid:pk>/lines", order_views.OrderLineListView.as_view(), name="pos-line-list"),
+    path("order-lines/<uuid:pk>", order_views.OrderLineDetailView.as_view(), name="pos-line"),
     path("setup", views.PosSetupView.as_view(), name="pos-setup"),
     path("terminals", views.TerminalListView.as_view(), name="pos-terminal-list"),
     path("terminals/pair", views.TerminalPairView.as_view(), name="pos-terminal-pair"),

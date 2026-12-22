@@ -382,6 +382,8 @@ _DIRECTOR = [
     "invoice.cancel",
     "order.create",
     "order.cancel",
+    "order.view_all",
+    "order.set_price",
     "menu_item.edit",
     "menu_item.set_availability",
     "stock_movement.create",
@@ -405,8 +407,9 @@ _DIRECTOR = [
 # 13 : folio et départ non soldé ; 14 : ménage (Gouvernante, Femme de chambre) ;
 # 15 : clôture de journée et rapports ; 16 : agences et plafond de crédit ;
 # 17 : vigilance et objets trouvés ; 18 : relances ;
-# 19 : consignes de santé (Directeur, Réceptionniste) ; 20 : carte du point de vente.
-TEMPLATE_VERSION = 20
+# 19 : consignes de santé (Directeur, Réceptionniste) ; 20 : carte du point de vente ;
+# 21 : commandes (Chef de salle).
+TEMPLATE_VERSION = 21
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -475,6 +478,21 @@ TEMPLATES = {
             "order.create",
             "menu_item.view",
             ("order.cancel", NEEDS_APPROVAL),
+            "payment.create",
+            "cash.use",
+            "work_order.create",
+            "customer.create",
+        ],
+    ),
+    "chef_de_salle": (
+        "Chef de salle",
+        [
+            "order.create",
+            "order.cancel",
+            "order.view_all",
+            "order.set_price",
+            "menu_item.view",
+            "menu_item.set_availability",
             "payment.create",
             "cash.use",
             "work_order.create",

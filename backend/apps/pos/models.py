@@ -1,9 +1,9 @@
-"""Points de vente, terminaux, carte et options (spécifications du POS, section 3 ; lot V-L1)."""
+"""Points de vente, terminaux, carte, salle et commandes (spécifications du POS, 3 et 4)."""
 
 from django.db import models
 
 from apps.core.models import Establishment, StoredFile, TenantModel
-from apps.socle.models import CashRegister
+from apps.socle.models import CashRegister, CashSession
 
 
 class RecordStatus(models.TextChoices):
@@ -295,3 +295,194 @@ class MenuItemOptionGroup(TenantModel):
 
     def __str__(self):
         return f"{self.item_id} {self.group_id}"
+
+
+# Salle et commandes (section 4 ; lot V-L2).
+
+
+class Area(TenantModel):
+    """Zone du plan de salle d'un point de vente (4.1)."""
+
+    outlet = models.ForeignKey(Outlet, on_delete=models.PROTECT, related_name="areas")
+    name = models.CharField(max_length=60)
+    position = models.PositiveSmallIntegerField(default=0)
+    status = models.CharField(max_length=20, choices=RecordStatus, default=RecordStatus.ACTIVE)
+
+    class Meta:
+        constraints = [
+            org_id("area"),
+            models.UniqueConstraint(
+                fields=["organisation", "outlet", "name"], condition=ACTIVE, name="pos_area_name"
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class Table(TenantModel):
+    """Table du plan ; son état se calcule, personne ne le saisit (4.1)."""
+
+    class Shape(models.TextChoices):
+        SQUARE = "carree"
+        ROUND = "ronde"
+        LONG = "longue"
+
+    outlet = models.ForeignKey(Outlet, on_delete=models.PROTECT, related_name="tables")
+    area = models.ForeignKey(Area, on_delete=models.PROTECT, related_name="tables")
+    number = models.CharField(max_length=10)
+    seats = models.PositiveSmallIntegerField(default=4)
+    shape = models.CharField(max_length=10, choices=Shape, default=Shape.SQUARE)
+    # Case du coin haut gauche, sur la grille de la zone.
+    x = models.PositiveSmallIntegerField(default=0)
+    y = models.PositiveSmallIntegerField(default=0)
+    status = models.CharField(max_length=20, choices=RecordStatus, default=RecordStatus.ACTIVE)
+
+    class Meta:
+        constraints = [
+            org_id("table"),
+            models.UniqueConstraint(
+                fields=["organisation", "outlet", "number"],
+                condition=ACTIVE,
+                name="pos_table_number",
+            ),
+            models.CheckConstraint(condition=models.Q(seats__gte=1), name="pos_table_seats"),
+        ]
+
+    def __str__(self):
+        return self.number
+
+
+class Order(TenantModel):
+    """Ce que les clients ont demandé (décision V2). Le numéro n'est pas fiscal."""
+
+    class Mode(models.TextChoices):
+        TABLE = "sur_place"
+        COUNTER = "comptoir"
+
+    class Status(models.TextChoices):
+        OPEN = "ouverte"
+        CANCELLED = "annulee"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    outlet = models.ForeignKey(Outlet, on_delete=models.PROTECT, related_name="orders")
+    table = models.ForeignKey(
+        Table, null=True, blank=True, on_delete=models.PROTECT, related_name="orders"
+    )
+    session = models.ForeignKey(CashSession, on_delete=models.PROTECT, related_name="+")
+    # Unique serveur responsable (RG-CMD-02) ; chaque ligne garde qui l'a saisie.
+    server = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
+    business_date = models.DateField()
+    number = models.PositiveIntegerField()
+    mode = models.CharField(max_length=20, choices=Mode)
+    covers = models.PositiveSmallIntegerField(null=True, blank=True)
+    currency = models.CharField(max_length=3)
+    # Copié à l'ouverture : changer le réglage ne change pas une commande en cours (V4).
+    prices_include_tax = models.BooleanField()
+    status = models.CharField(max_length=20, choices=Status, default=Status.OPEN)
+    opened_at = models.DateTimeField()
+    closed_at = models.DateTimeField(null=True, blank=True)
+    cancel_reason = models.CharField(max_length=300, blank=True)
+    idempotency_key = models.CharField(max_length=100)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("order"),
+            models.UniqueConstraint(
+                fields=["organisation", "outlet", "business_date", "number"],
+                name="pos_order_number",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "idempotency_key"], name="pos_order_idempotency"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(mode="sur_place", table__isnull=False, covers__gte=1)
+                | models.Q(mode="comptoir", table__isnull=True),
+                name="pos_order_place",
+            ),
+        ]
+        indexes = [models.Index(fields=["organisation", "outlet", "status"])]
+
+    def __str__(self):
+        return str(self.number)
+
+
+class OrderLine(TenantModel):
+    """Article demandé : nom, prix et taxes copiés à la saisie (V4, RG-CAR-03)."""
+
+    class Status(models.TextChoices):
+        ENTERED = "saisie"
+
+    class Course(models.TextChoices):
+        STARTER = "entree"
+        MAIN = "plat"
+        DESSERT = "dessert"
+
+    order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="lines")
+    item = models.ForeignKey(MenuItem, on_delete=models.PROTECT, related_name="+")
+    name = models.CharField(max_length=100)
+    short_name = models.CharField(max_length=30)
+    unit_price = models.DecimalField(max_digits=18, decimal_places=4)  # Sans les options.
+    sales_family = models.CharField(max_length=40)
+    # [{"code", "name", "kind", "mode", "rate", "currency"}] en vigueur à la saisie.
+    taxes = models.JSONField(default=list, blank=True)
+    quantity = models.PositiveSmallIntegerField(default=1)
+    guest = models.PositiveSmallIntegerField(null=True, blank=True)  # Vide : pour la table.
+    course = models.CharField(max_length=10, choices=Course, blank=True)
+    note = models.CharField(max_length=140, blank=True)
+    allergy = models.CharField(max_length=140, blank=True)
+    status = models.CharField(max_length=20, choices=Status, default=Status.ENTERED)
+    created_by = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            org_id("orderline"),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gte=1) & models.Q(unit_price__gte=0),
+                name="pos_order_line_amounts",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class OrderLineOption(TenantModel):
+    """Choix fait sur une ligne, avec son nom et son prix copiés."""
+
+    line = models.ForeignKey(OrderLine, on_delete=models.CASCADE, related_name="options")
+    option = models.ForeignKey(Option, on_delete=models.PROTECT, related_name="+")
+    name = models.CharField(max_length=60)
+    kind = models.CharField(max_length=20, choices=OptionGroup.Kind)
+    price = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "line", "option"], name="pos_order_line_option"
+            )
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class OrderOperation(TenantModel):
+    """Saisie déjà reçue d'un appareil : renvoyée, elle n'a pas de second effet (15.4)."""
+
+    order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="operations")
+    operation_id = models.UUIDField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "operation_id"], name="pos_order_operation"
+            )
+        ]
+
+    def __str__(self):
+        return str(self.operation_id)

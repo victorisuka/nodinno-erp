@@ -5,6 +5,12 @@ import { useNavigate } from 'react-router'
 // Codes de fermeture du serveur (apps/core/realtime.py) : l'accès n'existe plus.
 const ACCESS_LOST = [4403, 4404]
 
+// Ce que chaque événement du point de vente rend périmé.
+const POINT_OF_SALE: Record<string, RegExp> = {
+  'order.changed': /^pos\/(orders\/|outlets\/[^/]+\/service)/,
+  'menu.changed': /^pos\//,
+}
+
 /**
  * Une connexion par onglet : le serveur prévient quand les droits, les modules ou les
  * notifications changent, et l'écran recharge ce qui est concerné (spécifications 12.8).
@@ -37,6 +43,12 @@ export function useLiveEvents(organisationId: string | undefined) {
           void queryClient.invalidateQueries({ queryKey: ['me'] })
         } else if (event.type === 'notification.created') {
           void queryClient.invalidateQueries({ queryKey: ['org', organisationId, 'notifications'] })
+        } else if (event.type in POINT_OF_SALE) {
+          // Une saisie en salle ne recharge pas tous les écrans de l'organisation.
+          void queryClient.invalidateQueries({
+            queryKey: ['org', organisationId],
+            predicate: ({ queryKey }) => POINT_OF_SALE[event.type].test(String(queryKey[queryKey.length - 1])),
+          })
         } else {
           // permissions.changed, module.state_changed : contexte, menus et écrans à jour.
           void queryClient.invalidateQueries({ queryKey: ['org', organisationId] })

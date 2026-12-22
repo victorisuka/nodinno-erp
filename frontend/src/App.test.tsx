@@ -900,3 +900,84 @@ test('un appareil révoqué le dit et peut être déclaré de nouveau', async ()
   await vi.waitFor(() => expect(localStorage.getItem('nodinno.terminal.a.e1')).toBe('nouvelle'))
   localStorage.clear()
 })
+
+const tables = [
+  { id: 't1', number: '1', seats: 4, shape: 'carree', x: 0, y: 0 },
+  { id: 't2', number: '2', seats: 2, shape: 'ronde', x: 3, y: 0 },
+]
+const outletRow = { id: 'o1', code: 'REST', name: 'Restaurant', kind: 'salle', services: [], register_ids: ['r1'], status: 'actif', version: 1 }
+const serviceState = {
+  outlet_id: 'o1', columns: 24, areas: [{ id: 'z1', name: 'Salle', tables }], sessions: [{ id: 's1', register_name: 'Caisse 1', mine: false }],
+  orders: [{ id: 'c9', number: 9, table_id: 't2', covers: 2, server_name: 'Léa Kanza', opened_at: new Date().toISOString(), accessible: false }],
+}
+const orderRow = {
+  id: 'c1', number: 1, business_date: '2026-12-23', outlet_id: 'o1', outlet_name: 'Restaurant', table_number: '1', register_name: 'Caisse 1',
+  server_name: 'Jean Martin', mode: 'sur_place', covers: 2, currency: 'USD', prices_include_tax: true, status: 'ouverte', cancel_reason: '',
+  opened_at: new Date().toISOString(), lines: [], subtotal: null, tax: null, total: '0.00', version: 1,
+}
+const cooking = { id: 'g1', name: 'Cuisson', kind: 'choix', minimum: 1, maximum: 1, status: 'actif', version: 1, options: [{ id: 'p1', name: 'Saignant', price: '0' }, { id: 'p2', name: 'À point', price: '0' }] }
+const taking = {
+  'GET /api/v1/pos/outlets @e1': [200, [outletRow]],
+  'GET /api/v1/pos/outlets/o1/service @e1': [200, serviceState],
+  'GET /api/v1/pos/orders/c1 @e1': [200, orderRow],
+  'GET /api/v1/pos/outlets/o1/sale-menu @e1': [200, {
+    categories: [{ id: 'c1', name: 'Plats', color: '#c2410c' }], groups: [cooking], popular: [],
+    items: [{ ...dish, price: '12.50', blockers: [] }, { ...dish, id: 'i2', name: 'Steak', price: '20', blockers: [], group_ids: ['g1'] }],
+  }],
+} satisfies Record<string, Reply>
+const sentTo = (end: string) => vi.mocked(fetch).mock.calls.filter(([url, init]) => String(url).endsWith(end) && init?.method === 'POST')
+
+test('toucher une table libre et ses couverts ouvre une commande', async () => {
+  pointOfSale('/salle', ['order.view', 'order.create'], { ...taking, 'POST /api/v1/pos/orders @e1': [201, orderRow] })
+  // La table d'un autre serveur dit son état, sans donner accès à sa commande.
+  expect((await screen.findByRole('button', { name: /Table 2/ })).textContent).toContain('Léa')
+  fireEvent.click(screen.getByRole('button', { name: /Table 1/ }))
+  fireEvent.click(await screen.findByRole('button', { name: '2 couverts' }))
+  expect(await screen.findByRole('heading', { name: 'Table 1 · n° 1' })).toBeTruthy()
+  const init = sentTo('/pos/orders')[0][1]
+  expect(JSON.parse(String(init?.body))).toEqual({ outlet_id: 'o1', table_id: 't1', covers: 2, session_id: 's1', share: false })
+  expect((init!.headers as Record<string, string>)['Idempotency-Key']).toBeTruthy()
+})
+
+test('une saisie faite pendant une coupure reste sur l\'appareil, puis part une seule fois', async () => {
+  localStorage.clear()
+  const replies: Record<string, Reply> = { ...taking, 'POST /api/v1/pos/orders/c1/lines @e1': [503, {}] }
+  pointOfSale('/salle/c1', ['order.view', 'order.create'], replies)
+  fireEvent.click(await screen.findByRole('button', { name: /^Poulet/ }))
+  expect(await screen.findByText(/1 saisie est gardée/)).toBeTruthy()
+  const kept = JSON.parse(localStorage.getItem('nodinno.order.c1') ?? '[]')
+  expect(kept).toHaveLength(1)
+  cleanup()
+
+  // L'écran rechargé la renvoie avec le même identifiant.
+  const line = { id: 'l1', item_id: 'i1', name: 'Poulet', quantity: 1, unit_price: '12.50', amount: '12.50', options: [], guest: null, course: '', note: '', allergy: '', created_by_name: '' }
+  pointOfSale('/salle/c1', ['order.view', 'order.create'], {
+    ...taking, 'POST /api/v1/pos/orders/c1/lines @e1': [200, { ...orderRow, lines: [line], total: '12.50', version: 2 }],
+  })
+  expect(await screen.findByRole('button', { name: 'Un Poulet de plus' })).toBeTruthy()
+  expect(JSON.parse(String(sentTo('/lines')[0][1]?.body)).operation_id).toBe(kept[0].operation_id)
+  expect(localStorage.getItem('nodinno.order.c1')).toBeNull()
+})
+
+test('une option obligatoire se choisit avant l\'ajout', async () => {
+  pointOfSale('/salle/c1', ['order.view', 'order.create'], { ...taking, 'POST /api/v1/pos/orders/c1/lines @e1': [200, { ...orderRow, version: 2 }] })
+  fireEvent.click(await screen.findByRole('button', { name: /^Steak/ }))
+  expect((await screen.findByRole('button', { name: 'À choisir : Cuisson' }) as HTMLButtonElement).disabled).toBe(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Saignant' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+  await vi.waitFor(() => expect(sentTo('/lines')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/lines')[0][1]?.body))).toMatchObject({ item_id: 'i2', option_ids: ['p1'], quantity: 1 })
+  localStorage.clear()
+})
+
+test('une saisie en salle rafraîchit le plan, sans recharger le reste', async () => {
+  const sockets: { onmessage?: (message: { data: string }) => void; close: () => void }[] = []
+  vi.stubGlobal('WebSocket', class { onmessage = undefined; constructor() { sockets.push(this) } close() {} })
+  pointOfSale('/salle', ['order.view'], taking)
+  await screen.findByRole('button', { name: /Table 1/ })
+  const reads = (end: string) => vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith(end)).length
+  const [service, outlets] = [reads('/service'), reads('/pos/outlets')]
+  sockets[sockets.length - 1].onmessage?.({ data: JSON.stringify({ type: 'order.changed' }) })
+  await vi.waitFor(() => expect(reads('/service')).toBe(service + 1))
+  expect(reads('/pos/outlets')).toBe(outlets)
+})

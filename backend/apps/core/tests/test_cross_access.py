@@ -102,6 +102,27 @@ def _pos(kind):
             if kind == "terminal":
                 outlet = outlets.create(code="BAR", name="Bar", kind="bar", **here)
                 return [terminals.create(outlet_id=outlet.pk, name="Tablette", **here)[0].pk]
+            if kind in ("order", "line"):
+                import uuid
+
+                from apps.pos.services import orders
+                from apps.socle.services import cash
+
+                drawer = cash.add_register(code="POS", name="Bar", currency="USD", **here)
+                outlet = outlets.create(
+                    code="BAR", name="Bar", kind="bar", register_ids=[drawer.pk], **here
+                )
+                session = cash.open(drawer.pk, user_id=tenant.user.pk)
+                actor = orders.Actor(user_id=tenant.user.pk, sees_all=True)
+                order = orders.open_order(
+                    outlet_id=outlet.pk, actor=actor, key="x", session_id=session.pk, **here
+                )
+                if kind == "order":
+                    return [order.pk]
+                category = menu.create_category(name="Plats", sales_family="restauration", **here)
+                item = menu.create_item(name="Plat", category_id=category.pk, price=5, **here)
+                orders.add_line(order.pk, actor=actor, operation_id=uuid.uuid4(), item_id=item.pk)
+                return [order.lines.get().pk]
             if kind == "group":
                 return [menu.create_group(name="Cuisson", options=[{"name": "Bleu"}], **here).pk]
             category = menu.create_category(name="Plats", sales_family="restauration", **here)
@@ -602,6 +623,17 @@ CLIENT_ROUTES = {
     "pos-outlet": (_pos("outlet"), {"patch": {"version": 1}}),
     "pos-outlet-archive": (_pos("outlet"), {"post": {}}),
     "pos-outlet-reactivate": (_pos("outlet"), {"post": {}}),
+    "pos-floor-plan": (_pos("outlet"), {"get": None, "put": {"version": 1, "areas": []}}),
+    "pos-service": (_pos("outlet"), {"get": None}),
+    "pos-sale-menu": (_pos("outlet"), {"get": None}),
+    "pos-order-list": (None, {"post": None}),
+    "pos-order": (_pos("order"), {"get": None, "patch": {"version": 1, "covers": 2}}),
+    "pos-order-cancel": (_pos("order"), {"post": {"version": 1}}),
+    "pos-line-list": (
+        _pos("order"),
+        {"post": {"operation_id": str(uuid4()), "item_id": str(uuid4())}},
+    ),
+    "pos-line": (_pos("line"), {"patch": {"version": 2}, "delete": {}}),
     "pos-category-list": (None, {"get": None, "post": None}),
     "pos-category": (_pos("category"), {"patch": {"version": 1}}),
     "pos-category-archive": (_pos("category"), {"post": {}}),

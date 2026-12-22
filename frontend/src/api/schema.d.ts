@@ -4073,6 +4073,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/order-lines/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        delete: operations["pos_order_lines_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        patch: operations["pos_order_lines_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/pos/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_orders_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        get: operations["pos_orders_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        patch: operations["pos_orders_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/pos/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Avant tout envoi ; une ligne envoyée s'annulera avec `order.cancel` (lot V-L3). */
+        post: operations["pos_orders_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/orders/{id}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_orders_lines_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/outlets": {
         parameters: {
             query?: never;
@@ -4149,6 +4236,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/outlets/{id}/floor-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["pos_outlets_floor_plan_retrieve"];
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["pos_outlets_floor_plan_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/outlets/{id}/reactivate": {
         parameters: {
             query?: never;
@@ -4160,6 +4281,40 @@ export interface paths {
         put?: never;
         /** @description Archivage ou réactivation, selon la route. */
         post: operations["pos_outlets_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/outlets/{id}/sale-menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Carte d'un lieu, à cet instant : de quoi saisir une commande sans autre appel. */
+        get: operations["pos_outlets_sale_menu_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/outlets/{id}/service": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        get: operations["pos_outlets_service_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7983,6 +8138,13 @@ export interface components {
             /** @default false */
             accept_over_limit: boolean;
         };
+        /**
+         * @description * `entree` - Starter
+         *     * `plat` - Main
+         *     * `dessert` - Dessert
+         * @enum {string}
+         */
+        CourseEnum: "entree" | "plat" | "dessert";
         Credit: {
             /** Format: uuid */
             payment_id: string;
@@ -8394,6 +8556,19 @@ export interface components {
         FamilyInput: {
             code: string;
             name: string;
+        };
+        FloorPlan: {
+            /** Format: uuid */
+            outlet_id: string;
+            outlet_name: string;
+            version: number;
+            columns: number;
+            rows: number;
+            areas: components["schemas"]["PlanArea"][];
+        };
+        FloorPlanInput: {
+            version: number;
+            areas: components["schemas"]["PlanAreaInput"][];
         };
         Folio: {
             /** Format: uuid */
@@ -9105,6 +9280,18 @@ export interface components {
             payer_id: string;
             routes?: components["schemas"]["ChargeKindEnum"][];
         };
+        OpenOrder: {
+            /** Format: uuid */
+            readonly id: string;
+            number: number;
+            /** Format: uuid */
+            readonly table_id: string | null;
+            covers?: number | null;
+            readonly server_name: string;
+            /** Format: date-time */
+            opened_at: string;
+            readonly accessible: boolean;
+        };
         Operation: {
             kind: string;
             amount: string;
@@ -9153,6 +9340,22 @@ export interface components {
              * @default 0.0000
              */
             price: string;
+        };
+        OrderCancelInput: {
+            version: number;
+            /** @default  */
+            reason: string;
+        };
+        OrderInput: {
+            /** Format: uuid */
+            outlet_id: string;
+            /** Format: uuid */
+            table_id?: string | null;
+            covers?: number | null;
+            /** Format: uuid */
+            session_id?: string | null;
+            /** @default false */
+            share: boolean;
         };
         Organisation: {
             /** Format: uuid */
@@ -9304,6 +9507,10 @@ export interface components {
             station_id?: string | null;
             display_order?: number;
             version?: number;
+        };
+        PatchedCoversInput: {
+            version?: number;
+            covers?: number;
         };
         PatchedCurrencyEdit: {
             name?: string;
@@ -9460,6 +9667,16 @@ export interface components {
             outlet_ids?: string[];
             group_ids?: string[];
             version?: number;
+        };
+        PatchedPosLineEdit: {
+            option_ids?: string[];
+            guest?: number | null;
+            course?: components["schemas"]["CourseEnum"] | components["schemas"]["BlankEnum"];
+            note?: string;
+            allergy?: string;
+            /** @description Version de la commande */
+            version?: number;
+            quantity?: number;
         };
         PatchedRatePlanInput: {
             code?: string;
@@ -9775,6 +9992,36 @@ export interface components {
             type: string;
             status: string;
         };
+        PlanArea: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            tables: components["schemas"]["PlanTable"][];
+        };
+        PlanAreaInput: {
+            /** Format: uuid */
+            id?: string | null;
+            name: string;
+            tables: components["schemas"]["PlanTableInput"][];
+        };
+        PlanTable: {
+            /** Format: uuid */
+            readonly id: string;
+            number: string;
+            seats?: number;
+            shape?: components["schemas"]["ShapeEnum"];
+            x?: number;
+            y?: number;
+        };
+        PlanTableInput: {
+            /** Format: uuid */
+            id?: string | null;
+            number: string;
+            seats: number;
+            shape: components["schemas"]["ShapeEnum"];
+            x: number;
+            y: number;
+        };
         Planning: {
             /** Format: date */
             start: string;
@@ -9895,6 +10142,91 @@ export interface components {
             outlet_ids?: string[];
             group_ids?: string[];
         };
+        PosLineInput: {
+            option_ids?: string[];
+            guest?: number | null;
+            course?: components["schemas"]["CourseEnum"] | components["schemas"]["BlankEnum"];
+            note?: string;
+            allergy?: string;
+            /** Format: uuid */
+            operation_id: string;
+            /** Format: uuid */
+            item_id: string;
+            /** @default 1 */
+            quantity: number;
+            /** Format: decimal */
+            unit_price?: string | null;
+        };
+        PosLineOption: {
+            /** Format: uuid */
+            option_id: string;
+            name: string;
+            kind: components["schemas"]["PosLineOptionKindEnum"];
+            /** Format: decimal */
+            price: string;
+        };
+        /**
+         * @description * `choix` - choix
+         *     * `retrait` - retrait
+         * @enum {string}
+         */
+        PosLineOptionKindEnum: "choix" | "retrait";
+        PosOrder: {
+            /** Format: uuid */
+            readonly id: string;
+            number: number;
+            /** Format: date */
+            business_date: string;
+            /** Format: uuid */
+            readonly outlet_id: string;
+            outlet_name: string;
+            readonly table_number: string | null;
+            register_name: string;
+            readonly server_name: string;
+            mode: components["schemas"]["PosOrderModeEnum"];
+            covers?: number | null;
+            currency: string;
+            prices_include_tax: boolean;
+            status?: components["schemas"]["PosOrderStatusEnum"];
+            cancel_reason?: string;
+            /** Format: date-time */
+            opened_at: string;
+            readonly lines: components["schemas"]["PosOrderLine"][];
+            readonly subtotal: string | null;
+            readonly tax: string | null;
+            readonly total: string;
+            version?: number;
+        };
+        PosOrderLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            quantity: number;
+            /** Format: decimal */
+            unit_price: string;
+            /** Format: decimal */
+            amount: string;
+            options: components["schemas"]["PosLineOption"][];
+            guest: number | null;
+            course: components["schemas"]["CourseEnum"] | components["schemas"]["BlankEnum"];
+            note: string;
+            allergy: string;
+            readonly created_by_name: string;
+        };
+        /**
+         * @description * `sur_place` - Table
+         *     * `comptoir` - Counter
+         * @enum {string}
+         */
+        PosOrderModeEnum: "sur_place" | "comptoir";
+        /**
+         * @description * `ouverte` - Open
+         *     * `annulee` - Cancelled
+         * @enum {string}
+         */
+        PosOrderStatusEnum: "ouverte" | "annulee";
         PosSetup: {
             currency: string;
             prices_include_tax: boolean;
@@ -10634,6 +10966,12 @@ export interface components {
             start: string;
             end: string;
         };
+        SaleMenu: {
+            categories: components["schemas"]["Category"][];
+            items: components["schemas"]["PosItem"][];
+            groups: components["schemas"]["OptionGroup"][];
+            popular: string[];
+        };
         /**
          * @description * `organisation` - organisation
          *     * `etablissements` - etablissements
@@ -10684,6 +11022,14 @@ export interface components {
             last_number: number;
             next: string;
         };
+        Service: {
+            /** Format: uuid */
+            outlet_id: string;
+            columns: number;
+            areas: components["schemas"]["PlanArea"][];
+            orders: components["schemas"]["OpenOrder"][];
+            sessions: components["schemas"]["ServiceSession"][];
+        };
         ServiceInput: {
             label: string;
             /** Format: decimal */
@@ -10701,6 +11047,12 @@ export interface components {
             name: string;
             start: string;
             end: string;
+        };
+        ServiceSession: {
+            /** Format: uuid */
+            id: string;
+            register_name: string;
+            readonly mine: boolean;
         };
         Session: {
             /** Format: uuid */
@@ -10745,6 +11097,13 @@ export interface components {
             status: string;
             steps: components["schemas"]["Step"][];
         };
+        /**
+         * @description * `carree` - Square
+         *     * `ronde` - Round
+         *     * `longue` - Long
+         * @enum {string}
+         */
+        ShapeEnum: "carree" | "ronde" | "longue";
         Source: {
             /** Format: uuid */
             readonly id: string;
@@ -17284,6 +17643,204 @@ export interface operations {
             };
         };
     };
+    pos_order_lines_destroy: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pos_order_lines_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPosLineEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPosLineEdit"];
+                "multipart/form-data": components["schemas"]["PatchedPosLineEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_orders_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderInput"];
+                "multipart/form-data": components["schemas"]["OrderInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_orders_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_orders_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCoversInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCoversInput"];
+                "multipart/form-data": components["schemas"]["PatchedCoversInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_orders_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderCancelInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderCancelInput"];
+                "multipart/form-data": components["schemas"]["OrderCancelInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_orders_lines_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PosLineInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PosLineInput"];
+                "multipart/form-data": components["schemas"]["PosLineInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
     pos_outlets_list: {
         parameters: {
             query?: {
@@ -17390,6 +17947,60 @@ export interface operations {
             };
         };
     };
+    pos_outlets_floor_plan_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorPlan"];
+                };
+            };
+        };
+    };
+    pos_outlets_floor_plan_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FloorPlanInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["FloorPlanInput"];
+                "multipart/form-data": components["schemas"]["FloorPlanInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorPlan"];
+                };
+            };
+        };
+    };
     pos_outlets_reactivate_create: {
         parameters: {
             query?: never;
@@ -17410,6 +18021,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Outlet"];
+                };
+            };
+        };
+    };
+    pos_outlets_sale_menu_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaleMenu"];
+                };
+            };
+        };
+    };
+    pos_outlets_service_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"];
                 };
             };
         };

@@ -52,7 +52,7 @@ Fin de souscription : 30 jours de lecture seule, puis inactif (calculé à la le
 | Fichiers | Stockage chiffré, empreinte SHA-256 | `files` |
 | E-mails | Envoi par Celery | `mail` |
 
-Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 20`) : Administrateur Organisation
+Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 21`) : Administrateur Organisation
 (tout le catalogue, verrouillé), Directeur, Réceptionniste, Comptable, Magasinier, Serveur,
 Technicien, Gouvernante, Femme de chambre. `manage.py mettre_a_jour_roles_modeles` met à jour
 les rôles non modifiés et crée les rôles modèles ajoutés au catalogue.
@@ -178,7 +178,7 @@ venir (`blockers`). Le module fictif `demo` a été retiré (décision 0019). Pa
 `/groupes`, `/groupes/nouveau`, `/groupes/:id`, `/liste-attente`, `/vigilance`,
 `/objets-trouves`, `/pre-enregistrement/:token` (publique), `/disponibilite`, `/planning`, `/reservations`, `/reservations/nouvelle`, `/reservations/:id`.
 
-## Point de vente (`apps/pos`) — en cours (lot V-L1 livré)
+## Point de vente (`apps/pos`) — en cours (lots V-L1 et V-L2 livrés)
 
 Module « Point de vente », proposé aux restaurants, bars et centres événementiels ; il facture, donc
 active le Socle. Routes sous `/api/v1/pos/`. Spécifications et adaptations C1 à C9 : décision 0046.
@@ -186,7 +186,7 @@ active le Socle. Routes sous `/api/v1/pos/`. Spécifications et adaptations C1 �
 | Lot | Contenu | État |
 |---|---|---|
 | V-L1 | Points de vente, postes, terminaux, carte, options (décision 0047) | Livré |
-| V-L2 | Plan de salle, commandes, saisie sur tablette | À faire |
+| V-L2 | Plan de salle, commandes, saisie sur tablette (décision 0048) | Livré |
 | V-L3 | Envoi, écran de préparation, annulations, code PIN, agent d'impression (C1, C2) | À faire |
 | V-L4 | Addition, partage, encaissement, ticket, remboursement | À faire |
 | V-L5 | Fin de service, transfert à une autre session, rapports (C3) | À faire |
@@ -200,10 +200,14 @@ Services : `services/outlets.py`, `services/stations.py`, `services/terminals.py
 `renew_code`, `pair`, `identify`, `revoke`), `services/menu.py` (familles, groupes d'options, articles,
 `set_photo`, `set_availability`, `SaleState` : ce qui empêche de vendre un article maintenant),
 `services/clock.py` (`today` : date du PMS s'il est actif, sinon heure de bascule du lieu),
-`services/common.py` (version, unicité, archivage). Événement `menu_item.sold_out`.
-Permissions : `menu_item.view/edit/set_availability`, `pos_config.manage`, `order.view/create/cancel` ;
+`services/common.py` (version, unicité, archivage), `services/floor.py` (`plan`, `save`),
+`services/orders.py` (`open_order`, `add_line`, `update_line`, `remove_line`, `cancel`, `summary`,
+`sale_menu`). Événements `menu_item.sold_out`, `order.opened` ; en direct : `menu.changed`, `order.changed`.
+Une commande ouverte empêche de désactiver le module.
+Permissions : `menu_item.view/edit/set_availability`, `pos_config.manage`, `order.view/create/cancel`,
+`order.view_all`, `order.set_price` ;
 la caisse reste sous `cash.use` et `cash.validate` (C6). Paramètre : `pos.prices_include_tax`.
-Écrans : `/carte`, `/articles-epuises`, `/points-de-vente`, `/terminaux`, `/cet-appareil`.
+Écrans : `/salle`, `/salle/:id`, `/carte`, `/articles-epuises`, `/points-de-vente`, `/points-de-vente/:id/plan`, `/terminaux`, `/cet-appareil`.
 
 ## Modules métier déclarés (pas encore développés)
 

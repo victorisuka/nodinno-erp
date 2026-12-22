@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Button, CardTitle, Field, Form } from '@/components/ui'
+import { Badge, Button, CardTitle, Field, Form, LinkButton } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { listPath, useSetup, type Outlet, type Station } from './model'
@@ -45,7 +45,9 @@ export function OutletsPage() {
                   {o.services.length > 0 && ` · ${o.services.map((s) => `${s.name} ${s.start}–${s.end}`).join(', ')}`}
                 </p>
               </div>
-              <RowActions path="outlets" row={o} onEdit={() => setEditing(editing === o.id ? null : o.id)} />
+              <RowActions path="outlets" row={o} onEdit={() => setEditing(editing === o.id ? null : o.id)}>
+                {o.status === 'actif' && <LinkButton to={`/points-de-vente/${o.id}/plan`} aria-label={t('pos.plan.title', { name: o.name })}>{t('pos.plan.link')}</LinkButton>}
+              </RowActions>
             </div>
             {editing === o.id && <OutletForm key={o.version} outlet={o} onDone={() => setEditing(null)} />}
           </li>

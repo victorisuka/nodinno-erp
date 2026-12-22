@@ -6,7 +6,7 @@ from apps.core.errors_identity import Refused
 from apps.core.services import audit
 from apps.socle.models import CashRegister
 
-from ..models import Outlet, OutletRegister, Terminal
+from ..models import Order, Outlet, OutletRegister, Terminal
 from . import common
 from .clock import minutes
 
@@ -94,9 +94,12 @@ def update(outlet_id, *, expected_version, register_ids=None, **changes) -> Outl
     return outlet
 
 
-def _terminals(outlet):
+def _in_use(outlet):
     used = outlet.terminals.exclude(status=Terminal.Status.REVOKED).order_by("name")
-    return [f"terminaux à déplacer ou à révoquer : {common.names(used)}"] if used else []
+    found = [f"terminaux à déplacer ou à révoquer : {common.names(used)}"] if used else []
+    if outlet.orders.filter(status=Order.Status.OPEN).exists():
+        found.append("des commandes y sont ouvertes")
+    return found
 
 
 def set_archived(outlet_id, archived: bool) -> Outlet:
@@ -106,5 +109,5 @@ def set_archived(outlet_id, archived: bool) -> Outlet:
         archived,
         resource="outlet",
         duplicate="Ce code est déjà utilisé.",
-        blockers=_terminals,
+        blockers=_in_use,
     )

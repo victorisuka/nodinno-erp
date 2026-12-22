@@ -33,6 +33,13 @@ def discard(establishment_id):
     stations.discard(establishment_id)
 
 
+def blockers(establishment_id):
+    """Une commande ouverte empêche la désactivation (section 14.3)."""
+    from .services import orders
+
+    return orders.pending(establishment_id)
+
+
 MANIFEST = Manifest(
     code=POS,
     name="Point de vente",
@@ -46,8 +53,11 @@ MANIFEST = Manifest(
         # Lot V-L1 : carte, articles épuisés, lieux et terminaux.
         *declare(POS, ESTABLISHMENT, "menu_item", "view edit set_availability"),
         *declare(POS, ESTABLISHMENT, "pos_config", "manage", ("manage",)),
+        # Lot V-L2 : commandes des autres serveurs et prix libre (3.2 et RG-CMD-07).
+        *declare(POS, ESTABLISHMENT, "order", "view_all set_price", ("set_price",)),
     ),
     menus=(
+        Menu("menu.pos.floor", "/salle", "order.view", 10),
         Menu("menu.pos.menu", "/carte", "menu_item.view", 20),
         Menu("menu.pos.availability", "/articles-epuises", "menu_item.set_availability", 21),
         Menu("menu.pos.outlets", "/points-de-vente", "pos_config.manage", 50),
@@ -67,4 +77,5 @@ MANIFEST = Manifest(
     ),
     initialise=initialise,
     discard=discard,
+    blockers=blockers,
 )
