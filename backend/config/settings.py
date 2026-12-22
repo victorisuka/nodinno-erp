@@ -90,6 +90,10 @@ CELERY_BROKER_URL = f"{REDIS_URL}/2"
 CELERY_BEAT_SCHEDULE = {
     "redispatch-pending": {"task": "apps.core.tasks.redispatch_pending", "schedule": 60.0},
     "pms-expire-options": {"task": "apps.pms.tasks.expire_options", "schedule": 60.0},
+    "pms-redispatch-confirmations": {
+        "task": "apps.pms.tasks.redispatch_confirmations",
+        "schedule": 60.0,
+    },
     "pms-purge-pre-registrations": {
         "task": "apps.pms.tasks.purge_pre_registrations",
         "schedule": 86400.0,
@@ -142,6 +146,8 @@ EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = True
+# Un serveur muet ne bloque pas le worker : l'envoi échoue, puis se rejoue.
+EMAIL_TIMEOUT = 20
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "ne-pas-repondre@localhost")
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.Argon2PasswordHasher"]
 AUTH_PASSWORD_VALIDATORS = [

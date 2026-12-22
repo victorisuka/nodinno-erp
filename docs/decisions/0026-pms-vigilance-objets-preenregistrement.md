@@ -41,7 +41,7 @@
 
 | Sujet | Référence |
 |---|---|
-| Confirmation de réservation (PDF et e-mail) | EF-PMS-29 |
+| Confirmation de réservation (PDF et e-mail) | EF-PMS-29, faite : décision 0027 |
 | Fiche d'enregistrement avec signature : modèle à valider avec un hôtelier local | 7.1, 16.8 |
 | Consignes de santé à accès restreint ; le formulaire public demande de ne pas en saisir | EF-PMS-37 |
 | Relances des factures de société | 9.2 |

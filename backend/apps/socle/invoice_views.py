@@ -23,7 +23,7 @@ from apps.core.services import audit, files
 
 from . import pdf
 from .models import ApprovalRequest, BillingGroup, DocumentTemplate, Invoice, InvoiceLine
-from .services import invoices, money, payments
+from .services import documents, invoices, money, payments
 from .views import SocleView, headers, valid
 
 
@@ -302,7 +302,10 @@ class TemplateSerializer(serializers.ModelSerializer):
 
 class TemplateInput(serializers.Serializer):
     legal_entity_id = serializers.UUIDField()
-    doc_type = serializers.ChoiceField(choices=Invoice.Kind.choices, required=False)
+    doc_type = serializers.ChoiceField(
+        choices=[*Invoice.Kind.choices, (documents.CONFIRMATION, "Confirmation de réservation")],
+        required=False,
+    )
     language = serializers.CharField(max_length=10, required=False)
     content = TemplateContent()
 

@@ -411,3 +411,36 @@ test('le client remplit son pré-enregistrement sans compte', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Envoyer ma fiche' }))
   expect(await screen.findByText(/votre fiche est reçue/)).toBeTruthy()
 })
+
+test('le PDF d’une confirmation déjà envoyée s’ouvre encore', async () => {
+  const here = {
+    ...context(),
+    establishment: { id: 'e1', permissions: ['reservation.view', 'reservation.edit'], modules: { pms: 'actif' } },
+  }
+  const sent = {
+    id: 'k1', created_at: '2030-01-01T10:00:00Z', email: 'awa@example.test', status: 'envoye', attempts: 1,
+    next_attempt_at: null, sent_at: '2030-01-01T10:00:05Z', with_prices: true, current: true,
+  }
+  const opened = vi.fn()
+  vi.stubGlobal('open', opened)
+  URL.createObjectURL = () => 'blob:essai'
+  open('/reservations/r1', {
+    'GET /api/v1/me': [200, solo],
+    'GET /api/v1/me/context': [200, context()],
+    'GET /api/v1/me/context @e1': [200, here],
+    'GET /api/v1/pms/reservations/r1 @e1': [200, {
+      id: 'r1', number: 'RES-1', status: 'confirmee', customer_id: 'c1', customer_name: 'Awa Diallo', room_type_id: 't1',
+      room_type_code: 'DBL', room_id: null, room_number: null, plan_code: 'RO', source_code: 'COMPTOIR', arrival: '2030-01-05',
+      departure: '2030-01-07', nights_count: 2, adults: 2, children_ages: [], total: '185.60', total_ht: '160.00', currency: 'USD',
+      nights: [], deposits: [], deposit_due: '0', deposit_paid: '0', penalty_now: '0', penalty: '0', watchlist: 'aucune',
+      pre_registration: null, stay: null, group_id: null, policy: {}, version: 1,
+    }],
+    'GET /api/v1/pms/reservations/r1/confirmations @e1': [200, { default_email: 'awa@example.test', default_prices: true, rows: [sent] }],
+    'POST /api/v1/pms/reservations/r1/confirmations @e1': [201, sent],
+    'GET /api/v1/pms/confirmations/k1/pdf @e1': [200, {}],
+  })
+  fireEvent.change(await screen.findByLabelText('Établissement actif'), { target: { value: 'e1' } })
+  expect(await screen.findByText(/envoyée · awa@example.test/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Voir le PDF' }))
+  await vi.waitFor(() => expect(opened).toHaveBeenCalledWith('blob:essai', '_blank'))
+})

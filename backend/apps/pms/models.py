@@ -1046,3 +1046,40 @@ class PreRegistration(TenantModel):
 
     def __str__(self):
         return f"{self.reservation_id} {self.status}"
+
+
+class Confirmation(TenantModel):
+    """Confirmation de réservation (6.2) : le document produit, et le suivi de son envoi."""
+
+    class Status(models.TextChoices):
+        READY = "pret"  # Produit, pas envoyé.
+        PENDING = "en_attente"
+        SENT = "envoye"
+        FAILED = "echec"
+
+    reservation = models.ForeignKey(
+        Reservation, on_delete=models.PROTECT, related_name="confirmations"
+    )
+    # Ce que dit le document : comparé à la réservation pour savoir s'il est encore à jour.
+    content = models.JSONField()
+    document = models.ForeignKey("core.StoredFile", on_delete=models.PROTECT, related_name="+")
+    email = models.EmailField(blank=True)
+    status = models.CharField(max_length=20, choices=Status, default=Status.READY)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="confirmation_org_id")
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "next_attempt_at"],
+                condition=models.Q(status="en_attente"),
+                name="confirmation_due",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.reservation_id} {self.status}"

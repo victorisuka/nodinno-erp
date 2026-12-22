@@ -1,0 +1,111 @@
+"""Confirmation de réservation : /api/v1/pms/… (spécifications du PMS, 6.2)."""
+
+from django.http import HttpResponse
+from drf_spectacular.utils import OpenApiTypes, extend_schema
+from rest_framework import serializers
+from rest_framework.response import Response
+
+from apps.core.services import files
+from apps.socle.services import customers
+
+from .models import Confirmation
+from .reservation_views import scoped
+from .services import confirmations
+from .views import PmsView, headers, valid
+
+
+class ConfirmationSerializer(serializers.ModelSerializer):
+    with_prices = serializers.SerializerMethodField()
+    current = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Confirmation
+        fields = [
+            "id",
+            "created_at",
+            "email",
+            "status",
+            "attempts",
+            "next_attempt_at",
+            "sent_at",
+            "with_prices",
+            "current",
+        ]
+
+    def get_with_prices(self, row) -> bool:
+        return row.content["prices"] is not None
+
+    def get_current(self, row) -> bool:
+        """Faux : la réservation a changé depuis ce document."""
+        return confirmations.is_current(row)
+
+
+class ConfirmationsSerializer(serializers.Serializer):
+    default_email = serializers.CharField()
+    default_prices = serializers.BooleanField()
+    rows = ConfirmationSerializer(many=True)
+
+
+class ConfirmationInput(serializers.Serializer):
+    send = serializers.BooleanField(required=False, default=False)
+    email = serializers.EmailField(required=False, allow_blank=True)
+    show_prices = serializers.BooleanField(required=False, allow_null=True, default=None)
+
+
+def _rows(view):
+    return Confirmation.objects.filter(
+        reservation__establishment_id=view.establishment_id
+    ).select_related("reservation__establishment", "document")
+
+
+@headers
+class ConfirmationListView(PmsView):
+    """Documents et envois ; POST produit le document, et l'envoie si demandé."""
+
+    required = {"GET": "reservation.view", "POST": "reservation.edit"}
+
+    @extend_schema(responses=ConfirmationsSerializer)
+    def get(self, request, pk):
+        reservation = scoped(self).get(pk=pk)
+        body = {
+            "default_email": customers.email_of(reservation.customer),
+            "default_prices": not confirmations.hides_prices(reservation),
+            "rows": _rows(self).filter(reservation=reservation).order_by("-created_at")[:20],
+        }
+        return Response(ConfirmationsSerializer(body).data)
+
+    @extend_schema(request=ConfirmationInput, responses={201: ConfirmationSerializer})
+    def post(self, request, pk):
+        scoped(self).get(pk=pk)
+        data = valid(ConfirmationInput, request)
+        if data["send"]:
+            row = confirmations.send(
+                pk, email=data.get("email", ""), show_prices=data["show_prices"]
+            )
+        else:
+            row = confirmations.produce(pk, show_prices=data["show_prices"])
+        return Response(ConfirmationSerializer(row).data, status=201)
+
+
+@headers
+class ConfirmationPdfView(PmsView):
+    """Le fichier conservé, tel qu'il a été envoyé."""
+
+    required = {"GET": "reservation.view"}
+
+    @extend_schema(responses={(200, "application/pdf"): OpenApiTypes.BINARY})
+    def get(self, request, pk):
+        document = _rows(self).get(pk=pk).document
+        response = HttpResponse(files.read(document), content_type="application/pdf")
+        response["Content-Disposition"] = f'inline; filename="{document.name}"'
+        return response
+
+
+@headers
+class ConfirmationRetryView(PmsView):
+    required = {"POST": "reservation.edit"}
+
+    @extend_schema(request=None, responses=ConfirmationSerializer)
+    def post(self, request, pk):
+        _rows(self).get(pk=pk)
+        return Response(ConfirmationSerializer(confirmations.retry(pk)).data)

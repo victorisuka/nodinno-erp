@@ -1485,6 +1485,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/confirmations/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Le fichier conservé, tel qu'il a été envoyé. */
+        get: operations["pms_confirmations_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/confirmations/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["pms_confirmations_retry_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/folios/{id}/invoice": {
         parameters: {
             query?: never;
@@ -2526,6 +2568,24 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["pms_reservations_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/reservations/{id}/confirmations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Documents et envois ; POST produit le document, et l'envoie si demandé. */
+        get: operations["pms_reservations_confirmations_retrieve"];
+        put?: never;
+        /** @description Documents et envois ; POST produit le document, et l'envoie si demandé. */
+        post: operations["pms_reservations_confirmations_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6506,6 +6566,41 @@ export interface components {
             payment_days: number | null;
             error: string;
         };
+        Confirmation: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            email?: string;
+            status?: components["schemas"]["ConfirmationStatusEnum"];
+            attempts?: number;
+            /** Format: date-time */
+            next_attempt_at?: string | null;
+            /** Format: date-time */
+            sent_at?: string | null;
+            readonly with_prices: boolean;
+            /** @description Faux : la réservation a changé depuis ce document. */
+            readonly current: boolean;
+        };
+        ConfirmationInput: {
+            /** @default false */
+            send: boolean;
+            email?: string;
+            show_prices?: boolean | null;
+        };
+        /**
+         * @description * `pret` - Ready
+         *     * `en_attente` - Pending
+         *     * `envoye` - Sent
+         *     * `echec` - Failed
+         * @enum {string}
+         */
+        ConfirmationStatusEnum: "pret" | "en_attente" | "envoye" | "echec";
+        Confirmations: {
+            default_email: string;
+            default_prices: boolean;
+            rows: components["schemas"]["Confirmation"][];
+        };
         ConnectInput: {
             /** Format: uuid */
             other_id: string;
@@ -6771,6 +6866,13 @@ export interface components {
         DiscardInput: {
             note?: string;
         };
+        /**
+         * @description * `facture` - Invoice
+         *     * `avoir` - Credit Note
+         *     * `confirmation` - Confirmation de réservation
+         * @enum {string}
+         */
+        DocTypeEnum: "facture" | "avoir" | "confirmation";
         Document: {
             doc_type: string;
             number: string;
@@ -9272,7 +9374,7 @@ export interface components {
         TemplateInput: {
             /** Format: uuid */
             legal_entity_id: string;
-            doc_type?: components["schemas"]["InvoiceKindEnum"];
+            doc_type?: components["schemas"]["DocTypeEnum"];
             language?: string;
             content: components["schemas"]["TemplateContent"];
         };
@@ -11513,6 +11615,54 @@ export interface operations {
             };
         };
     };
+    pms_confirmations_pdf_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    pms_confirmations_retry_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Confirmation"];
+                };
+            };
+        };
+    };
     pms_folios_invoice_create: {
         parameters: {
             query?: never;
@@ -13002,6 +13152,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Reservation"];
+                };
+            };
+        };
+    };
+    pms_reservations_confirmations_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Confirmations"];
+                };
+            };
+        };
+    };
+    pms_reservations_confirmations_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConfirmationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConfirmationInput"];
+                "multipart/form-data": components["schemas"]["ConfirmationInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Confirmation"];
                 };
             };
         };

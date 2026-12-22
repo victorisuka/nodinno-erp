@@ -312,6 +312,14 @@ def PRE_REGISTRATION(tenant):  # noqa: N802
         return [row.pk]
 
 
+def CONFIRMATION(tenant):  # noqa: N802
+    from apps.pms.services import confirmations
+
+    (reservation_id,) = RESERVATION(tenant)
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        return [confirmations.produce(reservation_id).pk]
+
+
 def TASK(tenant):  # noqa: N802
     from apps.pms.models import Room
     from apps.pms.services import housekeeping, rooms
@@ -587,6 +595,9 @@ CLIENT_ROUTES = {
         {"post": {"plan_id": str(uuid4()), "source_id": str(uuid4())}},
     ),
     "pms-waitlist-withdraw": (WAITLIST, {"post": {}}),
+    "pms-confirmation-list": (RESERVATION, {"get": None, "post": {}}),
+    "pms-confirmation-pdf": (CONFIRMATION, {"get": None}),
+    "pms-confirmation-retry": (CONFIRMATION, {"post": {}}),
     "pms-watchlist": (None, {"get": None, "post": None}),
     "pms-watch-lift": (WATCH, {"post": {"reason": "x"}}),
     "pms-reservation-watch": (

@@ -6,6 +6,7 @@ le régénérer donnerait le même contenu (RG-DOC-01).
 
 import io
 from decimal import Decimal
+from xml.sax.saxutils import escape
 from zoneinfo import ZoneInfo
 
 from reportlab.lib import colors
@@ -24,6 +25,16 @@ def _amount(value, currency) -> str:
     whole, _, cents = f"{quantized:.{max(0, -quantized.as_tuple().exponent)}f}".partition(".")
     grouped = f"{int(whole):,}".replace(",", " ")
     return f"{grouped},{cents} {currency}" if cents else f"{grouped} {currency}"
+
+
+def _plain(value):
+    """Copie dont tous les textes sont échappés : ReportLab lirait sinon leur balisage, au
+    risque d'échouer sur un « < » ou de suivre une image vers un fichier du serveur."""
+    if isinstance(value, dict):
+        return {key: _plain(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_plain(item) for item in value]
+    return escape(value) if isinstance(value, str) else value
 
 
 def _quantity(value) -> str:
@@ -66,7 +77,8 @@ def render_invoice(invoice, template: dict, *, sample: bool = False) -> bytes:
         bottomMargin=16 * mm,
         title=invoice.number,
     )
-    legal, client = invoice.legal_snapshot, invoice.customer_snapshot
+    legal, client = _plain(invoice.legal_snapshot), _plain(invoice.customer_snapshot)
+    template = _plain(template)
     story = []
 
     issuer = [
@@ -104,7 +116,7 @@ def render_invoice(invoice, template: dict, *, sample: bool = False) -> bytes:
         story.append(
             Paragraph(
                 f"Avoir sur la facture N° {original.number} du {original.issue_date:%d/%m/%Y}"
-                f"<br/>Motif : {invoice.reason}",
+                f"<br/>Motif : {_plain(invoice.reason)}",
                 styles["BodyText"],
             )
         )
@@ -131,7 +143,7 @@ def render_invoice(invoice, template: dict, *, sample: bool = False) -> bytes:
     for label, quantity, unit_price, discount, total_ht in lines:
         rows.append(
             [
-                Paragraph(label, small),
+                Paragraph(_plain(label), small),
                 _quantity(quantity),
                 _amount(unit_price, currency),
                 _amount(discount, currency) if discount else "",
@@ -208,7 +220,7 @@ def render_receipt(payment) -> bytes:
     styles = getSampleStyleSheet()
     small = styles["BodyText"].clone("small", fontSize=8, leading=10)
     entity = LegalEntity.objects.get(pk=payment.establishment.legal_entity_id)
-    legal = invoices._snapshot_entity(entity)
+    legal = _plain(invoices._snapshot_entity(entity))
     buffer = io.BytesIO()
     document = SimpleDocTemplate(
         buffer,
@@ -234,7 +246,8 @@ def render_receipt(payment) -> bytes:
     customer = payment.customer
     story.append(
         Paragraph(
-            f"<b>Reçu de {customer.number}</b><br/>{customer.display_name}", styles["BodyText"]
+            f"<b>Reçu de {customer.number}</b><br/>{_plain(customer.display_name)}",
+            styles["BodyText"],
         )
     )
     story.append(Spacer(1, 6 * mm))

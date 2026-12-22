@@ -100,6 +100,7 @@ Services exposés aux modules :
 - `services/invoices.py` : `credit` (avoir sur une facture émise), `plan_split`,
   `split_preview`, `issue_split` (facture partagée), `create_from_lines` (facture précalculée
   d'un folio du PMS, décision 0022).
+- `services/documents.py` : `letterhead` (mentions légales et modèle d'un document de module).
 
 Permissions : `customer.*` (view, create, edit, sensitive, merge, anonymise), `invoice.*`
 (view, create, cancel, discount à plafond, issue, backdate), `document_template.manage`,
@@ -150,7 +151,9 @@ par la clôture) ; `services/closing.py` (`checks`, `close`, `figures`, `period`
 `set_rooming`, `cancel_rooms`, `check_in_batch`), `services/waitlist.py` (`add`, `scan`,
 `convert`), `services/vigilance.py` (`add`, `state`, `decide`, `check_arrival`),
 `services/lost_items.py`, `services/pre_registration.py` (`send`, `submit`, `approve`, `purge`),
-`services/guests.py` (fusion et anonymisation d'un client) ; tâches `purge_pre_registrations`
+`services/guests.py` (fusion et anonymisation d'un client), `services/confirmations.py`
+(`produce`, `send`, `retry`, `deliver`) et `pdf.py` ; tâches `redispatch_confirmations` (chaque
+minute), `purge_pre_registrations`
 (chaque jour), `expire_options` (chaque minute) et `remind_late_closures` (chaque heure) ; tâche `expire_options` chaque minute.
 Permissions : `reservation.*`, `room.view/create/edit/block`, `rate.manage`,
 `stay.check_in/check_out`. Désactivation bloquée par les séjours en cours et réservations à

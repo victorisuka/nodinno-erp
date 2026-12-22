@@ -2685,6 +2685,78 @@ paths:
                 items:
                   $ref: '#/components/schemas/CompanyAccount'
           description: ''
+  /api/v1/pms/confirmations/{id}/pdf:
+    get:
+      operationId: pms_confirmations_pdf_retrieve
+      description: Le fichier conservé, tel qu'il a été envoyé.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/pms/confirmations/{id}/retry:
+    post:
+      operationId: pms_confirmations_retry_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Confirmation'
+          description: ''
   /api/v1/pms/folios/{id}/invoice:
     post:
       operationId: pms_folios_invoice_create
@@ -4982,6 +5054,82 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Reservation'
+          description: ''
+  /api/v1/pms/reservations/{id}/confirmations:
+    get:
+      operationId: pms_reservations_confirmations_retrieve
+      description: Documents et envois ; POST produit le document, et l'envoie si
+        demandé.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Confirmations'
+          description: ''
+    post:
+      operationId: pms_reservations_confirmations_create
+      description: Documents et envois ; POST produit le document, et l'envoie si
+        demandé.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmationInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConfirmationInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConfirmationInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Confirmation'
           description: ''
   /api/v1/pms/reservations/{id}/folios:
     get:
@@ -13730,6 +13878,92 @@ components:
       - limit
       - name
       - payment_days
+    Confirmation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        status:
+          $ref: '#/components/schemas/ConfirmationStatusEnum'
+        attempts:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        next_attempt_at:
+          type: string
+          format: date-time
+          nullable: true
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        with_prices:
+          type: boolean
+          readOnly: true
+        current:
+          type: boolean
+          description: 'Faux : la réservation a changé depuis ce document.'
+          readOnly: true
+      required:
+      - created_at
+      - current
+      - id
+      - with_prices
+    ConfirmationInput:
+      type: object
+      properties:
+        send:
+          type: boolean
+          default: false
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        show_prices:
+          type: boolean
+          nullable: true
+    ConfirmationStatusEnum:
+      enum:
+      - pret
+      - en_attente
+      - envoye
+      - echec
+      type: string
+      description: |-
+        * `pret` - Ready
+        * `en_attente` - Pending
+        * `envoye` - Sent
+        * `echec` - Failed
+    Confirmations:
+      type: object
+      properties:
+        default_email:
+          type: string
+        default_prices:
+          type: boolean
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/Confirmation'
+      required:
+      - default_email
+      - default_prices
+      - rows
     ConnectInput:
       type: object
       properties:
@@ -14402,6 +14636,16 @@ components:
         note:
           type: string
           maxLength: 200
+    DocTypeEnum:
+      enum:
+      - facture
+      - avoir
+      - confirmation
+      type: string
+      description: |-
+        * `facture` - Invoice
+        * `avoir` - Credit Note
+        * `confirmation` - Confirmation de réservation
     Document:
       type: object
       properties:
@@ -20738,7 +20982,7 @@ components:
           type: string
           format: uuid
         doc_type:
-          $ref: '#/components/schemas/InvoiceKindEnum'
+          $ref: '#/components/schemas/DocTypeEnum'
         language:
           type: string
           maxLength: 10

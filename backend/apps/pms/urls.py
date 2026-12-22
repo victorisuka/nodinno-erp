@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import closure_views as closure
+from . import confirmation_views as confirmation
 from . import folio_views as folio
 from . import group_views as group
 from . import guest_views as guest
@@ -218,5 +219,20 @@ urlpatterns = [
         "public/pre-registration/<str:token>",
         guest.PublicPreRegistrationView.as_view(),
         name="pms-public-pre-registration",
+    ),
+    path(
+        "reservations/<uuid:pk>/confirmations",
+        confirmation.ConfirmationListView.as_view(),
+        name="pms-confirmation-list",
+    ),
+    path(
+        "confirmations/<uuid:pk>/pdf",
+        confirmation.ConfirmationPdfView.as_view(),
+        name="pms-confirmation-pdf",
+    ),
+    path(
+        "confirmations/<uuid:pk>/retry",
+        confirmation.ConfirmationRetryView.as_view(),
+        name="pms-confirmation-retry",
     ),
 ]

@@ -679,8 +679,8 @@
     "refuse": "Refuser"
   },
   "templates": {
-    "version": "Version publiée : {{version}}. Une nouvelle publication crée la version suivante ; les factures déjà émises gardent la leur.",
-    "none": "Aucun modèle publié : les factures utilisent la mise en page par défaut.",
+    "version": "Version publiée : {{version}}. Une nouvelle publication crée la version suivante ; les documents déjà produits gardent la leur.",
+    "none": "Aucun modèle publié : ce document utilise la mise en page par défaut.",
     "mandatory": "Les mentions légales de l'entité (raison sociale, forme, identifiants, siège) figurent toujours sur la facture et ne peuvent pas être retirées.",
     "publish": "Publier une nouvelle version",
     "preview": "Aperçu PDF",
@@ -692,6 +692,12 @@
       "thanks": "Remerciements",
       "footer": "Pied de page",
       "color": "Couleur (#rrggbb)"
+    },
+    "document": "Document",
+    "documents": {
+      "facture": "Facture",
+      "avoir": "Avoir",
+      "confirmation": "Confirmation de réservation"
     }
   },
   "payments": {
@@ -1584,5 +1590,22 @@
     "approveAnyway": "C'est bien ce client, valider",
     "reject": "Refuser",
     "rejectReason": "Pourquoi refuser cette fiche ?"
+  },
+  "confirmation": {
+    "title": "Confirmation de réservation",
+    "outdated": "La réservation a changé depuis la dernière confirmation : renvoyez-la au client.",
+    "statuses": {
+      "pret": "document produit, non envoyé",
+      "en_attente": "envoi en cours",
+      "envoye": "envoyée",
+      "echec": "échec de l'envoi"
+    },
+    "attempts_one": "{{count}} essai manqué, un autre suivra",
+    "attempts_other": "{{count}} essais manqués, un autre suivra",
+    "retry": "Relancer l'envoi",
+    "withoutPrices": "sans les prix",
+    "showPrices": "Montrer les prix",
+    "send": "Envoyer la confirmation",
+    "view": "Voir le PDF"
   }
 }

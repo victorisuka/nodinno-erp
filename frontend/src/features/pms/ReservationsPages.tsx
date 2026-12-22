@@ -7,6 +7,7 @@ import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/
 import { AdminPage, Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
 import { PaymentForm } from '@/features/socle/PaymentForm'
+import { ConfirmationPanel } from './ConfirmationPanel'
 import { FolioPanel } from './FolioPanel'
 import { LostItemsReminder, PreRegistrationPanel, WatchPanel } from './GuestPanels'
 import { OverLimit } from './OverLimit'
@@ -343,6 +344,7 @@ export function ReservationPage() {
           </table>
           <WatchPanel reservation={r} />
           {canHere('lost_item.view') && <LostItemsReminder reservation={r} />}
+          <ConfirmationPanel reservation={r} />
           <PreRegistrationPanel reservation={r} />
           <StaySummary reservation={r} />
           {canHere('folio.view') && <FolioPanel reservation={r} />}

@@ -221,6 +221,7 @@ Contraintes notables :
 | `pms_watchentry` / `pms_watchdecision` | Client signalé et motif ; décision d'un responsable sur une arrivée | → socle_customer ; → reservation |
 | `pms_lostitem` | Objet trouvé : lieu, rangement, état, restitution | → establishment, → room, → reservation |
 | `pms_preregistration` | Lien envoyé au client : empreinte du jeton, échéance, saisie chiffrée ; lisible sans organisation par le seul jeton (`token_select`) | → reservation |
+| `pms_confirmation` | Confirmation : contenu figé, document, destinataire, état et essais d'envoi | → reservation, → storedfile |
 | `pms_closure` | Journée clôturée : jour, rapport figé, avertissements, par qui | → establishment |
 | `pms_reservationnight` | Prix copié d'une nuit : tarif, suppléments, remise, hors taxe, taxes, total | → reservation |
 

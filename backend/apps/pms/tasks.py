@@ -1,5 +1,7 @@
 from celery import shared_task
 
+from apps.core.tasks import TenantTask
+
 
 @shared_task
 def expire_options() -> int:
@@ -54,3 +56,28 @@ def purge_pre_registrations() -> int:
         with tenant_context(organisation_id=organisation_id):
             purged += pre_registration.purge()
     return purged
+
+
+@shared_task(base=TenantTask)
+def deliver_confirmations() -> int:
+    """Envoie les confirmations dues de l'organisation (6.2)."""
+    from .services import confirmations
+
+    return confirmations.deliver()
+
+
+@shared_task
+def redispatch_confirmations() -> int:
+    """Chaque minute : rejoue les envois en échec ou laissés par un worker arrêté."""
+    from apps.core.context import platform_context, tenant_context
+    from apps.core.models import Organisation
+
+    from .services import confirmations
+
+    with platform_context(None):
+        organisation_ids = list(Organisation.objects.values_list("id", flat=True))
+    sent = 0
+    for organisation_id in organisation_ids:
+        with tenant_context(organisation_id=organisation_id):
+            sent += confirmations.deliver()
+    return sent

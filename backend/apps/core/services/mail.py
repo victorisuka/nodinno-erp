@@ -3,6 +3,7 @@
 from functools import partial
 
 from django.conf import settings
+from django.core.mail import EmailMessage
 from django.db import transaction
 
 from ..tasks import send_email
@@ -42,3 +43,11 @@ def password_changed(user) -> None:
 def message(recipient: str, subject: str, body: str) -> None:
     """E-mail d'un module, envoyé seulement si la transaction est validée."""
     _queue(recipient, subject, body)
+
+
+def deliver(recipient: str, subject: str, body: str, *, attachments=()) -> None:
+    """Envoi immédiat, avec pièces jointes (nom, contenu, type) ; lève l'erreur du serveur.
+
+    Pour une tâche qui suit elle-même ses échecs : le contenu ne passe pas par la file.
+    """
+    EmailMessage(subject, body, None, [recipient], attachments=list(attachments)).send()

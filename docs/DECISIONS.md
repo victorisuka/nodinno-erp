@@ -37,6 +37,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0024](decisions/0024-pms-cloture.md) | PMS : clôture et rapports (P-L8) | Date d'exploitation avancée par la clôture ; contrôles bloquants ; clôture atomique, journée figée en base ; indicateurs lus sur les rapports figés ; rappel d'une clôture oubliée |
 | [0025](decisions/0025-pms-agences-groupes.md) | PMS : agences, sociétés, groupes, attente (P-L9) | Commission sur le prix facturé net des avoirs, figée une fois payée ; plafond de crédit avec accord motivé ; groupe réservé d'un bloc ; alerte à chaque libération |
 | [0026](decisions/0026-pms-vigilance-objets-preenregistrement.md) | PMS : vigilance, objets trouvés, pré-enregistrement (P-L10) | Jamais de refus d'office, décision tracée, motif protégé ; page publique par jeton, saisie chiffrée puis effacée ; le PMS suit les fusions de clients |
+| [0027](decisions/0027-pms-confirmation.md) | PMS : confirmation en PDF et par e-mail | Contenu figé et comparé à la réservation ; envoi suivi et rejoué ; prix masqués à l'occupant d'un groupe payé par son responsable ; textes échappés dans tous les PDF |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
