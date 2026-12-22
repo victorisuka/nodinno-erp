@@ -361,7 +361,7 @@ test('la femme de chambre voit ses tâches, ne commence pas une chambre « ne pa
 test('l’arrivée par lot d’un groupe dit quelle chambre a été refusée', async () => {
   const here = {
     ...context(),
-    establishment: { id: 'e1', permissions: ['reservation.view', 'reservation.edit', 'stay.check_in'], modules: { pms: 'actif' } },
+    establishment: { id: 'e1', permissions: ['reservation.view', 'reservation.create', 'reservation.edit', 'stay.check_in'], modules: { pms: 'actif' } },
   }
   const row = {
     status: 'confirmee', customer_id: 'c1', customer_name: 'ONG Santé', room_type_id: 't1', room_type_code: 'DBL',
@@ -378,6 +378,10 @@ test('l’arrivée par lot d’un groupe dit quelle chambre a été refusée', a
       rooms: 2, arrival: '2030-01-01', departure: '2030-01-03', notes: '', total: '371.20', currency: 'USD',
       reservations: [{ ...row, id: 'a', number: 'RES-1' }, { ...row, id: 'b', number: 'RES-2' }],
     }],
+    'GET /api/v1/pms/room-types @e1': [200, [{ id: 't1', code: 'DBL', name: 'Double', status: 'actif' }]],
+    'GET /api/v1/pms/rate-plans @e1': [200, [{ id: 'p1', code: 'RO', name: 'Chambre seule', status: 'actif' }]],
+    'GET /api/v1/pms/sources @e1': [200, []],
+    'POST /api/v1/pms/groups/g1/rooms @e1': [201, {}],
     'POST /api/v1/pms/groups/g1/check-in @e1': [200, [
       { reservation_id: 'a', number: 'RES-1', done: true, room: '101', code: '', message: '' },
       { reservation_id: 'b', number: 'RES-2', done: false, room: '', code: 'CHAMBRE_OBLIGATOIRE', message: 'Attribuez une chambre.' },
@@ -394,6 +398,11 @@ test('l’arrivée par lot d’un groupe dit quelle chambre a été refusée', a
   fireEvent.change(screen.getByLabelText('Occupants'), { target: { value: 'Awa Diallo\nMarie;Ba Ndiaye' } })
   expect(screen.getByText('RES-1 → Awa Diallo')).toBeTruthy()
   expect(screen.getByText('RES-2 → Marie Ba Ndiaye')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter des chambres' }))
+  // Les dates du groupe sont proposées, et modifiables.
+  expect((screen.getByLabelText('Arrivée') as HTMLInputElement).value).toBe('2030-01-01')
+  fireEvent.click(screen.getByRole('button', { name: 'Réserver toutes les chambres' }))
+  await vi.waitFor(() => expect(screen.queryByLabelText('Arrivée')).toBeNull())
 })
 
 test('le client remplit son pré-enregistrement sans compte', async () => {

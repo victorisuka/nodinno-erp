@@ -5,6 +5,8 @@ reste une réservation ordinaire : l'annuler ne touche ni les autres ni le respo
 (RG-RES-07), et la pénalité suit la règle de son plan.
 """
 
+import hashlib
+
 from django.db import IntegrityError, transaction
 
 from apps.core.errors_identity import Refused
@@ -15,6 +17,28 @@ from ..models import Reservation, ReservationGroup, Room
 from . import availability, credit, reservations
 
 MAX_ROOMS = 100
+Status = Reservation.Status
+
+
+def _book(group, lines, *, key, **options) -> list[Reservation]:
+    """Une réservation par chambre, au nom du responsable ; à appeler dans une transaction."""
+    made = []
+    # Toujours dans le même ordre de types : deux groupes ne se bloquent pas l'un l'autre.
+    for line in sorted(lines, key=lambda row: str(row["room_type_id"])):
+        for _ in range(int(line["rooms"])):
+            reservation, _new = reservations.create(
+                establishment_id=group.establishment_id,
+                customer_id=group.leader_id,
+                room_type_id=line["room_type_id"],
+                plan_id=line["plan_id"],
+                adults=line["adults"],
+                children_ages=line.get("children_ages") or (),
+                idempotency_key=f"{key}:{len(made) + 1}",
+                group=group,
+                **options,
+            )
+            made.append(reservation)
+    return made
 
 
 def create(
@@ -62,30 +86,20 @@ def create(
                 notes=notes,
                 idempotency_key=key,
             )
-            made = []
-            # Toujours dans le même ordre de types : deux groupes ne se bloquent pas l'un l'autre.
-            for line in sorted(lines, key=lambda row: str(row["room_type_id"])):
-                for _ in range(int(line["rooms"])):
-                    reservation, _new = reservations.create(
-                        establishment_id=establishment_id,
-                        customer_id=leader.pk,
-                        room_type_id=line["room_type_id"],
-                        plan_id=line["plan_id"],
-                        source_id=source_id,
-                        agent_id=agent_id,
-                        external_reference=external_reference,
-                        arrival=arrival,
-                        departure=departure,
-                        adults=line["adults"],
-                        children_ages=line.get("children_ages") or (),
-                        option_expires_at=option_expires_at,
-                        override_reason=override_reason,
-                        may_override=may_override,
-                        may_overbook=may_overbook,
-                        idempotency_key=f"groupe:{group.pk}:{len(made) + 1}",
-                        group=group,
-                    )
-                    made.append(reservation)
+            made = _book(
+                group,
+                lines,
+                key=f"groupe:{group.pk}",
+                source_id=source_id,
+                agent_id=agent_id,
+                external_reference=external_reference,
+                arrival=arrival,
+                departure=departure,
+                option_expires_at=option_expires_at,
+                override_reason=override_reason,
+                may_override=may_override,
+                may_overbook=may_overbook,
+            )
             # Le plafond se contrôle une fois, sur le total du groupe.
             credit.check(
                 credit.debtor(made[0]),
@@ -106,6 +120,88 @@ def create(
         if existing is None:
             raise
         return existing, False
+    return group, True
+
+
+def _shared_option(members):
+    """Un groupe encore en option le reste : ses nouvelles chambres suivent son échéance."""
+    if any(r.status != Status.OPTION for r in members):
+        return None
+    return min(r.option_expires_at for r in members)
+
+
+def add_rooms(
+    group_id,
+    *,
+    arrival,
+    departure,
+    lines,
+    idempotency_key,
+    override_reason="",
+    may_override=False,
+    may_overbook=False,
+    accept_over_limit=False,
+    may_exceed=False,
+) -> tuple[ReservationGroup, bool]:
+    """Ajoute des chambres, toutes ou aucune, avec la source et l'apporteur du groupe."""
+    digest = hashlib.sha256(reservations.require_key(idempotency_key).encode()).hexdigest()[:32]
+    key = f"ajout:{group_id}:{digest}"
+    with transaction.atomic():
+        # Deux ajouts au même groupe passent l'un après l'autre.
+        group = ReservationGroup.objects.select_for_update().get(pk=group_id)
+        if Reservation.objects.filter(idempotency_key=f"{key}:1").exists():
+            return group, False
+        members = list(
+            group.reservations.filter(
+                status__in=[Status.OPTION, Status.CONFIRMED, Status.CHECKED_IN]
+            ).order_by("created_at", "number")
+        )
+        if not members:
+            raise Refused(
+                "Ce groupe n'a plus de chambre en cours : créez un nouveau groupe.",
+                code="GROUPE_TERMINE",
+            )
+        count = sum(int(line["rooms"]) for line in lines)
+        if count < 1 or len(members) + count > MAX_ROOMS:
+            raise Refused(f"Un groupe compte de 1 à {MAX_ROOMS} chambres.", code="GROUPE_INVALIDE")
+        first = members[0]
+        made = _book(
+            group,
+            lines,
+            key=key,
+            source_id=first.source_id,
+            agent_id=first.agent_id,
+            external_reference=first.external_reference,
+            arrival=arrival,
+            departure=departure,
+            option_expires_at=_shared_option(members),
+            override_reason=override_reason,
+            may_override=may_override,
+            may_overbook=may_overbook,
+        )
+        # L'encours ignore les réservations à venir : on compte aussi celles du groupe, sinon
+        # des ajouts successifs passeraient sous le plafond.
+        payer = credit.debtor(made[0])
+        expected = [r for r in members if r.status != Status.CHECKED_IN] + made
+        credit.check(
+            payer,
+            target=group,
+            extra=sum(r.total for r in expected if credit.debtor(r).pk == payer.pk),
+            currency=made[0].currency,
+            accept=accept_over_limit,
+            may_exceed=may_exceed,
+            reason=override_reason,
+        )
+        audit.record(
+            "group.add_rooms",
+            group,
+            before={"rooms": len(members)},
+            after={
+                "rooms": len(members) + count,
+                "arrival": str(arrival),
+                "departure": str(departure),
+            },
+        )
     return group, True
 
 

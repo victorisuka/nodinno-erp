@@ -67,6 +67,44 @@ export function GroupsPage() {
 }
 
 type Line = { key: string; room_type_id: string; plan_id: string; rooms: string; adults: string }
+const newLine = (rooms = '1'): Line => ({ key: newKey(), room_type_id: '', plan_id: '', rooms, adults: '2' })
+
+function lineBodies(lines: Line[], types: RoomType[], plans: Plan[]) {
+  return lines.map((l) => ({
+    room_type_id: l.room_type_id || types[0]?.id, plan_id: l.plan_id || plans[0]?.id,
+    rooms: Number(l.rooms), adults: Number(l.adults),
+  }))
+}
+
+/** Lignes « tant de chambres de ce type, à ce plan », à la création comme à l'ajout. */
+function LinesEditor({ lines, setLines, types, plans }: {
+  lines: Line[]; setLines: (lines: Line[]) => void; types: RoomType[]; plans: Plan[]
+}) {
+  const { t } = useTranslation()
+  const change = (line: Line, patch: Partial<Line>) => setLines(lines.map((l) => (l.key === line.key ? { ...l, ...patch } : l)))
+  return (
+    <>
+      {lines.map((line) => (
+        <fieldset key={line.key} className="grid grid-cols-2 gap-2 rounded border border-neutral-300 p-2">
+          <Select label={t('pms.type')} value={line.room_type_id || types[0]?.id} onChange={(e) => change(line, { room_type_id: e.target.value })}>
+            {types.map((x) => <option key={x.id} value={x.id}>{x.code} · {x.name}</option>)}
+          </Select>
+          <Select label={t('tariffs.plan')} value={line.plan_id || plans[0]?.id} onChange={(e) => change(line, { plan_id: e.target.value })}>
+            {plans.map((x) => <option key={x.id} value={x.id}>{x.code} · {x.name}</option>)}
+          </Select>
+          <Field label={t('groups.roomCount')} type="number" min="1" max="100" required value={line.rooms} onChange={(e) => change(line, { rooms: e.target.value })} />
+          <Field label={t('groups.adultsPerRoom')} type="number" min="1" required value={line.adults} onChange={(e) => change(line, { adults: e.target.value })} />
+          {lines.length > 1 && (
+            <button type="button" className="text-left underline" onClick={() => setLines(lines.filter((l) => l.key !== line.key))}>{t('groups.removeLine')}</button>
+          )}
+        </fieldset>
+      ))}
+      <button type="button" className="underline" onClick={() => setLines([...lines, newLine()])}>
+        {t('groups.addLine')}
+      </button>
+    </>
+  )
+}
 
 /** Création d'un bloc : toutes les chambres sont réservées, ou aucune (6.8). */
 export function NewGroupPage() {
@@ -77,7 +115,7 @@ export function NewGroupPage() {
   const [leader, setLeader] = useState<Chosen>(null)
   const [agent, setAgent] = useState<Chosen>(null)
   const [sourceId, setSourceId] = useState('')
-  const [lines, setLines] = useState<Line[]>(() => [{ key: newKey(), room_type_id: '', plan_id: '', rooms: '2', adults: '2' }])
+  const [lines, setLines] = useState<Line[]>(() => [newLine('2')])
   const [key] = useState(newKey)
   const source = sources.find((s) => s.id === sourceId)
   const create = useOrgMutation<Group, Record<string, string>>((v) => ({
@@ -87,16 +125,12 @@ export function NewGroupPage() {
     body: {
       name: v.name, leader_id: leader?.id, billing: v.billing, source_id: sourceId, agent_id: agent?.id ?? null,
       external_reference: v.external_reference ?? '', arrival: v.arrival, departure: v.departure, notes: v.notes ?? '',
-      lines: lines.map((l) => ({
-        room_type_id: l.room_type_id || types[0]?.id, plan_id: l.plan_id || plans[0]?.id,
-        rooms: Number(l.rooms), adults: Number(l.adults),
-      })),
+      lines: lineBodies(lines, types, plans),
       override_reason: v.credit_reason || (v.override_reason ?? ''),
       accept_over_limit: !!v.credit_reason,
     },
   }), (group) => navigate(`/groupes/${group.id}`))
   if (!establishmentId) return <NeedEstablishment title={t('groups.new')} />
-  const change = (line: Line, patch: Partial<Line>) => setLines(lines.map((l) => (l.key === line.key ? { ...l, ...patch } : l)))
   return (
     <AdminPage title={t('groups.new')} back="/groupes">
       <CustomerChooser label={t('groups.leader')} chosen={leader} onChoose={setLeader} />
@@ -106,24 +140,7 @@ export function NewGroupPage() {
           <Field name="arrival" type="date" label={t('quote.arrival')} required />
           <Field name="departure" type="date" label={t('quote.departure')} required />
         </div>
-        {lines.map((line) => (
-          <fieldset key={line.key} className="grid grid-cols-2 gap-2 rounded border border-neutral-300 p-2">
-            <Select label={t('pms.type')} value={line.room_type_id || types[0]?.id} onChange={(e) => change(line, { room_type_id: e.target.value })}>
-              {types.map((x) => <option key={x.id} value={x.id}>{x.code} · {x.name}</option>)}
-            </Select>
-            <Select label={t('tariffs.plan')} value={line.plan_id || plans[0]?.id} onChange={(e) => change(line, { plan_id: e.target.value })}>
-              {plans.map((x) => <option key={x.id} value={x.id}>{x.code} · {x.name}</option>)}
-            </Select>
-            <Field label={t('groups.roomCount')} type="number" min="1" max="100" required value={line.rooms} onChange={(e) => change(line, { rooms: e.target.value })} />
-            <Field label={t('groups.adultsPerRoom')} type="number" min="1" required value={line.adults} onChange={(e) => change(line, { adults: e.target.value })} />
-            {lines.length > 1 && (
-              <button type="button" className="text-left underline" onClick={() => setLines(lines.filter((l) => l.key !== line.key))}>{t('groups.removeLine')}</button>
-            )}
-          </fieldset>
-        ))}
-        <button type="button" className="underline" onClick={() => setLines([...lines, { key: newKey(), room_type_id: '', plan_id: '', rooms: '1', adults: '2' }])}>
-          {t('groups.addLine')}
-        </button>
+        <LinesEditor lines={lines} setLines={setLines} types={types} plans={plans} />
         <Select name="billing" label={t('groups.billing')}>
           {BILLINGS.map((b) => <option key={b} value={b}>{t(`groups.billings.${b}`)}</option>)}
         </Select>
@@ -153,6 +170,37 @@ function parseNames(text: string) {
   })
 }
 
+/** Chambres ajoutées après coup : toutes réservées, ou aucune ; source et facturation du groupe. */
+function AddRooms({ group: g, onDone }: { group: Group; onDone: () => void }) {
+  const { t } = useTranslation()
+  const { canHere } = useOrganisation()
+  const { types, plans } = useCatalogue()
+  const [lines, setLines] = useState<Line[]>(() => [newLine()])
+  const [key] = useState(newKey)
+  const add = useOrgMutation<Group, Record<string, string>>((v) => ({
+    path: `pms/groups/${g.id}/rooms`, here: true, headers: { 'Idempotency-Key': key },
+    body: {
+      arrival: v.arrival, departure: v.departure, lines: lineBodies(lines, types, plans),
+      override_reason: v.credit_reason || (v.override_reason ?? ''), accept_over_limit: !!v.credit_reason,
+    },
+  }), onDone)
+  return (
+    <section className="space-y-2 rounded border border-neutral-300 p-3">
+      <h2 className="font-medium">{t('groups.addRooms')}</h2>
+      <p className="text-sm">{t('groups.addRoomsHelp')}</p>
+      <Form onSubmit={add.mutate} pending={add.isPending} error={add.error} submit={t('groups.create')}>
+        <div className="grid grid-cols-2 gap-2">
+          <Field name="arrival" type="date" label={t('quote.arrival')} required defaultValue={g.arrival ?? ''} />
+          <Field name="departure" type="date" label={t('quote.departure')} required defaultValue={g.departure ?? ''} />
+        </div>
+        <LinesEditor lines={lines} setLines={setLines} types={types} plans={plans} />
+        {canHere('reservation.override') && <Field name="override_reason" label={t('booking.overrideReason')} />}
+      </Form>
+      <OverLimit error={add.error} onAccept={(reason) => add.mutate({ ...add.variables, credit_reason: reason } as Record<string, string>)} />
+    </section>
+  )
+}
+
 /** Fiche d'un groupe : occupants, arrivée par lot, annulation partielle. */
 export function GroupPage() {
   const { t } = useTranslation()
@@ -162,6 +210,7 @@ export function GroupPage() {
   const [chosen, setChosen] = useState<string[]>([])
   const [names, setNames] = useState('')
   const [results, setResults] = useState<Result[]>([])
+  const [adding, setAdding] = useState(false)
   const rooming = useOrgMutation<Group, Schemas['RoomingInput']>((body) => ({ path: `pms/groups/${id}/rooming`, here: true, body }), () => setNames(''))
   const cancel = useOrgMutation<Group, string>((reason) => ({
     path: `pms/groups/${id}/cancel-rooms`, here: true, body: { reservation_ids: chosen, reason },
@@ -174,6 +223,7 @@ export function GroupPage() {
   }), (rows) => { setResults(rows); setChosen(rows.filter((r) => !r.done).map((r) => r.reservation_id)) })
   const g = group.data
   const open = g?.reservations.filter((r) => OPEN.includes(r.status)) ?? []
+  const running = g?.reservations.some((r) => OPEN.includes(r.status) || r.status === 'arrivee') ?? false
   const parsed = parseNames(names)
   const toggle = (row: Row) => setChosen(chosen.includes(row.id) ? chosen.filter((x) => x !== row.id) : [...chosen, row.id])
   return (
@@ -214,8 +264,12 @@ export function GroupPage() {
                 if (reason?.trim()) cancel.mutate(reason)
               }}>{t('groups.cancelRooms', { count: chosen.length })}</Button>
             )}
+            {running && canHere('reservation.create') && (
+              <Button aria-expanded={adding} onClick={() => setAdding(!adding)}>{t('groups.addRooms')}</Button>
+            )}
           </div>
           <ErrorMessage error={arrive.error ?? cancel.error} />
+          {adding && <AddRooms group={g} onDone={() => setAdding(false)} />}
           {results.length > 0 && (
             <ul role="status" className="space-y-1 text-sm">
               {results.map((r) => (

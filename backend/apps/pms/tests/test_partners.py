@@ -5,9 +5,10 @@ from decimal import Decimal
 
 import pytest
 from django.db import DatabaseError, transaction
+from django.utils import timezone
 
 from apps.core.context import tenant_context
-from apps.core.models import DomainEvent, EventDelivery, Notification
+from apps.core.models import AuditLog, DomainEvent, EventDelivery, Notification
 from apps.pms.models import (
     BookingSource,
     Commission,
@@ -273,6 +274,71 @@ def test_a_group_books_every_room_or_none(h):
     assert group.reservations.count() == 3 and group.number.startswith("GRP-")
 
 
+def add(h, group, count=1, key="ajout", offset=0, **options):
+    line = {"room_type_id": h["type"].pk, "plan_id": h["plan"].pk, "rooms": count, "adults": 2}
+    return groups.add_rooms(
+        group.pk,
+        arrival=h["start"] + offset * DAY,
+        departure=h["start"] + (offset + 2) * DAY,
+        lines=[line],
+        idempotency_key=key,
+        **options,
+    )
+
+
+def test_rooms_added_later_follow_the_group(h):
+    mines = company(5000)
+    source = BookingSource.objects.get(code="SOCIETE")
+    group, _ = make_group(h, count=2, source_id=source.pk, agent_id=mines.pk)
+    refused("COMPLET", add, h, group, count=3)
+    assert group.reservations.count() == 2  # Toutes, ou aucune.
+    assert add(h, group)[1] and not add(h, group)[1]  # Double clic : une seule fois.
+    assert group.reservations.count() == 3
+    added = group.reservations.order_by("number").last()
+    assert (added.source_id, added.agent_id, added.status) == (source.pk, mines.pk, "confirmee")
+    assert added.customer_id == group.leader_id
+    log = AuditLog.objects.get(action="group.add_rooms")
+    assert (log.before["rooms"], log.after["rooms"]) == (2, 3)
+
+
+def test_rooms_added_to_an_option_share_its_deadline(h):
+    limit = timezone.now() + 2 * DAY
+    group, _ = make_group(h, count=1, option_expires_at=limit)
+    add(h, group)
+    assert [(r.status, r.option_expires_at) for r in group.reservations.all()] == [
+        ("option", limit)
+    ] * 2
+    for reservation in group.reservations.all():
+        reservations.confirm(reservation.pk)
+    add(h, group, key="autre")
+    assert group.reservations.filter(status="confirmee").count() == 3
+
+
+def test_adding_in_steps_does_not_get_around_the_credit_limit(h):
+    mines = company(500)  # Deux chambres passent (371.20), trois non (556.80).
+    group, _ = make_group(h, count=1, leader_id=mines.pk)
+    add(h, group)
+    refused("PLAFOND_DEPASSE", add, h, group, key="trop")
+    assert group.reservations.count() == 2
+    accord = {"accept_over_limit": True, "may_exceed": True, "override_reason": "Accord"}
+    assert add(h, group, key="trop", **accord)[1]
+
+
+def test_a_finished_group_takes_no_more_rooms(h, monkeypatch):
+    group, _ = make_group(h, count=1)
+    monkeypatch.setattr(groups, "MAX_ROOMS", 1)
+    refused("GROUPE_INVALIDE", add, h, group)
+    groups.cancel_rooms(
+        group.pk,
+        [group.reservations.get().pk],
+        reason="x",
+        held=held(h),
+        waive=True,
+        may_waive=True,
+    )
+    refused("GROUPE_TERMINE", add, h, group)
+
+
 def test_partial_cancellation_penalises_only_the_removed_rooms(h):
     group, _ = make_group(h)
     first, second, third = group.reservations.order_by("number")
@@ -457,6 +523,17 @@ def test_api_group_and_waitlist(client, h):
     assert created.status_code == 201, created.content
     body = created.json()
     assert (body["rooms"], body["total"]) == (4, "742.40")
+    later = {
+        "arrival": str(h["start"] + 2 * DAY),
+        "departure": str(h["start"] + 3 * DAY),
+        "lines": [{**line, "rooms": 2}],
+    }
+    path = f"groups/{body['id']}/rooms"
+    assert post(path, later).json()["code"] == "CLE_IDEMPOTENCE_OBLIGATOIRE"
+    added = post(path, later, key="api-ajout")
+    assert (added.status_code, added.json()["rooms"]) == (201, 6)
+    assert added.json()["departure"] == later["departure"]
+    assert post(path, later, key="api-ajout").status_code == 200
     waiting = post(
         "waitlist",
         {

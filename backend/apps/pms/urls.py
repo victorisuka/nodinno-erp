@@ -160,6 +160,7 @@ urlpatterns = [
     path("reports/sources", partner.SourceReportView.as_view(), name="pms-report-sources"),
     path("groups", group.GroupListView.as_view(), name="pms-group-list"),
     path("groups/<uuid:pk>", group.GroupDetailView.as_view(), name="pms-group"),
+    path("groups/<uuid:pk>/rooms", group.GroupAddRoomsView.as_view(), name="pms-group-add-rooms"),
     path("groups/<uuid:pk>/rooming", group.GroupRoomingView.as_view(), name="pms-group-rooming"),
     path(
         "groups/<uuid:pk>/cancel-rooms",

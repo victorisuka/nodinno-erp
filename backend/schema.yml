@@ -3225,6 +3225,62 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReservationGroup'
           description: ''
+  /api/v1/pms/groups/{id}/rooms:
+    post:
+      operationId: pms_groups_rooms_create
+      description: 'Chambres ajoutées à un groupe existant : toutes réservées, ou
+        aucune.'
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddRoomsInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddRoomsInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddRoomsInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationGroup'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationGroup'
+          description: ''
   /api/v1/pms/health-notes/{id}:
     delete:
       operationId: pms_health_notes_destroy
@@ -12609,6 +12665,29 @@ components:
             type: string
       required:
       - activated
+    AddRoomsInput:
+      type: object
+      properties:
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupLineInput'
+        override_reason:
+          type: string
+          maxLength: 200
+        accept_over_limit:
+          type: boolean
+          default: false
+      required:
+      - arrival
+      - departure
+      - lines
     Address:
       type: object
       properties:

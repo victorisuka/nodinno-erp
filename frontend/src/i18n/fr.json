@@ -1428,6 +1428,8 @@
     "adultsPerRoom": "Adultes par chambre",
     "addLine": "Ajouter un autre type de chambre",
     "removeLine": "Retirer",
+    "addRooms": "Ajouter des chambres",
+    "addRoomsHelp": "Au nom du responsable, avec la source et la facturation du groupe. Toutes les chambres sont réservées, ou aucune.",
     "create": "Réserver toutes les chambres",
     "billing": "Facturation",
     "billings": {

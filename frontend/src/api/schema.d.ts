@@ -1714,6 +1714,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/groups/{id}/rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Chambres ajoutées à un groupe existant : toutes réservées, ou aucune. */
+        post: operations["pms_groups_rooms_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/health-notes/{id}": {
         parameters: {
             query?: never;
@@ -6073,6 +6090,16 @@ export interface components {
         };
         Activated: {
             activated: string[];
+        };
+        AddRoomsInput: {
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            lines: components["schemas"]["GroupLineInput"][];
+            override_reason?: string;
+            /** @default false */
+            accept_over_limit: boolean;
         };
         Address: {
             kind: components["schemas"]["AddressKindEnum"];
@@ -12320,6 +12347,45 @@ export interface operations {
         };
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationGroup"];
+                };
+            };
+        };
+    };
+    pms_groups_rooms_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddRoomsInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AddRoomsInput"];
+                "multipart/form-data": components["schemas"]["AddRoomsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationGroup"];
+                };
+            };
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

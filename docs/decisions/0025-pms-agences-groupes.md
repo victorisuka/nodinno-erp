@@ -52,4 +52,4 @@
 | Le règlement d'une commission est enregistré, pas payé : le Socle n'a pas de paiement sortant | à décider |
 | Commission sur la taxe de séjour (point ouvert 16.8) : exclue, comme toute taxe | à confirmer par le comptable |
 | L'encours ne compte pas les réservations futures déjà confirmées | à confirmer |
-| Ajouter une chambre à un groupe existant | à planifier |
+| Ajouter une chambre à un groupe existant | fait : décision 0032 |

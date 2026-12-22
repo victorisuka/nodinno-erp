@@ -109,6 +109,14 @@ class GroupInput(serializers.Serializer):
     accept_over_limit = serializers.BooleanField(required=False, default=False)
 
 
+class AddRoomsInput(serializers.Serializer):
+    arrival = serializers.DateField()
+    departure = serializers.DateField()
+    lines = GroupLineInput(many=True, allow_empty=False)
+    override_reason = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    accept_over_limit = serializers.BooleanField(required=False, default=False)
+
+
 class RoomingEntryInput(serializers.Serializer):
     reservation_id = serializers.UUIDField()
     customer_id = serializers.UUIDField(required=False, allow_null=True)
@@ -260,6 +268,30 @@ class GroupDetailView(PmsView):
     @extend_schema(responses=ReservationGroupSerializer)
     def get(self, request, pk):
         return _body(self, pk)
+
+
+@headers
+class GroupAddRoomsView(PmsView):
+    """Chambres ajoutées à un groupe existant : toutes réservées, ou aucune."""
+
+    required = {"POST": "reservation.create"}
+
+    @extend_schema(
+        request=AddRoomsInput,
+        parameters=[KEY_HEADER],
+        responses={201: ReservationGroupSerializer, 200: ReservationGroupSerializer},
+    )
+    def post(self, request, pk):
+        _groups(self).get(pk=pk)
+        _group, created = groups.add_rooms(
+            pk,
+            idempotency_key=request.headers.get("Idempotency-Key", ""),
+            **_overrides(self),
+            **valid(AddRoomsInput, request),
+        )
+        response = _body(self, pk)
+        response.status_code = 201 if created else 200
+        return response
 
 
 @headers

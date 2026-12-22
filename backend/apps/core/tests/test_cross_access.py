@@ -607,6 +607,23 @@ CLIENT_ROUTES = {
     "pms-report-sources": (None, {"get": None}),
     "pms-group-list": (None, {"get": None, "post": None}),
     "pms-group": (GROUP, {"get": None}),
+    "pms-group-add-rooms": (
+        GROUP,
+        {
+            "post": {
+                "arrival": "2030-01-01",
+                "departure": "2030-01-02",
+                "lines": [
+                    {
+                        "room_type_id": str(uuid4()),
+                        "plan_id": str(uuid4()),
+                        "rooms": 1,
+                        "adults": 1,
+                    }
+                ],
+            }
+        },
+    ),
     "pms-group-rooming": (
         GROUP,
         {"post": {"entries": [{"reservation_id": str(uuid4()), "last_name": "x"}]}},
