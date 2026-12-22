@@ -12,15 +12,8 @@ from apps.socle.models import Customer
 from .models import HealthNote, LostItem, PreRegistration, WatchEntry
 from .reservation_views import scoped
 from .services import health, lost_items, pre_registration, vigilance
+from .services.registration import DOCUMENTS
 from .views import PmsView, headers, valid
-
-DOCUMENTS = [
-    ("passeport", "Passeport"),
-    ("cni", "Carte d'identité"),
-    ("permis", "Permis de conduire"),
-    ("autre", "Autre pièce"),
-]
-
 
 # Vigilance (6.9).
 

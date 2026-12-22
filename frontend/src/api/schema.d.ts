@@ -2796,6 +2796,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/reservations/{id}/registration-card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un POST : l'impression lit l'identité, et chaque lecture écrit au journal. */
+        post: operations["pms_reservations_registration_card_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/reservations/{id}/supplements": {
         parameters: {
             query?: never;
@@ -7100,9 +7117,10 @@ export interface components {
          *     * `avoir` - Credit Note
          *     * `confirmation` - Confirmation de réservation
          *     * `relance` - Relance
+         *     * `fiche_enregistrement` - Fiche d'enregistrement
          * @enum {string}
          */
-        DocTypeEnum: "facture" | "avoir" | "confirmation" | "relance";
+        DocTypeEnum: "facture" | "avoir" | "confirmation" | "relance" | "fiche_enregistrement";
         Document: {
             doc_type: string;
             number: string;
@@ -13869,6 +13887,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReservationPreview"];
+                };
+            };
+        };
+    };
+    pms_reservations_registration_card_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
         };

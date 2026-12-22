@@ -5,6 +5,7 @@ import type { components } from '@/api/schema'
 import { Button } from '@/components/ui'
 import { useHereQuery, useOrganisation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
+import { RegistrationCardButton } from './RegistrationCardButton'
 import { CheckInPanel, CheckOutButton } from './StayPanels'
 
 type DayLists = components['schemas']['DayLists']
@@ -52,7 +53,12 @@ export function TodayPage() {
             <RowLine row={r} />
             {tab === 'arrivals' && r.status === 'confirmee' && canHere('stay.check_in') && (
               open === r.id
-                ? <CheckInPanel reservation={r} onDone={() => setOpen('')} />
+                ? (
+                  <div className="space-y-2">
+                    <RegistrationCardButton reservationId={r.id} />
+                    <CheckInPanel reservation={r} onDone={() => setOpen('')} />
+                  </div>
+                )
                 : <Button className="print:hidden" onClick={() => setOpen(r.id)}>{t('stay.checkIn')}</Button>
             )}
             {tab === 'departures' && canHere('stay.check_out') && <CheckOutButton reservation={r} />}

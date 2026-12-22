@@ -12,7 +12,7 @@ from apps.core.services.legal_entities import VersionConflict
 from apps.pms.models import Reservation
 from apps.pms.services import planning, reservations, rooms, tariffs
 
-from .test_reservations import book, prepare, refused
+from .test_reservations import book, held, prepare, refused
 
 pytestmark = pytest.mark.django_db
 D = Decimal
@@ -52,7 +52,7 @@ def test_cancelled_and_expired_options_leave_the_board(h, monkeypatch):
     from django.utils import timezone
 
     option = book(h, offset=1, option_expires_at=timezone.now() + datetime.timedelta(hours=1))
-    reservations.cancel(book(h, offset=1).pk, reason="x", held=None)
+    reservations.cancel(book(h, offset=1).pk, reason="x", held=held(h))
     later = timezone.now() + datetime.timedelta(hours=2)
     monkeypatch.setattr(timezone, "now", lambda: later)
     data = planning.board(h["eid"], h["start"], 3)

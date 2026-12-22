@@ -5622,6 +5622,40 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReservationPreview'
           description: ''
+  /api/v1/pms/reservations/{id}/registration-card:
+    post:
+      operationId: pms_reservations_registration_card_create
+      description: 'Un POST : l''impression lit l''identité, et chaque lecture écrit
+        au journal.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/pms/reservations/{id}/supplements:
     post:
       operationId: pms_reservations_supplements_create
@@ -15128,12 +15162,14 @@ components:
       - avoir
       - confirmation
       - relance
+      - fiche_enregistrement
       type: string
       description: |-
         * `facture` - Invoice
         * `avoir` - Credit Note
         * `confirmation` - Confirmation de réservation
         * `relance` - Relance
+        * `fiche_enregistrement` - Fiche d'enregistrement
     Document:
       type: object
       properties:

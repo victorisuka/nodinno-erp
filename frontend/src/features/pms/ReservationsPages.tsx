@@ -12,6 +12,7 @@ import { FolioPanel } from './FolioPanel'
 import { HealthNotes } from './HealthNotes'
 import { LostItemsReminder, PreRegistrationPanel, WatchPanel } from './GuestPanels'
 import { OverLimit } from './OverLimit'
+import { RegistrationCardButton } from './RegistrationCardButton'
 import { ChangeRoomPanel, CheckInPanel, CheckOutButton, DeparturePanel, StaySummary } from './StayPanels'
 
 type Schemas = components['schemas']
@@ -390,6 +391,7 @@ export function ReservationPage() {
               {r.status === 'confirmee' && canHere('stay.check_in') && (
                 <Button onClick={() => setPanel(panel === 'checkin' ? '' : 'checkin')}>{t('stay.checkIn')}</Button>
               )}
+              {r.status === 'confirmee' && canHere('stay.check_in') && <RegistrationCardButton reservationId={r.id} />}
               {canHere('reservation.edit') && <Button onClick={() => setPanel(panel === 'edit' ? '' : 'edit')}>{t('booking.edit')}</Button>}
               {canHere('reservation.edit') && <Button onClick={() => setPanel(panel === 'room' ? '' : 'room')}>{t('booking.assignRoom')}</Button>}
               {canHere('payment.create') && <Button onClick={() => setPanel(panel === 'deposit' ? '' : 'deposit')}>{t('booking.recordDeposit')}</Button>}
@@ -401,6 +403,7 @@ export function ReservationPage() {
           )}
           {r.status === 'arrivee' && (
             <div className="flex flex-wrap gap-2">
+              {canHere('stay.check_in') && <RegistrationCardButton reservationId={r.id} />}
               {canHere('stay.check_in') && <Button onClick={() => setPanel(panel === 'move' ? '' : 'move')}>{t('stay.changeRoom')}</Button>}
               {canHere('reservation.edit') && <Button onClick={() => setPanel(panel === 'departure' ? '' : 'departure')}>{t('stay.changeDeparture')}</Button>}
               {canHere('payment.create') && <Button onClick={() => setPanel(panel === 'deposit' ? '' : 'deposit')}>{t('booking.recordDeposit')}</Button>}

@@ -72,7 +72,7 @@ export function TemplatesPage() {
         {entities.data?.results.map((entity) => <option key={entity.id} value={entity.id}>{entity.legal_name}</option>)}
       </Select>
       <Select label={t('templates.document')} value={docType} onChange={(e) => setDocType(e.target.value)}>
-        {['facture', 'avoir', 'confirmation', 'relance'].map((d) => <option key={d} value={d}>{t(`templates.documents.${d}`)}</option>)}
+        {['facture', 'avoir', 'confirmation', 'relance', 'fiche_enregistrement'].map((d) => <option key={d} value={d}>{t(`templates.documents.${d}`)}</option>)}
       </Select>
       <p className="text-sm">{current ? t('templates.version', { version: current.version }) : t('templates.none')}</p>
       <p className="text-sm text-neutral-600">{t('templates.mandatory')}</p>

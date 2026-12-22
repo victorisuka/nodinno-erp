@@ -7,7 +7,12 @@ from . import invoices
 
 CONFIRMATION = "confirmation"
 REMINDER = "relance"
-MODULE_TYPES = [(CONFIRMATION, "Confirmation de réservation"), (REMINDER, "Relance")]
+REGISTRATION = "fiche_enregistrement"
+MODULE_TYPES = [
+    (CONFIRMATION, "Confirmation de réservation"),
+    (REMINDER, "Relance"),
+    (REGISTRATION, "Fiche d'enregistrement"),
+]
 
 
 def _latest(entity, doc_type, language):

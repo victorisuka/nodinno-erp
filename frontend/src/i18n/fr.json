@@ -702,7 +702,8 @@
       "facture": "Facture",
       "avoir": "Avoir",
       "confirmation": "Confirmation de réservation",
-      "relance": "Lettre de relance"
+      "relance": "Lettre de relance",
+      "fiche_enregistrement": "Fiche d'enregistrement"
     }
   },
   "payments": {
@@ -1242,6 +1243,7 @@
     "noRoom": "Aucune chambre active : créez d'abord le parc."
   },
   "stay": {
+    "registrationCard": "Imprimer la fiche d'enregistrement",
     "room": "Chambre",
     "occupied": "encore occupée",
     "dirtyWarning": "Cette chambre est sale : le ménage n'est pas fait.",

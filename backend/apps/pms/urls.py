@@ -7,6 +7,7 @@ from . import group_views as group
 from . import guest_views as guest
 from . import housekeeping_views as hk
 from . import partner_views as partner
+from . import registration_views as registration
 from . import reservation_views as booking
 from . import tariff_views as tariffs
 from . import views
@@ -235,6 +236,11 @@ urlpatterns = [
         "public/pre-registration/<str:token>",
         guest.PublicPreRegistrationView.as_view(),
         name="pms-public-pre-registration",
+    ),
+    path(
+        "reservations/<uuid:pk>/registration-card",
+        registration.RegistrationCardView.as_view(),
+        name="pms-registration-card",
     ),
     path(
         "reservations/<uuid:pk>/confirmations",

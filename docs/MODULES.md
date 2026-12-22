@@ -156,7 +156,8 @@ par la clôture) ; `services/closing.py` (`checks`, `close`, `figures`, `period`
 `services/lost_items.py`, `services/pre_registration.py` (`send`, `submit`, `approve`, `purge`),
 `services/guests.py` (fusion et anonymisation d'un client), `services/health.py` (consignes de santé, décision
 0029 : `instructions` pour le personnel, `reveal` journalisé), `services/confirmations.py`
-(`produce`, `send`, `retry`, `deliver`) et `pdf.py` ; tâches `redispatch_confirmations` (chaque
+(`produce`, `send`, `retry`, `deliver`), `services/registration.py` (fiche d'enregistrement à
+signer, décision 0031) et `pdf.py` ; tâches `redispatch_confirmations` (chaque
 minute), `purge_pre_registrations`
 (chaque jour), `expire_options` (chaque minute) et `remind_late_closures` (chaque heure) ; tâche `expire_options` chaque minute.
 Permissions : `reservation.*`, `room.view/create/edit/block`, `rate.manage`,

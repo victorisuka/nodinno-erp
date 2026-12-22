@@ -622,6 +622,7 @@ CLIENT_ROUTES = {
         {"post": {"plan_id": str(uuid4()), "source_id": str(uuid4())}},
     ),
     "pms-waitlist-withdraw": (WAITLIST, {"post": {}}),
+    "pms-registration-card": (RESERVATION, {"post": {}}),
     "pms-confirmation-list": (RESERVATION, {"get": None, "post": {}}),
     "pms-confirmation-pdf": (CONFIRMATION, {"get": None}),
     "pms-confirmation-retry": (CONFIRMATION, {"post": {}}),
