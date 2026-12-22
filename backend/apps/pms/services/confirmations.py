@@ -9,6 +9,7 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from django.db import transaction
+from django.db.models import Q
 
 from apps.core.context import current
 from apps.core.errors_identity import Refused
@@ -182,7 +183,12 @@ def produce(reservation_id, *, show_prices=None) -> Confirmation:
             name=f"{reservation.number}.pdf",
             content_type="application/pdf",
         )
-        row = Confirmation.objects.create(reservation=reservation, content=content, document=stored)
+        row = Confirmation.objects.create(
+            reservation=reservation,
+            customer_id=reservation.customer_id,
+            content=content,
+            document=stored,
+        )
         audit.record("confirmation.produce", reservation, after={"prices": show_prices})
     return row
 
@@ -199,11 +205,14 @@ def send(reservation_id, *, email="", show_prices=None) -> Confirmation:
             return row  # Double clic : un seul message.
         if row.status != Status.READY:
             row = Confirmation(
-                reservation=reservation, content=row.content, document_id=row.document_id
+                reservation=reservation,
+                customer_id=row.customer_id,
+                content=row.content,
+                document_id=row.document_id,
             )
         outgoing.queue(row, recipient)
         row.save()
-        audit.record("confirmation.send", reservation, after={"to": recipient})
+        audit.record("confirmation.send", reservation, after={"by_email": True})
         _queue()
     return row
 
@@ -216,7 +225,7 @@ def retry(row_id) -> Confirmation:
             raise Refused("Cet envoi n'est pas en échec.", code="ENVOI_NON_ECHOUE")
         outgoing.queue(row, row.email)
         row.save()
-        audit.record("confirmation.retry", row.reservation, after={"to": row.email})
+        audit.record("confirmation.retry", row.reservation, after={"by_email": True})
         _queue()
     return row
 
@@ -254,3 +263,14 @@ def _finished(row) -> None:
 def deliver() -> int:
     """Envoie ce qui est dû dans l'organisation du contexte."""
     return outgoing.deliver(Confirmation, _message, _finished)
+
+
+def forget(customer) -> None:
+    """Efface les confirmations au nom d'un client anonymisé, documents compris."""
+    rows = Confirmation.objects.filter(
+        Q(customer=customer) | Q(customer=None, reservation__customer=customer)
+    )
+    stored = {row.document for row in rows.select_related("document")}
+    rows.delete()
+    for document in stored:
+        files.remove(document)

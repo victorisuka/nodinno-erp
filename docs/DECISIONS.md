@@ -40,6 +40,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0027](decisions/0027-pms-confirmation.md) | PMS : confirmation en PDF et par e-mail | Contenu figé et comparé à la réservation ; envoi suivi et rejoué ; prix masqués à l'occupant d'un groupe payé par son responsable ; textes échappés dans tous les PDF |
 | [0028](decisions/0028-socle-relances.md) | Socle : relances des factures échues | Préparées par le logiciel, envoyées par une personne ; trois niveaux, suspension avec motif ; envoi suivi partagé dans le CORE |
 | [0029](decisions/0029-pms-consignes-sante.md) | PMS : consignes de santé des clients | Détail chiffré, lecture journalisée ; consigne pratique visible du personnel sans la raison ; accord du client et effacement réel |
+| [0030](decisions/0030-anonymisation-complete.md) | Anonymisation : copies de l'identité | Confirmations, relances, pré-enregistrements et fiches fusionnées effacés, fichiers compris ; pièces fiscales conservées |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

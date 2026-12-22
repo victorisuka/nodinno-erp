@@ -2,15 +2,18 @@
 
 from ..models import (
     Agency,
+    Confirmation,
     Folio,
     HealthNote,
     Occupant,
+    PreRegistration,
     RatePlan,
     Reservation,
     ReservationGroup,
     WaitlistEntry,
     WatchEntry,
 )
+from . import confirmations
 
 
 def merged(keep, drop) -> None:
@@ -27,6 +30,7 @@ def merged(keep, drop) -> None:
         (WaitlistEntry, "customer"),
         (WatchEntry, "customer"),
         (HealthNote, "customer"),
+        (Confirmation, "customer"),
         (RatePlan, "company"),
     ):
         model.objects.filter(**{field: drop}).update(**{field: keep})
@@ -63,8 +67,12 @@ def anonymisation_blockers(customer) -> list[str]:
 
 
 def anonymised(customer) -> None:
-    """Efface ce que le PMS sait de la santé du client, et ses demandes, saisies librement."""
+    """Efface les copies de l'identité, la santé et les demandes saisies librement."""
     HealthNote.objects.filter(customer=customer).delete()
+    confirmations.forget(customer)
+    PreRegistration.objects.filter(reservation__customer=customer).update(
+        email="", payload_encrypted=""
+    )
     Reservation.objects.filter(customer=customer).exclude(guest_requests="").update(
         guest_requests=""
     )

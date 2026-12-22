@@ -10,6 +10,7 @@ import uuid
 from pathlib import Path
 
 from django.conf import settings
+from django.db import transaction
 
 from ..context import current
 from ..models import StoredFile
@@ -41,3 +42,10 @@ def read(stored: StoredFile) -> bytes:
     if hashlib.sha256(content).hexdigest() != stored.sha256:
         raise ValueError("Fichier altéré : empreinte différente.")
     return content
+
+
+def remove(stored: StoredFile) -> None:
+    """Efface la ligne, puis le contenu une fois la transaction validée. Irréversible."""
+    target = _root() / stored.path
+    stored.delete()
+    transaction.on_commit(lambda: target.unlink(missing_ok=True))

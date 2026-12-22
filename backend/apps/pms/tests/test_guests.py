@@ -1,8 +1,10 @@
 """Vigilance, objets trouvés, pré-enregistrement, fusion de clients (lot P-L10)."""
 
 import datetime
+from pathlib import Path
 
 import pytest
+from django.conf import settings
 from django.core import mail as outbox
 from django.db import connection
 from django.utils import timezone
@@ -10,8 +12,9 @@ from django.utils import timezone
 from apps.core.context import tenant_context
 from apps.core.models import AuditLog, Membership, Notification, Role
 from apps.core.services import modules, rights, roles
-from apps.pms.models import Folio, LostItem, PreRegistration, Reservation, WatchEntry
+from apps.pms.models import Confirmation, Folio, LostItem, PreRegistration, Reservation, WatchEntry
 from apps.pms.services import (
+    confirmations,
     lost_items,
     pre_registration,
     reservations,
@@ -345,3 +348,34 @@ def test_a_guest_with_a_booking_is_not_anonymised(h):
     reservations.set_guest(reservation.pk, guest)
     error = refused("ANONYMISATION_BLOQUEE", customers.anonymise, guest.pk)
     assert "réservation" in str(error.detail)
+
+
+def test_anonymising_erases_every_copy_of_the_identity(h, django_capture_on_commit_callbacks):
+    guest = customers.create(
+        kind="personne",
+        first_name="Awa",
+        last_name="Diallo",
+        contacts=[{"channel": "email", "value": "awa@example.test"}],
+    )
+    other = customers.create(kind="personne", first_name="Paul", last_name="Mbeki")
+    reservation = book(h)
+    reservations.set_guest(reservation.pk, guest)
+    first = confirmations.send(reservation.pk)
+    pre_registration.send(reservation.pk)
+    path = Path(settings.FILE_STORAGE_ROOT) / first.document.path
+    # La réservation passe à une autre personne : l'ancienne confirmation nomme encore Awa.
+    reservations.set_guest(reservation.pk, other)
+    kept = confirmations.produce(reservation.pk)
+    old = book(h, offset=5)
+    reservations.set_guest(old.pk, guest)
+    pre_registration.send(old.pk)
+    reservations.cancel(old.pk, reason="Voyage annulé", held=held(h))
+    assert path.exists()
+    with django_capture_on_commit_callbacks(execute=True):
+        customers.anonymise(guest.pk)
+        assert path.exists()  # Une transaction annulée ne perd rien.
+    assert not path.exists()
+    assert list(Confirmation.objects.all()) == [kept]
+    assert not PreRegistration.objects.filter(reservation=old).exclude(email="").exists()
+    trail = AuditLog.objects.filter(action__startswith="confirmation.")
+    assert not any("awa@" in str(a.after) for a in trail)

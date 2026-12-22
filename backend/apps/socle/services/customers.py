@@ -475,6 +475,33 @@ def update_sensitive(customer_id, *, birth_date=None, nationality="", documents=
     return customer
 
 
+def _absorbed(customer) -> list[Customer]:
+    """Fiches fusionnées dans celle-ci, directement ou non : elles gardent leur ancien nom."""
+    found, parents = [], [customer]
+    while parents:
+        parents = list(Customer.objects.select_for_update().filter(merged_into__in=parents))
+        found += parents
+    return found
+
+
+def _erase(customer) -> None:
+    customer.first_name = ""
+    customer.last_name = ANONYMOUS_NAME if customer.kind == Kind.PERSON else ""
+    customer.company_name = ANONYMOUS_NAME if customer.kind == Kind.COMPANY else ""
+    customer.tax_identifiers = []
+    customer.notes = ""
+    customer.birth_date = None
+    customer.nationality = ""
+    customer.credit_limit = None
+    customer.search_text = ""
+    customer.version += 1
+    customer.save()
+    for model in (CustomerContact, CustomerAddress, CustomerIdentityDocument):
+        model.objects.filter(customer=customer).delete()
+    for handler in ANONYMISATION_HANDLERS:
+        handler(customer)
+
+
 def anonymise(customer_id) -> Customer:
     """Irréversible. Les pièces émises gardent le nom figé à leur émission (RG-CLI-05, 09)."""
     with transaction.atomic():
@@ -482,28 +509,23 @@ def anonymise(customer_id) -> Customer:
         _editable(customer)
         if customer.walk_in_establishment_id:
             raise Refused("Le client de passage ne s'anonymise pas.")
-        reasons = [reason for check in ANONYMISATION_BLOCKERS for reason in check(customer)]
+        absorbed = _absorbed(customer)
+        reasons = list(
+            dict.fromkeys(
+                reason
+                for row in (customer, *absorbed)
+                for check in ANONYMISATION_BLOCKERS
+                for reason in check(row)
+            )
+        )
         if reasons:
             raise Refused(
                 f"Anonymisation impossible : {'; '.join(reasons)}.", code="ANONYMISATION_BLOQUEE"
             )
         before = {"status": customer.status}
-        customer.first_name = ""
-        customer.last_name = ANONYMOUS_NAME if customer.kind == Kind.PERSON else ""
-        customer.company_name = ANONYMOUS_NAME if customer.kind == Kind.COMPANY else ""
-        customer.tax_identifiers = []
-        customer.notes = ""
-        customer.birth_date = None
-        customer.nationality = ""
-        customer.credit_limit = None
-        customer.search_text = ""
         customer.status = Status.ANONYMISED
-        customer.version += 1
-        customer.save()
-        for model in (CustomerContact, CustomerAddress, CustomerIdentityDocument):
-            model.objects.filter(customer=customer).delete()
-        for handler in ANONYMISATION_HANDLERS:
-            handler(customer)
+        for row in (customer, *absorbed):  # Une fiche fusionnée garde son renvoi (RG-CLI-06).
+            _erase(row)
         audit.record(
             "customer.anonymise", customer, before=before, after={"status": customer.status}
         )

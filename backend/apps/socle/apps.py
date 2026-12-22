@@ -6,8 +6,10 @@ class SocleConfig(AppConfig):
     label = "socle"
 
     def ready(self):
-        from .services import customers, payments
+        from .services import customers, payments, reminders
 
         # Solde dû ou crédit disponible : l'anonymisation attend (RG-CLI-08).
         if payments.anonymisation_blockers not in customers.ANONYMISATION_BLOCKERS:
             customers.ANONYMISATION_BLOCKERS.append(payments.anonymisation_blockers)
+        if reminders.forget not in customers.ANONYMISATION_HANDLERS:
+            customers.ANONYMISATION_HANDLERS.append(reminders.forget)

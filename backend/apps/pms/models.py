@@ -1060,6 +1060,10 @@ class Confirmation(TenantModel):
     reservation = models.ForeignKey(
         Reservation, on_delete=models.PROTECT, related_name="confirmations"
     )
+    # Personne nommée dans le document : la réservation peut ensuite changer de client.
+    customer = models.ForeignKey(
+        "socle.Customer", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
     # Ce que dit le document : comparé à la réservation pour savoir s'il est encore à jour.
     content = models.JSONField()
     document = models.ForeignKey("core.StoredFile", on_delete=models.PROTECT, related_name="+")

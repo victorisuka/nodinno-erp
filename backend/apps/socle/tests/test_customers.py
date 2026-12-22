@@ -319,3 +319,19 @@ def test_new_templates_join_existing_organisations(alpha):
     granted = roles.rights.role_permissions(Role.objects.get(code="femme_de_chambre"))
     assert "housekeeping.execute" in granted and "folio.view" not in granted
     assert roles.refresh_templates() == []
+
+
+def test_anonymisation_reaches_the_merged_records(alpha):
+    names = ("Awa", "Awa Marie", "A. Marie")
+    first, second, last = (
+        customers.create(kind="personne", first_name=name, last_name="Diallo", notes="VIP")
+        for name in names
+    )
+    customers.merge(second.pk, first.pk)
+    customers.merge(last.pk, second.pk)
+    customers.anonymise(last.pk)
+    for row in Customer.objects.filter(pk__in=[first.pk, second.pk, last.pk]):
+        assert (row.display_name, row.notes, row.search_text) == ("Client anonymisé", "", "")
+    first.refresh_from_db()
+    assert first.status == "fusionne"
+    assert customers.resolve(first.pk) == last

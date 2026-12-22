@@ -400,3 +400,14 @@ def establishments_with_overdue() -> list:
         .annotate(last=Max("due_date"))
         .values_list("establishment_id", flat=True)
     )
+
+
+def forget(customer) -> None:
+    """Efface les lettres d'un client anonymisé : ses factures sont soldées, et le journal garde
+    la date, le niveau et les factures de chaque relance."""
+    rows = Reminder.objects.filter(customer=customer)
+    stored = {row.document for row in rows.select_related("document")}
+    ReminderLine.objects.filter(reminder__in=rows).delete()
+    rows.delete()
+    for document in stored:
+        files.remove(document)

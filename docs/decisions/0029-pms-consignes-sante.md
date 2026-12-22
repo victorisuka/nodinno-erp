@@ -27,4 +27,4 @@
 |---|---|
 | Une consigne mal rédigée peut révéler la raison : l'écran le rappelle, rien ne le bloque | formation |
 | Pas de durée de conservation automatique | à fixer avec un conseil local |
-| L'anonymisation n'efface pas le nom et l'e-mail des confirmations de réservation déjà produites | à planifier |
+| L'anonymisation n'efface pas le nom et l'e-mail des confirmations de réservation déjà produites | fait : décision 0030 |

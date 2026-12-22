@@ -1,13 +1,15 @@
 """Relances des factures échues (EF-SOC-14 ; PMS, 9.2)."""
 
 import datetime
+from pathlib import Path
 
 import pytest
+from django.conf import settings
 from django.core import mail as outbox
 from django.utils import timezone
 
 from apps.core.context import tenant_context
-from apps.core.models import Notification
+from apps.core.models import AuditLog, Notification
 from apps.core.services import files
 from apps.socle.models import Reminder
 from apps.socle.services import customers, reminders
@@ -208,3 +210,27 @@ def test_api(client, alpha):
     assert served.content.startswith(b"%PDF")
     (row,) = client.get(f"{base}/reminders?customer={alpha.customer.pk}", **options).json()
     assert row["invoices"] == [invoice.number]
+
+
+def test_anonymising_erases_the_letters_and_keeps_the_trail(
+    alpha, django_capture_on_commit_callbacks
+):
+    company = customers.create(kind="societe", company_name="Mines SARL")
+    invoice = overdue(alpha, customer=company)
+    letter = reminders.create(alpha.establishment.pk, company.pk, email="compta@mines.test")
+    path = Path(settings.FILE_STORAGE_ROOT) / letter.document.path
+    refused("ANONYMISATION_BLOQUEE", customers.anonymise, company.pk)  # Encore due.
+    assert path.exists()
+    pay(
+        alpha,
+        invoice.total,
+        customer=company,
+        allocations=[{"invoice_id": invoice.pk, "amount": invoice.total}],
+    )
+    with django_capture_on_commit_callbacks(execute=True):
+        customers.anonymise(company.pk)
+    assert not Reminder.objects.exists() and not path.exists()
+    trail = AuditLog.objects.get(action="reminder.create")
+    assert trail.after["invoices"] == [invoice.number] and "mines" not in str(trail.after).lower()
+    invoice.refresh_from_db()
+    assert "Mines SARL" in str(invoice.customer_snapshot)  # Pièce fiscale (RG-CLI-09).
