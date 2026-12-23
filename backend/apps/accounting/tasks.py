@@ -2,6 +2,8 @@
 
 from celery import shared_task
 
+from apps.core.tasks import TenantTask
+
 
 def _each_organisation(run) -> int:
     from apps.core.context import platform_context, tenant_context
@@ -22,6 +24,30 @@ def open_months() -> int:
     from .services import periods
 
     return _each_organisation(periods.open_months)
+
+
+@shared_task(base=TenantTask)
+def catch_up_documents() -> int:
+    """À l'activation d'un dossier : reçoit les pièces déjà émises par les modules."""
+    from .services import documents
+
+    return documents.catch_up_all()
+
+
+@shared_task
+def group_documents() -> int:
+    """Chaque heure : écrit les ventes et encaissements de passage des journées terminées."""
+    from .services import documents
+
+    return _each_organisation(documents.group_all)
+
+
+@shared_task
+def check_documents() -> int:
+    """Chaque nuit : rattrape les pièces manquantes et signale les anomalies anciennes."""
+    from .services import documents
+
+    return _each_organisation(documents.check_all)
 
 
 @shared_task

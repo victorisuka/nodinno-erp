@@ -196,6 +196,8 @@ def create_from_lines(
     origin_id,
     language="",
     receipt_reference="",
+    charges_posted=False,
+    sales_point="",
 ) -> Invoice:
     """Brouillon depuis des lignes déjà calculées par un module (décision B4).
 
@@ -246,6 +248,7 @@ def create_from_lines(
             total += line_total
         invoice.precomputed = True
         invoice.receipt_reference = receipt_reference
+        invoice.charges_posted, invoice.sales_point = charges_posted, sales_point
         invoice.total_ht, invoice.total, invoice.total_tax = total_ht, total, total - total_ht
         invoice.save()
     return invoice
@@ -744,6 +747,7 @@ def credit(invoice_id, *, reason, lines=None) -> Invoice:
             exchange_rate=original.exchange_rate,
             language=original.language,
             original_invoice=original,
+            sales_point=original.sales_point,
             reason=reason[:300],
         )
         code = original.currency
@@ -823,7 +827,8 @@ def credit(invoice_id, *, reason, lines=None) -> Invoice:
             "credit_note.issued",
             payload={"invoice_id": str(original.pk), "credit_note_id": str(note.pk)},
         )
-        published.credit_note_issued(note, max(excess, Decimal(0)))
+        released = payments.released_by(note)
+        published.credit_note_issued(note, max(excess, Decimal(0)), released)
         _after_issue(note)
     return note
 
@@ -882,6 +887,7 @@ def reissue(invoice_id, *, customer_id, reason) -> Invoice:
             origin_type=original.origin_type,
             origin_id=original.origin_id,
             receipt_reference=original.receipt_reference,
+            sales_point=original.sales_point,
         )
         invoice = issue(invoice.pk, held=None)
         for payment_id in used:

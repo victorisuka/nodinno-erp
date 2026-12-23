@@ -1,0 +1,82 @@
+"""Contrôles des pièces, de la caisse et de l'hôtel avant de fermer un mois (section 5.3)."""
+
+from decimal import Decimal
+
+from apps.core.services import modules, sequences
+from apps.pms.services import folios, rooms
+from apps.socle.services import cash, money
+
+from ..models import EntryLine, RuleLine, RuleVersion, SourceDocument
+from . import documents, ledgers
+
+ZERO = Decimal(0)
+
+
+def found(ledger, until) -> list[dict]:
+    """Points relevés jusqu'à ce jour ; tous bloquent."""
+    places = ledgers.covered(ledger.legal_entity_id)
+    situation = modules.situation()
+    hotels = [p for p in places if situation.state(p.pk, "pms") == modules.State.ACTIVE]
+    rows = []
+
+    def add(code, detail):
+        if detail:
+            rows.append({"code": code, "blocking": True, "detail": str(detail)})
+
+    waiting = SourceDocument.objects.filter(ledger=ledger, day__lte=until)
+    add("PIECES_EN_ANOMALIE", waiting.filter(status=SourceDocument.Status.ANOMALY).count())
+    add("PIECES_EN_ATTENTE", waiting.filter(status=SourceDocument.Status.WAITING).count())
+    add(
+        "JOURNEE_NON_CLOTUREE",
+        ", ".join(p.name for p in hotels if rooms.today(p.pk) <= until),
+    )
+    start = documents.kept_from(ledger)
+    open_sessions = [
+        session
+        for session in cash.unvalidated([p.pk for p in places])
+        if start <= sequences.operating_date(session.establishment, session.opened_at) <= until
+    ]
+    add(
+        "CAISSE_NON_VALIDEE",
+        ", ".join(sorted({f"{s.register.name} ({s.establishment.name})" for s in open_sessions})),
+    )
+    add("ECART_FOLIOS", _folio_gap(ledger, hotels, until))
+    return rows
+
+
+def _folio_gap(ledger, hotels, until) -> str:
+    """Charges non facturées contre leur compte (4181), devise par devise."""
+    accounts = set(
+        RuleLine.objects.filter(
+            rule_version__rule__ledger=ledger,
+            rule_version__rule__kind="folio_sale",
+            rule_version__status__in=RuleVersion.LIVE,
+            side=RuleLine.Side.DEBIT,
+        ).values_list("account_id", flat=True)
+    )
+    if not hotels or not accounts:
+        return ""
+    # Une pièce tardive est comptée dans un mois suivant : elle n'est pas encore attendue ici.
+    late = SourceDocument.objects.filter(
+        ledger=ledger, entry__is_late=True, entry__entry_date__gt=until, day__lte=until
+    ).values_list("kind", "object_id")
+    expected = folios.unbilled(
+        [p.pk for p in hotels],
+        until,
+        without_charges=[pk for kind, pk in late if kind == "charge.posted"],
+        without_invoices=[pk for kind, pk in late if kind == "invoice.issued"],
+    )
+    booked = {}
+    for line in EntryLine.objects.filter(
+        entry__ledger=ledger, account_id__in=accounts, entry__entry_date__lte=until
+    ).values("debit", "credit", "currency", "original_amount"):
+        currency = line["currency"] or ledger.currency
+        amount = line["original_amount"] if line["currency"] else line["debit"] or line["credit"]
+        booked[currency] = booked.get(currency, ZERO) + (amount if line["debit"] else -amount)
+    gaps = {
+        currency: booked.get(currency, ZERO) - expected.get(currency, ZERO)
+        for currency in sorted(set(booked) | set(expected))
+    }
+    return ", ".join(
+        f"{money.quantize(gap, currency)} {currency}" for currency, gap in gaps.items() if gap
+    )

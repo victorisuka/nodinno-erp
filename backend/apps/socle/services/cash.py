@@ -260,6 +260,7 @@ def add_movement(session_id, *, user_id, kind, amount, currency, reason="", refe
             session,
             after={"kind": kind, "amount": str(signed), "currency": currency, "reason": reason},
         )
+        published.cash_moved(movement)
     return movement
 
 
@@ -274,7 +275,9 @@ def give_back(key, *, reason) -> CashMovement | None:
         if session.status != Status.OPEN:
             return None
         back = CashMovement.objects.filter(idempotency_key=f"{key}:retour").first()
-        return back or move(
+        if back:
+            return back
+        back = move(
             session,
             Move.REVERSAL,
             -spent.amount,
@@ -283,6 +286,17 @@ def give_back(key, *, reason) -> CashMovement | None:
             reference=spent.reference,
             key=f"{key}:retour",
         )
+        published.cash_moved(back)
+        return back
+
+
+def unvalidated(establishment_ids) -> list[CashSession]:
+    """Sessions sans l'accord d'un responsable (interface de la Comptabilité)."""
+    return list(
+        CashSession.objects.select_related("establishment", "register")
+        .filter(establishment_id__in=establishment_ids)
+        .exclude(status=Status.VALIDATED)
+    )
 
 
 def expected(session) -> dict[str, Decimal]:

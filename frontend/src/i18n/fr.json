@@ -13,7 +13,8 @@
     "cancel": "Annuler",
     "previous": "Précédent",
     "next": "Suivant",
-    "all": "Tous"
+    "all": "Tous",
+    "close": "Fermer"
   },
   "errors": {
     "network": "Connexion au serveur impossible. Vérifiez le réseau puis réessayez.",
@@ -259,6 +260,7 @@
       "circuits": "Circuits d’approbation"
     },
     "accounting": {
+      "documents": "Pièces et anomalies",
       "entries": "Écritures",
       "balance": "Balance et grand livre",
       "parties": "Tiers",
@@ -266,7 +268,8 @@
       "accounts": "Plan de comptes",
       "journals": "Journaux",
       "periods": "Exercices et périodes",
-      "departments": "Services"
+      "departments": "Services",
+      "rules": "Règles d’imputation"
     }
   },
   "context": {
@@ -504,7 +507,9 @@
       "accounting_period.reopening": "Votre accord est attendu pour rouvrir {{period}} : {{reason}}",
       "journal_entry.to_validate": "Écriture {{reference}} à valider : {{label}}, {{amount}}.",
       "journal_entry.sent_back": "L’écriture {{reference}} est renvoyée en brouillard : {{reason}}",
-      "accounting.chain_broken": "Contrôle des écritures : {{count}} écriture(s) validée(s) ne correspondent plus à leur empreinte ({{references}}). Prévenez votre expert-comptable."
+      "accounting.chain_broken": "Contrôle des écritures : {{count}} écriture(s) validée(s) ne correspondent plus à leur empreinte ({{references}}). Prévenez votre expert-comptable.",
+      "source_document.anomaly": "Une pièce n’a pas pu être comptée : {{reason}} Ouvrez « Pièces et anomalies ».",
+      "source_document.late": "{{count}} pièce(s) en anomalie depuis plus de deux jours : corrigez la cause, puis rejouez-les."
     }
   },
   "organisationStatus": {
@@ -4339,7 +4344,12 @@
       "PERIODE_PRECEDENTE_OUVERTE": "{{detail}} n’est pas fermée ou reste à recontrôler.",
       "PERIODE_EN_COURS": "La période n’est pas terminée.",
       "BROUILLARD_RESTANT": "{{detail}} écriture(s) en brouillard dans cette période : validez-les ou supprimez-les.",
-      "CHAINE_ROMPUE": "Des écritures validées ne correspondent plus à leur empreinte : {{detail}}."
+      "CHAINE_ROMPUE": "Des écritures validées ne correspondent plus à leur empreinte : {{detail}}.",
+      "PIECES_EN_ANOMALIE": "{{detail}} pièce(s) en anomalie : corrigez, rejouez ou écartez-les dans « Pièces et anomalies ».",
+      "PIECES_EN_ATTENTE": "{{detail}} pièce(s) attendent leur écriture groupée, faite chaque nuit.",
+      "JOURNEE_NON_CLOTUREE": "Journées hôtelières encore à clôturer : {{detail}}.",
+      "CAISSE_NON_VALIDEE": "Sessions de caisse à fermer et à valider : {{detail}}.",
+      "ECART_FOLIOS": "Les charges non facturées des folios ne correspondent pas à leur compte : écart de {{detail}}."
     },
     "classes": {
       "1": "Ressources durables",
@@ -4569,7 +4579,8 @@
         "manuelle": "Saisie",
         "negatif": "Correction en négatif",
         "exacte": "Écriture exacte",
-        "extourne": "Extourne"
+        "extourne": "Extourne",
+        "automatique": "Automatique"
       },
       "facts": {
         "journal": "Journal",
@@ -4642,7 +4653,10 @@
       "pick": "Choisir {{reference}}",
       "fileCount_one": "{{count}} justificatif",
       "fileCount_other": "{{count}} justificatifs",
-      "leave": "Fermer sans enregistrer"
+      "leave": "Fermer sans enregistrer",
+      "documents": "Voir les pièces d’origine",
+      "late": "Tardive",
+      "lateHelp": "Pièce d’un mois fermé, comptée au premier jour ouvert."
     },
     "balance": {
       "kind": "Détail",
@@ -4716,6 +4730,147 @@
       "add": "Ajouter le service",
       "code": "Code",
       "label": "Nom du service"
+    },
+    "document": {
+      "help": "Ce que l’hôtel, les restaurants et les caisses envoient à la comptabilité. Une pièce en anomalie n’est pas comptée : corrigez la cause, puis rejouez-la.",
+      "inactive": "Le dossier est en préparation : les pièces arriveront à son activation.",
+      "anomalyCount_zero": "Aucune anomalie",
+      "anomalyCount_one": "{{count}} anomalie",
+      "anomalyCount_other": "{{count}} anomalies",
+      "waitingCount_one": "{{count}} pièce en attente de regroupement",
+      "waitingCount_other": "{{count}} pièces en attente de regroupement",
+      "lateCount_one": "{{count}} pièce tardive",
+      "lateCount_other": "{{count}} pièces tardives",
+      "ruleDrafts_one": "{{count}} règle à publier",
+      "ruleDrafts_other": "{{count}} règles à publier",
+      "toFix": "À corriger",
+      "showReason": "Voir les pièces : {{reason}}",
+      "count_one": "{{count}} pièce",
+      "count_other": "{{count}} pièces",
+      "replayAll": "Rejouer les anomalies",
+      "replayMany_one": "Rejouer {{count}} pièce",
+      "replayMany_other": "Rejouer {{count}} pièces",
+      "replayed": "Traitées : {{done}}. Toujours en anomalie : {{failed}}.",
+      "discardMany_one": "Écarter {{count}} pièce",
+      "discardMany_other": "Écarter {{count}} pièces",
+      "discard": "Écarter",
+      "discardHelp": "Une pièce écartée n’entre pas dans les comptes. Elle reste dans cette liste avec votre motif, et peut être rejouée.",
+      "discardReason": "Motif",
+      "search": "Rechercher",
+      "searchHint": "Numéro, libellé ou client",
+      "status": "État",
+      "allStatuses": "Tous",
+      "showAll": "Afficher toutes les pièces",
+      "statuses": {
+        "en_attente": "En attente",
+        "comptabilisee": "Comptabilisée",
+        "en_anomalie": "En anomalie",
+        "ecartee": "Écartée"
+      },
+      "modules": {
+        "socle": "Factures et caisse",
+        "pms": "Hôtel",
+        "pos": "Restaurants"
+      },
+      "late": "Tardive",
+      "grouped": "(écriture groupée de la journée)",
+      "pick": "Choisir {{label}}",
+      "pickPage": "Choisir toute la page",
+      "none": "Aucune pièce reçue.",
+      "noMatch": "Aucune pièce ne correspond à cette recherche.",
+      "control": "Contrôle des sept derniers jours",
+      "day": "Jour",
+      "module": "Origine",
+      "sent": "Émises",
+      "received": "Reçues",
+      "result": "Résultat",
+      "same": "Conforme",
+      "different": "Écart"
+    },
+    "rule": {
+      "help": "Une règle dit sur quels comptes va chaque vente, taxe ou paiement. La plus précise l’emporte. Elle se teste, puis une autre personne la publie.",
+      "none": "Aucune règle : commencez par proposer celles des schémas validés.",
+      "propose": "Proposer les règles",
+      "proposed": "Règles ajoutées : {{created}}. Comptes complétés : {{completed}}.",
+      "new": "Nouvelle règle",
+      "draftCount_one": "{{count}} règle à publier",
+      "draftCount_other": "{{count}} règles à publier",
+      "testAll": "Tester les règles à publier",
+      "publishAll_one": "Publier {{count}} règle testée",
+      "publishAll_other": "Publier {{count}} règles testées",
+      "publishAllConfirm_one": "Publier {{count}} règle ? Elle comptera les pièces à partir de sa date.",
+      "publishAllConfirm_other": "Publier {{count}} règles ? Elles compteront les pièces à partir de leur date.",
+      "onlyDrafts": "Seulement celles à publier",
+      "done": {
+        "test_zero": "Aucune règle prête à publier",
+        "test_one": "{{count}} règle prête à publier",
+        "test_other": "{{count}} règles prêtes à publier",
+        "publish_zero": "Aucune règle publiée",
+        "publish_one": "{{count}} règle publiée",
+        "publish_other": "{{count}} règles publiées"
+      },
+      "anyCase": "Tous les cas",
+      "any": "Sans distinction",
+      "history": "Versions passées",
+      "editNamed": "Modifier : {{name}}",
+      "test": "Tester",
+      "testNamed": "Tester : {{name}}",
+      "remove": "Abandonner",
+      "removeNamed": "Abandonner le brouillon : {{name}}",
+      "removeConfirm": "Abandonner ce brouillon ? Les versions publiées restent.",
+      "publish": "Publier",
+      "publishNamed": "Publier : {{name}}",
+      "publishConfirm": "Publier cette règle ? Elle comptera les pièces à partir du {{date}}.",
+      "needsOther": "Vous avez écrit cette règle : une autre personne doit la publier.",
+      "since": "depuis le {{start}}",
+      "fromTo": "du {{start}} au {{end}}",
+      "publishedBy": "publiée par {{name}}",
+      "statuses": {
+        "brouillon": "Brouillon",
+        "testee": "Testée",
+        "publiee": "Publiée",
+        "remplacee": "Remplacée"
+      },
+      "incomplete": "À compléter",
+      "noEffect": "Aucune ligne : ce cas n’a pas d’effet comptable.",
+      "methodAccount": "compte du moyen de paiement",
+      "wanted": "compte {{number}} absent du plan ou subdivisé",
+      "toChoose": "compte à choisir",
+      "trial": "Essai sur les dernières pièces",
+      "noExample": "Aucune pièce de ce cas pour l’instant : les comptes sont valides.",
+      "unchanged": "Sans changement",
+      "before": "Aujourd’hui",
+      "after": "Avec cette version",
+      "newVersion": "Les pièces déjà comptées ne changent pas : la nouvelle version vaut à partir de sa date.",
+      "validFrom": "Valable à partir du",
+      "save": "Enregistrer le brouillon",
+      "create": "Créer le brouillon",
+      "kind": "Cas",
+      "conditions": {
+        "family": "Famille de vente",
+        "tax": "Taxe",
+        "method": "Moyen de paiement"
+      },
+      "onlyHere": "Seulement pour l’établissement choisi",
+      "methods": {
+        "especes": "Espèces",
+        "carte": "Carte",
+        "virement": "Virement",
+        "cheque": "Chèque",
+        "mobile_money": "Mobile money",
+        "bon_cadeau": "Bon cadeau"
+      },
+      "side": "Sens",
+      "source": "Compte utilisé",
+      "sources": {
+        "fixe": "Compte précis",
+        "moyen": "Celui du moyen de paiement"
+      },
+      "amount": "Montant",
+      "amounts": {
+        "montant": "De la pièce",
+        "contrepartie": "De la facture réglée"
+      }
     }
   }
 }

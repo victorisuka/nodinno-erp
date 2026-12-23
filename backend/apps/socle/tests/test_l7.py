@@ -65,7 +65,7 @@ def test_an_issued_invoice_publishes_a_complete_event(alpha):
         kind="invoice.issued", payload__invoice_id=str(bill.pk)
     ).get()
     payload = event.payload
-    assert (event.producer, event.schema_version) == ("socle", 1)
+    assert (event.producer, event.schema_version) == ("socle", 2)
     assert (payload["number"], payload["total"], payload["total_tax"]) == (
         bill.number,
         "232.00",
@@ -133,6 +133,7 @@ def test_delivery_is_replayed_until_acknowledged(alpha, monkeypatch):
     from apps.core import catalogue
 
     RECEIVED.clear()
+    domain_events.deliver()  # Les événements de la fixture ont leurs propres lecteurs.
     subscription = Subscription("test.fact", "test-reader", f"{__name__}:reader")
     monkeypatch.setattr(catalogue, "subscriptions", lambda kind: [subscription])
     STATE["down"] = True

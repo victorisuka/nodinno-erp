@@ -11,7 +11,7 @@ import re
 from decimal import Decimal
 
 from django.db import IntegrityError, transaction
-from django.db.models import Max, Sum
+from django.db.models import F, Max, Q, Sum
 from django.utils import timezone
 
 from apps.core.errors_identity import Refused
@@ -153,6 +153,35 @@ def _stay(reservation_id, *, open_only=True) -> Stay:
 # Charges.
 
 
+def _payload(charge, folio) -> dict:
+    """La charge complète : la Comptabilité en tire le produit et la taxe (décision C7)."""
+    stay, payer = charge.stay, folio.payer
+    return {
+        "charge_id": str(charge.pk),
+        "folio_id": str(folio.pk),
+        "reservation_id": str(stay.reservation_id),
+        "reservation_number": stay.reservation.number,
+        "establishment_id": str(stay.establishment_id),
+        "customer_id": str(payer.pk),
+        "customer_number": payer.number,
+        "customer_name": payer.display_name,
+        "kind": charge.kind,
+        "origin": charge.origin,
+        "label": charge.label,
+        "family": charge.family,
+        "currency": stay.reservation.currency,
+        "total_ht": str(charge.total_ht),
+        "total": str(charge.total),
+        "taxes": [
+            {"code": tax["code"], "name": tax["name"], "amount": str(tax["amount"])}
+            for tax in charge.taxes
+        ],
+        "operating_date": charge.operating_date.isoformat(),
+        # Une charge inverse se convertit au taux de celle qu'elle annule.
+        "rate_at": (charge.reverses or charge).created_at.isoformat(),
+    }
+
+
 def _post(stay, folio, **fields) -> Charge:
     try:
         with transaction.atomic():
@@ -168,19 +197,9 @@ def _post(stay, folio, **fields) -> Charge:
         raise
     domain_events.publish(
         "charge.posted",
-        {
-            "charge_id": str(charge.pk),
-            "folio_id": str(folio.pk),
-            "reservation_id": str(stay.reservation_id),
-            "establishment_id": str(stay.establishment_id),
-            "kind": charge.kind,
-            "origin": charge.origin,
-            "family": charge.family,
-            "total_ht": str(charge.total_ht),
-            "total": str(charge.total),
-            "operating_date": charge.operating_date.isoformat(),
-        },
+        _payload(charge, folio),
         producer="pms",
+        version=2,
     )
     events.emit("folio.changed", payload={"folio_id": str(folio.pk)})
     return charge
@@ -536,6 +555,23 @@ def _lines(folio, language=languages.FRENCH) -> list[dict]:
     ]
 
 
+def unbilled(establishment_ids, until, *, without_charges=(), without_invoices=()) -> dict:
+    """Charges non facturées à une date, par devise (interface de la Comptabilité, 5.3)."""
+    billed = Q(folio__invoice__isnull=False, folio__invoice__issue_date__lte=until) & ~Q(
+        folio__invoice__in=without_invoices
+    )
+    rows = (
+        Charge.objects.filter(
+            stay__establishment_id__in=establishment_ids, operating_date__lte=until
+        )
+        .exclude(pk__in=without_charges)
+        .exclude(billed)
+        .values(currency=F("stay__reservation__currency"))
+        .annotate(amount=Sum("total"))
+    )
+    return {row["currency"]: row["amount"] for row in rows}
+
+
 def invoice(folio_id, *, held) -> Folio:
     """Facture du folio par le Socle depuis ses lignes ; les encaissements libres y sont affectés.
 
@@ -562,6 +598,7 @@ def invoice(folio_id, *, held) -> Folio:
                 origin_type=FOLIO_ORIGIN,
                 origin_id=str(folio.pk),
                 language=language,
+                charges_posted=True,
             )
             issued = invoices.issue(draft.pk, held=held)
             for payment in _payments(folio):

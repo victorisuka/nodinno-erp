@@ -52,3 +52,20 @@ export const figure = (value: string, decimals = 2) => {
   return number === 0 ? '' : number.toLocaleString('fr-FR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
 }
 export const decimalsOf = (value: string) => (value.split('.')[1] ?? '').length
+
+// Pièces reçues et règles d'imputation (lot C-L3).
+export type SourceDocument = Schemas['SourceDocument']
+export type SourceDocumentPage = Schemas['SourceDocumentPage']
+export type DocumentSummary = Schemas['DocumentSummary']
+export type ReplayReport = Schemas['ReplayReport']
+export type PostingRule = Schemas['PostingRule']
+export type RuleVersion = Schemas['RuleVersion']
+export type RuleSetup = Schemas['RuleSetup']
+export type RuleTrial = Schemas['RuleTrial']
+export type RuleReport = Schemas['RuleReport']
+
+export const DOCUMENT_STATUSES = ['en_anomalie', 'en_attente', 'comptabilisee', 'ecartee'] as const
+export const DOCUMENT_TONES: Record<string, Tone> = { en_anomalie: 'critical', en_attente: 'info', comptabilisee: 'good', ecartee: 'neutral' }
+export const RULE_TONES: Record<string, Tone> = { brouillon: 'warning', testee: 'info', publiee: 'good', remplacee: 'neutral' }
+
+export const isDraftRule = (version: { status: string }) => version.status === 'brouillon' || version.status === 'testee'

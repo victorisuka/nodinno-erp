@@ -82,6 +82,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0069](decisions/0069-retours-avoirs.md) | Retours et avoirs fournisseurs | Un retour part d'une réception et sort le stock au coût d'entrée ; seule la part déjà facturée attend un avoir ; un remplacement rouvre la commande ; un avoir ne compte qu'une fois contrôlé |
 | [0070](decisions/0070-comptabilite.md) | Comptabilité : dossier, plan, journaux et périodes | Un dossier par société, plan importé du comptable et jamais inventé ; fermer dans l'ordre, rouvrir à deux ; la date de fermeture est déposée dans le CORE |
 | [0071](decisions/0071-ecritures.md) | Comptabilité : écritures, tiers et états | Rien ne s'enregistre de déséquilibré ; une autre personne valide, numéro et empreinte à la validation ; une écriture validée ne se corrige que par son négatif ; les états séparent le brouillard |
+| [0072](decisions/0072-pieces-et-regles-d-imputation.md) | Comptabilité : pièces, règles, anomalies | Les modules publient des événements complets ; une pièce par événement, une règle testée puis publiée par une autre personne ; sans règle, la pièce est en anomalie et bloque la fermeture du mois |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
@@ -135,7 +136,7 @@ Les décisions S1 à S9 des spécifications du Socle sont reprises telles quelle
 | Adaptateur réel de facture normalisée en RDC (certification) | 0014, comptable |
 | Taxes d'achat, leurs taux et lesquelles sont récupérables ; traitement des écarts de prix | 0059, comptable |
 | Plan SYSCOHADA révisé à remettre en fichier ; nature des comptes de classe 8 et réglages proposés à l'import | 0070, comptable |
-| Schémas d'écritures des ventes, taxes et caisse (spécifications Comptabilité, 7.2 à 7.4) : accord écrit avant C-L3 | 0070, comptable |
+| Comptes des pénalités, de la taxe de séjour, des bons cadeaux, des dépenses de petite caisse, des pourboires et des articles offerts | 0072, comptable |
 | Écart de prix et repas entre sociétés (avant C-L5) ; postes des états financiers et agrément éventuel du logiciel (avant C-L6) | 0070, comptable |
 | Montants d'auto-validation et de justificatif (0 par défaut : toujours) ; comptes de liaison 18 et comptes réservés aux automatismes | 0071, comptable |
 | Paliers et étapes d'approbation, tolérances de quantité ; écart de prix toléré à la facture et plafond du Directeur | 0059, 0068, porteur du projet |

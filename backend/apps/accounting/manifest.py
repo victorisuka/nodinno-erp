@@ -11,12 +11,26 @@ from apps.core.manifest import (
     Manifest,
     Menu,
     Setting,
+    Subscription,
     declare,
 )
 
 ACCOUNTING = "accounting"
 # Un dossier couvre plusieurs établissements : ses seuils se fixent pour l'organisation.
 LEVELS = (PLATFORM_LEVEL, ORGANISATION_LEVEL)
+# Faits du Socle et de l'hôtel à compter (15.6) ; traduits par services/integration.py.
+EVENTS = (
+    "invoice.issued",
+    "credit_note.issued",
+    "payment.validated",
+    "payment.allocated",
+    "payment.reversed",
+    "payment.refunded",
+    "cash_movement.recorded",
+    "cash_session.validated",
+    "charge.posted",
+    "commission.calculated",
+)
 
 MANIFEST = Manifest(
     code=ACCOUNTING,
@@ -37,6 +51,9 @@ MANIFEST = Manifest(
             ("validate",),
         ),
         *declare(ACCOUNTING, ESTABLISHMENT, "third_party", "view manage"),
+        # Lot C-L3.
+        *declare(ACCOUNTING, ESTABLISHMENT, "posting_rule", "view edit publish", ("publish",)),
+        *declare(ACCOUNTING, ESTABLISHMENT, "source_document", "replay discard", ("discard",)),
         *declare(ACCOUNTING, ESTABLISHMENT, "accounting_report", "view export", ("export",)),
     ),
     settings=(
@@ -72,13 +89,19 @@ MANIFEST = Manifest(
             maximum=90,
         ),
     ),
+    subscriptions=tuple(
+        Subscription(event, "accounting", "apps.accounting.services.documents:on_event")
+        for event in EVENTS
+    ),
     menus=(
+        Menu("menu.accounting.documents", "/pieces-comptables", "posting_rule.view", 2),
         Menu("menu.accounting.entries", "/ecritures", "journal_entry.view", 4),
         Menu("menu.accounting.balance", "/balance", "accounting_report.view", 6),
         Menu("menu.accounting.parties", "/tiers", "third_party.view", 8),
         Menu("menu.accounting.ledger", "/comptabilite", "account.view", 10),
         Menu("menu.accounting.accounts", "/plan-comptable", "account.view", 20),
         Menu("menu.accounting.journals", "/journaux-comptables", "account.view", 30),
+        Menu("menu.accounting.rules", "/regles-imputation", "posting_rule.view", 32),
         Menu("menu.accounting.departments", "/services-comptables", "account.view", 35),
         Menu("menu.accounting.periods", "/exercices", "period.view", 40),
     ),

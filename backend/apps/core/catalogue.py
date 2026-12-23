@@ -439,6 +439,8 @@ _ACCOUNTANT = [
     # La comptabilité : saisir ; un chef comptable valide.
     "journal_entry.create",
     "journal_entry.edit",
+    "posting_rule.edit",
+    "source_document.replay",
     "third_party.view",
     "third_party.manage",
     "accounting_report.view",
@@ -511,7 +513,7 @@ _ACCOUNTANT = [
 # 40 : plan de comptes (Comptable), rôles Chef comptable et Expert-comptable externe ;
 # 41 : écritures, tiers et états comptables (Comptable ; validation, correction et export par le
 # Chef comptable ; lecture et export pour l'Expert-comptable externe).
-TEMPLATE_VERSION = 41
+TEMPLATE_VERSION = 42
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -563,6 +565,8 @@ TEMPLATES = {
             "period.reopen",
             "journal_entry.validate",
             "journal_entry.correct",
+            "posting_rule.publish",
+            "source_document.discard",
             "accounting_report.export",
         ],
     ),
@@ -573,6 +577,7 @@ TEMPLATES = {
             "account.view",
             "period.view",
             "journal_entry.view",
+            "posting_rule.view",
             "third_party.view",
             "accounting_report.view",
             "accounting_report.export",

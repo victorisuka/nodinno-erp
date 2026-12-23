@@ -535,6 +535,7 @@ def test_role_templates(alpha):
         "third_party.view",
         "accounting_report.view",
         "accounting_report.export",
+        "posting_rule.view",
     }
 
 

@@ -1,10 +1,17 @@
 """Tables de la comptabilité (spécifications, section 17) : dossier, plan, journaux, exercices,
-services, tiers et écritures."""
+services, tiers, écritures, règles d'imputation et pièces reçues des modules."""
 
 from django.db import models
 from django.db.models import F, Q
 
-from apps.core.models import Establishment, LegalEntity, StoredFile, TenantModel, User
+from apps.core.models import (
+    DomainEvent,
+    Establishment,
+    LegalEntity,
+    StoredFile,
+    TenantModel,
+    User,
+)
 
 
 def org_id(name):
@@ -298,12 +305,19 @@ class ThirdParty(TenantModel):
     account = models.ForeignKey(Account, on_delete=models.PROTECT, related_name="third_parties")
     code = models.CharField(max_length=20)
     name = models.CharField(max_length=200)
+    # Fiche du module qui possède ce tiers ; vide : saisi ici (8.1).
+    source_module = models.CharField(max_length=30, blank=True, default="", db_default="")
+    source_id = models.UUIDField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=Status, default=Status.ACTIVE)
     version = models.PositiveIntegerField(default=1)
 
     class Meta:
         constraints = [
             org_id("third_party"),
+            models.UniqueConstraint(
+                fields=["organisation", "account", "source_module", "source_id"],
+                name="accounting_third_party_source",
+            ),
             models.UniqueConstraint(
                 fields=["organisation", "ledger", "account", "code"],
                 name="accounting_third_party_code",
@@ -329,6 +343,7 @@ class Entry(TenantModel):
         NEGATIVE = "negatif"  # L'originale, montants négatifs (décision C6).
         EXACT = "exacte"  # Remplace l'originale corrigée.
         REVERSAL = "extourne"  # Renverse l'originale au premier jour de la période suivante.
+        AUTOMATIC = "automatique"  # Née d'une pièce reçue d'un module (décision C2).
 
     BOOKED = (Status.VALIDATED, Status.CORRECTED)
     DRAFTS = (Status.DRAFT, Status.SUBMITTED)
@@ -353,6 +368,8 @@ class Entry(TenantModel):
     # Total des débits, en monnaie légale.
     total = models.DecimalField(max_digits=20, decimal_places=4)
     reverses_on = models.DateField(null=True, blank=True)
+    # Pièce d'un mois déjà fermé, comptée au premier jour ouvert (5.4).
+    is_late = models.BooleanField(default=False, db_default=False)
     # Motif d'une correction ; puis, à part, celui d'un renvoi au brouillard.
     reason = models.CharField(max_length=300, blank=True)
     reason_back = models.CharField(max_length=300, blank=True)
@@ -407,8 +424,8 @@ class Entry(TenantModel):
                 name="accounting_entry_validation",
             ),
             models.CheckConstraint(
-                condition=Q(origin="manuelle", source__isnull=True)
-                | (~Q(origin="manuelle") & Q(source__isnull=False)),
+                condition=Q(origin__in=["manuelle", "automatique"], source__isnull=True)
+                | (~Q(origin__in=["manuelle", "automatique"]) & Q(source__isnull=False)),
                 name="accounting_entry_source",
             ),
         ]
@@ -482,3 +499,221 @@ class EntryFile(TenantModel):
 
     def __str__(self):
         return self.name
+
+
+class PostingRule(TenantModel):
+    """Règle d'imputation : une nature de fait et ses conditions (7.1). Son contenu est dans ses
+    versions ; ce qui l'identifie ne change jamais."""
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="rules")
+    kind = models.CharField(max_length=30)  # services/kinds.py
+    # Conditions ; vide : tous les cas.
+    establishment = models.ForeignKey(
+        Establishment, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    family = models.CharField(max_length=40, blank=True)
+    tax = models.CharField(max_length=40, blank=True)
+    method = models.CharField(max_length=20, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("rule"),
+            models.UniqueConstraint(
+                fields=[
+                    "organisation",
+                    "ledger",
+                    "kind",
+                    "establishment",
+                    "family",
+                    "tax",
+                    "method",
+                ],
+                nulls_distinct=False,
+                name="accounting_rule_conditions",
+            ),
+        ]
+
+    def __str__(self):
+        return " ".join(filter(None, (self.kind, self.family, self.tax, self.method)))
+
+
+class RuleVersion(TenantModel):
+    """Contenu d'une règle pendant une durée. Publiée, elle ne change plus (RG-IMA-03)."""
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillon"
+        TESTED = "testee"
+        PUBLISHED = "publiee"
+        REPLACED = "remplacee"  # Vaut encore pour les pièces datées de sa durée.
+
+    DRAFTS = (Status.DRAFT, Status.TESTED)
+    LIVE = (Status.PUBLISHED, Status.REPLACED)
+
+    rule = models.ForeignKey(PostingRule, on_delete=models.CASCADE, related_name="versions")
+    number = models.PositiveSmallIntegerField(default=1)
+    status = models.CharField(max_length=20, choices=Status, default=Status.DRAFT)
+    valid_from = models.DateField()
+    valid_to = models.DateField(null=True, blank=True)
+    # Dernière personne qui a changé le contenu : une autre publie (18.5).
+    edited_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    published_at = models.DateTimeField(null=True, blank=True)
+    published_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("rule_version"),
+            models.UniqueConstraint(
+                fields=["organisation", "rule", "number"], name="accounting_rule_number"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "rule"],
+                condition=Q(status__in=["brouillon", "testee"]),
+                name="accounting_rule_one_draft",
+            ),
+            models.CheckConstraint(
+                condition=Q(status__in=["brouillon", "testee"], published_at__isnull=True)
+                | Q(status="publiee", published_at__isnull=False, valid_to__isnull=True)
+                | Q(status="remplacee", published_at__isnull=False, valid_to__isnull=False),
+                name="accounting_rule_publication",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.rule_id} v{self.number}"
+
+
+class RuleLine(TenantModel):
+    """Une ligne à produire : compte, sens et montant utilisé."""
+
+    class Side(models.TextChoices):
+        DEBIT = "debit"
+        CREDIT = "credit"
+
+    class Source(models.TextChoices):
+        FIXED = "fixe"
+        METHOD = "moyen"  # Compte du moyen de paiement, caisse ou banque.
+
+    class Amount(models.TextChoices):
+        MAIN = "montant"
+        COUNTER = "contrepartie"  # Dans la devise de l'autre pièce : facture, monnaie rendue.
+
+    rule_version = models.ForeignKey(RuleVersion, on_delete=models.CASCADE, related_name="lines")
+    position = models.PositiveSmallIntegerField()
+    side = models.CharField(max_length=10, choices=Side)
+    source = models.CharField(max_length=10, choices=Source, default=Source.FIXED)
+    account = models.ForeignKey(
+        Account, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Numéro proposé, absent du plan ou subdivisé : le comptable le règle avant de tester.
+    wanted = models.CharField(max_length=12, blank=True)
+    amount = models.CharField(max_length=20, choices=Amount, default=Amount.MAIN)
+    department = models.ForeignKey(
+        Department, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Tiers fixe d'un compte collectif ; vide : le client ou l'agence de la pièce.
+    third_party = models.ForeignKey(
+        ThirdParty, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            org_id("rule_line"),
+            models.UniqueConstraint(
+                fields=["organisation", "rule_version", "position"],
+                name="accounting_rule_line_position",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.rule_version_id} {self.position}"
+
+
+class DailyGroup(TenantModel):
+    """Ventes ou encaissements de passage d'une journée, en une écriture (RG-IMA-06)."""
+
+    class Kind(models.TextChoices):
+        SALES = "ventes"
+        PAYMENTS = "encaissements"
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="groups")
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    business_date = models.DateField()
+    kind = models.CharField(max_length=20, choices=Kind)
+    outlet = models.CharField(max_length=100, blank=True)  # Point de vente, ou moyen de paiement.
+    currency = models.CharField(max_length=3)
+    count = models.PositiveIntegerField()
+    total = models.DecimalField(max_digits=20, decimal_places=4)
+    entry = models.OneToOneField(Entry, on_delete=models.PROTECT, related_name="group")
+
+    class Meta:
+        constraints = [org_id("group")]
+
+    def __str__(self):
+        return f"{self.business_date} {self.outlet}"
+
+
+class SourceDocument(TenantModel):
+    """Pièce reçue d'un module (7.6). Le contenu reste dans l'événement, qui est immuable."""
+
+    class Status(models.TextChoices):
+        WAITING = "en_attente"  # De regroupement, jusqu'à la fin de la journée.
+        BOOKED = "comptabilisee"
+        ANOMALY = "en_anomalie"
+        DISCARDED = "ecartee"
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="documents")
+    # RG-IMA-01 : un événement ne donne qu'une pièce, donc qu'une écriture.
+    event = models.ForeignKey(DomainEvent, on_delete=models.PROTECT, related_name="+")
+    module = models.CharField(max_length=30)
+    kind = models.CharField(max_length=60)
+    object_id = models.UUIDField(null=True, blank=True)
+    number = models.CharField(max_length=60, blank=True)
+    label = models.CharField(max_length=200, blank=True)
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    day = models.DateField()
+    amount = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+    currency = models.CharField(max_length=3, blank=True)
+    status = models.CharField(max_length=20, choices=Status)
+    code = models.CharField(max_length=40, blank=True)
+    reason = models.CharField(max_length=300, blank=True)
+    entry = models.ForeignKey(
+        Entry, null=True, blank=True, on_delete=models.PROTECT, related_name="documents"
+    )
+    group = models.ForeignKey(
+        DailyGroup, null=True, blank=True, on_delete=models.PROTECT, related_name="documents"
+    )
+    # Versions de règles appliquées (RG-IMA-02).
+    rule_versions = models.JSONField(default=list, blank=True)
+    # Anomalie ancienne déjà signalée (15.7).
+    alerted_at = models.DateTimeField(null=True, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["organisation", "ledger", "status", "day"], name="acc_doc_status"),
+            models.Index(fields=["organisation", "kind", "object_id"], name="acc_doc_object"),
+        ]
+        constraints = [
+            org_id("document"),
+            models.UniqueConstraint(
+                fields=["organisation", "event"], name="accounting_document_event"
+            ),
+            models.CheckConstraint(
+                condition=Q(status="comptabilisee", entry__isnull=False)
+                | (~Q(status="comptabilisee") & Q(entry__isnull=True, group__isnull=True)),
+                name="accounting_document_entry",
+            ),
+            models.CheckConstraint(
+                condition=~Q(status__in=["en_anomalie", "ecartee"]) | ~Q(reason=""),
+                name="accounting_document_reason",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.kind} {self.number}"

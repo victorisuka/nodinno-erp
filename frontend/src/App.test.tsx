@@ -2507,7 +2507,7 @@ const writing = {
 const bookEntry = {
   id: 'w1', reference: 'OD-B1', status: 'brouillard', origin: 'manuelle', journal_id: 'j1', journal: 'Opérations diverses', entry_date: '2026-03-10', inventory: false,
   document_date: '2026-03-10', document_number: 'F-77', label: 'Papier', reverses_on: null, reason: '', reason_back: '', currency: 'USD', total: '100.00',
-  created_by: 'Ada', edited_by: 'Ada', validated_by: '', validated_at: null, hash: '', needs_other: true, proof_missing: false, files: [], linked: [], version: 1,
+  created_by: 'Ada', edited_by: 'Ada', validated_by: '', validated_at: null, hash: '', is_late: false, needs_other: true, proof_missing: false, files: [], linked: [], version: 1,
   lines: [
     { account_id: 'a1', account_number: '6054', account_label: 'Fournitures', third_party_id: null, third_party: '', establishment_id: 'e1', establishment: 'Hôtel', department_id: 'd1', department: 'Administration', label: '', debit: '100.00', credit: '0.00', currency: '', original_amount: null, rate: null, rate_date: null, due_on: null },
     { account_id: 'a2', account_number: '571', account_label: 'Caisse', third_party_id: null, third_party: '', establishment_id: 'e1', establishment: 'Hôtel', department_id: null, department: '', label: '', debit: '0.00', credit: '100.00', currency: '', original_amount: null, rate: null, rate_date: null, due_on: null },
@@ -2586,6 +2586,87 @@ test('la validation groupée dit ce qui a été refusé', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Valider 1 écriture' }))
   expect(await screen.findByText('Joignez le justificatif.')).toBeTruthy()
   expect(screen.getByText('Aucune écriture validée')).toBeTruthy()
+})
+
+const piece = {
+  id: 's1', module: 'socle', kind: 'invoice.issued', number: 'F-12', label: 'Facture F-12', customer: 'Ada', establishment: 'Hôtel', day: '2026-03-10', amount: '116.00', currency: 'USD',
+  status: 'en_anomalie', code: 'REGLE_ABSENTE', reason: 'Aucune règle pour « spa ».', entry_id: null, entry_reference: '', grouped: false, late: false, received_at: '2026-03-10T10:00:00Z', version: 1,
+}
+const pieces = {
+  'GET /api/v1/accounting/ledger @e1': [200, inService],
+  'GET /api/v1/accounting/source-documents/summary @e1': [200, {
+    active: true, waiting: 3, booked: 1, anomalies: 1, discarded: 0, late: 0, drafts: 2, reasons: [{ code: 'REGLE_ABSENTE', reason: 'Aucune règle pour « spa ».', count: 1 }],
+    control: [{ day: '2026-03-10', module: 'socle', currency: 'USD', published: 2, published_total: '232.00', received: 1, received_total: '116.00' }],
+  }],
+  'GET /api/v1/accounting/source-documents?page=1 @e1': [200, { count: 2, next: null, previous: null, results: [piece, { ...piece, id: 's2', number: 'F-11', label: 'Facture F-11', status: 'comptabilisee', code: '', reason: '', entry_id: 'w1', entry_reference: 'VE-B1' }] }],
+} satisfies Parameters<typeof pointOfSale>[2]
+
+test('une anomalie se rejoue ou s’écarte avec un motif', async () => {
+  pointOfSale('/pieces-comptables', ['posting_rule.view', 'source_document.replay', 'source_document.discard', 'journal_entry.view'], {
+    ...pieces,
+    'POST /api/v1/accounting/source-documents/replay @e1': [200, { replayed: 1, booked: 0, failed: 1 }],
+    'POST /api/v1/accounting/source-documents/discard @e1': [200, { discarded: 1 }],
+  })
+  expect(await screen.findByText('1 anomalie')).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'VE-B1' }).getAttribute('href')).toBe('/ecritures/w1')
+  expect(screen.getByText('Écart')).toBeTruthy()
+  // Une pièce comptée ne se choisit pas.
+  expect(screen.queryByLabelText('Choisir Facture F-11')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Rejouer les anomalies' }))
+  expect(await screen.findByText('Traitées : 0. Toujours en anomalie : 1.')).toBeTruthy()
+  fireEvent.click(screen.getByLabelText('Choisir Facture F-12'))
+  fireEvent.click(screen.getByRole('button', { name: 'Écarter 1 pièce' }))
+  fireEvent.change(screen.getByLabelText('Motif'), { target: { value: 'Déjà comptée' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Écarter' }))
+  await waitFor(() => expect(sentTo('/source-documents/discard').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/source-documents/discard')[0][1]?.body))).toEqual({ ids: ['s1'], reason: 'Déjà comptée' })
+})
+
+const ruleLine = { side: 'debit', source: 'fixe', account_id: 'a2', account_number: '571', account_label: 'Caisse', wanted: '', amount: 'montant', department_id: null, department: '', third_party_id: null, third_party: '' }
+const ruleVersion = { number: 2, status: 'testee', valid_from: '2026-03-10', valid_to: null, edited_by: 'Ada', mine: true, published_by: '', published_at: null, incomplete: false, lines: [ruleLine, { ...ruleLine, side: 'credit', account_id: null, account_number: '', account_label: '', wanted: '702' }], version: 4 }
+const rule = { id: 'r1', kind: 'sale', kind_label: 'Vente facturée, hors taxe', establishment_id: null, establishment: '', family: 'spa', tax: '', method: '', versions: [ruleVersion] }
+const ruling = {
+  'GET /api/v1/accounting/ledger @e1': [200, inService],
+  'GET /api/v1/accounting/accounts @e1': writing['GET /api/v1/accounting/accounts @e1'],
+  'GET /api/v1/accounting/departments @e1': writing['GET /api/v1/accounting/departments @e1'],
+  'GET /api/v1/accounting/posting-rules/setup @e1': [200, {
+    kinds: [{ code: 'sale', label: 'Vente facturée, hors taxe', conditions: ['family'], uses_method: false, uses_counter: false, single: false }],
+    families: [{ code: 'spa', name: 'Spa' }], taxes: [], methods: ['especes'], start: '2026-01-01',
+  }],
+  'GET /api/v1/accounting/posting-rules @e1': [200, [rule]],
+} satisfies Parameters<typeof pointOfSale>[2]
+
+test('une règle se corrige, et son auteur ne la publie pas', async () => {
+  const saved = () => vi.mocked(fetch).mock.calls.filter(([, init]) => init?.method === 'PATCH')
+  pointOfSale('/regles-imputation', ['posting_rule.view', 'posting_rule.edit', 'posting_rule.publish'], { ...ruling, 'PATCH /api/v1/accounting/posting-rules/r1 @e1': [200, rule] })
+  expect(await screen.findByText('Vous avez écrit cette règle : une autre personne doit la publier.')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /^Publier : / })).toBeNull()
+  expect(screen.getByText('compte 702 absent du plan ou subdivisé')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Modifier : Vente facturée, hors taxe, Spa' }))
+  fill('Compte', '9999', 1)
+  expect(screen.getByText('Compte introuvable')).toBeTruthy()
+  fill('Compte', '6054 Fournitures', 1)
+  fill('Service', 'd1')
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le brouillon' }))
+  await waitFor(() => expect(saved().length).toBe(1))
+  expect(JSON.parse(String(saved()[0][1]?.body))).toEqual({
+    version: 4, valid_from: '2026-03-10', lines: [
+      { side: 'debit', source: 'fixe', amount: 'montant', account_id: 'a2', department_id: null, third_party_id: null },
+      { side: 'credit', source: 'fixe', amount: 'montant', account_id: 'a1', department_id: 'd1', third_party_id: null },
+    ],
+  })
+})
+
+test('l’essai d’une règle montre l’écriture avant et après', async () => {
+  const line = { account_number: '571', account_label: 'Caisse', department: '', third_party: '', debit: '116.00', credit: '0.00' }
+  pointOfSale('/regles-imputation', ['posting_rule.view', 'posting_rule.edit'], {
+    ...ruling,
+    'POST /api/v1/accounting/posting-rules/r1/test @e1': [200, [{ document_id: 's1', label: 'Facture F-12', day: '2026-03-10', changed: true, before: { lines: [], message: 'Aucune règle.' }, after: { lines: [line], message: '' } }]],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: /^Tester : / }))
+  expect(await screen.findByText('Aujourd’hui')).toBeTruthy()
+  expect(screen.getByText('Aucune règle.')).toBeTruthy()
+  expect(screen.getByText('116,00')).toBeTruthy()
 })
 
 test('la balance montre le brouillard à part', async () => {

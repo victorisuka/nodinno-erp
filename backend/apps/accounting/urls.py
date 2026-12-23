@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import entry_views, report_views, views
+from . import document_views, entry_views, report_views, views
 
 urlpatterns = [
     path("ledger", views.LedgerView.as_view(), name="accounting-ledger"),
@@ -89,6 +89,72 @@ urlpatterns = [
     ),
     path(
         "entry-files/<uuid:pk>", entry_views.EntryFileView.as_view(), name="accounting-entry-file"
+    ),
+    path(
+        "source-documents",
+        document_views.SourceDocumentListView.as_view(),
+        name="accounting-source-document-list",
+    ),
+    path(
+        "source-documents/summary",
+        document_views.SourceDocumentSummaryView.as_view(),
+        name="accounting-source-document-summary",
+    ),
+    path(
+        "source-documents/replay",
+        document_views.SourceDocumentReplayAllView.as_view(),
+        name="accounting-source-document-replay-all",
+    ),
+    path(
+        "source-documents/discard",
+        document_views.SourceDocumentDiscardAllView.as_view(),
+        name="accounting-source-document-discard-all",
+    ),
+    path(
+        "source-documents/<uuid:pk>/replay",
+        document_views.SourceDocumentReplayView.as_view(),
+        name="accounting-source-document-replay",
+    ),
+    path(
+        "source-documents/<uuid:pk>/discard",
+        document_views.SourceDocumentDiscardView.as_view(),
+        name="accounting-source-document-discard",
+    ),
+    path(
+        "posting-rules", document_views.PostingRuleListView.as_view(), name="accounting-rule-list"
+    ),
+    path(
+        "posting-rules/setup",
+        document_views.PostingRuleSetupView.as_view(),
+        name="accounting-rule-setup",
+    ),
+    path(
+        "posting-rules/defaults",
+        document_views.PostingRuleDefaultsView.as_view(),
+        name="accounting-rule-defaults",
+    ),
+    path(
+        "posting-rules/test",
+        document_views.PostingRuleTestAllView.as_view(),
+        name="accounting-rule-test-all",
+    ),
+    path(
+        "posting-rules/publish",
+        document_views.PostingRulePublishAllView.as_view(),
+        name="accounting-rule-publish-all",
+    ),
+    path(
+        "posting-rules/<uuid:pk>", document_views.PostingRuleView.as_view(), name="accounting-rule"
+    ),
+    path(
+        "posting-rules/<uuid:pk>/test",
+        document_views.PostingRuleTestView.as_view(),
+        name="accounting-rule-test",
+    ),
+    path(
+        "posting-rules/<uuid:pk>/publish",
+        document_views.PostingRulePublishView.as_view(),
+        name="accounting-rule-publish",
     ),
     path("reports/balance", report_views.BalanceView.as_view(), name="accounting-balance"),
     path(

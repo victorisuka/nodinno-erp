@@ -92,13 +92,14 @@ export function EntryDetailPage() {
 
 function Sheet({ entry, typed }: { entry: Entry; typed: boolean }) {
   const { t } = useTranslation()
+  const { canHere } = useOrganisation()
   const decimals = decimalsOf(entry.total)
   const facts: [string, string | null | false][] = [
     ['journal', entry.journal],
     ['date', showDates(entry.entry_date) + (entry.inventory ? ` (${t('accounting.period.inventory')})` : '')],
     ['document', [entry.document_number, showDates(entry.document_date)].filter(Boolean).join(' · ')],
     ['origin', entry.origin !== 'manuelle' && t(`accounting.entry.origins.${entry.origin}`)],
-    ['author', entry.edited_by && entry.edited_by !== entry.created_by ? t('accounting.entry.editedBy', { author: entry.created_by, editor: entry.edited_by }) : entry.created_by],
+    ['author', entry.origin !== 'automatique' && (entry.edited_by && entry.edited_by !== entry.created_by ? t('accounting.entry.editedBy', { author: entry.created_by, editor: entry.edited_by }) : entry.created_by)],
     ['validated', entry.validated_at && showDates(t('accounting.entry.validatedBy', { name: entry.validated_by, date: entry.validated_at.slice(0, 10) }))],
     ['reversal', entry.reverses_on && showDates(entry.reverses_on)],
     ['reason', entry.reason],
@@ -109,13 +110,16 @@ function Sheet({ entry, typed }: { entry: Entry; typed: boolean }) {
         <p className="flex flex-wrap items-center gap-2">
           <strong className="text-lg">{entry.label}</strong>
           <Badge tone={ENTRY_TONES[entry.status]}>{t(`accounting.entry.statuses.${entry.status}`)}</Badge>
+          {entry.is_late && <Badge tone="warning">{t('accounting.entry.late')}</Badge>}
         </p>
+        {entry.is_late && <p className="text-sm">{t('accounting.entry.lateHelp')}</p>}
         {isDraft(entry) && entry.reason_back && <p role="status" className="rounded bg-amber-50 p-3 text-sm text-amber-900">{t('accounting.entry.sentBack', { reason: entry.reason_back })}</p>}
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
           {facts.filter(([, value]) => value).map(([name, value]) => (
             <div key={name}><dt className="text-neutral-600">{t(`accounting.entry.facts.${name}`)}</dt><dd>{value}</dd></div>
           ))}
         </dl>
+        {entry.origin === 'automatique' && canHere('posting_rule.view') && <p className="text-sm"><Link className="underline" to={`/pieces-comptables?entry=${entry.id}`}>{t('accounting.entry.documents')}</Link></p>}
         {entry.linked.length > 0 && (
           <p className="text-sm">{t('accounting.entry.linked')} {entry.linked.map((l, i) => (
             <span key={l.id}>{i > 0 && ', '}<Link className="underline" to={`/ecritures/${l.id}`}>{l.reference}</Link> ({t(`accounting.entry.origins.${l.origin}`)})</span>

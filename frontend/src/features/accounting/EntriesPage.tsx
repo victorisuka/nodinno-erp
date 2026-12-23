@@ -100,7 +100,7 @@ export function EntriesPage() {
                       <Badge tone={ENTRY_TONES[row.status]}>{t(`accounting.entry.statuses.${row.status}`)}</Badge>
                       {row.origin !== 'manuelle' && <Badge>{t(`accounting.entry.origins.${row.origin}`)}</Badge>}
                     </p>
-                    <p className="text-sm text-neutral-600">{[showDates(row.entry_date), row.document_number, row.created_by, row.file_count > 0 && t('accounting.entry.fileCount', { count: row.file_count })].filter(Boolean).join(' · ')}</p>
+                    <p className="text-sm text-neutral-600">{[showDates(row.entry_date), row.document_number, row.origin !== 'automatique' && row.created_by, row.file_count > 0 && t('accounting.entry.fileCount', { count: row.file_count })].filter(Boolean).join(' · ')}</p>
                   </div>
                   <strong className="tabular-nums">{amount(row.total, situation.currency)}</strong>
                 </div>

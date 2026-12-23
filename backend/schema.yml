@@ -1691,6 +1691,385 @@ paths:
                 items:
                   $ref: '#/components/schemas/FiscalYear'
           description: ''
+  /api/v1/accounting/posting-rules:
+    get:
+      operationId: accounting_posting_rules_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PostingRule'
+          description: ''
+    post:
+      operationId: accounting_posting_rules_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RuleInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RuleInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RuleInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostingRule'
+          description: ''
+  /api/v1/accounting/posting-rules/{id}:
+    patch:
+      operationId: accounting_posting_rules_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRuleEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRuleEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRuleEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostingRule'
+          description: ''
+    delete:
+      operationId: accounting_posting_rules_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/accounting/posting-rules/{id}/publish:
+    post:
+      operationId: accounting_posting_rules_publish_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostingRule'
+          description: ''
+  /api/v1/accounting/posting-rules/{id}/test:
+    post:
+      operationId: accounting_posting_rules_test_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RuleTrial'
+          description: ''
+  /api/v1/accounting/posting-rules/defaults:
+    post:
+      operationId: accounting_posting_rules_defaults_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RuleProposal'
+          description: ''
+  /api/v1/accounting/posting-rules/publish:
+    post:
+      operationId: accounting_posting_rules_publish_all
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RuleReport'
+          description: ''
+  /api/v1/accounting/posting-rules/setup:
+    get:
+      operationId: accounting_posting_rules_setup_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RuleSetup'
+          description: ''
+  /api/v1/accounting/posting-rules/test:
+    post:
+      operationId: accounting_posting_rules_test_all
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RuleReport'
+          description: ''
   /api/v1/accounting/reports/accounts/{id}:
     get:
       operationId: accounting_reports_accounts_retrieve
@@ -1838,6 +2217,288 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Chain'
+          description: ''
+  /api/v1/accounting/source-documents:
+    get:
+      operationId: accounting_source_documents_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: code
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: entry
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: late
+        schema:
+          type: boolean
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          enum:
+          - en_attente
+          - comptabilisee
+          - en_anomalie
+          - ecartee
+          type: string
+          minLength: 1
+        description: |-
+          * `en_attente` - Waiting
+          * `comptabilisee` - Booked
+          * `en_anomalie` - Anomaly
+          * `ecartee` - Discarded
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceDocumentPage'
+          description: ''
+  /api/v1/accounting/source-documents/{id}/discard:
+    post:
+      operationId: accounting_source_documents_discard_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentDiscard'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DocumentDiscard'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentDiscard'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscardReport'
+          description: ''
+  /api/v1/accounting/source-documents/{id}/replay:
+    post:
+      operationId: accounting_source_documents_replay_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReplayReport'
+          description: ''
+  /api/v1/accounting/source-documents/discard:
+    post:
+      operationId: accounting_source_documents_discard_all
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentDiscardMany'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DocumentDiscardMany'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentDiscardMany'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscardReport'
+          description: ''
+  /api/v1/accounting/source-documents/replay:
+    post:
+      operationId: accounting_source_documents_replay_all
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SelectionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SelectionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SelectionInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReplayReport'
+          description: ''
+  /api/v1/accounting/source-documents/summary:
+    get:
+      operationId: accounting_source_documents_summary_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSummary'
           description: ''
   /api/v1/accounting/third-parties:
     get:
@@ -31400,6 +32061,13 @@ components:
         note:
           type: string
           maxLength: 200
+    DiscardReport:
+      type: object
+      properties:
+        discarded:
+          type: integer
+      required:
+      - discarded
     DiscountInput:
       type: object
       description: L'un ou l'autre. Sur une part, zéro retire la remise.
@@ -31515,6 +32183,59 @@ components:
       required:
       - doc_type
       - number
+    DocumentControl:
+      type: object
+      description: 'RG-IMA-08 : ce que les modules ont publié, contre ce qui est arrivé.'
+      properties:
+        day:
+          type: string
+          format: date
+        module:
+          type: string
+        currency:
+          type: string
+        published:
+          type: integer
+        published_total:
+          type: string
+          readOnly: true
+        received:
+          type: integer
+        received_total:
+          type: string
+          readOnly: true
+      required:
+      - currency
+      - day
+      - module
+      - published
+      - published_total
+      - received
+      - received_total
+    DocumentDiscard:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
+    DocumentDiscardMany:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+          minItems: 1
+      required:
+      - ids
+      - reason
     DocumentLanguageEnum:
       enum:
       - fr
@@ -31523,6 +32244,44 @@ components:
       description: |-
         * `fr` - fr
         * `en` - en
+    DocumentSummary:
+      type: object
+      properties:
+        active:
+          type: boolean
+        waiting:
+          type: integer
+        booked:
+          type: integer
+        anomalies:
+          type: integer
+        discarded:
+          type: integer
+        late:
+          type: integer
+        drafts:
+          type: integer
+          description: Règles encore à publier
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReasonCount'
+          description: Anomalies, par motif
+        control:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentControl'
+          description: Les sept derniers jours
+      required:
+      - active
+      - anomalies
+      - booked
+      - control
+      - discarded
+      - drafts
+      - late
+      - reasons
+      - waiting
     DocumentTypeEnum:
       enum:
       - passeport
@@ -31700,6 +32459,9 @@ components:
           format: date
         document_number:
           type: string
+        is_late:
+          type: boolean
+          description: Pièce d'un mois déjà fermé
         label:
           type: string
         reverses_on:
@@ -31768,6 +32530,7 @@ components:
       - hash
       - id
       - inventory
+      - is_late
       - journal
       - journal_id
       - label
@@ -32104,12 +32867,14 @@ components:
       - negatif
       - exacte
       - extourne
+      - automatique
       type: string
       description: |-
         * `manuelle` - Manual
         * `negatif` - Negative
         * `exacte` - Exact
         * `extourne` - Reversal
+        * `automatique` - Automatic
     EntryPage:
       type: object
       properties:
@@ -38346,6 +39111,19 @@ components:
         display_order:
           type: integer
           minimum: 0
+    PatchedRuleEdit:
+      type: object
+      properties:
+        version:
+          type: integer
+          description: Du brouillon ; zéro s'il n'y en a pas
+        valid_from:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleLineInput'
     PatchedSequenceInput:
       type: object
       properties:
@@ -40474,6 +41252,45 @@ components:
         * `pret` - Ready
         * `servi` - Served
         * `annule` - Cancelled
+    PostingRule:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        kind_label:
+          type: string
+          readOnly: true
+        establishment_id:
+          type: string
+          format: uuid
+          nullable: true
+        establishment:
+          type: string
+          default: ''
+        family:
+          type: string
+        tax:
+          type: string
+        method:
+          type: string
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleVersion'
+          readOnly: true
+          description: La plus récente d'abord
+      required:
+      - establishment_id
+      - family
+      - id
+      - kind
+      - kind_label
+      - method
+      - tax
+      - versions
     PreRegistration:
       type: object
       description: Suivi du lien, sans la saisie du client.
@@ -41968,6 +42785,19 @@ components:
           items:
             type: string
             format: uuid
+    ReasonCount:
+      type: object
+      properties:
+        code:
+          type: string
+        reason:
+          type: string
+        count:
+          type: integer
+      required:
+      - code
+      - count
+      - reason
     ReasonInput:
       type: object
       properties:
@@ -42683,6 +43513,20 @@ components:
         * `envoye` - Sent
         * `echec` - Failed
         * `remise` - Handed
+    ReplayReport:
+      type: object
+      properties:
+        replayed:
+          type: integer
+        booked:
+          type: integer
+          description: Comptées, écartées ou en attente du jour
+        failed:
+          type: integer
+      required:
+      - booked
+      - failed
+      - replayed
     ReportCancellation:
       type: object
       properties:
@@ -45083,6 +45927,303 @@ components:
             $ref: '#/components/schemas/ChargeKindEnum'
       required:
       - routes
+    RuleAmountEnum:
+      enum:
+      - montant
+      - contrepartie
+      type: string
+      description: |-
+        * `montant` - Main
+        * `contrepartie` - Counter
+    RuleChoice:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+      required:
+      - code
+      - name
+    RuleInput:
+      type: object
+      properties:
+        kind:
+          type: string
+          maxLength: 30
+        establishment_id:
+          type: string
+          format: uuid
+          nullable: true
+        family:
+          type: string
+          maxLength: 40
+        tax:
+          type: string
+          maxLength: 40
+        method:
+          type: string
+          maxLength: 20
+        valid_from:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleLineInput'
+          description: 'Vide : ce fait n''a pas d''effet comptable'
+      required:
+      - kind
+      - lines
+    RuleKind:
+      type: object
+      properties:
+        code:
+          type: string
+        label:
+          type: string
+        conditions:
+          type: array
+          items:
+            type: string
+        uses_method:
+          type: boolean
+        uses_counter:
+          type: boolean
+        single:
+          type: boolean
+      required:
+      - code
+      - conditions
+      - label
+      - single
+      - uses_counter
+      - uses_method
+    RuleLine:
+      type: object
+      properties:
+        side:
+          $ref: '#/components/schemas/RuleSideEnum'
+        source:
+          $ref: '#/components/schemas/RuleSourceEnum'
+        account_id:
+          type: string
+          format: uuid
+          nullable: true
+        account_number:
+          type: string
+          default: ''
+        account_label:
+          type: string
+          default: ''
+        wanted:
+          type: string
+          description: Compte proposé, absent du plan
+        amount:
+          $ref: '#/components/schemas/RuleAmountEnum'
+        department_id:
+          type: string
+          format: uuid
+          nullable: true
+        department:
+          type: string
+          default: ''
+        third_party_id:
+          type: string
+          format: uuid
+          nullable: true
+        third_party:
+          type: string
+          default: ''
+      required:
+      - account_id
+      - amount
+      - department_id
+      - side
+      - source
+      - third_party_id
+      - wanted
+    RuleLineInput:
+      type: object
+      properties:
+        side:
+          $ref: '#/components/schemas/RuleSideEnum'
+        source:
+          $ref: '#/components/schemas/RuleSourceEnum'
+        account_id:
+          type: string
+          format: uuid
+          nullable: true
+        amount:
+          $ref: '#/components/schemas/RuleAmountEnum'
+        department_id:
+          type: string
+          format: uuid
+          nullable: true
+        third_party_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - side
+    RuleProposal:
+      type: object
+      properties:
+        created:
+          type: integer
+        completed:
+          type: integer
+          description: Lignes dont le compte est arrivé au plan
+      required:
+      - completed
+      - created
+    RuleReport:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        message:
+          type: string
+          description: 'Vide : accepté'
+      required:
+      - id
+      - message
+      - name
+    RuleSetup:
+      type: object
+      properties:
+        kinds:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleKind'
+        families:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleChoice'
+        taxes:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleChoice'
+        methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentMethodKindEnum'
+        start:
+          type: string
+          format: date
+          nullable: true
+          description: Premier jour tenu ici
+      required:
+      - families
+      - kinds
+      - methods
+      - start
+      - taxes
+    RuleSideEnum:
+      enum:
+      - debit
+      - credit
+      type: string
+      description: |-
+        * `debit` - Debit
+        * `credit` - Credit
+    RuleSourceEnum:
+      enum:
+      - fixe
+      - moyen
+      type: string
+      description: |-
+        * `fixe` - Fixed
+        * `moyen` - Method
+    RuleTrial:
+      type: object
+      properties:
+        document_id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        day:
+          type: string
+          format: date
+        before:
+          $ref: '#/components/schemas/TrialSide'
+        after:
+          $ref: '#/components/schemas/TrialSide'
+        changed:
+          type: boolean
+      required:
+      - after
+      - before
+      - changed
+      - day
+      - document_id
+      - label
+    RuleVersion:
+      type: object
+      properties:
+        number:
+          type: integer
+        status:
+          $ref: '#/components/schemas/RuleVersionStatusEnum'
+        valid_from:
+          type: string
+          format: date
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+        edited_by:
+          type: string
+          readOnly: true
+        mine:
+          type: boolean
+          readOnly: true
+          description: 'Vous l''avez écrite : un autre la publie'
+        published_by:
+          type: string
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        incomplete:
+          type: boolean
+          readOnly: true
+          description: Une ligne attend son compte
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleLine'
+        version:
+          type: integer
+      required:
+      - edited_by
+      - incomplete
+      - lines
+      - mine
+      - number
+      - published_at
+      - published_by
+      - status
+      - valid_from
+      - valid_to
+      - version
+    RuleVersionStatusEnum:
+      enum:
+      - brouillon
+      - testee
+      - publiee
+      - remplacee
+      type: string
+      description: |-
+        * `brouillon` - Draft
+        * `testee` - Tested
+        * `publiee` - Published
+        * `remplacee` - Replaced
     SaleHours:
       type: object
       description: Jours de 1 (lundi) à 7 ; une plage peut passer minuit.
@@ -45310,6 +46451,15 @@ components:
       required:
       - name
       - periods
+    SelectionInput:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: 'Absente : toutes les anomalies'
     SendInput:
       type: object
       properties:
@@ -45705,6 +46855,110 @@ components:
       - code
       - id
       - name
+    SourceDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        module:
+          type: string
+        kind:
+          type: string
+        number:
+          type: string
+        label:
+          type: string
+        customer:
+          type: string
+          readOnly: true
+        establishment:
+          type: string
+        day:
+          type: string
+          format: date
+        amount:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+        status:
+          $ref: '#/components/schemas/SourceDocumentStatusEnum'
+        code:
+          type: string
+        reason:
+          type: string
+        entry_id:
+          type: string
+          format: uuid
+          nullable: true
+        entry_reference:
+          type: string
+          readOnly: true
+        grouped:
+          type: boolean
+          readOnly: true
+        late:
+          type: boolean
+          readOnly: true
+          description: 'Mois fermé : comptée au premier jour ouvert'
+        received_at:
+          type: string
+          format: date-time
+        version:
+          type: integer
+      required:
+      - amount
+      - code
+      - currency
+      - customer
+      - day
+      - entry_id
+      - entry_reference
+      - establishment
+      - grouped
+      - id
+      - kind
+      - label
+      - late
+      - module
+      - number
+      - reason
+      - received_at
+      - status
+      - version
+    SourceDocumentPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceDocument'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    SourceDocumentStatusEnum:
+      enum:
+      - en_attente
+      - comptabilisee
+      - en_anomalie
+      - ecartee
+      type: string
+      description: |-
+        * `en_attente` - Waiting
+        * `comptabilisee` - Booked
+        * `en_anomalie` - Anomaly
+        * `ecartee` - Discarded
     SourceInput:
       type: object
       properties:
@@ -49922,6 +51176,45 @@ components:
       - opening_credit
       - opening_debit
       - third_party_id
+    TrialLine:
+      type: object
+      properties:
+        account_number:
+          type: string
+        account_label:
+          type: string
+        department:
+          type: string
+        third_party:
+          type: string
+        debit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        credit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+      required:
+      - account_label
+      - account_number
+      - credit
+      - debit
+      - department
+      - third_party
+    TrialSide:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrialLine'
+        message:
+          type: string
+          description: Pourquoi la pièce ne se compte pas
+      required:
+      - lines
+      - message
     TypeEnum:
       enum:
       - hotel

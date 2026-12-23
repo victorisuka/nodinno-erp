@@ -491,6 +491,7 @@ def _invoice(bill, customer, reference="") -> Invoice:
         origin_type=ORIGIN,
         origin_id=bill.pk,
         receipt_reference=reference,
+        sales_point=bill.order.outlet.name,
     )
     return invoices.issue(draft.pk, held=None)
 

@@ -1,6 +1,7 @@
 """Tiers de la comptabilité : le détail d'un compte collectif (EF-ACC-08, section 8.1).
 
-Saisis à la main pour l'instant ; ceux du Socle et des Achats arrivent avec les pièces.
+Saisis à la main, ou créés avec la première pièce d'un client ou d'une agence ; ceux des Achats
+viendront avec leurs pièces.
 """
 
 from django.db import transaction
@@ -53,3 +54,33 @@ def _check_idle(row) -> None:
         raise Refused(
             f"{row.name} a encore un solde ou une écriture en brouillard.", code="TIERS_UTILISE"
         )
+
+
+def _kind(account) -> str:
+    kinds = {"41": "client", "40": "fournisseur", "42": "salarie", "43": "etat", "44": "etat"}
+    return kinds.get(account.number[:2], ThirdParty.Kind.OTHER)
+
+
+def ensure(ledger, account, party) -> ThirdParty:
+    """L'auxiliaire d'une fiche d'un module, créé à sa première pièce (8.1). Dossier verrouillé."""
+    row = ThirdParty.objects.filter(
+        account=account, source_module=party.module, source_id=party.id
+    ).first()
+    if row:
+        return row
+    code, rank = party.code, 1
+    while ThirdParty.objects.filter(ledger=ledger, account=account, code=code).exists():
+        rank += 1  # Code déjà pris par un tiers saisi à la main.
+        code = f"{party.code[:16]}-{rank}"
+    row = ThirdParty(
+        ledger=ledger,
+        kind=_kind(account),
+        account=account,
+        code=code,
+        name=party.name,
+        source_module=party.module,
+        source_id=party.id,
+    )
+    row.save()
+    audit.record("third_party.create", row, after={"code": row.code, "account": account.number})
+    return row

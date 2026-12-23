@@ -8,6 +8,7 @@ import pytest
 from apps.accounting.services import chart_import, ledgers, periods
 from apps.core.context import tenant_context
 from apps.core.services import modules
+from apps.pms.services import rooms
 
 D = datetime.date
 PLAN = """numéro;intitulé;nature;devise
@@ -34,6 +35,7 @@ def load(ledger, text, confirm=True):
 def today(monkeypatch):
     clock = SimpleNamespace(day=D(2026, 3, 10))
     monkeypatch.setattr(periods, "today", lambda: clock.day)
+    monkeypatch.setattr(rooms, "today", lambda establishment_id: clock.day)
     return clock
 
 

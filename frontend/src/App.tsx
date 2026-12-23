@@ -74,6 +74,7 @@ import { OfflineLink } from '@/features/pos/offline/OfflineLink'
 import { SyncPage } from '@/features/pos/offline/SyncPage'
 import { AccountsPage } from '@/features/accounting/AccountsPage'
 import { AccountLedgerPage, BalancePage } from '@/features/accounting/BalancePage'
+import { DocumentsPage as SourceDocumentsPage } from '@/features/accounting/DocumentsPage'
 import { DepartmentsPage } from '@/features/accounting/DepartmentsPage'
 import { EntriesPage } from '@/features/accounting/EntriesPage'
 import { EntryDetailPage, NewEntryPage } from '@/features/accounting/EntryPage'
@@ -81,6 +82,7 @@ import { JournalsPage } from '@/features/accounting/JournalsPage'
 import { LedgerPage } from '@/features/accounting/LedgerPage'
 import { PartiesPage } from '@/features/accounting/PartiesPage'
 import { PeriodsPage } from '@/features/accounting/PeriodsPage'
+import { RulesPage } from '@/features/accounting/RulesPage'
 import { ScheduledPage } from '@/features/pos/ScheduledPage'
 import { DevicePage, TerminalsPage } from '@/features/pos/TerminalsPages'
 import { CashPage, CashValidationPage } from '@/features/socle/CashPages'
@@ -225,6 +227,8 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/prix-fournisseurs', SupplierPricesPage],
   ['/reglages-achats', PurchasingConfigPage],
   ['/comptabilite', LedgerPage],
+  ['/pieces-comptables', SourceDocumentsPage],
+  ['/regles-imputation', RulesPage],
   ['/plan-comptable', AccountsPage],
   ['/journaux-comptables', JournalsPage],
   ['/exercices', PeriodsPage],

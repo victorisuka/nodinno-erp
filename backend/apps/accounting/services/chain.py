@@ -62,6 +62,8 @@ def digest(entry, lines, files) -> str:
         "files": sorted(row.file.sha256 for row in files),
         "previous": entry.previous_hash,
     }
+    if entry.is_late:  # Ajouté après les premières empreintes, qui restent valables.
+        content["late"] = True
     text = json.dumps(content, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()
 

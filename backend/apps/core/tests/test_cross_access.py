@@ -141,11 +141,14 @@ def _books(kind):
         from apps.accounting.models import Account, Department, Journal, Period
         from apps.accounting.services import (
             chart_import,
+            documents,
             entries,
             ledgers,
             periods,
+            rules,
             third_parties,
         )
+        from apps.core.services import domain_events
 
         with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
             ledger = ledgers.open_ledger(tenant.establishment.pk)
@@ -164,8 +167,16 @@ def _books(kind):
                     ledger.pk, kind="autre", account_id=numbers["401"], code="X", name="X"
                 )
                 return [made.pk]
+            if kind == "rule":
+                made = rules.create(ledger.pk, kind="folio_invoice", lines=[])
+                return [made.pk]
             place, service = tenant.establishment.pk, Department.objects.first().pk
             day = periods.today()
+            if kind == "document":
+                event = domain_events.publish(
+                    "charge.posted", {"establishment_id": str(place)}, producer="pms"
+                )
+                return [documents.receive(ledger.pk, event).pk]
             made = entries.create(
                 ledger.pk,
                 {
@@ -1039,6 +1050,26 @@ CLIENT_ROUTES = {
     "accounting-entry-correct": (_books("entry"), {"post": {"version": 1, "reason": "x"}}),
     "accounting-entry-file-list": (_books("entry"), {"post": None}),
     "accounting-entry-file": (_books("file"), {"get": None, "delete": {}}),
+    "accounting-source-document-list": (None, {"get": None}),
+    "accounting-source-document-summary": (None, {"get": None}),
+    "accounting-source-document-replay-all": (None, {"post": None}),
+    "accounting-source-document-discard-all": (None, {"post": None}),
+    "accounting-source-document-replay": (_books("document"), {"post": None}),
+    "accounting-source-document-discard": (_books("document"), {"post": {"reason": "x"}}),
+    "accounting-rule-list": (None, {"get": None, "post": None}),
+    "accounting-rule-setup": (None, {"get": None}),
+    "accounting-rule-defaults": (None, {"post": None}),
+    "accounting-rule-test-all": (None, {"post": None}),
+    "accounting-rule-publish-all": (None, {"post": None}),
+    "accounting-rule": (
+        _books("rule"),
+        {
+            "patch": {"version": 1, "valid_from": "2026-01-01", "lines": []},
+            "delete": {"version": 1},
+        },
+    ),
+    "accounting-rule-test": (_books("rule"), {"post": None}),
+    "accounting-rule-publish": (_books("rule"), {"post": None}),
     "accounting-balance": (None, {"get": None}),
     "accounting-account-ledger": (_books("account"), {"get": None}),
     "accounting-chain": (None, {"get": None}),

@@ -173,9 +173,9 @@ def open_period(ledger_id, period_id, *, expected_version) -> Period:
 def checks(ledger, period) -> list[dict]:
     """Points relevés avant fermeture (5.3) : [{code, blocking, detail}].
 
-    Les contrôles sur les pièces, la caisse et la banque arrivent avec elles.
+    Ceux de la banque, du stock et des comptes d'attente arrivent avec leurs lots.
     """
-    from . import chain, ledgers
+    from . import chain, closing_checks, ledgers
 
     found = []
     before = _previous(ledger, period)
@@ -190,6 +190,7 @@ def checks(ledger, period) -> list[dict]:
     if broken := chain.broken(Entry.objects.filter(period=period)):
         detail = ", ".join(chain.name(entry) for entry in broken[:5])
         found.append({"code": "CHAINE_ROMPUE", "blocking": True, "detail": detail})
+    found += closing_checks.found(ledger, period.ends_on)
     if names := ledgers.without_module(ledger.legal_entity_id):
         found.append(
             {
@@ -245,7 +246,7 @@ def close(ledger_id, period_id, *, expected_version, justifications=None) -> Per
             reason = (
                 "Cette période n'est pas terminée."
                 if "PERIODE_EN_COURS" in blocking
-                else "Des contrôles empêchent la fermeture : brouillard restant ou chaîne rompue."
+                else "Des contrôles empêchent la fermeture : levez chaque point bloquant."
             )
             raise Refused(reason, code="CONTROLES_NON_LEVES")
         warned = {check["code"] for check in found}

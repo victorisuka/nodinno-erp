@@ -126,6 +126,14 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.accounting.tasks.open_months",
         "schedule": 3600.0,
     },
+    "accounting-group-documents": {
+        "task": "apps.accounting.tasks.group_documents",
+        "schedule": 3600.0,
+    },
+    "accounting-check-documents": {
+        "task": "apps.accounting.tasks.check_documents",
+        "schedule": 86400.0,
+    },
     "accounting-verify-chains": {
         "task": "apps.accounting.tasks.verify_chains",
         "schedule": 86400.0,
@@ -309,6 +317,11 @@ SPECTACULAR_SETTINGS = {
         "EntryStatusEnum": "apps.accounting.models.Entry.Status",
         "EntryOriginEnum": "apps.accounting.models.Entry.Origin",
         "ThirdPartyKindEnum": "apps.accounting.models.ThirdParty.Kind",
+        "SourceDocumentStatusEnum": "apps.accounting.models.SourceDocument.Status",
+        "RuleVersionStatusEnum": "apps.accounting.models.RuleVersion.Status",
+        "RuleSideEnum": "apps.accounting.models.RuleLine.Side",
+        "RuleSourceEnum": "apps.accounting.models.RuleLine.Source",
+        "RuleAmountEnum": "apps.accounting.models.RuleLine.Amount",
         "SupplierStatusEnum": "apps.purchasing.models.Supplier.Status",
         "SupplierBankStatusEnum": "apps.purchasing.models.SupplierBankAccount.Status",
         "SupplierAddressKindEnum": "apps.purchasing.models.SupplierAddress.Kind",

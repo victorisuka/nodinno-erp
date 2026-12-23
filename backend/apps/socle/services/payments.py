@@ -307,14 +307,21 @@ def record(
                 change_currency=change_currency,
                 tip=tip,
             )
+            made = []
             if allocations or oldest_first:
                 if payment.status == Status.RECORDED:
                     raise Refused(
                         "Cet encaissement doit d'abord être validé.",
                         code="ENCAISSEMENT_NON_VALIDE",
                     )
-                allocate(payment.pk, allocations or [], oldest_first=oldest_first)
+                made = allocate(
+                    payment.pk, allocations or [], oldest_first=oldest_first, direct=True
+                )
                 payment.refresh_from_db()
+            if payment.status != Status.RECORDED:
+                _validated_event(payment, made)
+            if made:
+                published.payment_allocated(payment, made, direct=True)
     except IntegrityError:
         # Deux envois simultanés : le second retrouve l'encaissement du premier.
         existing = Payment.objects.filter(idempotency_key=key).first()
@@ -456,8 +463,6 @@ def _create(
             "status": payment.status,
         },
     )
-    if validated:
-        _validated_event(payment)
     return payment
 
 
@@ -488,12 +493,12 @@ def cash_change(method, amount, tendered, change_currency, session) -> dict | No
     }
 
 
-def _validated_event(payment) -> None:
+def _validated_event(payment, allocations=()) -> None:
     events.emit(
         "payment.validated",
         payload={"payment_id": str(payment.pk), "number": payment.number},
     )
-    published.payment_validated(payment)
+    published.payment_validated(payment, allocations)
 
 
 def validate(payment_id, *, user_id) -> Payment:
@@ -565,14 +570,15 @@ def _share(payment, invoice, free, wanted):
 
 
 def allocate(
-    payment_id, items, *, oldest_first=False, any_customer=False
+    payment_id, items, *, oldest_first=False, any_customer=False, direct=False
 ) -> list[PaymentAllocation]:
     """Impute une part de l'encaissement sur une ou plusieurs factures (section 6.4).
 
     `items` : [{"invoice_id", "amount"}], montants dans la devise de l'encaissement ;
     sans montant, le dû de la facture ou ce qui reste. `oldest_first` règle les plus
     anciennes factures dues du client avec ce qui reste. `any_customer` : réservé à une vente du
-    client de passage refaite au nom du vrai client.
+    client de passage refaite au nom du vrai client. `direct` : avec l'encaissement lui-même, qui
+    publie alors les deux faits.
     """
     with transaction.atomic():
         payment = Payment.objects.select_for_update().get(pk=payment_id)
@@ -638,7 +644,8 @@ def allocate(
             },
         )
         events.emit("payment.allocated", payload={"payment_id": str(payment.pk)})
-        published.payment_allocated(payment, created)
+        if not direct:
+            published.payment_allocated(payment, created)
     return created
 
 
@@ -754,7 +761,9 @@ def release(invoice, amount, *, credit_note=None, operation=None) -> Decimal:
 
 def released_by(credit_note) -> list[PaymentAllocation]:
     """Montants (négatifs) rendus à leurs encaissements par un avoir (interface des modules)."""
-    rows = PaymentAllocation.objects.filter(credit_note=credit_note).select_related("payment")
+    rows = PaymentAllocation.objects.filter(credit_note=credit_note).select_related(
+        "payment__customer", "invoice__customer"
+    )
     return list(rows.order_by("created_at", "id"))
 
 

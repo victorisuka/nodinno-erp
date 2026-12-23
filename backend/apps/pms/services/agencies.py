@@ -27,7 +27,7 @@ from ..models import (
     Reservation,
     RoomType,
 )
-from . import pricing
+from . import pricing, rooms
 
 Status = Commission.Status
 HUNDRED = Decimal(100)
@@ -127,6 +127,31 @@ def _base(reservation, agency) -> Decimal:
     return max(total, Decimal(0))
 
 
+def _publish(due, change) -> None:
+    """`change` : ce que ce fait ajoute ou retire à la commission due."""
+    reservation, agency = due.reservation, due.agency.customer
+    domain_events.publish(
+        "commission.calculated",
+        {
+            "commission_id": str(due.pk),
+            "reservation_id": str(reservation.pk),
+            "reservation_number": reservation.number,
+            "establishment_id": str(reservation.establishment_id),
+            "agency_customer_id": str(agency.pk),
+            "customer_number": agency.number,
+            "customer_name": agency.display_name,
+            "kind": due.kind,
+            "status": due.status,
+            "amount": str(due.amount),
+            "change": str(change),
+            "currency": due.currency,
+            "business_date": rooms.today(reservation.establishment_id).isoformat(),
+        },
+        producer="pms",
+        version=2,
+    )
+
+
 def sync(reservation) -> Commission | None:
     """Accorde les commissions d'une réservation au montant facturé ; rejouable sans effet."""
     with transaction.atomic():
@@ -150,7 +175,7 @@ def sync(reservation) -> Commission | None:
         if due is not None:
             if due.amount == remaining:
                 return due
-            before = {"amount": str(due.amount)}
+            before, change = {"amount": str(due.amount)}, remaining - due.amount
             due.base, due.amount = base, remaining
             if not remaining:
                 due.status, due.reason = Status.CANCELLED, "Plus rien à commissionner"
@@ -170,22 +195,10 @@ def sync(reservation) -> Commission | None:
                 reason="Facture corrigée par un avoir" if main else "",
             )
             audit.record("commission.create", due, after={"amount": str(remaining)})
+            change = remaining
         else:
             return None
-        domain_events.publish(
-            "commission.calculated",
-            {
-                "commission_id": str(due.pk),
-                "reservation_id": str(reservation.pk),
-                "establishment_id": str(reservation.establishment_id),
-                "agency_customer_id": str(agency.customer_id),
-                "kind": due.kind,
-                "status": due.status,
-                "amount": str(due.amount),
-                "currency": due.currency,
-            },
-            producer="pms",
-        )
+        _publish(due, change)
     return due
 
 
@@ -237,6 +250,7 @@ def cancel(commission_id, *, reason) -> Commission:
         row.status, row.reason = Status.CANCELLED, reason[:200]
         row.save()
         audit.record("commission.cancel", row, after={"reason": reason})
+        _publish(row, -row.amount)
     return row
 
 

@@ -207,6 +207,7 @@ class EntrySerializer(serializers.Serializer):
     inventory = serializers.SerializerMethodField()
     document_date = serializers.DateField()
     document_number = serializers.CharField()
+    is_late = serializers.BooleanField(help_text="Pièce d'un mois déjà fermé")
     label = serializers.CharField()
     reverses_on = serializers.DateField(allow_null=True)
     reason = serializers.CharField()

@@ -394,6 +394,11 @@ class Invoice(TenantModel):
     origin_id = models.CharField(max_length=64, blank=True)
     # Papier déjà remis au client avant l'émission, par exemple un reçu provisoire hors ligne.
     receipt_reference = models.CharField(max_length=60, blank=True, default="", db_default="")
+    # Charges déjà comptées en produits quand le module les a postées (folio) : la facture ne
+    # fait que les solder. Une facture refaite après un avoir ne l'est plus.
+    charges_posted = models.BooleanField(default=False, db_default=False)
+    # Point de vente, pour regrouper les ventes de passage du jour.
+    sales_point = models.CharField(max_length=100, blank=True, default="", db_default="")
     original_invoice = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )

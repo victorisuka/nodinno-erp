@@ -81,12 +81,12 @@ def _journal(ledger, journal_id) -> Journal:
     return row
 
 
-def _money(ledger, account, row, rank) -> dict:
+def _money(ledger, account, row, rank, automatic=False) -> dict:
     """Montants d'une ligne, et leur origine dans une autre devise (RG-ACC-05)."""
     debit, credit = row.get("debit") or ZERO, row.get("credit") or ZERO
     if (debit == 0) == (credit == 0):  # RG-ECR-02
         raise _incomplete(rank, "indiquez un débit ou un crédit, pas les deux.")
-    if debit < 0 or credit < 0:  # RG-ECR-03
+    if not automatic and (debit < 0 or credit < 0):  # RG-ECR-03
         raise _incomplete(
             rank, "un montant négatif est réservé aux corrections.", "MONTANT_NEGATIF"
         )
@@ -101,13 +101,15 @@ def _money(ledger, account, row, rank) -> dict:
     if not code:
         return {"debit": debit, "credit": credit}
     original, rate = row.get("original_amount"), row.get("rate")
-    if not original or not rate or not row.get("rate_date") or original < 0 or rate < 0:
+    negative = not automatic and original is not None and original < 0
+    if not original or not rate or not row.get("rate_date") or negative or rate < 0:
         raise _incomplete(rank, "indiquez le montant d'origine, le taux et sa date.")
     if not Currency.objects.filter(code=code).exists():
         raise _incomplete(rank, f"devise inconnue : {code}.", "DEVISE_INCONNUE")
     if money.quantize(original, code) != original:
         raise _incomplete(rank, f"trop de décimales pour {code}.")
-    if money.quantize(original * rate, ledger.currency) != amount:
+    # Une affectation suit le taux de l'encaissement : celui de la ligne en découle.
+    if not automatic and money.quantize(original * rate, ledger.currency) != amount:
         raise _incomplete(
             rank, "le montant ne correspond pas au montant d'origine et au taux.", "CONVERSION"
         )
@@ -121,8 +123,9 @@ def _money(ledger, account, row, rank) -> dict:
     }
 
 
-def _lines(ledger, rows, *, reserved) -> list[EntryLine]:
-    """Lignes contrôlées, prêtes à écrire. `reserved` : peut toucher un compte réservé."""
+def _lines(ledger, rows, *, reserved, automatic=False) -> list[EntryLine]:
+    """Lignes contrôlées, prêtes à écrire. `reserved` : peut toucher un compte réservé.
+    `automatic` : née d'une pièce, un avoir garde ses montants négatifs."""
     if len(rows) < 2:
         raise Refused("Une écriture a au moins deux lignes.", code="ECRITURE_INCOMPLETE")
     if len(rows) > MAX_LINES:
@@ -179,7 +182,7 @@ def _lines(ledger, rows, *, reserved) -> list[EntryLine]:
                 establishment_id=row["establishment_id"],
                 label=(row.get("label") or "").strip(),
                 due_on=row.get("due_on") if party else None,
-                **_money(ledger, account, row, rank),
+                **_money(ledger, account, row, rank, automatic),
             )
         )
     _check_balance(ledger, found)
@@ -274,7 +277,8 @@ def _typed(entry) -> None:
     _draft(entry)
     if entry.origin not in TYPED:
         raise Refused(
-            "Cette extourne suit l'écriture d'origine : validez-la, puis corrigez-la au besoin.",
+            "Cette écriture suit une autre écriture ou une pièce reçue : validez-la, puis "
+            "corrigez-la au besoin.",
             code="ECRITURE_IMMUABLE",
         )
 
@@ -328,6 +332,56 @@ def remove(ledger_id, entry_id, *, expected_version) -> None:
         entry.lines.all().delete()
         entry.delete()
         common.changed()
+
+
+# Écritures des pièces reçues.
+
+
+def placement(ledger, day) -> tuple[Period, datetime.date, bool]:
+    """Période et date d'une pièce ; d'un mois fermé, elle passe au premier jour ouvert (5.4)."""
+    months = Period.objects.filter(year__ledger=ledger, kind=Period.Kind.MONTH)
+    coming = months.filter(starts_on__lte=day, ends_on__gte=day, status=Period.Status.COMING)
+    if coming.filter(starts_on__lte=periods.today()).exists():
+        periods.open_due(ledger)  # Premières minutes du mois : la tâche n'est pas encore passée.
+    try:
+        return _period(ledger, day), day, False
+    except Refused as error:
+        if error.detail.code not in ("PERIODE_FERMEE", "PERIODE_SCELLEE"):
+            raise
+    found = (
+        months.filter(starts_on__gt=day, status=Period.Status.OPEN)
+        .select_related("year")
+        .order_by("starts_on")
+        .first()
+    )
+    if found is None:
+        raise Refused(
+            "Le mois de cette pièce est fermé et aucun mois suivant n'est ouvert.",
+            code="PERIODE_FERMEE",
+        )
+    return found, found.starts_on, True
+
+
+def post(ledger, *, journal, day, label, number, rows) -> Entry:
+    """Écriture d'une pièce reçue : en brouillard, ou validée si le journal le veut (7.6).
+    Le dossier est déjà verrouillé."""
+    period, date, late = placement(ledger, day)
+    lines = _lines(ledger, rows, reserved=True, automatic=True)
+    entry = _new(
+        ledger,
+        journal=journal,
+        period=period,
+        origin=Origin.AUTOMATIC,
+        entry_date=date,
+        document_date=day,
+        document_number=number,
+        label=label,
+        is_late=late,
+    )
+    _write(entry, lines)
+    if journal.auto_validate:
+        _book(ledger, entry)
+    return entry
 
 
 # Justificatifs.
@@ -414,7 +468,7 @@ def _recheck(ledger, entry) -> None:
         for line in entry.lines.all()
     ]
     # Compte réservé : accepté à la saisie par quelqu'un qui en avait le droit.
-    _lines(ledger, rows, reserved=True)
+    _lines(ledger, rows, reserved=True, automatic=entry.origin == Origin.AUTOMATIC)
 
 
 def _book(ledger, entry) -> None:

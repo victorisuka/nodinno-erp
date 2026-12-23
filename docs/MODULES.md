@@ -302,29 +302,35 @@ Approbations : `core/services/approvals.py` (`submit`, `decide`, `cancel`, `for_
 `approval.changed`, tâche `remind_approvals` (toutes les 15 minutes), écrans `/a-approuver` et `/circuits-approbation`.
 Écrans : `/suivi-achats`, `/rapports-achats`, `/historique-prix`, `/demandes-achat`, `/demandes-achat/:id`, `/demandes-a-commander`, `/commandes-achat`, `/commandes-achat/:id`, `/receptions`, `/receptions/:id`, `/factures-fournisseurs`, `/factures-fournisseurs/:id`, `/retours-fournisseurs`, `/retours-fournisseurs/:id`, `/retours-fournisseurs/avoirs/:id`, `/fournisseurs`, `/fournisseurs/:id`, `/prix-fournisseurs`, `/reglages-achats`.
 
-## Comptabilité (`apps/accounting`) — C-L1 et C-L2 livrés
+## Comptabilité (`apps/accounting`) — C-L1 à C-L3 livrés
 
 Module `accounting`, sans dépendance obligatoire. Un dossier par entité juridique, désigné par l'établissement actif.
-Routes sous `/api/v1/accounting/` (décisions 0070 et 0071).
+Routes sous `/api/v1/accounting/` (décisions 0070 à 0072).
 
 | Lot | Contenu | État |
 |---|---|---|
 | C-L1 | Dossier, import du plan, journaux, exercices et périodes, deux rôles | Livré |
 | C-L2 | Écritures, validation à deux, numéros et empreintes, corrections, extournes, tiers, services, balance, grand livre, exports | Livré |
-| C-L3 à C-L10 | Écritures automatiques, reprise, achats et stock, états, puis la suite (spécifications, 19.4) | À venir |
+| C-L3 | Pièces reçues du Socle et du PMS, règles d'imputation testées et publiées à deux, anomalies, regroupement, contrôles de fermeture | Livré |
+| C-L4 à C-L10 | Lettrage, reprise, achats et stock, états, puis la suite (spécifications, 19.4) | À venir |
 
 Services : `ledgers` (`open_ledger`, `checks`, `activate`), `accounts` (`create`, `update`, `set_status`, `check_postable`),
 `chart_import`, `journals`, `periods` (`set_first_year`, `add_next_year`, `open_due`, `checks`, `close`,
 `request_reopening`, `confirm_reopening`), `entries` (`create`, `update`, `remove`, `attach`, `submit`, `send_back`,
 `validate`, `validate_many`, `correct`, `reverse_due`, `verify_chains`), `chain` (empreintes), `third_parties`,
-`departments`, `reports` (`balance`, `ledger_lines`, `export`, `visible`). CORE : `services/books.py` garde la date de fermeture, lue par le Socle.
+`departments`, `reports` (`balance`, `ledger_lines`, `export`, `visible`), `integration` (traduit les événements), `kinds` (cas et règles proposées),
+`rules` (`propose`, `create`, `save`, `test`, `publish`), `posting` (calcule l'écriture), `documents` (`receive`, `replay`, `discard`,
+`group_due`, `catch_up`, `control`), `closing_checks`. CORE : `services/books.py` garde la date de fermeture, lue par le Socle.
 Permissions : `ledger.manage`, `account.view/create/edit/archive`, `journal.manage`, `period.view/close/reopen`,
-`journal_entry.view/create/edit/validate/correct`, `third_party.view/manage`, `accounting_report.view/export`.
+`journal_entry.view/create/edit/validate/correct`, `third_party.view/manage`, `accounting_report.view/export`,
+`posting_rule.view/edit/publish`, `source_document.replay/discard`.
 Paramètres : `accounting.self_validation_limit`, `accounting.attachment_threshold`, `accounting.draft_alert_days`.
-Événements : `accounting.period_closed`, `accounting.period_reopened`, `accounting.entry_validated`. En direct : `accounting.changed`.
+Événements : `accounting.period_closed`, `accounting.period_reopened`, `accounting.entry_validated`, `accounting.document_rejected`. En direct : `accounting.changed`.
 Notifications : `accounting_period.reopening`, `journal_entry.to_validate`, `journal_entry.sent_back`,
-`accounting.chain_broken`. Tâches : `open_months` (chaque heure), `verify_chains` (chaque nuit).
-Écrans : `/ecritures`, `/balance`, `/grand-livre/:id`, `/tiers`, `/services-comptables`, `/comptabilite`,
+`accounting.chain_broken`, `source_document.anomaly`, `source_document.late`. Tâches : `open_months` et `group_documents` (chaque heure),
+`verify_chains` et `check_documents` (chaque nuit), `catch_up_documents` (à l'activation).
+Reçoit : factures, avoirs, paiements, affectations, remboursements, mouvements et sessions de caisse, charges de folio, commissions (version 2).
+Écrans : `/pieces-comptables`, `/regles-imputation`, `/ecritures`, `/balance`, `/grand-livre/:id`, `/tiers`, `/services-comptables`, `/comptabilite`,
 `/plan-comptable`, `/journaux-comptables`, `/exercices`.
 
 ## Modules métier déclarés (pas encore développés)

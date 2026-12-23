@@ -372,8 +372,9 @@ def test_the_nightly_check_warns(books, alpha, monkeypatch):
 
 def test_a_month_closes_without_drafts(books, alpha):
     row = write(books, alpha, day=D(2026, 1, 9))
-    message = refused("CONTROLES_NON_LEVES", close, books, 1)
-    assert "brouillard" in message
+    refused("CONTROLES_NON_LEVES", close, books, 1)
+    found = {check["code"]: check for check in periods.checks(books, month(books, 1))}
+    assert found["BROUILLARD_RESTANT"]["blocking"] and found["BROUILLARD_RESTANT"]["detail"] == "1"
     entries.validate(books.pk, row.pk, expected_version=1)
     assert close(books, 1).status == "fermee"
 

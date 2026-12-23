@@ -41,6 +41,16 @@ def places(entity_id):
     )
 
 
+def covered(entity_id) -> list[Establishment]:
+    """Établissements dont les pièces arrivent : le module y est actif."""
+    situation = modules.situation()
+    return [
+        place
+        for place in places(entity_id).order_by("name")
+        if situation.state(place.pk, "accounting") == modules.State.ACTIVE
+    ]
+
+
 def without_module(entity_id) -> list[str]:
     """La comptabilité couvre toute la société : ceux dont les pièces n'arriveront pas."""
     situation = modules.situation()
@@ -126,7 +136,16 @@ def activate(ledger_id, *, expected_version) -> Ledger:
         audit.record("ledger.activate", ledger, after={"currency": ledger.currency})
         periods.open_due(ledger)
         common.changed()
+        organisation_id = str(ledger.organisation_id)
+        transaction.on_commit(lambda: _catch_up(organisation_id))
     return ledger
+
+
+def _catch_up(organisation_id) -> None:
+    """Les pièces déjà émises depuis le début de l'exercice tenu ici, hors de la requête."""
+    from ..tasks import catch_up_documents
+
+    catch_up_documents.delay(organisation_id=organisation_id)
 
 
 def guard(entity, changes) -> None:
