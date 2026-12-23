@@ -13401,6 +13401,1384 @@ paths:
               schema:
                 $ref: '#/components/schemas/TerminalKey'
           description: ''
+  /api/v1/purchasing/bank-accounts/{id}/confirm:
+    post:
+      operationId: purchasing_bank_accounts_confirm_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BankAccount'
+          description: ''
+  /api/v1/purchasing/bank-accounts/{id}/reject:
+    post:
+      operationId: purchasing_bank_accounts_reject_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BankAccount'
+          description: ''
+  /api/v1/purchasing/bank-accounts/{id}/reveal:
+    post:
+      operationId: purchasing_bank_accounts_reveal_create
+      description: 'POST : chaque lecture en clair s''inscrit au journal.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankDetails'
+          description: ''
+  /api/v1/purchasing/categories:
+    post:
+      operationId: purchasing_categories_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierCategoryInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplierCategoryInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplierCategoryInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierCategory'
+          description: ''
+  /api/v1/purchasing/categories/{id}:
+    patch:
+      operationId: purchasing_categories_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierCategoryEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierCategoryEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierCategoryEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierCategory'
+          description: ''
+  /api/v1/purchasing/payment-terms:
+    post:
+      operationId: purchasing_payment_terms_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentTermInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentTermInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentTermInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentTerm'
+          description: ''
+  /api/v1/purchasing/payment-terms/{id}:
+    patch:
+      operationId: purchasing_payment_terms_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPaymentTermEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPaymentTermEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPaymentTermEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentTerm'
+          description: ''
+  /api/v1/purchasing/setup:
+    get:
+      operationId: purchasing_setup_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchasingSetup'
+          description: ''
+  /api/v1/purchasing/supplier-documents/{id}:
+    get:
+      operationId: purchasing_supplier_documents_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+    delete:
+      operationId: purchasing_supplier_documents_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/purchasing/supplier-items:
+    get:
+      operationId: purchasing_supplier_items_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+      - in: query
+        name: supplier
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SupplierItem'
+          description: ''
+    post:
+      operationId: purchasing_supplier_items_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierItemInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplierItemInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplierItemInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierItem'
+          description: ''
+  /api/v1/purchasing/supplier-items/{id}:
+    patch:
+      operationId: purchasing_supplier_items_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierItemEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierItemEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierItemEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierItem'
+          description: ''
+  /api/v1/purchasing/supplier-items/{id}/archive:
+    post:
+      operationId: purchasing_supplier_items_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierItem'
+          description: ''
+  /api/v1/purchasing/supplier-items/{id}/prices:
+    post:
+      operationId: purchasing_supplier_items_prices_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierPriceInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplierPriceInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplierPriceInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierItem'
+          description: ''
+  /api/v1/purchasing/supplier-items/{id}/reactivate:
+    post:
+      operationId: purchasing_supplier_items_reactivate_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierItem'
+          description: ''
+  /api/v1/purchasing/supplier-prices/{id}/end:
+    post:
+      operationId: purchasing_supplier_prices_end_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PriceEndInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PriceEndInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PriceEndInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierItem'
+          description: ''
+  /api/v1/purchasing/suppliers:
+    get:
+      operationId: purchasing_suppliers_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+      - in: query
+        name: everywhere
+        schema:
+          type: boolean
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierPage'
+          description: ''
+    post:
+      operationId: purchasing_suppliers_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplierInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplierInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DuplicateError'
+          description: ''
+  /api/v1/purchasing/suppliers/{id}:
+    get:
+      operationId: purchasing_suppliers_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+    patch:
+      operationId: purchasing_suppliers_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+  /api/v1/purchasing/suppliers/{id}/archive:
+    post:
+      operationId: purchasing_suppliers_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+  /api/v1/purchasing/suppliers/{id}/bank-accounts:
+    get:
+      operationId: purchasing_suppliers_bank_accounts_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BankAccount'
+          description: ''
+    post:
+      operationId: purchasing_suppliers_bank_accounts_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BankDetails'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BankDetails'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BankDetails'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BankAccount'
+          description: ''
+  /api/v1/purchasing/suppliers/{id}/block:
+    post:
+      operationId: purchasing_suppliers_block_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierBlockInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplierBlockInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplierBlockInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+  /api/v1/purchasing/suppliers/{id}/close:
+    post:
+      operationId: purchasing_suppliers_close_create
+      description: L'établissement actif se met, ou cesse, d'acheter chez ce fournisseur.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+  /api/v1/purchasing/suppliers/{id}/documents:
+    post:
+      operationId: purchasing_suppliers_documents_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplierDocumentInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+  /api/v1/purchasing/suppliers/{id}/merge:
+    post:
+      operationId: purchasing_suppliers_merge_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierMergeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplierMergeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplierMergeInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+  /api/v1/purchasing/suppliers/{id}/open:
+    post:
+      operationId: purchasing_suppliers_open_create
+      description: L'établissement actif se met, ou cesse, d'acheter chez ce fournisseur.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+  /api/v1/purchasing/suppliers/{id}/reactivate:
+    post:
+      operationId: purchasing_suppliers_reactivate_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+  /api/v1/purchasing/suppliers/{id}/unblock:
+    post:
+      operationId: purchasing_suppliers_unblock_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: ''
+  /api/v1/purchasing/suppliers/import:
+    post:
+      operationId: purchasing_suppliers_import_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplierImportInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SupplierImportRow'
+          description: ''
   /api/v1/role-assignments/{id}:
     delete:
       operationId: role_assignments_destroy
@@ -19725,6 +21103,61 @@ components:
       - payer
       - reservation_id
       - room
+    BankAccount:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        hint:
+          type: string
+          maxLength: 4
+        status:
+          $ref: '#/components/schemas/SupplierBankStatusEnum'
+        proposed_by:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        decided_by:
+          type: string
+          readOnly: true
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+        mine:
+          type: boolean
+          readOnly: true
+      required:
+      - created_at
+      - decided_by
+      - hint
+      - id
+      - mine
+      - proposed_by
+    BankDetails:
+      type: object
+      properties:
+        holder:
+          type: string
+          maxLength: 120
+        bank:
+          type: string
+          maxLength: 120
+        account:
+          type: string
+          maxLength: 60
+        swift:
+          type: string
+          maxLength: 20
+      required:
+      - account
+      - bank
+      - holder
     BankImportInput:
       type: object
       properties:
@@ -26874,6 +28307,22 @@ components:
           nullable: true
         active:
           type: boolean
+    PatchedPaymentTermEdit:
+      type: object
+      properties:
+        version:
+          type: integer
+        name:
+          type: string
+          maxLength: 60
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        days:
+          type: integer
+          maximum: 365
+          minimum: 0
+        end_of_month:
+          type: boolean
     PatchedPlatformOrganisationEdit:
       type: object
       properties:
@@ -27286,6 +28735,102 @@ components:
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
           nullable: true
+    PatchedSupplierCategoryEdit:
+      type: object
+      properties:
+        version:
+          type: integer
+        name:
+          type: string
+          maxLength: 60
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+    PatchedSupplierEdit:
+      type: object
+      properties:
+        tax_identifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxIdentifier'
+        category_id:
+          type: string
+          format: uuid
+          nullable: true
+        payment_term_id:
+          type: string
+          format: uuid
+          nullable: true
+        currency:
+          type: string
+          maxLength: 3
+        language:
+          $ref: '#/components/schemas/DocumentLanguageEnum'
+        lead_time_days:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+        delivery_days:
+          type: array
+          items:
+            type: integer
+            maximum: 6
+            minimum: 0
+        minimum_order:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          nullable: true
+        notes:
+          type: string
+          maxLength: 2000
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierContact'
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierAddress'
+        version:
+          type: integer
+        name:
+          type: string
+          maxLength: 120
+    PatchedSupplierItemEdit:
+      type: object
+      properties:
+        reference:
+          type: string
+          maxLength: 60
+        purchase_unit:
+          type: string
+          maxLength: 30
+        factor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        minimum:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        multiple:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        lead_time_days:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+        is_weighed:
+          type: boolean
+        is_preferred:
+          type: boolean
+        version:
+          type: integer
     PatchedTableReservationPatch:
       type: object
       properties:
@@ -27736,6 +29281,47 @@ components:
         * `affecte` - Allocated
         * `contrepasse` - Reversed
         * `rembourse` - Refunded
+    PaymentTerm:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        end_of_month:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - id
+      - name
+    PaymentTermInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        days:
+          type: integer
+          maximum: 365
+          minimum: 0
+        end_of_month:
+          type: boolean
+          default: false
+      required:
+      - days
+      - name
     PdfStatusEnum:
       enum:
       - aucun
@@ -29137,6 +30723,15 @@ components:
       - station_id
       - station_name
       - table_number
+    PriceEndInput:
+      type: object
+      properties:
+        ends_on:
+          type: string
+          format: date
+          description: Dernier jour où ce prix s'applique
+      required:
+      - ends_on
     PriceRule:
       type: object
       description: 'Prix pour un lieu, une période, ou les deux (3.5) ; vide : partout,
@@ -29237,6 +30832,33 @@ components:
       - hotel
       - room_type
       - submitted
+    PurchasingSetup:
+      type: object
+      description: Ce que les écrans proposent de choisir.
+      properties:
+        today:
+          type: string
+          format: date
+        currency:
+          type: string
+        currencies:
+          type: array
+          items:
+            type: string
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierCategory'
+        terms:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentTerm'
+      required:
+      - categories
+      - currencies
+      - currency
+      - terms
+      - today
     Quote:
       type: object
       properties:
@@ -33420,6 +35042,633 @@ components:
         * `adulte` - Adult
         * `enfant` - Child
         * `lit` - Bed
+    Supplier:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 120
+        category:
+          type: string
+          default: ''
+        phone:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/SupplierStatusEnum'
+        open_here:
+          type: boolean
+          readOnly: true
+        tax_identifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxIdentifier'
+        category_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        payment_term_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        language:
+          type: string
+          maxLength: 5
+        lead_time_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        delivery_days:
+          type: array
+          items:
+            type: integer
+        minimum_order:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          nullable: true
+        notes:
+          type: string
+        block_reason:
+          type: string
+          maxLength: 200
+        block_invoices:
+          type: boolean
+        merged_into_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        merged_into_name:
+          type: string
+          default: ''
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierContact'
+          readOnly: true
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierAddress'
+          readOnly: true
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierDocument'
+          readOnly: true
+        establishments:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - addresses
+      - category_id
+      - code
+      - contacts
+      - delivery_days
+      - documents
+      - email
+      - establishments
+      - id
+      - merged_into_id
+      - name
+      - open_here
+      - payment_term_id
+      - phone
+      - tax_identifiers
+    SupplierAddress:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/SupplierAddressKindEnum'
+        lines:
+          type: string
+          maxLength: 300
+        city:
+          type: string
+          maxLength: 100
+        country:
+          type: string
+          maxLength: 2
+      required:
+      - kind
+      - lines
+    SupplierAddressKindEnum:
+      enum:
+      - siege
+      - retrait
+      - retours
+      type: string
+      description: |-
+        * `siege` - Head Office
+        * `retrait` - Pickup
+        * `retours` - Returns
+    SupplierBankStatusEnum:
+      enum:
+      - en_attente
+      - en_vigueur
+      - remplace
+      - refuse
+      type: string
+      description: |-
+        * `en_attente` - Pending
+        * `en_vigueur` - Active
+        * `remplace` - Replaced
+        * `refuse` - Rejected
+    SupplierBlockInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 200
+        invoices:
+          type: boolean
+          default: false
+      required:
+      - reason
+    SupplierCategory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - id
+      - name
+    SupplierCategoryInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+      required:
+      - name
+    SupplierContact:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        role:
+          type: string
+          maxLength: 60
+        phone:
+          type: string
+          maxLength: 30
+        email:
+          type: string
+          maxLength: 254
+        is_primary:
+          type: boolean
+    SupplierDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        content_type:
+          type: string
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - content_type
+      - created_at
+      - id
+      - name
+    SupplierDocumentInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+        name:
+          type: string
+          maxLength: 100
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - file
+      - name
+    SupplierImportInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+        confirm:
+          type: boolean
+          default: false
+          description: 'Faux : simuler sans rien garder'
+      required:
+      - file
+    SupplierImportRow:
+      type: object
+      properties:
+        line:
+          type: integer
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/SupplierImportRowStatusEnum'
+        message:
+          type: string
+      required:
+      - line
+      - message
+      - name
+      - status
+    SupplierImportRowStatusEnum:
+      enum:
+      - a_creer
+      - doublon
+      - erreur
+      type: string
+      description: |-
+        * `a_creer` - a_creer
+        * `doublon` - doublon
+        * `erreur` - erreur
+    SupplierInput:
+      type: object
+      properties:
+        tax_identifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxIdentifier'
+        category_id:
+          type: string
+          format: uuid
+          nullable: true
+        payment_term_id:
+          type: string
+          format: uuid
+          nullable: true
+        currency:
+          type: string
+          maxLength: 3
+        language:
+          $ref: '#/components/schemas/DocumentLanguageEnum'
+        lead_time_days:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+        delivery_days:
+          type: array
+          items:
+            type: integer
+            maximum: 6
+            minimum: 0
+        minimum_order:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          nullable: true
+        notes:
+          type: string
+          maxLength: 2000
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierContact'
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierAddress'
+        name:
+          type: string
+          maxLength: 120
+        code:
+          type: string
+          maxLength: 20
+        force:
+          type: boolean
+          default: false
+      required:
+      - name
+    SupplierItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        supplier_id:
+          type: string
+          format: uuid
+          readOnly: true
+        supplier_name:
+          type: string
+        supplier_status:
+          $ref: '#/components/schemas/SupplierStatusEnum'
+        stock_item_id:
+          type: string
+          format: uuid
+          readOnly: true
+        item_code:
+          type: string
+        item_name:
+          type: string
+        item_archived:
+          type: boolean
+          readOnly: true
+        unit:
+          $ref: '#/components/schemas/StockUnitEnum'
+        reference:
+          type: string
+          maxLength: 60
+        purchase_unit:
+          type: string
+          maxLength: 30
+        factor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        minimum:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        multiple:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        lead_time_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        is_weighed:
+          type: boolean
+        is_preferred:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        prices:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierPrice'
+          readOnly: true
+        current:
+          allOf:
+          - $ref: '#/components/schemas/SupplierPrice'
+          nullable: true
+          readOnly: true
+      required:
+      - current
+      - id
+      - item_archived
+      - item_code
+      - item_name
+      - prices
+      - stock_item_id
+      - supplier_id
+      - supplier_name
+      - supplier_status
+      - unit
+    SupplierItemInput:
+      type: object
+      properties:
+        reference:
+          type: string
+          maxLength: 60
+        purchase_unit:
+          type: string
+          maxLength: 30
+        factor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        minimum:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        multiple:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        lead_time_days:
+          type: integer
+          maximum: 365
+          minimum: 0
+          nullable: true
+        is_weighed:
+          type: boolean
+        is_preferred:
+          type: boolean
+        supplier_id:
+          type: string
+          format: uuid
+        stock_item_id:
+          type: string
+          format: uuid
+      required:
+      - stock_item_id
+      - supplier_id
+    SupplierMergeInput:
+      type: object
+      properties:
+        duplicate_id:
+          type: string
+          format: uuid
+          description: La fiche qui disparaît dans celle-ci
+      required:
+      - duplicate_id
+    SupplierPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierRow'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    SupplierPrice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        currency:
+          type: string
+          maxLength: 3
+        from_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        everywhere:
+          type: boolean
+        unit_price:
+          type: string
+          readOnly: true
+        state:
+          allOf:
+          - $ref: '#/components/schemas/SupplierPriceStateEnum'
+          readOnly: true
+      required:
+      - currency
+      - id
+      - price
+      - starts_on
+      - state
+      - unit_price
+    SupplierPriceInput:
+      type: object
+      properties:
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        currency:
+          type: string
+          maxLength: 3
+        from_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        everywhere:
+          type: boolean
+          default: false
+      required:
+      - currency
+      - price
+      - starts_on
+    SupplierPriceStateEnum:
+      enum:
+      - en_cours
+      - a_venir
+      - passe
+      type: string
+      description: |-
+        * `en_cours` - en_cours
+        * `a_venir` - a_venir
+        * `passe` - passe
+    SupplierRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 120
+        category:
+          type: string
+          default: ''
+        phone:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/SupplierStatusEnum'
+        open_here:
+          type: boolean
+          readOnly: true
+      required:
+      - code
+      - email
+      - id
+      - name
+      - open_here
+      - phone
+    SupplierStatusEnum:
+      enum:
+      - actif
+      - bloque
+      - archive
+      - fusionne
+      type: string
+      description: |-
+        * `actif` - Active
+        * `bloque` - Blocked
+        * `archive` - Archived
+        * `fusionne` - Merged
     SupportAccess:
       type: object
       properties:

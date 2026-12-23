@@ -23,6 +23,8 @@ ZERO = Decimal(0)
 # Un module qui utilise des articles dit ici ce qui empêche d'en archiver un ou d'en changer
 # l'unité : fonction(article) -> liste de textes.
 USES = []
+# Même forme, mais n'empêche que de changer l'unité : l'article s'archive quand même.
+UNIT_USES = []
 
 
 def _duplicate(code) -> str:
@@ -116,10 +118,10 @@ def update(item_id, *, expected_version, **changes) -> StockItem:
                 **changes,
             }
         if changes.get("unit", item.unit) != item.unit:
-            if item.movements.exists() or _uses(item):
+            if item.movements.exists() or _uses(item) or any(uses(item) for uses in UNIT_USES):
                 raise Refused(
-                    "L'unité ne change plus : l'article a des mouvements, une recette ou un "
-                    "inventaire en cours.",
+                    "L'unité ne change plus : l'article a des mouvements, une recette, un "
+                    "fournisseur ou un inventaire en cours.",
                     code="UNITE_UTILISEE",
                 )
         common.apply(

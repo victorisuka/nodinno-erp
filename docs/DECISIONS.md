@@ -69,6 +69,8 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0056](decisions/0056-stock-et-recettes.md) | Stock et recettes | Le Stock ignore le restaurant ; une vente n'est jamais refusée par le stock, le manque est noté ; coût moyen par établissement ; mouvement figé, corrigé par un inverse |
 | [0057](decisions/0057-inventaire-physique.md) | Stock : inventaire physique | Comptage à l'aveugle, dépôt verrouillé jusqu'à la clôture, ventes mises en attente, écarts validés par un responsable |
 | [0058](decisions/0058-rapports-de-stock.md) | Stock : rapports | Lus dans les mouvements ; le coût moyen noté sur chacun garde aux jours passés leur valeur d'alors |
+| [0059](decisions/0059-achats-specifications.md) | Achats : spécifications | Document du porteur repris ; adaptations D1 à D9 et ordre des lots validés |
+| [0060](decisions/0060-fournisseurs-et-prix.md) | Achats : fournisseurs et prix | Fiche de l'organisation, ouverte par établissement ; compte bancaire validé par une autre personne ; prix datés sans chevauchement ; import simulé d'abord |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
@@ -120,3 +122,5 @@ Les décisions S1 à S9 des spécifications du Socle sont reprises telles quelle
 | Encaissement en espèces sans connexion : permis par la loi ? (`pos.offline_cash`, interdit d'ici là) | 0055, comptable |
 | Part de la restauration dans une chambre avec repas compris ; imputation entre deux sociétés | 0052, comptable |
 | Adaptateur réel de facture normalisée en RDC (certification) | 0014, comptable |
+| Taxes d'achat, leurs taux et lesquelles sont récupérables ; traitement des écarts de prix | 0059, comptable |
+| Paliers et étapes d'approbation, tolérances de quantité | 0059, porteur du projet |

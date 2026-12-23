@@ -19,7 +19,6 @@ from .manifest import (
     ORGANISATION,
     ORGANISATION_LEVEL,
     PLATFORM_LEVEL,
-    RESTAURANT,
     Manifest,
     Permission,
     Setting,
@@ -128,17 +127,6 @@ CORE_MENUS = [
 
 E = ESTABLISHMENT
 _BUILT_IN = [
-    Manifest(
-        "purchasing",
-        "Achats",
-        "0.1.0",
-        requires=("inventory",),
-        optional=("accounting",),
-        suggested_for=(RESTAURANT,),
-        permissions=declare(
-            "purchasing", E, "purchase_order", "view create approve", (), ("approve",)
-        ),
-    ),
     Manifest("accounting", "Comptabilité", "0.1.0"),
     Manifest(
         "events",
@@ -311,7 +299,10 @@ GROUPS = {
 ADMIN = "administrateur_organisation"
 
 # Cumuls signalés à l'administrateur (RG-ROL-08).
-RISKY_PAIRS = [("purchase_order.create", "purchase_order.approve")]
+RISKY_PAIRS = [
+    ("purchase_order.create", "purchase_order.approve"),
+    ("supplier.edit_bank", "supplier.approve_bank"),
+]
 
 # Plafond 0 : « A » dans la matrice 9.4, l'accord d'un responsable est requis.
 NEEDS_APPROVAL = 0
@@ -394,6 +385,14 @@ _DIRECTOR = [
     "stock_report.view",
     "purchase_order.create",
     ("purchase_order.approve", NEEDS_APPROVAL),
+    "supplier.create",
+    "supplier.edit",
+    "supplier.block",
+    "supplier.archive",
+    "supplier.merge",
+    "supplier.view_bank",
+    "supplier.approve_bank",
+    "supplier_price.edit",
     "work_order.create",
     "work_order.close",
     "customer.create",
@@ -419,8 +418,9 @@ _DIRECTOR = [
 # 28 : conflits de synchronisation (Directeur, Chef de salle) ;
 # 29 : stock (Directeur, Magasinier) et recettes (Directeur) ;
 # 30 : validation des inventaires (Directeur) ;
-# 31 : rapports de stock (Directeur, Magasinier, Comptable).
-TEMPLATE_VERSION = 31
+# 31 : rapports de stock (Directeur, Magasinier, Comptable) ;
+# 32 : fournisseurs et prix convenus (Directeur, Comptable, Magasinier), rôle Acheteur.
+TEMPLATE_VERSION = 32
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -465,6 +465,16 @@ TEMPLATES = {
             "report.view",
             "pos_report.view",
             "stock_report.view",
+            # Pour associer un article à son fournisseur.
+            "stock_item.view",
+            "supplier.create",
+            "supplier.edit",
+            "supplier.block",
+            "supplier.archive",
+            "supplier.merge",
+            "supplier.view_bank",
+            "supplier.edit_bank",
+            "supplier_price.edit",
             "agency.manage",
             "reminder.send",
             "invoice.create",
@@ -491,7 +501,19 @@ TEMPLATES = {
             "stock_movement.create",
             "stock_report.view",
             "purchase_order.create",
+            "supplier.view",
+            "supplier_price.view",
             "work_order.create",
+        ],
+    ),
+    "acheteur": (
+        "Acheteur",
+        [
+            "stock_item.view",
+            "purchase_order.create",
+            "supplier.create",
+            "supplier.edit",
+            "supplier_price.edit",
         ],
     ),
     "serveur": (

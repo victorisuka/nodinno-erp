@@ -5,11 +5,12 @@ import { useNavigate } from 'react-router'
 // Codes de fermeture du serveur (apps/core/realtime.py) : l'accès n'existe plus.
 const ACCESS_LOST = [4403, 4404]
 
-// Ce que chaque événement du point de vente ou du stock rend périmé.
+// Ce que chaque événement du point de vente, du stock ou des achats rend périmé.
 const NARROW: Record<string, RegExp> = {
   'order.changed': /^pos\/(orders\/|outlets\/[^/]+\/service|preparation-tickets|scheduled-orders|table-reservations|sync\/)/,
   'menu.changed': /^pos\//,
   'stock.changed': /^(inventory\/|pos\/(recipes|setup))/,
+  'purchasing.changed': /^purchasing\//,
 }
 
 /**

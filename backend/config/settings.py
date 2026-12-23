@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "apps.socle",
     "apps.pms",
     "apps.inventory",
+    "apps.purchasing",
     "apps.pos",
 ]
 
@@ -101,6 +102,10 @@ CELERY_BEAT_SCHEDULE = {
     },
     "socle-notify-due-reminders": {
         "task": "apps.socle.tasks.notify_due_reminders",
+        "schedule": 86400.0,
+    },
+    "purchasing-remind-documents": {
+        "task": "apps.purchasing.tasks.remind_documents",
         "schedule": 86400.0,
     },
     "pms-expire-options": {"task": "apps.pms.tasks.expire_options", "schedule": 60.0},
@@ -269,6 +274,9 @@ SPECTACULAR_SETTINGS = {
         "PosLineStatusEnum": "apps.pos.models.OrderLine.Status",
         "PosCourseEnum": "apps.pos.models.OrderLine.Course",
         "PosTicketStatusEnum": "apps.pos.models.PreparationTicket.Status",
+        "SupplierStatusEnum": "apps.purchasing.models.Supplier.Status",
+        "SupplierBankStatusEnum": "apps.purchasing.models.SupplierBankAccount.Status",
+        "SupplierAddressKindEnum": "apps.purchasing.models.SupplierAddress.Kind",
         "StockUnitEnum": "apps.inventory.models.Unit",
         "StockCountStatusEnum": "apps.inventory.models.StockCount.Status",
         "StockMovementKindEnum": "apps.inventory.models.StockMovement.Kind",

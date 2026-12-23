@@ -25,6 +25,8 @@ def tenants(tenants):
             modules.activate(tenant.establishment.pk, "pos")
             modules.subscribe("inventory", starts_on=date(2020, 1, 1))
             modules.activate(tenant.establishment.pk, "inventory")
+            modules.subscribe("purchasing", starts_on=date(2020, 1, 1))
+            modules.activate(tenant.establishment.pk, "purchasing")
     return tenants
 
 
@@ -115,6 +117,37 @@ def _stock(kind):
                 **here,
             )
             return [row.pk]
+
+    return build
+
+
+def _buying(kind):
+    """Argument d'une route des achats : liste, fournisseur, document, banque, article ou prix."""
+
+    def build(tenant):
+        from apps.purchasing.models import PaymentTerm, SupplierCategory
+        from apps.purchasing.services import bank, papers, suppliers, supplies
+
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            if kind in ("category", "term"):
+                model = SupplierCategory if kind == "category" else PaymentTerm
+                return [model.objects.first().pk]
+            here = {"establishment_id": tenant.establishment.pk}
+            seller = suppliers.create(name="Bralima", **here)
+            if kind == "supplier":
+                return [seller.pk]
+            if kind == "document":
+                return [papers.add(seller.pk, name="Contrat", content=b"%PDF-1.4").pk]
+            if kind == "bank":
+                details = {"holder": "x", "bank": "x", "account": "123456"}
+                return [bank.propose(seller.pk, **details).pk]
+            line = supplies.create(
+                supplier_id=seller.pk, stock_item_id=_stock("item")(tenant)[0], **here
+            )
+            if kind == "line":
+                return [line.pk]
+            line = supplies.add_price(line.pk, price=1, currency="USD", starts_on=date(2020, 1, 1))
+            return [line.known_prices[0].pk]
 
     return build
 
@@ -778,6 +811,42 @@ CLIENT_ROUTES = {
     "inventory-count-reopen": (_stock("count"), {"post": {"version": 1}}),
     "inventory-count-validate": (_stock("count"), {"post": {"version": 1}}),
     "inventory-count-cancel": (_stock("count"), {"post": {"reason": "x"}}),
+    "purchasing-setup": (None, {"get": None}),
+    "purchasing-category-list": (None, {"post": None}),
+    "purchasing-category": (_buying("category"), {"patch": {"version": 1, "name": "x"}}),
+    "purchasing-term-list": (None, {"post": None}),
+    "purchasing-term": (_buying("term"), {"patch": {"version": 1, "name": "x"}}),
+    "purchasing-supplier-list": (None, {"get": None, "post": None}),
+    "purchasing-supplier-import": (None, {"post": None}),
+    "purchasing-supplier": (_buying("supplier"), {"get": None, "patch": {"version": 1}}),
+    "purchasing-supplier-open": (_buying("supplier"), {"post": {}}),
+    "purchasing-supplier-close": (_buying("supplier"), {"post": {}}),
+    "purchasing-supplier-block": (_buying("supplier"), {"post": {"reason": "x"}}),
+    "purchasing-supplier-unblock": (_buying("supplier"), {"post": {}}),
+    "purchasing-supplier-archive": (_buying("supplier"), {"post": {}}),
+    "purchasing-supplier-reactivate": (_buying("supplier"), {"post": {}}),
+    "purchasing-supplier-merge": (
+        _buying("supplier"),
+        {"post": {"duplicate_id": str(uuid4())}},
+    ),
+    "purchasing-supplier-document-list": (_buying("supplier"), {"post": None}),
+    "purchasing-supplier-document": (_buying("document"), {"get": None, "delete": {}}),
+    "purchasing-bank-list": (
+        _buying("supplier"),
+        {"get": None, "post": {"holder": "x", "bank": "x", "account": "123456"}},
+    ),
+    "purchasing-bank-reveal": (_buying("bank"), {"post": {}}),
+    "purchasing-bank-confirm": (_buying("bank"), {"post": {}}),
+    "purchasing-bank-reject": (_buying("bank"), {"post": {}}),
+    "purchasing-item-list": (None, {"get": None, "post": None}),
+    "purchasing-item": (_buying("line"), {"patch": {"version": 1, "reference": "x"}}),
+    "purchasing-item-archive": (_buying("line"), {"post": {}}),
+    "purchasing-item-reactivate": (_buying("line"), {"post": {}}),
+    "purchasing-price-list": (
+        _buying("line"),
+        {"post": {"price": 1, "currency": "USD", "starts_on": "2030-01-01"}},
+    ),
+    "purchasing-price-end": (_buying("price"), {"post": {"ends_on": "2030-01-01"}}),
     "pos-recipe-list": (None, {"get": None}),
     "pos-item-recipe": (_pos("item"), {"put": {"version": 1, "lines": []}}),
     "pos-option-recipe": (_pos("option"), {"put": {"version": 1, "lines": []}}),

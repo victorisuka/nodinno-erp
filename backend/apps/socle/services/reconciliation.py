@@ -6,16 +6,14 @@ quand la référence et le montant concordent, à la main sinon. Un montant diff
 pointé avec son écart, signalé (EF-SOC-11).
 """
 
-import csv
 import datetime
-import io
 from decimal import Decimal, InvalidOperation
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.core.errors_identity import Refused
-from apps.core.services import audit
+from apps.core.services import audit, csv_files
 
 from ..models import BankStatement, Payment, PaymentMethod, StatementLine
 
@@ -62,24 +60,10 @@ def parse(content: bytes) -> list[dict]:
     """Lignes d'un CSV avec en-tête : date, montant, référence, libellé (`;` ou `,`)."""
     if len(content) > MAX_BYTES:
         raise Refused("Fichier trop volumineux (2 Mo au plus).", code="RELEVE_INVALIDE")
-    try:
-        text = content.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        text = content.decode("latin-1")
-    try:
-        dialect = csv.Sniffer().sniff(text.splitlines()[0] if text else "", delimiters=";,\t")
-    except csv.Error:
-        dialect = csv.excel
-    reader = csv.reader(io.StringIO(text), dialect)
-    rows = list(reader)
+    rows = csv_files.rows(content)
     if not rows:
         raise Refused("Le relevé est vide.", code="RELEVE_INVALIDE")
-    header = [h.strip().lower() for h in rows[0]]
-    columns = {}
-    for name, aliases in HEADERS.items():
-        found = next((i for i, h in enumerate(header) if h in aliases), None)
-        if found is not None:
-            columns[name] = found
+    columns = csv_files.columns(rows[0], HEADERS)
     if "date" not in columns or "amount" not in columns:
         raise Refused(
             "Colonnes attendues : date ; montant ; référence ; libellé.", code="RELEVE_INVALIDE"

@@ -309,6 +309,19 @@ prix et quantité restante jamais négatifs.
 | `inventory_stockcountline` | Article compté : attendu, trouvé, remarque, coût à la validation | → stockcount, → stockitem, → core_user |
 | `inventory_pendingsettlement` | Vente qui attend la fin d'un inventaire, une par source | → establishment |
 
+## Achats (`apps/purchasing`)
+
+| Table | Contenu | Liens |
+|---|---|---|
+| `purchasing_suppliercategory`, `purchasing_paymentterm` | Listes de l'organisation : catégories, conditions de paiement | — |
+| `purchasing_supplier` | Fournisseur : code unique, identifiants fiscaux, conditions, état, blocage, fiche gardée après fusion | → suppliercategory, → paymentterm, → supplier |
+| `purchasing_suppliercontact`, `purchasing_supplieraddress` | Contacts (un seul principal), adresses | → supplier |
+| `purchasing_supplierestablishment` | Établissement qui utilise le fournisseur | → supplier, → establishment |
+| `purchasing_supplierdocument` | Contrat, attestation : fichier chiffré, expiration, rappel | → supplier, → core_storedfile |
+| `purchasing_supplierbankaccount` | Coordonnées bancaires chiffrées ; une proposition et une valeur en vigueur au plus, deux personnes différentes | → supplier, → core_user |
+| `purchasing_supplieritem` | Article vendu : conditionnement, minimum, multiple ; un seul préféré par article | → supplier, → inventory_stockitem |
+| `purchasing_supplierprice` | Prix daté par palier ; sans chevauchement (contrainte d'exclusion) | → supplieritem |
+
 ## Migrations
 
 - Ordre : migration générée (`00xx_<sujet>.py`), puis migration SQL d'isolation

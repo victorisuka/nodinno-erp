@@ -45,6 +45,10 @@ import { MovementsPage } from '@/features/inventory/MovementsPage'
 import { StockReportPage } from '@/features/inventory/StockReportPage'
 import { StockPage } from '@/features/inventory/StockPage'
 import { WarehousesPage } from '@/features/inventory/WarehousesPage'
+import { PurchasingConfigPage } from '@/features/purchasing/PurchasingConfigPage'
+import { SupplierPage } from '@/features/purchasing/SupplierPage'
+import { SupplierPricesPage } from '@/features/purchasing/SupplierPricesPage'
+import { SuppliersPage } from '@/features/purchasing/SuppliersPage'
 import { PreparationPage } from '@/features/pos/PreparationPage'
 import { TableReservationsPage } from '@/features/pos/TableReservationsPage'
 import { OfflineLink } from '@/features/pos/offline/OfflineLink'
@@ -166,6 +170,10 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/inventaires/:id', CountPage],
   ['/rapports-de-stock', StockReportPage],
   ['/depots', WarehousesPage],
+  ['/fournisseurs', SuppliersPage],
+  ['/fournisseurs/:id', SupplierPage],
+  ['/prix-fournisseurs', SupplierPricesPage],
+  ['/reglages-achats', PurchasingConfigPage],
   ['/points-de-vente', OutletsPage],
   ['/points-de-vente/:id/plan', PlanPage],
   ['/terminaux', TerminalsPage],

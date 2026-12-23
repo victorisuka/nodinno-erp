@@ -87,7 +87,8 @@ class Manifest:
     optional: tuple = ()
     types: tuple = TYPES
     suggested_for: tuple = ()
-    # Le Socle partagé (factures, encaissements) s'active avec le premier module qui facture.
+    # Le Socle partagé (factures, encaissements, devises) s'active avec le premier module
+    # qui facture ou achète.
     bills: bool = False
     permissions: tuple = ()
     menus: tuple = ()

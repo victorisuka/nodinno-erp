@@ -1777,3 +1777,67 @@ test('le rapport de stock montre la consommation, les pertes et ce qui dort', as
   fireEvent.change(screen.getByLabelText('Dépôt'), { target: { value: 'w1' } })
   expect(await screen.findByText('Aucun stock ni mouvement sur cette période.')).toBeTruthy()
 })
+
+const seller = {
+  id: 'f1', code: 'F0001', name: 'Bralima', category: 'Boissons', phone: '+243812345678', email: '', status: 'actif', open_here: true, tax_identifiers: [], category_id: null, payment_term_id: null,
+  currency: '', language: 'fr', lead_time_days: null, delivery_days: [], minimum_order: null, notes: '', block_reason: '', block_invoices: false, merged_into_id: null, merged_into_name: '',
+  contacts: [{ name: 'Awa', role: '', phone: '+243812345678', email: '', is_primary: false }], addresses: [], documents: [], establishments: ['Hôtel'], version: 1,
+}
+const buyingSetup = { today: '2026-12-23', currency: 'USD', currencies: ['CDF', 'USD'], categories: [], terms: [] }
+
+test('un fournisseur proche est signalé avant d’en créer un second', async () => {
+  const replies = pointOfSale('/fournisseurs', ['supplier.view', 'supplier.create'], {
+    'GET /api/v1/purchasing/suppliers?q=&page=1 @e1': [200, { count: 1, next: null, previous: null, results: [seller] }],
+    'GET /api/v1/purchasing/setup @e1': [200, buyingSetup],
+    'GET /api/v1/purchasing/suppliers/f1 @e1': [200, seller],
+    'POST /api/v1/purchasing/suppliers @e1': [409, { code: 'DOUBLON_PROBABLE', message: 'x', candidates: [{ id: 'f1', number: 'F0001', name: 'Bralima', reasons: ['nom'] }] }],
+  })
+  expect(await screen.findByText('Boissons · +243812345678')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Nouveau fournisseur' }))
+  fireEvent.change(screen.getByLabelText('Raison sociale'), { target: { value: 'Bralima SARL' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Créer' }))
+  expect((await screen.findByRole('alert')).textContent).toMatch(/Bralima \(F0001\) · nom proche/)
+  replies['POST /api/v1/purchasing/suppliers @e1'] = [201, seller]
+  fireEvent.click(screen.getByRole('button', { name: 'Créer quand même' }))
+  expect(await screen.findByRole('heading', { name: 'Bralima' })).toBeTruthy()
+  const sent = vi.mocked(fetch).mock.calls.filter(([url, init]) => String(url).endsWith('/suppliers') && init?.method === 'POST')
+  expect(JSON.parse(String(sent[1][1]?.body))).toMatchObject({ name: 'Bralima SARL', force: true })
+})
+
+test('qui propose un compte bancaire ne peut pas le valider', async () => {
+  const account = { id: 'b1', hint: '6789', status: 'en_attente', proposed_by: 'Ada', created_at: '2026-12-20T10:00:00Z', decided_by: '', decided_at: null, mine: true }
+  pointOfSale('/fournisseurs/f1', ['supplier.view', 'supplier.view_bank', 'supplier.edit_bank', 'supplier.approve_bank'], {
+    'GET /api/v1/purchasing/suppliers/f1 @e1': [200, seller],
+    'GET /api/v1/purchasing/setup @e1': [200, buyingSetup],
+    'GET /api/v1/purchasing/suppliers/f1/bank-accounts @e1': [200, [account]],
+    'POST /api/v1/purchasing/bank-accounts/b1/reveal @e1': [200, { holder: 'Bralima', bank: 'Banque X', account: '0001236789', swift: '' }],
+  })
+  expect(await screen.findByText('Compte finissant par 6789')).toBeTruthy()
+  expect(screen.getByText(/appelez le fournisseur/)).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Valider' })).toBeNull()
+  expect(screen.getByRole('button', { name: 'Retirer ma proposition' })).toBeTruthy()
+  expect(screen.queryByText(/0001236789/)).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Voir le compte finissant par 6789' }))
+  expect(await screen.findByText('Bralima · Banque X · 0001236789')).toBeTruthy()
+})
+
+test('le prix convenu se compare à l’unité de stock', async () => {
+  const price = { id: 'p1', price: '40.000000', currency: 'USD', from_quantity: '0.000000', starts_on: '2026-12-01', ends_on: null, everywhere: true, unit_price: '2.000000', state: 'en_cours' }
+  const line = {
+    id: 'l1', supplier_id: 'f1', supplier_name: 'Marsavco', supplier_status: 'actif', stock_item_id: 's1', item_code: 'HUILE', item_name: 'Huile', item_archived: false, unit: 'l', reference: 'H20',
+    purchase_unit: 'Carton', factor: '20.000000', minimum: null, multiple: null, lead_time_days: null, is_weighed: false, is_preferred: true, status: 'actif', version: 1, prices: [price], current: price,
+  }
+  pointOfSale('/prix-fournisseurs', ['supplier.view', 'supplier_price.view', 'supplier_price.edit'], {
+    'GET /api/v1/purchasing/supplier-items @e1': [200, [line]],
+    'GET /api/v1/purchasing/setup @e1': [200, buyingSetup],
+    'POST /api/v1/purchasing/supplier-items/l1/prices @e1': [201, line],
+  })
+  expect(await screen.findByText('40,00 USD / Carton')).toBeTruthy()
+  expect(screen.getByText(/soit 2,00 USD \/ l/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Prix de Huile (Marsavco)' }))
+  expect(screen.getByText('Tous les établissements')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Prix / Carton'), { target: { value: '38,5' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter le prix' }))
+  await vi.waitFor(() => expect(sentTo('/prices')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/prices')[0][1]?.body))).toEqual({ price: '38.5', currency: 'USD', from_quantity: '0', starts_on: '2026-12-23', ends_on: null, everywhere: false })
+})

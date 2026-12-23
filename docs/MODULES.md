@@ -64,7 +64,7 @@ Commandes : `creer_organisation`, `souscrire_module`, `creer_etablissement`,
 ## Socle partagé (`apps/socle`) — livré (lots L1 à L7)
 
 Code `socle`. Ce n'est pas un module du catalogue : il est utilisable dans un établissement dès
-qu'un module qui facture (`bills=True` : PMS, POS, Événements, Blanchisserie) y est actif.
+qu'un module qui facture ou achète (`bills=True` : PMS, POS, Achats, Événements, Blanchisserie) y est actif.
 Routes sous `/api/v1/socle/`, avec `X-Establishment-Id`. Codes en anglais, interface en
 français (`customer` = client, `invoice` = facture).
 
@@ -236,13 +236,38 @@ En direct : `stock.changed`. Notifications : `stock.low`, `stock.missing`, `stoc
 Permissions : `stock_item.view/edit`, `stock_movement.create`, `warehouse.manage`, `stock_count.validate`, `stock_report.view`. Paramètre : `inventory.allow_negative` (non par défaut). Écrans : `/stock`, `/mouvements-stock`, `/inventaires`, `/inventaires/:id`, `/rapports-de-stock`, `/depots`.
 Reste à faire : péremption, transfert entre établissements, code-barres.
 
+## Achats (`apps/purchasing`) — en cours (A-L1 livré)
+
+Module « Achats », suggéré aux restaurants ; exige le Stock et active le Socle, dont il lit les devises. Routes sous
+`/api/v1/purchasing/` (décisions 0059 et 0060).
+
+| Lot | Contenu | État |
+|---|---|---|
+| A-L1 | Fournisseurs, articles fournis, prix convenus, import | Livré |
+| A-L2 | Approbation | À faire |
+| A-L3 | Commandes, versions, PDF, envoi | À faire |
+| Stock | Péremption | À faire |
+| A-L4 | Réceptions | À faire |
+| A-L9 | Achat direct | À faire |
+| A-L5 | Suivi et rapports | À faire |
+| A-L6 | Demandes d'achat | À faire |
+| A-L7 | Factures fournisseurs, rapprochement | À faire |
+| A-L8 | Retours et avoirs | À faire |
+
+Services : `services/suppliers.py` (`create`, `update`, `set_open`, `available`, `block`, `merge`, `resolve`, `MERGE_HANDLERS`),
+`services/bank.py` (`propose`, `decide`, `reveal`), `services/papers.py` (`add`, `remove`, `remind`),
+`services/supplies.py` (`create`, `update`, `add_price`, `end_price`, `best`), `services/imports.py` (`run`), `services/lists.py`.
+Tâche quotidienne : `remind_documents`. En direct : `purchasing.changed`. Notifications : `supplier.bank_pending`, `supplier.document_expiring`.
+Permissions : `supplier.view/create/edit/block/archive/merge/view_bank/edit_bank/approve_bank`, `supplier_price.view/edit`,
+`purchase_config.manage`, `purchase_order.view/create/approve` (sans effet avant A-L3). Rôle modèle propre : Acheteur.
+Écrans : `/fournisseurs`, `/fournisseurs/:id`, `/prix-fournisseurs`, `/reglages-achats`.
+
 ## Modules métier déclarés (pas encore développés)
 
 Déclarés dans `apps/core/catalogue.py` (permissions et dépendances), sans application Django :
 
 | Code | Nom | Obligatoire | Facultatif | Facture |
 |---|---|---|---|---|
-| `purchasing` | Achats | inventory | accounting | non |
 | `accounting` | Comptabilité | — | — | non |
 | `events` | Événements | — | pms, pos | oui |
 | `laundry` | Blanchisserie | — | pms, inventory | oui |

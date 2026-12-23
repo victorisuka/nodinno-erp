@@ -215,9 +215,11 @@ def test_director_cannot_exceed_own_rights(alpha, second):
 
 def test_a_higher_limit_is_an_elevation(alpha):
     actor = of(director(alpha))
-    roles.create_role(actor=None, name="Acheteur", permissions={"purchase_order.approve": 500})
+    roles.create_role(
+        actor=None, name="Chef des achats", permissions={"purchase_order.approve": 500}
+    )
     with pytest.raises(Refused):
-        give(person(), "acheteur", alpha.establishment, actor=actor)
+        give(person(), "chef-des-achats", alpha.establishment, actor=actor)
 
 
 def test_nobody_changes_their_own_roles(alpha):
