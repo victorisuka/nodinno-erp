@@ -3863,6 +3863,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/cash-sessions/{id}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Commandes encore ouvertes sur une caisse : elles empêchent sa clôture (RG-SRV-02). */
+        get: operations["pos_cash_sessions_orders_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/cash-sessions/{id}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_cash_sessions_transfer_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/categories": {
         parameters: {
             query?: never;
@@ -4306,6 +4340,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/orders/{id}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_orders_transfer_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/outlets": {
         parameters: {
             query?: never;
@@ -4605,6 +4656,125 @@ export interface paths {
         put?: never;
         /** @description « Commencé » ou « prêt », selon la route. */
         post: operations["pos_preparation_tickets_start_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Ce que l'écran des rapports propose de choisir. */
+        get: operations["pos_reports_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/reports/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un jour ou une période, pour l'établissement, un point de vente ou un de ses services. */
+        get: operations["pos_reports_days_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/reports/days/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un jour ou une période, pour l'établissement, un point de vente ou un de ses services. */
+        get: operations["pos_reports_days_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/reports/days/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un jour ou une période, pour l'établissement, un point de vente ou un de ses services. */
+        get: operations["pos_reports_days_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/reports/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `pos_report.view`, ou sa propre caisse avec `cash.use`. */
+        get: operations["pos_reports_sessions_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/reports/sessions/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `pos_report.view`, ou sa propre caisse avec `cash.use`. */
+        get: operations["pos_reports_sessions_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/reports/sessions/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `pos_report.view`, ou sa propre caisse avec `cash.use`. */
+        get: operations["pos_reports_sessions_pdf_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7910,6 +8080,8 @@ export interface components {
             kind: components["schemas"]["PaymentMethodKindEnum"];
             /** Format: decimal */
             amount: string;
+            /** Format: decimal */
+            tip: string;
             currency: string;
             reference: string;
             /** Format: decimal */
@@ -7923,6 +8095,8 @@ export interface components {
             method_id: string;
             /** Format: decimal */
             amount?: string | null;
+            /** Format: decimal */
+            tip?: string | null;
             reference?: string;
             comment?: string;
             details?: {
@@ -9901,6 +10075,14 @@ export interface components {
             /** Format: date-time */
             ready_at?: string | null;
         };
+        OrderTransferInput: {
+            /**
+             * Format: uuid
+             * @description Caisse ouverte qui reprend
+             */
+            session_id: string;
+            version: number;
+        };
         Organisation: {
             /** Format: uuid */
             readonly id: string;
@@ -10357,6 +10539,7 @@ export interface components {
             method_name: string;
             method_kind: string;
             readonly amount: string;
+            readonly tip: string;
             currency: string;
             readonly available: string;
             /** Format: date-time */
@@ -10457,6 +10640,7 @@ export interface components {
             method_name: string;
             method_kind: string;
             readonly amount: string;
+            readonly tip: string;
             currency: string;
             readonly available: string;
             /** Format: date-time */
@@ -10490,6 +10674,22 @@ export interface components {
          * @enum {string}
          */
         PenaltyKindEnum: "aucune" | "pourcentage" | "nuits";
+        PendingOrder: {
+            /** Format: uuid */
+            readonly id: string;
+            number: number;
+            outlet_name: string;
+            readonly table_number: string | null;
+            readonly server_name: string;
+            /** Format: date-time */
+            opened_at: string;
+            currency: string;
+            readonly total: string;
+        };
+        PendingOrders: {
+            orders: components["schemas"]["PendingOrder"][];
+            targets: components["schemas"]["TargetSession"][];
+        };
         Period: {
             /** Format: date */
             start_date: string;
@@ -10770,6 +10970,8 @@ export interface components {
             readonly outlet_id: string;
             outlet_name: string;
             readonly table_number: string | null;
+            /** Format: uuid */
+            readonly session_id: string;
             register_name: string;
             readonly server_name: string;
             mode: components["schemas"]["PosOrderModeEnum"];
@@ -10825,6 +11027,21 @@ export interface components {
          * @enum {string}
          */
         PosOrderStatusEnum: "ouverte" | "cloturee" | "annulee";
+        PosReport: {
+            establishment: string;
+            start: string | null;
+            end: string | null;
+            outlet: string;
+            service: string;
+            session: components["schemas"]["ReportSession"] | null;
+            sales: components["schemas"]["ReportSales"][];
+            payments: components["schemas"]["ReportPayment"][];
+            tips: components["schemas"]["ReportTip"][];
+            unpaid: components["schemas"]["ReportUnpaid"][];
+            cancellations: components["schemas"]["ReportCancellation"][];
+            refunds: components["schemas"]["ReportRefund"][];
+            cash: components["schemas"]["ReportCash"][];
+        };
         PosSetup: {
             currency: string;
             prices_include_tax: boolean;
@@ -11109,6 +11326,156 @@ export interface components {
          * @enum {string}
          */
         ReminderStatusEnum: "en_attente" | "envoye" | "echec" | "remise";
+        ReportCancellation: {
+            at: string;
+            order: number;
+            outlet: string;
+            item: string;
+            quantity: number;
+            currency: string;
+            /** Format: decimal */
+            amount: string;
+            prepared: boolean;
+            reason: string;
+            by: string;
+            approved_by: string;
+        };
+        ReportCash: {
+            currency: string;
+            /** Format: decimal */
+            opening: string;
+            /** Format: decimal */
+            expected: string;
+            /** Format: decimal */
+            counted: string;
+            /** Format: decimal */
+            difference: string;
+        };
+        ReportFamily: {
+            name: string;
+            quantity: string;
+            /** Format: decimal */
+            total_ht: string;
+            /** Format: decimal */
+            total: string;
+        };
+        ReportIndex: {
+            /**
+             * Format: date
+             * @description Journée d'exploitation en cours
+             */
+            today: string;
+            outlets: components["schemas"]["ReportOutlet"][];
+            sessions: components["schemas"]["ReportSessionRow"][];
+        };
+        ReportItem: {
+            name: string;
+            quantity: string;
+            /** Format: decimal */
+            total_ht: string;
+            /** Format: decimal */
+            total: string;
+            family: string;
+        };
+        ReportOutlet: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            readonly services: string[];
+        };
+        ReportPayment: {
+            method: string;
+            currency: string;
+            count: number;
+            /** Format: decimal */
+            amount: string;
+            /** Format: decimal */
+            tips: string;
+        };
+        ReportRefund: {
+            at: string;
+            order: number;
+            invoice: string;
+            credit_note: string;
+            currency: string;
+            /** Format: decimal */
+            amount: string;
+            given_back: boolean;
+            reason: string;
+            by: string;
+        };
+        ReportSales: {
+            currency: string;
+            bills: number;
+            orders: number;
+            covers: number;
+            /** Format: decimal */
+            average: string | null;
+            /** Format: decimal */
+            total_ht: string;
+            taxes: components["schemas"]["ReportTax"][];
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            refunded: string;
+            /** Format: decimal */
+            net: string;
+            families: components["schemas"]["ReportFamily"][];
+            items: components["schemas"]["ReportItem"][];
+            servers: components["schemas"]["ReportServer"][];
+        };
+        ReportServer: {
+            name: string;
+            orders: number;
+            covers: number;
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            average: string | null;
+        };
+        ReportSession: {
+            /** Format: uuid */
+            id: string;
+            register: string;
+            cashier: string;
+            opened_at: string;
+            closed_at: string;
+            validated_at: string | null;
+            validated_by: string;
+            reason: string;
+        };
+        ReportSessionRow: {
+            /** Format: uuid */
+            id: string;
+            register: string;
+            readonly cashier: string;
+            /** Format: date-time */
+            opened_at: string;
+            /** Format: date-time */
+            closed_at: string;
+            readonly validated: boolean;
+        };
+        ReportTax: {
+            name: string;
+            /** Format: decimal */
+            amount: string;
+        };
+        ReportTip: {
+            server: string;
+            currency: string;
+            /** Format: decimal */
+            amount: string;
+        };
+        ReportUnpaid: {
+            order: number;
+            invoice: string;
+            customer: string;
+            currency: string;
+            /** Format: decimal */
+            amount: string;
+            reason: string;
+            by: string;
+        };
         /**
          * @description * `a_nettoyer` - Clean
          *     * `ne_pas_deranger` - Do Not Disturb
@@ -11707,6 +12074,13 @@ export interface components {
             last_seen_at: string;
             current: boolean;
         };
+        SessionTransferInput: {
+            /**
+             * Format: uuid
+             * @description Caisse ouverte qui reprend
+             */
+            session_id: string;
+        };
         Setting: {
             key: string;
             module: string;
@@ -12065,6 +12439,12 @@ export interface components {
          * @enum {string}
          */
         SupportRequestInputLevelEnum: "lecture" | "ecriture";
+        TargetSession: {
+            /** Format: uuid */
+            id: string;
+            register_name: string;
+            readonly cashier: string;
+        };
         Task: {
             /** Format: uuid */
             readonly id: string;
@@ -12306,6 +12686,9 @@ export interface components {
             folio_id: string;
             /** @default false */
             accept_over_limit: boolean;
+        };
+        Transferred: {
+            count: number;
         };
         /**
          * @description * `hotel` - hotel
@@ -18057,6 +18440,60 @@ export interface operations {
             };
         };
     };
+    pos_cash_sessions_orders_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingOrders"];
+                };
+            };
+        };
+    };
+    pos_cash_sessions_transfer_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionTransferInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SessionTransferInput"];
+                "multipart/form-data": components["schemas"]["SessionTransferInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transferred"];
+                };
+            };
+        };
+    };
     pos_categories_list: {
         parameters: {
             query?: {
@@ -18871,6 +19308,36 @@ export interface operations {
             };
         };
     };
+    pos_orders_transfer_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderTransferInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderTransferInput"];
+                "multipart/form-data": components["schemas"]["OrderTransferInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
     pos_outlets_list: {
         parameters: {
             query?: {
@@ -19341,6 +19808,181 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    pos_reports_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportIndex"];
+                };
+            };
+        };
+    };
+    pos_reports_days_retrieve: {
+        parameters: {
+            query?: {
+                from?: string;
+                outlet?: string;
+                service?: string;
+                to?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosReport"];
+                };
+            };
+        };
+    };
+    pos_reports_days_export_retrieve: {
+        parameters: {
+            query?: {
+                from?: string;
+                outlet?: string;
+                service?: string;
+                to?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
+    pos_reports_days_pdf_retrieve: {
+        parameters: {
+            query?: {
+                from?: string;
+                outlet?: string;
+                service?: string;
+                to?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    pos_reports_sessions_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosReport"];
+                };
+            };
+        };
+    };
+    pos_reports_sessions_export_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
+    pos_reports_sessions_pdf_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
             };
         };
     };

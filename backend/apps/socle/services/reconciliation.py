@@ -117,7 +117,7 @@ def _candidates(method):
 
 def _point(line, payment, *, user_id=None) -> None:
     line.payment = payment
-    line.difference = line.amount - payment.amount
+    line.difference = line.amount - payment.collected
     line.status = Status.MATCHED if line.difference == 0 else Status.GAP
     if line.difference == 0:
         line.difference = None
@@ -155,7 +155,7 @@ def import_statement(*, establishment_id, method_id, name, content, user_id=None
             options = (
                 by_reference.get(row["reference"].strip().lower(), []) if row["reference"] else []
             )
-            exact = next((p for p in options if p.amount == row["amount"]), None)
+            exact = next((p for p in options if p.collected == row["amount"]), None)
             if exact is not None:
                 _point(line, exact, user_id=user_id)
                 options.remove(exact)
@@ -219,7 +219,7 @@ def suggestions(line) -> list:
     return sorted(
         rows,
         key=lambda p: (
-            abs(p.amount - line.amount),
+            abs(p.collected - line.amount),
             abs((timezone.localdate(p.received_at) - line.date).days),
         ),
     )[:10]

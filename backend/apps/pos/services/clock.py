@@ -20,10 +20,13 @@ def today(establishment_id) -> datetime.date:
     return sequences.operating_date(Establishment.objects.get(pk=establishment_id))
 
 
-def local_now(establishment_id) -> datetime.datetime:
+def zone(establishment_id) -> ZoneInfo:
     place = Establishment.objects.get(pk=establishment_id)
-    zone = place.timezone or Organisation.objects.get(pk=place.organisation_id).timezone
-    return timezone.now().astimezone(ZoneInfo(zone))
+    return ZoneInfo(place.timezone or Organisation.objects.get(pk=place.organisation_id).timezone)
+
+
+def local_now(establishment_id) -> datetime.datetime:
+    return timezone.now().astimezone(zone(establishment_id))
 
 
 def minutes(text: str) -> int:

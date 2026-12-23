@@ -384,6 +384,8 @@ _DIRECTOR = [
     "order.cancel",
     "order.view_all",
     "order.set_price",
+    "order.transfer",
+    "pos_report.view",
     "bill.create",
     "bill.settle",
     "bill.refund",
@@ -412,8 +414,9 @@ _DIRECTOR = [
 # 15 : clôture de journée et rapports ; 16 : agences et plafond de crédit ;
 # 17 : vigilance et objets trouvés ; 18 : relances ;
 # 19 : consignes de santé (Directeur, Réceptionniste) ; 20 : carte du point de vente ;
-# 21 : commandes (Chef de salle) ; 22 : préparation (Cuisine) ; 23 : additions (Caissier).
-TEMPLATE_VERSION = 23
+# 21 : commandes (Chef de salle) ; 22 : préparation (Cuisine) ; 23 : additions (Caissier) ;
+# 24 : fin de service (transfert de commandes, rapports de vente).
+TEMPLATE_VERSION = 24
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -454,6 +457,7 @@ TEMPLATES = {
         [
             "audit.view",
             "report.view",
+            "pos_report.view",
             "agency.manage",
             "reminder.send",
             "invoice.create",
@@ -481,6 +485,7 @@ TEMPLATES = {
         [
             "order.create",
             "menu_item.view",
+            "order.transfer",
             ("order.cancel", NEEDS_APPROVAL),
             "bill.create",
             "payment.create",
@@ -496,6 +501,8 @@ TEMPLATES = {
             "order.cancel",
             "order.view_all",
             "order.set_price",
+            "order.transfer",
+            "pos_report.view",
             "bill.create",
             "bill.settle",
             "menu_item.view",
@@ -513,6 +520,7 @@ TEMPLATES = {
             "order.create",
             "order.view_all",
             ("order.cancel", NEEDS_APPROVAL),
+            "order.transfer",
             "bill.create",
             "bill.settle",
             "menu_item.view",

@@ -10,17 +10,30 @@ from zoneinfo import ZoneInfo
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
-from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
-from reportlab.platypus import HRFlowable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import (
+    CondPageBreak,
+    HRFlowable,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
-from apps.socle.pdf import _amount, _bilingual, _plain, _rows
+from apps.socle.pdf import _amount, _bilingual, _plain, _rows, masthead
 
 WIDTH, MARGIN = 80 * mm, 4 * mm
 INNER = WIDTH - 2 * MARGIN
 TEXT = ParagraphStyle("text", fontName="Helvetica", fontSize=8, leading=10)
 CENTRE = TEXT.clone("centre", alignment=TA_CENTER)
 TITLE = CENTRE.clone("title", fontName="Helvetica-Bold", fontSize=11, leading=14)
+BODY = getSampleStyleSheet()["BodyText"]
+SMALL = BODY.clone("small", fontSize=8, leading=10)
+HEAD = BODY.clone("head", fontSize=11, leading=14, spaceBefore=6, spaceAfter=4)
+CASH_FIGURES = ("opening", "expected", "counted", "difference")
 
 
 def _rule():
@@ -74,7 +87,7 @@ def _when(moment, establishment) -> str:
 
 def _count(quantity) -> str:
     """0,33 et non 0,3333 : la largeur du ticket est comptée, le montant fait foi."""
-    return f"{quantity.quantize(Decimal('0.01')).normalize():f}".replace(".", ",")
+    return f"{Decimal(quantity).quantize(Decimal('0.01')).normalize():f}".replace(".", ",")
 
 
 def _place(order) -> str:
@@ -145,11 +158,14 @@ def render_ticket(bill, paid: list[dict], *, duplicate: bool) -> bytes:
     story += [_rule(), _table(rows), _rule(), _table(totals, bold_last=True)]
     settled = []
     for row in paid:
-        shown = row["tendered"] or row["amount"]
+        shown = row["tendered"] or row["amount"] + row["tip"]
         label = _plain(row["method_name"])
         if row["reference"]:
             label += f" ({_plain(row['reference'])})"
         settled.append((label, _amount(shown, row["currency"])))
+        if row["tip"]:
+            tip = _amount(row["tip"], row["currency"])
+            settled.append((both("dont pourboire", "including tip"), tip))
         if row["change"]:
             back = _amount(Decimal(row["change"]), row["change_currency"])
             settled.append((both("Monnaie rendue", "Change"), back))
@@ -165,3 +181,278 @@ def render_ticket(bill, paid: list[dict], *, duplicate: bool) -> bytes:
         label = both("Identifiant de certification", "Certification ID")
         story += [_rule(), Paragraph(f"{label} : {_plain(invoice.certification_id)}", CENTRE)]
     return _strip(story, invoice.number)
+
+
+# Rapport de fin de service (8.4), en A4.
+
+
+def _day(value) -> str:
+    return f"{value[8:10]}/{value[5:7]}/{value[:4]}"
+
+
+def _moment(value) -> str:
+    return f"{_day(value)} {value[11:16]}"
+
+
+def _signature(name, person) -> Paragraph:
+    return Paragraph(f"<b>{name}</b><br/>{person}<br/><br/>Date et signature :", BODY)
+
+
+def _heading(content) -> list[str]:
+    session = content["session"]
+    if not session:
+        days = " au ".join(dict.fromkeys(_day(content[key]) for key in ("start", "end")))
+        where = content["outlet"] or "Tous les points de vente"
+        service = f"Service : {content['service']}" if content["service"] else ""
+        return [where, service, f"Journée du {days}" if " au " not in days else f"Du {days}"]
+    checked = "<b>Pas encore validée par un responsable : ce rapport peut encore changer</b>"
+    if session["validated_at"]:
+        checked = f"Validée par {session['validated_by']} le {_moment(session['validated_at'])}"
+    return [
+        f"<b>{session['register']}</b> · Caissier : {session['cashier']}",
+        f"Ouverte le {_moment(session['opened_at'])}, fermée le {_moment(session['closed_at'])}",
+        checked,
+    ]
+
+
+def render_report(content, title, letterhead) -> bytes:
+    """Un bloc par sujet ; un bloc vide ne s'imprime pas."""
+    content, legal, template, title = map(
+        _plain, (content, letterhead["legal"], letterhead["template"], title)
+    )
+    colour = colors.HexColor(template.get("color") or "#1f2937")
+    name = "Rapport de fin de service" if content["session"] else "Rapport des ventes"
+    story = [
+        *masthead(
+            [Paragraph(f'<font size="14"><b>{content["establishment"]}</b></font>', BODY)],
+            letterhead.get("logo"),
+        ),
+        Spacer(1, 6 * mm),
+        Paragraph(f'<font color="{colour.hexval()}" size="16"><b>{name}</b></font>', BODY),
+        Spacer(1, 2 * mm),
+        Paragraph("<br/>".join(fact for fact in _heading(content) if fact), BODY),
+        Spacer(1, 3 * mm),
+    ]
+
+    def block(heading, columns, rows, *, bold=()):
+        """`columns` : (titre, largeur en mm, chiffre) ; les textes longs vont à la ligne."""
+        if not rows:
+            return
+        titled = any(column[0] for column in columns)
+        cells = [
+            [
+                value if figure else Paragraph(str(value), SMALL)
+                for value, (_, _, figure) in zip(row, columns, strict=True)
+            ]
+            for row in rows
+        ]
+        table = Table(
+            [*([[column[0] for column in columns]] if titled else []), *cells],
+            colWidths=[column[1] * mm for column in columns],
+            repeatRows=int(titled),
+            hAlign="LEFT",
+        )
+        style = [
+            ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LINEBELOW", (0, int(titled)), (-1, -1), 0.25, colors.lightgrey),
+        ]
+        if titled:
+            style += [("BACKGROUND", (0, 0), (-1, 0), colour)]
+            style += [("TEXTCOLOR", (0, 0), (-1, 0), colors.white)]
+        style += [
+            ("ALIGN", (i, 0), (i, -1), "RIGHT") for i, column in enumerate(columns) if column[2]
+        ]
+        style += [("FONTNAME", (0, row), (-1, row), "Helvetica-Bold") for row in bold]
+        table.setStyle(TableStyle(style))
+        story.extend(
+            [
+                CondPageBreak(30 * mm),
+                Paragraph(f"<b>{heading}</b>", HEAD),
+                table,
+                Spacer(1, 3 * mm),
+            ]
+        )
+
+    if not content["sales"]:
+        story.append(Paragraph("Aucune vente réglée sur ce périmètre.", BODY))
+    for sale in content["sales"]:
+        code = sale["currency"]
+
+        def amount(value, code=code):
+            return _amount(value, code) if value is not None else "–"
+
+        rows = [
+            ("Additions réglées", sale["bills"]),
+            ("Commandes", sale["orders"]),
+            ("Couverts", sale["covers"]),
+            ("Addition moyenne par commande", amount(sale["average"])),
+            ("Ventes hors taxe", amount(sale["total_ht"])),
+            *((tax["name"], amount(tax["amount"])) for tax in sale["taxes"]),
+            ("<b>Total des ventes</b>", amount(sale["total"])),
+        ]
+        bold = [len(rows) - 1]
+        if Decimal(sale["refunded"]):
+            rows += [
+                ("Remboursements", f"-{amount(sale['refunded'])}"),
+                ("<b>Net</b>", amount(sale["net"])),
+            ]
+            bold.append(len(rows) - 1)
+        block(f"Ventes en {code}", [("", 90, False), ("", 50, True)], rows, bold=bold)
+        block(
+            f"Par serveur ({code})",
+            [
+                ("Serveur", 60, False),
+                ("Commandes", 24, True),
+                ("Couverts", 22, True),
+                ("Ventes", 34, True),
+                ("Moyenne", 34, True),
+            ],
+            [
+                (r["name"], r["orders"], r["covers"], amount(r["total"]), amount(r["average"]))
+                for r in sale["servers"]
+            ],
+        )
+        for key, heading in (("families", "Par famille"), ("items", "Par article")):
+            block(
+                f"{heading} ({code})",
+                [
+                    ("Famille" if key == "families" else "Article", 82, False),
+                    ("Quantité", 24, True),
+                    ("Hors taxe", 34, True),
+                    ("Total", 34, True),
+                ],
+                [
+                    (r["name"], _count(r["quantity"]), amount(r["total_ht"]), amount(r["total"]))
+                    for r in sale[key]
+                ],
+            )
+    block(
+        "Paiements",
+        [
+            ("Moyen", 60, False),
+            ("Nombre", 24, True),
+            ("Montant", 45, True),
+            ("Pourboires en plus", 45, True),
+        ],
+        [
+            (
+                r["method"],
+                r["count"],
+                _amount(r["amount"], r["currency"]),
+                _amount(r["tips"], r["currency"]),
+            )
+            for r in content["payments"]
+        ],
+    )
+    block(
+        "Pourboires, hors chiffre d'affaires",
+        [("Serveur", 84, False), ("Montant", 45, True)],
+        [(r["server"], _amount(r["amount"], r["currency"])) for r in content["tips"]],
+    )
+    block(
+        "Parts non payées",
+        [
+            ("Commande", 20, True),
+            ("Facture et client", 58, False),
+            ("Reste dû", 32, True),
+            ("Motif", 38, False),
+            ("Par", 26, False),
+        ],
+        [
+            (
+                r["order"],
+                " · ".join(v for v in (r["invoice"], r["customer"]) if v),
+                _amount(r["amount"], r["currency"]),
+                r["reason"],
+                r["by"],
+            )
+            for r in content["unpaid"]
+        ],
+    )
+    block(
+        "Annulations",
+        [
+            ("Heure", 26, False),
+            ("Commande", 20, True),
+            ("Article", 44, False),
+            ("Montant", 26, True),
+            ("Motif", 30, False),
+            ("Par, accord", 28, False),
+        ],
+        [
+            (
+                _moment(r["at"]),
+                r["order"],
+                f"{r['quantity']} × {r['item']}" + (" (déjà préparé)" if r["prepared"] else ""),
+                _amount(r["amount"], r["currency"]),
+                r["reason"],
+                ", ".join(v for v in (r["by"], r["approved_by"]) if v),
+            )
+            for r in content["cancellations"]
+        ],
+    )
+    block(
+        "Remboursements",
+        [
+            ("Heure", 26, False),
+            ("Facture et avoir", 50, False),
+            ("Montant", 28, True),
+            ("Motif", 42, False),
+            ("Par", 28, False),
+        ],
+        [
+            (
+                _moment(r["at"]),
+                f"{r['invoice']}<br/>{r['credit_note']}",
+                _amount(r["amount"], r["currency"]),
+                r["reason"],
+                r["by"],
+            )
+            for r in content["refunds"]
+        ],
+    )
+    block(
+        "Caisse : espèces du tiroir",
+        [
+            ("Devise", 24, False),
+            ("Fonds de départ", 37, True),
+            ("Attendu", 37, True),
+            ("Compté", 37, True),
+            ("Écart", 37, True),
+        ],
+        [
+            (r["currency"], *(_amount(r[k], r["currency"]) for k in CASH_FIGURES))
+            for r in content["cash"]
+        ],
+    )
+    session = content["session"]
+    if session:
+        if session["reason"]:
+            story.append(Paragraph(f"<b>Motif de l'écart :</b> {session['reason']}", BODY))
+        boxes = [
+            _signature("Caissier", session["cashier"]),
+            _signature("Responsable", session["validated_by"]),
+        ]
+        signatures = Table([boxes], colWidths=[87 * mm] * 2, rowHeights=[30 * mm])
+        grid = [("GRID", (0, 0), (-1, -1), 0.5, colors.grey), ("VALIGN", (0, 0), (-1, -1), "TOP")]
+        signatures.setStyle(TableStyle(grid))
+        story += [Spacer(1, 3 * mm), signatures, Spacer(1, 3 * mm)]
+    issuer = [legal.get("legal_name"), legal.get("legal_form"), "Document interne"]
+    story.append(Paragraph(" · ".join(part for part in issuer if part), SMALL))
+
+    def page_number(canvas, document):
+        canvas.setFont("Helvetica", 8)
+        canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, f"{name} · {document.page}")
+
+    buffer = io.BytesIO()
+    SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+        topMargin=16 * mm,
+        bottomMargin=16 * mm,
+        title=f"{name} – {title}",
+    ).build(story, onFirstPage=page_number, onLaterPages=page_number)
+    return buffer.getvalue()

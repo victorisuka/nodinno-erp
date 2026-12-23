@@ -258,6 +258,7 @@ def _cancel(order, line, quantity, reason, prepared, actor, approver_id) -> None
         requested_by_id=actor.user_id,
         approved_by_id=None if actor.may_cancel else approver_id,
         seen_at=None if unseen else timezone.now(),
+        session_id=order.session_id,
     )
     if ticket and not ticket.lines.exclude(status=Line.CANCELLED).exists():
         PreparationTicket.objects.filter(pk=ticket.pk).update(status=Ticket.CANCELLED)

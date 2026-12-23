@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import bill_views, order_views, views
+from . import bill_views, order_views, report_views, views
 
 
 def element(prefix, name, resource):
@@ -46,6 +46,48 @@ urlpatterns = [
     path("orders", order_views.OrderListView.as_view(), name="pos-order-list"),
     path("orders/<uuid:pk>", order_views.OrderDetailView.as_view(), name="pos-order"),
     path("orders/<uuid:pk>/cancel", order_views.OrderCancelView.as_view(), name="pos-order-cancel"),
+    path(
+        "orders/<uuid:pk>/transfer",
+        report_views.OrderTransferView.as_view(),
+        name="pos-order-transfer",
+    ),
+    path(
+        "cash-sessions/<uuid:pk>/orders",
+        report_views.SessionOrdersView.as_view(),
+        name="pos-session-orders",
+    ),
+    path(
+        "cash-sessions/<uuid:pk>/transfer",
+        report_views.SessionTransferView.as_view(),
+        name="pos-session-transfer",
+    ),
+    path("reports/days", report_views.DayReportView.as_view(), name="pos-report-days"),
+    path("reports/days/pdf", report_views.DayReportPdfView.as_view(), name="pos-report-days-pdf"),
+    path(
+        "reports/days/export",
+        report_views.DayReportExportView.as_view(),
+        name="pos-report-days-export",
+    ),
+    path(
+        "reports",
+        report_views.ReportIndexView.as_view(),
+        name="pos-report-index",
+    ),
+    path(
+        "reports/sessions/<uuid:pk>",
+        report_views.SessionReportView.as_view(),
+        name="pos-report-session",
+    ),
+    path(
+        "reports/sessions/<uuid:pk>/pdf",
+        report_views.SessionReportPdfView.as_view(),
+        name="pos-report-session-pdf",
+    ),
+    path(
+        "reports/sessions/<uuid:pk>/export",
+        report_views.SessionReportExportView.as_view(),
+        name="pos-report-session-export",
+    ),
     path("orders/<uuid:pk>/lines", order_views.OrderLineListView.as_view(), name="pos-line-list"),
     path("order-lines/<uuid:pk>", order_views.OrderLineDetailView.as_view(), name="pos-line"),
     path("orders/<uuid:pk>/send", order_views.OrderSendView.as_view(), name="pos-order-send"),

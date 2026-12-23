@@ -564,6 +564,8 @@ class Cancellation(TenantModel):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     seen_at = models.DateTimeField(null=True, blank=True)  # Lue par le poste.
+    # Caisse de la commande à ce moment : un transfert ne déplace pas l'annulation (RG-SRV-03).
+    session = models.ForeignKey(CashSession, on_delete=models.PROTECT, related_name="+")
 
     class Meta:
         constraints = [
@@ -728,6 +730,11 @@ class BillRefund(TenantModel):
     restock = models.BooleanField(default=False)
     created_by = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
+    business_date = models.DateField()
+    # Caisse ouverte de la personne qui rembourse ; vide si elle n'en tient pas.
+    session = models.ForeignKey(
+        CashSession, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
     idempotency_key = models.CharField(max_length=80)
 
     class Meta:
@@ -763,3 +770,25 @@ class BillSending(TenantModel):
 
     def __str__(self):
         return self.email
+
+
+# Fin de service (section 8 ; lot V-L5).
+
+
+class SessionReport(TenantModel):
+    """Rapport de fin de service, copié à la validation de la caisse : il ne change plus (8.4)."""
+
+    session = models.ForeignKey(CashSession, on_delete=models.PROTECT, related_name="+")
+    content = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            org_id("sessionreport"),
+            models.UniqueConstraint(
+                fields=["organisation", "session"], name="pos_session_report_once"
+            ),
+        ]
+
+    def __str__(self):
+        return str(self.session_id)

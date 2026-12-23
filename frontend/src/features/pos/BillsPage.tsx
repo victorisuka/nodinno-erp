@@ -89,7 +89,7 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
       {data.payments.length > 0 && (
         <section>
           <CardTitle>{t('pos.bills.payments')}</CardTitle>
-          <ul>{data.payments.map((p, i) => <li key={i} className="flex justify-between gap-3"><span>{p.method_name} {p.reference}</span><span className="tabular-nums">{amount(p.amount, p.currency)}</span></li>)}</ul>
+          <ul>{data.payments.map((p, i) => <li key={i} className="flex justify-between gap-3"><span>{p.method_name} {p.reference}</span><span className="tabular-nums">{amount(p.amount, p.currency)}{Number(p.tip) > 0 && ` + ${t('pos.bills.withTip', { amount: amount(p.tip, p.currency) })}`}</span></li>)}</ul>
         </section>
       )}
       {data.refunds.length > 0 && (

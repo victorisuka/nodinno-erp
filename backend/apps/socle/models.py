@@ -589,6 +589,8 @@ class Payment(TenantModel):
     customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name="payments")
     method = models.ForeignKey(PaymentMethod, on_delete=models.PROTECT, related_name="+")
     amount = models.DecimalField(max_digits=18, decimal_places=4)
+    # Pourboire reçu en plus, dans la même devise : ni vente, ni taxe, ni crédit du client.
+    tip = models.DecimalField(max_digits=18, decimal_places=4, default=0)
     currency = models.CharField(max_length=3)
     # Contre-valeur en devise principale de l'établissement au moment de l'encaissement.
     main_currency = models.CharField(max_length=3)
@@ -616,6 +618,11 @@ class Payment(TenantModel):
         "core.StoredFile", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
 
+    @property
+    def collected(self):
+        """Ce qui est vraiment entré : le tiroir et la banque voient aussi le pourboire."""
+        return self.amount + self.tip
+
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["organisation", "id"], name="payment_org_id"),
@@ -625,6 +632,7 @@ class Payment(TenantModel):
             models.CheckConstraint(
                 condition=models.Q(amount__gt=0), name="payment_amount_positive"
             ),
+            models.CheckConstraint(condition=models.Q(tip__gte=0), name="payment_tip_positive"),
         ]
         indexes = [models.Index(fields=["organisation", "customer"], name="payment_customer")]
 

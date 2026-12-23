@@ -61,6 +61,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0048](decisions/0048-pos-commandes.md) | Point de vente : salle et commandes | Ajout idempotent sans version, correction avec version ; saisie gardée pendant une coupure ; prix et taxes copiés |
 | [0049](decisions/0049-pos-preparation-pin.md) | Point de vente : envoi, préparation, annulations, code PIN | Un bon par poste, ligne envoyée figée, annulation écrite à côté avec motif et accord, code PIN limité à un terminal déclaré |
 | [0050](decisions/0050-pos-additions.md) | Point de vente : addition, partage, encaissement, remboursement | Une part se règle d'un bloc par le Socle, ticket = facture en 80 mm, facture nominative par avoir et réémission, remboursement par le moyen d'origine |
+| [0051](decisions/0051-pos-fin-de-service.md) | Point de vente : fin de service, pourboires, rapports | Pas de clôture avec une commande ouverte, transfert entre caisses ; pourboire à part du montant ; rapport copié à la validation |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

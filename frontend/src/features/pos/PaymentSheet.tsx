@@ -12,7 +12,7 @@ import { useAllowed } from './server'
 import { ErrorMessage } from './shared'
 import { Sheet } from './Sheet'
 
-type Entry = { method: Method; amount: string; whole: boolean; reference: string; comment: string; code: string; tendered: string; changeCurrency: string }
+type Entry = { method: Method; amount: string; whole: boolean; reference: string; comment: string; code: string; tip: string; tendered: string; changeCurrency: string }
 type Extra = { on_account?: boolean; reason?: string; approval?: { pin_id: string; pin: string } }
 
 /** Une virgule se tape plus vite qu'un point sur nos claviers. */
@@ -34,6 +34,7 @@ export function PaymentSheet({ part, onClose }: { part: Part; onClose: () => voi
       payments: payments.map((p) => ({
         method_id: p.method.id, reference: p.reference, comment: p.comment,
         ...(p.whole ? {} : { amount: p.amount }),
+        ...(Number(p.tip) > 0 ? { tip: p.tip } : {}),
         ...(p.code ? { details: { code: p.code } } : {}),
         ...(p.tendered ? { tendered: p.tendered, change_currency: p.changeCurrency } : {}),
       })),
@@ -55,7 +56,10 @@ export function PaymentSheet({ part, onClose }: { part: Part; onClose: () => voi
             <ul className="space-y-1">
               {paid.map((p, i) => (
                 <li key={i} className="flex items-center justify-between gap-2">
-                  <span>{p.method.name} · {amount(p.amount, p.method.currency)}</span>
+                  <span>
+                    {p.method.name} · {amount(p.amount, p.method.currency)}
+                    {Number(p.tip) > 0 && ` · ${t('pos.bills.withTip', { amount: amount(p.tip, p.method.currency) })}`}
+                  </span>
                   <Button className="min-h-11" aria-label={t('pos.bills.removePayment', { name: p.method.name })} onClick={() => setPaid(paid.filter((_, j) => j !== i))}>{t('pos.remove')}</Button>
                 </li>
               ))}
@@ -98,7 +102,7 @@ function PaymentEntry({ data, currency, rest, pending, onAdd, onPay }: { data: C
   const method = data.methods.find((m) => m.id === methodId)
   // Tant que rien n'est tapé, le montant est ce qui reste.
   const [typed, setTyped] = useState<string | null>(null)
-  const [values, setValues] = useState({ reference: '', comment: '', code: '', tendered: '', changeCurrency: '' })
+  const [values, setValues] = useState({ reference: '', comment: '', code: '', tip: '', tendered: '', changeCurrency: '' })
   if (!method) return <p>{t('pos.bills.noMethod')}</p>
   const cash = method.kind === 'especes'
   const suggested = inMethod(rest, method)
@@ -107,9 +111,12 @@ function PaymentEntry({ data, currency, rest, pending, onAdd, onPay }: { data: C
   const covers = Number(value) >= Number(suggested)
   const changeCurrency = values.changeCurrency || method.currency
   const target = data.methods.find((m) => m.currency === changeCurrency)
-  const back = (Number(number(values.tendered)) - Number(value)) * (target ? Number(method.rate) / Number(target.rate) : 1)
+  // Le pourboire s'ajoute : il ne règle rien, mais il sort de ce que le client donne.
+  const tip = method.kind === 'bon_cadeau' ? '' : number(values.tip)
+  const taken = Number(value) + (Number(tip) || 0)
+  const back = (Number(number(values.tendered)) - taken) * (target ? Number(method.rate) / Number(target.rate) : 1)
   const set = (name: keyof typeof values) => (e: { target: { value: string } }) => setValues({ ...values, [name]: e.target.value })
-  const entry: Entry = { method, amount: value, whole, ...values, code: values.code.trim().toUpperCase(), tendered: cash ? number(values.tendered) : '', changeCurrency }
+  const entry: Entry = { method, amount: value, whole, ...values, tip, code: values.code.trim().toUpperCase(), tendered: cash ? number(values.tendered) : '', changeCurrency }
   return (
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (covers) onPay(entry); else onAdd(entry) }}>
       <div role="group" aria-label={t('pos.bills.method')} className="flex flex-wrap gap-2">
@@ -121,6 +128,7 @@ function PaymentEntry({ data, currency, rest, pending, onAdd, onPay }: { data: C
       {method.needs_reference && <Field label={t('pos.bills.reference')} required maxLength={100} value={values.reference} onChange={set('reference')} />}
       {method.kind === 'bon_cadeau' && <Field label={t('pos.bills.giftCode')} required maxLength={40} value={values.code} onChange={set('code')} />}
       {method.needs_comment && <Field label={t('pos.bills.comment')} required maxLength={300} value={values.comment} onChange={set('comment')} />}
+      {method.kind !== 'bon_cadeau' && <Field label={t('pos.bills.tip', { currency: method.currency })} inputMode="decimal" value={values.tip} onChange={set('tip')} />}
       {cash && (
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={t('pos.bills.tendered', { currency: method.currency })} inputMode="decimal" value={values.tendered} onChange={set('tendered')} />
@@ -132,8 +140,8 @@ function PaymentEntry({ data, currency, rest, pending, onAdd, onPay }: { data: C
         </div>
       )}
       {cash && back > 0 && (target || changeCurrency === method.currency) && <p role="status" className="font-medium">{t('pos.bills.changeAbout', { amount: amount(back.toFixed(4), changeCurrency) })}</p>}
-      <Button type="submit" variant="primary" className="min-h-14 w-full text-base" disabled={pending || !(Number(value) > 0)}>
-        {covers ? t('pos.bills.confirm', { amount: amount(value, method.currency) }) : t('pos.bills.addPayment')}
+      <Button type="submit" variant="primary" className="min-h-14 w-full text-base" disabled={pending || !(Number(value) > 0) || !(taken >= Number(value))}>
+        {covers ? t('pos.bills.confirm', { amount: amount(taken, method.currency) }) : t('pos.bills.addPayment')}
       </Button>
     </form>
   )

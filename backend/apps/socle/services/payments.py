@@ -272,11 +272,13 @@ def record(
     oldest_first=False,
     tendered=None,
     change_currency=None,
+    tip=0,
 ) -> tuple[Payment, bool]:
     """Service enregistrer_paiement / poster_acompte (section 11.2).
 
     En espèces, `tendered` est le montant remis par le client et `change_currency` la devise
-    de la monnaie rendue, au taux du jour (RG-DEV-04).
+    de la monnaie rendue, au taux du jour (RG-DEV-04). `tip` s'ajoute au montant : il passe par
+    la caisse ou la banque, sans jamais régler une facture ni créditer le client.
 
     Renvoie l'encaissement et `True` s'il vient d'être créé, `False` s'il existait déjà
     avec cette clé. Sans affectation, c'est un acompte : un crédit sur le compte du client.
@@ -303,6 +305,7 @@ def record(
                 origin_id=origin_id,
                 tendered=tendered,
                 change_currency=change_currency,
+                tip=tip,
             )
             if allocations or oldest_first:
                 if payment.status == Status.RECORDED:
@@ -336,6 +339,7 @@ def _create(
     origin_id,
     tendered=None,
     change_currency=None,
+    tip=0,
 ) -> Payment:
     method = PaymentMethod.objects.filter(
         pk=method_id, establishment_id=establishment_id, active=True
@@ -351,7 +355,14 @@ def _create(
         raise Refused(
             f"Montant invalide pour la devise {method.currency}.", code="MONTANT_INVALIDE"
         )
-    if method.max_amount is not None and amount > method.max_amount:
+    tip = Decimal(tip or 0)
+    if tip < 0 or money.quantize(tip, method.currency) != tip:
+        raise Refused("Pourboire invalide pour cette devise.", code="MONTANT_INVALIDE")
+    if tip and method.kind == Kind.GIFT_CARD:
+        raise Refused(
+            "Un pourboire ne se paie pas avec un bon cadeau.", code="POURBOIRE_IMPOSSIBLE"
+        )
+    if method.max_amount is not None and amount + tip > method.max_amount:
         raise Refused(
             f"Montant au-delà du plafond de ce moyen ({method.max_amount}).",
             code="PLAFOND_MOYEN",
@@ -382,7 +393,7 @@ def _create(
     details = _details(method, details)
     if method.kind == Kind.GIFT_CARD and not details.get("code"):
         raise Refused("Saisissez le code du bon cadeau.", code="BON_INCONNU")
-    change = cash_change(method, amount, tendered, change_currency, session)
+    change = cash_change(method, amount + tip, tendered, change_currency, session)
     if change:
         details.update({k: str(v) for k, v in change.items()})
     establishment = Establishment.objects.get(pk=establishment_id)
@@ -397,6 +408,7 @@ def _create(
         customer=customer,
         method=method,
         amount=amount,
+        tip=tip,
         currency=method.currency,
         main_currency=main,
         exchange_rate=rate,
@@ -415,7 +427,7 @@ def _create(
     if method.kind == Kind.CASH:
         from . import cash
 
-        received = Decimal(change["tendered"]) if change else amount
+        received = Decimal(change["tendered"]) if change else amount + tip
         cash.move(session, cash.Move.PAYMENT, received, method.currency, payment=payment)
         if change and Decimal(change["change"]):
             cash.move(
@@ -438,6 +450,7 @@ def _create(
         after={
             "number": number,
             "amount": str(amount),
+            **({"tip": str(tip)} if tip else {}),
             "currency": method.currency,
             "method": method.code,
             "status": payment.status,

@@ -17,6 +17,7 @@ import { useAllowed } from './server'
 import { CurrentServer, ServerGate } from './ServerGate'
 import { ErrorMessage } from './shared'
 import { Sheet } from './Sheet'
+import { TransferSheet } from './PendingOrders'
 
 const POPULAR = 'popular'
 
@@ -74,7 +75,7 @@ function Taking({ order, onPay }: { order: Order; onPay: (part: Part) => void })
   const [guest, setGuest] = useState<number | null>(null)
   const [course, setCourse] = useState('')
   const [editing, setEditing] = useState<Editing | null>(null)
-  const [asking, setAsking] = useState<'covers' | 'cancel' | null>(null)
+  const [asking, setAsking] = useState<'covers' | 'cancel' | 'transfer' | null>(null)
   const [cancelling, setCancelling] = useState<Line | null>(null)
   const change = useOrderAction<{ line: Line; values: Partial<Details> }>(({ line, values }) => (values.quantity === 0
     ? { path: `pos/order-lines/${line.id}?version=${order.version}`, method: 'DELETE' }
@@ -94,6 +95,8 @@ function Taking({ order, onPay }: { order: Order; onPay: (part: Part) => void })
     else add({ item_id: item.id, name: item.name, quantity: 1, guest, course, note: '', allergy: '' })
   }
   const busy = change.isPending || taps.length > 0
+  const others = service.data?.sessions.filter((s) => s.id !== order.session_id) ?? []
+  const moves = allowed('order.transfer') && others.length > 0
   return (
     <>
       {offline && <p role="status" className="rounded border border-amber-200 bg-amber-50 px-3 py-2.5 text-amber-900">{t('pos.order.offline', { count: taps.length })}</p>}
@@ -152,10 +155,11 @@ function Taking({ order, onPay }: { order: Order; onPay: (part: Part) => void })
           {sells && !order.pay_first && <Sending order={order} busy={busy} />}
           <Bills order={order} busy={busy} onPay={onPay} />
           <Tickets order={order} serves={sells} />
-          {sells && (
+          {(sells || moves) && (
             <div className="flex flex-wrap gap-2">
-              <Button className="min-h-11" disabled={busy} onClick={() => setAsking('cancel')}>{t('pos.order.cancel')}</Button>
-              {table && <Link to={`/salle?table=${table.id}`} className="self-center text-sm underline">{t('pos.order.share')}</Link>}
+              {sells && <Button className="min-h-11" disabled={busy} onClick={() => setAsking('cancel')}>{t('pos.order.cancel')}</Button>}
+              {moves && <Button className="min-h-11" disabled={busy} onClick={() => setAsking('transfer')}>{t('pos.shift.move')}</Button>}
+              {sells && table && <Link to={`/salle?table=${table.id}`} className="self-center text-sm underline">{t('pos.order.share')}</Link>}
             </div>
           )}
         </section>
@@ -178,6 +182,7 @@ function Taking({ order, onPay }: { order: Order; onPay: (part: Part) => void })
       )}
       {asking === 'covers' && <Covers order={order} onClose={() => setAsking(null)} />}
       {asking === 'cancel' && <CancelSheet order={order} onClose={() => setAsking(null)} onDone={() => void navigate('/salle')} />}
+      {asking === 'transfer' && <TransferSheet order={order} targets={others} onClose={() => setAsking(null)} />}
       {cancelling && <CancelSheet order={order} line={cancelling} onClose={() => setCancelling(null)} onDone={() => setCancelling(null)} />}
     </>
   )

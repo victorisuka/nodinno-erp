@@ -47,9 +47,11 @@ def _bilingual(language):
 def _amount(value, currency, language=languages.FRENCH) -> str:
     quantized = money.quantize(Decimal(value), currency)
     whole, _, cents = f"{quantized:.{max(0, -quantized.as_tuple().exponent)}f}".partition(".")
+    # À part : entre -1 et 0, la partie entière vaut -0 et perdrait le signe.
+    sign, whole = "-" if quantized < 0 else "", whole.lstrip("-")
     if language == languages.ENGLISH:
-        return f"{int(whole):,}{'.' + cents if cents else ''} {currency}"
-    grouped = f"{int(whole):,}".replace(",", " ")
+        return f"{sign}{int(whole):,}{'.' + cents if cents else ''} {currency}"
+    grouped = sign + f"{int(whole):,}".replace(",", " ")
     return f"{grouped},{cents} {currency}" if cents else f"{grouped} {currency}"
 
 
@@ -357,6 +359,10 @@ def render_receipt(payment) -> bytes:
         [both("Moyen de paiement", "Payment method"), method],
         [both("Montant reçu", "Amount received"), _amount(payment.amount, payment.currency)],
     ]
+    if payment.tip:
+        rows.append(
+            [both("Pourboire en plus", "Tip, in addition"), _amount(payment.tip, payment.currency)]
+        )
     if payment.reference:
         rows.append([both("Référence", "Reference"), payment.reference])
     if payment.details.get("last4"):

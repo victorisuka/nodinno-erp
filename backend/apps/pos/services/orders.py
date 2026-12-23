@@ -152,6 +152,14 @@ def _session(outlet, user_id, session_id):
 # Ouverture (4.3).
 
 
+def held_open(session) -> CashSession:
+    """Verrou contre une clôture au même moment : la caisse fermée ne reçoit plus rien."""
+    session = CashSession.objects.select_for_update().get(pk=session.pk)
+    if session.status != CashSession.Status.OPEN:
+        raise Refused("Cette caisse vient d'être fermée.", code="CAISSE_FERMEE")
+    return session
+
+
 def _table(outlet, table_id, share) -> Table:
     table = Table.objects.filter(pk=table_id, outlet=outlet, status=RecordStatus.ACTIVE).first()
     if table is None:
@@ -192,7 +200,7 @@ def open_order(
             return existing
         if outlet.status != RecordStatus.ACTIVE:
             raise Refused("Ce point de vente est archivé.", code="POINT_DE_VENTE_ARCHIVE")
-        session = _session(outlet, actor.user_id, session_id)
+        session = held_open(_session(outlet, actor.user_id, session_id))
         table = _table(outlet, table_id, share) if table_id else None
         if table and not covers:
             raise Refused("Indiquez le nombre de couverts.", code="COUVERTS_OBLIGATOIRES")

@@ -1,5 +1,5 @@
 import copy
-from datetime import date
+from datetime import date, time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -63,7 +63,10 @@ def make_tenant(code: str):
             name=f"Hôtel {code}",
             legal_entity=entity,
             address="Adresse de test",
-            timezone="Africa/Kinshasa",
+            # Sa journée est celle du calendrier du serveur : lancée à 3 h du matin, la suite
+            # donne le même résultat. Les tests de bascule fixent leur heure eux-mêmes.
+            timezone="UTC",
+            cutover_time=time(0),
             main_currency="USD",
         )
         # L'hébergement facture : il active aussi le Socle partagé.

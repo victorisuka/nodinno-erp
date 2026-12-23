@@ -331,6 +331,7 @@ class PosOrderSerializer(serializers.ModelSerializer):
             "outlet_id",
             "outlet_name",
             "table_number",
+            "session_id",
             "register_name",
             "server_name",
             "mode",

@@ -225,7 +225,8 @@
       "terminals": "Terminaux",
       "device": "Cet appareil",
       "pins": "Codes PIN",
-      "bills": "Additions"
+      "bills": "Additions",
+      "reports": "Rapports de vente"
     }
   },
   "context": {
@@ -965,7 +966,8 @@
     "registers": "Caisses",
     "addRegister": "Ajouter une caisse",
     "mainCurrency": "Devise principale",
-    "otherCurrencies": "Autres devises acceptées (séparées par des virgules)"
+    "otherCurrencies": "Autres devises acceptées (séparées par des virgules)",
+    "salesReport": "Ventes de la caisse"
   },
   "export": {
     "title": "Exporter vers un tableur",
@@ -2390,7 +2392,74 @@
       "restock": "Les produits reviennent en stock",
       "pending": "L'avoir est émis. La sortie d'argent attend l'accord d'un autre responsable (écran « Remboursements à approuver »).",
       "refundDone": "Remboursement enregistré.",
-      "unpaid": "Le reste de cette facture est dû."
+      "unpaid": "Le reste de cette facture est dû.",
+      "tip": "Pourboire en plus ({{currency}})",
+      "withTip": "pourboire {{amount}}"
+    },
+    "shift": {
+      "title_one": "{{count}} commande encore ouverte",
+      "title_other": "{{count}} commandes encore ouvertes",
+      "help": "Une caisse ne se ferme pas avec une commande ouverte : encaissez, ou passez à une autre caisse ouverte.",
+      "to": "Caisse qui reprend",
+      "move": "Passer à une autre caisse",
+      "moveAll": "Tout passer à cette caisse",
+      "noTarget": "Aucune autre caisse de ce lieu n'est ouverte. Votre collègue doit d'abord ouvrir la sienne.",
+      "from": "Caisse actuelle : {{name}}",
+      "confirm": "Passer la commande"
+    },
+    "report": {
+      "print": "Imprimer (PDF)",
+      "outlet": "Point de vente",
+      "allOutlets": "Tous",
+      "service": "Service",
+      "allServices": "Toute la journée",
+      "sessions": "Caisses fermées",
+      "noSession": "Aucune caisse fermée.",
+      "cashier": "Caissier",
+      "closedAt": "Fermée le",
+      "toValidate": "À valider",
+      "shift": "Rapport de fin de service",
+      "span": "du {{from}} au {{to}}",
+      "frozen": "par {{name}} le {{date}}. Ce rapport ne change plus.",
+      "moving": "Ce rapport peut encore changer jusqu'à la validation de la caisse.",
+      "noSale": "Aucune vente réglée.",
+      "sales": "Ventes en {{currency}}",
+      "bills": "Additions réglées",
+      "orders": "Commandes",
+      "covers": "Couverts",
+      "averageOrder": "Addition moyenne par commande",
+      "average": "Moyenne",
+      "totalHt": "Ventes hors taxe",
+      "total": "Total",
+      "refunded": "Remboursements",
+      "net": "Net",
+      "quantity": "Quantité",
+      "ht": "Hors taxe",
+      "servers": "Par serveur",
+      "server": "Serveur",
+      "families": "Par famille",
+      "family": "Famille",
+      "items": "Par article",
+      "item": "Article",
+      "payments": "Paiements",
+      "method": "Moyen",
+      "count": "Nombre",
+      "amount": "Montant",
+      "tipsOver": "Pourboires en plus",
+      "tips": "Pourboires, hors chiffre d'affaires",
+      "cash": "Espèces du tiroir",
+      "unpaid": "Parts non payées",
+      "order": "Commande",
+      "customer": "Facture et client",
+      "reason": "Motif",
+      "by": "Par",
+      "left": "Reste dû",
+      "cancellations": "Annulations",
+      "at": "Heure",
+      "prepared": "Déjà préparé",
+      "agreed": "{{by}}, accord de {{name}}",
+      "refunds": "Remboursements",
+      "invoice": "Facture et avoir"
     }
   }
 }

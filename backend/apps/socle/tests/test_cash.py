@@ -546,3 +546,10 @@ def test_an_accountant_reads_every_session_but_a_cashier_only_theirs(client, alp
         for path in ("", "/report"):
             response = client.get(f"{base}/{session.pk}{path}", headers=headers(alpha))
             assert response.status_code == status, response.content
+
+
+def test_a_small_shortage_keeps_its_sign(alpha):
+    assert pdf._amount("-0.84", "USD") == "-0,84 USD"
+    assert pdf._amount("-1234.5", "USD") == "-1 234,50 USD"
+    assert pdf._amount("-0.84", "USD", "en") == "-0.84 USD"
+    assert pdf._amount("0", "USD") == "0,00 USD"

@@ -138,7 +138,7 @@ Les modules, permissions et rôles modèles ne sont **pas** en base : ils vivent
 | Table | Rôle | Relations |
 |---|---|---|
 | `socle_paymentmethod` | Moyen de paiement d'un établissement : type, devise, compte comptable, validation, commentaire obligatoire, plafond, actif | → establishment |
-| `socle_payment` | Encaissement : numéro, montant, devise, taux vers la devise principale, état, référence, détails (4 derniers chiffres…), origine d'un acompte, clé d'idempotence (unique par organisation), reçu | → establishment, → customer, → paymentmethod, → storedfile, → user (validation) |
+| `socle_payment` | Encaissement : numéro, montant, pourboire en plus, devise, taux vers la devise principale, état, référence, détails (4 derniers chiffres…), origine d'un acompte, clé d'idempotence (unique par organisation), reçu | → establishment, → customer, → paymentmethod, → storedfile, → user (validation) |
 | `socle_paymentallocation` | Affectation : montant pris sur l'encaissement, montant porté sur la facture, taux ; ligne négative = libération d'une affectation (avoir ou contrepassation) | → payment, → invoice, → paymentallocation, → invoice (avoir), → paymentoperation |
 | `socle_paymentoperation` | Contrepassation ou remboursement : montant, motif, référence, approbation, clé d'idempotence | → payment, → approvalrequest |
 
@@ -263,20 +263,22 @@ numéro et clé d'idempotence uniques.
 | `pos_orderline` / `pos_orderlineoption` | Ligne : nom, prix et taxes copiés, quantité, convive, étape, note, allergie ; choix copiés | → order, → menuitem ; → orderline, → option |
 | `pos_orderoperation` | Saisie déjà reçue d'un appareil | → order |
 | `pos_preparationticket` | Envoi à un poste : numéro dans la commande, état, heures, par qui | → order, → station, → core_user |
-| `pos_cancellation` | Annulation d'une ligne envoyée : quantité, motif, perte, demandeur, accord, vue par le poste | → orderline, → core_user |
+| `pos_cancellation` | Annulation d'une ligne envoyée : quantité, motif, perte, demandeur, accord, vue par le poste | → orderline, → socle_cashsession, → core_user |
 | `pos_pin` | Code PIN d'une personne : empreinte, date | → core_membership |
 | `pos_pinattempt` | Échecs d'un code sur un terminal, fin du blocage | → pin, → terminal |
 | `pos_bill` | Part à payer : convive, total, état, clé d'idempotence, motif, première impression | → establishment, → order, → socle_invoice, → socle_customer, → socle_cashsession, → core_user |
 | `pos_billline` | Quantité d'une ligne dans une part : montants et taxes figés | → bill, → orderline |
-| `pos_billrefund` | Remboursement : motif, argent rendu, retour en stock | → bill, → socle_invoice (avoir), → core_user |
+| `pos_billrefund` | Remboursement : motif, date d'exploitation, argent rendu, retour en stock | → bill, → socle_invoice (avoir), → socle_cashsession, → core_user |
 | `pos_billsending` | Facture envoyée par e-mail et suivi de l'envoi | → bill, → socle_invoice |
+| `pos_sessionreport` | Rapport de fin de service, copié à la validation de la caisse (une copie par caisse, figée) | → socle_cashsession |
 
 Numéro de commande unique par lieu et par date d'exploitation (non fiscal, un trou est permis) ; clé
 d'ouverture et identifiant de saisie uniques ; une commande sur place a une table et des couverts.
 Une ligne envoyée et ses choix ne changent plus (déclencheurs `line_frozen`,
 `line_option_frozen`) ; une annulation ne se modifie ni ne se supprime (`cancellation_frozen`).
 Une part réglée et ses lignes ne changent plus (`bill_frozen`, `bill_line_guard`), sauf la facture qui la
-remplace au nom d'un client ; un remboursement est figé (`bill_refund_frozen`).
+remplace au nom d'un client ; un remboursement est figé (`bill_refund_frozen`), comme le
+rapport d'une caisse validée (`session_report_frozen`).
 Noms uniques parmi les éléments actifs d'un établissement (index partiels) ; clé d'un terminal unique ;
 prix et quantité restante jamais négatifs.
 

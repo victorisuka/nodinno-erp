@@ -912,7 +912,7 @@ const serviceState = {
   orders: [{ id: 'c9', number: 9, table_id: 't2', covers: 2, server_name: 'Léa Kanza', opened_at: new Date().toISOString(), accessible: false, ready: true, unsent: false, billed: false }],
 }
 const orderRow = {
-  id: 'c1', number: 1, business_date: '2026-12-23', outlet_id: 'o1', outlet_name: 'Restaurant', table_number: '1', register_name: 'Caisse 1',
+  id: 'c1', number: 1, business_date: '2026-12-23', outlet_id: 'o1', outlet_name: 'Restaurant', table_number: '1', session_id: 's1', register_name: 'Caisse 1',
   server_name: 'Jean Martin', mode: 'sur_place', covers: 2, currency: 'USD', prices_include_tax: true, status: 'ouverte', cancel_reason: '',
   opened_at: new Date().toISOString(), lines: [], tickets: [], subtotal: null, tax: null, total: '0.00', bills: [], pay_first: false, version: 1,
 }
@@ -1166,4 +1166,87 @@ test('une part à zéro demande un motif, puis l\'accord d\'un responsable', asy
   fireEvent.click(screen.getByRole('button', { name: 'Clore cette part' }))
   expect(await screen.findByText(/L'accord d'un responsable est nécessaire/)).toBeTruthy()
   expect(JSON.parse(String(sentTo('/settle')[0][1]?.body))).toEqual({ reason: 'Repas du personnel', customer_id: null, payments: [] })
+})
+
+test('un pourboire s\'ajoute au paiement et réduit la monnaie', async () => {
+  pointOfSale('/salle/c1', cashier, {
+    ...taking, 'GET /api/v1/pos/orders/c1 @e1': [200, { ...fed, bills: [openPart] }],
+    'GET /api/v1/pos/bills/b1/collection @e1': [200, collecting],
+    'POST /api/v1/pos/bills/b1/settle @e1': [200, settledBill],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: /^Encaisser/ }))
+  fireEvent.change(await screen.findByLabelText('Pourboire en plus (USD)'), { target: { value: '2,50' } })
+  fireEvent.change(screen.getByLabelText('Le client donne (USD)'), { target: { value: '30' } })
+  expect(screen.getByText(/^À rendre : environ 2,50/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: /^Encaisser 27,50/ }))
+  await vi.waitFor(() => expect(sentTo('/settle')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/settle')[0][1]?.body)).payments).toEqual([
+    { method_id: 'm1', reference: '', comment: '', tip: '2.50', tendered: '30', change_currency: 'USD' },
+  ])
+})
+
+test('une commande passe à une autre caisse ouverte', async () => {
+  pointOfSale('/salle/c1', [...cashier, 'order.transfer'], {
+    ...taking, 'GET /api/v1/pos/orders/c1 @e1': [200, fed],
+    'GET /api/v1/pos/outlets/o1/service @e1': [200, { ...serviceState, sessions: [...serviceState.sessions, { id: 's2', register_name: 'Caisse 2', mine: true }] }],
+    'POST /api/v1/pos/orders/c1/transfer @e1': [200, { ...fed, session_id: 's2', register_name: 'Caisse 2', version: 4 }],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Passer à une autre caisse' }))
+  expect(screen.getByText('Caisse actuelle : Caisse 1')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Passer la commande' }))
+  await vi.waitFor(() => expect(sentTo('/transfer')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/transfer')[0][1]?.body))).toEqual({ version: 3, session_id: 's2' })
+})
+
+test('la caisse montre les commandes à passer avant de fermer', async () => {
+  pointOfSale('/caisse', ['cash.use', 'order.view', 'order.transfer', 'bill.view'], {
+    'GET /api/v1/socle/cash-sessions/current @e1': [200, {
+      id: 's1', status: 'ouverte', register_code: 'C1', register_name: 'Caisse 1', opened_at: '2026-12-23T08:00:00Z', blind: true,
+      counts: [{ currency: 'USD', opening_float: '0', expected: null, counted: null, difference: null, denominations: [], faces: [] }], movements: [], other_methods: [],
+    }],
+    'GET /api/v1/socle/cash-sessions?status=fermee,validee @e1': [200, [
+      { id: 's0', register_code: 'C1', cashier: 'Léa Kanza', opened_at: '2026-12-22T08:00:00Z', status: 'fermee', has_difference: false, forgotten: false },
+    ]],
+    'GET /api/v1/pos/cash-sessions/s1/orders @e1': [200, {
+      orders: [{ id: 'c1', number: 1, outlet_name: 'Restaurant', table_number: '1', server_name: 'Léa Kanza', opened_at: '2026-12-23T12:00:00Z', currency: 'USD', total: '25.00' }],
+      targets: [{ id: 's2', register_name: 'Caisse 2', cashier: 'Max Ilunga' }],
+    }],
+    'POST /api/v1/pos/cash-sessions/s1/transfer @e1': [200, { count: 1 }],
+  })
+  expect(await screen.findByText('1 commande encore ouverte')).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Ventes de la caisse' }).getAttribute('href')).toBe('/rapports-de-vente/caisse/s0')
+  fireEvent.click(screen.getByRole('button', { name: 'Tout passer à cette caisse' }))
+  await vi.waitFor(() => expect(sentTo('/transfer')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/transfer')[0][1]?.body))).toEqual({ session_id: 's2' })
+})
+
+const salesReport = {
+  establishment: 'Hôtel', start: '2026-12-23', end: '2026-12-23', outlet: '', service: '', session: null,
+  sales: [{
+    currency: 'USD', bills: 3, orders: 2, covers: 4, average: '17.00', total_ht: '29.31', taxes: [{ name: 'TVA', amount: '4.69' }], total: '34.00', refunded: '15.50', net: '18.50',
+    families: [{ name: 'Plats', quantity: '5', total_ht: '29.31', total: '34.00' }], items: [{ name: 'Poulet', family: 'Plats', quantity: '2', total_ht: '21.55', total: '25.00' }],
+    servers: [{ name: 'Léa Kanza', orders: 2, covers: 4, total: '34.00', average: '17.00' }],
+  }],
+  payments: [{ method: 'Espèces', currency: 'USD', count: 3, amount: '34.00', tips: '1.00' }], tips: [{ server: 'Léa Kanza', currency: 'USD', amount: '1.00' }],
+  unpaid: [], cash: [], refunds: [],
+  cancellations: [{ at: '2026-12-23T13:05+01:00', order: 1, outlet: 'Restaurant', item: 'Poulet', quantity: 1, currency: 'USD', amount: '12.50', prepared: true, reason: 'Erreur', by: 'Léa Kanza', approved_by: 'Max Ilunga' }],
+}
+
+test('le rapport des ventes se lit par jour, puis pour un service', async () => {
+  const days = '/api/v1/pos/reports/days?from=2026-12-23&to=2026-12-23'
+  pointOfSale('/rapports-de-vente', ['pos_report.view'], {
+    'GET /api/v1/pos/reports @e1': [200, { today: '2026-12-23', outlets: [{ id: 'o1', name: 'Restaurant', services: ['Déjeuner'] }], sessions: [] }],
+    [`GET ${days} @e1`]: [200, salesReport],
+    [`GET ${days}&outlet=o1 @e1`]: [200, salesReport],
+    [`GET ${days}&outlet=o1&service=D%C3%A9jeuner @e1`]: [200, { ...salesReport, sales: [], payments: [], tips: [], cancellations: [] }],
+  })
+  const sales = await screen.findByRole('region', { name: 'Ventes en USD' })
+  expect(sales.textContent).toMatch(/Net18,50/)
+  // L'heure est celle de l'hôtel, quel que soit le fuseau de l'appareil.
+  expect(screen.getByRole('region', { name: 'Annulations' }).textContent).toMatch(/23\/12\/2026 13:05.*accord de Max Ilunga/)
+  // Un bloc vide ne s'affiche pas.
+  expect(screen.queryByRole('region', { name: 'Remboursements' })).toBeNull()
+  fireEvent.change(screen.getByLabelText('Point de vente'), { target: { value: 'o1' } })
+  fireEvent.change(await screen.findByLabelText('Service'), { target: { value: 'Déjeuner' } })
+  expect(await screen.findByText('Aucune vente réglée.')).toBeTruthy()
 })

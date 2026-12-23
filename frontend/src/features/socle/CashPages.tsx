@@ -5,6 +5,7 @@ import type { components } from '@/api/schema'
 import { Button, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
+import { PendingOrders } from '@/features/pos/PendingOrders'
 import { amount, openPdf } from './billing'
 import { ExportPanel } from './ExportPanel'
 
@@ -75,6 +76,7 @@ const MOVES = ['depot', 'retrait', 'depense'] as const
 
 function SessionSheet({ session }: { session: Session }) {
   const { t } = useTranslation()
+  const { canHere } = useOrganisation()
   const [key, setKey] = useState(() => crypto.randomUUID())
   const path = `socle/cash-sessions/${session.id}`
   const move = useOrgMutation<Session, Record<string, string>>(
@@ -118,6 +120,8 @@ function SessionSheet({ session }: { session: Session }) {
               <Field name="reference" label={t('cash.receiptRef')} />
             </Form>
           </section>
+          {/* Le point de vente bloque la clôture tant que des commandes attendent ici. */}
+          {canHere('order.view') && <PendingOrders sessionId={session.id} />}
           <Button variant="primary" onClick={() => { if (window.confirm(t('cash.confirmClosing'))) closing.mutate() }}>{t('cash.startClosing')}</Button>
           <ErrorMessage error={closing.error} />
         </>
@@ -254,6 +258,8 @@ function Movements({ session }: { session: Session }) {
 
 function RecentSessions({ status, title }: { status: string; title: string }) {
   const { t } = useTranslation()
+  const { canHere } = useOrganisation()
+  const sells = canHere('bill.view') || canHere('pos_report.view')
   const list = useHereQuery<SessionRow[]>(`socle/cash-sessions?status=${status}`)
   if (!list.data?.length) return null
   return (
@@ -266,6 +272,7 @@ function RecentSessions({ status, title }: { status: string; title: string }) {
             {s.has_difference && ` · ${t('cash.withDifference')}`}
           </span>
           <ReportButton id={s.id} />
+          {sells && <Link className="underline" to={`/rapports-de-vente/caisse/${s.id}`}>{t('cash.salesReport')}</Link>}
         </div>
       ))}
     </section>

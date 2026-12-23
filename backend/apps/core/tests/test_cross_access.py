@@ -110,7 +110,7 @@ def _pos(kind):
                 pin = Pin(membership=tenant.membership, pin_hash="x", set_at=timezone.now())
                 pin.save()
                 return [pin.pk]
-            if kind in ("order", "line", "ticket", "bill"):
+            if kind in ("order", "line", "ticket", "bill", "session", "closed"):
                 import uuid
 
                 from apps.pos.services import bills, orders, preparation
@@ -121,6 +121,11 @@ def _pos(kind):
                     code="BAR", name="Bar", kind="bar", register_ids=[drawer.pk], **here
                 )
                 session = cash.open(drawer.pk, user_id=tenant.user.pk)
+                if kind == "closed":
+                    cash.start_closing(session.pk, user_id=tenant.user.pk)
+                    cash.close(session.pk, user_id=tenant.user.pk, counted={"USD": 0})
+                if kind in ("session", "closed"):
+                    return [session.pk]
                 actor = orders.Actor(user_id=tenant.user.pk, sees_all=True)
                 order = orders.open_order(
                     outlet_id=outlet.pk, actor=actor, key="x", session_id=session.pk, **here
@@ -648,6 +653,19 @@ CLIENT_ROUTES = {
     "pos-order-list": (None, {"post": None}),
     "pos-order": (_pos("order"), {"get": None, "patch": {"version": 1, "covers": 2}}),
     "pos-order-cancel": (_pos("order"), {"post": {"version": 1}}),
+    "pos-order-transfer": (
+        _pos("order"),
+        {"post": {"version": 1, "session_id": str(uuid4())}},
+    ),
+    "pos-session-orders": (_pos("session"), {"get": None}),
+    "pos-session-transfer": (_pos("session"), {"post": {"session_id": str(uuid4())}}),
+    "pos-report-days": (None, {"get": None}),
+    "pos-report-days-pdf": (None, {"get": None}),
+    "pos-report-days-export": (None, {"get": None}),
+    "pos-report-index": (None, {"get": None}),
+    "pos-report-session": (_pos("closed"), {"get": None}),
+    "pos-report-session-pdf": (_pos("closed"), {"get": None}),
+    "pos-report-session-export": (_pos("closed"), {"get": None}),
     "pos-line-list": (
         _pos("order"),
         {"post": {"operation_id": str(uuid4()), "item_id": str(uuid4())}},

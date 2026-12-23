@@ -31,6 +31,7 @@ ALLOWED = {
     "order.cancel",
     "order.view_all",
     "order.set_price",
+    "order.transfer",
     "preparation.execute",
     "bill.view",
     "bill.create",

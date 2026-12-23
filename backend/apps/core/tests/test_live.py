@@ -193,6 +193,7 @@ def test_fiscal_numbering_is_frozen_once_used(alpha):
 
 def test_operating_date_uses_the_cutover_hour(alpha):
     hotel = alpha.establishment
+    hotel.timezone, hotel.cutover_time = "Africa/Kinshasa", datetime.time(6)
     kinshasa = ZoneInfo("Africa/Kinshasa")
     early = datetime.datetime(2026, 3, 2, 2, 0, tzinfo=kinshasa)
     late = datetime.datetime(2026, 3, 2, 7, 0, tzinfo=kinshasa)

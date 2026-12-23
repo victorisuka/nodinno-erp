@@ -59,10 +59,14 @@ MANIFEST = Manifest(
         *declare(POS, ESTABLISHMENT, "preparation", "execute"),
         # Lot V-L4 : additions, encaissement et remboursement (section 6).
         *declare(POS, ESTABLISHMENT, "bill", "view create settle refund", ("refund",)),
+        # Lot V-L5 : fin de service et rapports (section 8).
+        *declare(POS, ESTABLISHMENT, "order", "transfer"),
+        *declare(POS, ESTABLISHMENT, "pos_report", "view"),
     ),
     menus=(
         Menu("menu.pos.floor", "/salle", "order.view", 10),
         Menu("menu.pos.bills", "/additions", "bill.view", 12),
+        Menu("menu.pos.reports", "/rapports-de-vente", "pos_report.view", 30),
         Menu("menu.pos.preparation", "/preparation", "preparation.execute", 15),
         Menu("menu.pos.menu", "/carte", "menu_item.view", 20),
         Menu("menu.pos.availability", "/articles-epuises", "menu_item.set_availability", 21),

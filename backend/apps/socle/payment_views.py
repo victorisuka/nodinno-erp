@@ -97,6 +97,7 @@ class PaymentRowSerializer(serializers.ModelSerializer):
     method_name = serializers.CharField(source="method.name")
     method_kind = serializers.CharField(source="method.kind")
     amount = serializers.SerializerMethodField()
+    tip = serializers.SerializerMethodField()
     available = serializers.SerializerMethodField()
 
     class Meta:
@@ -111,6 +112,7 @@ class PaymentRowSerializer(serializers.ModelSerializer):
             "method_name",
             "method_kind",
             "amount",
+            "tip",
             "currency",
             "available",
             "received_at",
@@ -121,6 +123,9 @@ class PaymentRowSerializer(serializers.ModelSerializer):
 
     def get_amount(self, payment) -> str:
         return text(payment.amount, payment.currency)
+
+    def get_tip(self, payment) -> str:
+        return text(payment.tip, payment.currency)
 
     def get_available(self, payment) -> str:
         return text(payments.available(payment), payment.currency)

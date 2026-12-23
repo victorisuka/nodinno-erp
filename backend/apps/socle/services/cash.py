@@ -9,7 +9,7 @@ import datetime
 from decimal import Decimal
 
 from django.db import IntegrityError, transaction
-from django.db.models import Sum
+from django.db.models import F, Sum
 from django.utils import timezone
 
 from apps.core.errors_identity import Refused
@@ -30,6 +30,12 @@ FACES = {
     "CDF": ["20000", "10000", "5000", "1000", "500", "200", "100", "50"],
     "EUR": ["500", "200", "100", "50", "20", "10", "5", "2", "1"],
 }
+
+
+# Contrôles des modules avant la clôture d'une session, et copies qu'ils gardent à sa validation.
+# Chacun reçoit la session verrouillée ; un contrôle lève `Refused` pour l'empêcher.
+CLOSING_CHECKS: list = []
+VALIDATION_HANDLERS: list = []
 
 
 # Caisses.
@@ -273,7 +279,7 @@ def other_methods(session) -> list[dict]:
         .exclude(method__kind="especes")
         .exclude(status__in=[Payment.Status.RECORDED, Payment.Status.REVERSED])
         .values("method__name", "currency")
-        .annotate(total=Sum("amount"))
+        .annotate(total=Sum(F("amount") + F("tip")))
         .order_by("method__name")
     )
     return [
@@ -298,6 +304,8 @@ def start_closing(session_id, *, user_id, forced=False) -> CashSession:
             raise Refused(
                 "Seul le caissier de la session peut la clôturer.", code="SESSION_D_UN_AUTRE"
             )
+        for check in CLOSING_CHECKS:
+            check(session)
         session.status = Status.CLOSING
         session.closing_at = timezone.now()
         session.save()
@@ -428,6 +436,8 @@ def validate(session_id, *, user_id, note="") -> CashSession:
             before={"status": Status.CLOSED},
             after={"status": Status.VALIDATED, "note": session.validation_note},
         )
+        for handler in VALIDATION_HANDLERS:
+            handler(session)
         events.emit("cash_session.validated", payload={"session_id": str(session.pk)})
         published.cash_session_validated(session)
     return session

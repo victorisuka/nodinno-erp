@@ -132,6 +132,7 @@ def _payment(payment) -> dict:
         "method_kind": method.kind,
         "accounting_account": method.accounting_account,
         "amount": _amount(payment.amount, payment.currency),
+        "tip": _amount(payment.tip, payment.currency),
         "currency": payment.currency,
         "main_currency": payment.main_currency,
         "exchange_rate": str(payment.exchange_rate),

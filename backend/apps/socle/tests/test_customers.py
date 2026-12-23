@@ -224,7 +224,7 @@ def test_unmodified_template_roles_are_refreshed(alpha):
     assert "customer.create" in roles.rights.role_permissions(reception)
     role.refresh_from_db()
     assert role.template_version == 1  # Modifié par le client : jamais touché.
-    assert catalogue.TEMPLATE_VERSION == 23
+    assert catalogue.TEMPLATE_VERSION == 24
 
 
 def headers(tenant):

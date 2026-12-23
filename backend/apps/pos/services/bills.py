@@ -355,6 +355,7 @@ def _pay(bill, invoice, customer_id, position, row) -> None:
         origin_id=bill.pk,
         allocations=[{"invoice_id": invoice.pk, "amount": None}],
         tendered=row.get("tendered"),
+        tip=row.get("tip") or 0,
         change_currency=row.get("change_currency") or None,
     )
     if payments.available(payment) > 0:
@@ -441,7 +442,8 @@ def settle(
         if bill.status == Status.CANCELLED:
             raise VersionConflict  # La commande a changé : l'écran relit la nouvelle addition.
         _unsent(order)
-        session = _own_session(order, actor.user_id)
+        # Verrouillée : sa clôture, et le rapport figé ensuite, attendent cette addition.
+        session = orders.held_open(_own_session(order, actor.user_id))
         invoice = customer = None
         rest = ZERO
         if bill.total == 0:
@@ -613,6 +615,8 @@ def refund(
             restock=restock,
             created_by_id=actor.user_id,
             idempotency_key=key,
+            business_date=today(bill.establishment_id),
+            session=cash.current(bill.establishment_id, actor.user_id),
         )
         if give_back:
             for row in released:
@@ -709,6 +713,7 @@ def _paid(payment: Payment) -> dict:
         "method_name": payment.method.name,
         "kind": payment.method.kind,
         "amount": payment.amount,
+        "tip": payment.tip,
         "currency": payment.currency,
         "reference": payment.reference,
         "tendered": payment.details.get("tendered"),

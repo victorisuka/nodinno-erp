@@ -26,6 +26,7 @@ class BillPaymentSerializer(serializers.Serializer):
     method_name = serializers.CharField()
     kind = serializers.ChoiceField(choices=PaymentMethod.Kind.choices)
     amount = serializers.DecimalField(**MONEY)
+    tip = serializers.DecimalField(**MONEY)  # En plus du montant.
     currency = serializers.CharField()
     reference = serializers.CharField()
     # Espèces : ce que le client a donné, et la monnaie rendue.
@@ -160,6 +161,10 @@ class BillPaymentInput(serializers.Serializer):
     # Dans la devise du moyen ; absent : tout ce qui reste.
     amount = serializers.DecimalField(
         max_digits=18, decimal_places=4, required=False, allow_null=True
+    )
+    # En plus du montant, dans la même devise.
+    tip = serializers.DecimalField(
+        max_digits=18, decimal_places=4, min_value=0, required=False, allow_null=True
     )
     reference = serializers.CharField(max_length=100, required=False, allow_blank=True)
     comment = serializers.CharField(max_length=300, required=False, allow_blank=True)

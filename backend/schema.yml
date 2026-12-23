@@ -8127,6 +8127,84 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/v1/pos/cash-sessions/{id}/orders:
+    get:
+      operationId: pos_cash_sessions_orders_retrieve
+      description: 'Commandes encore ouvertes sur une caisse : elles empêchent sa
+        clôture (RG-SRV-02).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PendingOrders'
+          description: ''
+  /api/v1/pos/cash-sessions/{id}/transfer:
+    post:
+      operationId: pos_cash_sessions_transfer_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionTransferInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SessionTransferInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SessionTransferInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transferred'
+          description: ''
   /api/v1/pos/categories:
     get:
       operationId: pos_categories_list
@@ -9283,6 +9361,51 @@ paths:
               schema:
                 $ref: '#/components/schemas/PosOrder'
           description: ''
+  /api/v1/pos/orders/{id}/transfer:
+    post:
+      operationId: pos_orders_transfer_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderTransferInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderTransferInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderTransferInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
   /api/v1/pos/outlets:
     get:
       operationId: pos_outlets_list
@@ -9930,6 +10053,270 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/pos/reports:
+    get:
+      operationId: pos_reports_retrieve
+      description: Ce que l'écran des rapports propose de choisir.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportIndex'
+          description: ''
+  /api/v1/pos/reports/days:
+    get:
+      operationId: pos_reports_days_retrieve
+      description: Un jour ou une période, pour l'établissement, un point de vente
+        ou un de ses services.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: outlet
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: service
+        schema:
+          type: string
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosReport'
+          description: ''
+  /api/v1/pos/reports/days/export:
+    get:
+      operationId: pos_reports_days_export_retrieve
+      description: Un jour ou une période, pour l'établissement, un point de vente
+        ou un de ses services.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: outlet
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: service
+        schema:
+          type: string
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/pos/reports/days/pdf:
+    get:
+      operationId: pos_reports_days_pdf_retrieve
+      description: Un jour ou une période, pour l'établissement, un point de vente
+        ou un de ses services.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: outlet
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: service
+        schema:
+          type: string
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/pos/reports/sessions/{id}:
+    get:
+      operationId: pos_reports_sessions_retrieve
+      description: '`pos_report.view`, ou sa propre caisse avec `cash.use`.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosReport'
+          description: ''
+  /api/v1/pos/reports/sessions/{id}/export:
+    get:
+      operationId: pos_reports_sessions_export_retrieve
+      description: '`pos_report.view`, ou sa propre caisse avec `cash.use`.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/pos/reports/sessions/{id}/pdf:
+    get:
+      operationId: pos_reports_sessions_pdf_retrieve
+      description: '`pos_report.view`, ou sa propre caisse avec `cash.use`.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/pos/setup:
     get:
       operationId: pos_setup_retrieve
@@ -17100,6 +17487,9 @@ components:
         amount:
           type: string
           format: decimal
+        tip:
+          type: string
+          format: decimal
         currency:
           type: string
         reference:
@@ -17123,6 +17513,7 @@ components:
       - method_name
       - reference
       - tendered
+      - tip
     BillPaymentInput:
       type: object
       properties:
@@ -17130,6 +17521,11 @@ components:
           type: string
           format: uuid
         amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        tip:
           type: string
           format: decimal
           pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
@@ -22072,6 +22468,18 @@ components:
       - number
       - sent_at
       - station_name
+    OrderTransferInput:
+      type: object
+      properties:
+        session_id:
+          type: string
+          format: uuid
+          description: Caisse ouverte qui reprend
+        version:
+          type: integer
+      required:
+      - session_id
+      - version
     Organisation:
       type: object
       properties:
@@ -23217,6 +23625,9 @@ components:
         amount:
           type: string
           readOnly: true
+        tip:
+          type: string
+          readOnly: true
         currency:
           type: string
           maxLength: 3
@@ -23289,6 +23700,7 @@ components:
       - received_at
       - refunded
       - status
+      - tip
     PaymentDetails:
       type: object
       properties:
@@ -23478,6 +23890,9 @@ components:
         amount:
           type: string
           readOnly: true
+        tip:
+          type: string
+          readOnly: true
         currency:
           type: string
           maxLength: 3
@@ -23509,6 +23924,7 @@ components:
       - number
       - received_at
       - status
+      - tip
     PaymentStatusEnum:
       enum:
       - saisi
@@ -23547,6 +23963,58 @@ components:
         * `aucune` - None
         * `pourcentage` - Percent
         * `nuits` - Nights
+    PendingOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        outlet_name:
+          type: string
+        table_number:
+          type: string
+          nullable: true
+          readOnly: true
+        server_name:
+          type: string
+          readOnly: true
+        opened_at:
+          type: string
+          format: date-time
+        currency:
+          type: string
+          maxLength: 3
+        total:
+          type: string
+          readOnly: true
+      required:
+      - currency
+      - id
+      - number
+      - opened_at
+      - outlet_name
+      - server_name
+      - table_number
+      - total
+    PendingOrders:
+      type: object
+      properties:
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/PendingOrder'
+        targets:
+          type: array
+          items:
+            $ref: '#/components/schemas/TargetSession'
+      required:
+      - orders
+      - targets
     Period:
       type: object
       properties:
@@ -24281,6 +24749,10 @@ components:
           type: string
           nullable: true
           readOnly: true
+        session_id:
+          type: string
+          format: uuid
+          readOnly: true
         register_name:
           type: string
         server_name:
@@ -24354,6 +24826,7 @@ components:
       - prices_include_tax
       - register_name
       - server_name
+      - session_id
       - subtotal
       - table_number
       - tax
@@ -24443,6 +24916,67 @@ components:
         * `ouverte` - Open
         * `cloturee` - Closed
         * `annulee` - Cancelled
+    PosReport:
+      type: object
+      properties:
+        establishment:
+          type: string
+        start:
+          type: string
+          nullable: true
+        end:
+          type: string
+          nullable: true
+        outlet:
+          type: string
+        service:
+          type: string
+        session:
+          allOf:
+          - $ref: '#/components/schemas/ReportSession'
+          nullable: true
+        sales:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportSales'
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportPayment'
+        tips:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportTip'
+        unpaid:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportUnpaid'
+        cancellations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportCancellation'
+        refunds:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportRefund'
+        cash:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportCash'
+      required:
+      - cancellations
+      - cash
+      - end
+      - establishment
+      - outlet
+      - payments
+      - refunds
+      - sales
+      - service
+      - session
+      - start
+      - tips
+      - unpaid
     PosSetup:
       type: object
       properties:
@@ -25159,6 +25693,382 @@ components:
         * `envoye` - Sent
         * `echec` - Failed
         * `remise` - Handed
+    ReportCancellation:
+      type: object
+      properties:
+        at:
+          type: string
+        order:
+          type: integer
+        outlet:
+          type: string
+        item:
+          type: string
+        quantity:
+          type: integer
+        currency:
+          type: string
+        amount:
+          type: string
+          format: decimal
+        prepared:
+          type: boolean
+        reason:
+          type: string
+        by:
+          type: string
+        approved_by:
+          type: string
+      required:
+      - amount
+      - approved_by
+      - at
+      - by
+      - currency
+      - item
+      - order
+      - outlet
+      - prepared
+      - quantity
+      - reason
+    ReportCash:
+      type: object
+      properties:
+        currency:
+          type: string
+        opening:
+          type: string
+          format: decimal
+        expected:
+          type: string
+          format: decimal
+        counted:
+          type: string
+          format: decimal
+        difference:
+          type: string
+          format: decimal
+      required:
+      - counted
+      - currency
+      - difference
+      - expected
+      - opening
+    ReportFamily:
+      type: object
+      properties:
+        name:
+          type: string
+        quantity:
+          type: string
+        total_ht:
+          type: string
+          format: decimal
+        total:
+          type: string
+          format: decimal
+      required:
+      - name
+      - quantity
+      - total
+      - total_ht
+    ReportIndex:
+      type: object
+      properties:
+        today:
+          type: string
+          format: date
+          description: Journée d'exploitation en cours
+        outlets:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportOutlet'
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportSessionRow'
+      required:
+      - outlets
+      - sessions
+      - today
+    ReportItem:
+      type: object
+      properties:
+        name:
+          type: string
+        quantity:
+          type: string
+        total_ht:
+          type: string
+          format: decimal
+        total:
+          type: string
+          format: decimal
+        family:
+          type: string
+      required:
+      - family
+      - name
+      - quantity
+      - total
+      - total_ht
+    ReportOutlet:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        services:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - id
+      - name
+      - services
+    ReportPayment:
+      type: object
+      properties:
+        method:
+          type: string
+        currency:
+          type: string
+        count:
+          type: integer
+        amount:
+          type: string
+          format: decimal
+        tips:
+          type: string
+          format: decimal
+      required:
+      - amount
+      - count
+      - currency
+      - method
+      - tips
+    ReportRefund:
+      type: object
+      properties:
+        at:
+          type: string
+        order:
+          type: integer
+        invoice:
+          type: string
+        credit_note:
+          type: string
+        currency:
+          type: string
+        amount:
+          type: string
+          format: decimal
+        given_back:
+          type: boolean
+        reason:
+          type: string
+        by:
+          type: string
+      required:
+      - amount
+      - at
+      - by
+      - credit_note
+      - currency
+      - given_back
+      - invoice
+      - order
+      - reason
+    ReportSales:
+      type: object
+      properties:
+        currency:
+          type: string
+        bills:
+          type: integer
+        orders:
+          type: integer
+        covers:
+          type: integer
+        average:
+          type: string
+          format: decimal
+          nullable: true
+        total_ht:
+          type: string
+          format: decimal
+        taxes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportTax'
+        total:
+          type: string
+          format: decimal
+        refunded:
+          type: string
+          format: decimal
+        net:
+          type: string
+          format: decimal
+        families:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportFamily'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportItem'
+        servers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportServer'
+      required:
+      - average
+      - bills
+      - covers
+      - currency
+      - families
+      - items
+      - net
+      - orders
+      - refunded
+      - servers
+      - taxes
+      - total
+      - total_ht
+    ReportServer:
+      type: object
+      properties:
+        name:
+          type: string
+        orders:
+          type: integer
+        covers:
+          type: integer
+        total:
+          type: string
+          format: decimal
+        average:
+          type: string
+          format: decimal
+          nullable: true
+      required:
+      - average
+      - covers
+      - name
+      - orders
+      - total
+    ReportSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        register:
+          type: string
+        cashier:
+          type: string
+        opened_at:
+          type: string
+        closed_at:
+          type: string
+        validated_at:
+          type: string
+          nullable: true
+        validated_by:
+          type: string
+        reason:
+          type: string
+      required:
+      - cashier
+      - closed_at
+      - id
+      - opened_at
+      - reason
+      - register
+      - validated_at
+      - validated_by
+    ReportSessionRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        register:
+          type: string
+        cashier:
+          type: string
+          readOnly: true
+        opened_at:
+          type: string
+          format: date-time
+        closed_at:
+          type: string
+          format: date-time
+        validated:
+          type: boolean
+          readOnly: true
+      required:
+      - cashier
+      - closed_at
+      - id
+      - opened_at
+      - register
+      - validated
+    ReportTax:
+      type: object
+      properties:
+        name:
+          type: string
+        amount:
+          type: string
+          format: decimal
+      required:
+      - amount
+      - name
+    ReportTip:
+      type: object
+      properties:
+        server:
+          type: string
+        currency:
+          type: string
+        amount:
+          type: string
+          format: decimal
+      required:
+      - amount
+      - currency
+      - server
+    ReportUnpaid:
+      type: object
+      properties:
+        order:
+          type: integer
+        invoice:
+          type: string
+        customer:
+          type: string
+        currency:
+          type: string
+        amount:
+          type: string
+          format: decimal
+        reason:
+          type: string
+        by:
+          type: string
+      required:
+      - amount
+      - by
+      - currency
+      - customer
+      - invoice
+      - order
+      - reason
     RequestEnum:
       enum:
       - a_nettoyer
@@ -26736,6 +27646,15 @@ components:
       - ip_address
       - last_seen_at
       - user_agent
+    SessionTransferInput:
+      type: object
+      properties:
+        session_id:
+          type: string
+          format: uuid
+          description: Caisse ouverte qui reprend
+      required:
+      - session_id
     Setting:
       type: object
       properties:
@@ -27603,6 +28522,21 @@ components:
       description: |-
         * `lecture` - lecture
         * `ecriture` - ecriture
+    TargetSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        register_name:
+          type: string
+        cashier:
+          type: string
+          readOnly: true
+      required:
+      - cashier
+      - id
+      - register_name
     Task:
       type: object
       properties:
@@ -28230,6 +29164,13 @@ components:
           default: false
       required:
       - folio_id
+    Transferred:
+      type: object
+      properties:
+        count:
+          type: integer
+      required:
+      - count
     TypeEnum:
       enum:
       - hotel
