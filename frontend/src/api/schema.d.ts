@@ -612,6 +612,190 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inventory/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["inventory_counts_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["inventory_counts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/counts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["inventory_counts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/counts/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["inventory_counts_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/counts/{id}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["inventory_counts_lines_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/counts/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["inventory_counts_reopen_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/counts/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["inventory_counts_submit_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/counts/{id}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["inventory_counts_validate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/inventory/items": {
         parameters: {
             query?: never;
@@ -9768,6 +9952,89 @@ export interface components {
             /** @default false */
             accept_over_limit: boolean;
         };
+        CountCancelInput: {
+            reason: string;
+        };
+        CountInput: {
+            /** Format: uuid */
+            warehouse_id: string;
+        };
+        CountLine: {
+            /** Format: uuid */
+            item_id: string;
+            code: string;
+            name: string;
+            family: string;
+            unit: components["schemas"]["StockUnitEnum"];
+            purchase_unit: string;
+            /** Format: decimal */
+            purchase_factor: string | null;
+            /** Format: decimal */
+            counted: string | null;
+            note: string;
+            counted_by: string | null;
+            /** Format: decimal */
+            expected: string | null;
+            /** Format: decimal */
+            gap: string | null;
+            value: string | null;
+        };
+        CountLineInput: {
+            /** Format: uuid */
+            item_id: string;
+            /** Format: decimal */
+            counted: string | null;
+            note?: string;
+        };
+        CountLinesInput: {
+            lines: components["schemas"]["CountLineInput"][];
+        };
+        CountRow: {
+            /** Format: uuid */
+            readonly id: string;
+            number: number;
+            status?: components["schemas"]["StockCountStatusEnum"];
+            /** Format: uuid */
+            readonly warehouse_id: string;
+            warehouse_name: string;
+            /** Format: date-time */
+            readonly opened_at: string;
+            readonly opened_by: string | null;
+            /** Format: date-time */
+            submitted_at?: string | null;
+            readonly submitted_by: string | null;
+            /** Format: date-time */
+            closed_at?: string | null;
+            readonly closed_by: string | null;
+            reason?: string;
+            version?: number;
+        };
+        CountSheet: {
+            /** Format: uuid */
+            readonly id: string;
+            number: number;
+            status?: components["schemas"]["StockCountStatusEnum"];
+            /** Format: uuid */
+            readonly warehouse_id: string;
+            warehouse_name: string;
+            /** Format: date-time */
+            readonly opened_at: string;
+            readonly opened_by: string | null;
+            /** Format: date-time */
+            submitted_at?: string | null;
+            readonly submitted_by: string | null;
+            /** Format: date-time */
+            closed_at?: string | null;
+            readonly closed_by: string | null;
+            reason?: string;
+            version?: number;
+            lines: components["schemas"]["CountLine"][];
+            currency: string;
+            waiting: number;
+        };
+        CountVersionInput: {
+            version: number;
+        };
         Credit: {
             /** Format: uuid */
             payment_id: string;
@@ -13863,6 +14130,14 @@ export interface components {
             code: string;
             done: boolean;
         };
+        /**
+         * @description * `ouvert` - Open
+         *     * `a_valider` - Submitted
+         *     * `valide` - Validated
+         *     * `annule` - Cancelled
+         * @enum {string}
+         */
+        StockCountStatusEnum: "ouvert" | "a_valider" | "valide" | "annule";
         StockItem: {
             /** Format: uuid */
             readonly id: string;
@@ -13955,9 +14230,10 @@ export interface components {
          *     * `transfert` - Transfer
          *     * `vente` - Sale
          *     * `retour` - Return
+         *     * `inventaire` - Count
          * @enum {string}
          */
-        StockMovementKindEnum: "entree" | "sortie" | "perte" | "transfert" | "vente" | "retour";
+        StockMovementKindEnum: "entree" | "sortie" | "perte" | "transfert" | "vente" | "retour" | "inventaire";
         /**
          * @description * `kg` - Kilogram
          *     * `g` - Gram
@@ -15424,6 +15700,226 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    inventory_counts_list: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountRow"][];
+                };
+            };
+        };
+    };
+    inventory_counts_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CountInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CountInput"];
+                "multipart/form-data": components["schemas"]["CountInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountSheet"];
+                };
+            };
+        };
+    };
+    inventory_counts_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountSheet"];
+                };
+            };
+        };
+    };
+    inventory_counts_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CountCancelInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CountCancelInput"];
+                "multipart/form-data": components["schemas"]["CountCancelInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountSheet"];
+                };
+            };
+        };
+    };
+    inventory_counts_lines_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CountLinesInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CountLinesInput"];
+                "multipart/form-data": components["schemas"]["CountLinesInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountSheet"];
+                };
+            };
+        };
+    };
+    inventory_counts_reopen_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CountVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CountVersionInput"];
+                "multipart/form-data": components["schemas"]["CountVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountSheet"];
+                };
+            };
+        };
+    };
+    inventory_counts_submit_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountSheet"];
+                };
+            };
+        };
+    };
+    inventory_counts_validate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CountVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CountVersionInput"];
+                "multipart/form-data": components["schemas"]["CountVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountSheet"];
                 };
             };
         };

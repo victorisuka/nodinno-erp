@@ -128,6 +128,8 @@ class StockMovement(TenantModel):
         # Demandés par un autre module, sans geste du magasinier (EF-INV-08).
         SALE = "vente"
         RETURN = "retour"
+        # Écart constaté par un inventaire physique (EF-INV-06).
+        COUNT = "inventaire"
 
     establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
     item = models.ForeignKey(StockItem, on_delete=models.PROTECT, related_name="movements")
@@ -175,3 +177,105 @@ class StockMovement(TenantModel):
 
     def __str__(self):
         return f"{self.kind} {self.quantity}"
+
+
+class StockCount(TenantModel):
+    """Inventaire physique d'un dépôt (EF-INV-06). Tant qu'il est ouvert, les mouvements du dépôt
+    attendent (RG-INV-04) ; validé ou annulé, il ne change plus, en base aussi."""
+
+    class Status(models.TextChoices):
+        OPEN = "ouvert"
+        SUBMITTED = "a_valider"
+        VALIDATED = "valide"
+        CANCELLED = "annule"
+
+    ONGOING = (Status.OPEN, Status.SUBMITTED)
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    warehouse = models.ForeignKey(Warehouse, on_delete=models.PROTECT, related_name="counts")
+    number = models.PositiveIntegerField()
+    status = models.CharField(max_length=20, choices=Status, default=Status.OPEN)
+    opened_at = models.DateTimeField(auto_now_add=True)
+    opened_by = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    submitted_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    closed_at = models.DateTimeField(null=True, blank=True)
+    closed_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    reason = models.CharField(max_length=300, blank=True)  # De l'annulation.
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("stockcount"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "number"], name="inventory_count_number"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "warehouse"],
+                condition=models.Q(status__in=["ouvert", "a_valider"]),
+                name="inventory_count_ongoing",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Inventaire n° {self.number}"
+
+
+class StockCountLine(TenantModel):
+    """Article d'un inventaire : ce que le stock annonçait, ce qui a été trouvé."""
+
+    count = models.ForeignKey(StockCount, on_delete=models.PROTECT, related_name="lines")
+    item = models.ForeignKey(StockItem, on_delete=models.PROTECT, related_name="+")
+    expected = models.DecimalField(max_digits=18, decimal_places=6)
+    # Vide : pas compté, sa quantité ne changera pas. Zéro : compté, il n'y en a plus.
+    counted = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    note = models.CharField(max_length=200, blank=True)
+    counted_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    counted_at = models.DateTimeField(null=True, blank=True)
+    # Coût moyen à la validation : la valeur de l'écart ne bouge plus ensuite.
+    unit_cost = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "count", "item"], name="inventory_count_line"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(counted__isnull=True) | models.Q(counted__gte=0),
+                name="inventory_count_counted",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.item_id} : {self.counted}"
+
+
+class PendingSettlement(TenantModel):
+    """Vente arrivée pendant l'inventaire de son dépôt : elle sort du stock à la clôture de
+    l'inventaire. Une ligne par source, avec sa dernière demande."""
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    source_type = models.CharField(max_length=30)
+    source_id = models.UUIDField()
+    kind = models.CharField(max_length=20, choices=StockMovement.Kind)
+    reason = models.CharField(max_length=300, blank=True)
+    occurred_at = models.DateTimeField(null=True, blank=True)
+    # {article: [dépôt ou null, quantité en texte]}
+    wanted = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "source_type", "source_id"], name="inventory_pending_once"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.source_type} {self.source_id}"

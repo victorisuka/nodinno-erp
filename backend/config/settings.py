@@ -270,6 +270,7 @@ SPECTACULAR_SETTINGS = {
         "PosCourseEnum": "apps.pos.models.OrderLine.Course",
         "PosTicketStatusEnum": "apps.pos.models.PreparationTicket.Status",
         "StockUnitEnum": "apps.inventory.models.Unit",
+        "StockCountStatusEnum": "apps.inventory.models.StockCount.Status",
         "StockMovementKindEnum": "apps.inventory.models.StockMovement.Kind",
         "BookingSourceCategoryEnum": "apps.pms.models.BookingSource.Category",
     },

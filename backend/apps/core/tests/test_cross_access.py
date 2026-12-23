@@ -103,6 +103,10 @@ def _stock(kind):
             item = items.create(code="RIZ", name="Riz", unit="kg", **here)
             if kind == "item":
                 return [item.pk]
+            if kind == "count":
+                from apps.inventory.services import counts
+
+                return [counts.open_count(warehouse_id=place.pk, **here).pk]
             (row,) = movements.record(
                 operation_id=uuid4(),
                 kind="entree",
@@ -765,6 +769,13 @@ CLIENT_ROUTES = {
     "inventory-warehouse-reactivate": (_stock("warehouse"), {"post": {}}),
     "inventory-movement-list": (None, {"get": None, "post": None}),
     "inventory-movement-reverse": (_stock("movement"), {"post": {"reason": "x"}}),
+    "inventory-count-list": (None, {"get": None, "post": None}),
+    "inventory-count": (_stock("count"), {"get": None}),
+    "inventory-count-lines": (_stock("count"), {"put": {"lines": []}}),
+    "inventory-count-submit": (_stock("count"), {"post": {}}),
+    "inventory-count-reopen": (_stock("count"), {"post": {"version": 1}}),
+    "inventory-count-validate": (_stock("count"), {"post": {"version": 1}}),
+    "inventory-count-cancel": (_stock("count"), {"post": {"reason": "x"}}),
     "pos-recipe-list": (None, {"get": None}),
     "pos-item-recipe": (_pos("item"), {"put": {"version": 1, "lines": []}}),
     "pos-option-recipe": (_pos("option"), {"put": {"version": 1, "lines": []}}),

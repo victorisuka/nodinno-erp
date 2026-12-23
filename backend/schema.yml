@@ -1107,6 +1107,371 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/v1/inventory/counts:
+    get:
+      operationId: inventory_counts_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+      tags:
+      - inventory
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CountRow'
+          description: ''
+    post:
+      operationId: inventory_counts_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CountInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CountInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CountInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountSheet'
+          description: ''
+  /api/v1/inventory/counts/{id}:
+    get:
+      operationId: inventory_counts_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - inventory
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountSheet'
+          description: ''
+  /api/v1/inventory/counts/{id}/cancel:
+    post:
+      operationId: inventory_counts_cancel_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CountCancelInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CountCancelInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CountCancelInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountSheet'
+          description: ''
+  /api/v1/inventory/counts/{id}/lines:
+    put:
+      operationId: inventory_counts_lines_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CountLinesInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CountLinesInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CountLinesInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountSheet'
+          description: ''
+  /api/v1/inventory/counts/{id}/reopen:
+    post:
+      operationId: inventory_counts_reopen_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CountVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CountVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CountVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountSheet'
+          description: ''
+  /api/v1/inventory/counts/{id}/submit:
+    post:
+      operationId: inventory_counts_submit_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - inventory
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountSheet'
+          description: ''
+  /api/v1/inventory/counts/{id}/validate:
+    post:
+      operationId: inventory_counts_validate_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CountVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CountVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CountVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountSheet'
+          description: ''
   /api/v1/inventory/items:
     get:
       operationId: inventory_items_retrieve
@@ -21536,6 +21901,242 @@ components:
       required:
       - plan_id
       - source_id
+    CountCancelInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
+    CountInput:
+      type: object
+      properties:
+        warehouse_id:
+          type: string
+          format: uuid
+      required:
+      - warehouse_id
+    CountLine:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        family:
+          type: string
+        unit:
+          $ref: '#/components/schemas/StockUnitEnum'
+        purchase_unit:
+          type: string
+        purchase_factor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        counted:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        note:
+          type: string
+        counted_by:
+          type: string
+          nullable: true
+        expected:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        gap:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        value:
+          type: string
+          nullable: true
+      required:
+      - code
+      - counted
+      - counted_by
+      - expected
+      - family
+      - gap
+      - item_id
+      - name
+      - note
+      - purchase_factor
+      - purchase_unit
+      - unit
+      - value
+    CountLineInput:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        counted:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        note:
+          type: string
+          maxLength: 200
+      required:
+      - counted
+      - item_id
+    CountLinesInput:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CountLineInput'
+      required:
+      - lines
+    CountRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/StockCountStatusEnum'
+        warehouse_id:
+          type: string
+          format: uuid
+          readOnly: true
+        warehouse_name:
+          type: string
+        opened_at:
+          type: string
+          format: date-time
+          readOnly: true
+        opened_by:
+          type: string
+          nullable: true
+          readOnly: true
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        submitted_by:
+          type: string
+          nullable: true
+          readOnly: true
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        closed_by:
+          type: string
+          nullable: true
+          readOnly: true
+        reason:
+          type: string
+          maxLength: 300
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - closed_by
+      - id
+      - number
+      - opened_at
+      - opened_by
+      - submitted_by
+      - warehouse_id
+      - warehouse_name
+    CountSheet:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/StockCountStatusEnum'
+        warehouse_id:
+          type: string
+          format: uuid
+          readOnly: true
+        warehouse_name:
+          type: string
+        opened_at:
+          type: string
+          format: date-time
+          readOnly: true
+        opened_by:
+          type: string
+          nullable: true
+          readOnly: true
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        submitted_by:
+          type: string
+          nullable: true
+          readOnly: true
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        closed_by:
+          type: string
+          nullable: true
+          readOnly: true
+        reason:
+          type: string
+          maxLength: 300
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CountLine'
+        currency:
+          type: string
+        waiting:
+          type: integer
+      required:
+      - closed_by
+      - currency
+      - id
+      - lines
+      - number
+      - opened_at
+      - opened_by
+      - submitted_by
+      - waiting
+      - warehouse_id
+      - warehouse_name
+    CountVersionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+      required:
+      - version
     Credit:
       type: object
       properties:
@@ -32023,6 +32624,18 @@ components:
       required:
       - code
       - done
+    StockCountStatusEnum:
+      enum:
+      - ouvert
+      - a_valider
+      - valide
+      - annule
+      type: string
+      description: |-
+        * `ouvert` - Open
+        * `a_valider` - Submitted
+        * `valide` - Validated
+        * `annule` - Cancelled
     StockItem:
       type: object
       properties:
@@ -32255,6 +32868,7 @@ components:
       - transfert
       - vente
       - retour
+      - inventaire
       type: string
       description: |-
         * `entree` - Entry
@@ -32263,6 +32877,7 @@ components:
         * `transfert` - Transfer
         * `vente` - Sale
         * `retour` - Return
+        * `inventaire` - Count
     StockUnitEnum:
       enum:
       - kg

@@ -15,7 +15,7 @@ from apps.core.errors_identity import Refused
 from apps.core.models import Establishment
 from apps.core.services import audit, events, notifications, parameters, sequences
 
-from ..models import StockItem, StockLevel, StockMovement
+from ..models import PendingSettlement, StockCount, StockItem, StockLevel, StockMovement
 from . import items, units, warehouses
 from .units import PRECISION
 
@@ -34,10 +34,18 @@ class Book:
 
     def __post_init__(self):
         self.negative = parameters.get("inventory.allow_negative", self.establishment_id)
+        # Lu une fois les articles verrouillés : aucun inventaire ne s'ouvre entre-temps.
+        self.counting = _counting(self.establishment_id)
 
     def write(self, item, warehouse, quantity, *, cost=None, revalue=False, **extra):
         """`quantity` négative : une sortie, au coût moyen si `cost` est vide. `revalue` : le coût
         entre dans la moyenne, ou en ressort."""
+        if warehouse.pk in self.counting:
+            raise Refused(
+                f"Un inventaire est en cours dans {warehouse.name} : ses mouvements attendent "
+                "qu'il soit validé.",
+                code="DEPOT_EN_INVENTAIRE",
+            )
         level, _ = StockLevel.objects.get_or_create(item=item, warehouse=warehouse)
         before = items.total(item)
         level.quantity += quantity
@@ -61,6 +69,13 @@ class Book:
             balance=level.quantity,
             **{**self.values, **extra},
         )
+
+
+def _counting(establishment_id) -> set:
+    rows = StockCount.objects.filter(
+        establishment_id=establishment_id, status__in=StockCount.ONGOING
+    )
+    return set(rows.values_list("warehouse_id", flat=True))
 
 
 def plain(value) -> str:
@@ -259,7 +274,9 @@ def reverse(movement_id, *, reason) -> list[StockMovement]:
 
 
 def sourced(source_type, source_id) -> bool:
-    return StockMovement.objects.filter(source_type=source_type, source_id=source_id).exists()
+    """Vrai aussi quand la sortie attend la fin d'un inventaire."""
+    source = {"source_type": source_type, "source_id": source_id}
+    return any(m.objects.filter(**source).exists() for m in (StockMovement, PendingSettlement))
 
 
 def settle(
@@ -269,6 +286,7 @@ def settle(
 
     Seul l'écart bouge : rejouée, la demande n'a pas d'autre effet (EF-INV-08). Une vente n'est
     jamais refusée : ce qui manque est noté sur le mouvement. Une quantité négative rend au stock.
+    Si l'un des dépôts est en inventaire, la demande attend sa clôture (RG-INV-04).
     """
     past = StockMovement.objects.filter(
         establishment_id=establishment_id, source_type=source_type, source_id=source_id
@@ -277,6 +295,7 @@ def settle(
     ids = set(wanted) | {str(pk) for pk in past.values_list("item_id", flat=True)}
     written = []
     with transaction.atomic():
+        gaps = []
         for pk, item in _locked(ids).items():
             place, quantity = wanted.get(pk, (None, ZERO))
             sums = past.filter(item=item).aggregate(
@@ -287,7 +306,26 @@ def settle(
                 continue
             if place is None and pk not in wanted:
                 place = past.filter(item=item).values_list("warehouse_id", flat=True).first()
-            warehouse = warehouses.serving(establishment_id, place)
+            gaps.append((item, gap, warehouses.serving(establishment_id, place), sums["short"]))
+        source = {"source_type": source_type, "source_id": source_id}
+        counting = _counting(establishment_id)
+        if any(warehouse.pk in counting for _, _, warehouse, _ in gaps):
+            PendingSettlement.objects.update_or_create(
+                **source,
+                defaults={
+                    "establishment_id": establishment_id,
+                    "kind": kind,
+                    "reason": reason[:300],
+                    "occurred_at": at,
+                    "wanted": {
+                        pk: [str(place) if place else None, str(quantity)]
+                        for pk, (place, quantity) in wanted.items()
+                    },
+                },
+            )
+            return []
+        PendingSettlement.objects.filter(**source).delete()
+        for item, gap, warehouse, short in gaps:
             book = Book(
                 establishment_id,
                 kind if gap > 0 else Kind.RETURN,
@@ -306,10 +344,44 @@ def settle(
                 missing = gap - taken
             else:
                 # Ce qui n'était pas sorti n'est pas rendu.
-                missing = max(gap, -sums["short"])
+                missing = max(gap, -short)
                 taken = gap - missing
             written.append(book.write(item, warehouse, -taken, shortage=missing))
             _warn(item, before)
         if written:
             events.emit("stock.changed")
     return written
+
+
+def release(establishment_id) -> None:
+    """Sort ce qui attendait la fin d'un inventaire ; attend encore si un autre dépôt en a un."""
+    for row in PendingSettlement.objects.filter(establishment_id=establishment_id).order_by(
+        "created_at"
+    ):
+        settle(
+            establishment_id=establishment_id,
+            source_type=row.source_type,
+            source_id=row.source_id,
+            kind=row.kind,
+            reason=row.reason,
+            at=row.occurred_at,
+            wanted={pk: (place, Decimal(n)) for pk, (place, n) in row.wanted.items()},
+        )
+
+
+def adjust(establishment_id, warehouse, gaps, *, reason, **source) -> None:
+    """Écarts d'inventaire : [(article verrouillé, quantité signée, remarque)]."""
+    book = Book(
+        establishment_id,
+        Kind.COUNT,
+        {
+            "business_date": day_of(establishment_id),
+            "created_by_id": current().user_id,
+            **source,
+        },
+    )
+    for item, quantity, note in gaps:
+        before = items.total(item)
+        text = f"{reason} : {note}" if note else reason
+        book.write(item, warehouse, quantity, reason=text[:300])
+        _warn(item, before)

@@ -235,7 +235,8 @@
     "inventory": {
       "items": "Articles en stock",
       "movements": "Mouvements",
-      "warehouses": "Dépôts"
+      "warehouses": "Dépôts",
+      "counts": "Inventaires"
     }
   },
   "context": {
@@ -415,7 +416,8 @@
       "order.received": "La commande n° {{number}} ({{place}}) vous est confiée.",
       "sync.conflicts": "Synchronisation de {{terminal}} : {{count}} opération(s) à vérifier.",
       "stock.low": "Stock bas : il reste {{quantity}} {{unit}} de {{item}}.",
-      "stock.missing": "{{item}} : il n’y en a plus en stock."
+      "stock.missing": "{{item}} : il n’y en a plus en stock.",
+      "stock.count_ready": "Inventaire n° {{number}} ({{warehouse}}) : le comptage est fini, à valider."
     }
   },
   "organisationStatus": {
@@ -2884,7 +2886,8 @@
       "perte": "Perte",
       "transfert": "Transfert",
       "vente": "Vente",
-      "retour": "Retour"
+      "retour": "Retour",
+      "inventaire": "Inventaire"
     },
     "save": {
       "entree": "Enregistrer l’entrée",
@@ -2918,6 +2921,59 @@
     "removeLine": "Retirer la ligne {{n}}",
     "addLine": "Ajouter un article",
     "total": "Total : {{total}}",
-    "priceHelp": "Prix d’achat hors taxes récupérables."
+    "priceHelp": "Prix d’achat hors taxes récupérables.",
+    "counts": {
+      "help": "Compter ce qu’il y a vraiment dans un dépôt, puis corriger le stock.",
+      "new": "Nouvel inventaire",
+      "none": "Aucun inventaire.",
+      "title": "Inventaire n° {{number}}",
+      "titleIn": "Inventaire n° {{number}} · {{warehouse}}",
+      "statuses": {
+        "ouvert": "Comptage en cours",
+        "a_valider": "À valider",
+        "valide": "Validé",
+        "annule": "Annulé"
+      },
+      "opened": "Ouvert le {{date}} par {{name}}",
+      "closed": "Clos le {{date}} par {{name}}",
+      "lockHelp": "Pendant l’inventaire, aucune entrée ni sortie ne se saisit dans ce dépôt. Les ventes continuent : elles sortiront du stock une fois l’inventaire clos. Comptez de préférence hors service : un article vendu avant d’être compté serait retiré deux fois.",
+      "start": "Commencer le comptage",
+      "print": "Imprimer la feuille",
+      "cancelledFor": "Annulé : {{reason}}",
+      "waiting_one": "{{count}} sortie de vente attend la fin de l’inventaire.",
+      "waiting_other": "{{count}} sorties de vente attendent la fin de l’inventaire.",
+      "waitingManager": "Un responsable doit valider les écarts.",
+      "progress": "Articles comptés : {{done}} sur {{total}}",
+      "onlyLeft": "Seulement ce qui reste à compter",
+      "empty": "Ce dépôt n’a encore rien reçu. Ajoutez ce que vous y trouvez.",
+      "addItem": "Ajouter un article trouvé dans ce dépôt",
+      "left_one": "{{count}} article n’est pas compté : sa quantité ne changera pas. S’il n’y en a plus, saisissez 0.",
+      "left_other": "{{count}} articles ne sont pas comptés : leur quantité ne changera pas. S’il n’y en a plus, saisissez 0.",
+      "submit": "Terminer le comptage",
+      "notCounted": "Non compté",
+      "countedBy": "Compté : {{quantity}} · {{name}}",
+      "note": "Remarque",
+      "saveNamed": "Enregistrer {{name}}",
+      "saveTotal": "Enregistrer {{quantity}}",
+      "clear": "Effacer",
+      "clearNamed": "Effacer le comptage de {{name}}",
+      "expected": "Attendu",
+      "counted": "Compté",
+      "gap": "Écart",
+      "value": "Valeur",
+      "noGap": "Aucun écart : le stock est juste.",
+      "totals_one": "{{count}} écart : {{lost}} en moins, {{found}} en plus.",
+      "totals_other": "{{count}} écarts : {{lost}} en moins, {{found}} en plus.",
+      "noCost": "Un article sans coût connu n’entre pas dans ces montants.",
+      "unchanged_one": "{{count}} article non compté, inchangé : {{names}}.",
+      "unchanged_other": "{{count}} articles non comptés, inchangés : {{names}}.",
+      "showAll": "Montrer aussi les articles sans écart",
+      "decisionHelp": "Valider corrige le stock et rouvre le dépôt. Un inventaire validé ne se modifie plus.",
+      "validate": "Valider les écarts",
+      "reopen": "Faire recompter",
+      "cancel": "Annuler l’inventaire",
+      "cancelHelp": "Le stock reste tel qu’il était.",
+      "confirmCancel": "Confirmer l’annulation"
+    }
   }
 }

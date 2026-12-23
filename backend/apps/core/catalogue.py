@@ -390,6 +390,7 @@ _DIRECTOR = [
     "stock_item.edit",
     "warehouse.manage",
     "stock_movement.create",
+    "stock_count.validate",
     "purchase_order.create",
     ("purchase_order.approve", NEEDS_APPROVAL),
     "work_order.create",
@@ -415,8 +416,9 @@ _DIRECTOR = [
 # 24 : fin de service (transfert de commandes, rapports de vente) ;
 # 25 : chambre du client ; 26 : remises et offerts ; 27 : réservations de tables ;
 # 28 : conflits de synchronisation (Directeur, Chef de salle) ;
-# 29 : stock (Directeur, Magasinier) et recettes (Directeur).
-TEMPLATE_VERSION = 29
+# 29 : stock (Directeur, Magasinier) et recettes (Directeur) ;
+# 30 : validation des inventaires (Directeur).
+TEMPLATE_VERSION = 30
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {

@@ -67,6 +67,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0054](decisions/0054-pos-emporter-chambre-reservations.md) | Point de vente : à emporter, en chambre, réservations de tables | Heures lues à l'horloge du lieu ; à emporter jamais mêlée aux autres ; table déjà prise = avertissement levé par un responsable ; installer ouvre la commande |
 | [0055](decisions/0055-pos-hors-ligne.md) | Point de vente : mode hors ligne | Une vente faite est appliquée et signalée, un écart d'argent est bloqué ; facture au retour avec la référence du reçu provisoire ; espèces hors ligne interdites par défaut |
 | [0056](decisions/0056-stock-et-recettes.md) | Stock et recettes | Le Stock ignore le restaurant ; une vente n'est jamais refusée par le stock, le manque est noté ; coût moyen par établissement ; mouvement figé, corrigé par un inverse |
+| [0057](decisions/0057-inventaire-physique.md) | Stock : inventaire physique | Comptage à l'aveugle, dépôt verrouillé jusqu'à la clôture, ventes mises en attente, écarts validés par un responsable |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

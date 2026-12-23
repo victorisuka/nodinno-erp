@@ -5,7 +5,7 @@ from django.db import transaction
 from apps.core.errors_identity import Refused
 from apps.core.services import audit, events
 
-from ..models import StockStatus, Warehouse
+from ..models import StockCount, StockStatus, Warehouse
 from . import common
 
 DEFAULT = "Réserve"
@@ -87,6 +87,8 @@ def _in_use(row) -> list[str]:
     found = ["c'est le dépôt par défaut"] if row.is_default else []
     if row.levels.exclude(quantity=0).exists():
         found.append("il contient encore des articles")
+    if row.counts.filter(status__in=StockCount.ONGOING).exists():
+        found.append("un inventaire y est en cours")
     for uses in USES:
         found += uses(row)
     return found

@@ -8,7 +8,7 @@ from django.db.models import Sum
 from apps.core.errors_identity import Refused
 from apps.core.services import audit, events
 
-from ..models import StockItem, StockLevel, StockStatus
+from ..models import StockCount, StockCountLine, StockItem, StockLevel, StockStatus
 from . import common
 
 FIELDS = {
@@ -96,7 +96,9 @@ def create(*, establishment_id, code, **values) -> StockItem:
 
 
 def _uses(item) -> list[str]:
-    return [text for uses in USES for text in uses(item)]
+    found = [text for uses in USES for text in uses(item)]
+    counting = StockCountLine.objects.filter(item=item, count__status__in=StockCount.ONGOING)
+    return [*found, "un inventaire en cours le compte"] if counting.exists() else found
 
 
 def update(item_id, *, expected_version, **changes) -> StockItem:
@@ -116,7 +118,8 @@ def update(item_id, *, expected_version, **changes) -> StockItem:
         if changes.get("unit", item.unit) != item.unit:
             if item.movements.exists() or _uses(item):
                 raise Refused(
-                    "L'unité ne change plus : l'article a des mouvements ou sert dans une recette.",
+                    "L'unité ne change plus : l'article a des mouvements, une recette ou un "
+                    "inventaire en cours.",
                     code="UNITE_UTILISEE",
                 )
         common.apply(

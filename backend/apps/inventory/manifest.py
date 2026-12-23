@@ -1,7 +1,7 @@
 """Manifeste du stock (cahier des charges, section 7.1).
 
 `stock_movement.create` et `stock_count.validate` étaient publiés avant le module et le restent
-(RG-PER-03) ; le second servira à l'inventaire physique, pas encore livré.
+(RG-PER-03) ; le second valide les écarts d'un inventaire physique.
 """
 
 from apps.core.manifest import (
@@ -47,6 +47,7 @@ MANIFEST = Manifest(
     menus=(
         Menu("menu.inventory.items", "/stock", "stock_item.view", 10),
         Menu("menu.inventory.movements", "/mouvements-stock", "stock_item.view", 11),
+        Menu("menu.inventory.counts", "/inventaires", "stock_item.view", 12),
         Menu("menu.inventory.warehouses", "/depots", "warehouse.manage", 50),
     ),
     settings=(

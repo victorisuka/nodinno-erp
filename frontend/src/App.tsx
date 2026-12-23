@@ -39,6 +39,8 @@ import { OutletsPage } from '@/features/pos/OutletsPage'
 import { PinsPage } from '@/features/pos/PinsPage'
 import { PlanPage } from '@/features/pos/PlanPage'
 import { RecipesPage } from '@/features/pos/RecipesPage'
+import { CountPage } from '@/features/inventory/CountPage'
+import { CountsPage } from '@/features/inventory/CountsPage'
 import { MovementsPage } from '@/features/inventory/MovementsPage'
 import { StockPage } from '@/features/inventory/StockPage'
 import { WarehousesPage } from '@/features/inventory/WarehousesPage'
@@ -159,6 +161,8 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/recettes', RecipesPage],
   ['/stock', StockPage],
   ['/mouvements-stock', MovementsPage],
+  ['/inventaires', CountsPage],
+  ['/inventaires/:id', CountPage],
   ['/depots', WarehousesPage],
   ['/points-de-vente', OutletsPage],
   ['/points-de-vente/:id/plan', PlanPage],

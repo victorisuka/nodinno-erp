@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import views
+from . import count_views, views
 
 
 def element(prefix, name, resource):
@@ -34,5 +34,30 @@ urlpatterns = [
         "movements/<uuid:pk>/reverse",
         views.MovementReverseView.as_view(),
         name="inventory-movement-reverse",
+    ),
+    path("counts", count_views.CountListView.as_view(), name="inventory-count-list"),
+    path("counts/<uuid:pk>", count_views.CountDetailView.as_view(), name="inventory-count"),
+    path(
+        "counts/<uuid:pk>/lines", count_views.CountLinesView.as_view(), name="inventory-count-lines"
+    ),
+    path(
+        "counts/<uuid:pk>/submit",
+        count_views.CountSubmitView.as_view(),
+        name="inventory-count-submit",
+    ),
+    path(
+        "counts/<uuid:pk>/reopen",
+        count_views.CountReopenView.as_view(),
+        name="inventory-count-reopen",
+    ),
+    path(
+        "counts/<uuid:pk>/validate",
+        count_views.CountValidateView.as_view(),
+        name="inventory-count-validate",
+    ),
+    path(
+        "counts/<uuid:pk>/cancel",
+        count_views.CountCancelView.as_view(),
+        name="inventory-count-cancel",
     ),
 ]

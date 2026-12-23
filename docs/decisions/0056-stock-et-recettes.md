@@ -43,6 +43,6 @@ EF-POS-06 ; décision 0046 (C2 : le stock seul en V-L10).
 
 ## Laissé aux prochains lots du Stock
 
-Inventaire physique (EF-INV-06 ; `stock_count.validate` est réservé), péremption, rapports (EF-INV-11), transfert
+Inventaire physique (livré ensuite, décision 0057), péremption, rapports (EF-INV-11), transfert
 entre établissements, code-barres, commandes aux fournisseurs (module Achats). Les ventes faites avant
 l'écriture d'une recette ne sont pas rattrapées.

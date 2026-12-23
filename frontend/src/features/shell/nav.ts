@@ -40,6 +40,7 @@ const LOOK: Record<string, [IconName, string?]> = {
   '/recettes': ['percent', 'service'],
   '/stock': ['box', 'store'],
   '/mouvements-stock': ['history', 'store'],
+  '/inventaires': ['checklist', 'store'],
   '/depots': ['building', 'setup'],
   '/clients': ['user', 'customers'],
   '/clients/doublons': ['group', 'customers'],

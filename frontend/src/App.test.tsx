@@ -1699,3 +1699,53 @@ test('une recette s\'écrit en grammes, et un coût incomplet ne donne pas de ma
   await vi.waitFor(() => expect(put()).toHaveLength(1))
   expect(JSON.parse(String(put()[0][1]?.body))).toEqual({ version: 4, lines: [{ stock_item_id: 's1', quantity: '150', unit: 'g' }] })
 })
+
+const sheetLine = {
+  item_id: 's1', code: 'PRI', name: 'Primus', family: 'Boissons', unit: 'piece', purchase_unit: 'Casier', purchase_factor: '12.000000',
+  counted: null, note: '', counted_by: null, expected: null, gap: null, value: null,
+}
+const countSheet = {
+  id: 'n1', number: 3, status: 'ouvert', warehouse_id: 'w1', warehouse_name: 'Réserve', opened_at: '2026-12-23T12:00:00Z', opened_by: 'Joël Mutombo', submitted_at: null, submitted_by: null,
+  closed_at: null, closed_by: null, reason: '', version: 1, currency: 'USD', waiting: 2, lines: [sheetLine, { ...sheetLine, item_id: 's2', code: 'RIZ', name: 'Riz', unit: 'kg', purchase_unit: '', purchase_factor: null, counted: '4.000000' }],
+}
+
+test('on compte au casier et à la pièce, sans voir ce qui est attendu', async () => {
+  pointOfSale('/inventaires/n1', ['stock_item.view', 'stock_movement.create'], {
+    'GET /api/v1/inventory/counts/n1 @e1': [200, countSheet],
+    'GET /api/v1/inventory/items @e1': [200, { currency: 'USD', value: '0.00', items: [] }],
+    'PUT /api/v1/inventory/counts/n1/lines @e1': [200, countSheet],
+    'POST /api/v1/inventory/counts/n1/submit @e1': [200, countSheet],
+  })
+  const beer = within(await screen.findByRole('form', { name: 'Primus' }))
+  expect(screen.queryByText('Attendu')).toBeNull()
+  expect(screen.getByText('2 sorties de vente attendent la fin de l’inventaire.')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Annuler l’inventaire' })).toBeNull()
+  fireEvent.change(beer.getByLabelText('Casier'), { target: { value: '2' } })
+  fireEvent.change(beer.getByLabelText('Quantité (pièce(s))'), { target: { value: '5' } })
+  expect(beer.getByText('Enregistrer 29 pièce(s)')).toBeTruthy()
+  fireEvent.click(beer.getByRole('button', { name: 'Enregistrer Primus' }))
+  const puts = () => vi.mocked(fetch).mock.calls.filter(([url, init]) => String(url).endsWith('/lines') && init?.method === 'PUT')
+  await vi.waitFor(() => expect(puts()).toHaveLength(1))
+  expect(JSON.parse(String(puts()[0][1]?.body))).toEqual({ lines: [{ item_id: 's1', counted: '29.000000', note: '' }] })
+  expect(screen.getByText(/1 article n’est pas compté/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Terminer le comptage' }))
+  await vi.waitFor(() => expect(sentTo('/submit')).toHaveLength(1))
+})
+
+test('un responsable voit les écarts et leur valeur avant de valider', async () => {
+  const lines = [
+    { ...sheetLine, counted: '20.000000', expected: '24.000000', gap: '-4.000000', value: '-4.20', note: 'Casse' },
+    { ...countSheet.lines[1], expected: '4.000000', gap: '0.000000', value: '0.00' },
+  ]
+  pointOfSale('/inventaires/n1', ['stock_item.view', 'stock_count.validate'], {
+    'GET /api/v1/inventory/counts/n1 @e1': [200, { ...countSheet, status: 'a_valider', version: 2, lines }],
+    'POST /api/v1/inventory/counts/n1/validate @e1': [200, countSheet],
+  })
+  expect((await screen.findByText(/1 écart/)).textContent).toMatch(/4,20 USD en moins, 0,00 USD en plus/)
+  expect(screen.queryByText('Riz')).toBeNull()
+  fireEvent.click(screen.getByLabelText('Montrer aussi les articles sans écart'))
+  expect(screen.getByText('Riz')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Valider les écarts' }))
+  await vi.waitFor(() => expect(sentTo('/validate')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/validate')[0][1]?.body))).toEqual({ version: 2 })
+})
