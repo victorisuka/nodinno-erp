@@ -4,9 +4,19 @@ Une permission se donne par établissement, comme partout. Un dossier couvre tou
 ce qui le modifie exige donc le droit dans chacun de ses établissements (décision 0070, K9).
 """
 
-from apps.core.manifest import ESTABLISHMENT, Manifest, Menu, declare
+from apps.core.manifest import (
+    ESTABLISHMENT,
+    ORGANISATION_LEVEL,
+    PLATFORM_LEVEL,
+    Manifest,
+    Menu,
+    Setting,
+    declare,
+)
 
 ACCOUNTING = "accounting"
+# Un dossier couvre plusieurs établissements : ses seuils se fixent pour l'organisation.
+LEVELS = (PLATFORM_LEVEL, ORGANISATION_LEVEL)
 
 MANIFEST = Manifest(
     code=ACCOUNTING,
@@ -17,11 +27,59 @@ MANIFEST = Manifest(
         *declare(ACCOUNTING, ESTABLISHMENT, "account", "view create edit archive"),
         *declare(ACCOUNTING, ESTABLISHMENT, "journal", "manage"),
         *declare(ACCOUNTING, ESTABLISHMENT, "period", "view close reopen", ("reopen",)),
+        # Lot C-L2. `validate` : plafond pour une saisie manuelle, en monnaie légale.
+        *declare(
+            ACCOUNTING,
+            ESTABLISHMENT,
+            "journal_entry",
+            "view create edit validate correct",
+            ("validate", "correct"),
+            ("validate",),
+        ),
+        *declare(ACCOUNTING, ESTABLISHMENT, "third_party", "view manage"),
+        *declare(ACCOUNTING, ESTABLISHMENT, "accounting_report", "view export", ("export",)),
+    ),
+    settings=(
+        # Montants en monnaie légale. Zéro : toute saisie manuelle est concernée.
+        Setting(
+            "accounting.self_validation_limit",
+            ACCOUNTING,
+            "settings.accountingSelfValidation",
+            "integer",
+            0,
+            LEVELS,
+            minimum=0,
+            maximum=1_000_000_000,
+        ),
+        Setting(
+            "accounting.attachment_threshold",
+            ACCOUNTING,
+            "settings.accountingAttachment",
+            "integer",
+            0,
+            LEVELS,
+            minimum=0,
+            maximum=1_000_000_000,
+        ),
+        Setting(
+            "accounting.draft_alert_days",
+            ACCOUNTING,
+            "settings.accountingDraftAlert",
+            "integer",
+            15,
+            LEVELS,
+            minimum=1,
+            maximum=90,
+        ),
     ),
     menus=(
+        Menu("menu.accounting.entries", "/ecritures", "journal_entry.view", 4),
+        Menu("menu.accounting.balance", "/balance", "accounting_report.view", 6),
+        Menu("menu.accounting.parties", "/tiers", "third_party.view", 8),
         Menu("menu.accounting.ledger", "/comptabilite", "account.view", 10),
         Menu("menu.accounting.accounts", "/plan-comptable", "account.view", 20),
         Menu("menu.accounting.journals", "/journaux-comptables", "account.view", 30),
+        Menu("menu.accounting.departments", "/services-comptables", "account.view", 35),
         Menu("menu.accounting.periods", "/exercices", "period.view", 40),
     ),
 )

@@ -24,6 +24,7 @@ HEADERS = {
     "is_control": ("collectif",),
     "is_matchable": ("lettrable",),
     "is_reconcilable": ("à rapprocher", "a rapprocher", "rapprochement"),
+    "is_reserved": ("réservé", "reserve"),
     "currency": ("devise",),
 }
 CREATED, SAME, CHANGED, DIFFERENT, IGNORED, ERROR = (
@@ -151,6 +152,7 @@ def run(ledger_id, content, *, confirm=False) -> list[dict]:
                 account.save()
             accounts.attach(ledger)
             _check_journals(ledger)
+            accounts.check_splits(ledger)
             counts = {"created": len(fresh), "changed": len(edited)}
             audit.record("account.import", ledger, after=counts)
             common.changed()

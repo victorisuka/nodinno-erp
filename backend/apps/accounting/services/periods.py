@@ -10,7 +10,7 @@ from apps.core.context import current
 from apps.core.errors_identity import Refused
 from apps.core.services import approvals, audit, books, domain_events, notifications
 
-from ..models import FiscalYear, Ledger, Period
+from ..models import Entry, FiscalYear, Ledger, Period
 from . import common
 
 Status, Kind = Period.Status, Period.Kind
@@ -126,18 +126,22 @@ def _locked(ledger_id, period_id, expected_version) -> tuple[Ledger, Period]:
     return ledger, period
 
 
-def _open(period) -> None:
+def _open(ledger, period) -> None:
     period.status = Status.OPEN
     period.version += 1
     period.save()
     audit.record("period.open", period, after={"period": name(period)})
+    if period.kind == Kind.MONTH:
+        from . import entries
+
+        entries.reverse_due(ledger, period)
 
 
 def open_due(ledger) -> int:
     """Ouvre les périodes dont le premier jour est arrivé."""
     due = list(_all(ledger).filter(status=Status.COMING, starts_on__lte=today()))
     for period in due:
-        _open(period)
+        _open(ledger, period)
     if due:
         common.changed()
     return len(due)
@@ -161,7 +165,7 @@ def open_period(ledger_id, period_id, *, expected_version) -> Period:
         before = _previous(ledger, period)
         if before and before.status == Status.COMING:
             raise Refused(f"Ouvrez d'abord {name(before)}.", code="PERIODE_PRECEDENTE")
-        _open(period)
+        _open(ledger, period)
         common.changed()
     return period
 
@@ -169,9 +173,9 @@ def open_period(ledger_id, period_id, *, expected_version) -> Period:
 def checks(ledger, period) -> list[dict]:
     """Points relevés avant fermeture (5.3) : [{code, blocking, detail}].
 
-    Les contrôles sur les écritures, la caisse et la banque arrivent avec elles.
+    Les contrôles sur les pièces, la caisse et la banque arrivent avec elles.
     """
-    from . import ledgers
+    from . import chain, ledgers
 
     found = []
     before = _previous(ledger, period)
@@ -181,6 +185,11 @@ def checks(ledger, period) -> list[dict]:
         )
     if period.ends_on >= today():
         found.append({"code": "PERIODE_EN_COURS", "blocking": True, "detail": ""})
+    if count := period.entries.filter(status__in=Entry.DRAFTS).count():
+        found.append({"code": "BROUILLARD_RESTANT", "blocking": True, "detail": str(count)})
+    if broken := chain.broken(Entry.objects.filter(period=period)):
+        detail = ", ".join(chain.name(entry) for entry in broken[:5])
+        found.append({"code": "CHAINE_ROMPUE", "blocking": True, "detail": detail})
     if names := ledgers.without_module(ledger.legal_entity_id):
         found.append(
             {
@@ -233,7 +242,12 @@ def close(ledger_id, period_id, *, expected_version, justifications=None) -> Per
                 "La période précédente n'est pas fermée.", code="PERIODE_PRECEDENTE_OUVERTE"
             )
         if blocking:
-            raise Refused("Cette période n'est pas terminée.", code="CONTROLES_NON_LEVES")
+            reason = (
+                "Cette période n'est pas terminée."
+                if "PERIODE_EN_COURS" in blocking
+                else "Des contrôles empêchent la fermeture : brouillard restant ou chaîne rompue."
+            )
+            raise Refused(reason, code="CONTROLES_NON_LEVES")
         warned = {check["code"] for check in found}
         if warned - set(reasons):
             raise Refused(

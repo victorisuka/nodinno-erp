@@ -1,7 +1,6 @@
 """Dossier, plan de comptes, journaux, exercices et périodes (Comptabilité, lot C-L1)."""
 
 import datetime
-from types import SimpleNamespace
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -25,60 +24,14 @@ from apps.core.models import (
     User,
 )
 from apps.core.services import accounts as identities
-from apps.core.services import books, modules, rights, roles
+from apps.core.services import books, rights, roles
 from apps.core.services.legal_entities import VersionConflict, update_legal_entity
 from apps.socle.services import invoices
 
+from .conftest import PLAN, load
+
 pytestmark = pytest.mark.django_db
 D = datetime.date
-PLAN = """numéro;intitulé;nature;devise
-4;Comptes de tiers;;
-40;Fournisseurs et comptes rattachés;;
-401;Fournisseurs, dettes en compte;;
-411;Clients;;
-521;Banques locales;;
-571;Caisse;;
-706;Services vendus;;
-605;Autres achats;;
-81;Valeurs comptables des cessions;;
-82;Produits des cessions;;
-91;Engagements;;
-"""
-
-
-@pytest.fixture
-def today(monkeypatch):
-    clock = SimpleNamespace(day=D(2026, 3, 10))
-    monkeypatch.setattr(periods, "today", lambda: clock.day)
-    return clock
-
-
-@pytest.fixture
-def alpha(tenants, today):
-    tenant = tenants[0]
-    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
-        modules.subscribe("accounting", starts_on=D(2020, 1, 1))
-        modules.activate(tenant.establishment.pk, "accounting")
-        yield tenant
-
-
-@pytest.fixture
-def ledger(alpha):
-    """Un dossier en préparation, avec son plan et son exercice 2026."""
-    row = ledgers.open_ledger(alpha.establishment.pk)
-    load(row, PLAN)
-    periods.set_first_year(row.pk, starts_on=D(2026, 1, 1))
-    return row
-
-
-@pytest.fixture
-def active(ledger):
-    return ledgers.activate(ledger.pk, expected_version=1)
-
-
-def load(ledger, text, confirm=True):
-    report = chart_import.run(ledger.pk, text.encode(), confirm=confirm)
-    return {row["number"]: row["status"] for row in report}
 
 
 def refused(expected, call, *args, **kwargs):
@@ -567,10 +520,22 @@ def test_role_templates(alpha):
         return rights.role_permissions(Role.objects.get(code=code))
 
     assert {"account.view", "account.create", "period.view"} <= set(held("comptable"))
+    assert {"journal_entry.view", "third_party.view", "third_party.manage"} <= set(
+        held("comptable")
+    )
     assert not {"ledger.manage", "period.close", "period.reopen"} & set(held("comptable"))
     chief = held("chef_comptable")
     assert {"ledger.manage", "journal.manage", "period.reopen", "invoice.issue"} <= set(chief)
-    assert set(held("expert_comptable")) == {"account.view", "period.view"}
+    assert not {"journal_entry.validate", "journal_entry.correct"} & set(held("comptable"))
+    assert {"journal_entry.validate", "journal_entry.correct"} <= set(chief)
+    assert set(held("expert_comptable")) == {
+        "account.view",
+        "period.view",
+        "journal_entry.view",
+        "third_party.view",
+        "accounting_report.view",
+        "accounting_report.export",
+    }
 
 
 def test_the_external_accountant_has_an_end_date(alpha):

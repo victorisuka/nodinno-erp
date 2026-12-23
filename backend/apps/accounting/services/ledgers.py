@@ -9,7 +9,7 @@ from apps.core.models import Establishment, LegalEntity
 from apps.core.services import audit, modules
 
 from ..models import Account, FiscalYear, Journal, Ledger
-from . import common, journals, periods
+from . import common, departments, journals, periods
 
 Status = Ledger.Status
 
@@ -74,6 +74,7 @@ def open_ledger(establishment_id) -> Ledger:
         ledger = Ledger(legal_entity=entity)
         ledger.save()
         journals.defaults(ledger)
+        departments.defaults(ledger)
         audit.record("ledger.open", ledger, after={"entity": entity.legal_name})
         common.changed()
     return ledger

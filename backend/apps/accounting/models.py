@@ -1,9 +1,10 @@
-"""Tables de la comptabilité : dossier, plan, journaux, exercices (spécifications, section 17)."""
+"""Tables de la comptabilité (spécifications, section 17) : dossier, plan, journaux, exercices,
+services, tiers et écritures."""
 
 from django.db import models
 from django.db.models import F, Q
 
-from apps.core.models import LegalEntity, TenantModel, User
+from apps.core.models import Establishment, LegalEntity, StoredFile, TenantModel, User
 
 
 def org_id(name):
@@ -30,6 +31,8 @@ class Ledger(TenantModel):
     activated_by = models.ForeignKey(
         User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
+    # Dernier numéro provisoire donné à une écriture en brouillard.
+    last_draft = models.PositiveIntegerField(default=0)
     version = models.PositiveIntegerField(default=1)
 
     class Meta:
@@ -80,6 +83,8 @@ class Account(TenantModel):
     is_control = models.BooleanField(default=False)  # Collectif : un tiers sur chaque ligne.
     is_matchable = models.BooleanField(default=False)
     is_reconcilable = models.BooleanField(default=False)
+    # Mouvementé par les écritures automatiques : fermé à la saisie manuelle (RG-ECR-06).
+    is_reserved = models.BooleanField(default=False)
     currency = models.CharField(max_length=3, blank=True)  # Vide : toutes.
     required_axes = models.JSONField(default=list, blank=True)
     status = models.CharField(max_length=20, choices=Status, default=Status.ACTIVE)
@@ -247,3 +252,233 @@ class Period(TenantModel):
 
     def __str__(self):
         return f"{self.starts_on:%Y-%m} ({self.kind})"
+
+
+class Department(TenantModel):
+    """Service de la société (axe analytique, 11.1), exigé en classes 6 et 7 (décision C11)."""
+
+    class Status(models.TextChoices):
+        ACTIVE = "actif"
+        ARCHIVED = "archive"
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="departments")
+    code = models.CharField(max_length=10)
+    label = models.CharField(max_length=100)
+    status = models.CharField(max_length=20, choices=Status, default=Status.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("department"),
+            models.UniqueConstraint(
+                fields=["organisation", "ledger", "code"], name="accounting_department_code"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.code} {self.label}"
+
+
+class ThirdParty(TenantModel):
+    """Auxiliaire : un tiers rattaché à un compte collectif (décision C10, section 8.1)."""
+
+    class Kind(models.TextChoices):
+        CUSTOMER = "client"
+        SUPPLIER = "fournisseur"
+        EMPLOYEE = "salarie"
+        PUBLIC = "etat"
+        OTHER = "autre"
+
+    class Status(models.TextChoices):
+        ACTIVE = "actif"
+        ARCHIVED = "archive"
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="third_parties")
+    kind = models.CharField(max_length=20, choices=Kind)
+    account = models.ForeignKey(Account, on_delete=models.PROTECT, related_name="third_parties")
+    code = models.CharField(max_length=20)
+    name = models.CharField(max_length=200)
+    status = models.CharField(max_length=20, choices=Status, default=Status.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("third_party"),
+            models.UniqueConstraint(
+                fields=["organisation", "ledger", "account", "code"],
+                name="accounting_third_party_code",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.code} {self.name}"
+
+
+class Entry(TenantModel):
+    """Écriture (section 6). Équilibrée dès le brouillard, immuable une fois validée : la base
+    le garantit aussi (migration 0004)."""
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillard"
+        SUBMITTED = "a_approuver"
+        VALIDATED = "validee"
+        CORRECTED = "corrigee"  # Validée, puis neutralisée par une écriture en négatif.
+
+    class Origin(models.TextChoices):
+        MANUAL = "manuelle"
+        NEGATIVE = "negatif"  # L'originale, montants négatifs (décision C6).
+        EXACT = "exacte"  # Remplace l'originale corrigée.
+        REVERSAL = "extourne"  # Renverse l'originale au premier jour de la période suivante.
+
+    BOOKED = (Status.VALIDATED, Status.CORRECTED)
+    DRAFTS = (Status.DRAFT, Status.SUBMITTED)
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="entries")
+    journal = models.ForeignKey(Journal, on_delete=models.PROTECT, related_name="entries")
+    year = models.ForeignKey(FiscalYear, on_delete=models.PROTECT, related_name="entries")
+    period = models.ForeignKey(Period, on_delete=models.PROTECT, related_name="entries")
+    provisional_number = models.PositiveIntegerField()
+    # Continu par journal et par exercice, donné à la validation (RG-ECR-04).
+    number = models.PositiveIntegerField(null=True, blank=True)
+    entry_date = models.DateField()
+    document_date = models.DateField()
+    document_number = models.CharField(max_length=60, blank=True)
+    label = models.CharField(max_length=200)
+    origin = models.CharField(max_length=20, choices=Origin, default=Origin.MANUAL)
+    status = models.CharField(max_length=20, choices=Status, default=Status.DRAFT)
+    # Écriture corrigée ou renversée par celle-ci.
+    source = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="linked"
+    )
+    # Total des débits, en monnaie légale.
+    total = models.DecimalField(max_digits=20, decimal_places=4)
+    reverses_on = models.DateField(null=True, blank=True)
+    # Motif d'une correction ; puis, à part, celui d'un renvoi au brouillard.
+    reason = models.CharField(max_length=300, blank=True)
+    reason_back = models.CharField(max_length=300, blank=True)
+    # Dernière personne qui a changé le contenu : comme l'auteur, elle ne valide pas au-dessus
+    # du seuil (RG-ECR-07).
+    edited_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    validated_at = models.DateTimeField(null=True, blank=True)
+    validated_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    previous_hash = models.CharField(max_length=64, blank=True)
+    hash = models.CharField(max_length=64, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        verbose_name_plural = "entries"
+        indexes = [
+            models.Index(fields=["organisation", "ledger", "entry_date"], name="acc_entry_date"),
+            models.Index(fields=["organisation", "period", "status"], name="acc_entry_period"),
+        ]
+        constraints = [
+            org_id("entry"),
+            models.UniqueConstraint(
+                fields=["organisation", "ledger", "provisional_number"],
+                name="accounting_entry_provisional",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "journal", "year", "number"],
+                name="accounting_entry_number",
+            ),
+            # RG-ECR-08 : une seule correction, un seul renversement par écriture.
+            models.UniqueConstraint(
+                fields=["organisation", "source", "origin"], name="accounting_entry_once"
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    status__in=["brouillard", "a_approuver"],
+                    number__isnull=True,
+                    validated_at__isnull=True,
+                    hash="",
+                )
+                | (
+                    Q(
+                        status__in=["validee", "corrigee"],
+                        number__isnull=False,
+                        validated_at__isnull=False,
+                    )
+                    & ~Q(hash="")
+                ),
+                name="accounting_entry_validation",
+            ),
+            models.CheckConstraint(
+                condition=Q(origin="manuelle", source__isnull=True)
+                | (~Q(origin="manuelle") & Q(source__isnull=False)),
+                name="accounting_entry_source",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.journal_id} {self.number or self.provisional_number}"
+
+
+class EntryLine(TenantModel):
+    entry = models.ForeignKey(Entry, on_delete=models.CASCADE, related_name="lines")
+    position = models.PositiveSmallIntegerField()
+    account = models.ForeignKey(Account, on_delete=models.PROTECT, related_name="lines")
+    third_party = models.ForeignKey(
+        ThirdParty, null=True, blank=True, on_delete=models.PROTECT, related_name="lines"
+    )
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    department = models.ForeignKey(
+        Department, null=True, blank=True, on_delete=models.PROTECT, related_name="lines"
+    )
+    label = models.CharField(max_length=200, blank=True)
+    # En monnaie légale ; l'un des deux est nul.
+    debit = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+    credit = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+    # Pièce dans une autre devise (RG-ACC-05) : montant d'origine, taux et date du taux.
+    currency = models.CharField(max_length=3, blank=True)
+    original_amount = models.DecimalField(max_digits=20, decimal_places=4, null=True, blank=True)
+    rate = models.DecimalField(max_digits=20, decimal_places=10, null=True, blank=True)
+    rate_date = models.DateField(null=True, blank=True)
+    due_on = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            org_id("line"),
+            models.UniqueConstraint(
+                fields=["organisation", "entry", "position"], name="accounting_line_position"
+            ),
+            # RG-ECR-02 : un débit ou un crédit, jamais les deux, jamais zéro.
+            models.CheckConstraint(
+                condition=(Q(debit=0) & ~Q(credit=0)) | (~Q(debit=0) & Q(credit=0)),
+                name="accounting_line_side",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    currency="",
+                    original_amount__isnull=True,
+                    rate__isnull=True,
+                    rate_date__isnull=True,
+                )
+                | (
+                    ~Q(currency="")
+                    & Q(original_amount__isnull=False, rate__isnull=False, rate_date__isnull=False)
+                ),
+                name="accounting_line_currency",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.entry_id} {self.position}"
+
+
+class EntryFile(TenantModel):
+    """Justificatif d'une écriture ; figé avec elle."""
+
+    entry = models.ForeignKey(Entry, on_delete=models.PROTECT, related_name="files")
+    name = models.CharField(max_length=100)
+    file = models.ForeignKey(StoredFile, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        constraints = [org_id("entry_file")]
+
+    def __str__(self):
+        return self.name

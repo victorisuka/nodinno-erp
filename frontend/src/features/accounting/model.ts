@@ -24,3 +24,31 @@ export const useYears = (enabled = true) => useHereQuery<Year[]>('accounting/fis
 
 /** Compte qui peut recevoir une écriture : actif et sans sous-compte (RG-PLC-03). */
 export const postable = (row: Account) => row.status === 'actif' && !row.subdivided
+
+// Écritures (lot C-L2).
+export type Entry = Schemas['Entry']
+export type EntryPage = Schemas['EntryPage']
+export type EntrySetup = Schemas['EntrySetup']
+export type EntryBatchRow = Schemas['EntryBatchRow']
+export type Department = Schemas['AccountingDepartment']
+export type Party = Schemas['ThirdParty']
+export type PartyPage = Schemas['ThirdPartyPage']
+export type TrialBalance = Schemas['TrialBalance']
+export type LedgerPage = Schemas['LedgerPage']
+
+export const ENTRY_STATUSES = ['brouillard', 'a_approuver', 'validee', 'corrigee'] as const
+export const ENTRY_TONES: Record<string, Tone> = { brouillard: 'neutral', a_approuver: 'warning', validee: 'good', corrigee: 'info' }
+export const PARTY_KINDS = ['client', 'fournisseur', 'salarie', 'etat', 'autre'] as const
+
+export const useEntrySetup = (enabled = true) => useHereQuery<EntrySetup>('accounting/entries/setup', enabled)
+export const useJournals = () => useHereQuery<Journal[]>('accounting/journals')
+export const useDepartments = () => useHereQuery<Department[]>('accounting/departments')
+
+export const isDraft = (entry: { status: string }) => entry.status === 'brouillard' || entry.status === 'a_approuver'
+
+/** Montant dans la monnaie des livres ; un zéro reste vide dans un tableau comptable. */
+export const figure = (value: string, decimals = 2) => {
+  const number = Number(value)
+  return number === 0 ? '' : number.toLocaleString('fr-FR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+}
+export const decimalsOf = (value: string) => (value.split('.')[1] ?? '').length

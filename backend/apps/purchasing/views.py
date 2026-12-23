@@ -11,6 +11,7 @@ from apps.core.errors_identity import Refused
 from apps.core.models import Establishment, User
 from apps.core.pagination import DefaultPagination
 from apps.core.services import files
+from apps.core.services.uploads import EXTENSIONS
 from apps.core.tenant import ESTABLISHMENT_HEADER, HEADER, TenantAPIView
 from apps.inventory.models import StockStatus, Unit
 from apps.inventory.services import movements
@@ -573,9 +574,6 @@ class SupplierDocumentView(SupplierView):
         self.supplier(row.supplier_id)
         papers.remove(pk)
         return self.shown(row.supplier_id)
-
-
-EXTENSIONS = {"application/pdf": ".pdf", "image/jpeg": ".jpg"}
 
 
 # Coordonnées bancaires.

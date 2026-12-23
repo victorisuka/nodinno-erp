@@ -1,7 +1,8 @@
-"""Lecture d'un fichier CSV reçu d'un utilisateur, commune aux imports des modules."""
+"""Fichiers CSV : lecture de ceux des utilisateurs, écriture des exports des modules."""
 
 import csv
 import io
+from decimal import Decimal
 
 
 def rows(content: bytes) -> list[list[str]]:
@@ -26,3 +27,25 @@ def columns(header, names: dict) -> dict[str, int]:
         if rank is not None:
             found[name] = rank
     return found
+
+
+def _safe(value):
+    """Un texte saisi ne devient jamais une formule dans un tableur."""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return f"'{value}"
+    return "" if value is None else value
+
+
+def build(header, lines) -> bytes:
+    """Export lisible par un tableur français : « ; », virgule décimale et UTF-8 annoncé."""
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, delimiter=";")
+    writer.writerow(header)
+    for line in lines:
+        writer.writerow(
+            [
+                f"{cell:f}".replace(".", ",") if isinstance(cell, Decimal) else _safe(cell)
+                for cell in line
+            ]
+        )
+    return buffer.getvalue().encode("utf-8-sig")

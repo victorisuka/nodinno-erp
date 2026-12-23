@@ -6,30 +6,14 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.core.errors_identity import Refused
-from apps.core.services import audit, files, images, notifications
+from apps.core.services import audit, files, notifications
+from apps.core.services.uploads import MAX_BYTES, checked
 
 from ..models import Supplier, SupplierDocument
 from . import common
 
-MAX_BYTES = 5 * 1024 * 1024
+__all__ = ["MAX_BYTES", "add", "checked", "remind", "remove"]
 WARN_DAYS = 30
-
-
-def checked(content) -> tuple[bytes, str, str]:
-    """Pièce venue de l'extérieur : (contenu sûr, type, extension)."""
-    if len(content) > MAX_BYTES:
-        raise Refused("Le document ne dépasse pas 5 Mo.", code="DOCUMENT_TROP_LOURD")
-    if content.startswith(b"%PDF-"):
-        return content, "application/pdf", "pdf"
-    try:  # Une photo est redessinée : ni métadonnées, ni contenu caché.
-        image = images.clean(content, size=(2400, 2400), kind="JPEG", code="DOCUMENT")
-    except Refused as error:
-        if error.detail.code == "DOCUMENT_TROP_LOURD":
-            raise
-        raise Refused(
-            "Choisissez un fichier PDF ou une photo JPEG ou PNG.", code="DOCUMENT_INVALIDE"
-        ) from error
-    return image, "image/jpeg", "jpg"
 
 
 def add(supplier_id, *, name, content, expires_on=None) -> SupplierDocument:

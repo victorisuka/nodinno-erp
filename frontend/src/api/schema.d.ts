@@ -105,6 +105,402 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/accounting/departments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_departments_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_departments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/departments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["accounting_departments_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/accounting/departments/defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ajoute les services habituels d'un hôtel qui manquent encore. */
+        post: operations["accounting_departments_defaults_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_entries_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_entries_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/entries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_entries_retrieve"];
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["accounting_entries_update"];
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["accounting_entries_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/entries/{id}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Répond l'écriture exacte, ou l'originale annulée. */
+        post: operations["accounting_entries_correct_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/entries/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_entries_files_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/entries/{id}/send-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_entries_send_back_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/entries/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_entries_submit_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/entries/{id}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_entries_validate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/entries/rate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Taux du Socle à une date, proposé et modifiable. */
+        get: operations["accounting_entries_rate_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/entries/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_entries_setup_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/entries/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_entries_batch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/entry-files/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_entry_files_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["accounting_entry_files_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_exports_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounting/fiscal-years": {
         parameters: {
             query?: never;
@@ -349,6 +745,132 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/reports/accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_reports_accounts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/reports/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_reports_balance_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/reports/chain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Recalcule les empreintes de toutes les écritures validées du dossier. */
+        get: operations["accounting_reports_chain_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/third-parties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_third_parties_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_third_parties_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/third-parties/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["accounting_third_parties_partial_update"];
         trace?: never;
     };
     "/api/v1/approval-delegations": {
@@ -11678,6 +12200,7 @@ export interface components {
             is_control?: boolean;
             is_matchable?: boolean;
             is_reconcilable?: boolean;
+            is_reserved?: boolean;
             currency?: string;
             required_axes?: components["schemas"]["AccountAxisEnum"][];
             number: string;
@@ -11706,6 +12229,18 @@ export interface components {
             credit: string;
             due: string;
             net: string;
+        };
+        AccountingDepartment: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            label: string;
+            status?: components["schemas"]["RecordStatusEnum"];
+            version?: number;
+        };
+        AccountingDepartmentInput: {
+            code: string;
+            label: string;
         };
         AccountingPeriod: {
             /** Format: uuid */
@@ -12786,6 +13321,11 @@ export interface components {
          * @enum {string}
          */
         CertificationStatusEnum: "non_requise" | "en_attente" | "certifiee" | "echec";
+        Chain: {
+            checked: number;
+            /** @description Écritures en cause */
+            broken: string[];
+        };
         Change: {
             current_password: string;
             password: string;
@@ -13689,6 +14229,270 @@ export interface components {
         Email: {
             email: string;
         };
+        Entry: {
+            /** Format: uuid */
+            id: string;
+            readonly reference: string;
+            status: components["schemas"]["EntryStatusEnum"];
+            origin: components["schemas"]["EntryOriginEnum"];
+            /** Format: uuid */
+            journal_id: string;
+            journal: string;
+            /** Format: date */
+            entry_date: string;
+            readonly inventory: boolean;
+            /** Format: date */
+            document_date: string;
+            document_number: string;
+            label: string;
+            /** Format: date */
+            reverses_on: string | null;
+            reason: string;
+            /** @description Motif du dernier renvoi au brouillard */
+            reason_back: string;
+            currency: string;
+            /** Format: decimal */
+            total: string;
+            readonly created_by: string;
+            readonly edited_by: string;
+            readonly validated_by: string;
+            /** Format: date-time */
+            validated_at: string | null;
+            hash: string;
+            /** @description Vous l'avez saisie, au-dessus du seuil : une autre personne la valide */
+            readonly needs_other: boolean;
+            /** @description Justificatif exigé et absent */
+            readonly proof_missing: boolean;
+            readonly lines: components["schemas"]["EntryLine"][];
+            files: components["schemas"]["EntryFile"][];
+            readonly linked: components["schemas"]["LinkedEntry"][];
+            version: number;
+        };
+        /** @description Une sélection, ou tout ce qui attend dans un journal ou un mois (6.4). */
+        EntryBatchInput: {
+            ids?: string[];
+            /** Format: uuid */
+            journal_id?: string | null;
+            /** Format: date */
+            start?: string | null;
+            /** Format: date */
+            end?: string | null;
+        };
+        EntryBatchRow: {
+            /** Format: uuid */
+            id: string;
+            reference: string;
+            /** @description Vide : validée */
+            message: string;
+        };
+        EntryContent: {
+            /** Format: uuid */
+            journal_id: string;
+            /** Format: date */
+            document_date: string;
+            document_number?: string;
+            label: string;
+            /**
+             * @description Extourne au premier jour du mois suivant
+             * @default false
+             */
+            reverses: boolean;
+            lines: components["schemas"]["EntryLineInput"][];
+        };
+        EntryCorrectInput: {
+            version: number;
+            reason: string;
+            /**
+             * Format: date
+             * @description Aujourd'hui par défaut
+             */
+            entry_date?: string;
+            /** @description Absente : l'écriture est seulement annulée */
+            exact?: components["schemas"]["EntryContent"] | null;
+        };
+        EntryEdit: {
+            /** Format: uuid */
+            journal_id: string;
+            /** Format: date */
+            document_date: string;
+            document_number?: string;
+            label: string;
+            /**
+             * @description Extourne au premier jour du mois suivant
+             * @default false
+             */
+            reverses: boolean;
+            lines: components["schemas"]["EntryLineInput"][];
+            /** Format: date */
+            entry_date: string;
+            /**
+             * @description Dans la période d'inventaire, au dernier jour de l'exercice
+             * @default false
+             */
+            inventory: boolean;
+            version: number;
+        };
+        EntryFile: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        EntryFileInput: {
+            name: string;
+            /** Format: uri */
+            file: string;
+        };
+        EntryInput: {
+            /** Format: uuid */
+            journal_id: string;
+            /** Format: date */
+            document_date: string;
+            document_number?: string;
+            label: string;
+            /**
+             * @description Extourne au premier jour du mois suivant
+             * @default false
+             */
+            reverses: boolean;
+            lines: components["schemas"]["EntryLineInput"][];
+            /** Format: date */
+            entry_date: string;
+            /**
+             * @description Dans la période d'inventaire, au dernier jour de l'exercice
+             * @default false
+             */
+            inventory: boolean;
+        };
+        EntryLine: {
+            /** Format: uuid */
+            account_id: string;
+            account_number: string;
+            account_label: string;
+            /** Format: uuid */
+            third_party_id: string | null;
+            /** @default  */
+            third_party: string;
+            /** Format: uuid */
+            establishment_id: string;
+            establishment: string;
+            /** Format: uuid */
+            department_id: string | null;
+            /** @default  */
+            department: string;
+            label: string;
+            /** Format: decimal */
+            debit: string;
+            /** Format: decimal */
+            credit: string;
+            currency: string;
+            /** Format: decimal */
+            original_amount: string | null;
+            /** Format: decimal */
+            rate: string | null;
+            /** Format: date */
+            rate_date: string | null;
+            /** Format: date */
+            due_on: string | null;
+        };
+        EntryLineInput: {
+            /** Format: uuid */
+            account_id: string;
+            /** Format: uuid */
+            third_party_id?: string | null;
+            /** Format: uuid */
+            establishment_id: string;
+            /** Format: uuid */
+            department_id?: string | null;
+            label?: string;
+            /** Format: decimal */
+            debit?: string | null;
+            /** Format: decimal */
+            credit?: string | null;
+            currency?: string;
+            /** Format: decimal */
+            original_amount?: string | null;
+            /** Format: decimal */
+            rate?: string | null;
+            /** Format: date */
+            rate_date?: string | null;
+            /** Format: date */
+            due_on?: string | null;
+        };
+        /**
+         * @description * `manuelle` - Manual
+         *     * `negatif` - Negative
+         *     * `exacte` - Exact
+         *     * `extourne` - Reversal
+         * @enum {string}
+         */
+        EntryOriginEnum: "manuelle" | "negatif" | "exacte" | "extourne";
+        EntryPage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["EntryRow"][];
+        };
+        EntryRate: {
+            /** Format: decimal */
+            rate: string;
+        };
+        EntryReasonInput: {
+            version: number;
+            reason: string;
+        };
+        EntryRow: {
+            /** Format: uuid */
+            id: string;
+            readonly reference: string;
+            status: components["schemas"]["EntryStatusEnum"];
+            origin: components["schemas"]["EntryOriginEnum"];
+            journal_code: string;
+            /** Format: date */
+            entry_date: string;
+            document_number: string;
+            label: string;
+            /** Format: decimal */
+            total: string;
+            readonly created_by: string;
+            file_count: number;
+        };
+        /** @description Ce que l'écran de saisie propose, et ce qui attend. */
+        EntrySetup: {
+            active: boolean;
+            currency: string;
+            decimals: number;
+            /** Format: date */
+            today: string;
+            establishments: components["schemas"]["EntrySetupPlace"][];
+            currencies: string[];
+            /** @description Périodes ouvertes */
+            periods: components["schemas"]["EntrySetupPeriod"][];
+            drafts: number;
+            submitted: number;
+            oldest_days: number | null;
+            /** @description Un brouillard attend depuis trop longtemps */
+            late: boolean;
+        };
+        EntrySetupPeriod: {
+            kind: components["schemas"]["PeriodKindEnum"];
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+        };
+        EntrySetupPlace: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        /**
+         * @description * `brouillard` - Draft
+         *     * `a_approuver` - Submitted
+         *     * `validee` - Validated
+         *     * `corrigee` - Corrected
+         * @enum {string}
+         */
+        EntryStatusEnum: "brouillard" | "a_approuver" | "validee" | "corrigee";
         Establishment: {
             /** Format: uuid */
             readonly id: string;
@@ -14479,6 +15283,7 @@ export interface components {
             is_control?: boolean;
             is_matchable?: boolean;
             is_reconcilable?: boolean;
+            is_reserved?: boolean;
             currency?: string;
             required_axes: components["schemas"]["AccountAxisEnum"][];
             status?: components["schemas"]["AccountStatusEnum"];
@@ -14491,11 +15296,48 @@ export interface components {
             blocking: boolean;
             detail: string;
         };
+        LedgerLine: {
+            /** Format: uuid */
+            entry_id: string;
+            readonly reference: string;
+            /** Format: date */
+            entry_date: string;
+            account_number: string;
+            document_number: string;
+            readonly label: string;
+            /** @default  */
+            third_party: string;
+            establishment: string;
+            /** @default  */
+            department: string;
+            /** Format: decimal */
+            debit: string;
+            /** Format: decimal */
+            credit: string;
+            /** @description Solde après la ligne */
+            readonly balance: string;
+        };
+        LedgerPage: {
+            number: string;
+            label: string;
+            currency: string;
+            totals: components["schemas"]["LedgerTotals"];
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["LedgerLine"][];
+        };
+        LedgerPlace: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         /** @description Où en est la société : sans dossier, `ledger` est vide. */
         LedgerSituation: {
             legal_entity: string;
             currency: string;
             establishments: string[];
+            places: components["schemas"]["LedgerPlace"][];
             /** Format: date */
             today: string;
             ledger: components["schemas"]["Ledger"] | null;
@@ -14509,6 +15351,20 @@ export interface components {
          * @enum {string}
          */
         LedgerStatusEnum: "preparation" | "actif";
+        LedgerTotals: {
+            /** Format: decimal */
+            opening: string;
+            /** Format: decimal */
+            debit: string;
+            /** Format: decimal */
+            credit: string;
+            /** Format: decimal */
+            closing: string;
+            /** Format: decimal */
+            draft_debit: string;
+            /** Format: decimal */
+            draft_credit: string;
+        };
         LegalEntity: {
             /** Format: uuid */
             readonly id: string;
@@ -14606,6 +15462,13 @@ export interface components {
             /** Format: decimal */
             rate: string;
             amount: string;
+        };
+        LinkedEntry: {
+            /** Format: uuid */
+            id: string;
+            readonly reference: string;
+            origin: components["schemas"]["EntryOriginEnum"];
+            status: components["schemas"]["EntryStatusEnum"];
         };
         Login: {
             email?: string;
@@ -15710,10 +16573,16 @@ export interface components {
             is_control?: boolean;
             is_matchable?: boolean;
             is_reconcilable?: boolean;
+            is_reserved?: boolean;
             currency?: string;
             required_axes?: components["schemas"]["AccountAxisEnum"][];
             version?: number;
             label?: string;
+        };
+        PatchedAccountingDepartmentEdit: {
+            version?: number;
+            label?: string;
+            status?: components["schemas"]["RecordStatusEnum"];
         };
         PatchedCashRegisterEdit: {
             name?: string;
@@ -16220,6 +17089,12 @@ export interface components {
             /** Format: uuid */
             register_id?: string | null;
             version?: number;
+        };
+        PatchedThirdPartyEdit: {
+            version?: number;
+            kind?: components["schemas"]["ThirdPartyKindEnum"];
+            name?: string;
+            status?: components["schemas"]["RecordStatusEnum"];
         };
         PatchedUserEdit: {
             job_title?: string;
@@ -20504,6 +21379,41 @@ export interface components {
          * @enum {string}
          */
         TerminalStatusEnum: "a_associer" | "actif" | "revoque";
+        ThirdParty: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ThirdPartyKindEnum"];
+            code: string;
+            name: string;
+            /** Format: uuid */
+            account_id: string;
+            account_number: string;
+            account_label: string;
+            status: components["schemas"]["RecordStatusEnum"];
+            version: number;
+        };
+        ThirdPartyInput: {
+            kind: components["schemas"]["ThirdPartyKindEnum"];
+            /** Format: uuid */
+            account_id: string;
+            code: string;
+            name: string;
+        };
+        /**
+         * @description * `client` - Customer
+         *     * `fournisseur` - Supplier
+         *     * `salarie` - Employee
+         *     * `etat` - Public
+         *     * `autre` - Other
+         * @enum {string}
+         */
+        ThirdPartyKindEnum: "client" | "fournisseur" | "salarie" | "etat" | "autre";
+        ThirdPartyPage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["ThirdParty"][];
+        };
         TicketCancellation: {
             /** Format: uuid */
             id: string;
@@ -20581,6 +21491,59 @@ export interface components {
         };
         Transferred: {
             count: number;
+        };
+        TrialBalance: {
+            currency: string;
+            rows: components["schemas"]["TrialBalanceRow"][];
+            totals: components["schemas"]["TrialBalanceAmounts"];
+            /**
+             * Format: decimal
+             * @description Résultat des exercices antérieurs, pas encore reporté
+             */
+            prior_result: string;
+        };
+        TrialBalanceAmounts: {
+            /** Format: decimal */
+            opening_debit: string;
+            /** Format: decimal */
+            opening_credit: string;
+            /** Format: decimal */
+            debit: string;
+            /** Format: decimal */
+            credit: string;
+            /** Format: decimal */
+            closing_debit: string;
+            /** Format: decimal */
+            closing_credit: string;
+            /** Format: decimal */
+            draft_debit: string;
+            /** Format: decimal */
+            draft_credit: string;
+        };
+        TrialBalanceRow: {
+            /** Format: decimal */
+            opening_debit: string;
+            /** Format: decimal */
+            opening_credit: string;
+            /** Format: decimal */
+            debit: string;
+            /** Format: decimal */
+            credit: string;
+            /** Format: decimal */
+            closing_debit: string;
+            /** Format: decimal */
+            closing_credit: string;
+            /** Format: decimal */
+            draft_debit: string;
+            /** Format: decimal */
+            draft_credit: string;
+            /** Format: uuid */
+            account_id: string;
+            /** Format: uuid */
+            third_party_id: string | null;
+            number: string;
+            code: string;
+            label: string;
         };
         /**
          * @description * `hotel` - hotel
@@ -20890,6 +21853,549 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountImportRow"][];
+                };
+            };
+        };
+    };
+    accounting_departments_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountingDepartment"][];
+                };
+            };
+        };
+    };
+    accounting_departments_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountingDepartmentInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AccountingDepartmentInput"];
+                "multipart/form-data": components["schemas"]["AccountingDepartmentInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountingDepartment"][];
+                };
+            };
+        };
+    };
+    accounting_departments_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAccountingDepartmentEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAccountingDepartmentEdit"];
+                "multipart/form-data": components["schemas"]["PatchedAccountingDepartmentEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountingDepartment"][];
+                };
+            };
+        };
+    };
+    accounting_departments_defaults_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountingDepartment"][];
+                };
+            };
+        };
+    };
+    accounting_entries_list: {
+        parameters: {
+            query?: {
+                end?: string;
+                journal?: string;
+                page?: number;
+                search?: string;
+                start?: string;
+                /**
+                 * @description * `brouillard` - Draft
+                 *     * `a_approuver` - Submitted
+                 *     * `validee` - Validated
+                 *     * `corrigee` - Corrected
+                 */
+                status?: "brouillard" | "a_approuver" | "validee" | "corrigee";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntryPage"];
+                };
+            };
+        };
+    };
+    accounting_entries_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntryInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EntryInput"];
+                "multipart/form-data": components["schemas"]["EntryInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entry"];
+                };
+            };
+        };
+    };
+    accounting_entries_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entry"];
+                };
+            };
+        };
+    };
+    accounting_entries_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntryEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["EntryEdit"];
+                "multipart/form-data": components["schemas"]["EntryEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entry"];
+                };
+            };
+        };
+    };
+    accounting_entries_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_entries_correct_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntryCorrectInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EntryCorrectInput"];
+                "multipart/form-data": components["schemas"]["EntryCorrectInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entry"];
+                };
+            };
+        };
+    };
+    accounting_entries_files_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["EntryFileInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entry"];
+                };
+            };
+        };
+    };
+    accounting_entries_send_back_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntryReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EntryReasonInput"];
+                "multipart/form-data": components["schemas"]["EntryReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entry"];
+                };
+            };
+        };
+    };
+    accounting_entries_submit_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["VersionInput"];
+                "multipart/form-data": components["schemas"]["VersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entry"];
+                };
+            };
+        };
+    };
+    accounting_entries_validate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["VersionInput"];
+                "multipart/form-data": components["schemas"]["VersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entry"];
+                };
+            };
+        };
+    };
+    accounting_entries_rate_retrieve: {
+        parameters: {
+            query?: {
+                currency?: string;
+                /** @description Aujourd'hui par défaut */
+                date?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntryRate"];
+                };
+            };
+        };
+    };
+    accounting_entries_setup_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntrySetup"];
+                };
+            };
+        };
+    };
+    accounting_entries_batch: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EntryBatchInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EntryBatchInput"];
+                "multipart/form-data": components["schemas"]["EntryBatchInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntryBatchRow"][];
+                };
+            };
+        };
+    };
+    accounting_entry_files_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    accounting_entry_files_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_exports_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Aujourd'hui par défaut */
+                end?: string;
+                /** @description Un seul établissement ; sinon toute la société */
+                establishment?: string;
+                kind?: "balance" | "balance-auxiliaire" | "grand-livre" | "journal";
+                /** @description Le 1er janvier par défaut */
+                start?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
                 };
             };
         };
@@ -21266,6 +22772,182 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FiscalYear"][];
+                };
+            };
+        };
+    };
+    accounting_reports_accounts_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Aujourd'hui par défaut */
+                end?: string;
+                /** @description Un seul établissement ; sinon toute la société */
+                establishment?: string;
+                page?: number;
+                /** @description Le 1er janvier par défaut */
+                start?: string;
+                third_party?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerPage"];
+                };
+            };
+        };
+    };
+    accounting_reports_balance_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Par tiers des comptes collectifs */
+                auxiliary?: boolean;
+                /** @description Aujourd'hui par défaut */
+                end?: string;
+                /** @description Un seul établissement ; sinon toute la société */
+                establishment?: string;
+                /** @description Le 1er janvier par défaut */
+                start?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrialBalance"];
+                };
+            };
+        };
+    };
+    accounting_reports_chain_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Chain"];
+                };
+            };
+        };
+    };
+    accounting_third_parties_retrieve: {
+        parameters: {
+            query?: {
+                account?: string;
+                page?: number;
+                page_size?: number;
+                search?: string;
+                /**
+                 * @description * `actif` - Active
+                 *     * `archive` - Archived
+                 */
+                status?: "actif" | "archive";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThirdPartyPage"];
+                };
+            };
+        };
+    };
+    accounting_third_parties_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThirdPartyInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ThirdPartyInput"];
+                "multipart/form-data": components["schemas"]["ThirdPartyInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThirdParty"];
+                };
+            };
+        };
+    };
+    accounting_third_parties_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedThirdPartyEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedThirdPartyEdit"];
+                "multipart/form-data": components["schemas"]["PatchedThirdPartyEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThirdParty"];
                 };
             };
         };

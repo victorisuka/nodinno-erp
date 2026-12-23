@@ -126,6 +126,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.accounting.tasks.open_months",
         "schedule": 3600.0,
     },
+    "accounting-verify-chains": {
+        "task": "apps.accounting.tasks.verify_chains",
+        "schedule": 86400.0,
+    },
     "pms-expire-options": {"task": "apps.pms.tasks.expire_options", "schedule": 60.0},
     "pos-redispatch-invoices": {
         "task": "apps.pos.tasks.redispatch_invoices",
@@ -302,6 +306,9 @@ SPECTACULAR_SETTINGS = {
         "FiscalYearStatusEnum": "apps.accounting.models.FiscalYear.Status",
         "PeriodStatusEnum": "apps.accounting.models.Period.Status",
         "PeriodKindEnum": "apps.accounting.models.Period.Kind",
+        "EntryStatusEnum": "apps.accounting.models.Entry.Status",
+        "EntryOriginEnum": "apps.accounting.models.Entry.Origin",
+        "ThirdPartyKindEnum": "apps.accounting.models.ThirdParty.Kind",
         "SupplierStatusEnum": "apps.purchasing.models.Supplier.Status",
         "SupplierBankStatusEnum": "apps.purchasing.models.SupplierBankAccount.Status",
         "SupplierAddressKindEnum": "apps.purchasing.models.SupplierAddress.Kind",

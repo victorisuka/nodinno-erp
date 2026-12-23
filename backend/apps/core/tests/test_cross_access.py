@@ -135,20 +135,60 @@ def _stock(kind):
 
 
 def _books(kind):
-    """Argument d'une route de la comptabilité : un compte, un journal ou une période."""
+    """Argument d'une route de la comptabilité : un compte, une période, une écriture…"""
 
     def build(tenant):
-        from apps.accounting.models import Account, Journal, Period
-        from apps.accounting.services import chart_import, ledgers, periods
+        from apps.accounting.models import Account, Department, Journal, Period
+        from apps.accounting.services import (
+            chart_import,
+            entries,
+            ledgers,
+            periods,
+            third_parties,
+        )
 
         with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
             ledger = ledgers.open_ledger(tenant.establishment.pk)
-            plan = "numéro;intitulé\n706;Services vendus\n"
+            plan = "numéro;intitulé;collectif\n706;Services vendus;\n521;Banque;\n401;Tiers;oui\n"
             chart_import.run(ledger.pk, plan.encode(), confirm=True)
             periods.set_first_year(ledger.pk, starts_on=date(periods.today().year, 1, 1))
             ledgers.activate(ledger.pk, expected_version=1)
-            model = {"account": Account, "journal": Journal, "period": Period}[kind]
-            return [model.objects.first().pk]
+            model = {"account": Account, "journal": Journal, "period": Period}.get(kind)
+            if model:
+                return [model.objects.first().pk]
+            numbers = {row.number: row.pk for row in Account.objects.all()}
+            if kind == "department":
+                return [Department.objects.first().pk]
+            if kind == "party":
+                made = third_parties.create(
+                    ledger.pk, kind="autre", account_id=numbers["401"], code="X", name="X"
+                )
+                return [made.pk]
+            place, service = tenant.establishment.pk, Department.objects.first().pk
+            day = periods.today()
+            made = entries.create(
+                ledger.pk,
+                {
+                    "journal_id": Journal.objects.get(code="OD").pk,
+                    "entry_date": day,
+                    "document_date": day,
+                    "label": "X",
+                    "lines": [
+                        {"account_id": numbers["521"], "establishment_id": place, "debit": 5},
+                        {
+                            "account_id": numbers["706"],
+                            "establishment_id": place,
+                            "department_id": service,
+                            "credit": 5,
+                        },
+                    ],
+                },
+            )
+            if kind == "file":
+                made = entries.attach(
+                    ledger.pk, made.pk, name="X", content=b"%PDF-1.4"
+                ).files.first()
+            return [made.pk]
 
     return build
 
@@ -980,6 +1020,29 @@ CLIENT_ROUTES = {
     "accounting-period-reopen": (_books("period"), {"post": {"version": 1, "reason": "x"}}),
     "accounting-period-reopen-confirm": (_books("period"), {"post": {"version": 1}}),
     "accounting-period-reopen-cancel": (_books("period"), {"post": {"version": 1}}),
+    "accounting-department-list": (None, {"get": None, "post": None}),
+    "accounting-department-defaults": (None, {"post": None}),
+    "accounting-department": (_books("department"), {"patch": {"version": 1}}),
+    "accounting-third-party-list": (None, {"get": None, "post": None}),
+    "accounting-third-party": (_books("party"), {"patch": {"version": 1}}),
+    "accounting-entry-list": (None, {"get": None, "post": None}),
+    "accounting-entry-setup": (None, {"get": None}),
+    "accounting-entry-rate": (None, {"get": None}),
+    "accounting-entry-batch": (None, {"post": None}),
+    "accounting-entry": (
+        _books("entry"),
+        {"get": None, "put": {"version": 1}, "delete": {"version": 1}},
+    ),
+    "accounting-entry-submit": (_books("entry"), {"post": {"version": 1}}),
+    "accounting-entry-validate": (_books("entry"), {"post": {"version": 1}}),
+    "accounting-entry-send-back": (_books("entry"), {"post": {"version": 1, "reason": "x"}}),
+    "accounting-entry-correct": (_books("entry"), {"post": {"version": 1, "reason": "x"}}),
+    "accounting-entry-file-list": (_books("entry"), {"post": None}),
+    "accounting-entry-file": (_books("file"), {"get": None, "delete": {}}),
+    "accounting-balance": (None, {"get": None}),
+    "accounting-account-ledger": (_books("account"), {"get": None}),
+    "accounting-chain": (None, {"get": None}),
+    "accounting-export": (None, {"get": None}),
     "purchasing-supplier-list": (None, {"get": None, "post": None}),
     "purchasing-supplier-import": (None, {"post": None}),
     "purchasing-supplier": (_buying("supplier"), {"get": None, "patch": {"version": 1}}),

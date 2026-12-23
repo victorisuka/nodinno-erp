@@ -1,0 +1,335 @@
+"""Balance, grand livre et exports, calculés depuis les lignes (EF-ACC-13 et 14, section 13).
+
+Un état légal ne lit que les écritures validées ; le brouillard se montre à part. Les comptes de
+bilan cumulent les exercices précédents ; charges et produits repartent de zéro chaque année.
+"""
+
+import hashlib
+from decimal import Decimal
+
+from django.db.models import Count, DecimalField, Exists, F, OuterRef, Q, Sum, Value, Window
+from django.db.models.functions import Coalesce
+
+from apps.core.errors_identity import Refused
+from apps.core.services import audit, csv_files
+
+from ..models import Account, Entry, EntryLine, FiscalYear
+from . import chain, ledgers
+
+ZERO = Decimal(0)
+MONEY = DecimalField(max_digits=24, decimal_places=4)
+RESULT = Q(account__nature__in=(Account.Nature.EXPENSE, Account.Nature.INCOME))
+BOOKED, DRAFTS = Q(entry__status__in=Entry.BOOKED), Q(entry__status__in=Entry.DRAFTS)
+MAX_EXPORT = 100_000
+COLUMNS = (
+    "opening_debit",
+    "opening_credit",
+    "debit",
+    "credit",
+    "closing_debit",
+    "closing_credit",
+    "draft_debit",
+    "draft_credit",
+)
+
+
+def visible(ledger, sites):
+    """Écritures dont chaque ligne est dans un établissement que la personne peut lire."""
+    rows = Entry.objects.filter(ledger=ledger)
+    everywhere = {place.pk for place in ledgers.places(ledger.legal_entity_id)}
+    if everywhere <= set(sites):
+        return rows
+    hidden = EntryLine.objects.filter(entry=OuterRef("pk")).exclude(establishment_id__in=sites)
+    return rows.filter(~Exists(hidden))
+
+
+def year_of(ledger, start, end) -> FiscalYear:
+    if start > end:
+        raise Refused("La date de fin précède la date de début.", code="DATE_INVALIDE")
+    year = FiscalYear.objects.filter(ledger=ledger, starts_on__lte=start, ends_on__gte=end).first()
+    if year is None:
+        raise Refused("Choisissez deux dates du même exercice.", code="EXERCICE_ABSENT")
+    return year
+
+
+def _sum(field, condition):
+    return Coalesce(Sum(field, filter=condition), Value(ZERO), output_field=MONEY)
+
+
+def _lines(ledger, sites):
+    return EntryLine.objects.filter(entry__ledger=ledger, establishment_id__in=sites)
+
+
+def _before(year, start):
+    """Ce qui précède la période : tout pour le bilan, l'exercice seul pour le résultat."""
+    return (
+        BOOKED
+        & Q(entry__entry_date__lt=start)
+        & (~RESULT | Q(entry__entry_date__gte=year.starts_on))
+    )
+
+
+def _sides(amount) -> tuple[Decimal, Decimal]:
+    return (amount, ZERO) if amount > 0 else (ZERO, -amount)
+
+
+def balance(ledger, *, start, end, sites, auxiliary=False) -> dict:
+    """Une ligne par compte, ou par tiers ; `prior_result` : résultat antérieur non reporté."""
+    year = year_of(ledger, start, end)
+    before, during = _before(year, start), Q(entry__entry_date__range=(start, end))
+    keys = {"account_ref": F("account_id"), "number": F("account__number")}
+    if auxiliary:
+        keys |= {"code": F("third_party__code"), "name": F("third_party__name")}
+        keys["party_ref"] = F("third_party_id")
+    else:
+        keys["name"] = F("account__label")
+    lines = _lines(ledger, sites)
+    if auxiliary:
+        lines = lines.filter(third_party__isnull=False)
+    found = (
+        lines.filter(entry__entry_date__lte=end)
+        .values(**keys)
+        .annotate(
+            opening=_sum("debit", before) - _sum("credit", before),
+            during_debit=_sum("debit", BOOKED & during),
+            during_credit=_sum("credit", BOOKED & during),
+            moves=Count("pk", filter=during),
+            pending_debit=_sum("debit", DRAFTS & during),
+            pending_credit=_sum("credit", DRAFTS & during),
+        )
+        .order_by("number", *(("code",) if auxiliary else ()))
+    )
+    rows, totals = [], dict.fromkeys(COLUMNS, ZERO)
+    for item in found:
+        opening = _sides(item["opening"])
+        closing = _sides(item["opening"] + item["during_debit"] - item["during_credit"])
+        amounts = dict(
+            zip(
+                COLUMNS,
+                (
+                    *opening,
+                    item["during_debit"],
+                    item["during_credit"],
+                    *closing,
+                    item["pending_debit"],
+                    item["pending_credit"],
+                ),
+                strict=True,
+            )
+        )
+        # Une écriture et son négatif s'annulent : le compte reste montré.
+        if not item["moves"] and not any(amounts.values()):
+            continue
+        rows.append(
+            {
+                "account_id": item["account_ref"],
+                "third_party_id": item.get("party_ref"),
+                "number": item["number"],
+                "code": item.get("code", ""),
+                "label": item["name"],
+                **amounts,
+            }
+        )
+        for column in COLUMNS:
+            totals[column] += amounts[column]
+    prior = lines.filter(BOOKED & RESULT, entry__entry_date__lt=year.starts_on)
+    gap = prior.aggregate(total=_sum("credit", Q()) - _sum("debit", Q()))["total"]
+    return {"rows": rows, "totals": totals, "prior_result": gap}
+
+
+def _account_lines(ledger, account, sites, third_party_id):
+    """Les lignes du compte et de ses sous-comptes."""
+    lines = _lines(ledger, sites).filter(account__number__startswith=account.number)
+    return lines.filter(third_party_id=third_party_id) if third_party_id else lines
+
+
+ORDER = (
+    "entry__entry_date",
+    "entry__journal__code",
+    "entry__year__starts_on",
+    "entry__number",
+    "position",
+)
+
+
+def _running(lines):
+    return lines.annotate(
+        running=Window(Sum(F("debit") - F("credit"), output_field=MONEY), order_by=ORDER)
+    ).order_by(*ORDER)
+
+
+def ledger_lines(ledger, account, *, start, end, sites, third_party_id=None):
+    """Grand livre d'un compte : totaux, et lignes validées avec le solde après chacune.
+
+    `running` part de zéro : le solde d'ouverture s'y ajoute à l'affichage.
+    """
+    year = year_of(ledger, start, end)
+    lines = _account_lines(ledger, account, sites, third_party_id)
+    during = Q(entry__entry_date__range=(start, end))
+    before = _before(year, start)
+    totals = lines.aggregate(
+        opening=_sum("debit", before) - _sum("credit", before),
+        moved_debit=_sum("debit", BOOKED & during),
+        moved_credit=_sum("credit", BOOKED & during),
+        draft_debit=_sum("debit", DRAFTS & during),
+        draft_credit=_sum("credit", DRAFTS & during),
+    )
+    totals["debit"], totals["credit"] = totals.pop("moved_debit"), totals.pop("moved_credit")
+    totals["closing"] = totals["opening"] + totals["debit"] - totals["credit"]
+    rows = _running(lines.filter(BOOKED & during)).select_related(
+        "entry__journal", "entry__year", "account", "third_party", "department", "establishment"
+    )
+    return totals, rows
+
+
+# Exports (13.5).
+
+
+HEAD = {
+    "journal": (
+        "Journal", "Numéro", "Date", "Date de pièce", "N° de pièce", "Compte", "Intitulé",
+        "Code tiers", "Tiers", "Établissement", "Service", "Libellé", "Débit", "Crédit",
+        "Devise d'origine", "Montant d'origine", "Taux", "Origine", "Validée le", "Empreinte",
+    ),
+    "grand-livre": (
+        "Compte", "Intitulé", "Date", "Journal", "Numéro", "N° de pièce", "Code tiers", "Tiers",
+        "Établissement", "Service", "Libellé", "Débit", "Crédit", "Solde",
+    ),
+    "balance": (
+        "Compte", "Intitulé", "Ouverture débit", "Ouverture crédit", "Mouvements débit",
+        "Mouvements crédit", "Solde débit", "Solde crédit",
+    ),
+    "balance-auxiliaire": (
+        "Compte", "Code tiers", "Tiers", "Ouverture débit", "Ouverture crédit",
+        "Mouvements débit", "Mouvements crédit", "Solde débit", "Solde crédit",
+    ),
+}  # fmt: skip
+KINDS = tuple(HEAD)
+ORIGINS = {
+    Entry.Origin.MANUAL: "Saisie",
+    Entry.Origin.NEGATIVE: "Correction en négatif",
+    Entry.Origin.EXACT: "Écriture exacte",
+    Entry.Origin.REVERSAL: "Extourne",
+}
+
+
+def _day(value) -> str:
+    return f"{value:%d/%m/%Y}" if value else ""
+
+
+def _checked(rows):
+    if rows.count() > MAX_EXPORT:
+        raise Refused(
+            f"Plus de {MAX_EXPORT} lignes : choisissez une période plus courte.",
+            code="EXPORT_TROP_GRAND",
+        )
+    return rows
+
+
+def _party(line) -> tuple[str, str]:
+    return (line.third_party.code, line.third_party.name) if line.third_party else ("", "")
+
+
+def _journal_rows(ledger, start, end, sites, unit):
+    rows = _checked(
+        _lines(ledger, sites)
+        .filter(BOOKED, entry__entry_date__range=(start, end))
+        .select_related(
+            "entry__journal", "entry__year", "account", "third_party", "department", "establishment"
+        )
+        .order_by("entry__journal__code", "entry__year__starts_on", "entry__number", "position")
+    )
+    for line in rows.iterator(chunk_size=2000):
+        entry = line.entry
+        yield (
+            entry.journal.code, chain.name(entry), _day(entry.entry_date),
+            _day(entry.document_date), entry.document_number, line.account.number,
+            line.account.label, *_party(line), line.establishment.name,
+            line.department.label if line.department else "", line.label or entry.label,
+            line.debit.quantize(unit), line.credit.quantize(unit), line.currency,
+            line.original_amount, line.rate, ORIGINS[entry.origin],
+            _day(entry.validated_at), entry.hash,
+        )  # fmt: skip
+
+
+def _ledger_rows(ledger, start, end, sites, unit):
+    opening = {
+        row["account_id"]: row for row in balance(ledger, start=start, end=end, sites=sites)["rows"]
+    }
+    rows = _checked(
+        _lines(ledger, sites)
+        .filter(BOOKED, entry__entry_date__range=(start, end))
+        .select_related(
+            "entry__journal", "entry__year", "account", "third_party", "department", "establishment"
+        )
+        .order_by("account__number", *ORDER)
+    )
+    moved = {}
+    for line in rows.iterator(chunk_size=2000):
+        moved.setdefault(line.account_id, []).append(line)
+    for pk, row in opening.items():
+        total = (row["opening_debit"] - row["opening_credit"]).quantize(unit)
+        if not total and pk not in moved:
+            continue
+        yield (
+            row["number"], row["label"], _day(start), "", "", "", "", "", "", "",
+            "Solde d'ouverture", "", "", total,
+        )  # fmt: skip
+        for line in moved.get(pk, ()):
+            entry = line.entry
+            total += line.debit.quantize(unit) - line.credit.quantize(unit)
+            yield (
+                row["number"], row["label"], _day(entry.entry_date), entry.journal.code,
+                chain.name(entry), entry.document_number, *_party(line), line.establishment.name,
+                line.department.label if line.department else "", line.label or entry.label,
+                line.debit.quantize(unit), line.credit.quantize(unit), total,
+            )  # fmt: skip
+
+
+def _balance_rows(ledger, start, end, sites, unit, auxiliary):
+    for row in balance(ledger, start=start, end=end, sites=sites, auxiliary=auxiliary)["rows"]:
+        amounts = [row[column].quantize(unit) for column in COLUMNS[:6]]
+        if any(amounts):
+            yield (row["number"], *((row["code"],) if auxiliary else ()), row["label"], *amounts)
+
+
+def export(ledger, kind, *, start, end, sites, decimals) -> tuple[bytes, str]:
+    """Fichier CSV et son empreinte ; écritures validées seulement. Chaque export est tracé."""
+    year_of(ledger, start, end)
+    unit = Decimal(1).scaleb(-decimals)
+    if kind == "journal":
+        rows = _journal_rows(ledger, start, end, sites, unit)
+    elif kind == "grand-livre":
+        rows = _ledger_rows(ledger, start, end, sites, unit)
+    else:
+        rows = _balance_rows(ledger, start, end, sites, unit, kind == "balance-auxiliaire")
+    content = csv_files.build(HEAD[kind], rows)
+    fingerprint = hashlib.sha256(content).hexdigest()
+    audit.record(
+        "accounting_report.export",
+        ledger,
+        after={
+            "kind": kind,
+            "start": start.isoformat(),
+            "end": end.isoformat(),
+            "establishments": sorted(str(site) for site in sites),
+            "sha256": fingerprint,
+        },
+    )
+    return content, fingerprint
+
+
+# Brouillard.
+
+
+def pending(entries, today, alert_days) -> dict:
+    """Ce qui attend : nombre, à approuver, et âge du plus ancien brouillard (6.4)."""
+    drafts = entries.filter(status__in=Entry.DRAFTS)
+    oldest = drafts.order_by("created_at").values_list("created_at", flat=True).first()
+    age = (today - oldest.date()).days if oldest else 0
+    return {
+        "drafts": drafts.filter(status=Entry.Status.DRAFT).count(),
+        "submitted": drafts.filter(status=Entry.Status.SUBMITTED).count(),
+        "oldest_days": max(age, 0) if oldest else None,
+        "late": bool(oldest) and age > alert_days,
+    }

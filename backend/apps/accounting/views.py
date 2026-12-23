@@ -10,12 +10,13 @@ from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
 from apps.core.errors import NotFound
-from apps.core.errors_identity import Refused
+from apps.core.errors_identity import MfaRequired, Refused
 from apps.core.models import Establishment, User
+from apps.core.services import mfa
 from apps.core.tenant import ESTABLISHMENT_HEADER, HEADER, TenantAPIView
 
-from .models import Account, FiscalYear, Journal, Ledger, Period
-from .services import accounts, chart_import, journals, ledgers, periods
+from .models import Account, Department, FiscalYear, Journal, Ledger, Period
+from .services import accounts, chart_import, departments, journals, ledgers, periods
 
 headers = extend_schema(
     parameters=[
@@ -40,6 +41,21 @@ def names(user_ids) -> dict:
 
 class AccountingView(TenantAPIView):
     module = "accounting"
+    # Valider, corriger ou fermer : double authentification obligatoire (18.4).
+    strong = False
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        if self.strong and request.method != "GET" and not mfa.is_enabled(request.user):
+            raise MfaRequired
+
+    def sites(self, code, entity_id=None) -> set:
+        """Établissements de la société où la personne détient ce droit."""
+        if entity_id is None:
+            entity_id = Establishment.objects.values_list("legal_entity_id", flat=True).get(
+                pk=self.establishment_id
+            )
+        return {place.pk for place in ledgers.places(entity_id) if self.rights.has(code, place.pk)}
 
     def across(self, entity_id) -> None:
         """Le geste touche toute la société : il faut le droit dans chaque établissement (K9)."""
@@ -93,12 +109,18 @@ class LedgerSerializer(serializers.Serializer):
     version = serializers.IntegerField()
 
 
+class LedgerPlaceSerializer(serializers.Serializer):
+    id = serializers.UUIDField(source="pk")
+    name = serializers.CharField()
+
+
 class LedgerSituationSerializer(serializers.Serializer):
     """Où en est la société : sans dossier, `ledger` est vide."""
 
     legal_entity = serializers.CharField()
     currency = serializers.CharField()
     establishments = serializers.ListField(child=serializers.CharField())
+    places = LedgerPlaceSerializer(many=True)
     today = serializers.DateField()
     ledger = LedgerSerializer(allow_null=True)
     accounts = serializers.IntegerField()
@@ -110,10 +132,12 @@ def situation(establishment_id) -> dict:
     entity = Establishment.objects.select_related("legal_entity").get(pk=establishment_id)
     entity = entity.legal_entity
     ledger = ledgers.of(establishment_id)
+    places = list(ledgers.places(entity.pk).order_by("name"))
     return {
         "legal_entity": entity.legal_name,
         "currency": ledgers.currency(ledger) if ledger else entity.accounting_currency,
-        "establishments": [place.name for place in ledgers.places(entity.pk).order_by("name")],
+        "establishments": [place.name for place in places],
+        "places": places,
         "today": periods.today(),
         "ledger": ledger,
         "accounts": Account.objects.filter(ledger=ledger).count() if ledger else 0,
@@ -169,6 +193,7 @@ class LedgerAccountSerializer(serializers.ModelSerializer):
             "is_control",
             "is_matchable",
             "is_reconcilable",
+            "is_reserved",
             "currency",
             "required_axes",
             "status",
@@ -181,6 +206,7 @@ class AccountOptions(serializers.Serializer):
     is_control = serializers.BooleanField(required=False)
     is_matchable = serializers.BooleanField(required=False)
     is_reconcilable = serializers.BooleanField(required=False)
+    is_reserved = serializers.BooleanField(required=False)
     currency = serializers.CharField(max_length=3, required=False, allow_blank=True)
     required_axes = serializers.ListField(
         child=serializers.ChoiceField(Account.Axis.choices), required=False
@@ -347,6 +373,75 @@ class JournalView(AccountingView):
         return Response(JournalSerializer(row).data)
 
 
+# Services : l'axe des charges et des produits.
+
+
+class AccountingDepartmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Department
+        fields = ["id", "code", "label", "status", "version"]
+
+
+class AccountingDepartmentInput(serializers.Serializer):
+    code = serializers.RegexField(r"^[A-Za-z0-9]{1,10}$")
+    label = serializers.CharField(max_length=100)
+
+
+class AccountingDepartmentEdit(VersionInput):
+    label = serializers.CharField(max_length=100, required=False)
+    status = serializers.ChoiceField(choices=Department.Status.choices, required=False)
+
+
+class DepartmentsView(AccountingView):
+    def shown(self, status=200):
+        rows = Department.objects.filter(ledger=ledgers.of(self.establishment_id))
+        rows = rows.order_by("status", "label")
+        return Response(AccountingDepartmentSerializer(rows, many=True).data, status=status)
+
+
+@headers
+class DepartmentListView(DepartmentsView):
+    required = {"GET": "account.view", "POST": "journal.manage"}
+
+    @extend_schema(responses=AccountingDepartmentSerializer(many=True))
+    def get(self, request):
+        return self.shown()
+
+    @extend_schema(
+        request=AccountingDepartmentInput,
+        responses={201: AccountingDepartmentSerializer(many=True)},
+    )
+    def post(self, request):
+        departments.create(self.ledger().pk, **valid(AccountingDepartmentInput, request))
+        return self.shown(201)
+
+
+@headers
+class DepartmentDefaultsView(DepartmentsView):
+    """Ajoute les services habituels d'un hôtel qui manquent encore."""
+
+    required = {"POST": "journal.manage"}
+
+    @extend_schema(request=None, responses=AccountingDepartmentSerializer(many=True))
+    def post(self, request):
+        departments.propose(self.ledger().pk)
+        return self.shown()
+
+
+@headers
+class DepartmentView(DepartmentsView):
+    required = {"PATCH": "journal.manage"}
+
+    @extend_schema(
+        request=AccountingDepartmentEdit, responses=AccountingDepartmentSerializer(many=True)
+    )
+    def patch(self, request, pk):
+        ledger = self.owned(Department, pk)
+        data = valid(AccountingDepartmentEdit, request)
+        departments.update(ledger.pk, pk, expected_version=data.pop("version"), **data)
+        return self.shown()
+
+
 # Exercices et périodes.
 
 
@@ -461,6 +556,8 @@ class PeriodChecksView(AccountingView):
 
 
 class PeriodActionView(YearsView):
+    strong = True
+
     def act(self, call, pk, input_class=VersionInput):
         ledger = self.owned(Period, pk, "year__ledger")
         data = valid(input_class, self.request)

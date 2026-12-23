@@ -73,8 +73,13 @@ import { TableReservationsPage } from '@/features/pos/TableReservationsPage'
 import { OfflineLink } from '@/features/pos/offline/OfflineLink'
 import { SyncPage } from '@/features/pos/offline/SyncPage'
 import { AccountsPage } from '@/features/accounting/AccountsPage'
+import { AccountLedgerPage, BalancePage } from '@/features/accounting/BalancePage'
+import { DepartmentsPage } from '@/features/accounting/DepartmentsPage'
+import { EntriesPage } from '@/features/accounting/EntriesPage'
+import { EntryDetailPage, NewEntryPage } from '@/features/accounting/EntryPage'
 import { JournalsPage } from '@/features/accounting/JournalsPage'
 import { LedgerPage } from '@/features/accounting/LedgerPage'
+import { PartiesPage } from '@/features/accounting/PartiesPage'
 import { PeriodsPage } from '@/features/accounting/PeriodsPage'
 import { ScheduledPage } from '@/features/pos/ScheduledPage'
 import { DevicePage, TerminalsPage } from '@/features/pos/TerminalsPages'
@@ -223,6 +228,13 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/plan-comptable', AccountsPage],
   ['/journaux-comptables', JournalsPage],
   ['/exercices', PeriodsPage],
+  ['/ecritures', EntriesPage],
+  ['/ecritures/nouvelle', NewEntryPage],
+  ['/ecritures/:id', EntryDetailPage],
+  ['/balance', BalancePage],
+  ['/grand-livre/:id', AccountLedgerPage],
+  ['/tiers', PartiesPage],
+  ['/services-comptables', DepartmentsPage],
   ['/points-de-vente', OutletsPage],
   ['/points-de-vente/:id/plan', PlanPage],
   ['/terminaux', TerminalsPage],

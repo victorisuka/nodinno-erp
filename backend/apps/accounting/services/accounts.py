@@ -12,7 +12,7 @@ from apps.core.errors_identity import Refused
 from apps.core.services import audit
 from apps.socle.models import Currency
 
-from ..models import Account, Journal
+from ..models import Account, Entry, EntryLine, Journal
 from . import common
 
 Status, Nature = Account.Status, Account.Nature
@@ -20,7 +20,7 @@ NUMBER = re.compile(r"[1-8][0-9]{1,11}")
 # Comptes que les spécifications tiennent par tiers (8.1) ou rapprochent d'un relevé (9.1).
 CONTROL = ("401", "411", "4162", "421", "422", "481")
 RECONCILABLE = ("521", "552")
-FLAGS = ("is_control", "is_matchable", "is_reconcilable")
+FLAGS = ("is_control", "is_matchable", "is_reconcilable", "is_reserved")
 
 
 def natural(number) -> str:
@@ -88,6 +88,33 @@ def _held(account) -> None:
         )
 
 
+def check_idle(account) -> None:
+    """Un compte se subdivise, se ferme ou s'archive sans solde ni brouillard (RG-PLC-03, 04)."""
+    if EntryLine.objects.filter(account=account, entry__status__in=Entry.DRAFTS).exists():
+        raise Refused(
+            f"Le compte {account.number} figure dans une écriture en brouillard.",
+            code="COMPTE_UTILISE",
+        )
+    lines = EntryLine.objects.filter(account=account, entry__status__in=Entry.BOOKED)
+    if common.balance(lines):
+        raise Refused(
+            f"Le compte {account.number} n'est pas soldé : passez d'abord une écriture de "
+            "reclassement.",
+            code="COMPTE_NON_SOLDE",
+        )
+    if account.third_parties.filter(status="actif").exists():
+        raise Refused(
+            f"Le compte {account.number} a encore des tiers actifs.", code="COMPTE_UTILISE"
+        )
+
+
+def check_splits(ledger) -> None:
+    """Un import ne subdivise pas un compte qui porte un solde ou un brouillard."""
+    parents = Account.objects.filter(ledger=ledger, lines__isnull=False).distinct()
+    for row in with_children(parents).filter(subdivided=True):
+        check_idle(row)
+
+
 def _currency(code) -> str:
     if code and not Currency.objects.filter(code=code).exists():
         raise Refused(f"Devise inconnue : {code}.", code="DEVISE_INCONNUE")
@@ -114,6 +141,8 @@ def create(ledger_id, *, number, label, **options) -> Account:
         if parent.status != Status.ACTIVE:
             raise Refused(f"Le compte {parent.number} n'est pas actif.", code="COMPTE_FERME")
         _held(parent)
+        if not parent.children.exclude(status=Status.ARCHIVED).exists():
+            check_idle(parent)
         inherited = {name: getattr(parent, name) for name in (*FLAGS, "currency", "required_axes")}
         row = Account(
             ledger=ledger,
@@ -144,6 +173,17 @@ def update(ledger_id, account_id, *, expected_version, **changes) -> Account:
                     code="COMPTE_NORMALISE",
                 )
         _currency(changes.get("currency", ""))
+        fixed = [
+            f
+            for f in ("is_control", "currency")
+            if changes.get(f, getattr(row, f)) != getattr(row, f)
+        ]
+        if fixed and (row.lines.exists() or row.third_parties.exists()):
+            raise Refused(
+                "Ce compte a déjà des écritures ou des tiers : « collectif » et la devise imposée "
+                "ne changent plus.",
+                code="COMPTE_UTILISE",
+            )
         common.apply(row, changes, action="account.edit")
     return row
 
@@ -156,6 +196,7 @@ def set_status(ledger_id, account_id, *, expected_version, status) -> Account:
         common.check_version(row, expected_version)
         if status != Status.ACTIVE:
             _held(row)
+            check_idle(row)
             if row.children.filter(status=Status.ACTIVE).exists():
                 raise Refused(
                     f"Le compte {row.number} a des sous-comptes actifs.", code="COMPTE_UTILISE"

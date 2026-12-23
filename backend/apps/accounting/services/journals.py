@@ -5,7 +5,7 @@ from django.db import transaction
 from apps.core.errors_identity import Refused
 from apps.core.services import audit
 
-from ..models import Account, Journal
+from ..models import Account, Entry, Journal
 from . import accounts, common
 
 Type = Journal.Type
@@ -69,6 +69,14 @@ def update(ledger_id, journal_id, *, expected_version, **changes) -> Journal:
         common.check_version(row, expected_version)
         if changes.get("status") == Journal.Status.ARCHIVED and row.type == Type.OPENING:
             raise Refused("Le journal des à-nouveaux sert à chaque clôture : il ne s'archive pas.")
+        if (
+            changes.get("status") == Journal.Status.ARCHIVED
+            and row.entries.filter(status__in=Entry.DRAFTS).exists()
+        ):
+            raise Refused(
+                f"Le journal {row.code} a encore des écritures en brouillard.",
+                code="JOURNAL_UTILISE",
+            )
         if changes.get("status") == Journal.Status.ACTIVE and row.account_id:
             accounts.check_postable(row.account)
         common.apply(row, changes, action="journal.edit", duplicate=TAKEN)

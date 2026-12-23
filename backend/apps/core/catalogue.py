@@ -436,6 +436,12 @@ _DIRECTOR = [
 ]
 
 _ACCOUNTANT = [
+    # La comptabilité : saisir ; un chef comptable valide.
+    "journal_entry.create",
+    "journal_entry.edit",
+    "third_party.view",
+    "third_party.manage",
+    "accounting_report.view",
     "audit.view",
     "report.view",
     "pos_report.view",
@@ -502,8 +508,10 @@ _ACCOUNTANT = [
 # 37 : demandes d'achat (services, Magasinier, Acheteur ; validation par le Directeur) ;
 # 38 : factures fournisseurs (Comptable ; écarts acceptés par le Directeur, dans son plafond) ;
 # 39 : retours fournisseurs (Directeur, Magasinier ; lecture pour l'Acheteur et le Comptable) ;
-# 40 : plan de comptes (Comptable), rôles Chef comptable et Expert-comptable externe.
-TEMPLATE_VERSION = 40
+# 40 : plan de comptes (Comptable), rôles Chef comptable et Expert-comptable externe ;
+# 41 : écritures, tiers et états comptables (Comptable ; validation, correction et export par le
+# Chef comptable ; lecture et export pour l'Expert-comptable externe).
+TEMPLATE_VERSION = 41
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -547,10 +555,29 @@ TEMPLATES = {
     "comptable": ("Comptable", _ACCOUNTANT),
     "chef_comptable": (
         "Chef comptable",
-        [*_ACCOUNTANT, "ledger.manage", "journal.manage", "period.close", "period.reopen"],
+        [
+            *_ACCOUNTANT,
+            "ledger.manage",
+            "journal.manage",
+            "period.close",
+            "period.reopen",
+            "journal_entry.validate",
+            "journal_entry.correct",
+            "accounting_report.export",
+        ],
     ),
     # Lecture seule, et toujours avec une date de fin (TIME_LIMITED).
-    "expert_comptable": ("Expert-comptable externe", ["account.view", "period.view"]),
+    "expert_comptable": (
+        "Expert-comptable externe",
+        [
+            "account.view",
+            "period.view",
+            "journal_entry.view",
+            "third_party.view",
+            "accounting_report.view",
+            "accounting_report.export",
+        ],
+    ),
     "magasinier": (
         "Magasinier",
         [

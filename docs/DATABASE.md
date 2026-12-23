@@ -362,6 +362,11 @@ prix et quantité restante jamais négatifs.
 | `accounting_journal` | Journal : code, type et dossier figés, compte de trésorerie, validation automatique | → ledger, → account |
 | `accounting_fiscalyear` | Exercice : dates sans chevauchement (contrainte d'exclusion), premier mois tenu | → ledger |
 | `accounting_period` | Mois ou inventaire : état, fermeture et motifs, réouverture à deux personnes (contrainte) ; scellée une fois clôturée (déclencheur) | → fiscalyear, → core_user |
+| `accounting_department` | Service de la société, exigé en classes 6 et 7 | → ledger |
+| `accounting_thirdparty` | Tiers d'un compte collectif : code unique par compte | → ledger, → account |
+| `accounting_entry` | Écriture : numéro continu par journal et exercice, état, origine, empreinte ; immuable une fois validée, jamais dans une période non ouverte (déclencheurs) | → ledger, → journal, → fiscalyear, → period, → entry (source), → core_user |
+| `accounting_entryline` | Ligne : débit ou crédit, devise d'origine ; équilibre au total et par établissement vérifié en fin de transaction (déclencheur différé) | → entry, → account, → thirdparty, → department, → core_establishment |
+| `accounting_entryfile` | Justificatif, figé avec l'écriture | → entry, → core_storedfile |
 
 ## Migrations
 

@@ -2488,3 +2488,115 @@ test('qui demande une réouverture ne peut pas l’accorder', async () => {
   expect(screen.queryByRole('button', { name: 'Accorder et rouvrir' })).toBeNull()
   expect(screen.getByRole('button', { name: 'Retirer ma demande' })).toBeTruthy()
 })
+
+const inService = { ...books, places: [{ id: 'e1', name: 'Hôtel' }], ledger: { ...books.ledger, status: 'actif' } }
+const bookAccount = {
+  id: 'a1', number: '6054', label: 'Fournitures', is_standard: true, nature: 'charge', is_control: false, is_matchable: false, is_reconcilable: false,
+  is_reserved: false, currency: '', required_axes: [], status: 'actif', subdivided: false, version: 1,
+}
+const writing = {
+  'GET /api/v1/accounting/ledger @e1': [200, inService],
+  'GET /api/v1/accounting/entries/setup @e1': [200, {
+    active: true, currency: 'USD', decimals: 2, today: '2026-03-10', establishments: [{ id: 'e1', name: 'Hôtel' }], currencies: ['USD'],
+    periods: [], drafts: 2, submitted: 1, oldest_days: 20, late: true,
+  }],
+  'GET /api/v1/accounting/accounts @e1': [200, [bookAccount, { ...bookAccount, id: 'a2', number: '571', label: 'Caisse' }, { ...bookAccount, id: 'a3', number: '60', label: 'Achats', subdivided: true }]],
+  'GET /api/v1/accounting/journals @e1': [200, [{ id: 'j1', code: 'OD', label: 'Opérations diverses', type: 'operations_diverses', account_id: null, account_number: null, account_label: null, auto_validate: false, status: 'actif', version: 1 }]],
+  'GET /api/v1/accounting/departments @e1': [200, [{ id: 'd1', code: 'ADM', label: 'Administration', status: 'actif', version: 1 }]],
+} satisfies Record<string, Reply>
+const bookEntry = {
+  id: 'w1', reference: 'OD-B1', status: 'brouillard', origin: 'manuelle', journal_id: 'j1', journal: 'Opérations diverses', entry_date: '2026-03-10', inventory: false,
+  document_date: '2026-03-10', document_number: 'F-77', label: 'Papier', reverses_on: null, reason: '', reason_back: '', currency: 'USD', total: '100.00',
+  created_by: 'Ada', edited_by: 'Ada', validated_by: '', validated_at: null, hash: '', needs_other: true, proof_missing: false, files: [], linked: [], version: 1,
+  lines: [
+    { account_id: 'a1', account_number: '6054', account_label: 'Fournitures', third_party_id: null, third_party: '', establishment_id: 'e1', establishment: 'Hôtel', department_id: 'd1', department: 'Administration', label: '', debit: '100.00', credit: '0.00', currency: '', original_amount: null, rate: null, rate_date: null, due_on: null },
+    { account_id: 'a2', account_number: '571', account_label: 'Caisse', third_party_id: null, third_party: '', establishment_id: 'e1', establishment: 'Hôtel', department_id: null, department: '', label: '', debit: '0.00', credit: '100.00', currency: '', original_amount: null, rate: null, rate_date: null, due_on: null },
+  ],
+}
+const fill = (label: string, value: string, index = 0) => fireEvent.change(screen.getAllByLabelText(label)[index], { target: { value } })
+
+test('une écriture se saisit au clavier et ne part qu’équilibrée et complète', async () => {
+  localStorage.clear()
+  pointOfSale('/ecritures/nouvelle', ['journal_entry.view', 'journal_entry.create'], {
+    ...writing, 'POST /api/v1/accounting/entries @e1': [201, bookEntry], 'GET /api/v1/accounting/entries/w1 @e1': [200, bookEntry],
+  })
+  await screen.findByLabelText('Libellé')
+  fill('Libellé', 'Papier')
+  fill('Compte', '6054')
+  fill('Débit', '1 000,50')
+  expect(screen.getByText(/^Manque 1.000,50 au crédit$/)).toBeTruthy()
+  // Une saisie incomplète survit à la fermeture de l'écran.
+  expect(Object.keys(localStorage).some((key) => key.startsWith('nodinno.entry.'))).toBe(true)
+  const account = screen.getAllByLabelText('Compte')[1]
+  fireEvent.keyDown(account, { key: 'Enter' })
+  expect(document.activeElement).toBe(screen.getAllByLabelText('Libellé de la ligne')[1])
+  fill('Compte', 'caisse', 1)
+  fireEvent.keyDown(account, { key: 's', altKey: true })
+  expect((screen.getAllByLabelText('Crédit')[1] as HTMLInputElement).value).toBe('1000,50')
+  const save = screen.getByRole('button', { name: 'Enregistrer en brouillard' })
+  fireEvent.click(save)
+  expect(screen.getByText('Ligne 1 : choisissez un service')).toBeTruthy()
+  expect(sentTo('/accounting/entries').length).toBe(0)
+  fill('Service', 'd1')
+  fireEvent.click(save)
+  await waitFor(() => expect(sentTo('/accounting/entries').length).toBe(1))
+  const body = JSON.parse(String(sentTo('/accounting/entries')[0][1]?.body))
+  expect(body.lines.map((l: Record<string, unknown>) => [l.account_id, l.department_id, l.debit, l.credit])).toEqual([['a1', 'd1', '1000.5', null], ['a2', null, null, '1000.5']])
+  expect(await screen.findByRole('heading', { name: 'OD-B1' })).toBeTruthy()
+  expect(Object.keys(localStorage).some((key) => key.startsWith('nodinno.entry.'))).toBe(false)
+})
+
+test('l’auteur demande la validation, une autre personne valide', async () => {
+  const replies = pointOfSale('/ecritures/w1', ['journal_entry.view', 'journal_entry.edit', 'journal_entry.validate'], {
+    ...writing, 'GET /api/v1/accounting/entries/w1 @e1': [200, bookEntry], 'POST /api/v1/accounting/entries/w1/submit @e1': [200, bookEntry],
+    'POST /api/v1/accounting/entries/w1/validate @e1': [200, bookEntry],
+  })
+  const ask = await screen.findByRole('button', { name: 'Demander la validation' })
+  expect(screen.queryByRole('button', { name: 'Valider' })).toBeNull()
+  replies['GET /api/v1/accounting/entries/w1 @e1'] = [200, { ...bookEntry, status: 'a_approuver', needs_other: false, version: 2 }]
+  fireEvent.click(ask)
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  fireEvent.click(await screen.findByRole('button', { name: 'Valider' }))
+  await waitFor(() => expect(sentTo('/w1/validate').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/w1/validate')[0][1]?.body))).toEqual({ version: 2 })
+})
+
+test('annuler une écriture validée demande un motif', async () => {
+  const booked = { ...bookEntry, status: 'validee', reference: 'OD-2026-000001', hash: 'abc', needs_other: false }
+  pointOfSale('/ecritures/w1', ['journal_entry.view', 'journal_entry.correct'], {
+    ...writing, 'GET /api/v1/accounting/entries/w1 @e1': [200, booked], 'POST /api/v1/accounting/entries/w1/correct @e1': [200, booked],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Corriger' }))
+  fireEvent.click(await screen.findByLabelText(/Annuler seulement/))
+  fill('Motif de la correction', 'Doublon')
+  fireEvent.click(screen.getByRole('button', { name: 'Annuler l’écriture' }))
+  await waitFor(() => expect(sentTo('/w1/correct').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/w1/correct')[0][1]?.body))).toEqual({ version: 1, reason: 'Doublon', exact: null })
+})
+
+test('la validation groupée dit ce qui a été refusé', async () => {
+  const row = { id: 'w1', reference: 'OD-B1', status: 'brouillard', origin: 'manuelle', journal_code: 'OD', entry_date: '2026-03-10', document_number: '', label: 'Papier', total: '100.00', created_by: 'Ada', file_count: 0 }
+  pointOfSale('/ecritures', ['journal_entry.view', 'journal_entry.validate'], {
+    ...writing, 'GET /api/v1/accounting/entries?page=1 @e1': [200, { count: 1, next: null, previous: null, results: [row] }],
+    'POST /api/v1/accounting/entries/validate @e1': [200, [{ id: 'w1', reference: 'OD-B1', message: 'Joignez le justificatif.' }]],
+  })
+  expect(await screen.findByText('La plus ancienne attend depuis 20 jours.')).toBeTruthy()
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  fireEvent.click(screen.getByLabelText('Choisir OD-B1'))
+  fireEvent.click(screen.getByRole('button', { name: 'Valider 1 écriture' }))
+  expect(await screen.findByText('Joignez le justificatif.')).toBeTruthy()
+  expect(screen.getByText('Aucune écriture validée')).toBeTruthy()
+})
+
+test('la balance montre le brouillard à part', async () => {
+  const zero = { opening_debit: '0.00', opening_credit: '0.00', debit: '0.00', credit: '0.00', closing_debit: '0.00', closing_credit: '0.00', draft_debit: '0.00', draft_credit: '0.00' }
+  pointOfSale('/balance', ['accounting_report.view'], {
+    ...writing, 'GET /api/v1/accounting/reports/balance?start=2026-01-01&end=2026-03-10 @e1': [200, {
+      currency: 'USD', prior_result: '0.00', totals: { ...zero, debit: '50.00', draft_debit: '7.00' },
+      rows: [{ ...zero, account_id: 'a1', third_party_id: null, number: '6054', code: '', label: 'Fournitures', debit: '50.00', closing_debit: '50.00', draft_debit: '7.00' }],
+    }],
+  })
+  expect(await screen.findByText('Brouillard débit')).toBeTruthy()
+  expect(screen.getByRole('link', { name: '6054' }).getAttribute('href')).toContain('/grand-livre/a1?start=2026-01-01&end=2026-03-10')
+  expect(screen.queryByRole('button', { name: 'Télécharger' })).toBeNull()
+})

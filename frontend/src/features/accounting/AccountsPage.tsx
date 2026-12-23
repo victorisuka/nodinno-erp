@@ -7,7 +7,7 @@ import { ImportPanel } from './ImportPanel'
 import { ACCOUNT_TONES, CLASSES, useAccounts, type Account } from './model'
 import { LedgerFrame } from './shared'
 
-const FLAGS = ['is_control', 'is_matchable', 'is_reconcilable'] as const
+const FLAGS = ['is_control', 'is_matchable', 'is_reconcilable', 'is_reserved'] as const
 const AXES = ['evenement', 'immobilisation'] as const
 
 /** E152 : plan de comptes par classe, recherche, sous-comptes et réglages (Comptabilité, 4.2). */
