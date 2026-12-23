@@ -1,7 +1,7 @@
 """Suivi, rapports et historique des prix : /api/v1/purchasing/board, reports… (section 10)."""
 
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_field
 from rest_framework import serializers
 from rest_framework.response import Response
 
@@ -10,7 +10,7 @@ from apps.core.models import Approval
 from apps.inventory.models import StockItem, Unit
 from apps.inventory.services import movements
 
-from .models import PurchaseOrderSending, PurchaseReceiptLine
+from .models import PurchaseInvoiceLine, PurchaseOrderSending, PurchaseReceiptLine
 from .services import follow, progress, reports
 from .views import FigureField, PurchasingView, headers
 
@@ -51,6 +51,21 @@ class WaitingApprovalSerializer(serializers.Serializer):
     late = serializers.BooleanField()
 
 
+class InvoiceInGapSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.CharField()
+    supplier = serializers.CharField()
+    days = serializers.IntegerField(help_text="Ancienneté de la facture")
+    # Vide : cette personne ne voit pas les prix.
+    amount = serializers.SerializerMethodField(help_text="Montant en litige, taxes comprises")
+    currency = serializers.CharField()
+    asked = serializers.BooleanField(help_text="Un responsable doit accepter l'écart")
+
+    @extend_schema_field(serializers.DecimalField(max_digits=18, decimal_places=2, allow_null=True))
+    def get_amount(self, row):
+        return f"{row['amount']:.2f}" if self.context["priced"] else None
+
+
 class PurchaseBoardSerializer(serializers.Serializer):
     day = serializers.DateField()
     today = ExpectedOrderSerializer(many=True)
@@ -60,6 +75,7 @@ class PurchaseBoardSerializer(serializers.Serializer):
     to_order_urgent = serializers.IntegerField()
     to_send = ExpectedOrderSerializer(many=True)
     undated = ExpectedOrderSerializer(many=True)
+    invoices = InvoiceInGapSerializer(many=True)
 
 
 @headers
@@ -70,7 +86,9 @@ class BoardView(PurchasingView):
 
     @extend_schema(responses=PurchaseBoardSerializer)
     def get(self, request):
-        return Response(PurchaseBoardSerializer(follow.board(self.establishment_id)).data)
+        priced = self.rights.has("supplier_price.view", self.establishment_id)
+        found = follow.board(self.establishment_id)
+        return Response(PurchaseBoardSerializer(found, context={"priced": priced}).data)
 
 
 # Rapports.
@@ -127,6 +145,57 @@ class ReceptionGapSerializer(serializers.Serializer):
     unit = serializers.CharField()
     quantity = FigureField()
     value = ValueField()
+
+
+class NotInvoicedSerializer(serializers.Serializer):
+    receipt_id = serializers.UUIDField()
+    order_id = serializers.UUIDField()
+    day = serializers.DateField()
+    number = serializers.CharField()
+    supplier = serializers.CharField()
+    label = serializers.CharField()
+    unit = serializers.CharField()
+    quantity = FigureField()
+    value = ValueField()
+    checking = serializers.BooleanField(help_text="Une facture est saisie, pas encore contrôlée")
+
+
+class InvoiceVarianceSerializer(serializers.Serializer):
+    invoice_id = serializers.UUIDField()
+    day = serializers.DateField()
+    number = serializers.CharField()
+    supplier = serializers.CharField()
+    label = serializers.CharField()
+    kind = serializers.ChoiceField(choices=PurchaseInvoiceLine.Gap.choices)
+    amount = ValueField()
+    currency = serializers.CharField()
+    outcome = serializers.ChoiceField(choices=list(reports.OUTCOMES))
+    accepted_by = serializers.CharField()
+    reason = serializers.CharField()
+
+
+class ScheduledInvoiceSerializer(serializers.Serializer):
+    invoice_id = serializers.UUIDField()
+    number = serializers.CharField()
+    supplier = serializers.CharField()
+    invoiced_on = serializers.DateField()
+    due_on = serializers.DateField()
+    days = serializers.IntegerField(help_text="Jours de retard")
+    amount = ValueField(help_text="Avoir attendu déduit")
+    currency = serializers.CharField()
+
+
+class ScheduledTotalSerializer(serializers.Serializer):
+    currency = serializers.CharField()
+    amount = ValueField()
+    late = ValueField()
+
+
+class PaymentScheduleSerializer(serializers.Serializer):
+    """Factures bonnes à payer, aujourd'hui ; hors période."""
+
+    rows = ScheduledInvoiceSerializer(many=True)
+    totals = ScheduledTotalSerializer(many=True)
 
 
 class PriceChangeSerializer(serializers.Serializer):
@@ -192,6 +261,9 @@ class PurchaseReportSerializer(serializers.Serializer):
     purchases = SpentSerializer()
     open = OpenLineSerializer(many=True)
     gaps = ReceptionGapSerializer(many=True)
+    not_invoiced = NotInvoicedSerializer(many=True)
+    variances = InvoiceVarianceSerializer(many=True)
+    schedule = PaymentScheduleSerializer()
     prices = PriceChangeSerializer(many=True)
     suppliers = SupplierPerformanceSerializer(many=True)
     approvals = ApprovalReportSerializer()

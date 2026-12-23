@@ -248,7 +248,8 @@
       "items": "Articles et prix",
       "config": "Réglages des achats",
       "reports": "Rapports d’achat",
-      "requests": "Demandes d’achat"
+      "requests": "Demandes d’achat",
+      "invoices": "Factures fournisseurs"
     },
     "approvals": {
       "inbox": "À approuver",
@@ -408,7 +409,10 @@
     "buyerMayReceive": "Achats : l’acheteur peut recevoir sa propre commande (c’est alors signalé)",
     "directPurchaseLimit": "Achats : montant le plus haut d’un achat direct, dans la devise de l’établissement (0 : achat direct fermé)",
     "inventoryExpiryAlertDays": "Stock : jours d’avance pour annoncer une péremption",
-    "requestRequired": "Achats : ne commander que sur une demande validée"
+    "requestRequired": "Achats : ne commander que sur une demande validée",
+    "invoiceTolerancePercent": "Achats : écart de prix toléré à la facture, en pour cent",
+    "invoiceToleranceAmount": "Achats : écart total toléré par facture, dans la devise de l’établissement (0 : tout écart demande un accord)",
+    "invoiceAutoApprove": "Achats : une facture conforme devient bonne à payer sans intervention"
   },
   "sequences": {
     "title": "Numérotation",
@@ -474,7 +478,10 @@
       "request.returned": "Votre demande {{number}} est à corriger : {{reason}}",
       "request.cancelled": "Votre demande {{number}} est annulée pour ce qui n’était pas commandé : {{reason}}",
       "request.arrived": "{{number}} : c’est arrivé. {{items}}.",
-      "request.to_order_urgent": "Urgent : la demande {{number}} ({{department}}) est validée, à commander."
+      "request.to_order_urgent": "Urgent : la demande {{number}} ({{department}}) est validée, à commander.",
+      "supplier_invoice.ready": "La facture {{number}} de {{supplier}} n’a plus d’écart : elle attend votre validation.",
+      "supplier_invoice.variance_asked": "La facture {{number}} de {{supplier}} a un écart : votre accord est demandé.",
+      "supplier_invoice.accepted": "L’écart de la facture {{number}} de {{supplier}} est accepté : elle est bonne à payer."
     }
   },
   "organisationStatus": {
@@ -3512,7 +3519,13 @@
         "taxe": "taxe",
         "date": "date"
       },
-      "chaseHelp": "Un e-mail prêt à partir rappelle la commande {{number}} et sa date, demande quand elle arrive et joint le bon de commande."
+      "chaseHelp": "Un e-mail prêt à partir rappelle la commande {{number}} et sa date, demande quand elle arrive et joint le bon de commande.",
+      "invoiced": {
+        "title": "Factures",
+        "aucune": "Rien facturé",
+        "partielle": "Facturée en partie",
+        "complete": "Tout est facturé"
+      }
     },
     "yes": "Oui",
     "no": "Non",
@@ -3668,13 +3681,19 @@
         "today": "Aucune livraison attendue aujourd’hui.",
         "to_approve": "Aucune demande en attente.",
         "to_send": "Tout est envoyé.",
-        "to_order": "Aucune demande n’attend une commande."
+        "to_order": "Aucune demande n’attend une commande.",
+        "invoices": "Aucune facture en écart."
       },
       "to_order": "Demandes à commander",
       "toOrder_one": "{{count}} ligne validée attend une commande",
       "toOrder_other": "{{count}} lignes validées attendent une commande",
       "toOrderUrgent_one": "{{count}} urgente",
-      "toOrderUrgent_other": "{{count}} urgentes"
+      "toOrderUrgent_other": "{{count}} urgentes",
+      "invoices": "Factures en écart",
+      "invoiceDays_zero": "datée d’aujourd’hui",
+      "invoiceDays_one": "datée d’hier",
+      "invoiceDays_other": "datée d’il y a {{count}} jours",
+      "inDispute": "{{value}} à éclaircir"
     },
     "history": {
       "title": "Historique des prix",
@@ -3763,7 +3782,38 @@
         "refusee": "Refusée",
         "renvoyee": "Renvoyée",
         "annulee": "Annulée"
-      }
+      },
+      "notInvoiced": "Reçu non facturé au {{date}}",
+      "notInvoicedHelp": "{{value}} hors taxe, au taux du jour de chaque réception.",
+      "noNotInvoiced": "Tout ce qui est reçu est facturé.",
+      "receipt": "Réception",
+      "checking": "facture en contrôle",
+      "variances": "Écarts de facture",
+      "noVariance": "Aucun écart de facture.",
+      "invoice": "Facture",
+      "outcome": "Suite",
+      "outcomes": {
+        "accepte": "Accepté",
+        "tolere": "Dans la tolérance",
+        "avoir": "Avoir attendu",
+        "en_litige": "En litige"
+      },
+      "gapKinds": {
+        "quantite": "Quantité",
+        "prix": "Prix",
+        "taxe": "Taxe",
+        "frais": "Frais",
+        "sans_commande": "Sans commande"
+      },
+      "schedule": "Échéancier",
+      "scheduleHelp": "Factures bonnes à payer aujourd’hui, quelle que soit la période choisie.",
+      "noSchedule": "Aucune facture à payer.",
+      "due": "Échéance",
+      "toPay": "À payer",
+      "totalDue": "{{value}} à payer",
+      "totalLate": "dont {{value}} en retard",
+      "late_one": "{{count}} jour de retard",
+      "late_other": "{{count}} jours de retard"
     },
     "departmentPlace": "Dépôt proposé pour ses demandes",
     "departmentAnyPlace": "Le dépôt principal",
@@ -3867,6 +3917,129 @@
       "convert_one": "Créer la commande",
       "convert_other": "Créer les {{count}} commandes",
       "origins": "Demandes d’origine"
+    },
+    "invoices": {
+      "new": "Nouvelle facture",
+      "search": "Chercher un numéro ou un fournisseur",
+      "status": "État",
+      "allStatuses": "Tous les états",
+      "statuses": {
+        "saisie": "Saisie",
+        "en_ecart": "En écart",
+        "bonne_a_payer": "Bonne à payer",
+        "payee": "Payée",
+        "rejetee": "Rejetée"
+      },
+      "only": {
+        "overdue": "Seulement les échéances dépassées",
+        "asked": "Seulement les écarts à accepter"
+      },
+      "none": "Aucune facture fournisseur.",
+      "noMatch": "Aucune facture ne correspond.",
+      "overdue": "Échéance dépassée",
+      "asked": "Accord demandé",
+      "toMatch": "À rapprocher",
+      "dated": "du {{date}}",
+      "dueBy": "échéance le {{date}}",
+      "payable": "à payer : {{value}}",
+      "help": "Recopiez ce qui est écrit sur la facture, même si c’est faux : le rapprochement montre les écarts.",
+      "currency": "Devise de la facture",
+      "number": "Numéro écrit par le fournisseur",
+      "date": "Date de la facture",
+      "due": "Échéance",
+      "dueOptional": "Échéance (vide : selon les conditions de paiement)",
+      "total": "Total taxes comprises ({{currency}})",
+      "totalTax": "Dont taxes ({{currency}})",
+      "document": "Facture reçue (PDF ou photo)",
+      "replaceDocument": "Remplacer la facture jointe",
+      "note": "Note interne",
+      "received": "Reçu et pas encore facturé",
+      "supplierFirst": "Choisissez d’abord le fournisseur.",
+      "nothingReceived": "Rien à facturer pour ce fournisseur dans cette devise.",
+      "allTaken": "Toutes les livraisons sont reprises.",
+      "take": "Reprendre",
+      "takeNamed": "Reprendre la réception {{number}}",
+      "takeAll": "Tout reprendre",
+      "lines": "Lignes de la facture",
+      "linesHelp": "Les prix proposés sont ceux de la commande : corrigez-les s’ils diffèrent sur le document.",
+      "withoutOrder": "sans commande",
+      "quantity": "Quantité facturée ({{unit}})",
+      "price": "Prix unitaire facturé, hors taxe ({{currency}})",
+      "orderTax": "Taxe de la commande",
+      "addOrderLine": "Ajouter une ligne d’une commande",
+      "addFree": "Ajouter une ligne sans commande",
+      "computed": "Lignes : {{net}} hors taxe, {{tax}} de taxes, {{total}} au total.",
+      "difference": "Il reste {{value}} de différence avec le total de la facture.",
+      "noDocumentYet": "Sans la facture jointe, vous pouvez enregistrer, mais pas rapprocher.",
+      "saveAndMatch": "Enregistrer et rapprocher",
+      "notFinished": "La facture est enregistrée, mais la suite n’a pas abouti. Vérifiez le document joint, puis lancez le rapprochement.",
+      "totalLabel": "Total taxes comprises",
+      "taxLabel": "Dont taxes",
+      "disputed": "Avoir attendu",
+      "toPay": "À payer",
+      "rate": "Taux de change",
+      "enteredBy": "Saisie par",
+      "approvedBy": "Bonne à payer par",
+      "unattended": "Validation automatique",
+      "varianceBy": "Écart accepté par",
+      "rejectedBy": "Rejetée par",
+      "paidOn": "Réglée le",
+      "noDocument": "La facture reçue n’est pas jointe : ajoutez-la avec « Modifier ».",
+      "documentOf": "Facture {{number}}",
+      "documentTitle": "Facture reçue",
+      "comparison": "Rapprochement",
+      "matchHelp": "Comparez la facture à la commande et à ce qui est reçu.",
+      "conform": "Tout correspond à la commande et à ce qui est reçu.",
+      "supplierBlocked": "Les factures de {{name}} sont bloquées : elles attendent la levée du blocage.",
+      "unbalanced": "Les lignes font {{lines}}, dont {{tax}} de taxes ; la facture porte {{document}}. Corrigez la saisie.",
+      "billed": "Facturé",
+      "expected": "Attendu",
+      "compare": {
+        "quantity": "Quantité",
+        "price": "Prix unitaire",
+        "tax": "Taxe",
+        "amount": "Montant"
+      },
+      "gaps": {
+        "quantite": "Facturé, pas reçu : {{value}}",
+        "prix": "Écart de prix : {{value}}",
+        "taxe": "Écart de taxe : {{value}}",
+        "frais": "Frais en trop : {{value}}",
+        "sans_commande": "Pas commandé : {{value}}"
+      },
+      "inFavour": "En votre faveur : rien à accepter.",
+      "tolerated": "Dans la tolérance.",
+      "askCredit": "Demander un avoir de {{value}} taxes comprises",
+      "creditExpected": "Avoir attendu : {{value}} taxes comprises",
+      "willPay": "Avec un avoir attendu de {{credit}}, il reste {{value}} à payer.",
+      "mustCredit": "Ce qui n’est pas reçu ou pas commandé ne se paie pas : demandez un avoir, ou attendez la livraison.",
+      "waitingAnswer": "Un responsable doit accepter l’écart.",
+      "match": "Rapprocher",
+      "matchAgain": "Rapprocher de nouveau",
+      "approve": "Bonne à payer",
+      "ask": "Demander l’accord d’un responsable",
+      "askAgain": "Redemander l’accord",
+      "accept": "Accepter l’écart",
+      "reject": "Rejeter la facture",
+      "delete": "Supprimer",
+      "confirmDelete": "Supprimer cette facture et son document ?",
+      "pay": "Noter le règlement",
+      "unpay": "Annuler le règlement noté",
+      "payHelp": "Aucun argent ne sort d’ici : vous notez un paiement déjà fait.",
+      "method": "Moyen",
+      "reference": "Référence",
+      "methods": {
+        "especes": "Espèces",
+        "virement": "Virement",
+        "mobile_money": "Mobile money",
+        "cheque": "Chèque",
+        "autre": "Autre"
+      },
+      "reasons": {
+        "accept": "Pourquoi accepter cet écart ?",
+        "reject": "Pourquoi rejeter cette facture ?",
+        "unpay": "Pourquoi annuler ce règlement ?"
+      }
     }
   },
   "circuits": {

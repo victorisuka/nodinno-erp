@@ -21,6 +21,7 @@ from apps.socle.services import cash
 
 from .models import (
     Department,
+    PurchaseInvoice,
     PurchaseOrder,
     PurchaseOrderFee,
     PurchaseOrderSending,
@@ -31,6 +32,7 @@ from .models import (
 from .services import (
     direct,
     follow,
+    invoice_facts,
     lists,
     order_documents,
     order_facts,
@@ -457,6 +459,13 @@ class DirectPaymentSerializer(serializers.Serializer):
     returned = serializers.BooleanField(help_text="L'argent est revenu dans la caisse")
 
 
+class OrderInvoiceSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.CharField(source="supplier_number")
+    status = serializers.ChoiceField(choices=PurchaseInvoice.Status.choices)
+    invoiced_on = serializers.DateField()
+
+
 class PurchaseOrderSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     number = serializers.CharField()
@@ -485,6 +494,9 @@ class PurchaseOrderSerializer(serializers.Serializer):
     received = serializers.SerializerMethodField()
     receipts = serializers.SerializerMethodField()
     requests = serializers.SerializerMethodField()
+    # Avancement des factures, à part de celui des livraisons (décision A5).
+    invoiced = serializers.SerializerMethodField()
+    invoices = serializers.SerializerMethodField()
     versions = serializers.SerializerMethodField()
     alerts = serializers.SerializerMethodField()
     changes = serializers.SerializerMethodField()
@@ -515,6 +527,15 @@ class PurchaseOrderSerializer(serializers.Serializer):
     @extend_schema_field(OrderOriginSerializer(many=True))
     def get_requests(self, order):
         return OrderOriginSerializer(requests.origins(order), many=True).data
+
+    @extend_schema_field(serializers.ChoiceField(choices=list(progress.STATES)))
+    def get_invoiced(self, order):
+        return invoice_facts.progress_of(order)
+
+    @extend_schema_field(OrderInvoiceSerializer(many=True))
+    def get_invoices(self, order):
+        rows = PurchaseInvoice.objects.filter(lines__order=order).distinct()
+        return OrderInvoiceSerializer(rows.order_by("invoiced_on", "created_at"), many=True).data
 
     def get_chasable(self, order) -> bool:
         return order.status == PurchaseOrder.Status.SENT and follow.overdue(order)

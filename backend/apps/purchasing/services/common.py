@@ -1,10 +1,16 @@
 """Écritures communes aux achats : version, unicité, journal, écrans à jour."""
 
+from datetime import datetime, time, timedelta
+from decimal import Decimal
+
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 
 from apps.core.errors_identity import Refused
 from apps.core.services import audit, events
 from apps.core.services.legal_entities import VersionConflict
+from apps.inventory.services import movements
+from apps.socle.services import money
 
 
 def changed() -> None:
@@ -25,6 +31,14 @@ def locked(model, pk, expected_version=None):
     if expected_version is not None and row.version != expected_version:
         raise VersionConflict
     return row
+
+
+def rate_on(place, currency, day) -> tuple[Decimal, str]:
+    """Taux de la fin de cette journée vers la devise de l'établissement (RG-DEV-02)."""
+    at = timezone.now()
+    if day < movements.day_of(place.pk):
+        at = min(at, timezone.make_aware(datetime.combine(day + timedelta(days=1), time())))
+    return money.rate(currency, place.main_currency, at), place.main_currency
 
 
 def plain(value):

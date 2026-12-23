@@ -52,7 +52,7 @@ Fin de souscription : 30 jours de lecture seule, puis inactif (calculé à la le
 | Fichiers | Stockage chiffré, empreinte SHA-256 | `files` |
 | E-mails | Envoi par Celery | `mail` |
 
-Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 37`) : Administrateur Organisation
+Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 38`) : Administrateur Organisation
 (tout le catalogue, verrouillé), Directeur, Réceptionniste, Comptable, Magasinier, Serveur,
 Technicien, Gouvernante, Femme de chambre. `manage.py mettre_a_jour_roles_modeles` met à jour
 les rôles non modifiés et crée les rôles modèles ajoutés au catalogue.
@@ -237,10 +237,10 @@ En direct : `stock.changed`. Notifications : `stock.low`, `stock.missing`, `stoc
 Permissions : `stock_item.view/edit`, `stock_movement.create`, `warehouse.manage`, `stock_count.validate`, `stock_report.view`. Paramètres : `inventory.allow_negative` (non par défaut), `inventory.expiry_alert_days` (7). Écrans : `/stock`, `/mouvements-stock`, `/peremptions`, `/inventaires`, `/inventaires/:id`, `/rapports-de-stock`, `/depots`.
 Reste à faire : transfert entre établissements, code-barres, inventaire lot par lot.
 
-## Achats (`apps/purchasing`) — en cours (A-L1 à A-L6 et A-L9 livrés)
+## Achats (`apps/purchasing`) — en cours (A-L1 à A-L7 et A-L9 livrés)
 
 Module « Achats », suggéré aux restaurants ; exige le Stock et active le Socle, dont il lit les devises. Routes sous
-`/api/v1/purchasing/` (décisions 0059 à 0062 et 0064 à 0067).
+`/api/v1/purchasing/` (décisions 0059 à 0062 et 0064 à 0068).
 
 | Lot | Contenu | État |
 |---|---|---|
@@ -252,7 +252,7 @@ Module « Achats », suggéré aux restaurants ; exige le Stock et active le Soc
 | A-L9 | Achat direct, avec sortie de caisse (décision 0065) | Livré |
 | A-L5 | Suivi, relances, historique des prix et rapports (décision 0066) | Livré |
 | A-L6 | Demandes d'achat et regroupement en commandes (décision 0067) | Livré |
-| A-L7 | Factures fournisseurs, rapprochement | À faire |
+| A-L7 | Factures fournisseurs, rapprochement, échéancier (décision 0068) | Livré |
 | A-L8 | Retours et avoirs | À faire |
 
 Services : `services/suppliers.py` (`create`, `update`, `set_open`, `available`, `block`, `merge`, `resolve`, `MERGE_HANDLERS`),
@@ -272,6 +272,13 @@ Réceptions : `services/receipts.py` (`create`, `update`, `validate`, `ask`, `re
 `purchasing.receipt_reversed`. Permissions : `goods_receipt.view/create/reverse/exceed`, `purchase_order.buy_direct`. Achat direct : plafond
 `purchasing.direct_purchase_limit` (zéro : fermé), écran `/commandes-achat/direct`. Notifications : `receipt.validated`,
 `receipt.refused`, `receipt.excess`.
+Factures : `services/invoices.py` (`create`, `update`, `attach`, `delete`, `match`, `approve`, `ask`, `accept_variance`, `reject`,
+`record_payment`, `cancel_payment`, `refresh`, `uncovered`), `services/invoice_facts.py` (`compare`, `offered`, `progress_of`,
+`not_invoiced`, `variances`, `schedule`). Routes `/invoices`. Permissions : `supplier_invoice.view/create/approve/accept_variance` (la
+dernière avec plafond). Paramètres : `purchasing.invoice_tolerance_percent` (2), `purchasing.invoice_tolerance_amount` (0),
+`purchasing.invoice_auto_approve` (non). Événement : `purchasing.supplier_invoice_approved`. Notifications :
+`supplier_invoice.ready`, `supplier_invoice.variance_asked`, `supplier_invoice.accepted`. Une facture saisie ou en écart empêche de
+désactiver le module.
 Suivi et rapports : `services/follow.py` (`board`, `overdue`, `warn_late`), `services/reports.py` (`of_period`, `price_history`,
 `workbook`), `order_documents.chase`. Routes `/board`, `/reports`, `/reports/export`, `/price-history` et `/orders/{id}/chase`.
 Permission : `purchase_report.view`. Tâche horaire : `warn_late_orders`. Notification : `order.late`.

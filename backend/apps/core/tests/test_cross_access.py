@@ -205,6 +205,19 @@ def _buying(kind):
             seller = suppliers.create(name="Bralima", **here)
             if kind == "order":
                 return [orders.create(supplier_id=seller.pk, **here).pk]
+            if kind == "invoice":
+                from apps.purchasing.services import invoices
+
+                row = invoices.create(
+                    supplier_id=seller.pk,
+                    supplier_number="F1",
+                    currency="USD",
+                    invoiced_on=date(2020, 1, 1),
+                    total=1,
+                    total_tax=0,
+                    **here,
+                )
+                return [invoices.attach(row.pk, b"%PDF-1.4").pk]
             if kind in ("receipt", "direct"):
                 from apps.purchasing.models import PurchaseOrder, PurchaseReceipt
 
@@ -982,6 +995,27 @@ CLIENT_ROUTES = {
     "purchasing-direct-list": (None, {"post": None}),
     "purchasing-direct-cancel": (_buying("direct"), {"post": {"version": 1, "reason": "x"}}),
     "purchasing-direct-photo": (_buying("direct"), {"get": None}),
+    "purchasing-invoice-list": (None, {"get": None, "post": None}),
+    "purchasing-invoice-setup": (None, {"get": None}),
+    "purchasing-invoice-billable": (None, {"get": None}),
+    "purchasing-invoice": (
+        _buying("invoice"),
+        {"get": None, "patch": {"version": 1}, "delete": {}},
+    ),
+    "purchasing-invoice-match": (_buying("invoice"), {"post": {"version": 1}}),
+    "purchasing-invoice-approve": (_buying("invoice"), {"post": {"version": 1}}),
+    "purchasing-invoice-ask": (_buying("invoice"), {"post": {"version": 1}}),
+    "purchasing-invoice-accept": (_buying("invoice"), {"post": {"version": 1, "reason": "x"}}),
+    "purchasing-invoice-reject": (_buying("invoice"), {"post": {"version": 1, "reason": "x"}}),
+    "purchasing-invoice-payment": (
+        _buying("invoice"),
+        {"post": {"version": 1, "paid_on": "2020-01-02", "method": "especes"}},
+    ),
+    "purchasing-invoice-payment-cancel": (
+        _buying("invoice"),
+        {"post": {"version": 1, "reason": "x"}},
+    ),
+    "purchasing-invoice-file": (_buying("invoice"), {"get": None, "post": None}),
     "purchasing-receipt-list": (None, {"get": None, "post": None}),
     "purchasing-receipt": (
         _buying("receipt"),

@@ -95,3 +95,15 @@ export function useReceive() {
     (made) => navigate(`/receptions/${made.id}`),
   )
 }
+
+// Factures fournisseurs.
+export type Invoice = Schemas['SupplierInvoice']
+export type InvoiceLine = Schemas['SupplierInvoiceLine']
+export type InvoicePage = Schemas['SupplierInvoicePage']
+export type InvoiceSetup = Schemas['InvoiceSetup']
+export type Billable = Schemas['Billable']
+
+export const INVOICE_STATUSES = ['saisie', 'en_ecart', 'bonne_a_payer', 'payee', 'rejetee'] as const
+export const INVOICE_TONES: Record<string, Tone> = { saisie: 'info', en_ecart: 'warning', bonne_a_payer: 'good', payee: 'good', rejetee: 'critical' }
+export const PAYMENT_METHODS = ['especes', 'virement', 'mobile_money', 'cheque', 'autre'] as const
+export const useInvoiceSetup = (enabled = true) => useHereQuery<InvoiceSetup>('purchasing/invoices/setup', enabled)

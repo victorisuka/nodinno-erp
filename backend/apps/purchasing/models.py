@@ -898,3 +898,164 @@ class PurchaseRequestFile(TenantModel):
 
     def __str__(self):
         return self.name
+
+
+# Factures fournisseurs (spécifications, section 8 ; lot A-L7).
+
+
+class PurchaseInvoice(TenantModel):
+    """Facture reçue d'un fournisseur ; figée une fois bonne à payer (RG-FFO-04)."""
+
+    class Status(models.TextChoices):
+        ENTERED = "saisie"
+        GAP = "en_ecart"
+        PAYABLE = "bonne_a_payer"
+        PAID = "payee"
+        REJECTED = "rejetee"
+
+    OPEN = (Status.ENTERED, Status.GAP)
+    SETTLED = (Status.PAYABLE, Status.PAID)
+
+    class Method(models.TextChoices):
+        CASH = "especes"
+        TRANSFER = "virement"
+        MOBILE = "mobile_money"
+        CHEQUE = "cheque"
+        OTHER = "autre"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    supplier = models.ForeignKey(Supplier, on_delete=models.PROTECT, related_name="invoices")
+    # Écrit par le fournisseur : en majuscules, pour reconnaître un doublon (RG-FFO-01).
+    supplier_number = models.CharField(max_length=60)
+    invoiced_on = models.DateField()
+    due_on = models.DateField()
+    currency = models.CharField(max_length=3)
+    # Totaux du document, comparés à ceux des lignes (RG-FFO-05).
+    total_tax = models.DecimalField(max_digits=18, decimal_places=4)
+    total = models.DecimalField(max_digits=18, decimal_places=4)
+    file = models.ForeignKey(
+        StoredFile, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    note = models.CharField(max_length=1000, blank=True)
+    status = models.CharField(max_length=20, choices=Status, default=Status.ENTERED)
+    # Qui l'a saisie ou modifiée : aucune de ces personnes n'accepte ses écarts (RG-FFO-03).
+    authors = models.JSONField(default=list)
+    # Vide : le rapprochement reste à faire.
+    matched_at = models.DateTimeField(null=True, blank=True)
+    asked_at = models.DateTimeField(null=True, blank=True)
+    # Écrits quand elle devient bonne à payer. `disputed` : l'avoir attendu, taxes comprises.
+    disputed = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    exchange_rate = models.DecimalField(max_digits=24, decimal_places=10, null=True, blank=True)
+    base_currency = models.CharField(max_length=3, blank=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+    # Vide sur une facture approuvée : validée sans intervention.
+    approved_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    variance_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    variance_reason = models.CharField(max_length=300, blank=True)
+    rejected_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    rejection_reason = models.CharField(max_length=300, blank=True)
+    # Règlement noté à la main, pour information (8.5).
+    paid_on = models.DateField(null=True, blank=True)
+    payment_method = models.CharField(max_length=20, choices=Method, blank=True)
+    payment_reference = models.CharField(max_length=100, blank=True)
+    paid_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("invoice"),
+            models.UniqueConstraint(
+                fields=["organisation", "supplier", "supplier_number"],
+                condition=~models.Q(status="rejetee"),
+                name="purchasing_invoice_number",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(total__gt=0, total_tax__gte=0, disputed__gte=0)
+                & models.Q(total_tax__lte=models.F("total"), disputed__lte=models.F("total"))
+                & models.Q(due_on__gte=models.F("invoiced_on")),
+                name="purchasing_invoice_figures",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status="payee", paid_on__isnull=False)
+                | (~models.Q(status="payee") & models.Q(paid_on__isnull=True)),
+                name="purchasing_invoice_paid",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "establishment", "status", "due_on"],
+                name="purchasing_invoice_status",
+            )
+        ]
+
+    def __str__(self):
+        return self.supplier_number
+
+
+class PurchaseInvoiceLine(TaxedAmount):
+    """Ligne facturée et sa comparaison avec la commande et ce qui est reçu (8.2).
+
+    Reliée à une ligne de commande (`line_key`), à ses frais (`fee_kind`), ou à rien.
+    """
+
+    class Gap(models.TextChoices):
+        QUANTITY = "quantite"
+        PRICE = "prix"
+        TAX = "taxe"
+        FEE = "frais"
+        ALONE = "sans_commande"
+
+    invoice = models.ForeignKey(PurchaseInvoice, on_delete=models.PROTECT, related_name="lines")
+    position = models.PositiveSmallIntegerField()
+    order = models.ForeignKey(
+        PurchaseOrder, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    line_key = models.UUIDField(null=True, blank=True)
+    fee_kind = models.CharField(max_length=20, choices=PurchaseOrderFee.Kind, blank=True)
+    label = models.CharField(max_length=200)
+    unit = models.CharField(max_length=30, blank=True)
+    factor = models.DecimalField(max_digits=18, decimal_places=6, default=1)
+    quantity = models.DecimalField(max_digits=18, decimal_places=6)
+    unit_price = models.DecimalField(max_digits=18, decimal_places=6)  # Remise déduite.
+    # Résultat du dernier rapprochement. Quantité attendue : unité de la ligne ; écarts : hors
+    # taxe, sauf celui de la taxe.
+    expected_quantity = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    expected_price = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    expected_tax_rate = models.DecimalField(max_digits=7, decimal_places=4, null=True, blank=True)
+    # Part justifiée : unité de stock, ou montant pour des frais. Elle ne se facture plus.
+    matched = models.DecimalField(max_digits=18, decimal_places=6, default=0)
+    # {nature: {"net": …, "gross": …, "over": hors tolérance}}, montants en texte.
+    gaps = models.JSONField(default=dict)
+    # Natures d'écart pour lesquelles un avoir est attendu.
+    credit = models.JSONField(default=list)
+
+    class Meta:
+        constraints = [
+            org_id("invoiceline"),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0, factor__gt=0, unit_price__gte=0, matched__gte=0),
+                name="purchasing_invoice_line_figures",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(order__isnull=True, line_key__isnull=True, fee_kind="")
+                | models.Q(order__isnull=False, line_key__isnull=False, fee_kind="")
+                | (models.Q(order__isnull=False, line_key__isnull=True) & ~models.Q(fee_kind="")),
+                name="purchasing_invoice_line_source",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "order", "line_key"], name="purchasing_invoice_line_order"
+            )
+        ]
+
+    def __str__(self):
+        return self.label

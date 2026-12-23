@@ -48,6 +48,7 @@ const LOOK: Record<string, [IconName, string?]> = {
   '/demandes-achat': ['checklist', 'buying'],
   '/commandes-achat': ['invoice', 'buying'],
   '/receptions': ['box', 'buying'],
+  '/factures-fournisseurs': ['invoice', 'buying'],
   '/fournisseurs': ['briefcase', 'buying'],
   '/prix-fournisseurs': ['tag', 'buying'],
   '/a-approuver': ['check', 'buying'],

@@ -54,6 +54,8 @@ function Blocks({ report }: { report: Report }) {
   const order = (id: string, number: string) => (canHere('purchase_order.view') ? <Link className="underline" to={`/commandes-achat/${id}`}>{number}</Link> : number)
   const small = (main: React.ReactNode, ...more: (string | null | false)[]) => <>{main}<span className="block text-neutral-600">{more.filter(Boolean).join(' · ')}</span></>
   const groups = (rows: Report['purchases']['suppliers'], empty: string) => rows.map((g): Cell[] => [g.name || empty, money(g.value), percent(g.share)])
+  const invoice = (id: string, number: string) => (canHere('supplier_invoice.view') ? <Link className="underline" to={`/factures-fournisseurs/${id}`}>{number}</Link> : number)
+  const uninvoiced = report.not_invoiced.reduce((sum, line) => sum + Number(line.value), 0)
   const openTotal = report.open.reduce((sum, line) => sum + Number(line.value), 0)
   const rate = (value: string | null) => (value === null ? '—' : percent(value))
   return (
@@ -68,6 +70,13 @@ function Blocks({ report }: { report: Report }) {
           rows={report.open.map((l) => [small(order(l.order_id, l.number), l.supplier, l.due && showDates(l.due)), l.label, counted(l.quantity, l.unit), money(l.value)])} />
         <Block title={r('gaps')} empty={r('noGap')} figures={2} heads={[r('date'), r('item'), r('gap'), r('quantity'), r('value')]}
           rows={report.gaps.map((g) => [showDates(g.day), small(g.label, g.supplier), small(r(`kinds.${g.kind}`), g.reason ? t(`purchasing.receipts.refusals.${g.reason}`) : g.note), counted(g.quantity, g.unit), money(g.value)])} />
+        <Block title={r('notInvoiced', { date: showDates(report.end < report.day ? report.end : report.day) })} note={r('notInvoicedHelp', { value: money(String(uninvoiced)) })} empty={r('noNotInvoiced')} figures={2} heads={[r('receipt'), r('item'), r('quantity'), r('value')]}
+          rows={report.not_invoiced.map((l) => [small(canHere('goods_receipt.view') ? <Link className="underline" to={`/receptions/${l.receipt_id}`}>{l.number}</Link> : l.number, l.supplier, showDates(l.day)), small(l.label, l.checking && r('checking')), counted(l.quantity, l.unit), money(l.value)])} />
+        <Block title={r('variances')} empty={r('noVariance')} figures={1} heads={[r('invoice'), r('item'), r('outcome'), r('gap')]}
+          rows={report.variances.map((v) => [small(invoice(v.invoice_id, v.number), v.supplier, showDates(v.day)), v.label, small(r(`outcomes.${v.outcome}`), v.accepted_by, v.reason), small(amount(v.amount, v.currency), r(`gapKinds.${v.kind}`))])} />
+        <Block title={r('schedule')} empty={r('noSchedule')} figures={1} heads={[r('due'), r('invoice'), r('toPay')]}
+          note={[r('scheduleHelp'), ...report.schedule.totals.map((s) => [r('totalDue', { value: amount(s.amount, s.currency) }), Number(s.late) > 0 && r('totalLate', { value: amount(s.late, s.currency) })].filter(Boolean).join(', '))].join(' · ')}
+          rows={report.schedule.rows.map((s) => [small(showDates(s.due_on), s.days > 0 && r('late', { count: s.days })), small(invoice(s.invoice_id, s.number), s.supplier), amount(s.amount, s.currency)])} />
         <Block title={r('prices')} note={r('pricesHelp', { currency: report.currency })} empty={r('noChange')} figures={3} heads={[r('item'), r('before'), r('last'), r('change')]}
           rows={report.prices.map((p) => [
             <Link key="n" className="underline" to={`/historique-prix?item=${p.item_id}`}>{p.name}</Link>, figure(p.from_price), `${figure(p.to_price)} / ${t(`inventory.units.${p.unit}`)}`,

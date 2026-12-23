@@ -1,6 +1,14 @@
 from django.urls import path
 
-from . import direct_views, order_views, receipt_views, report_views, request_views, views
+from . import (
+    direct_views,
+    invoice_views,
+    order_views,
+    receipt_views,
+    report_views,
+    request_views,
+    views,
+)
 
 urlpatterns = [
     path("setup", views.SetupView.as_view(), name="purchasing-setup"),
@@ -274,5 +282,57 @@ urlpatterns = [
         "receipts/<uuid:pk>/pdf",
         receipt_views.ReceiptPdfView.as_view(),
         name="purchasing-receipt-pdf",
+    ),
+    path("invoices", invoice_views.InvoiceListView.as_view(), name="purchasing-invoice-list"),
+    path(
+        "invoices/setup", invoice_views.InvoiceSetupView.as_view(), name="purchasing-invoice-setup"
+    ),
+    path(
+        "invoices/billable",
+        invoice_views.InvoiceBillableView.as_view(),
+        name="purchasing-invoice-billable",
+    ),
+    path(
+        "invoices/<uuid:pk>", invoice_views.InvoiceDetailView.as_view(), name="purchasing-invoice"
+    ),
+    path(
+        "invoices/<uuid:pk>/match",
+        invoice_views.InvoiceMatchView.as_view(),
+        name="purchasing-invoice-match",
+    ),
+    path(
+        "invoices/<uuid:pk>/approve",
+        invoice_views.InvoiceApproveView.as_view(),
+        name="purchasing-invoice-approve",
+    ),
+    path(
+        "invoices/<uuid:pk>/ask",
+        invoice_views.InvoiceAskView.as_view(),
+        name="purchasing-invoice-ask",
+    ),
+    path(
+        "invoices/<uuid:pk>/accept-variance",
+        invoice_views.InvoiceAcceptView.as_view(),
+        name="purchasing-invoice-accept",
+    ),
+    path(
+        "invoices/<uuid:pk>/reject",
+        invoice_views.InvoiceRejectView.as_view(),
+        name="purchasing-invoice-reject",
+    ),
+    path(
+        "invoices/<uuid:pk>/record-payment",
+        invoice_views.InvoicePaymentView.as_view(),
+        name="purchasing-invoice-payment",
+    ),
+    path(
+        "invoices/<uuid:pk>/cancel-payment",
+        invoice_views.InvoicePaymentCancelView.as_view(),
+        name="purchasing-invoice-payment-cancel",
+    ),
+    path(
+        "invoices/<uuid:pk>/file",
+        invoice_views.InvoiceFileView.as_view(),
+        name="purchasing-invoice-file",
     ),
 ]

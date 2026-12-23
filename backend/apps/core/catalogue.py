@@ -319,6 +319,7 @@ RISKY_PAIRS = [
     ("purchase_order.create", "purchase_order.approve"),
     ("supplier.edit_bank", "supplier.approve_bank"),
     ("purchase_order.create", "goods_receipt.create"),
+    ("goods_receipt.create", "supplier_invoice.approve"),
 ]
 
 # Plafond 0 : « A » dans la matrice 9.4, l'accord d'un responsable est requis.
@@ -414,6 +415,8 @@ _DIRECTOR = [
     "goods_receipt.create",
     "goods_receipt.reverse",
     "goods_receipt.exceed",
+    "supplier_invoice.view",
+    ("supplier_invoice.accept_variance", NEEDS_APPROVAL),
     "supplier.create",
     "supplier.edit",
     "supplier.block",
@@ -452,8 +455,9 @@ _DIRECTOR = [
 # 33 : commandes d'achat (Directeur, Acheteur, Magasinier ; lecture pour le Comptable) ;
 # 34 : réceptions (Directeur, Magasinier ; lecture pour l'Acheteur et le Comptable) ;
 # 35 : achat direct (Directeur, Acheteur) ; 36 : rapports d'achat (Directeur, Comptable) ;
-# 37 : demandes d'achat (services, Magasinier, Acheteur ; validation par le Directeur).
-TEMPLATE_VERSION = 37
+# 37 : demandes d'achat (services, Magasinier, Acheteur ; validation par le Directeur) ;
+# 38 : factures fournisseurs (Comptable ; écarts acceptés par le Directeur, dans son plafond).
+TEMPLATE_VERSION = 38
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -508,6 +512,8 @@ TEMPLATES = {
             "supplier.view_bank",
             "supplier.edit_bank",
             "supplier_price.edit",
+            "supplier_invoice.create",
+            "supplier_invoice.approve",
             "purchase_order.view",
             "purchase_report.view",
             "goods_receipt.view",

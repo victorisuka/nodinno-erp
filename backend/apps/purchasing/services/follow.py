@@ -5,7 +5,7 @@ from apps.core.services import approvals, notifications
 from apps.inventory.services import movements
 
 from ..models import PurchaseOrder, PurchaseOrderSending
-from . import orders, progress, receipts, requests
+from . import invoice_facts, orders, progress, receipts, requests
 
 Status = PurchaseOrder.Status
 
@@ -103,6 +103,7 @@ def board(establishment_id) -> dict:
         "to_order_urgent": sum(1 for line in asked if line.request.urgent),
         "to_send": [row for order, row in rows if order.status == Status.APPROVED],
         # Sans date promise ni prévue, aucun retard ne se verra.
+        "invoices": invoice_facts.in_gap(establishment_id),
         "undated": [row for _, row in rows if row["due"] is None],
     }
 

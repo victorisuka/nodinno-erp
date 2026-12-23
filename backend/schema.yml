@@ -14231,6 +14231,703 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/v1/purchasing/invoices:
+    get:
+      operationId: purchasing_invoices_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: asked
+        schema:
+          type: boolean
+        description: Un écart attend un accord
+      - in: query
+        name: overdue
+        schema:
+          type: boolean
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - bonne_a_payer
+          - en_ecart
+          - payee
+          - rejetee
+          - saisie
+      - in: query
+        name: supplier
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierInvoicePage'
+          description: ''
+    post:
+      operationId: purchasing_invoices_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierInvoiceInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplierInvoiceInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplierInvoiceInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierInvoice'
+          description: ''
+  /api/v1/purchasing/invoices/{id}:
+    get:
+      operationId: purchasing_invoices_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierInvoice'
+          description: ''
+    patch:
+      operationId: purchasing_invoices_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierInvoiceEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierInvoiceEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierInvoiceEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierInvoice'
+          description: ''
+    delete:
+      operationId: purchasing_invoices_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/purchasing/invoices/{id}/accept-variance:
+    post:
+      operationId: purchasing_invoices_accept_variance_create
+      description: 'POST : une étape de la facture.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceAcceptInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InvoiceAcceptInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InvoiceAcceptInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierInvoice'
+          description: ''
+  /api/v1/purchasing/invoices/{id}/approve:
+    post:
+      operationId: purchasing_invoices_approve_create
+      description: 'POST : une étape de la facture.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceApproveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InvoiceApproveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InvoiceApproveInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierInvoice'
+          description: ''
+  /api/v1/purchasing/invoices/{id}/ask:
+    post:
+      operationId: purchasing_invoices_ask_create
+      description: 'POST : une étape de la facture.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceApproveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InvoiceApproveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InvoiceApproveInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierInvoice'
+          description: ''
+  /api/v1/purchasing/invoices/{id}/cancel-payment:
+    post:
+      operationId: purchasing_invoices_cancel_payment_create
+      description: 'POST : une étape de la facture.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierInvoice'
+          description: ''
+  /api/v1/purchasing/invoices/{id}/file:
+    get:
+      operationId: purchasing_invoices_file_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+    post:
+      operationId: purchasing_invoices_file_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InvoiceFileInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierInvoice'
+          description: ''
+  /api/v1/purchasing/invoices/{id}/match:
+    post:
+      operationId: purchasing_invoices_match_create
+      description: 'POST : une étape de la facture.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PurchaseVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PurchaseVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierInvoice'
+          description: ''
+  /api/v1/purchasing/invoices/{id}/record-payment:
+    post:
+      operationId: purchasing_invoices_record_payment_create
+      description: Règlement fait ailleurs, noté pour information.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoicePaymentInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InvoicePaymentInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InvoicePaymentInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierInvoice'
+          description: ''
+  /api/v1/purchasing/invoices/{id}/reject:
+    post:
+      operationId: purchasing_invoices_reject_create
+      description: 'POST : une étape de la facture.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierInvoice'
+          description: ''
+  /api/v1/purchasing/invoices/billable:
+    get:
+      operationId: purchasing_invoices_billable_retrieve
+      description: Livraisons et commandes d'un fournisseur qui restent à facturer.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: currency
+        schema:
+          type: string
+      - in: query
+        name: invoice
+        schema:
+          type: string
+          format: uuid
+        description: Facture en modification
+      - in: query
+        name: supplier
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Billable'
+          description: ''
+  /api/v1/purchasing/invoices/setup:
+    get:
+      operationId: purchasing_invoices_setup_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceSetup'
+          description: ''
   /api/v1/purchasing/orders:
     get:
       operationId: purchasing_orders_list
@@ -24816,6 +25513,146 @@ components:
         * `reglee` - Settled
         * `annulee` - Cancelled
         * `imputation_annulee` - Room Reversed
+    Billable:
+      type: object
+      properties:
+        receipts:
+          type: array
+          items:
+            $ref: '#/components/schemas/BillableReceipt'
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/BillableOrder'
+      required:
+      - orders
+      - receipts
+    BillableFee:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/PurchaseFeeKindEnum'
+        left:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        tax_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - kind
+      - left
+      - tax_id
+    BillableOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/BillableOrderLine'
+        fees:
+          type: array
+          items:
+            $ref: '#/components/schemas/BillableFee'
+      required:
+      - fees
+      - id
+      - lines
+      - number
+    BillableOrderLine:
+      type: object
+      properties:
+        line_key:
+          type: string
+          format: uuid
+        label:
+          type: string
+        unit:
+          type: string
+        stock_unit:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/StockUnitEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          description: Prix de la commande, remise déduite
+        tax_id:
+          type: string
+          format: uuid
+          nullable: true
+        ordered:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        left:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          description: Reçu et pas encore facturé
+      required:
+      - label
+      - left
+      - line_key
+      - ordered
+      - price
+      - tax_id
+      - unit
+    BillableReceipt:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        received_on:
+          type: string
+          format: date
+        delivery_note:
+          type: string
+        order_id:
+          type: string
+          format: uuid
+        order_number:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/BillableReceiptLine'
+      required:
+      - delivery_note
+      - id
+      - lines
+      - number
+      - order_id
+      - order_number
+      - received_on
+    BillableReceiptLine:
+      type: object
+      properties:
+        line_key:
+          type: string
+          format: uuid
+        label:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          description: Reste à facturer, en unité de commande
+      required:
+      - label
+      - line_key
+      - quantity
     BillingEnum:
       enum:
       - responsable
@@ -29045,6 +29882,117 @@ components:
       - original_invoice_id
       - overdue
       - paid
+    InvoiceAcceptInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          description: Version de la fiche lue par l'écran
+        credits:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceCreditInput'
+          description: Écarts pour lesquels un avoir est attendu
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
+      - version
+    InvoiceApproveInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          description: Version de la fiche lue par l'écran
+        credits:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceCreditInput'
+          description: Écarts pour lesquels un avoir est attendu
+      required:
+      - version
+    InvoiceCreditInput:
+      type: object
+      properties:
+        line_id:
+          type: string
+          format: uuid
+        kinds:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseGapKindEnum'
+      required:
+      - kinds
+      - line_id
+    InvoiceFileInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+      required:
+      - file
+    InvoiceGap:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/PurchaseGapKindEnum'
+        net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          description: Hors taxe ; pour la taxe, son montant
+        gross:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          description: Taxes comprises
+        over:
+          type: boolean
+          description: Hors tolérance
+        credit:
+          type: boolean
+          description: Un avoir est attendu
+      required:
+      - credit
+      - gross
+      - kind
+      - net
+      - over
+    InvoiceInGap:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        supplier:
+          type: string
+        days:
+          type: integer
+          description: Ancienneté de la facture
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          nullable: true
+          readOnly: true
+          description: Montant en litige, taxes comprises
+        currency:
+          type: string
+        asked:
+          type: boolean
+          description: Un responsable doit accepter l'écart
+      required:
+      - amount
+      - asked
+      - currency
+      - days
+      - id
+      - number
+      - supplier
     InvoiceInput:
       type: object
       properties:
@@ -29193,6 +30141,24 @@ components:
       - rate
       - tax_code
       - tax_name
+    InvoicePaymentInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          description: Version de la fiche lue par l'écran
+        paid_on:
+          type: string
+          format: date
+        method:
+          $ref: '#/components/schemas/PurchasePaymentMethodEnum'
+        reference:
+          type: string
+          maxLength: 100
+      required:
+      - method
+      - paid_on
+      - version
     InvoiceRow:
       type: object
       properties:
@@ -29252,6 +30218,23 @@ components:
       - id
       - overdue
       - paid
+    InvoiceSetup:
+      type: object
+      properties:
+        currencies:
+          type: array
+          items:
+            type: string
+        main_currency:
+          type: string
+        taxes:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseTax'
+      required:
+      - currencies
+      - main_currency
+      - taxes
     InvoiceStatusEnum:
       enum:
       - brouillon
@@ -29266,6 +30249,80 @@ components:
         * `partiellement_reglee` - Partially Paid
         * `soldee` - Paid
         * `annulee` - Cancelled
+    InvoiceVariance:
+      type: object
+      properties:
+        invoice_id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        number:
+          type: string
+        supplier:
+          type: string
+        label:
+          type: string
+        kind:
+          $ref: '#/components/schemas/PurchaseGapKindEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        currency:
+          type: string
+        outcome:
+          $ref: '#/components/schemas/PurchaseGapOutcomeEnum'
+        accepted_by:
+          type: string
+        reason:
+          type: string
+      required:
+      - accepted_by
+      - amount
+      - currency
+      - day
+      - invoice_id
+      - kind
+      - label
+      - number
+      - outcome
+      - reason
+      - supplier
+    InvoiceWritten:
+      type: object
+      description: Totaux calculés des lignes, face à ceux du document.
+      properties:
+        total_ht:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        total_tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        difference:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        tax_difference:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        balanced:
+          type: boolean
+      required:
+      - balanced
+      - difference
+      - tax_difference
+      - total
+      - total_ht
+      - total_tax
     Issue:
       type: object
       properties:
@@ -30414,6 +31471,48 @@ components:
       - id
       - number
       - penalty
+    NotInvoiced:
+      type: object
+      properties:
+        receipt_id:
+          type: string
+          format: uuid
+        order_id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        number:
+          type: string
+        supplier:
+          type: string
+        label:
+          type: string
+        unit:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        checking:
+          type: boolean
+          description: Une facture est saisie, pas encore contrôlée
+      required:
+      - checking
+      - day
+      - label
+      - number
+      - order_id
+      - quantity
+      - receipt_id
+      - supplier
+      - unit
+      - value
     Notice:
       type: object
       properties:
@@ -31254,6 +32353,24 @@ components:
           default: false
       required:
       - outlet_id
+    OrderInvoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/PurchaseInvoiceStatusEnum'
+        invoiced_on:
+          type: string
+          format: date
+      required:
+      - id
+      - invoiced_on
+      - number
+      - status
     OrderLine:
       type: object
       description: '`context["priced"]` : la personne voit les prix ; `priced` : les
@@ -33258,6 +34375,38 @@ components:
         name:
           type: string
           maxLength: 120
+    PatchedSupplierInvoiceEdit:
+      type: object
+      properties:
+        version:
+          type: integer
+        supplier_number:
+          type: string
+          maxLength: 60
+        invoiced_on:
+          type: string
+          format: date
+        due_on:
+          type: string
+          format: date
+          nullable: true
+          description: 'Vide : selon les conditions de paiement'
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          description: Taxes comprises
+        total_tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        note:
+          type: string
+          maxLength: 1000
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierInvoiceLineInput'
     PatchedSupplierItemEdit:
       type: object
       properties:
@@ -33728,6 +34877,21 @@ components:
       - received_at
       - status
       - tip
+    PaymentSchedule:
+      type: object
+      description: Factures bonnes à payer, aujourd'hui ; hors période.
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScheduledInvoice'
+        totals:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScheduledTotal'
+      required:
+      - rows
+      - totals
     PaymentStatusEnum:
       enum:
       - saisi
@@ -35466,8 +36630,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ExpectedOrder'
+        invoices:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceInGap'
       required:
       - day
+      - invoices
       - late
       - to_approve
       - to_order
@@ -35513,6 +36682,46 @@ components:
         * `manutention` - Handling
         * `douane` - Customs
         * `autre` - Other
+    PurchaseGapKindEnum:
+      enum:
+      - quantite
+      - prix
+      - taxe
+      - frais
+      - sans_commande
+      type: string
+      description: |-
+        * `quantite` - Quantity
+        * `prix` - Price
+        * `taxe` - Tax
+        * `frais` - Fee
+        * `sans_commande` - Alone
+    PurchaseGapOutcomeEnum:
+      enum:
+      - accepte
+      - tolere
+      - avoir
+      - en_litige
+      type: string
+      description: |-
+        * `accepte` - accepte
+        * `tolere` - tolere
+        * `avoir` - avoir
+        * `en_litige` - en_litige
+    PurchaseInvoiceStatusEnum:
+      enum:
+      - saisie
+      - en_ecart
+      - bonne_a_payer
+      - payee
+      - rejetee
+      type: string
+      description: |-
+        * `saisie` - Entered
+        * `en_ecart` - Gap
+        * `bonne_a_payer` - Payable
+        * `payee` - Paid
+        * `rejetee` - Rejected
     PurchaseOrder:
       type: object
       properties:
@@ -35586,6 +36795,15 @@ components:
           items:
             $ref: '#/components/schemas/OrderOrigin'
           readOnly: true
+        invoiced:
+          allOf:
+          - $ref: '#/components/schemas/PurchaseProgressEnum'
+          readOnly: true
+        invoices:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderInvoice'
+          readOnly: true
         versions:
           type: array
           items:
@@ -35626,6 +36844,8 @@ components:
       - first_promised_on
       - id
       - internal_note
+      - invoiced
+      - invoices
       - notice_due
       - number
       - priced
@@ -35704,6 +36924,20 @@ components:
         * `envoyee` - Sent
         * `soldee` - Closed
         * `annulee` - Cancelled
+    PurchasePaymentMethodEnum:
+      enum:
+      - especes
+      - virement
+      - mobile_money
+      - cheque
+      - autre
+      type: string
+      description: |-
+        * `especes` - Cash
+        * `virement` - Transfer
+        * `mobile_money` - Mobile
+        * `cheque` - Cheque
+        * `autre` - Other
     PurchaseProgressEnum:
       enum:
       - aucune
@@ -35907,6 +37141,16 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ReceptionGap'
+        not_invoiced:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotInvoiced'
+        variances:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceVariance'
+        schedule:
+          $ref: '#/components/schemas/PaymentSchedule'
         prices:
           type: array
           items:
@@ -35924,11 +37168,14 @@ components:
       - end
       - establishment
       - gaps
+      - not_invoiced
       - open
       - prices
       - purchases
+      - schedule
       - start
       - suppliers
+      - variances
     PurchaseRequest:
       type: object
       properties:
@@ -39385,6 +40632,41 @@ components:
       - id
       - number
       - received_on
+    ScheduledInvoice:
+      type: object
+      properties:
+        invoice_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        supplier:
+          type: string
+        invoiced_on:
+          type: string
+          format: date
+        due_on:
+          type: string
+          format: date
+        days:
+          type: integer
+          description: Jours de retard
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          description: Avoir attendu déduit
+        currency:
+          type: string
+      required:
+      - amount
+      - currency
+      - days
+      - due_on
+      - invoice_id
+      - invoiced_on
+      - number
+      - supplier
     ScheduledList:
       type: object
       properties:
@@ -39460,6 +40742,23 @@ components:
       - paid
       - progress
       - server_name
+    ScheduledTotal:
+      type: object
+      properties:
+        currency:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        late:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - currency
+      - late
     ScopeEnum:
       enum:
       - organisation
@@ -41711,6 +43010,407 @@ components:
           default: false
       required:
       - name
+    SupplierInvoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        supplier_id:
+          type: string
+          format: uuid
+        supplier_name:
+          type: string
+        supplier_number:
+          type: string
+        status:
+          $ref: '#/components/schemas/PurchaseInvoiceStatusEnum'
+        invoiced_on:
+          type: string
+          format: date
+        due_on:
+          type: string
+          format: date
+        overdue:
+          type: boolean
+          readOnly: true
+        currency:
+          type: string
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        disputed:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          description: Avoir attendu, déduit du paiement
+        payable:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+        matched:
+          type: boolean
+          readOnly: true
+        asked:
+          type: boolean
+          readOnly: true
+        total_tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        note:
+          type: string
+        file_type:
+          type: string
+          default: ''
+        exchange_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,10})?$
+          nullable: true
+        base_currency:
+          type: string
+        entered_by:
+          type: string
+          readOnly: true
+        approved_by:
+          type: string
+          readOnly: true
+        approved_at:
+          type: string
+          format: date-time
+          nullable: true
+        variance_by:
+          type: string
+          readOnly: true
+        variance_reason:
+          type: string
+        rejected_by:
+          type: string
+          readOnly: true
+        rejection_reason:
+          type: string
+        paid_on:
+          type: string
+          format: date
+          nullable: true
+        payment_method:
+          oneOf:
+          - $ref: '#/components/schemas/PurchasePaymentMethodEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        payment_reference:
+          type: string
+        version:
+          type: integer
+        can_accept:
+          type: boolean
+          readOnly: true
+        invoices_blocked:
+          type: boolean
+          readOnly: true
+          description: Les factures de ce fournisseur sont bloquées
+        written:
+          allOf:
+          - $ref: '#/components/schemas/InvoiceWritten'
+          readOnly: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierInvoiceLine'
+          readOnly: true
+      required:
+      - approved_at
+      - approved_by
+      - asked
+      - base_currency
+      - can_accept
+      - currency
+      - disputed
+      - due_on
+      - entered_by
+      - exchange_rate
+      - id
+      - invoiced_on
+      - invoices_blocked
+      - lines
+      - matched
+      - note
+      - overdue
+      - paid_on
+      - payable
+      - payment_method
+      - payment_reference
+      - rejected_by
+      - rejection_reason
+      - status
+      - supplier_id
+      - supplier_name
+      - supplier_number
+      - total
+      - total_tax
+      - variance_by
+      - variance_reason
+      - version
+      - written
+    SupplierInvoiceInput:
+      type: object
+      properties:
+        supplier_number:
+          type: string
+          maxLength: 60
+        invoiced_on:
+          type: string
+          format: date
+        due_on:
+          type: string
+          format: date
+          nullable: true
+          description: 'Vide : selon les conditions de paiement'
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          description: Taxes comprises
+        total_tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        note:
+          type: string
+          maxLength: 1000
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierInvoiceLineInput'
+        supplier_id:
+          type: string
+          format: uuid
+        currency:
+          type: string
+          maxLength: 3
+      required:
+      - currency
+      - invoiced_on
+      - supplier_id
+      - supplier_number
+      - total
+      - total_tax
+    SupplierInvoiceLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        order_id:
+          type: string
+          format: uuid
+          nullable: true
+        order_number:
+          type: string
+          default: ''
+        line_key:
+          type: string
+          format: uuid
+          nullable: true
+        fee_kind:
+          oneOf:
+          - $ref: '#/components/schemas/PurchaseFeeKindEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        label:
+          type: string
+        unit:
+          type: string
+        stock_unit:
+          nullable: true
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/StockUnitEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        tax_id:
+          type: string
+          format: uuid
+          nullable: true
+        tax_name:
+          type: string
+        tax_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        total_ht:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        total_tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        expected_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        expected_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        expected_tax_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        gaps:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceGap'
+          readOnly: true
+      required:
+      - expected_price
+      - expected_quantity
+      - expected_tax_rate
+      - fee_kind
+      - gaps
+      - id
+      - label
+      - line_key
+      - order_id
+      - quantity
+      - stock_unit
+      - tax_id
+      - tax_name
+      - tax_rate
+      - total_ht
+      - total_tax
+      - unit
+      - unit_price
+    SupplierInvoiceLineInput:
+      type: object
+      properties:
+        order_id:
+          type: string
+          format: uuid
+          nullable: true
+        line_key:
+          type: string
+          format: uuid
+          nullable: true
+        fee_kind:
+          oneOf:
+          - $ref: '#/components/schemas/PurchaseFeeKindEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        label:
+          type: string
+          maxLength: 200
+        unit:
+          type: string
+          maxLength: 30
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          description: Hors taxe, remise déduite
+        tax_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - unit_price
+    SupplierInvoicePage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierInvoiceRow'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    SupplierInvoiceRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        supplier_id:
+          type: string
+          format: uuid
+        supplier_name:
+          type: string
+        supplier_number:
+          type: string
+        status:
+          $ref: '#/components/schemas/PurchaseInvoiceStatusEnum'
+        invoiced_on:
+          type: string
+          format: date
+        due_on:
+          type: string
+          format: date
+        overdue:
+          type: boolean
+          readOnly: true
+        currency:
+          type: string
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        disputed:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          description: Avoir attendu, déduit du paiement
+        payable:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+        matched:
+          type: boolean
+          readOnly: true
+        asked:
+          type: boolean
+          readOnly: true
+      required:
+      - asked
+      - currency
+      - disputed
+      - due_on
+      - id
+      - invoiced_on
+      - matched
+      - overdue
+      - payable
+      - status
+      - supplier_id
+      - supplier_name
+      - supplier_number
+      - total
     SupplierItem:
       type: object
       properties:

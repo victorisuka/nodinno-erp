@@ -25,7 +25,7 @@ from ..models import (
     PurchaseReceipt,
     PurchaseReceiptLine,
 )
-from . import order_facts, orders, progress, receipts
+from . import invoice_facts, order_facts, orders, progress, receipts
 
 Receipt, Order = PurchaseReceipt.Status, PurchaseOrder.Status
 ZERO, CENT, FINE = Decimal(0), Decimal("0.01"), Decimal("0.000001")
@@ -549,6 +549,9 @@ def of_period(establishment_id, *, start, end) -> dict:
         "purchases": _spent(place, start, end),
         "open": _open(place),
         "gaps": _gaps(place, start, end),
+        "not_invoiced": invoice_facts.not_invoiced(place, min(end, movements.day_of(place.pk))),
+        "variances": invoice_facts.variances(place, start, end),
+        "schedule": invoice_facts.schedule(place),
         "prices": _changes(place, start, end),
         "suppliers": _performance(place, start, end),
         "approvals": _approvals(place, start, end),
@@ -563,6 +566,19 @@ REASONS = {
     "qualite": "Qualité",
     "erreur_article": "Mauvais article",
     "surplus": "Surplus",
+}
+GAPS = {
+    "quantite": "Quantité",
+    "prix": "Prix",
+    "taxe": "Taxe",
+    "frais": "Frais",
+    "sans_commande": "Sans commande",
+}
+OUTCOMES = {
+    "accepte": "Accepté",
+    "tolere": "Dans la tolérance",
+    "avoir": "Avoir attendu",
+    "en_litige": "En litige",
 }
 ANSWERS = {
     "en_attente": "En attente",
@@ -658,6 +674,49 @@ def workbook(establishment_id, content) -> dict:
                 (f"Valeur hors taxe ({money})", MONEY, field("value")),
             ],
             content["gaps"],
+        ),
+        table(
+            "Reçu non facturé",
+            [
+                ("Date", DATE, field("day")),
+                ("Réception", TEXT, field("number")),
+                ("Fournisseur", TEXT, field("supplier")),
+                ("Article", TEXT, field("label")),
+                ("Quantité", NUMBER, field("quantity")),
+                ("Unité", TEXT, unit),
+                (f"Valeur hors taxe ({money})", MONEY, field("value")),
+                ("Facture en contrôle", TEXT, lambda row: _yes(row["checking"])),
+            ],
+            content["not_invoiced"],
+        ),
+        table(
+            "Écarts de facture",
+            [
+                ("Date", DATE, field("day")),
+                ("Facture", TEXT, field("number")),
+                ("Fournisseur", TEXT, field("supplier")),
+                ("Ligne", TEXT, field("label")),
+                ("Écart", TEXT, lambda row: GAPS[row["kind"]]),
+                ("Montant", MONEY, field("amount")),
+                ("Devise", TEXT, field("currency")),
+                ("Suite", TEXT, lambda row: OUTCOMES[row["outcome"]]),
+                ("Accepté par", TEXT, field("accepted_by")),
+                ("Motif", TEXT, field("reason")),
+            ],
+            content["variances"],
+        ),
+        table(
+            "Échéancier",
+            [
+                ("Échéance", DATE, field("due_on")),
+                ("Fournisseur", TEXT, field("supplier")),
+                ("Facture", TEXT, field("number")),
+                ("Date de facture", DATE, field("invoiced_on")),
+                ("À payer", MONEY, field("amount")),
+                ("Devise", TEXT, field("currency")),
+                ("Jours de retard", NUMBER, field("days")),
+            ],
+            content["schedule"]["rows"],
         ),
         table(
             "Évolution des prix",

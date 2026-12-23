@@ -10,7 +10,7 @@ import { showDates } from '@/lib/dates'
 import { OrderEditor } from './OrderEditor'
 import { DirectActions } from './DirectActions'
 import { OrderAnswers, OrderSheet, OrderStatus } from './OrderSheet'
-import { CHANNELS, PROGRESS_TONES, RECEIPT_TONES, figure, useReceive, type Order } from './model'
+import { CHANNELS, INVOICE_TONES, PROGRESS_TONES, RECEIPT_TONES, figure, useReceive, type Order } from './model'
 
 type Panel = 'send' | 'chase' | 'confirm' | 'details' | 'close' | 'cancel'
 
@@ -62,6 +62,7 @@ function Content({ order }: { order: Order }) {
         ? <OrderEditor key={order.version} order={order} version={version} submitting={submit.isPending} submitError={submit.error} onSubmit={canHere('purchase_order.create') ? submit.mutate : undefined} />
         : <OrderSheet order={order} version={version} />}
       <Receipts order={order} />
+      <Invoices order={order} />
       <OrderAnswers order={order} />
     </>
   )
@@ -82,6 +83,26 @@ function Origins({ order }: { order: Order }) {
             {canHere('purchase_request.view') ? <Link className="underline" to={`/demandes-achat/${r.request_id}`}>{r.number}</Link> : r.number}
             <span>{r.department} · {t('purchasing.requests.neededFor', { date: showDates(r.needed_on) })}</span>
             {r.urgent && <Badge tone="critical">{t('purchasing.requests.urgent')}</Badge>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** Factures reçues pour cette commande, à part de ses livraisons (décision A5). */
+function Invoices({ order }: { order: Order }) {
+  const { t } = useTranslation()
+  const { canHere } = useOrganisation()
+  if (order.invoices.length === 0) return null
+  return (
+    <section className="space-y-3">
+      <CardTitle action={<Badge tone={PROGRESS_TONES[order.invoiced]}>{t(`purchasing.orders.invoiced.${order.invoiced}`)}</Badge>}>{t('purchasing.orders.invoiced.title')}</CardTitle>
+      <ul className="divide-y">
+        {order.invoices.map((i) => (
+          <li key={i.id} className="flex flex-wrap items-center gap-2 py-3">
+            {canHere('supplier_invoice.view') ? <Link className="underline" to={`/factures-fournisseurs/${i.id}`}>{i.number}</Link> : i.number}
+            <span>{showDates(i.invoiced_on)}</span> <Badge tone={INVOICE_TONES[i.status]}>{t(`purchasing.invoices.statuses.${i.status}`)}</Badge>
           </li>
         ))}
       </ul>

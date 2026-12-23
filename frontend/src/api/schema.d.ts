@@ -6590,6 +6590,278 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/purchasing/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["purchasing_invoices_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["purchasing_invoices_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/invoices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["purchasing_invoices_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["purchasing_invoices_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["purchasing_invoices_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/purchasing/invoices/{id}/accept-variance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST : une étape de la facture. */
+        post: operations["purchasing_invoices_accept_variance_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/invoices/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST : une étape de la facture. */
+        post: operations["purchasing_invoices_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/invoices/{id}/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST : une étape de la facture. */
+        post: operations["purchasing_invoices_ask_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/invoices/{id}/cancel-payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST : une étape de la facture. */
+        post: operations["purchasing_invoices_cancel_payment_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/invoices/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["purchasing_invoices_file_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["purchasing_invoices_file_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/invoices/{id}/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST : une étape de la facture. */
+        post: operations["purchasing_invoices_match_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/invoices/{id}/record-payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Règlement fait ailleurs, noté pour information. */
+        post: operations["purchasing_invoices_record_payment_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/invoices/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST : une étape de la facture. */
+        post: operations["purchasing_invoices_reject_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/invoices/billable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Livraisons et commandes d'un fournisseur qui restent à facturer. */
+        get: operations["purchasing_invoices_billable_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/invoices/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["purchasing_invoices_setup_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/purchasing/orders": {
         parameters: {
             query?: never;
@@ -11376,6 +11648,67 @@ export interface components {
          * @enum {string}
          */
         BillStatusEnum: "ouverte" | "reglee" | "annulee" | "imputation_annulee";
+        Billable: {
+            receipts: components["schemas"]["BillableReceipt"][];
+            orders: components["schemas"]["BillableOrder"][];
+        };
+        BillableFee: {
+            kind: components["schemas"]["PurchaseFeeKindEnum"];
+            /** Format: decimal */
+            left: string;
+            /** Format: uuid */
+            tax_id: string | null;
+        };
+        BillableOrder: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            lines: components["schemas"]["BillableOrderLine"][];
+            fees: components["schemas"]["BillableFee"][];
+        };
+        BillableOrderLine: {
+            /** Format: uuid */
+            line_key: string;
+            label: string;
+            unit: string;
+            stock_unit?: (components["schemas"]["StockUnitEnum"] | components["schemas"]["NullEnum"]) | null;
+            /**
+             * Format: decimal
+             * @description Prix de la commande, remise déduite
+             */
+            price: string;
+            /** Format: uuid */
+            tax_id: string | null;
+            /** Format: decimal */
+            ordered: string;
+            /**
+             * Format: decimal
+             * @description Reçu et pas encore facturé
+             */
+            left: string;
+        };
+        BillableReceipt: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: date */
+            received_on: string;
+            delivery_note: string;
+            /** Format: uuid */
+            order_id: string;
+            order_number: string;
+            lines: components["schemas"]["BillableReceiptLine"][];
+        };
+        BillableReceiptLine: {
+            /** Format: uuid */
+            line_key: string;
+            label: string;
+            /**
+             * Format: decimal
+             * @description Reste à facturer, en unité de commande
+             */
+            quantity: string;
+        };
         /**
          * @description * `responsable` - Leader
          *     * `occupant` - Occupant
@@ -13055,6 +13388,61 @@ export interface components {
             part_number?: number | null;
             readonly group: components["schemas"]["BillingGroup"] | null;
         };
+        InvoiceAcceptInput: {
+            /** @description Version de la fiche lue par l'écran */
+            version: number;
+            /** @description Écarts pour lesquels un avoir est attendu */
+            credits?: components["schemas"]["InvoiceCreditInput"][];
+            reason: string;
+        };
+        InvoiceApproveInput: {
+            /** @description Version de la fiche lue par l'écran */
+            version: number;
+            /** @description Écarts pour lesquels un avoir est attendu */
+            credits?: components["schemas"]["InvoiceCreditInput"][];
+        };
+        InvoiceCreditInput: {
+            /** Format: uuid */
+            line_id: string;
+            kinds: components["schemas"]["PurchaseGapKindEnum"][];
+        };
+        InvoiceFileInput: {
+            /** Format: uri */
+            file: string;
+        };
+        InvoiceGap: {
+            kind: components["schemas"]["PurchaseGapKindEnum"];
+            /**
+             * Format: decimal
+             * @description Hors taxe ; pour la taxe, son montant
+             */
+            net: string;
+            /**
+             * Format: decimal
+             * @description Taxes comprises
+             */
+            gross: string;
+            /** @description Hors tolérance */
+            over: boolean;
+            /** @description Un avoir est attendu */
+            credit: boolean;
+        };
+        InvoiceInGap: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            supplier: string;
+            /** @description Ancienneté de la facture */
+            days: number;
+            /**
+             * Format: decimal
+             * @description Montant en litige, taxes comprises
+             */
+            readonly amount: string | null;
+            currency: string;
+            /** @description Un responsable doit accepter l'écart */
+            asked: boolean;
+        };
         InvoiceInput: {
             /** Format: uuid */
             customer_id: string;
@@ -13116,6 +13504,14 @@ export interface components {
             /** Format: decimal */
             amount: string;
         };
+        InvoicePaymentInput: {
+            /** @description Version de la fiche lue par l'écran */
+            version: number;
+            /** Format: date */
+            paid_on: string;
+            method: components["schemas"]["PurchasePaymentMethodEnum"];
+            reference?: string;
+        };
         InvoiceRow: {
             /** Format: uuid */
             readonly id: string;
@@ -13139,6 +13535,11 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        InvoiceSetup: {
+            currencies: string[];
+            main_currency: string;
+            taxes: components["schemas"]["PurchaseTax"][];
+        };
         /**
          * @description * `brouillon` - Draft
          *     * `emise` - Issued
@@ -13148,6 +13549,36 @@ export interface components {
          * @enum {string}
          */
         InvoiceStatusEnum: "brouillon" | "emise" | "partiellement_reglee" | "soldee" | "annulee";
+        InvoiceVariance: {
+            /** Format: uuid */
+            invoice_id: string;
+            /** Format: date */
+            day: string;
+            number: string;
+            supplier: string;
+            label: string;
+            kind: components["schemas"]["PurchaseGapKindEnum"];
+            /** Format: decimal */
+            amount: string;
+            currency: string;
+            outcome: components["schemas"]["PurchaseGapOutcomeEnum"];
+            accepted_by: string;
+            reason: string;
+        };
+        /** @description Totaux calculés des lignes, face à ceux du document. */
+        InvoiceWritten: {
+            /** Format: decimal */
+            total_ht: string;
+            /** Format: decimal */
+            total_tax: string;
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            difference: string;
+            /** Format: decimal */
+            tax_difference: string;
+            balanced: boolean;
+        };
         Issue: {
             /** Format: uuid */
             readonly id: string;
@@ -13625,6 +14056,24 @@ export interface components {
             currency: string;
             penalty_invoice?: string;
         };
+        NotInvoiced: {
+            /** Format: uuid */
+            receipt_id: string;
+            /** Format: uuid */
+            order_id: string;
+            /** Format: date */
+            day: string;
+            number: string;
+            supplier: string;
+            label: string;
+            unit: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            value: string;
+            /** @description Une facture est saisie, pas encore contrôlée */
+            checking: boolean;
+        };
         Notice: {
             kind: components["schemas"]["NoticeKindEnum"];
             detail: string;
@@ -13959,6 +14408,14 @@ export interface components {
             session_id?: string | null;
             /** @default false */
             share: boolean;
+        };
+        OrderInvoice: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["PurchaseInvoiceStatusEnum"];
+            /** Format: date */
+            invoiced_on: string;
         };
         /** @description `context["priced"]` : la personne voit les prix ; `priced` : les champs à cacher sinon. */
         OrderLine: {
@@ -14756,6 +15213,26 @@ export interface components {
             version?: number;
             name?: string;
         };
+        PatchedSupplierInvoiceEdit: {
+            version?: number;
+            supplier_number?: string;
+            /** Format: date */
+            invoiced_on?: string;
+            /**
+             * Format: date
+             * @description Vide : selon les conditions de paiement
+             */
+            due_on?: string | null;
+            /**
+             * Format: decimal
+             * @description Taxes comprises
+             */
+            total?: string;
+            /** Format: decimal */
+            total_tax?: string;
+            note?: string;
+            lines?: components["schemas"]["SupplierInvoiceLineInput"][];
+        };
         PatchedSupplierItemEdit: {
             reference?: string;
             purchase_unit?: string;
@@ -14938,6 +15415,11 @@ export interface components {
             reference?: string;
             origin_type?: string;
             origin_id?: string;
+        };
+        /** @description Factures bonnes à payer, aujourd'hui ; hors période. */
+        PaymentSchedule: {
+            rows: components["schemas"]["ScheduledInvoice"][];
+            totals: components["schemas"]["ScheduledTotal"][];
         };
         /**
          * @description * `saisi` - Recorded
@@ -15579,6 +16061,7 @@ export interface components {
             to_order_urgent: number;
             to_send: components["schemas"]["ExpectedOrder"][];
             undated: components["schemas"]["ExpectedOrder"][];
+            invoices: components["schemas"]["InvoiceInGap"][];
         };
         /**
          * @description * `email` - Email
@@ -15605,6 +16088,32 @@ export interface components {
          * @enum {string}
          */
         PurchaseFeeKindEnum: "transport" | "manutention" | "douane" | "autre";
+        /**
+         * @description * `quantite` - Quantity
+         *     * `prix` - Price
+         *     * `taxe` - Tax
+         *     * `frais` - Fee
+         *     * `sans_commande` - Alone
+         * @enum {string}
+         */
+        PurchaseGapKindEnum: "quantite" | "prix" | "taxe" | "frais" | "sans_commande";
+        /**
+         * @description * `accepte` - accepte
+         *     * `tolere` - tolere
+         *     * `avoir` - avoir
+         *     * `en_litige` - en_litige
+         * @enum {string}
+         */
+        PurchaseGapOutcomeEnum: "accepte" | "tolere" | "avoir" | "en_litige";
+        /**
+         * @description * `saisie` - Entered
+         *     * `en_ecart` - Gap
+         *     * `bonne_a_payer` - Payable
+         *     * `payee` - Paid
+         *     * `rejetee` - Rejected
+         * @enum {string}
+         */
+        PurchaseInvoiceStatusEnum: "saisie" | "en_ecart" | "bonne_a_payer" | "payee" | "rejetee";
         PurchaseOrder: {
             /** Format: uuid */
             id: string;
@@ -15635,6 +16144,8 @@ export interface components {
             readonly received: components["schemas"]["PurchaseProgressEnum"];
             readonly receipts: components["schemas"]["OrderReceipt"][];
             readonly requests: components["schemas"]["OrderOrigin"][];
+            readonly invoiced: components["schemas"]["PurchaseProgressEnum"];
+            readonly invoices: components["schemas"]["OrderInvoice"][];
             readonly versions: components["schemas"]["OrderVersion"][];
             readonly alerts: components["schemas"]["OrderAlert"][];
             readonly changes: components["schemas"]["OrderChange"][];
@@ -15669,6 +16180,15 @@ export interface components {
          * @enum {string}
          */
         PurchaseOrderStatusEnum: "brouillon" | "en_approbation" | "approuvee" | "envoyee" | "soldee" | "annulee";
+        /**
+         * @description * `especes` - Cash
+         *     * `virement` - Transfer
+         *     * `mobile_money` - Mobile
+         *     * `cheque` - Cheque
+         *     * `autre` - Other
+         * @enum {string}
+         */
+        PurchasePaymentMethodEnum: "especes" | "virement" | "mobile_money" | "cheque" | "autre";
         /**
          * @description * `aucune` - aucune
          *     * `partielle` - partielle
@@ -15762,6 +16282,9 @@ export interface components {
             purchases: components["schemas"]["Spent"];
             open: components["schemas"]["OpenLine"][];
             gaps: components["schemas"]["ReceptionGap"][];
+            not_invoiced: components["schemas"]["NotInvoiced"][];
+            variances: components["schemas"]["InvoiceVariance"][];
+            schedule: components["schemas"]["PaymentSchedule"];
             prices: components["schemas"]["PriceChange"][];
             suppliers: components["schemas"]["SupplierPerformance"][];
             approvals: components["schemas"]["ApprovalReport"];
@@ -17137,6 +17660,24 @@ export interface components {
             /** Format: date */
             received_on: string;
         };
+        ScheduledInvoice: {
+            /** Format: uuid */
+            invoice_id: string;
+            number: string;
+            supplier: string;
+            /** Format: date */
+            invoiced_on: string;
+            /** Format: date */
+            due_on: string;
+            /** @description Jours de retard */
+            days: number;
+            /**
+             * Format: decimal
+             * @description Avoir attendu déduit
+             */
+            amount: string;
+            currency: string;
+        };
         ScheduledList: {
             /** Format: date */
             today: string;
@@ -17161,6 +17702,13 @@ export interface components {
             progress: components["schemas"]["ProgressEnum"];
             readonly paid: boolean;
             readonly accessible: boolean;
+        };
+        ScheduledTotal: {
+            currency: string;
+            /** Format: decimal */
+            amount: string;
+            /** Format: decimal */
+            late: string;
         };
         /**
          * @description * `organisation` - organisation
@@ -18053,6 +18601,164 @@ export interface components {
             code?: string;
             /** @default false */
             force: boolean;
+        };
+        SupplierInvoice: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            supplier_id: string;
+            supplier_name: string;
+            supplier_number: string;
+            status: components["schemas"]["PurchaseInvoiceStatusEnum"];
+            /** Format: date */
+            invoiced_on: string;
+            /** Format: date */
+            due_on: string;
+            readonly overdue: boolean;
+            currency: string;
+            /** Format: decimal */
+            total: string;
+            /**
+             * Format: decimal
+             * @description Avoir attendu, déduit du paiement
+             */
+            disputed: string;
+            /** Format: decimal */
+            readonly payable: string;
+            readonly matched: boolean;
+            readonly asked: boolean;
+            /** Format: decimal */
+            total_tax: string;
+            note: string;
+            /** @default  */
+            file_type: string;
+            /** Format: decimal */
+            exchange_rate: string | null;
+            base_currency: string;
+            readonly entered_by: string;
+            readonly approved_by: string;
+            /** Format: date-time */
+            approved_at: string | null;
+            readonly variance_by: string;
+            variance_reason: string;
+            readonly rejected_by: string;
+            rejection_reason: string;
+            /** Format: date */
+            paid_on: string | null;
+            payment_method: components["schemas"]["PurchasePaymentMethodEnum"] | components["schemas"]["BlankEnum"];
+            payment_reference: string;
+            version: number;
+            readonly can_accept: boolean;
+            /** @description Les factures de ce fournisseur sont bloquées */
+            readonly invoices_blocked: boolean;
+            readonly written: components["schemas"]["InvoiceWritten"];
+            readonly lines: components["schemas"]["SupplierInvoiceLine"][];
+        };
+        SupplierInvoiceInput: {
+            supplier_number: string;
+            /** Format: date */
+            invoiced_on: string;
+            /**
+             * Format: date
+             * @description Vide : selon les conditions de paiement
+             */
+            due_on?: string | null;
+            /**
+             * Format: decimal
+             * @description Taxes comprises
+             */
+            total: string;
+            /** Format: decimal */
+            total_tax: string;
+            note?: string;
+            lines?: components["schemas"]["SupplierInvoiceLineInput"][];
+            /** Format: uuid */
+            supplier_id: string;
+            currency: string;
+        };
+        SupplierInvoiceLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            order_id: string | null;
+            /** @default  */
+            order_number: string;
+            /** Format: uuid */
+            line_key: string | null;
+            fee_kind: components["schemas"]["PurchaseFeeKindEnum"] | components["schemas"]["BlankEnum"];
+            label: string;
+            unit: string;
+            readonly stock_unit: (components["schemas"]["StockUnitEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            unit_price: string;
+            /** Format: uuid */
+            tax_id: string | null;
+            tax_name: string;
+            /** Format: decimal */
+            tax_rate: string;
+            /** Format: decimal */
+            total_ht: string;
+            /** Format: decimal */
+            total_tax: string;
+            /** Format: decimal */
+            expected_quantity: string | null;
+            /** Format: decimal */
+            expected_price: string | null;
+            /** Format: decimal */
+            expected_tax_rate: string | null;
+            readonly gaps: components["schemas"]["InvoiceGap"][];
+        };
+        SupplierInvoiceLineInput: {
+            /** Format: uuid */
+            order_id?: string | null;
+            /** Format: uuid */
+            line_key?: string | null;
+            fee_kind?: components["schemas"]["PurchaseFeeKindEnum"] | components["schemas"]["BlankEnum"];
+            label?: string;
+            unit?: string;
+            /** Format: decimal */
+            quantity?: string | null;
+            /**
+             * Format: decimal
+             * @description Hors taxe, remise déduite
+             */
+            unit_price: string;
+            /** Format: uuid */
+            tax_id?: string | null;
+        };
+        SupplierInvoicePage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["SupplierInvoiceRow"][];
+        };
+        SupplierInvoiceRow: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            supplier_id: string;
+            supplier_name: string;
+            supplier_number: string;
+            status: components["schemas"]["PurchaseInvoiceStatusEnum"];
+            /** Format: date */
+            invoiced_on: string;
+            /** Format: date */
+            due_on: string;
+            readonly overdue: boolean;
+            currency: string;
+            /** Format: decimal */
+            total: string;
+            /**
+             * Format: decimal
+             * @description Avoir attendu, déduit du paiement
+             */
+            disputed: string;
+            /** Format: decimal */
+            readonly payable: string;
+            readonly matched: boolean;
+            readonly asked: boolean;
         };
         SupplierItem: {
             /** Format: uuid */
@@ -28554,6 +29260,452 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": string;
+                };
+            };
+        };
+    };
+    purchasing_invoices_list: {
+        parameters: {
+            query?: {
+                /** @description Un écart attend un accord */
+                asked?: boolean;
+                overdue?: boolean;
+                page?: number;
+                q?: string;
+                status?: "bonne_a_payer" | "en_ecart" | "payee" | "rejetee" | "saisie";
+                supplier?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoicePage"];
+                };
+            };
+        };
+    };
+    purchasing_invoices_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierInvoiceInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SupplierInvoiceInput"];
+                "multipart/form-data": components["schemas"]["SupplierInvoiceInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoice"];
+                };
+            };
+        };
+    };
+    purchasing_invoices_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoice"];
+                };
+            };
+        };
+    };
+    purchasing_invoices_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    purchasing_invoices_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSupplierInvoiceEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSupplierInvoiceEdit"];
+                "multipart/form-data": components["schemas"]["PatchedSupplierInvoiceEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoice"];
+                };
+            };
+        };
+    };
+    purchasing_invoices_accept_variance_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceAcceptInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["InvoiceAcceptInput"];
+                "multipart/form-data": components["schemas"]["InvoiceAcceptInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoice"];
+                };
+            };
+        };
+    };
+    purchasing_invoices_approve_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceApproveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["InvoiceApproveInput"];
+                "multipart/form-data": components["schemas"]["InvoiceApproveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoice"];
+                };
+            };
+        };
+    };
+    purchasing_invoices_ask_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceApproveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["InvoiceApproveInput"];
+                "multipart/form-data": components["schemas"]["InvoiceApproveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoice"];
+                };
+            };
+        };
+    };
+    purchasing_invoices_cancel_payment_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderReasonInput"];
+                "multipart/form-data": components["schemas"]["OrderReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoice"];
+                };
+            };
+        };
+    };
+    purchasing_invoices_file_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    purchasing_invoices_file_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["InvoiceFileInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoice"];
+                };
+            };
+        };
+    };
+    purchasing_invoices_match_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PurchaseVersionInput"];
+                "multipart/form-data": components["schemas"]["PurchaseVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoice"];
+                };
+            };
+        };
+    };
+    purchasing_invoices_record_payment_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoicePaymentInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["InvoicePaymentInput"];
+                "multipart/form-data": components["schemas"]["InvoicePaymentInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoice"];
+                };
+            };
+        };
+    };
+    purchasing_invoices_reject_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderReasonInput"];
+                "multipart/form-data": components["schemas"]["OrderReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoice"];
+                };
+            };
+        };
+    };
+    purchasing_invoices_billable_retrieve: {
+        parameters: {
+            query?: {
+                currency?: string;
+                /** @description Facture en modification */
+                invoice?: string;
+                supplier?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Billable"];
+                };
+            };
+        };
+    };
+    purchasing_invoices_setup_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceSetup"];
                 };
             };
         };

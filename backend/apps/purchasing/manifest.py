@@ -36,10 +36,10 @@ def discard(establishment_id):
 
 
 def blockers(establishment_id):
-    """Une commande en approbation ou pas encore soldée empêche la désactivation."""
-    from .services import orders
+    """Une commande pas encore soldée ou une facture à contrôler empêche la désactivation (11.3)."""
+    from .services import invoices, orders
 
-    return orders.pending(establishment_id)
+    return [*orders.pending(establishment_id), *invoices.pending(establishment_id)]
 
 
 def decided(approval):
@@ -86,6 +86,15 @@ MANIFEST = Manifest(
         ),
         # Lot A-L6 : la demande d'un service et sa validation, sans montant à plafonner.
         *declare(PURCHASING, ESTABLISHMENT, "purchase_request", "view create cancel approve"),
+        # Lot A-L7 : factures reçues. `accept_variance` : accepter un écart, avec plafond.
+        *declare(
+            PURCHASING,
+            ESTABLISHMENT,
+            "supplier_invoice",
+            "view create approve accept_variance",
+            ("accept_variance",),
+            ("accept_variance",),
+        ),
         # Lot A-L5 : montants, prix et fournisseurs comparés.
         *declare(PURCHASING, ESTABLISHMENT, "purchase_report", "view"),
     ),
@@ -179,6 +188,36 @@ MANIFEST = Manifest(
             False,
             (ESTABLISHMENT_LEVEL,),
         ),
+        # Un écart de prix passe sous le pourcentage ET sous le montant (RG-FFO-06). Montant dans
+        # la devise de l'établissement ; zéro, à fixer : tout écart demande un accord.
+        Setting(
+            "purchasing.invoice_tolerance_percent",
+            PURCHASING,
+            "settings.invoiceTolerancePercent",
+            "integer",
+            2,
+            LEVELS,
+            minimum=0,
+            maximum=100,
+        ),
+        Setting(
+            "purchasing.invoice_tolerance_amount",
+            PURCHASING,
+            "settings.invoiceToleranceAmount",
+            "integer",
+            0,
+            LEVELS,
+            minimum=0,
+            maximum=1_000_000_000,
+        ),
+        Setting(
+            "purchasing.invoice_auto_approve",
+            PURCHASING,
+            "settings.invoiceAutoApprove",
+            "boolean",
+            False,
+            (PLATFORM_LEVEL, ORGANISATION_LEVEL),
+        ),
     ),
     # Pas une pièce fiscale : un trou est permis (RG-BCO-02).
     sequences=(
@@ -197,6 +236,7 @@ MANIFEST = Manifest(
         Menu("menu.purchasing.requests", "/demandes-achat", "purchase_request.view", 8),
         Menu("menu.purchasing.orders", "/commandes-achat", "purchase_order.view", 9),
         Menu("menu.purchasing.receipts", "/receptions", "goods_receipt.view", 10),
+        Menu("menu.purchasing.invoices", "/factures-fournisseurs", "supplier_invoice.view", 10),
         Menu("menu.purchasing.suppliers", "/fournisseurs", "supplier.view", 10),
         Menu("menu.purchasing.items", "/prix-fournisseurs", "supplier_price.view", 11),
         Menu("menu.approvals.inbox", "/a-approuver", "purchase_order.approve", 12),

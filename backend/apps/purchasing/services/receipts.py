@@ -5,7 +5,6 @@ refait tous les contrôles, puis écrit les entrées de stock dans la même tran
 Toute comparaison se fait en unité de stock : un article peut arriver au carton ou au poids réel.
 """
 
-from datetime import datetime, time, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.db import transaction
@@ -39,7 +38,7 @@ from ..models import (
     Supplier,
     SupplierItem,
 )
-from . import common, orders, papers, progress, requests
+from . import common, invoices, orders, papers, progress, requests
 
 SEQUENCE = SOURCE = "goods_receipt"
 Status, Reason = PurchaseReceipt.Status, PurchaseReceiptLine.Reason
@@ -465,18 +464,11 @@ def _fee_shares(order, version, lines) -> list[Decimal]:
     return shares
 
 
-def _rate(receipt, order) -> tuple[Decimal, str]:
-    """Taux du jour de la réception ; sans taux, la validation est refusée."""
-    main = order.establishment.main_currency
-    at = timezone.now()
-    if receipt.received_on < movements.day_of(order.establishment_id):
-        end = datetime.combine(receipt.received_on + timedelta(days=1), time())
-        at = min(at, timezone.make_aware(end))
-    return money.rate(order.currency, main, at), main
-
-
 def _price(receipt, order, version, lines) -> None:
-    rate, receipt.base_currency = _rate(receipt, order)
+    # Taux du jour de la réception ; sans taux, la validation est refusée.
+    rate, receipt.base_currency = common.rate_on(
+        order.establishment, order.currency, receipt.received_on
+    )
     receipt.exchange_rate = rate
     asked = {line.line_key: line for line in version.lines.all()}
     for line, fees in zip(lines, _fee_shares(order, version, lines), strict=True):
@@ -627,6 +619,7 @@ def _arrived(receipt, order, version, lines) -> None:
         order.status = PurchaseOrder.Status.SENT
     orders._touch(order)
     requests.arrived(order, lines)
+    invoices.refresh(order)
     orders.close_if_received(order)
     if receipt.by_buyer:
         return
@@ -685,6 +678,7 @@ def reverse(receipt_id, *, expected_version, reason) -> PurchaseReceipt:
             )
         receipt = common.locked(PurchaseReceipt, receipt_id, expected_version)
         withdraw(receipt, order, reason)
+        invoices.uncovered(order)
         # Ce qui était arrivé est de nouveau attendu.
         if order.status == PurchaseOrder.Status.CLOSED:
             order.status, order.closing_reason = PurchaseOrder.Status.SENT, ""

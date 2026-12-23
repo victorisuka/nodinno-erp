@@ -78,6 +78,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0065](decisions/0065-achat-direct.md) | Achat direct | Commande, réception et caisse en un envoi, reçu obligatoire ; fermé tant que le plafond est à zéro ; accord après coup, un refus n'annule rien de lui-même ; l'annulation sort le stock et rend l'argent à la caisse encore ouverte |
 | [0066](decisions/0066-suivi-et-rapports-d-achat.md) | Suivi et rapports d'achat | Retard dès le lendemain, acheteur prévenu une fois, relance préremplie ; achats lus dans les réceptions, contrepassation comptée à son jour ; ponctualité sur la première date, conformité en valeur ; prix comparés par unité de stock au taux de l'achat |
 | [0067](decisions/0067-demandes-d-achat.md) | Demandes d'achat | Un droit simple, jamais sa propre demande ; quantité réduite sans effacer la demande ; une commande par fournisseur et dépôt, arrondi annoncé ; avancement calculé depuis les commandes et réceptions ; demande obligatoire en option |
+| [0068](decisions/0068-factures-fournisseurs.md) | Factures fournisseurs | Comparées par ligne de commande, livraisons confondues ; ce qui n'est pas reçu ou pas commandé attend un avoir ; écart de prix accepté par une autre personne, dans son plafond ; bonne à payer, elle est figée ; règlement noté pour information ; achat direct hors facture |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
@@ -130,4 +131,4 @@ Les décisions S1 à S9 des spécifications du Socle sont reprises telles quelle
 | Part de la restauration dans une chambre avec repas compris ; imputation entre deux sociétés | 0052, comptable |
 | Adaptateur réel de facture normalisée en RDC (certification) | 0014, comptable |
 | Taxes d'achat, leurs taux et lesquelles sont récupérables ; traitement des écarts de prix | 0059, comptable |
-| Paliers et étapes d'approbation, tolérances de quantité | 0059, porteur du projet |
+| Paliers et étapes d'approbation, tolérances de quantité ; écart de prix toléré à la facture et plafond du Directeur | 0059, 0068, porteur du projet |

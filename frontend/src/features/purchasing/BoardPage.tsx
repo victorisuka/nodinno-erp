@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Badge, LinkButton } from '@/components/ui'
 import { useHereQuery, useOrganisation } from '@/features/admin/api'
 import { AdminPage } from '@/features/admin/shared'
+import { amount } from '@/features/socle/billing'
 import { showDates } from '@/lib/dates'
 import { PROGRESS_TONES, type Board, type ExpectedOrder } from './model'
 
@@ -33,6 +34,17 @@ export function BoardPage() {
             <li className="py-3">{[t('purchasing.board.toOrder', { count: board.to_order }), board.to_order_urgent > 0 && t('purchasing.board.toOrderUrgent', { count: board.to_order_urgent })].filter(Boolean).join(' · ')}</li>
           </Block>
           <Expected name="to_send" rows={board.to_send} />
+          <Block name="invoices" count={board.invoices.length} action={canHere('supplier_invoice.view') && board.invoices.length > 0 && <LinkButton to="/factures-fournisseurs?status=en_ecart">{t('menu.purchasing.invoices')}</LinkButton>}>
+            {board.invoices.map((row) => (
+              <li key={row.id} className="space-y-1 py-3">
+                <p className="flex flex-wrap items-center gap-2">
+                  {canHere('supplier_invoice.view') ? <Link className="font-semibold underline" to={`/factures-fournisseurs/${row.id}`}>{row.number}</Link> : <strong>{row.number}</strong>}
+                  {row.asked && <Badge tone="warning">{t('purchasing.invoices.asked')}</Badge>}
+                </p>
+                <p className="text-sm text-neutral-600">{[row.supplier, t('purchasing.board.invoiceDays', { count: row.days }), row.amount && t('purchasing.board.inDispute', { value: amount(row.amount, row.currency) })].filter(Boolean).join(' · ')}</p>
+              </li>
+            ))}
+          </Block>
           {board.undated.length > 0 && <Expected name="undated" rows={board.undated} />}
         </>
       )}
