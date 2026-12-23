@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { components } from '@/api/schema'
-import { Button, ErrorMessage, Field } from '@/components/ui'
+import { Button, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
@@ -52,10 +52,41 @@ export function FolioPanel({ reservation: r }: { reservation: Reservation }) {
           <Button onClick={() => setForm(form === 'folio' ? '' : 'folio')}>{t('folio.openFolio')}</Button>
         </div>
       )}
+      <RoomCharges reservation={r} editable={canPost} />
       {form === 'charge' && <ChargeForm reservation={r} folios={open} onDone={() => setForm('')} />}
       {form === 'folio' && <NewFolioForm reservation={r} onDone={() => setForm('')} />}
       {folios.map((folio) => <FolioCard key={folio.id} folio={folio} others={open.filter((f) => f.id !== folio.id)} live={live} />)}
     </section>
+  )
+}
+
+const MODES = ['permise', 'bloquee', 'au_dela_du_plafond'] as const
+
+/** Le client peut-il mettre ses additions du restaurant sur la chambre ? */
+function RoomCharges({ reservation: r, editable }: { reservation: Reservation; editable: boolean }) {
+  const { t } = useTranslation()
+  const { canHere } = useOrganisation()
+  const now = useHereQuery<Schemas['RoomCharges']>(`pms/reservations/${r.id}/room-charges`)
+  const [asking, setAsking] = useState(false)
+  const save = useOrgMutation<Schemas['RoomCharges'], Record<string, string>>((v) => ({
+    path: `pms/reservations/${r.id}/room-charges`, method: 'PUT', here: true, body: { mode: v.mode, reason: v.reason ?? '' },
+  }), () => setAsking(false))
+  if (!now.data) return <ErrorMessage error={now.error} />
+  return (
+    <div className="space-y-2 text-sm">
+      <p className="flex flex-wrap items-center gap-2">
+        {t('folio.roomCharges.title')} : <strong>{t(`folio.roomCharges.${now.data.mode}`)}</strong>{now.data.reason && ` (${now.data.reason})`}
+        {editable && <Button aria-expanded={asking} onClick={() => setAsking(!asking)}>{t('folio.roomCharges.change')}</Button>}
+      </p>
+      {asking && (
+        <Form onSubmit={save.mutate} pending={save.isPending} error={save.error} submit={t('profile.save')}>
+          <Select name="mode" label={t('folio.roomCharges.title')} defaultValue={now.data.mode}>
+            {MODES.filter((m) => m !== 'au_dela_du_plafond' || canHere('credit.override')).map((m) => <option key={m} value={m}>{t(`folio.roomCharges.${m}`)}</option>)}
+          </Select>
+          <Field name="reason" label={t('folio.roomCharges.reason')} maxLength={200} defaultValue={now.data.reason} />
+        </Form>
+      )}
+    </div>
   )
 }
 

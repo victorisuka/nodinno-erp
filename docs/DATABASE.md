@@ -204,13 +204,14 @@ Contraintes notables :
 | `pms_connectingroom` | Paire de chambres communicantes (A avant B) | → room ×2 |
 | `pms_roomblock` | Mise hors service : motif, début, fin (exclue, facultative), levée | → room |
 | `pms_bookingsource` | Source de réservation (direct, agence, société, plateforme) | — |
-| `pms_rateplan` | Plan tarifaire : public, remise, annulation, acompte, formule en anglais (`translations`), statut | → establishment, → socle_customer (société) |
+| `pms_rateplan` | Plan tarifaire : public, remise, annulation, acompte, repas compris (`meals`), formule en anglais (`translations`), statut | → establishment, → socle_customer (société) |
 | `pms_season` / `pms_seasonperiod` | Saison et ses plages (fin incluse) | → establishment, → season |
 | `pms_rate` | Prix par nuit : plan, type, saison ou base, jour ou tous, validité | → rateplan, → roomtype, → season |
 | `pms_supplement` | Supplément adulte, enfant (tranches d'âge) ou lit, général ou par type | → roomtype |
 | `pms_stayrestriction` | Séjour minimal, arrivée ou départ interdit, sur une période | → rateplan, → roomtype |
 | `pms_reservation` | Réservation : numéro, dates, personnes, statut, option, totaux, règles copiées, acompte demandé, pénalité, dérogation, clé d'idempotence, version | → establishment, → socle_customer (client, apporteur), → roomtype, → room, → rateplan, → bookingsource, → socle_invoice (pénalité) |
-| `pms_stay` | Séjour : arrivée et départ réels, par qui, souhait de ménage (à nettoyer, ne pas déranger) | → reservation (unique), → establishment |
+| `pms_stay` | Séjour : arrivée et départ réels, par qui, souhait de ménage (à nettoyer, ne pas déranger), additions du restaurant sur la chambre (permises, bloquées, au-delà du plafond) | → reservation (unique), → establishment |
+| `pms_mealuse` | Repas compris déjà pris : jour, repas, rang de la personne ; un seul actif pour chacun | → stay |
 | `pms_stayroom` | Chambre d'un séjour sur une période (fin exclue), motif du changement | → stay, → room |
 | `pms_occupant` | Personne logée (client principal ou accompagnant) | → stay, → socle_customer |
 | `pms_folio` | Folio d'un séjour : payeur, routage, état, facture du Socle | → stay, → socle_customer, → socle_invoice |
@@ -270,6 +271,8 @@ numéro et clé d'idempotence uniques.
 | `pos_billline` | Quantité d'une ligne dans une part : montants et taxes figés | → bill, → orderline |
 | `pos_billrefund` | Remboursement : motif, date d'exploitation, argent rendu, retour en stock | → bill, → socle_invoice (avoir), → socle_cashsession, → core_user |
 | `pos_billsending` | Facture envoyée par e-mail et suivi de l'envoi | → bill, → socle_invoice |
+| `pos_roomcharge` | Part mise sur une chambre : séjour, chambre et nom copiés, journée de l'hôtel, annulation (motif, date, caisse) | → bill, → core_establishment (hôtel), → socle_cashsession, → core_user |
+| `pos_inclusion` | Quantité d'une ligne comprise dans un séjour, repas pris, retrait | → orderline, → core_establishment (hôtel), → socle_cashsession, → core_user |
 | `pos_sessionreport` | Rapport de fin de service, copié à la validation de la caisse (une copie par caisse, figée) | → socle_cashsession |
 
 Numéro de commande unique par lieu et par date d'exploitation (non fiscal, un trou est permis) ; clé
@@ -278,7 +281,9 @@ Une ligne envoyée et ses choix ne changent plus (déclencheurs `line_frozen`,
 `line_option_frozen`) ; une annulation ne se modifie ni ne se supprime (`cancellation_frozen`).
 Une part réglée et ses lignes ne changent plus (`bill_frozen`, `bill_line_guard`), sauf la facture qui la
 remplace au nom d'un client ; un remboursement est figé (`bill_refund_frozen`), comme le
-rapport d'une caisse validée (`session_report_frozen`).
+rapport d'une caisse validée (`session_report_frozen`). Une imputation ne change que pour être annulée, une
+seule fois (`room_charge_frozen`) ; un repas compris, que pour être retiré (`inclusion_guard`). `stay_id` n'est
+pas une clé étrangère : le point de vente fonctionne sans l'hébergement.
 Noms uniques parmi les éléments actifs d'un établissement (index partiels) ; clé d'un terminal unique ;
 prix et quantité restante jamais négatifs.
 

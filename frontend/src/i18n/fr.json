@@ -1246,7 +1246,10 @@
       "agence": "Agence",
       "societe": "Société",
       "plateforme": "Plateforme"
-    }
+    },
+    "meals": "Repas compris au restaurant",
+    "mealsHelp": "Un repas par personne et par jour, retiré de l'addition sur demande du client.",
+    "mealsOf": "Repas compris : {{name}}"
   },
   "quote": {
     "compute": "Calculer le prix",
@@ -1426,7 +1429,15 @@
     "transferReason": "Motif du transfert vers le folio {{n}} :",
     "payer": "Payeur",
     "routes": "Charges envoyées d’office vers ce folio",
-    "pendingNights": "Nuitées à poster au départ : {{nights}} · à régler en tout : {{total}}"
+    "pendingNights": "Nuitées à poster au départ : {{nights}} · à régler en tout : {{total}}",
+    "roomCharges": {
+      "title": "Additions du restaurant sur la chambre",
+      "permise": "permises",
+      "bloquee": "bloquées",
+      "au_dela_du_plafond": "permises au-delà du plafond",
+      "change": "Modifier",
+      "reason": "Motif (obligatoire au-delà du plafond)"
+    }
   },
   "housekeeping": {
     "summary": "Journée du {{date}} · {{todo}} chambre(s) à faire",
@@ -2368,7 +2379,7 @@
       "ticket": "Imprimer le ticket",
       "finish": "Terminer",
       "closeSheet": "Fermer",
-      "search": "Numéro de facture, de commande ou nom du client",
+      "search": "Numéro de facture, de commande ou de chambre, nom du client",
       "day": "Jour",
       "none": "Aucune addition.",
       "noInvoice": "Sans facture",
@@ -2459,7 +2470,60 @@
       "prepared": "Déjà préparé",
       "agreed": "{{by}}, accord de {{name}}",
       "refunds": "Remboursements",
-      "invoice": "Facture et avoir"
+      "invoice": "Facture et avoir",
+      "roomReversed": "Imputations annulées",
+      "rooms": "Mis sur la chambre, hors encaissements",
+      "room": "Chambre et client",
+      "included": "Repas compris dans un séjour, hors ventes",
+      "meal": "Repas",
+      "menuValue": "Au prix de la carte"
+    },
+    "meals": {
+      "petit_dejeuner": "Petit-déjeuner",
+      "dejeuner": "Déjeuner",
+      "diner": "Dîner"
+    },
+    "room": {
+      "title": "Mettre sur la chambre",
+      "button": "Sur la chambre",
+      "part": "Mettre la part {{rank}} sur la chambre",
+      "find": "Numéro de chambre ou nom du client ({{hotel}})",
+      "none": "Aucun client installé sous ce nom ou dans cette chambre.",
+      "room": "Chambre {{number}}",
+      "until": "Départ le {{date}}",
+      "other": "Changer",
+      "check": "Demandez son nom au client et vérifiez qu'il correspond.",
+      "confirm": "Mettre {{amount}} sur la chambre {{number}}",
+      "done": "Mis sur la chambre",
+      "doneText": "{{amount}} sur la chambre {{number}}",
+      "sign": "Imprimez le bon et faites-le signer. La facture sera remise au départ, à la réception.",
+      "slip": "Imprimer le bon",
+      "refusals": {
+        "IMPUTATION_BLOQUEE": "La réception ne permet pas de mettre une addition sur cette chambre. Demandez un autre moyen de paiement.",
+        "PLAFOND_ATTEINT": "Ce client ne peut plus rien mettre sur sa chambre. Demandez un autre moyen de paiement, ou voyez la réception."
+      },
+      "reversed": "Imputation annulée",
+      "reversedOn": "Imputation annulée le {{date}} : {{reason}}",
+      "onFolio": "Sur le folio du client, facturé au départ.",
+      "reverse": "Annuler l'imputation",
+      "reverseHelp": "La charge s'efface du folio et l'addition redevient à payer. Impossible une fois le folio facturé.",
+      "reverseDone": "Imputation annulée. La commande n° {{number}} est de nouveau à payer."
+    },
+    "included": {
+      "title": "Compris dans le séjour",
+      "noRight": "Aucun repas compris aujourd'hui pour ce séjour.",
+      "rights": "{{meal}} : reste {{left}} sur {{total}}",
+      "less": "Un {{name}} compris de moins",
+      "more": "Un {{name}} compris de plus",
+      "confirm": "Ne pas faire payer",
+      "line_one": "1 compris, chambre {{number}}",
+      "line_other": "{{count}} compris, chambre {{number}}",
+      "withdraw": "Faire payer",
+      "withdrawNamed": "Faire payer {{name}}",
+      "all": "Tout est compris dans le séjour : rien à encaisser.",
+      "finish": "Terminer la commande",
+      "itemMeal": "Peut être compris dans un séjour",
+      "noMeal": "Non"
     }
   }
 }

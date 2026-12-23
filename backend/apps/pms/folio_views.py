@@ -8,7 +8,7 @@ from apps.socle.services import money
 
 from .models import Charge, Folio, Stay
 from .reservation_views import scoped
-from .services import folios
+from .services import dining, folios
 from .views import PmsView, headers, valid
 
 
@@ -134,6 +134,20 @@ class TransferInput(ReasonInput):
     accept_over_limit = serializers.BooleanField(required=False, default=False)
 
 
+class RoomChargesSerializer(serializers.ModelSerializer):
+    mode = serializers.ChoiceField(source="room_charges", choices=Stay.RoomCharges.choices)
+    reason = serializers.CharField(source="room_charges_reason")
+
+    class Meta:
+        model = Stay
+        fields = ["mode", "reason"]
+
+
+class RoomChargesInput(serializers.Serializer):
+    mode = serializers.ChoiceField(choices=Stay.RoomCharges.choices)
+    reason = serializers.CharField(max_length=200, required=False, allow_blank=True, default="")
+
+
 def _folios(view, pk):
     reservation = scoped(view).get(pk=pk)
     stay = Stay.objects.filter(reservation=reservation).first()
@@ -168,6 +182,28 @@ class FolioListView(PmsView):
         stay = folios._stay(reservation.pk)
         folios.open_folio(stay, payer_id=data["payer_id"], routes=data.get("routes", []))
         return _folios(self, pk)
+
+
+@headers
+class RoomChargesView(PmsView):
+    """Le client peut-il mettre ses additions sur la chambre ? (POS, 7.2)"""
+
+    required = {"GET": "folio.view", "PUT": "folio.post"}
+
+    @extend_schema(responses=RoomChargesSerializer)
+    def get(self, request, pk):
+        stay = folios._stay(scoped(self).get(pk=pk).pk, open_only=False)
+        return Response(RoomChargesSerializer(stay).data)
+
+    @extend_schema(request=RoomChargesInput, responses=RoomChargesSerializer)
+    def put(self, request, pk):
+        scoped(self).get(pk=pk)
+        stay = dining.set_charging(
+            pk,
+            may_exceed=self.rights.has("credit.override", self.establishment_id),
+            **valid(RoomChargesInput, request),
+        )
+        return Response(RoomChargesSerializer(stay).data)
 
 
 @headers

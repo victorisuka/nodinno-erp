@@ -5,7 +5,7 @@ import { Badge, Button, CardTitle, ErrorMessage, Field, Form } from '@/component
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { amount, imageUrl, upload } from '@/features/socle/billing'
-import { listPath, translations, useSetup, type Category, type Item, type OptionGroup, type Outlet, type Station } from './model'
+import { MEALS, listPath, translations, useSetup, type Category, type Item, type OptionGroup, type Outlet, type Station } from './model'
 import { ArchivedToggle, Blockers, CheckList, RowActions } from './shared'
 
 const TABS = ['items', 'categories', 'options'] as const
@@ -178,6 +178,7 @@ function ItemForm({ item, onDone }: { item?: Item; onDone: () => void }) {
       price: v.price ? v.price.replace(',', '.') : null,
       open_price: v.open_price === 'on',
       takeaway_family: v.takeaway_family ?? '',
+      meal: v.meal ?? '',
       prepared: v.preparation !== 'none',
       station_id: ['none', 'family'].includes(v.preparation) ? null : v.preparation,
       display_order: Number(v.display_order || 0),
@@ -217,6 +218,10 @@ function ItemForm({ item, onDone }: { item?: Item; onDone: () => void }) {
           <Select name="takeaway_family" label={t('pos.takeawayFamily')} defaultValue={item?.takeaway_family}>
             <option value="">{t('pos.sameFamily')}</option>
             {setup.data!.sales_families.map((f) => <option key={f.code} value={f.code}>{f.name}</option>)}
+          </Select>
+          <Select name="meal" label={t('pos.included.itemMeal')} defaultValue={item?.meal ?? ''}>
+            <option value="">{t('pos.included.noMeal')}</option>
+            {MEALS.map((m) => <option key={m} value={m}>{t(`pos.meals.${m}`)}</option>)}
           </Select>
           <Field name="display_order" type="number" min="0" label={t('pos.displayOrder')} defaultValue={String(item?.display_order ?? 0)} />
           <CheckList legend={t('pos.allergensTitle')} options={ALLERGENS.map((a) => ({ id: a, name: t(`pos.allergens.${a}`) }))} value={allergens} onChange={setAllergens} />

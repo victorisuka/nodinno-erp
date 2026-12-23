@@ -176,6 +176,8 @@ class ReportSalesSerializer(serializers.Serializer):
     taxes = ReportTaxSerializer(many=True)
     total = serializers.DecimalField(**MONEY)
     refunded = serializers.DecimalField(**MONEY)
+    # Imputations sur chambre annulées dans ce périmètre.
+    room_reversed = serializers.DecimalField(**MONEY)
     net = serializers.DecimalField(**MONEY)
     families = ReportFamilySerializer(many=True)
     items = ReportItemSerializer(many=True)
@@ -194,6 +196,28 @@ class ReportTipSerializer(serializers.Serializer):
     server = serializers.CharField()
     currency = serializers.CharField()
     amount = serializers.DecimalField(**MONEY)
+
+
+class ReportRoomSerializer(serializers.Serializer):
+    at = serializers.CharField()
+    order = serializers.IntegerField()
+    outlet = serializers.CharField()
+    room = serializers.CharField()
+    guest = serializers.CharField()
+    currency = serializers.CharField()
+    # Négatif : une imputation annulée.
+    amount = serializers.DecimalField(**MONEY)
+    reversed = serializers.BooleanField()
+    reason = serializers.CharField()
+    by = serializers.CharField()
+
+
+class ReportIncludedSerializer(serializers.Serializer):
+    meal = serializers.CharField()
+    item = serializers.CharField()
+    quantity = serializers.IntegerField()
+    currency = serializers.CharField()
+    value = serializers.DecimalField(**MONEY)
 
 
 class ReportUnpaidSerializer(serializers.Serializer):
@@ -250,6 +274,8 @@ class PosReportSerializer(serializers.Serializer):
     sales = ReportSalesSerializer(many=True)
     payments = ReportPaymentSerializer(many=True)
     tips = ReportTipSerializer(many=True)
+    rooms = ReportRoomSerializer(many=True)
+    included = ReportIncludedSerializer(many=True)
     unpaid = ReportUnpaidSerializer(many=True)
     cancellations = ReportCancellationSerializer(many=True)
     refunds = ReportRefundSerializer(many=True)

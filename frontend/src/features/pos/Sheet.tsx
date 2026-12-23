@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui'
 
@@ -23,7 +24,8 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     document.addEventListener('keydown', onKey)
     return () => { document.removeEventListener('keydown', onKey); before?.focus() }
   }, [])
-  return (
+  // Hors du panneau appelant : un parent collé à l'écran la ferait passer sous le menu.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
       <div aria-hidden="true" className="absolute inset-0 bg-neutral-900/50" onClick={onClose} />
       <div ref={box} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}
@@ -34,6 +36,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

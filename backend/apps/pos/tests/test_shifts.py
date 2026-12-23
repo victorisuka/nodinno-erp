@@ -310,7 +310,7 @@ def test_every_right_and_format_through_the_api(client, pair):
     assert call("get", "pos-report-days", q="from=2026-02-02&to=2026-02-01")[0] == 400
     assert call("get", "pos-report-days-pdf")[1][:4] == b"%PDF"
     book = ZipFile(BytesIO(call("get", "pos-report-days-export")[1]))
-    assert len([n for n in book.namelist() if n.startswith("xl/worksheets/sheet")]) == 10
+    assert len([n for n in book.namelist() if n.startswith("xl/worksheets/sheet")]) == 12
     assert AuditLog.objects.filter(action="pos_report.export").exists()
 
     shifts.transfer_all(pair.session, actor=boss(pair), session_id=pair.other.pk)

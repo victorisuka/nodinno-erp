@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MEALS } from '@/features/pos/model'
 import type { components } from '@/api/schema'
 import { Button, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
@@ -56,11 +57,15 @@ function Plans() {
       penalty_kind: v.penalty_kind, penalty_value: v.penalty_value || '0',
       deposit_kind: v.deposit_kind, deposit_value: v.deposit_value || '0',
       deposit_due_days: Number(v.deposit_due_days || 0),
+      meals: MEALS.filter((m) => v[`meal_${m}`] === 'on'),
     },
   }))
   const translate = useOrgMutation<Plan, { plan: Plan; name: string }>(({ plan, name }) => ({
     path: `pms/rate-plans/${plan.id}`, method: 'PATCH', here: true,
     body: { version: plan.version, translations: name ? { en: name.slice(0, 200) } : {} },
+  }))
+  const include = useOrgMutation<Plan, { plan: Plan; meals: string[] }>(({ plan, meals }) => ({
+    path: `pms/rate-plans/${plan.id}`, method: 'PATCH', here: true, body: { version: plan.version, meals },
   }))
   const status = useOrgMutation<Plan, Plan>((p) => ({ path: `pms/rate-plans/${p.id}/${p.status === 'actif' ? 'archive' : 'reactivate'}`, here: true }))
   return (
@@ -77,6 +82,17 @@ function Plans() {
               {p.deposit_kind !== 'aucun' && ` · ${t(`tariffs.deposit.${p.deposit_kind}`, { value: Number(p.deposit_value), days: p.deposit_due_days })}`}
               {p.audience === 'societe' && ` · ${t('tariffs.forCompany', { name: p.company_name })}`}
               {p.status === 'archive' && ` · ${t('pms.archived')}`}
+              {p.status === 'actif' && (
+                <span role="group" aria-label={t('tariffs.mealsOf', { name: p.name })} className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                  <span className="text-neutral-600">{t('tariffs.meals')}</span>
+                  {MEALS.map((m) => (
+                    <label key={m} className="flex items-center gap-1.5">
+                      <input type="checkbox" checked={p.meals.includes(m)} disabled={include.isPending}
+                        onChange={(e) => include.mutate({ plan: p, meals: MEALS.filter((x) => (x === m ? e.target.checked : p.meals.includes(x))) })} /> {t(`pos.meals.${m}`)}
+                    </label>
+                  ))}
+                </span>
+              )}
             </span>
             <span className="flex shrink-0 gap-2">
             <Button onClick={() => {
@@ -88,12 +104,19 @@ function Plans() {
           </li>
         ))}
       </ul>
-      <ErrorMessage error={status.error ?? translate.error} />
+      <ErrorMessage error={status.error ?? translate.error ?? include.error} />
       <h2 className="font-medium">{t('tariffs.newPlan')}</h2>
       <Form onSubmit={create.mutate} pending={create.isPending} error={create.error} submit={t('pms.create')}>
         <Field name="code" label={t('pms.code')} placeholder="BB" required />
         <Field name="name" label={t('pms.name')} placeholder={t('tariffs.planExample')} required />
         <Field name="inclusions" label={t('tariffs.inclusions')} placeholder={t('tariffs.inclusionsExample')} />
+        <fieldset className="space-y-1">
+          <legend className="text-sm font-medium">{t('tariffs.meals')}</legend>
+          <div className="flex flex-wrap gap-4">
+            {MEALS.map((m) => <label key={m} className="flex items-center gap-2 text-sm"><input type="checkbox" name={`meal_${m}`} /> {t(`pos.meals.${m}`)}</label>)}
+          </div>
+          <p className="text-sm text-neutral-600">{t('tariffs.mealsHelp')}</p>
+        </fieldset>
         <Field name="name_en" label={t('tariffs.formulaEnglish')} placeholder="Bed and breakfast" maxLength={200} />
         <Field name="discount_percent" type="number" min="0" max="99" step="0.01" label={t('tariffs.discountPercent')} />
         <Field name="cancellation_hours" type="number" min="0" defaultValue="24" label={t('tariffs.cancellationHours')} />

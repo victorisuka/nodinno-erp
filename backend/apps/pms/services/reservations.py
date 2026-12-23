@@ -105,6 +105,7 @@ def _policy(plan) -> dict:
         "deposit_kind": plan.deposit_kind,
         "deposit_value": str(plan.deposit_value),
         "deposit_due_days": plan.deposit_due_days,
+        "meals": plan.meals,
     }
 
 

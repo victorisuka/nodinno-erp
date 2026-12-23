@@ -7,8 +7,20 @@ from rest_framework.response import Response
 from apps.core.errors import NotFound
 from apps.core.errors_identity import PermissionRefused
 
-from .models import Bill, BillLine, Order, OrderLine, Outlet, Pin, PreparationTicket, Station, Table
-from .services import bills, floor, orders, pins, preparation, terminals
+from .models import (
+    Bill,
+    BillLine,
+    Inclusion,
+    Meal,
+    Order,
+    OrderLine,
+    Outlet,
+    Pin,
+    PreparationTicket,
+    Station,
+    Table,
+)
+from .services import bills, floor, orders, pins, preparation, rooms, terminals
 from .views import (
     TERMINAL_HEADER,
     CategorySerializer,
@@ -248,6 +260,12 @@ class OrderTicketSerializer(serializers.ModelSerializer):
         fields = ["id", "number", "station_name", "status", "sent_at", "ready_at"]
 
 
+class LineInclusionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Inclusion
+        fields = ["id", "quantity", "meal", "room", "guest"]
+
+
 class PosOrderLineSerializer(serializers.Serializer):
     id = serializers.UUIDField(source="line.pk")
     item_id = serializers.UUIDField(source="line.item_id")
@@ -259,7 +277,11 @@ class PosOrderLineSerializer(serializers.Serializer):
     cancellations = CancellationSerializer(source="line.cancellations", many=True)
     # Options comprises ; la quantité non annulée s'applique ensuite.
     unit_price = serializers.DecimalField(source="unit", **MONEY)
+    # Ce qu'un séjour comprend n'y compte pas.
     amount = serializers.DecimalField(**MONEY)
+    # Repas que l'article peut servir ; vide : aucun.
+    meal = serializers.ChoiceField(source="line.item.meal", choices=Meal.choices, allow_blank=True)
+    inclusions = LineInclusionSerializer(source="included", many=True)
     options = PosLineOptionSerializer(many=True)
     guest = serializers.IntegerField(source="line.guest", allow_null=True)
     course = serializers.ChoiceField(
@@ -287,6 +309,8 @@ class OrderBillSerializer(serializers.ModelSerializer):
     rank = serializers.IntegerField()
     invoice_number = serializers.SerializerMethodField()
     lines = OrderBillLineSerializer(many=True)
+    # Chambre qui porte cette part.
+    room = serializers.SerializerMethodField()
 
     class Meta:
         model = Bill
@@ -299,8 +323,12 @@ class OrderBillSerializer(serializers.ModelSerializer):
             "status",
             "invoice_number",
             "left_due",
+            "room",
             "lines",
         ]
+
+    def get_room(self, bill) -> str | None:
+        return next((row.room for row in bill.room_charges.all()), None)
 
     def get_invoice_number(self, bill) -> str | None:
         return bill.invoice.number if bill.invoice_id else None
@@ -321,6 +349,8 @@ class PosOrderSerializer(serializers.ModelSerializer):
     bills = serializers.SerializerMethodField()
     # Au comptoir : le paiement avant la préparation.
     pay_first = serializers.SerializerMethodField()
+    # Hôtel dont les clients peuvent mettre l'addition sur leur chambre ; vide : aucun.
+    hotel_name = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -348,6 +378,7 @@ class PosOrderSerializer(serializers.ModelSerializer):
             "total",
             "bills",
             "pay_first",
+            "hotel_name",
             "version",
         ]
 
@@ -380,6 +411,10 @@ class PosOrderSerializer(serializers.ModelSerializer):
 
     def get_pay_first(self, order) -> bool:
         return bills.pays_first(order)
+
+    def get_hotel_name(self, order) -> str | None:
+        found = rooms.hotel(order.establishment_id)
+        return found.name if found else None
 
     def get_subtotal(self, order) -> str | None:
         return self._amount("subtotal")

@@ -221,6 +221,7 @@ def cancel_line(
                 "Cette ligne est déjà réglée, au moins en partie : passez par un remboursement.",
                 code="LIGNE_REGLEE",
             )
+        orders.refuse_included(order, line, quantity)
         _cancel(order, line, quantity, reason, prepared, actor, approver_id)
         if not order.lines.exclude(status=Line.CANCELLED).exists():
             orders.close_cancelled(order, reason)  # Section 2 : tout est annulé.

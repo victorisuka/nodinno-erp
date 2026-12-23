@@ -37,6 +37,7 @@ ALLOWED = {
     "bill.create",
     "bill.settle",
     "bill.refund",
+    "bill.charge_to_room",
     "menu_item.view",
     "menu_item.set_availability",
 }

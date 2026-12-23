@@ -17,7 +17,7 @@ from apps.core.services import files, images, parameters, rights
 from apps.core.tenant import ESTABLISHMENT_HEADER, HEADER, TenantAPIView
 from apps.socle.models import CashRegister, SalesFamily
 
-from .models import Category, MenuItem, OptionGroup, Outlet, RecordStatus, Station, Terminal
+from .models import Category, Meal, MenuItem, OptionGroup, Outlet, RecordStatus, Station, Terminal
 from .services import menu, outlets, pins, stations, terminals
 
 TERMINAL_HEADER = "X-Terminal-Key"
@@ -582,6 +582,7 @@ class PosItemSerializer(serializers.ModelSerializer):
             "price",
             "open_price",
             "takeaway_family",
+            "meal",
             "prepared",
             "station_id",
             "effective_station",
@@ -642,6 +643,7 @@ class PosItemInput(serializers.Serializer):
     )
     open_price = serializers.BooleanField(required=False)
     takeaway_family = serializers.CharField(max_length=40, required=False, allow_blank=True)
+    meal = serializers.ChoiceField(choices=Meal.choices, required=False, allow_blank=True)
     prepared = serializers.BooleanField(required=False)
     station_id = serializers.UUIDField(required=False, allow_null=True)
     hours = SaleHours(many=True, required=False)

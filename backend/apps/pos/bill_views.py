@@ -8,7 +8,7 @@ from rest_framework.response import Response
 
 from apps.socle.models import PaymentMethod
 
-from .models import Bill, BillLine, BillRefund, BillSending, Order
+from .models import Bill, BillLine, BillRefund, BillSending, Order, RoomCharge
 from .order_views import (
     KEY_HEADER,
     MONEY,
@@ -55,6 +55,12 @@ class BillRefundSerializer(serializers.ModelSerializer):
         fields = ["id", "number", "total", "reason", "given_back", "restock", "created_at"]
 
 
+class BillRoomSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RoomCharge
+        fields = ["room", "guest", "hotel_date", "reversed_at", "reversal_reason"]
+
+
 class BillSerializer(serializers.ModelSerializer):
     order_number = serializers.IntegerField(source="order.number")
     outlet_name = serializers.CharField(source="order.outlet.name")
@@ -65,6 +71,8 @@ class BillSerializer(serializers.ModelSerializer):
     lines = serializers.SerializerMethodField()
     payments = serializers.SerializerMethodField()
     refunds = BillRefundSerializer(many=True)
+    # Portée sur une chambre au lieu d'être payée.
+    room_charge = serializers.SerializerMethodField()
 
     class Meta:
         model = Bill
@@ -86,7 +94,13 @@ class BillSerializer(serializers.ModelSerializer):
             "lines",
             "payments",
             "refunds",
+            "room_charge",
         ]
+
+    @extend_schema_field(BillRoomSerializer(allow_null=True))
+    def get_room_charge(self, bill):
+        done = bill.room_charges.first()
+        return BillRoomSerializer(done).data if done else None
 
     def get_table_number(self, bill) -> str | None:
         return bill.order.table.number if bill.order.table_id else None
@@ -116,6 +130,7 @@ class BillRowSerializer(serializers.ModelSerializer):
     invoice_number = serializers.SerializerMethodField()
     customer_name = serializers.SerializerMethodField()
     refunded = serializers.SerializerMethodField()
+    room = serializers.SerializerMethodField()
 
     class Meta:
         model = Bill
@@ -131,6 +146,8 @@ class BillRowSerializer(serializers.ModelSerializer):
             "settled_at",
             "left_due",
             "refunded",
+            "room",
+            "status",
         ]
 
     get_invoice_number = BillSerializer.get_invoice_number
@@ -138,6 +155,9 @@ class BillRowSerializer(serializers.ModelSerializer):
 
     def get_refunded(self, bill) -> bool:
         return bool(bill.refunds.all())
+
+    def get_room(self, bill) -> str | None:
+        return next((row.room for row in bill.room_charges.all()), None)
 
 
 class SplitItemInput(serializers.Serializer):

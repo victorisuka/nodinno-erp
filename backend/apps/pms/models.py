@@ -205,6 +205,11 @@ class RatePlan(TenantModel):
         PERCENT = "pourcentage"
         NIGHTS = "nuits"
 
+    class Meal(models.TextChoices):
+        BREAKFAST = "petit_dejeuner", "petit-déjeuner"
+        LUNCH = "dejeuner", "déjeuner"
+        DINNER = "diner", "dîner"
+
     class Deposit(models.TextChoices):
         NONE = "aucun"
         AMOUNT = "montant"
@@ -213,7 +218,9 @@ class RatePlan(TenantModel):
     establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
     code = models.CharField(max_length=20)
     name = models.CharField(max_length=100)
-    # Services inclus (petit-déjeuner…), qui déclencheront charges ou bons au POS.
+    # Repas servis au restaurant sans rien payer (POS, 7.5) : codes de `Meal`.
+    meals = models.JSONField(default=list, blank=True)
+    # Services inclus, en texte libre : ils s'impriment sur la confirmation.
     inclusions = models.JSONField(default=list, blank=True)
     # Formule entière dans une autre langue, services compris : {"en": "Bed and breakfast"}.
     translations = models.JSONField(default=dict, blank=True)
@@ -513,6 +520,16 @@ class Stay(TenantModel):
 
     service_request = models.CharField(max_length=20, choices=Service, default=Service.CLEAN)
 
+    class RoomCharges(models.TextChoices):
+        """Additions du restaurant portées sur la chambre (POS, 7.2)."""
+
+        ALLOWED = "permise"
+        BLOCKED = "bloquee"
+        OVER_LIMIT = "au_dela_du_plafond"
+
+    room_charges = models.CharField(max_length=20, choices=RoomCharges, default=RoomCharges.ALLOWED)
+    room_charges_reason = models.CharField(max_length=200, blank=True)
+
     class Meta:
         constraints = [models.UniqueConstraint(fields=["organisation", "id"], name="stay_org_id")]
 
@@ -648,6 +665,29 @@ class Charge(TenantModel):
 
     def __str__(self):
         return self.label
+
+
+class MealUse(TenantModel):
+    """Repas compris pris par une personne : une fois par jour (POS, RG-IMP-07)."""
+
+    stay = models.ForeignKey(Stay, on_delete=models.PROTECT, related_name="meal_uses")
+    day = models.DateField()
+    meal = models.CharField(max_length=20, choices=RatePlan.Meal)
+    person = models.PositiveSmallIntegerField()  # Rang parmi les personnes du séjour.
+    released_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="meal_use_org_id"),
+            models.UniqueConstraint(
+                fields=["organisation", "stay", "day", "meal", "person"],
+                condition=models.Q(released_at__isnull=True),
+                name="meal_use_once",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.stay_id} {self.day} {self.meal}"
 
 
 class CleanlinessEvent(TenantModel):

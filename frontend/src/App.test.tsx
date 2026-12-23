@@ -914,7 +914,7 @@ const serviceState = {
 const orderRow = {
   id: 'c1', number: 1, business_date: '2026-12-23', outlet_id: 'o1', outlet_name: 'Restaurant', table_number: '1', session_id: 's1', register_name: 'Caisse 1',
   server_name: 'Jean Martin', mode: 'sur_place', covers: 2, currency: 'USD', prices_include_tax: true, status: 'ouverte', cancel_reason: '',
-  opened_at: new Date().toISOString(), lines: [], tickets: [], subtotal: null, tax: null, total: '0.00', bills: [], pay_first: false, version: 1,
+  opened_at: new Date().toISOString(), lines: [], tickets: [], subtotal: null, tax: null, total: '0.00', bills: [], pay_first: false, hotel_name: null, version: 1,
 }
 const cooking = { id: 'g1', name: 'Cuisson', kind: 'choix', minimum: 1, maximum: 1, status: 'actif', version: 1, options: [{ id: 'p1', name: 'Saignant', price: '0' }, { id: 'p2', name: 'À point', price: '0' }] }
 const taking = {
@@ -951,7 +951,7 @@ test('une saisie faite pendant une coupure reste sur l\'appareil, puis part une 
   cleanup()
 
   // L'écran rechargé la renvoie avec le même identifiant.
-  const line = { id: 'l1', item_id: 'i1', name: 'Poulet', quantity: 1, cancelled_quantity: 0, status: 'saisie', ticket_id: null, cancellations: [], unit_price: '12.50', amount: '12.50', options: [], guest: null, course: '', note: '', allergy: '', created_by_name: '' }
+  const line = { id: 'l1', item_id: 'i1', name: 'Poulet', quantity: 1, cancelled_quantity: 0, status: 'saisie', ticket_id: null, meal: '', inclusions: [], cancellations: [], unit_price: '12.50', amount: '12.50', options: [], guest: null, course: '', note: '', allergy: '', created_by_name: '' }
   pointOfSale('/salle/c1', ['order.view', 'order.create'], {
     ...taking, 'POST /api/v1/pos/orders/c1/lines @e1': [200, { ...orderRow, lines: [line], total: '12.50', version: 2 }],
   })
@@ -986,7 +986,7 @@ test('une saisie en salle rafraîchit le plan, sans recharger le reste', async (
 const people = { lock_seconds: 60, servers: [{ id: 'p1', name: 'Léa Kanza', approves: false }, { id: 'p2', name: 'Max Ilunga', approves: true }] }
 const lea = { id: 'p1', name: 'Léa Kanza', token: 'jeton', permissions: ['order.view', 'order.create'], cancels_alone: false }
 const lineRow = {
-  id: 'l1', item_id: 'i1', name: 'Poulet', quantity: 2, cancelled_quantity: 0, status: 'saisie', ticket_id: null, cancellations: [], unit_price: '12.50',
+  id: 'l1', item_id: 'i1', name: 'Poulet', quantity: 2, cancelled_quantity: 0, status: 'saisie', ticket_id: null, meal: '', inclusions: [], cancellations: [], unit_price: '12.50',
   amount: '25.00', options: [], guest: null, course: '', note: '', allergy: '', created_by_name: '',
 }
 const sentRow = {
@@ -1073,11 +1073,11 @@ test('l\'écran de préparation montre l\'allergie, l\'annulation, et avance l\'
 })
 
 const eaten = {
-  id: 'l1', item_id: 'i1', name: 'Poulet', quantity: 2, cancelled_quantity: 0, status: 'servie', ticket_id: null, cancellations: [], unit_price: '12.50',
+  id: 'l1', item_id: 'i1', name: 'Poulet', quantity: 2, cancelled_quantity: 0, status: 'servie', ticket_id: null, meal: '', inclusions: [], cancellations: [], unit_price: '12.50',
   amount: '25.00', options: [], guest: null, course: '', note: '', allergy: '', created_by_name: '',
 }
 const fed = { ...orderRow, lines: [eaten], total: '25.00', version: 3 }
-const openPart = { id: 'b1', rank: 1, guest: null, currency: 'USD', total: '25.0000', status: 'ouverte', invoice_number: null, left_due: false, lines: [{ id: 'x1', line_id: 'l1', label: 'Poulet', quantity: '2.0000', total: '25.0000' }] }
+const openPart = { id: 'b1', rank: 1, guest: null, currency: 'USD', total: '25.0000', status: 'ouverte', invoice_number: null, left_due: false, room: null, lines: [{ id: 'x1', line_id: 'l1', label: 'Poulet', quantity: '2.0000', total: '25.0000' }] }
 const cashier = ['order.view', 'order.create', 'bill.view', 'bill.create', 'bill.settle']
 const collecting = {
   register_name: 'Caisse 1', change_currencies: ['USD', 'CDF'],
@@ -1088,7 +1088,7 @@ const collecting = {
 }
 const settledBill = {
   id: 'b1', order_id: 'c1', order_number: 1, outlet_name: 'Restaurant', table_number: '1', currency: 'USD', total: '25.0000', status: 'reglee', invoice_number: 'FAC-1',
-  customer_name: '', business_date: '2026-12-23', settled_at: '2026-12-23T12:00:00Z', left_due: false, reason: '', refunds: [],
+  customer_name: '', business_date: '2026-12-23', settled_at: '2026-12-23T12:00:00Z', left_due: false, reason: '', refunds: [], room_charge: null,
   lines: [{ id: 'x1', label: 'Poulet', quantity: '2.0000', total: '25.0000', credited: '0' }],
   payments: [{ method_name: 'Espèces', kind: 'especes', amount: '15.00', currency: 'USD', reference: '', tendered: '20.00', change: '5.00', change_currency: 'USD' }],
 }
@@ -1139,7 +1139,7 @@ test('un partage par article coupe une quantité, et le serveur qui n\'encaisse 
 })
 
 test('un responsable rembourse un plat, sans retour en stock par défaut', async () => {
-  const row = { id: 'b1', order_number: 1, outlet_name: 'Restaurant', currency: 'USD', total: '25.00', invoice_number: 'FAC-1', customer_name: '', business_date: '2026-12-23', settled_at: '2026-12-23T12:00:00Z', left_due: false, refunded: false }
+  const row = { id: 'b1', order_number: 1, outlet_name: 'Restaurant', currency: 'USD', total: '25.00', invoice_number: 'FAC-1', customer_name: '', business_date: '2026-12-23', settled_at: '2026-12-23T12:00:00Z', left_due: false, refunded: false, room: null, status: 'reglee' }
   pointOfSale('/additions', ['bill.view', 'bill.refund'], {
     'GET /api/v1/pos/bills?q= @e1': [200, [row]],
     'GET /api/v1/pos/bills/b1 @e1': [200, settledBill],
@@ -1152,6 +1152,78 @@ test('un responsable rembourse un plat, sans retour en stock par défaut', async
   fireEvent.click(screen.getByRole('button', { name: "Émettre l'avoir" }))
   expect(await screen.findByText(/attend l'accord d'un autre responsable/)).toBeTruthy()
   expect(JSON.parse(String(sentTo('/refund')[0][1]?.body))).toEqual({ reason: 'Plat froid', give_back: true, restock: false, lines: [{ line_id: 'x1', quantity: '1.0000' }] })
+})
+
+const guestStay = {
+  stay_id: 'y1', room: '101', names: 'Paul Ilunga', arrival: '2026-12-22', departure: '2026-12-24', refusal: '',
+  meals: [{ meal: 'petit_dejeuner', total: 2, left: 1 }],
+}
+
+test('une addition va sur la chambre après vérification du nom, et un séjour bloqué est refusé', async () => {
+  const charged = { ...settledBill, invoice_number: null, payments: [], room_charge: { room: '101', guest: 'Paul Ilunga', hotel_date: '2026-12-23', reversed_at: null, reversal_reason: '' } }
+  const asked = { ...fed, hotel_name: 'Hôtel du Fleuve' }
+  pointOfSale('/salle/c1', [...cashier, 'bill.charge_to_room'], {
+    ...taking, 'GET /api/v1/pos/orders/c1 @e1': [200, asked],
+    'POST /api/v1/pos/orders/c1/bills @e1': [200, { ...asked, bills: [openPart], version: 4 }],
+    'GET /api/v1/pos/stays?q=101 @e1': [200, [guestStay]],
+    'GET /api/v1/pos/stays?q=102 @e1': [200, [{ ...guestStay, stay_id: 'y2', room: '102', refusal: 'PLAFOND_ATTEINT' }]],
+    'POST /api/v1/pos/bills/b1/charge-to-room @e1': [200, charged],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Sur la chambre' }))
+  const search = await screen.findByLabelText('Numéro de chambre ou nom du client (Hôtel du Fleuve)')
+  fireEvent.change(search, { target: { value: '102' } })
+  fireEvent.click(await screen.findByRole('button', { name: /Chambre 102/ }))
+  expect((await screen.findByRole('alert')).textContent).toContain('ne peut plus rien mettre')
+  expect((screen.getByRole('button', { name: /sur la chambre 102/ }) as HTMLButtonElement).disabled).toBe(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Changer' }))
+  fireEvent.change(await screen.findByLabelText(/Numéro de chambre/), { target: { value: '101' } })
+  fireEvent.click(await screen.findByRole('button', { name: /Chambre 101/ }))
+  expect(screen.getByText(/Demandez son nom/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: /sur la chambre 101/ }))
+  expect(await screen.findByRole('button', { name: 'Imprimer le bon' })).toBeTruthy()
+  const init = sentTo('/charge-to-room')[0][1]
+  expect(JSON.parse(String(init?.body))).toEqual({ stay_id: 'y1' })
+  expect((init!.headers as Record<string, string>)['Idempotency-Key']).toBeTruthy()
+})
+
+test('un repas compris se coche dans la limite des droits, puis la commande se termine sans argent', async () => {
+  const buffet = { ...eaten, name: 'Buffet', meal: 'petit_dejeuner' }
+  const asked = { ...fed, hotel_name: 'Hôtel du Fleuve', lines: [buffet] }
+  const free = { ...asked, lines: [{ ...buffet, quantity: 1, amount: '0.00', inclusions: [{ id: 'n1', quantity: 1, meal: 'petit_dejeuner', room: '101', guest: 'Paul Ilunga' }] }], total: '0.00', version: 4 }
+  pointOfSale('/salle/c1', [...cashier, 'bill.charge_to_room'], {
+    ...taking, 'GET /api/v1/pos/orders/c1 @e1': [200, asked],
+    'GET /api/v1/pos/stays?q=ilu @e1': [200, [guestStay]],
+    'POST /api/v1/pos/orders/c1/inclusions @e1': [200, free],
+    'POST /api/v1/pos/orders/c1/finish @e1': [200, { ...free, status: 'cloturee', version: 5 }],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Compris dans le séjour' }))
+  fireEvent.change(await screen.findByLabelText(/Numéro de chambre/), { target: { value: 'ilu' } })
+  fireEvent.click(await screen.findByRole('button', { name: /Paul Ilunga/ }))
+  expect(screen.getByText('Petit-déjeuner : reste 1 sur 2')).toBeTruthy()
+  const more = screen.getByRole('button', { name: 'Un Buffet compris de plus' }) as HTMLButtonElement
+  fireEvent.click(more)
+  // Deux buffets servis, un seul droit restant.
+  expect(more.disabled).toBe(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Ne pas faire payer' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Terminer la commande' }))
+  await vi.waitFor(() => expect(sentTo('/finish')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/inclusions')[0][1]?.body))).toEqual({ version: 3, stay_id: 'y1', items: [{ line_id: 'l1', quantity: 1 }] })
+})
+
+test('un responsable annule une imputation avec un motif', async () => {
+  const room = { room: '101', guest: 'Paul Ilunga', hotel_date: '2026-12-23', reversed_at: null, reversal_reason: '' }
+  const row = { id: 'b1', order_number: 1, outlet_name: 'Restaurant', currency: 'USD', total: '25.00', invoice_number: null, customer_name: '', business_date: '2026-12-23', settled_at: '2026-12-23T12:00:00Z', left_due: false, refunded: false, room: '101', status: 'reglee' }
+  pointOfSale('/additions', ['bill.view', 'bill.refund'], {
+    'GET /api/v1/pos/bills?q= @e1': [200, [row]],
+    'GET /api/v1/pos/bills/b1 @e1': [200, { ...settledBill, invoice_number: null, payments: [], room_charge: room }],
+    'POST /api/v1/pos/bills/b1/reverse-room-charge @e1': [200, fed],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: /^Chambre 101/ }))
+  fireEvent.click(await screen.findByRole('button', { name: "Annuler l'imputation" }))
+  fireEvent.change(screen.getByLabelText('Motif'), { target: { value: 'Mauvaise chambre' } })
+  fireEvent.click(screen.getAllByRole('button', { name: "Annuler l'imputation" })[1])
+  expect(await screen.findByText(/de nouveau à payer/)).toBeTruthy()
+  expect(JSON.parse(String(sentTo('/reverse-room-charge')[0][1]?.body))).toEqual({ reason: 'Mauvaise chambre' })
 })
 
 test('une part à zéro demande un motif, puis l\'accord d\'un responsable', async () => {
@@ -1223,12 +1295,13 @@ test('la caisse montre les commandes à passer avant de fermer', async () => {
 const salesReport = {
   establishment: 'Hôtel', start: '2026-12-23', end: '2026-12-23', outlet: '', service: '', session: null,
   sales: [{
-    currency: 'USD', bills: 3, orders: 2, covers: 4, average: '17.00', total_ht: '29.31', taxes: [{ name: 'TVA', amount: '4.69' }], total: '34.00', refunded: '15.50', net: '18.50',
+    currency: 'USD', bills: 3, orders: 2, covers: 4, average: '17.00', total_ht: '29.31', taxes: [{ name: 'TVA', amount: '4.69' }], total: '34.00', refunded: '15.50', room_reversed: '0.00', net: '18.50',
     families: [{ name: 'Plats', quantity: '5', total_ht: '29.31', total: '34.00' }], items: [{ name: 'Poulet', family: 'Plats', quantity: '2', total_ht: '21.55', total: '25.00' }],
     servers: [{ name: 'Léa Kanza', orders: 2, covers: 4, total: '34.00', average: '17.00' }],
   }],
   payments: [{ method: 'Espèces', currency: 'USD', count: 3, amount: '34.00', tips: '1.00' }], tips: [{ server: 'Léa Kanza', currency: 'USD', amount: '1.00' }],
-  unpaid: [], cash: [], refunds: [],
+  unpaid: [], cash: [], refunds: [], included: [{ meal: 'Petit-déjeuner', item: 'Buffet', quantity: 2, currency: 'USD', value: '20.00' }],
+  rooms: [{ at: '2026-12-23T13:00:00+01:00', order: 4, outlet: 'Restaurant', room: '101', guest: 'Paul Ilunga', currency: 'USD', amount: '-12.50', reversed: true, reason: 'Mauvaise chambre', by: 'Max' }],
   cancellations: [{ at: '2026-12-23T13:05+01:00', order: 1, outlet: 'Restaurant', item: 'Poulet', quantity: 1, currency: 'USD', amount: '12.50', prepared: true, reason: 'Erreur', by: 'Léa Kanza', approved_by: 'Max Ilunga' }],
 }
 

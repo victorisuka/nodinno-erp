@@ -154,6 +154,12 @@ function Blocks({ report }: { report: Report }) {
       <Block title={b('cash')} figures={4} heads={[t('paymentMethods.currency'), t('cash.floatShort'), t('cash.expected'), t('cash.countedShort'), t('cash.difference')]}
         rows={report.cash.map((c) => [c.currency, ...[c.opening, c.expected, c.counted].map((v) => amount(v, c.currency)),
           <span key="d" className={Number(c.difference) ? 'font-medium text-red-700' : ''}>{amount(c.difference, c.currency)}</span>])} />
+      <Block title={b('rooms')} heads={[b('at'), b('room'), b('by'), b('amount')]} figures={1}
+        rows={report.rooms.map((r) => [moment(r.at),
+          <span key="i">{r.room} · {r.guest} {r.reversed && <Badge>{t('pos.room.reversed')}</Badge>}<span className="block text-neutral-600">{[t('pos.order.number', { number: r.order }), r.reason].filter(Boolean).join(' · ')}</span></span>,
+          r.by, amount(r.amount, r.currency)])} />
+      <Block title={b('included')} heads={[b('meal'), b('item'), b('quantity'), b('menuValue')]} figures={2}
+        rows={report.included.map((r) => [r.meal, r.item, r.quantity, amount(r.value, r.currency)])} />
       <Block title={b('unpaid')} heads={[b('order'), b('customer'), b('reason'), b('by'), b('left')]} figures={1}
         rows={report.unpaid.map((r) => [r.order, [r.invoice, r.customer].filter(Boolean).join(' · '), r.reason, r.by, amount(r.amount, r.currency)])} />
       <Block title={b('cancellations')} heads={[b('at'), b('item'), b('reason'), b('by'), b('amount')]} figures={1}
@@ -170,19 +176,19 @@ function Sales({ sale }: { sale: Report['sales'][number] }) {
   const { t } = useTranslation()
   const b = (key: string) => t(`pos.report.${key}`)
   const money = (value: string | null | undefined) => amount(value, sale.currency)
-  const refunded = Number(sale.refunded) > 0
+  const less = ([['refunded', sale.refunded], ['roomReversed', sale.room_reversed]] as const).filter(([, value]) => Number(value) > 0)
   const facts: Cell[][] = [
     [b('bills'), sale.bills], [b('orders'), sale.orders], [b('covers'), sale.covers], [b('averageOrder'), money(sale.average)],
     [b('totalHt'), money(sale.total_ht)], ...sale.taxes.map((tax): Cell[] => [tax.name, money(tax.amount)]),
     [b('total'), money(sale.total)],
-    ...(refunded ? [[b('refunded'), money(`-${sale.refunded}`)], [b('net'), money(sale.net)]] : []),
+    ...less.map(([name, value]): Cell[] => [b(name), money(`-${value}`)]), ...(less.length ? [[b('net'), money(sale.net)]] : []),
   ]
   const sold = (rows: typeof sale.families) => rows.map((r): Cell[] => [r.name, quantity(r.quantity), money(r.total_ht), money(r.total)])
   const columns = [b('quantity'), b('ht'), b('total')]
   return (
     <>
       <Block title={t('pos.report.sales', { currency: sale.currency })} heads={['', '']} figures={1} rows={facts}
-        strong={[5 + sale.taxes.length, ...(refunded ? [facts.length - 1] : [])]} />
+        strong={[5 + sale.taxes.length, ...(less.length ? [facts.length - 1] : [])]} />
       <Block title={`${b('servers')} (${sale.currency})`} figures={4} heads={[b('server'), b('orders'), b('covers'), b('total'), b('average')]}
         rows={sale.servers.map((s) => [s.name, s.orders, s.covers, money(s.total), money(s.average)])} />
       <Block title={`${b('families')} (${sale.currency})`} figures={3} heads={[b('family'), ...columns]} rows={sold(sale.families)} />

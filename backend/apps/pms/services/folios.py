@@ -369,6 +369,13 @@ def _live(charge_id) -> Charge:
     return charge
 
 
+def _from_outlet(charge) -> bool:
+    """Venue du restaurant, même après un transfert entre folios."""
+    while charge.origin == Origin.TRANSFER:
+        charge = Charge.objects.get(pk=charge.reference)
+    return charge.origin == Origin.POS
+
+
 def correct(charge_id, *, reason) -> Charge:
     """Correction (RG-FOL-02) : une charge inverse, sur le même folio, avec motif."""
     reason = (reason or "").strip()
@@ -376,6 +383,11 @@ def correct(charge_id, *, reason) -> Charge:
         raise Refused("Le motif est obligatoire.", code="MOTIF_OBLIGATOIRE")
     with transaction.atomic():
         charge = _live(charge_id)
+        if _from_outlet(charge):
+            raise Refused(  # Sinon l'addition resterait réglée sans l'être nulle part.
+                "Cette charge vient du point de vente : annulez l'imputation sur l'addition.",
+                code="CHARGE_DU_POINT_DE_VENTE",
+            )
         reversal = _reverse(charge, charge.folio, origin=Origin.CORRECTION, reason=reason)
         audit.record(
             "folio.correct",

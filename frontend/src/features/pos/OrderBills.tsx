@@ -5,6 +5,7 @@ import { amount } from '@/features/socle/billing'
 import { quantity, unpaid, usePrint, type Part } from './bills'
 import { useOrderAction, type Order } from './orders'
 import { useAllowed } from './server'
+import { InclusionSheet } from './RoomSheets'
 import { ErrorMessage } from './shared'
 import { Sheet } from './Sheet'
 
@@ -14,26 +15,36 @@ const useSplit = (order: Order, onDone?: (order: Order) => void) =>
   useOrderAction<Split>((body) => ({ path: `pos/orders/${order.id}/bills`, body: { version: order.version, ...body } }), onDone)
 
 /** Addition demandée, ses parts et leur règlement (6.1 à 6.4). */
-export function Bills({ order, busy, onPay }: { order: Order; busy: boolean; onPay: (part: Part) => void }) {
+export function Bills({ order, busy, onPay, onRoom }: { order: Order; busy: boolean; onPay: (part: Part) => void; onRoom: (part: Part) => void }) {
   const { t } = useTranslation()
   const allowed = useAllowed()
   const print = usePrint()
   const [splitting, setSplitting] = useState(false)
+  const [including, setIncluding] = useState(false)
   const ask = useSplit(order)
   const collect = useSplit(order, (now) => {
     const part = now.bills.find((b) => b.status === 'ouverte')
     if (part) onPay(part)
   })
+  const toRoom = useSplit(order, (now) => {
+    const part = now.bills.find((b) => b.status === 'ouverte')
+    if (part) onRoom(part)
+  })
+  const finish = useOrderAction<void>(() => ({ path: `pos/orders/${order.id}/finish`, body: { version: order.version } }))
   const open = order.status === 'ouverte'
   const waiting = order.lines.some((l) => l.status === 'saisie') && !order.pay_first
-  const left = unpaid(order).length > 0
+  const rows = unpaid(order)
+  const left = rows.length > 0
+  const rooms = !!order.hotel_name && allowed('bill.charge_to_room')
+  // Tout est compris dans un séjour : rien à encaisser, la commande se termine d'un geste.
+  const allIncluded = open && !left && !waiting && order.bills.every((b) => b.status !== 'ouverte') && order.lines.some((l) => l.inclusions.length > 0)
   const asked = order.bills.some((b) => b.status === 'ouverte')
-  if (!left && !order.bills.length) return null
+  if (!left && !order.bills.length && !allIncluded) return null
   const settles = allowed('bill.settle')
-  const pending = busy || ask.isPending || collect.isPending
+  const pending = busy || ask.isPending || collect.isPending || toRoom.isPending || finish.isPending
   return (
     <section aria-label={t('pos.bills.title')} className="space-y-3 border-t border-neutral-200 pt-3">
-      <ErrorMessage error={ask.error ?? collect.error ?? print.error} />
+      <ErrorMessage error={ask.error ?? collect.error ?? toRoom.error ?? finish.error ?? print.error} />
       {order.bills.length > 0 && (
         <ul className="space-y-2">
           {order.bills.map((bill) => (
@@ -42,13 +53,14 @@ export function Bills({ order, busy, onPay }: { order: Order; busy: boolean; onP
                 {t(bill.guest ? 'pos.bills.partGuest' : order.bills.length > 1 ? 'pos.bills.part' : 'pos.bills.title', { rank: bill.rank, guest: bill.guest })}{' '}
                 <strong className="tabular-nums">{amount(bill.total, bill.currency)}</strong>{' '}
                 <Badge tone={bill.status === 'ouverte' ? 'info' : bill.left_due ? 'warning' : 'good'}>
-                  {t(bill.status === 'ouverte' ? 'pos.bills.toPay' : bill.left_due ? 'pos.bills.due' : 'pos.bills.settled')}
+                  {bill.room ? t('pos.room.room', { number: bill.room }) : t(bill.status === 'ouverte' ? 'pos.bills.toPay' : bill.left_due ? 'pos.bills.due' : 'pos.bills.settled')}
                 </Badge>
               </span>
               <span className="flex gap-2">
                 {bill.status === 'ouverte'
                   ? <Button className="min-h-11" disabled={print.isPending} aria-label={t('pos.bills.notePart', { rank: bill.rank })} onClick={() => print.mutate({ id: bill.id, document: 'note' })}>{t('pos.bills.note')}</Button>
-                  : bill.invoice_number && <Button className="min-h-11" disabled={print.isPending} onClick={() => print.mutate({ id: bill.id, document: 'ticket' })}>{t('pos.bills.ticket')}</Button>}
+                  : (bill.invoice_number || bill.room) && <Button className="min-h-11" disabled={print.isPending} onClick={() => print.mutate({ id: bill.id, document: 'ticket' })}>{t(bill.room ? 'pos.room.slip' : 'pos.bills.ticket')}</Button>}
+                {bill.status === 'ouverte' && rooms && Number(bill.total) > 0 && <Button className="min-h-11" disabled={busy} aria-label={t('pos.room.part', { rank: bill.rank })} onClick={() => onRoom(bill)}>{t('pos.room.button')}</Button>}
                 {bill.status === 'ouverte' && settles && (
                   <Button variant="primary" className="min-h-11" disabled={busy} aria-label={t('pos.bills.collectPart', { rank: bill.rank })} onClick={() => onPay(bill)}>{t('pos.bills.payTitle')}</Button>
                 )}
@@ -61,9 +73,18 @@ export function Bills({ order, busy, onPay }: { order: Order; busy: boolean; onP
         <div className="flex flex-wrap gap-2">
           {!asked && settles && <Button variant="primary" className="min-h-12 grow" disabled={pending} onClick={() => collect.mutate({ mode: 'complete' })}>{t('pos.bills.payTitle')}</Button>}
           {!asked && <Button className="min-h-12 grow" disabled={pending} onClick={() => ask.mutate({ mode: 'complete' })}>{t('pos.bills.ask')}</Button>}
+          {!asked && rooms && <Button className="min-h-12 grow" disabled={pending} onClick={() => toRoom.mutate({ mode: 'complete' })}>{t('pos.room.button')}</Button>}
           <Button className="min-h-12" disabled={pending} onClick={() => setSplitting(true)}>{t('pos.bills.split')}</Button>
         </div>
       ))}
+      {open && !waiting && rooms && rows.some((r) => r.line.meal && r.left >= 1) && <Button className="min-h-12 w-full" disabled={pending} onClick={() => setIncluding(true)}>{t('pos.included.title')}</Button>}
+      {allIncluded && allowed('bill.create') && (
+        <div className="space-y-2">
+          <p>{t('pos.included.all')}</p>
+          <Button variant="primary" className="min-h-12 w-full" disabled={pending} onClick={() => finish.mutate()}>{t('pos.included.finish')}</Button>
+        </div>
+      )}
+      {including && <InclusionSheet order={order} onClose={() => setIncluding(false)} />}
       {splitting && <SplitSheet order={order} onClose={() => setSplitting(false)} />}
     </section>
   )

@@ -26,6 +26,8 @@ STEP = Decimal("0.0001")
 ZERO = Decimal(0)
 MAX_PARTS = 50
 Status, Kind = Bill.Status, PaymentMethod.Kind
+# Hors de la commande : une note périmée, une imputation annulée et remplacée.
+VOID = [Status.CANCELLED, Status.ROOM_REVERSED]
 # Le paiement s'est fait sur l'appareil de la banque ou de l'opérateur (6.4).
 WITH_REFERENCE = {Kind.CARD, Kind.MOBILE_MONEY}
 
@@ -41,8 +43,8 @@ def of(order) -> list[Bill]:
     rows = list(
         bills()
         .filter(order=order)
-        .exclude(status=Status.CANCELLED)
-        .prefetch_related("lines")
+        .exclude(status__in=VOID)
+        .prefetch_related("lines", "room_charges")
         .order_by("part")
     )
     for rank, bill in enumerate(rows, start=1):
@@ -54,7 +56,7 @@ def pays_first(order) -> bool:
     return order.mode == Order.Mode.COUNTER and order.outlet.pay_first
 
 
-def _unsent(order) -> None:
+def refuse_unsent(order) -> None:
     waiting = order.lines.filter(status=OrderLine.Status.ENTERED).exists()
     if waiting and not pays_first(order):
         raise Refused(  # RG-ADD-04.
@@ -66,8 +68,8 @@ def _unsent(order) -> None:
 # Partage (6.2).
 
 
-def _rest(order) -> list[dict]:
-    """Ce qui n'est pas encore réglé de chaque ligne : quantité, montant et taxes."""
+def unsettled(order) -> list[dict]:
+    """Ce qui reste à payer de chaque ligne : ni réglé, ni compris dans un séjour."""
     done = {}
     rows = BillLine.objects.filter(bill__order=order, bill__status=Status.SETTLED)
     for row in rows:
@@ -82,7 +84,7 @@ def _rest(order) -> list[dict]:
     for row in orders.priced(order):
         line = row["line"]
         past = done.get(line.pk, {"quantity": ZERO, "total": ZERO, "taxes": {}})
-        quantity = line.active_quantity - past["quantity"]
+        quantity = Decimal(row["payable"]) - past["quantity"]
         if quantity <= 0:
             continue
         names = ", ".join(option.name for option in row["options"])
@@ -92,7 +94,7 @@ def _rest(order) -> list[dict]:
                 "label": f"{line.name} ({names})" if names else line.name,
                 "quantity": quantity,
                 "total": max(row["total"] - past["total"], ZERO),
-                "unit_ht": (row["total_ht"] / line.active_quantity).quantize(STEP),
+                "unit_ht": (row["total_ht"] / row["payable"]).quantize(STEP),
                 "taxes": [
                     {**tax, "amount": max(tax["amount"] - past["taxes"].get(tax["code"], 0), ZERO)}
                     for tax in row["taxes"]
@@ -201,19 +203,23 @@ def _spread(row, wanted, carries, currency) -> list[dict | None]:
     return result
 
 
+def next_part(order) -> int:
+    return (order.bills.aggregate(n=Max("part"))["n"] or 0) + 1
+
+
 def create(order_id, *, actor, expected_version, mode, count=None, parts=None) -> Order:
     """Demande l'addition, entière ou partagée. Un nouveau partage remplace celui en attente."""
     with transaction.atomic():
         order = orders.locked(order_id, actor, expected_version)
-        _unsent(order)
-        rest = _rest(order)
+        refuse_unsent(order)
+        rest = unsettled(order)
         if not rest:
             raise Refused("Rien à payer sur cette commande.", code="RIEN_A_PAYER")
         plan = _plan(order, rest, mode, count, parts)
         if len(plan) > MAX_PARTS:
             raise Refused(f"De 1 à {MAX_PARTS} parts.", code="PARTAGE_INVALIDE")
         order.bills.filter(status=Status.OPEN).update(status=Status.CANCELLED)
-        number = order.bills.aggregate(n=Max("part"))["n"] or 0
+        number = next_part(order)
         carries = [ZERO] * len(plan)
         shares = [
             _spread(row, [part.get(row["line"].pk) for _, part in plan], carries, order.currency)
@@ -224,7 +230,7 @@ def create(order_id, *, actor, expected_version, mode, count=None, parts=None) -
             bill = Bill.objects.create(
                 establishment_id=order.establishment_id,
                 order=order,
-                part=number + i + 1,
+                part=number + i,
                 guest=guest,
                 currency=order.currency,
                 total_ht=sum((share["total_ht"] for _, share in mine), ZERO),
@@ -259,7 +265,7 @@ def _own_session(order, user_id):
     return session
 
 
-def _locked_bill(bill_id, actor) -> Bill:
+def locked_bill(bill_id, actor) -> Bill:
     """La commande d'abord, comme partout ; elle peut être fermée."""
     order_id = Bill.objects.values_list("order_id", flat=True).get(pk=bill_id)
     order = Order.objects.select_for_update().get(pk=order_id)
@@ -415,6 +421,36 @@ def _invoice(bill, customer) -> Invoice:
     return invoices.issue(draft.pk, held=None)
 
 
+def already_settled(bill, key) -> bool:
+    """Vrai si ce même envoi a déjà réglé la part (RG-ADD-07) ; refuse si un autre l'a fait."""
+    if bill.status == Status.SETTLED:
+        if bill.idempotency_key == key:
+            return True
+        raise Refused("Cette part est déjà réglée.", code="ADDITION_DEJA_REGLEE")
+    if bill.status in VOID:
+        raise VersionConflict  # La commande a changé : l'écran relit la nouvelle addition.
+    return False
+
+
+def mark_settled(bill, *, session, actor, key) -> None:
+    bill.status, bill.session = Status.SETTLED, session
+    bill.business_date = today(bill.establishment_id)
+    bill.settled_by_id, bill.settled_at = actor.user_id, timezone.now()
+    bill.idempotency_key = key
+    bill.save()
+
+
+def after_settlement(order, actor) -> None:
+    """Dernière part réglée : le comptoir envoie en préparation, la commande se clôt."""
+    from . import preparation
+
+    if not unsettled(order):
+        if pays_first(order):
+            preparation.send_paid(order, actor)
+        close_if_settled(order)
+    orders.changed(order)
+
+
 def settle(
     bill_id,
     *,
@@ -433,15 +469,11 @@ def settle(
         raise Refused("En-tête Idempotency-Key obligatoire.", code="CLE_OBLIGATOIRE")
     reason = (reason or "").strip()
     with transaction.atomic():
-        bill = _locked_bill(bill_id, actor)
+        bill = locked_bill(bill_id, actor)
         order = bill.order
-        if bill.status == Status.SETTLED:
-            if bill.idempotency_key == key:
-                return bills().get(pk=bill.pk)
-            raise Refused("Cette part est déjà réglée.", code="ADDITION_DEJA_REGLEE")
-        if bill.status == Status.CANCELLED:
-            raise VersionConflict  # La commande a changé : l'écran relit la nouvelle addition.
-        _unsent(order)
+        if already_settled(bill, key):
+            return bills().get(pk=bill.pk)
+        refuse_unsent(order)
         # Verrouillée : sa clôture, et le rapport figé ensuite, attendent cette addition.
         session = orders.held_open(_own_session(order, actor.user_id))
         invoice = customer = None
@@ -467,17 +499,10 @@ def settle(
                 if not on_account and not reason:
                     raise Refused(f"Il reste {rest} {bill.currency} à payer.", code="RESTE_A_PAYER")
                 _leave_due(bill, customer, rest, reason, actor)
-        bill.status = Status.SETTLED
-        bill.invoice = invoice
-        bill.customer = customer
-        bill.session = session
-        bill.business_date = today(bill.establishment_id)
-        bill.settled_by_id = actor.user_id
-        bill.settled_at = timezone.now()
+        bill.invoice, bill.customer = invoice, customer
         bill.left_due = rest > 0
         bill.reason = reason if rest > 0 or bill.total == 0 else ""
-        bill.idempotency_key = key
-        bill.save()
+        mark_settled(bill, session=session, actor=actor, key=key)
         audit.record(
             "bill.settle",
             bill,
@@ -491,16 +516,12 @@ def settle(
                 "approved_by": str(approver_id) if approver_id else None,
             },
         )
-        domain_events.publish("bill.settled", _payload(bill), producer="pos")
-        if not _rest(order):
-            if pays_first(order):
-                preparation.send_paid(order, actor)
-            close_if_settled(order)
-        orders.changed(order)
+        domain_events.publish("bill.settled", payload(bill), producer="pos")
+        after_settlement(order, actor)
         return bills().get(pk=bill.pk)
 
 
-def _payload(bill) -> dict:
+def payload(bill) -> dict:
     return {
         "bill_id": str(bill.pk),
         "order_id": str(bill.order_id),
@@ -522,8 +543,12 @@ def _payload(bill) -> dict:
 
 def close_if_settled(order) -> None:
     """Toutes les parts réglées : la commande se clôt et la table se libère. À enregistrer après."""
-    if _rest(order) or not order.bills.filter(status=Status.SETTLED).exists():
+    if unsettled(order) or not order.bills.filter(status=Status.SETTLED).exists():
         return
+    close(order)
+
+
+def close(order) -> None:
     order.status, order.closed_at = Order.Status.CLOSED, timezone.now()
     audit.record("order.close", order, after={"number": order.number})
     domain_events.publish(
@@ -537,7 +562,12 @@ def close_if_settled(order) -> None:
 
 
 def _settled(bill_id, actor) -> Bill:
-    bill = _locked_bill(bill_id, actor)
+    bill = locked_bill(bill_id, actor)
+    if bill.charged_to_room:
+        raise Refused(
+            "Cette addition est sur la chambre du client : aucune facture n'est faite ici.",
+            code="ADDITION_SUR_CHAMBRE",
+        )
     if bill.status != Status.SETTLED or bill.invoice_id is None:
         raise Refused("Cette addition n'a pas de facture.", code="ADDITION_NON_REGLEE")
     return bill
@@ -674,23 +704,26 @@ def _awaiting(done) -> bool:
 
 def search(establishment_id, actor, *, query="", day=None):
     """E100 : additions réglées, les plus récentes d'abord."""
-    rows = bills().filter(establishment_id=establishment_id, status=Status.SETTLED)
+    done = [Status.SETTLED, Status.ROOM_REVERSED]
+    rows = bills().filter(establishment_id=establishment_id, status__in=done)
     if not actor.sees_all:
         rows = rows.filter(Q(order__server_id=actor.user_id) | Q(settled_by_id=actor.user_id))
     query = (query or "").strip()
     if query:
         found = Q(invoice__number__icontains=query)
         found |= Q(customer__in=customers.search(query, include_archived=True))
+        found |= Q(room_charges__room__iexact=query)
         if query.isdigit():
             found |= Q(order__number=int(query))
         rows = rows.filter(found)
     if day:
         rows = rows.filter(business_date=day)
-    return rows.prefetch_related("lines", "refunds__credit_note").order_by("-settled_at")[:100]
+    rows = rows.prefetch_related("lines", "refunds__credit_note", "room_charges")
+    return rows.order_by("-settled_at")[:100]
 
 
 def readable(bill_id, actor) -> Bill:
-    bill = bills().prefetch_related("lines", "refunds__credit_note").get(pk=bill_id)
+    bill = bills().prefetch_related("lines", "refunds__credit_note", "room_charges").get(pk=bill_id)
     if bill.settled_by_id != actor.user_id:
         orders._allow(bill.order, actor)
     return bill
@@ -755,14 +788,18 @@ def ticket(bill_id, actor) -> tuple[bytes, str]:
     readable(bill_id, actor)
     with transaction.atomic():
         bill = Bill.objects.select_for_update().get(pk=bill_id)
-        if bill.status != Status.SETTLED or bill.invoice_id is None:
+        if bill.status != Status.SETTLED or not (bill.invoice_id or bill.charged_to_room):
             raise Refused("Cette addition n'a pas de facture.", code="ADDITION_NON_REGLEE")
         copy = bill.ticket_printed_at is not None
         if copy:
-            audit.record("bill.duplicate", bill, after={"invoice": bill.invoice.number})
+            number = bill.invoice.number if bill.invoice_id else None
+            audit.record("bill.duplicate", bill, after={"invoice": number})
         else:
             bill.ticket_printed_at = timezone.now()
             bill.save(update_fields=["ticket_printed_at"])
+        if bill.charged_to_room:  # À faire signer ; le folio sera facturé (7.1).
+            slip = pdf.render_room_slip(bill, bill.room_charges.get(), duplicate=copy)
+            return slip, f"Chambre-{bill.order.number}.pdf"
         content = pdf.render_ticket(bill, money_in(bill), duplicate=copy)
         return content, f"{bill.invoice.number}-ticket.pdf"
 

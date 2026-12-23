@@ -389,6 +389,7 @@ _DIRECTOR = [
     "bill.create",
     "bill.settle",
     "bill.refund",
+    "bill.charge_to_room",
     "preparation.execute",
     "menu_item.edit",
     "menu_item.set_availability",
@@ -416,7 +417,7 @@ _DIRECTOR = [
 # 19 : consignes de santé (Directeur, Réceptionniste) ; 20 : carte du point de vente ;
 # 21 : commandes (Chef de salle) ; 22 : préparation (Cuisine) ; 23 : additions (Caissier) ;
 # 24 : fin de service (transfert de commandes, rapports de vente).
-TEMPLATE_VERSION = 24
+TEMPLATE_VERSION = 25
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -488,6 +489,7 @@ TEMPLATES = {
             "order.transfer",
             ("order.cancel", NEEDS_APPROVAL),
             "bill.create",
+            "bill.charge_to_room",
             "payment.create",
             "cash.use",
             "work_order.create",
@@ -504,6 +506,7 @@ TEMPLATES = {
             "order.transfer",
             "pos_report.view",
             "bill.create",
+            "bill.charge_to_room",
             "bill.settle",
             "menu_item.view",
             "menu_item.set_availability",
@@ -522,6 +525,7 @@ TEMPLATES = {
             ("order.cancel", NEEDS_APPROVAL),
             "order.transfer",
             "bill.create",
+            "bill.charge_to_room",
             "bill.settle",
             "menu_item.view",
             "payment.create",

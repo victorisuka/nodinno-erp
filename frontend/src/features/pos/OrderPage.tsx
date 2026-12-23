@@ -12,6 +12,7 @@ import { Bills } from './OrderBills'
 import type { Part } from './bills'
 import { CancelSheet } from './CancelSheet'
 import { PaymentSheet } from './PaymentSheet'
+import { RoomChargeSheet } from './RoomSheets'
 import { Sending, Tickets } from './Sending'
 import { useAllowed } from './server'
 import { CurrentServer, ServerGate } from './ServerGate'
@@ -33,7 +34,10 @@ function OrderScreen() {
   const order = useHereQuery<Order>(`pos/orders/${id}`, true, REFRESH)
   // Ici et non dans la saisie : la commande se clôt au dernier paiement, la monnaie reste affichée.
   const [paying, setPaying] = useState<Part | null>(null)
+  const [toRoom, setToRoom] = useState<Part | null>(null)
   const allowed = useAllowed()
+  // Tout est réglé : la table est libre, retour au plan. Sinon, les autres parts attendent ici.
+  const leave = () => { if (order.data?.status === 'cloturee') void navigate('/salle') }
   const title = order.data
     ? `${order.data.table_number ? t('pos.floor.table', { number: order.data.table_number }) : t('pos.order.counter')} · ${t('pos.order.number', { number: order.data.number })}`
     : t('pos.order.title')
@@ -41,29 +45,26 @@ function OrderScreen() {
     <AdminPage wide back="/salle" actions={<CurrentServer />} title={title} loading={order.isPending} error={order.error}
       subtitle={order.data && `${order.data.outlet_name} · ${order.data.server_name} · ${order.data.register_name}`}>
       {order.data && (order.data.status === 'ouverte'
-        ? <Taking key={order.data.id} order={order.data} onPay={setPaying} />
+        ? <Taking key={order.data.id} order={order.data} onPay={setPaying} onRoom={setToRoom} />
         : (
           <section className="space-y-3">
             <p>{order.data.status === 'cloturee' ? <Badge tone="good">{t('pos.order.closed')}</Badge>
               : <><Badge tone="critical">{t('pos.order.cancelled')}</Badge> {order.data.cancel_reason}</>}</p>
             <Lines order={order.data} />
             <Totals order={order.data} />
-            <Bills order={order.data} busy={false} onPay={setPaying} />
+            <Bills order={order.data} busy={false} onPay={setPaying} onRoom={setToRoom} />
             <Tickets order={order.data} serves={allowed('order.create')} />
           </section>
         ))}
-      {paying && <PaymentSheet part={paying} onClose={() => {
-        setPaying(null)
-        // Tout est réglé : la table est libre, retour au plan. Sinon, les autres parts attendent ici.
-        if (order.data?.status === 'cloturee') void navigate('/salle')
-      }} />}
+      {paying && <PaymentSheet part={paying} onClose={() => { setPaying(null); leave() }} />}
+      {toRoom && <RoomChargeSheet part={toRoom} hotel={order.data?.hotel_name ?? null} onClose={() => { setToRoom(null); leave() }} />}
     </AdminPage>
   )
 }
 
 type Editing = { item?: Item; line?: Line }
 
-function Taking({ order, onPay }: { order: Order; onPay: (part: Part) => void }) {
+function Taking({ order, onPay, onRoom }: { order: Order; onPay: (part: Part) => void; onRoom: (part: Part) => void }) {
   const { t } = useTranslation()
   const allowed = useAllowed()
   const navigate = useNavigate()
@@ -81,6 +82,8 @@ function Taking({ order, onPay }: { order: Order; onPay: (part: Part) => void })
     ? { path: `pos/order-lines/${line.id}?version=${order.version}`, method: 'DELETE' }
     : { path: `pos/order-lines/${line.id}`, method: 'PATCH', body: { version: order.version, ...values } }), () => setEditing(null))
 
+  const withdraw = useOrderAction<string>((id) => ({ path: `pos/inclusions/${id}/withdraw`, body: { version: order.version } }))
+
   const items = (menu.data?.items ?? []) as Item[]
   const popular = (menu.data?.popular ?? []).map((id) => items.find((i) => i.id === id)).filter((i) => i !== undefined)
   const current = tab ?? (popular.length ? POPULAR : menu.data?.categories[0]?.id)
@@ -94,13 +97,13 @@ function Taking({ order, onPay }: { order: Order; onPay: (part: Part) => void })
     if (item.group_ids.length || (item.open_price && item.price === null)) setEditing({ item })
     else add({ item_id: item.id, name: item.name, quantity: 1, guest, course, note: '', allergy: '' })
   }
-  const busy = change.isPending || taps.length > 0
+  const busy = change.isPending || withdraw.isPending || taps.length > 0
   const others = service.data?.sessions.filter((s) => s.id !== order.session_id) ?? []
   const moves = allowed('order.transfer') && others.length > 0
   return (
     <>
       {offline && <p role="status" className="rounded border border-amber-200 bg-amber-50 px-3 py-2.5 text-amber-900">{t('pos.order.offline', { count: taps.length })}</p>}
-      <ErrorMessage error={error ?? (editing ? null : change.error) ?? menu.error} />
+      <ErrorMessage error={error ?? (editing ? null : change.error) ?? withdraw.error ?? menu.error} />
       <div className={cn('grid items-start gap-4', sells && 'lg:grid-cols-[10rem_minmax(0,1fr)_22rem]')}>
         {sells && menu.data && (
           <>
@@ -118,7 +121,7 @@ function Taking({ order, onPay }: { order: Order; onPay: (part: Part) => void })
                   options={[['', t('pos.order.noCourse')], ...COURSES.map((c): [string, string] => [c, t(`pos.order.courses.${c}`)])]} />
               </div>
               {items.length === 0 && <p>{t('pos.order.emptyMenu')}</p>}
-              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2">
                 {shown.map((item) => (
                   <li key={item.id}>
                     <button type="button" disabled={item.sold_out} onClick={() => pick(item)} style={{ borderLeftColor: colours.get(item.category_id) }}
@@ -145,7 +148,7 @@ function Taking({ order, onPay }: { order: Order; onPay: (part: Part) => void })
           </div>
           <Lines order={order} busy={busy} onEdit={sells ? (line) => setEditing({ line, item: items.find((i) => i.id === line.item_id) }) : undefined}
             onQuantity={sells ? (line, quantity) => change.mutate({ line, values: { quantity } }) : undefined}
-            onCancel={sells ? setCancelling : undefined} />
+            onCancel={sells ? setCancelling : undefined} onWithdraw={allowed('bill.charge_to_room') ? withdraw.mutate : undefined} />
           {taps.length > 0 && (
             <ul aria-label={t('pos.order.saving')} className="space-y-1 text-sm text-neutral-600">
               {taps.map((tap) => <li key={tap.operation_id}>{tap.quantity} × {tap.name} · {t('pos.order.saving')}</li>)}
@@ -153,7 +156,7 @@ function Taking({ order, onPay }: { order: Order; onPay: (part: Part) => void })
           )}
           <Totals order={order} />
           {sells && !order.pay_first && <Sending order={order} busy={busy} />}
-          <Bills order={order} busy={busy} onPay={onPay} />
+          <Bills order={order} busy={busy} onPay={onPay} onRoom={onRoom} />
           <Tickets order={order} serves={sells} />
           {(sells || moves) && (
             <div className="flex flex-wrap gap-2">
@@ -218,13 +221,15 @@ function Choices<T extends string | number | null>({ label, value, options, onCh
 
 const STATES: Record<Line['status'], Tone> = { saisie: 'neutral', envoyee: 'info', prete: 'good', servie: 'neutral', annulee: 'critical' }
 
-function Lines({ order, busy, onEdit, onQuantity, onCancel }: {
+function Lines({ order, busy, onEdit, onQuantity, onCancel, onWithdraw }: {
   order: Order
   busy?: boolean
   onEdit?: (line: Line) => void
   onQuantity?: (line: Line, quantity: number) => void
   /** Une ligne envoyée ne se corrige plus : elle s'annule, avec un motif (V3). */
   onCancel?: (line: Line) => void
+  /** Rend au client un repas compris coché par erreur. */
+  onWithdraw?: (inclusion: string) => void
 }) {
   const { t } = useTranslation()
   if (order.lines.length === 0) return <p className="text-neutral-600">{t('pos.order.empty')}</p>
@@ -256,9 +261,17 @@ function Lines({ order, busy, onEdit, onQuantity, onCancel }: {
               <span className="w-8 text-center font-semibold tabular-nums">{entered ? line.quantity : left}</span>
               {onQuantity && entered && <Button className="min-h-11 min-w-11 px-0" disabled={busy} aria-label={t('pos.order.more', { name: line.name })} onClick={() => onQuantity(line, line.quantity + 1)}>+</Button>}
             </div>
-            {onEdit && entered
-              ? <button type="button" disabled={busy} aria-label={t('pos.editNamed', { name: line.name })} className="min-h-11 min-w-0 flex-1 rounded px-1 text-left hover:bg-neutral-50" onClick={() => onEdit(line)}>{text}</button>
-              : <div className="min-w-0 flex-1">{text}</div>}
+            <div className="min-w-0 flex-1">
+              {onEdit && entered
+                ? <button type="button" disabled={busy} aria-label={t('pos.editNamed', { name: line.name })} className="min-h-11 w-full rounded px-1 text-left hover:bg-neutral-50" onClick={() => onEdit(line)}>{text}</button>
+                : text}
+              {line.inclusions.map((row) => (
+                <span key={row.id} className="flex flex-wrap items-center justify-between gap-2 px-1 text-sm text-emerald-900">
+                  {t('pos.included.line', { count: row.quantity, number: row.room })}
+                  {onWithdraw && <Button className="min-h-11" disabled={busy} aria-label={t('pos.included.withdrawNamed', { name: line.name })} onClick={() => onWithdraw(row.id)}>{t('pos.included.withdraw')}</Button>}
+                </span>
+              ))}
+            </div>
             {onCancel && !entered && left > 0 && (
               <Button className="min-h-11 shrink-0" disabled={busy} aria-label={t('pos.voiding.lineNamed', { name: line.name })} onClick={() => onCancel(line)}>{t('pos.voiding.line')}</Button>
             )}

@@ -23,9 +23,12 @@ from ..models import (
     BillLine,
     BillRefund,
     Cancellation,
+    Inclusion,
+    Meal,
     Order,
     Outlet,
     OutletRegister,
+    RoomCharge,
     SessionReport,
 )
 from .bills import ORIGIN
@@ -35,6 +38,8 @@ from .orders import names
 ZERO = Decimal(0)
 MAX_DAYS = 31
 LISTED = 50
+# Une imputation annulée reste une vente du jour où elle a eu lieu (7.4).
+SOLD = (Bill.Status.SETTLED, Bill.Status.ROOM_REVERSED)
 CLOSED = (CashSession.Status.CLOSED, CashSession.Status.VALIDATED)
 
 
@@ -93,7 +98,7 @@ def _opening(bills) -> set:
     """Couverts et commandes ne comptent qu'une fois, avec la première part réglée."""
     ids = {bill.order_id for bill in bills}
     first = dict(
-        Bill.objects.filter(order_id__in=ids, status=Bill.Status.SETTLED)
+        Bill.objects.filter(order_id__in=ids, status__in=SOLD)
         .values_list("order_id")
         .annotate(at=Min("settled_at"))
     )
@@ -105,7 +110,7 @@ def _opening(bills) -> set:
     return set(chosen.values())
 
 
-def _sales(currency, bills, refunds, opening, people) -> dict:
+def _sales(currency, bills, refunds, reversals, opening, people) -> dict:
     """Une devise : total, taxes, familles, articles et serveurs."""
     taxes, families, items = defaultdict(Decimal), {}, {}
     servers, orders_seen, covers = {}, 0, 0
@@ -156,6 +161,7 @@ def _sales(currency, bills, refunds, opening, people) -> dict:
 
     total = sum((bill.total for bill in bills), ZERO)
     back = sum((refund.credit_note.total for refund in refunds), ZERO)
+    undone = sum((row.bill.total for row in reversals), ZERO)
     return {
         "currency": currency,
         "bills": len(bills),
@@ -166,7 +172,8 @@ def _sales(currency, bills, refunds, opening, people) -> dict:
         "taxes": [{"name": name, "amount": text(taxes[name])} for name in sorted(taxes)],
         "total": text(total),
         "refunded": text(back),
-        "net": text(total - back),
+        "room_reversed": text(undone),
+        "net": text(total - back - undone),
         "families": shown(families),
         "items": shown(items),
         "servers": [
@@ -253,6 +260,59 @@ def _unpaid(bills, people) -> list[dict]:
     return result
 
 
+def _rooms(charges, reversals, scope, people) -> list[dict]:
+    """Imputations du périmètre, puis celles qu'on y a annulées, en moins (8.4)."""
+
+    def row(done, *, at, amount, by, reason=""):
+        order = done.bill.order
+        return {
+            "at": scope.time(at),
+            "order": order.number,
+            "outlet": order.outlet.name,
+            "room": done.room,
+            "guest": done.guest,
+            "currency": done.bill.currency,
+            "amount": _text(amount, done.bill.currency),
+            "reversed": bool(reason),
+            "reason": reason,
+            "by": people.get(by, ""),
+        }
+
+    return [
+        row(c, at=c.bill.settled_at, amount=c.bill.total, by=c.bill.settled_by_id) for c in charges
+    ] + [
+        row(
+            c,
+            at=c.reversed_at,
+            amount=-c.bill.total,
+            by=c.reversed_by_id,
+            reason=c.reversal_reason,
+        )
+        for c in reversals
+    ]
+
+
+def _included(rows) -> list[dict]:
+    """Repas compris dans un séjour : ni vente ni argent, au prix de la carte pour mémoire."""
+    found = {}
+    for row in rows:
+        line, currency = row.line, row.line.order.currency
+        unit = line.unit_price + sum((option.price for option in line.options.all()), ZERO)
+        entry = found.setdefault((row.meal, line.name, currency), [0, ZERO])
+        entry[0] += row.quantity
+        entry[1] += unit * row.quantity
+    return [
+        {
+            "meal": Meal(meal).label,
+            "item": name,
+            "quantity": quantity,
+            "currency": currency,
+            "value": _text(value, currency),
+        }
+        for (meal, name, currency), (quantity, value) in sorted(found.items())
+    ]
+
+
 def _cancelled(rows, scope, people) -> list[dict]:
     result = []
     for row in rows:
@@ -309,7 +369,7 @@ def _drawer(session) -> list[dict]:
 
 def _build(scope) -> dict:
     bills = scope.pick(
-        Bill.objects.filter(status=Bill.Status.SETTLED)
+        Bill.objects.filter(status__in=SOLD)
         .select_related("order", "customer", "invoice")
         .order_by("settled_at"),
         session="session",
@@ -334,15 +394,36 @@ def _build(scope) -> dict:
         order="line__order",
     )
     cancelled = [row for row in cancelled if scope.inside(row.line.order)]
+    charges = RoomCharge.objects.filter(bill__in=[bill.pk for bill in bills])
+    charges = list(charges.select_related("bill__order__outlet").order_by("bill__settled_at"))
+    reversals = scope.pick(
+        RoomCharge.objects.exclude(reversed_at=None)
+        .select_related("bill__order__outlet")
+        .order_by("reversed_at"),
+        session="reversal_session",
+        day="reversal_date",
+        order="bill__order",
+    )
+    reversals = [row for row in reversals if scope.inside(row.bill.order)]
+    included = scope.pick(
+        Inclusion.objects.filter(withdrawn_at=None)
+        .select_related("line__order")
+        .prefetch_related("line__options"),
+        session="session",
+        day="business_date",
+        order="line__order",
+    )
+    included = [row for row in included if scope.inside(row.line.order)]
     session = scope.session
     people = {bill.order.server_id for bill in bills} | {bill.settled_by_id for bill in bills}
-    people |= {row.created_by_id for row in refunds}
+    people |= {row.created_by_id for row in refunds} | {row.reversed_by_id for row in reversals}
     people |= {row.requested_by_id for row in cancelled} | {row.approved_by_id for row in cancelled}
     if session:
         people |= {session.opened_by_id, session.validated_by_id}
     people = names(people - {None})
     opening = _opening(bills)
-    currencies = {bill.currency for bill in bills} | {row.bill.currency for row in refunds}
+    currencies = {bill.currency for bill in bills}
+    currencies |= {row.bill.currency for row in [*refunds, *reversals]}
     payments, tips = _payments(bills, people)
     return {
         "establishment": scope.establishment.name,
@@ -366,6 +447,7 @@ def _build(scope) -> dict:
                 currency,
                 [bill for bill in bills if bill.currency == currency],
                 [row for row in refunds if row.bill.currency == currency],
+                [row for row in reversals if row.bill.currency == currency],
                 opening,
                 people,
             )
@@ -373,6 +455,8 @@ def _build(scope) -> dict:
         ],
         "payments": payments,
         "tips": tips,
+        "rooms": _rooms(charges, reversals, scope, people),
+        "included": _included(included),
         "unpaid": _unpaid(bills, people),
         "cancellations": _cancelled(cancelled, scope, people),
         "refunds": _refunded(refunds, scope, people),
@@ -391,13 +475,21 @@ def of_days(establishment_id, *, start, end, outlet_id=None, service="") -> dict
     return _build(_Scope(place, start=start, end=end, outlet=outlet, service=service))
 
 
+def _completed(content) -> dict:
+    """Un rapport figé avant les imputations sur chambre n'en avait aucune."""
+    sales = [{"room_reversed": "0", **sale} for sale in content["sales"]]
+    return {"rooms": [], "included": [], **content, "sales": sales}
+
+
 def of_session(session) -> dict:
     """Rapport d'une caisse fermée ; validée, c'est la copie gardée ce jour-là."""
     if session.status not in CLOSED:
         # Avant le comptage, il montrerait l'attendu que le comptage à l'aveugle cache.
         raise Refused("Le rapport s'ouvre une fois la caisse fermée.", code="SESSION_NON_FERMEE")
     kept = SessionReport.objects.filter(session=session).first()
-    return kept.content if kept else _build(_Scope(session.establishment, session=session))
+    return (
+        _completed(kept.content) if kept else _build(_Scope(session.establishment, session=session))
+    )
 
 
 def closed_sessions(establishment_id) -> list:
@@ -479,7 +571,10 @@ def workbook(establishment_id, content) -> dict:
             block["bills"],
             block["orders"],
             block["covers"],
-            *(number(block[key]) for key in ("average", "total_ht", "total", "refunded", "net")),
+            *(
+                number(block[key])
+                for key in ("average", "total_ht", "total", "refunded", "room_reversed", "net")
+            ),
         ]
         for block in content["sales"]
     ]
@@ -495,6 +590,7 @@ def workbook(establishment_id, content) -> dict:
                 ("Total hors taxe", MONEY),
                 ("Total", MONEY),
                 ("Remboursé", MONEY),
+                ("Imputations annulées", MONEY),
                 ("Net", MONEY),
             ],
             summary,
@@ -544,6 +640,41 @@ def workbook(establishment_id, content) -> dict:
             "Pourboires",
             [("Serveur", TEXT), code, amount],
             rows("tips", "server", "currency", "amount"),
+        ),
+        Sheet(
+            "Chambres",
+            [
+                ("Date", TEXT),
+                ("Commande", NUMBER),
+                ("Point de vente", TEXT),
+                ("Chambre", TEXT),
+                ("Client", TEXT),
+                code,
+                amount,
+                ("Motif d'annulation", TEXT),
+                ("Par", TEXT),
+            ],
+            [
+                [
+                    row["at"][:16].replace("T", " "),
+                    *(row[key] for key in ("order", "outlet", "room", "guest", "currency")),
+                    number(row["amount"]),
+                    row["reason"],
+                    row["by"],
+                ]
+                for row in content["rooms"]
+            ],
+        ),
+        Sheet(
+            "Repas compris",
+            [
+                ("Repas", TEXT),
+                ("Article", TEXT),
+                ("Quantité", NUMBER),
+                code,
+                ("Au prix de la carte", MONEY),
+            ],
+            rows("included", "meal", "item", "quantity", "currency", "value"),
         ),
         Sheet(
             "Non payé",
@@ -633,4 +764,4 @@ def workbook(establishment_id, content) -> dict:
 
 
 # Champs chiffrés des blocs, gardés en texte dans le rapport.
-FIGURES = {"amount", "tips", "total", "total_ht", "quantity", "average"}
+FIGURES = {"amount", "tips", "total", "total_ht", "quantity", "average", "value"}

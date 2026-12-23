@@ -22,7 +22,7 @@ export function usePrint() {
 /** Quantité lisible : 2, 0,5 ou 0,33. */
 export const quantity = (value: string | number) => Number(value).toLocaleString('fr-FR', { maximumFractionDigits: 2 })
 
-/** Ce qui reste de chaque ligne, une fois retiré ce qui est réglé. */
+/** Ce qui reste de chaque ligne, une fois retiré ce qui est réglé et ce qu'un séjour comprend. */
 export function unpaid(order: Order) {
   const settled = new Map<string, number>()
   for (const part of order.bills) {
@@ -30,7 +30,7 @@ export function unpaid(order: Order) {
     for (const row of part.lines) settled.set(row.line_id, (settled.get(row.line_id) ?? 0) + Number(row.quantity))
   }
   return order.lines
-    .map((line) => ({ line, left: line.quantity - line.cancelled_quantity - (settled.get(line.id) ?? 0) }))
+    .map((line) => ({ line, left: line.quantity - line.cancelled_quantity - line.inclusions.reduce((sum, row) => sum + row.quantity, 0) - (settled.get(line.id) ?? 0) }))
     .filter((row) => row.left > 0.00005)
 }
 

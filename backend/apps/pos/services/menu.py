@@ -45,6 +45,7 @@ ITEM_FIELDS = {
     "price",
     "open_price",
     "takeaway_family",
+    "meal",
     "prepared",
     "station_id",
     "hours",

@@ -39,6 +39,7 @@ DEFAULT_SOURCES = [
 PLAN_FIELDS = {
     "name",
     "inclusions",
+    "meals",
     "translations",
     "audience",
     "customer_category",
@@ -106,6 +107,7 @@ def _check_plan(plan) -> None:
         company = Customer.objects.filter(pk=plan.company_id).first()
         if company is None or company.kind != Customer.Kind.COMPANY:
             raise Refused("Choisissez une société cliente.", code="PLAN_INVALIDE")
+    plan.meals = [meal for meal in RatePlan.Meal.values if meal in plan.meals]
     if not Decimal(0) <= Decimal(plan.discount_percent) < Decimal(100):
         raise Refused("La remise est entre 0 et 100 %.", code="PLAN_INVALIDE")
     if plan.penalty_kind == RatePlan.Penalty.PERCENT and Decimal(plan.penalty_value) > 100:

@@ -255,6 +255,14 @@ class Option(TenantModel):
         return self.name
 
 
+class Meal(models.TextChoices):
+    """Repas qu'un séjour peut comprendre ; mêmes codes que le PMS, que ce module n'importe pas."""
+
+    BREAKFAST = "petit_dejeuner", "Petit-déjeuner"
+    LUNCH = "dejeuner", "Déjeuner"
+    DINNER = "diner", "Dîner"
+
+
 class MenuItem(TenantModel):
     """Article vendu (EF-POS-02). Il s'archive, il ne se supprime pas (RG-CAR-01)."""
 
@@ -270,6 +278,8 @@ class MenuItem(TenantModel):
     open_price = models.BooleanField(default=False)
     # Famille de vente à emporter, si la taxe y diffère (décision C5).
     takeaway_family = models.CharField(max_length=40, blank=True)
+    # Repas du séjour que l'article peut servir, sans rien payer (7.5) ; vide : aucun.
+    meal = models.CharField(max_length=20, choices=Meal, blank=True)
     # Faux : rien à préparer. Vrai sans poste : celui de la famille.
     prepared = models.BooleanField(default=True)
     station = models.ForeignKey(
@@ -406,7 +416,8 @@ class Order(TenantModel):
 
     class Status(models.TextChoices):
         OPEN = "ouverte"
-        CLOSED = "cloturee"  # Toutes les parts sont réglées ; elle ne se rouvre pas.
+        # Toutes les parts sont réglées ; seule une imputation annulée la rouvre (7.4).
+        CLOSED = "cloturee"
         CANCELLED = "annulee"
 
     establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
@@ -629,6 +640,8 @@ class Bill(TenantModel):
         OPEN = "ouverte"  # Note demandée ; modifier la commande l'annule.
         SETTLED = "reglee"
         CANCELLED = "annulee"
+        # Imputation sur chambre annulée : une copie, à payer, la remplace (7.4).
+        ROOM_REVERSED = "imputation_annulee"
 
     establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
     order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="bills")
@@ -657,6 +670,8 @@ class Bill(TenantModel):
     settled_at = models.DateTimeField(null=True, blank=True)
     # Parti sans tout payer : la facture reste due (6.6 et 14.3). Ou addition à zéro.
     left_due = models.BooleanField(default=False)
+    # Portée sur un folio : aucune facture ici, le folio sera facturé (décision V5).
+    charged_to_room = models.BooleanField(default=False)
     reason = models.CharField(max_length=300, blank=True)
     idempotency_key = models.CharField(max_length=80, blank=True)
     ticket_printed_at = models.DateTimeField(null=True, blank=True)
@@ -676,11 +691,15 @@ class Bill(TenantModel):
                 name="pos_bill_invoice",
             ),
             models.CheckConstraint(
-                condition=~models.Q(status="reglee")
+                condition=~models.Q(status__in=["reglee", "imputation_annulee"])
                 | models.Q(
                     settled_at__isnull=False, settled_by__isnull=False, session__isnull=False
                 )
-                & (models.Q(invoice__isnull=False) | models.Q(total=0) & ~models.Q(reason="")),
+                & (
+                    models.Q(invoice__isnull=False, charged_to_room=False)
+                    | models.Q(invoice__isnull=True, charged_to_room=True)
+                    | models.Q(total=0, charged_to_room=False) & ~models.Q(reason="")
+                ),
                 name="pos_bill_settled",
             ),
         ]
@@ -770,6 +789,81 @@ class BillSending(TenantModel):
 
     def __str__(self):
         return self.email
+
+
+# Chambre du client (section 7 ; lot V-L6). Le séjour est au PMS, que ce module n'exige pas :
+# il se cite par son identifiant, sans clé étrangère.
+
+
+class RoomCharge(TenantModel):
+    """Part portée sur le folio d'un séjour ; une seule fois par part (RG-IMP-04)."""
+
+    bill = models.ForeignKey(Bill, on_delete=models.PROTECT, related_name="room_charges")
+    # L'hôtel : celui du restaurant, ou celui auquel il est rattaché (7.3).
+    hotel = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    stay_id = models.UUIDField()
+    room = models.CharField(max_length=20)
+    guest = models.CharField(max_length=300)
+    hotel_date = models.DateField()  # Date d'exploitation de l'hôtel (RG-IMP-05).
+    # Annulation avant la facture du folio (7.4).
+    reversed_at = models.DateTimeField(null=True, blank=True)
+    reversed_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    reversal_reason = models.CharField(max_length=200, blank=True)
+    reversal_date = models.DateField(null=True, blank=True)
+    reversal_session = models.ForeignKey(
+        CashSession, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    class Meta:
+        constraints = [
+            org_id("roomcharge"),
+            models.UniqueConstraint(fields=["organisation", "bill"], name="pos_room_charge_once"),
+            models.CheckConstraint(
+                condition=models.Q(reversed_at__isnull=True)
+                | models.Q(
+                    reversed_by__isnull=False,
+                    reversal_date__isnull=False,
+                    reversal_session__isnull=False,
+                )
+                & ~models.Q(reversal_reason=""),
+                name="pos_room_charge_reversal",
+            ),
+        ]
+
+    def __str__(self):
+        return self.room
+
+
+class Inclusion(TenantModel):
+    """Unités d'une ligne comprises dans un séjour : elles ne se paient pas (7.5)."""
+
+    line = models.ForeignKey(OrderLine, on_delete=models.PROTECT, related_name="inclusions")
+    quantity = models.PositiveSmallIntegerField()
+    meal = models.CharField(max_length=20, choices=Meal)
+    hotel = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    stay_id = models.UUIDField()
+    room = models.CharField(max_length=20)
+    guest = models.CharField(max_length=300)
+    uses = models.JSONField()  # Droits consommés au PMS, à rendre si on se ravise.
+    session = models.ForeignKey(CashSession, on_delete=models.PROTECT, related_name="+")
+    business_date = models.DateField()
+    withdrawn_at = models.DateTimeField(null=True, blank=True)
+    withdrawn_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    class Meta:
+        constraints = [
+            org_id("inclusion"),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0), name="pos_inclusion_quantity"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.quantity} {self.meal}"
 
 
 # Fin de service (section 8 ; lot V-L5).

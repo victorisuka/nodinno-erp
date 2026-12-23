@@ -122,6 +122,40 @@ def render_note(bill, rank, count) -> bytes:
     return _strip(story, "Note")
 
 
+def render_room_slip(bill, charge, *, duplicate: bool) -> bytes:
+    """À faire signer par le client (7.1) ; la facture viendra du folio (décision V5)."""
+    story = [
+        Paragraph(_plain(bill.establishment.name), TITLE),
+        Paragraph(_place(bill.order), CENTRE),
+        Paragraph(_when(bill.settled_at, bill.establishment), CENTRE),
+        Spacer(1, 2 * mm),
+    ]
+    if duplicate:
+        story.append(Paragraph("DUPLICATA", TITLE))
+    story += [
+        Paragraph(f"CHAMBRE {_plain(charge.room)}", TITLE),
+        Paragraph(_plain(charge.guest), CENTRE),
+        Paragraph("Mis sur la chambre, ne vaut pas facture", CENTRE),
+        _rule(),
+        _table(
+            [
+                (
+                    f"{_count(line.quantity)} × {_plain(line.label)}",
+                    _amount(line.total, bill.currency),
+                )
+                for line in bill.lines.order_by("position")
+            ]
+        ),
+        _rule(),
+        _table([("<b>Total</b>", _amount(bill.total, bill.currency))], bold_last=True),
+        Spacer(1, 3 * mm),
+        Paragraph("Signature du client :", TEXT),
+        Spacer(1, 16 * mm),
+        _rule(),
+    ]
+    return _strip(story, "Chambre")
+
+
 def render_ticket(bill, paid: list[dict], *, duplicate: bool) -> bytes:
     invoice, order, currency = bill.invoice, bill.order, bill.currency
     _, both = _bilingual(invoice.language)
@@ -292,11 +326,10 @@ def render_report(content, title, letterhead) -> bytes:
             ("<b>Total des ventes</b>", amount(sale["total"])),
         ]
         bold = [len(rows) - 1]
-        if Decimal(sale["refunded"]):
-            rows += [
-                ("Remboursements", f"-{amount(sale['refunded'])}"),
-                ("<b>Net</b>", amount(sale["net"])),
-            ]
+        less = [("Remboursements", "refunded"), ("Imputations annulées", "room_reversed")]
+        less = [(name, f"-{amount(sale[key])}") for name, key in less if Decimal(sale[key])]
+        if less:
+            rows += [*less, ("<b>Net</b>", amount(sale["net"]))]
             bold.append(len(rows) - 1)
         block(f"Ventes en {code}", [("", 90, False), ("", 50, True)], rows, bold=bold)
         block(
@@ -349,6 +382,40 @@ def render_report(content, title, letterhead) -> bytes:
         "Pourboires, hors chiffre d'affaires",
         [("Serveur", 84, False), ("Montant", 45, True)],
         [(r["server"], _amount(r["amount"], r["currency"])) for r in content["tips"]],
+    )
+    block(
+        "Mis sur la chambre, hors encaissements",
+        [
+            ("Heure", 26, False),
+            ("Commande", 20, True),
+            ("Chambre et client", 58, False),
+            ("Montant", 32, True),
+            ("Par", 38, False),
+        ],
+        [
+            (
+                _moment(r["at"]),
+                r["order"],
+                f"{r['room']} · {r['guest']}"
+                + (f"<br/>Annulée : {r['reason']}" if r["reversed"] else ""),
+                _amount(r["amount"], r["currency"]),
+                r["by"],
+            )
+            for r in content["rooms"]
+        ],
+    )
+    block(
+        "Repas compris dans un séjour, hors ventes",
+        [
+            ("Repas", 40, False),
+            ("Article", 60, False),
+            ("Quantité", 24, True),
+            ("Au prix de la carte", 45, True),
+        ],
+        [
+            (r["meal"], r["item"], r["quantity"], _amount(r["value"], r["currency"]))
+            for r in content["included"]
+        ],
     )
     block(
         "Parts non payées",

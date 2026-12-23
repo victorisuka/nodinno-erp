@@ -160,7 +160,8 @@ par la clôture) ; `services/exports.py` (`operations`, classeur du rapport, dé
 `services/credit.py` (`situation`, `check`, `covers`), `services/groups.py` (`create`, `add_rooms`, `attach`, `detach`,
 `set_rooming`, `cancel_rooms`, `check_in_batch`), `services/waitlist.py` (`add`, `scan`,
 `convert`), `services/vigilance.py` (`add`, `state`, `decide`, `check_arrival`),
-`services/lost_items.py`, `services/pre_registration.py` (`send`, `schedule`, `deliver`, `submit`, `approve`, `purge`),
+`services/lost_items.py`, `services/dining.py` (chambre du client pour le point de vente, décision 0052 : `find`, `post`,
+`reverse`, `rights`, `use`, `release`, `set_charging`), `services/pre_registration.py` (`send`, `schedule`, `deliver`, `submit`, `approve`, `purge`),
 `services/guests.py` (fusion et anonymisation d'un client), `services/health.py` (consignes de santé, décision
 0029 : `instructions` pour le personnel, `reveal` journalisé), `services/confirmations.py` (en français ou en anglais, décision 0036)
 (`produce`, `send`, `produce_group`, `send_group`, `retry`, `deliver`), `services/registration.py` (fiche d'enregistrement à
@@ -178,7 +179,7 @@ venir (`blockers`). Le module fictif `demo` a été retiré (décision 0019). Pa
 `/groupes`, `/groupes/nouveau`, `/groupes/:id`, `/liste-attente`, `/vigilance`,
 `/objets-trouves`, `/pre-enregistrement/:token` (publique), `/disponibilite`, `/planning`, `/reservations`, `/reservations/nouvelle`, `/reservations/:id`.
 
-## Point de vente (`apps/pos`) — en cours (lots V-L1 à V-L5 livrés, sans l'impression)
+## Point de vente (`apps/pos`) — en cours (lots V-L1 à V-L6 livrés, sans l'impression)
 
 Module « Point de vente », proposé aux restaurants, bars et centres événementiels ; il facture, donc
 active le Socle. Routes sous `/api/v1/pos/`. Spécifications et adaptations C1 à C9 : décision 0046.
@@ -191,13 +192,13 @@ active le Socle. Routes sous `/api/v1/pos/`. Spécifications et adaptations C1 �
 | V-L3 bis | Agent d'impression (C1, C2) | Attend les modèles d'imprimantes du restaurant pilote |
 | V-L4 | Addition, partage, encaissement, ticket, remboursement (décision 0050) | Livré |
 | V-L5 | Fin de service, transfert à une autre caisse, pourboires, rapports (décision 0051) | Livré |
-| V-L6 | Imputation sur chambre, prestations incluses | À faire |
+| V-L6 | Imputation sur chambre, repas compris dans un séjour (décision 0052) | Livré |
 | V-L7 | Remises, offerts, menus, prix par période, tables et fusion | À faire |
 | V-L8 | À emporter, service en chambre, réservations de tables | À faire |
 | V-L9 | Mode hors ligne | À faire |
 | V-L10 | Recettes et stock | À faire |
 
-Services : `services/shifts.py` (`check_closing`, `pending`, `transfer`, `transfer_all`), `services/reports.py`
+Services : `services/rooms.py` (`hotel`, `find`, `charge`, `reverse`, `include`, `withdraw`, `finish`), `services/shifts.py` (`check_closing`, `pending`, `transfer`, `transfer_all`), `services/reports.py`
 (`of_days`, `of_session`, `freeze`, `document`, `workbook`), `services/outlets.py`, `services/stations.py`, `services/terminals.py` (`create`,
 `renew_code`, `pair`, `identify`, `revoke`), `services/menu.py` (familles, groupes d'options, articles,
 `set_photo`, `set_availability`, `SaleState` : ce qui empêche de vendre un article maintenant),

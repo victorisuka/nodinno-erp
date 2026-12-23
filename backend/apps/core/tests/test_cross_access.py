@@ -110,7 +110,7 @@ def _pos(kind):
                 pin = Pin(membership=tenant.membership, pin_hash="x", set_at=timezone.now())
                 pin.save()
                 return [pin.pk]
-            if kind in ("order", "line", "ticket", "bill", "session", "closed"):
+            if kind in ("order", "line", "ticket", "bill", "session", "closed", "inclusion"):
                 import uuid
 
                 from apps.pos.services import bills, orders, preparation
@@ -146,6 +146,22 @@ def _pos(kind):
                 if kind == "bill":
                     bills.create(order.pk, actor=actor, expected_version=3, mode="complete")
                     return [order.bills.get().pk]
+                if kind == "inclusion":
+                    from apps.pos.models import Inclusion
+
+                    row = Inclusion.objects.create(
+                        line=order.lines.get(),
+                        quantity=1,
+                        meal="diner",
+                        hotel=tenant.establishment,
+                        stay_id=uuid.uuid4(),
+                        room="1",
+                        guest="x",
+                        uses=[],
+                        session=session,
+                        business_date=order.business_date,
+                    )
+                    return [row.pk]
                 return [order.tickets.get().pk]
             if kind == "group":
                 return [menu.create_group(name="Cuisson", options=[{"name": "Bleu"}], **here).pk]
@@ -310,6 +326,11 @@ def _stay(tenant):
             )
             found = Stay.objects.get(reservation=reservation)
         return found.folios.first(), Charge.objects.filter(stay=found).first()
+
+
+def STAY(tenant):  # noqa: N802
+    """Réservation d'un client installé."""
+    return [_stay(tenant)[0].stay.reservation_id]
 
 
 def COMMISSION(tenant):  # noqa: N802
@@ -695,6 +716,21 @@ CLIENT_ROUTES = {
     "pos-bill-note": (_pos("bill"), {"post": {}}),
     "pos-bill-ticket": (_pos("bill"), {"post": {}}),
     "pos-bill-send": (_pos("bill"), {"post": {}}),
+    "pos-stay-list": (None, {"get": None}),
+    "pos-bill-charge-to-room": (_pos("bill"), {"post": {"stay_id": str(uuid4())}}),
+    "pos-bill-reverse-room-charge": (_pos("bill"), {"post": {"reason": "x"}}),
+    "pos-order-inclusions": (
+        _pos("order"),
+        {
+            "post": {
+                "version": 1,
+                "stay_id": str(uuid4()),
+                "items": [{"line_id": str(uuid4()), "quantity": 1}],
+            }
+        },
+    ),
+    "pos-inclusion-withdraw": (_pos("inclusion"), {"post": {"version": 1}}),
+    "pos-order-finish": (_pos("order"), {"post": {"version": 1}}),
     "pos-customer-list": (None, {"get": None}),
     "pos-pin-list": (None, {"get": None}),
     "pos-pin-mine": (None, {"get": None, "put": None}),
@@ -775,6 +811,7 @@ CLIENT_ROUTES = {
     ),
     "pms-supplement-post": (RESERVATION, {"post": {"which": "early_check_in"}}),
     "pms-post-nights": (RESERVATION, {"post": {}}),
+    "pms-room-charges": (STAY, {"get": None, "put": {"mode": "bloquee"}}),
     "pms-folio-routes": (FOLIO, {"post": {"routes": []}}),
     "pms-folio-invoice": (FOLIO, {"post": {}}),
     "pms-charge-correct": (CHARGE, {"post": {"reason": "x"}}),

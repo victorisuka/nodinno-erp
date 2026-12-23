@@ -6004,6 +6004,81 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/v1/pms/reservations/{id}/room-charges:
+    get:
+      operationId: pms_reservations_room_charges_retrieve
+      description: Le client peut-il mettre ses additions sur la chambre ? (POS, 7.2)
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomCharges'
+          description: ''
+    put:
+      operationId: pms_reservations_room_charges_update
+      description: Le client peut-il mettre ses additions sur la chambre ? (POS, 7.2)
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomChargesInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomChargesInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomChargesInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomCharges'
+          description: ''
   /api/v1/pms/reservations/{id}/supplements:
     post:
       operationId: pms_reservations_supplements_create
@@ -7839,6 +7914,56 @@ paths:
               schema:
                 $ref: '#/components/schemas/Bill'
           description: ''
+  /api/v1/pos/bills/{id}/charge-to-room:
+    post:
+      operationId: pos_bills_charge_to_room_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChargeToRoomInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChargeToRoomInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChargeToRoomInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bill'
+          description: ''
   /api/v1/pos/bills/{id}/collection:
     get:
       operationId: pos_bills_collection_retrieve
@@ -7999,6 +8124,51 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Bill'
+          description: ''
+  /api/v1/pos/bills/{id}/reverse-room-charge:
+    post:
+      operationId: pos_bills_reverse_room_charge_create
+      description: La part redevient à payer, tant que le folio n'est pas facturé
+        (7.4).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReverseRoomInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReverseRoomInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReverseRoomInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
           description: ''
   /api/v1/pos/bills/{id}/send:
     post:
@@ -8420,6 +8590,51 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/PosCustomer'
+          description: ''
+  /api/v1/pos/inclusions/{id}/withdraw:
+    post:
+      operationId: pos_inclusions_withdraw_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
           description: ''
   /api/v1/pos/menu-items:
     get:
@@ -9261,6 +9476,94 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/OrderCancelInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/orders/{id}/finish:
+    post:
+      operationId: pos_orders_finish_create
+      description: 'Tout est compris : la commande se clôt sans rien encaisser.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/orders/{id}/inclusions:
+    post:
+      operationId: pos_orders_inclusions_create
+      description: Repas compris dans le séjour, cochés au passage du client (7.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IncludeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/IncludeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IncludeInput'
         required: true
       security:
       - cookieAuth: []
@@ -10525,6 +10828,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Station'
+          description: ''
+  /api/v1/pos/stays:
+    get:
+      operationId: pos_stays_list
+      description: Clients installés à l'hôtel, par numéro de chambre ou par nom.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PosStay'
           description: ''
   /api/v1/pos/terminals:
     get:
@@ -17437,6 +17773,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/BillRefund'
+        room_charge:
+          allOf:
+          - $ref: '#/components/schemas/BillRoom'
+          nullable: true
+          readOnly: true
       required:
       - currency
       - customer_name
@@ -17448,6 +17789,7 @@ components:
       - outlet_name
       - payments
       - refunds
+      - room_charge
       - table_number
       - total
     BillLine:
@@ -17631,6 +17973,29 @@ components:
           format: uuid
       required:
       - customer_id
+    BillRoom:
+      type: object
+      properties:
+        room:
+          type: string
+          maxLength: 20
+        guest:
+          type: string
+          maxLength: 300
+        hotel_date:
+          type: string
+          format: date
+        reversed_at:
+          type: string
+          format: date-time
+          nullable: true
+        reversal_reason:
+          type: string
+          maxLength: 200
+      required:
+      - guest
+      - hotel_date
+      - room
     BillRow:
       type: object
       properties:
@@ -17669,6 +18034,12 @@ components:
         refunded:
           type: boolean
           readOnly: true
+        room:
+          type: string
+          nullable: true
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/BillStatusEnum'
       required:
       - currency
       - customer_name
@@ -17677,6 +18048,7 @@ components:
       - order_number
       - outlet_name
       - refunded
+      - room
       - total
     BillSendInput:
       type: object
@@ -17732,11 +18104,13 @@ components:
       - ouverte
       - reglee
       - annulee
+      - imputation_annulee
       type: string
       description: |-
         * `ouverte` - Open
         * `reglee` - Settled
         * `annulee` - Cancelled
+        * `imputation_annulee` - Room Reversed
     BillingEnum:
       enum:
       - responsable
@@ -18718,6 +19092,14 @@ components:
         * `transfert` - Transfer
         * `correction` - Correction
         * `pos` - Pos
+    ChargeToRoomInput:
+      type: object
+      properties:
+        stay_id:
+          type: string
+          format: uuid
+      required:
+      - stay_id
     CheckInInput:
       type: object
       properties:
@@ -20815,6 +21197,35 @@ components:
       - gained
       - lost
       - people
+    IncludeInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        stay_id:
+          type: string
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/IncludedItemInput'
+      required:
+      - items
+      - stay_id
+      - version
+    IncludedItemInput:
+      type: object
+      properties:
+        line_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          maximum: 999
+          minimum: 1
+      required:
+      - line_id
+      - quantity
     InspectInput:
       type: object
       properties:
@@ -21391,6 +21802,31 @@ components:
           minimum: 1
       required:
       - version
+    LineInclusion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        quantity:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        meal:
+          $ref: '#/components/schemas/MealEnum'
+        room:
+          type: string
+          maxLength: 20
+        guest:
+          type: string
+          maxLength: 300
+      required:
+      - guest
+      - id
+      - meal
+      - quantity
+      - room
     LineInput:
       type: object
       properties:
@@ -21681,6 +22117,26 @@ components:
       - fr
       type: string
       description: '* `fr` - fr'
+    MealEnum:
+      enum:
+      - petit_dejeuner
+      - dejeuner
+      - diner
+      type: string
+      description: |-
+        * `petit_dejeuner` - Petit-déjeuner
+        * `dejeuner` - Déjeuner
+        * `diner` - Dîner
+    MealsEnum:
+      enum:
+      - petit_dejeuner
+      - dejeuner
+      - diner
+      type: string
+      description: |-
+        * `petit_dejeuner` - petit-déjeuner
+        * `dejeuner` - déjeuner
+        * `diner` - dîner
     MemberSession:
       type: object
       properties:
@@ -22361,6 +22817,10 @@ components:
           readOnly: true
         left_due:
           type: boolean
+        room:
+          type: string
+          nullable: true
+          readOnly: true
         lines:
           type: array
           items:
@@ -22371,6 +22831,7 @@ components:
       - invoice_number
       - lines
       - rank
+      - room
       - total
     OrderBillLine:
       type: object
@@ -22479,6 +22940,13 @@ components:
           type: integer
       required:
       - session_id
+      - version
+    OrderVersionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+      required:
       - version
     Organisation:
       type: object
@@ -23263,6 +23731,10 @@ components:
         takeaway_family:
           type: string
           maxLength: 40
+        meal:
+          oneOf:
+          - $ref: '#/components/schemas/MealEnum'
+          - $ref: '#/components/schemas/BlankEnum'
         prepared:
           type: boolean
         station_id:
@@ -23334,6 +23806,10 @@ components:
           items:
             type: string
             maxLength: 60
+        meals:
+          type: array
+          items:
+            $ref: '#/components/schemas/MealsEnum'
         translations:
           type: object
           additionalProperties:
@@ -24506,6 +24982,10 @@ components:
         takeaway_family:
           type: string
           maxLength: 40
+        meal:
+          oneOf:
+          - $ref: '#/components/schemas/MealEnum'
+          - $ref: '#/components/schemas/BlankEnum'
         prepared:
           type: boolean
         station_id:
@@ -24615,6 +25095,10 @@ components:
         takeaway_family:
           type: string
           maxLength: 40
+        meal:
+          oneOf:
+          - $ref: '#/components/schemas/MealEnum'
+          - $ref: '#/components/schemas/BlankEnum'
         prepared:
           type: boolean
         station_id:
@@ -24807,6 +25291,10 @@ components:
         pay_first:
           type: boolean
           readOnly: true
+        hotel_name:
+          type: string
+          nullable: true
+          readOnly: true
         version:
           type: integer
           maximum: 2147483647
@@ -24815,6 +25303,7 @@ components:
       - bills
       - business_date
       - currency
+      - hotel_name
       - id
       - lines
       - mode
@@ -24863,6 +25352,14 @@ components:
         amount:
           type: string
           format: decimal
+        meal:
+          oneOf:
+          - $ref: '#/components/schemas/MealEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        inclusions:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineInclusion'
         options:
           type: array
           items:
@@ -24890,7 +25387,9 @@ components:
       - created_by_name
       - guest
       - id
+      - inclusions
       - item_id
+      - meal
       - name
       - note
       - options
@@ -24947,6 +25446,14 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ReportTip'
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportRoom'
+        included:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportIncluded'
         unpaid:
           type: array
           items:
@@ -24968,9 +25475,11 @@ components:
       - cash
       - end
       - establishment
+      - included
       - outlet
       - payments
       - refunds
+      - rooms
       - sales
       - service
       - session
@@ -24997,6 +25506,40 @@ components:
       - prices_include_tax
       - registers
       - sales_families
+    PosStay:
+      type: object
+      description: 'Le nécessaire pour reconnaître la personne : ni pièce, ni solde,
+        ni plafond (7.1).'
+      properties:
+        stay_id:
+          type: string
+          format: uuid
+        room:
+          type: string
+        names:
+          type: string
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+        refusal:
+          oneOf:
+          - $ref: '#/components/schemas/RefusalEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        meals:
+          type: array
+          items:
+            $ref: '#/components/schemas/StayMeal'
+      required:
+      - arrival
+      - departure
+      - meals
+      - names
+      - refusal
+      - room
+      - stay_id
     PosTicketStatusEnum:
       enum:
       - envoye
@@ -25338,6 +25881,10 @@ components:
           type: array
           items:
             type: string
+        meals:
+          type: array
+          items:
+            $ref: '#/components/schemas/MealsEnum'
         translations:
           type: object
           additionalProperties:
@@ -25391,6 +25938,7 @@ components:
       - company_name
       - id
       - inclusions
+      - meals
       - name
       - translations
     RatePlanInput:
@@ -25407,6 +25955,10 @@ components:
           items:
             type: string
             maxLength: 60
+        meals:
+          type: array
+          items:
+            $ref: '#/components/schemas/MealsEnum'
         translations:
           type: object
           additionalProperties:
@@ -25556,6 +26108,14 @@ components:
       description: |-
         * `rembourse` - rembourse
         * `en_attente` - en_attente
+    RefusalEnum:
+      enum:
+      - IMPUTATION_BLOQUEE
+      - PLAFOND_ATTEINT
+      type: string
+      description: |-
+        * `IMPUTATION_BLOQUEE` - IMPUTATION_BLOQUEE
+        * `PLAFOND_ATTEINT` - PLAFOND_ATTEINT
     RejectInput:
       type: object
       properties:
@@ -25772,6 +26332,26 @@ components:
       - quantity
       - total
       - total_ht
+    ReportIncluded:
+      type: object
+      properties:
+        meal:
+          type: string
+        item:
+          type: string
+        quantity:
+          type: integer
+        currency:
+          type: string
+        value:
+          type: string
+          format: decimal
+      required:
+      - currency
+      - item
+      - meal
+      - quantity
+      - value
     ReportIndex:
       type: object
       properties:
@@ -25882,6 +26462,41 @@ components:
       - invoice
       - order
       - reason
+    ReportRoom:
+      type: object
+      properties:
+        at:
+          type: string
+        order:
+          type: integer
+        outlet:
+          type: string
+        room:
+          type: string
+        guest:
+          type: string
+        currency:
+          type: string
+        amount:
+          type: string
+          format: decimal
+        reversed:
+          type: boolean
+        reason:
+          type: string
+        by:
+          type: string
+      required:
+      - amount
+      - at
+      - by
+      - currency
+      - guest
+      - order
+      - outlet
+      - reason
+      - reversed
+      - room
     ReportSales:
       type: object
       properties:
@@ -25910,6 +26525,9 @@ components:
         refunded:
           type: string
           format: decimal
+        room_reversed:
+          type: string
+          format: decimal
         net:
           type: string
           format: decimal
@@ -25935,6 +26553,7 @@ components:
       - net
       - orders
       - refunded
+      - room_reversed
       - servers
       - taxes
       - total
@@ -26757,6 +27376,14 @@ components:
           default: false
       required:
       - reason
+    ReverseRoomInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - reason
     Review:
       type: object
       properties:
@@ -26962,6 +27589,37 @@ components:
       - room_type_id
       - room_type_name
       - type_history
+    RoomCharges:
+      type: object
+      properties:
+        mode:
+          $ref: '#/components/schemas/RoomChargesModeEnum'
+        reason:
+          type: string
+      required:
+      - mode
+      - reason
+    RoomChargesInput:
+      type: object
+      properties:
+        mode:
+          $ref: '#/components/schemas/RoomChargesModeEnum'
+        reason:
+          type: string
+          default: ''
+          maxLength: 200
+      required:
+      - mode
+    RoomChargesModeEnum:
+      enum:
+      - permise
+      - bloquee
+      - au_dela_du_plafond
+      type: string
+      description: |-
+        * `permise` - Allowed
+        * `bloquee` - Blocked
+        * `au_dela_du_plafond` - Over Limit
     RoomCleanlinessEnum:
       enum:
       - sale
@@ -28288,6 +28946,19 @@ components:
       - checked_out_at
       - occupants
       - rooms
+    StayMeal:
+      type: object
+      properties:
+        meal:
+          $ref: '#/components/schemas/MealEnum'
+        total:
+          type: integer
+        left:
+          type: integer
+      required:
+      - left
+      - meal
+      - total
     StayRoom:
       type: object
       properties:

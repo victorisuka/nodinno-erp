@@ -62,6 +62,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0049](decisions/0049-pos-preparation-pin.md) | Point de vente : envoi, préparation, annulations, code PIN | Un bon par poste, ligne envoyée figée, annulation écrite à côté avec motif et accord, code PIN limité à un terminal déclaré |
 | [0050](decisions/0050-pos-additions.md) | Point de vente : addition, partage, encaissement, remboursement | Une part se règle d'un bloc par le Socle, ticket = facture en 80 mm, facture nominative par avoir et réémission, remboursement par le moyen d'origine |
 | [0051](decisions/0051-pos-fin-de-service.md) | Point de vente : fin de service, pourboires, rapports | Pas de clôture avec une commande ouverte, transfert entre caisses ; pourboire à part du montant ; rapport copié à la validation |
+| [0052](decisions/0052-pos-chambre.md) | Point de vente : chambre du client et repas compris | Charge au folio sans facture ni encaissement ; annulation tant que le folio n'est pas facturé ; un repas compris par personne et par jour |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
@@ -108,4 +109,5 @@ Les décisions S1 à S9 des spécifications du Socle sont reprises telles quelle
 | Taille du paquet frontend (avertissement de Vite au-delà de 500 kB) | Constaté au build |
 | Règlement de factures de plusieurs établissements par un seul encaissement | 0011 |
 | Sort du solde des bons cadeaux expirés (produit ou dette) | 0013, comptable |
+| Part de la restauration dans une chambre avec repas compris ; imputation entre deux sociétés | 0052, comptable |
 | Adaptateur réel de facture normalisée en RDC (certification) | 0014, comptable |

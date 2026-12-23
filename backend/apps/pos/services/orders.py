@@ -18,6 +18,7 @@ from apps.socle.services import money, taxes
 from ..models import (
     Bill,
     BillLine,
+    Inclusion,
     Option,
     OptionGroup,
     Order,
@@ -112,6 +113,23 @@ def settled_quantities(order) -> dict:
     return dict(rows.values_list("line_id").annotate(n=Sum("quantity")))
 
 
+def included_quantities(order) -> dict:
+    """Quantité de chaque ligne comprise dans un séjour : elle ne se paie pas (7.5)."""
+    rows = Inclusion.objects.filter(line__order=order, withdrawn_at=None)
+    return dict(rows.values_list("line_id").annotate(n=Sum("quantity")))
+
+
+def refuse_included(order, line, quantity) -> None:
+    """Retirer d'abord la mention « compris » rend son repas au client."""
+    included = included_quantities(order).get(line.pk, 0)
+    free = line.active_quantity - included - settled_quantities(order).get(line.pk, 0)
+    if included and quantity > free:
+        raise Refused(
+            "Cette ligne est comprise dans un séjour : retirez d'abord cette mention.",
+            code="LIGNE_COMPRISE",
+        )
+
+
 # Caisse du point de vente (RG-CMD-01, décision C8).
 
 
@@ -127,7 +145,7 @@ def sessions(outlet):
     )
 
 
-def _session(outlet, user_id, session_id):
+def chosen_session(outlet, user_id, session_id):
     """Celle choisie, sinon celle du serveur, sinon la seule ouverte."""
     found = list(sessions(outlet))
     if not found:
@@ -200,7 +218,7 @@ def open_order(
             return existing
         if outlet.status != RecordStatus.ACTIVE:
             raise Refused("Ce point de vente est archivé.", code="POINT_DE_VENTE_ARCHIVE")
-        session = held_open(_session(outlet, actor.user_id, session_id))
+        session = held_open(chosen_session(outlet, actor.user_id, session_id))
         table = _table(outlet, table_id, share) if table_id else None
         if table and not covers:
             raise Refused("Indiquez le nombre de couverts.", code="COUVERTS_OBLIGATOIRES")
@@ -459,6 +477,7 @@ def _entered(line_id, actor, expected_version):
         )
     if line.pk in settled_quantities(order):
         raise Refused("Cette ligne est déjà réglée.", code="LIGNE_REGLEE")
+    refuse_included(order, line, line.quantity)
     return order, line
 
 
@@ -513,7 +532,7 @@ def cancel(
     order_id, *, actor, expected_version, reason="", prepared=False, approver_id=None
 ) -> Order:
     """Avant tout envoi, le serveur annule lui-même ; ensuite, il faut le droit ou un accord."""
-    from . import preparation
+    from . import preparation, rooms
 
     with transaction.atomic():
         order = locked(order_id, actor, expected_version)
@@ -528,6 +547,7 @@ def cancel(
         preparation.cancel_sent(
             order, actor=actor, reason=reason, prepared=prepared, approver_id=approver_id
         )
+        rooms.withdraw_all(order, actor)
         close_cancelled(order, reason)
         return amended(order)
 
@@ -539,18 +559,23 @@ def priced(order) -> list[dict]:
     """Lignes de la commande avec leurs montants, calculés par le Socle.
 
     Chacun garde les taxes et les taux copiés à la saisie. Prix taxes comprises : elles en sont
-    extraites, même celles que le pays ajoute d'habitude au hors-taxe (décision 0046).
+    extraites, même celles que le pays ajoute d'habitude au hors-taxe (décision 0046). Ce qu'un
+    séjour comprend ne compte pas : `payable` est la quantité restante.
     """
     result = []
-    lines = order.lines.prefetch_related("options", "cancellations")
+    lines = order.lines.select_related("item").prefetch_related(
+        "options", "cancellations", "inclusions"
+    )
     for line in lines.order_by("created_at", "id"):
         options = sorted(line.options.all(), key=lambda o: o.position)
         unit = line.unit_price + sum((o.price for o in options), ZERO)
         row = {"line": line, "options": options, "unit": unit, "taxes": []}
-        row |= {"total_ht": ZERO, "total": ZERO}
-        if line.active_quantity and unit:
+        row["included"] = [r for r in line.inclusions.all() if r.withdrawn_at is None]
+        payable = line.active_quantity - sum(r.quantity for r in row["included"])
+        row |= {"total_ht": ZERO, "total": ZERO, "payable": payable}
+        if payable and unit:
             detail = taxes.calculate(
-                [taxes.Line(line.active_quantity, unit, line.sales_family, taxes=line.taxes)],
+                [taxes.Line(payable, unit, line.sales_family, taxes=line.taxes)],
                 establishment_id=order.establishment_id,
                 currency=order.currency,
                 on_date=order.business_date,
@@ -580,7 +605,7 @@ def summary(order) -> dict:
             {
                 **row,
                 "by": row["line"].created_by_id,
-                "amount": money.quantize(row["unit"] * row["line"].active_quantity, order.currency),
+                "amount": money.quantize(row["unit"] * row["payable"], order.currency),
             }
             for row in rows
         ],

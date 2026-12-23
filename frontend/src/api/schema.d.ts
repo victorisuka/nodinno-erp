@@ -2924,6 +2924,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pms/reservations/{id}/room-charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Le client peut-il mettre ses additions sur la chambre ? (POS, 7.2) */
+        get: operations["pms_reservations_room_charges_retrieve"];
+        /** @description Le client peut-il mettre ses additions sur la chambre ? (POS, 7.2) */
+        put: operations["pms_reservations_room_charges_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pms/reservations/{id}/supplements": {
         parameters: {
             query?: never;
@@ -3744,6 +3762,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/bills/{id}/charge-to-room": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_bills_charge_to_room_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/bills/{id}/collection": {
         parameters: {
             query?: never;
@@ -3806,6 +3841,23 @@ export interface paths {
         put?: never;
         /** @description Facture au nom du client demandée après le paiement (6.5). */
         post: operations["pos_bills_reissue_invoice_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/bills/{id}/reverse-room-charge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description La part redevient à payer, tant que le folio n'est pas facturé (7.4). */
+        post: operations["pos_bills_reverse_room_charge_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3986,6 +4038,23 @@ export interface paths {
         get: operations["pos_customers_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/inclusions/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_inclusions_withdraw_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4300,6 +4369,40 @@ export interface paths {
         put?: never;
         /** @description Avant tout envoi, le serveur seul ; ensuite avec `order.cancel` ou un accord. */
         post: operations["pos_orders_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/orders/{id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Tout est compris : la commande se clôt sans rien encaisser. */
+        post: operations["pos_orders_finish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/orders/{id}/inclusions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Repas compris dans le séjour, cochés au passage du client (7.5). */
+        post: operations["pos_orders_inclusions_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4870,6 +4973,23 @@ export interface paths {
         put?: never;
         /** @description Archivage ou réactivation, selon la route. */
         post: operations["pos_stations_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/stays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Clients installés à l'hôtel, par numéro de chambre ou par nom. */
+        get: operations["pos_stays_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8064,6 +8184,7 @@ export interface components {
             readonly lines: components["schemas"]["BillLine"][];
             readonly payments: components["schemas"]["BillPayment"][];
             refunds: components["schemas"]["BillRefund"][];
+            readonly room_charge: components["schemas"]["BillRoom"] | null;
         };
         BillLine: {
             /** Format: uuid */
@@ -8143,6 +8264,15 @@ export interface components {
             /** Format: uuid */
             customer_id: string;
         };
+        BillRoom: {
+            room: string;
+            guest: string;
+            /** Format: date */
+            hotel_date: string;
+            /** Format: date-time */
+            reversed_at?: string | null;
+            reversal_reason?: string;
+        };
         BillRow: {
             /** Format: uuid */
             readonly id: string;
@@ -8159,6 +8289,8 @@ export interface components {
             settled_at?: string | null;
             left_due?: boolean;
             readonly refunded: boolean;
+            readonly room: string | null;
+            status?: components["schemas"]["BillStatusEnum"];
         };
         BillSendInput: {
             email?: string;
@@ -8184,9 +8316,10 @@ export interface components {
          * @description * `ouverte` - Open
          *     * `reglee` - Settled
          *     * `annulee` - Cancelled
+         *     * `imputation_annulee` - Room Reversed
          * @enum {string}
          */
-        BillStatusEnum: "ouverte" | "reglee" | "annulee";
+        BillStatusEnum: "ouverte" | "reglee" | "annulee" | "imputation_annulee";
         /**
          * @description * `responsable` - Leader
          *     * `occupant` - Occupant
@@ -8588,6 +8721,10 @@ export interface components {
          * @enum {string}
          */
         ChargeOriginEnum: "nuit" | "saisie" | "transfert" | "correction" | "pos";
+        ChargeToRoomInput: {
+            /** Format: uuid */
+            stay_id: string;
+        };
         CheckInInput: {
             /** Format: uuid */
             room_id?: string | null;
@@ -9414,6 +9551,17 @@ export interface components {
             gained: string[];
             lost: string[];
         };
+        IncludeInput: {
+            version: number;
+            /** Format: uuid */
+            stay_id: string;
+            items: components["schemas"]["IncludedItemInput"][];
+        };
+        IncludedItemInput: {
+            /** Format: uuid */
+            line_id: string;
+            quantity: number;
+        };
         InspectInput: {
             passed: boolean;
             reason?: string;
@@ -9639,6 +9787,14 @@ export interface components {
             approval?: components["schemas"]["PinApprovalInput"] | null;
             quantity?: number;
         };
+        LineInclusion: {
+            /** Format: uuid */
+            readonly id: string;
+            quantity: number;
+            meal: components["schemas"]["MealEnum"];
+            room: string;
+            guest: string;
+        };
         LineInput: {
             label?: string;
             family?: string;
@@ -9766,6 +9922,20 @@ export interface components {
          * @enum {string}
          */
         MeLanguageEnum: "fr";
+        /**
+         * @description * `petit_dejeuner` - Petit-déjeuner
+         *     * `dejeuner` - Déjeuner
+         *     * `diner` - Dîner
+         * @enum {string}
+         */
+        MealEnum: "petit_dejeuner" | "dejeuner" | "diner";
+        /**
+         * @description * `petit_dejeuner` - petit-déjeuner
+         *     * `dejeuner` - déjeuner
+         *     * `diner` - dîner
+         * @enum {string}
+         */
+        MealsEnum: "petit_dejeuner" | "dejeuner" | "diner";
         MemberSession: {
             /** Format: uuid */
             id: string;
@@ -10032,6 +10202,7 @@ export interface components {
             status?: components["schemas"]["BillStatusEnum"];
             readonly invoice_number: string | null;
             left_due?: boolean;
+            readonly room: string | null;
             lines: components["schemas"]["OrderBillLine"][];
         };
         OrderBillLine: {
@@ -10081,6 +10252,9 @@ export interface components {
              * @description Caisse ouverte qui reprend
              */
             session_id: string;
+            version: number;
+        };
+        OrderVersionInput: {
             version: number;
         };
         Organisation: {
@@ -10388,6 +10562,7 @@ export interface components {
             price?: string | null;
             open_price?: boolean;
             takeaway_family?: string;
+            meal?: components["schemas"]["MealEnum"] | components["schemas"]["BlankEnum"];
             prepared?: boolean;
             /** Format: uuid */
             station_id?: string | null;
@@ -10411,6 +10586,7 @@ export interface components {
             code?: string;
             name?: string;
             inclusions?: string[];
+            meals?: components["schemas"]["MealsEnum"][];
             translations?: {
                 [key: string]: string;
             };
@@ -10883,6 +11059,7 @@ export interface components {
             price?: string | null;
             open_price?: boolean;
             takeaway_family?: string;
+            meal?: components["schemas"]["MealEnum"] | components["schemas"]["BlankEnum"];
             prepared?: boolean;
             /** Format: uuid */
             readonly station_id: string | null;
@@ -10914,6 +11091,7 @@ export interface components {
             price?: string | null;
             open_price?: boolean;
             takeaway_family?: string;
+            meal?: components["schemas"]["MealEnum"] | components["schemas"]["BlankEnum"];
             prepared?: boolean;
             /** Format: uuid */
             station_id?: string | null;
@@ -10989,6 +11167,7 @@ export interface components {
             readonly total: string;
             readonly bills: components["schemas"]["OrderBill"][];
             readonly pay_first: boolean;
+            readonly hotel_name: string | null;
             version?: number;
         };
         PosOrderLine: {
@@ -11007,6 +11186,8 @@ export interface components {
             unit_price: string;
             /** Format: decimal */
             amount: string;
+            meal: components["schemas"]["MealEnum"] | components["schemas"]["BlankEnum"];
+            inclusions: components["schemas"]["LineInclusion"][];
             options: components["schemas"]["PosLineOption"][];
             guest: number | null;
             course: components["schemas"]["PosCourseEnum"] | components["schemas"]["BlankEnum"];
@@ -11037,6 +11218,8 @@ export interface components {
             sales: components["schemas"]["ReportSales"][];
             payments: components["schemas"]["ReportPayment"][];
             tips: components["schemas"]["ReportTip"][];
+            rooms: components["schemas"]["ReportRoom"][];
+            included: components["schemas"]["ReportIncluded"][];
             unpaid: components["schemas"]["ReportUnpaid"][];
             cancellations: components["schemas"]["ReportCancellation"][];
             refunds: components["schemas"]["ReportRefund"][];
@@ -11047,6 +11230,19 @@ export interface components {
             prices_include_tax: boolean;
             sales_families: components["schemas"]["NamedCode"][];
             registers: components["schemas"]["NamedRegister"][];
+        };
+        /** @description Le nécessaire pour reconnaître la personne : ni pièce, ni solde, ni plafond (7.1). */
+        PosStay: {
+            /** Format: uuid */
+            stay_id: string;
+            room: string;
+            names: string;
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            refusal: components["schemas"]["RefusalEnum"] | components["schemas"]["BlankEnum"];
+            meals: components["schemas"]["StayMeal"][];
         };
         /**
          * @description * `envoye` - Sent
@@ -11175,6 +11371,7 @@ export interface components {
             code: string;
             name: string;
             inclusions: string[];
+            meals: components["schemas"]["MealsEnum"][];
             translations: {
                 [key: string]: string;
             };
@@ -11200,6 +11397,7 @@ export interface components {
             code?: string;
             name?: string;
             inclusions?: string[];
+            meals?: components["schemas"]["MealsEnum"][];
             translations?: {
                 [key: string]: string;
             };
@@ -11271,6 +11469,12 @@ export interface components {
          * @enum {string}
          */
         RefundResultStatusEnum: "rembourse" | "en_attente";
+        /**
+         * @description * `IMPUTATION_BLOQUEE` - IMPUTATION_BLOQUEE
+         *     * `PLAFOND_ATTEINT` - PLAFOND_ATTEINT
+         * @enum {string}
+         */
+        RefusalEnum: "IMPUTATION_BLOQUEE" | "PLAFOND_ATTEINT";
         RejectInput: {
             note?: string;
         };
@@ -11359,6 +11563,14 @@ export interface components {
             /** Format: decimal */
             total: string;
         };
+        ReportIncluded: {
+            meal: string;
+            item: string;
+            quantity: number;
+            currency: string;
+            /** Format: decimal */
+            value: string;
+        };
         ReportIndex: {
             /**
              * Format: date
@@ -11404,6 +11616,19 @@ export interface components {
             reason: string;
             by: string;
         };
+        ReportRoom: {
+            at: string;
+            order: number;
+            outlet: string;
+            room: string;
+            guest: string;
+            currency: string;
+            /** Format: decimal */
+            amount: string;
+            reversed: boolean;
+            reason: string;
+            by: string;
+        };
         ReportSales: {
             currency: string;
             bills: number;
@@ -11418,6 +11643,8 @@ export interface components {
             total: string;
             /** Format: decimal */
             refunded: string;
+            /** Format: decimal */
+            room_reversed: string;
             /** Format: decimal */
             net: string;
             families: components["schemas"]["ReportFamily"][];
@@ -11745,6 +11972,9 @@ export interface components {
             /** @default false */
             unpaid_cheque: boolean;
         };
+        ReverseRoomInput: {
+            reason: string;
+        };
         Review: {
             first_name: string;
             last_name: string;
@@ -11815,6 +12045,22 @@ export interface components {
             readonly blocks: components["schemas"]["Block"][];
             readonly type_history: components["schemas"]["TypePeriod"][];
         };
+        RoomCharges: {
+            mode: components["schemas"]["RoomChargesModeEnum"];
+            reason: string;
+        };
+        RoomChargesInput: {
+            mode: components["schemas"]["RoomChargesModeEnum"];
+            /** @default  */
+            reason: string;
+        };
+        /**
+         * @description * `permise` - Allowed
+         *     * `bloquee` - Blocked
+         *     * `au_dela_du_plafond` - Over Limit
+         * @enum {string}
+         */
+        RoomChargesModeEnum: "permise" | "bloquee" | "au_dela_du_plafond";
         /**
          * @description * `sale` - Dirty
          *     * `propre` - Clean
@@ -12330,6 +12576,11 @@ export interface components {
             checked_out_at: string | null;
             readonly rooms: components["schemas"]["StayRoom"][];
             readonly occupants: components["schemas"]["Occupant"][];
+        };
+        StayMeal: {
+            meal: components["schemas"]["MealEnum"];
+            total: number;
+            left: number;
         };
         StayRoom: {
             /** Format: uuid */
@@ -17075,6 +17326,60 @@ export interface operations {
             };
         };
     };
+    pms_reservations_room_charges_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomCharges"];
+                };
+            };
+        };
+    };
+    pms_reservations_room_charges_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomChargesInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RoomChargesInput"];
+                "multipart/form-data": components["schemas"]["RoomChargesInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomCharges"];
+                };
+            };
+        };
+    };
     pms_reservations_supplements_create: {
         parameters: {
             query?: never;
@@ -18246,6 +18551,37 @@ export interface operations {
             };
         };
     };
+    pos_bills_charge_to_room_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChargeToRoomInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChargeToRoomInput"];
+                "multipart/form-data": components["schemas"]["ChargeToRoomInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"];
+                };
+            };
+        };
+    };
     pos_bills_collection_retrieve: {
         parameters: {
             query?: never;
@@ -18351,6 +18687,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Bill"];
+                };
+            };
+        };
+    };
+    pos_bills_reverse_room_charge_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReverseRoomInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReverseRoomInput"];
+                "multipart/form-data": components["schemas"]["ReverseRoomInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
                 };
             };
         };
@@ -18644,6 +19010,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PosCustomer"][];
+                };
+            };
+        };
+    };
+    pos_inclusions_withdraw_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderVersionInput"];
+                "multipart/form-data": components["schemas"]["OrderVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
                 };
             };
         };
@@ -19235,6 +19631,66 @@ export interface operations {
                 "application/json": components["schemas"]["OrderCancelInput"];
                 "application/x-www-form-urlencoded": components["schemas"]["OrderCancelInput"];
                 "multipart/form-data": components["schemas"]["OrderCancelInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_orders_finish_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderVersionInput"];
+                "multipart/form-data": components["schemas"]["OrderVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_orders_inclusions_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncludeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["IncludeInput"];
+                "multipart/form-data": components["schemas"]["IncludeInput"];
             };
         };
         responses: {
@@ -20134,6 +20590,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Station"];
+                };
+            };
+        };
+    };
+    pos_stays_list: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosStay"][];
                 };
             };
         };

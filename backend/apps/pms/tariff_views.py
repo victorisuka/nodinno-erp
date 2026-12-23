@@ -34,6 +34,8 @@ class SourceEdit(serializers.Serializer):
 
 class RatePlanSerializer(serializers.ModelSerializer):
     inclusions = serializers.ListField(child=serializers.CharField())
+    # Repas servis au restaurant sans rien payer.
+    meals = serializers.ListField(child=serializers.ChoiceField(choices=RatePlan.Meal.choices))
     translations = serializers.DictField(child=serializers.CharField())
     company_name = serializers.SerializerMethodField()
 
@@ -44,6 +46,7 @@ class RatePlanSerializer(serializers.ModelSerializer):
             "code",
             "name",
             "inclusions",
+            "meals",
             "translations",
             "audience",
             "customer_category",
@@ -68,6 +71,9 @@ class RatePlanInput(serializers.Serializer):
     code = serializers.RegexField(r"^[A-Za-z0-9_-]{1,20}$", required=False)
     name = serializers.CharField(max_length=100, required=False)
     inclusions = serializers.ListField(child=serializers.CharField(max_length=60), required=False)
+    meals = serializers.ListField(
+        child=serializers.ChoiceField(choices=RatePlan.Meal.choices), required=False
+    )
     translations = serializers.DictField(
         child=serializers.CharField(max_length=200), required=False
     )

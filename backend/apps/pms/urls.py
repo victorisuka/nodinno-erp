@@ -117,6 +117,11 @@ urlpatterns = [
     path(
         "reservations/<uuid:pk>/post-nights", folio.PostNightsView.as_view(), name="pms-post-nights"
     ),
+    path(
+        "reservations/<uuid:pk>/room-charges",
+        folio.RoomChargesView.as_view(),
+        name="pms-room-charges",
+    ),
     path("folios/<uuid:pk>/routes", folio.FolioRoutesView.as_view(), name="pms-folio-routes"),
     path("folios/<uuid:pk>/invoice", folio.InvoiceFolioView.as_view(), name="pms-folio-invoice"),
     path("charges/<uuid:pk>/correct", folio.CorrectChargeView.as_view(), name="pms-charge-correct"),

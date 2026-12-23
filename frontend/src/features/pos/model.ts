@@ -17,3 +17,6 @@ export function translations(current: Record<string, string> | undefined, englis
   const { en: _, ...others } = current ?? {}
   return english?.trim() ? { ...others, en: english.trim() } : others
 }
+
+/** Repas qu'un séjour peut comprendre. */
+export const MEALS = ['petit_dejeuner', 'dejeuner', 'diner'] as const

@@ -62,6 +62,8 @@ MANIFEST = Manifest(
         # Lot V-L5 : fin de service et rapports (section 8).
         *declare(POS, ESTABLISHMENT, "order", "transfer"),
         *declare(POS, ESTABLISHMENT, "pos_report", "view"),
+        # Lot V-L6 : chambre du client et repas compris (section 7).
+        *declare(POS, ESTABLISHMENT, "bill", "charge_to_room"),
     ),
     menus=(
         Menu("menu.pos.floor", "/salle", "order.view", 10),
