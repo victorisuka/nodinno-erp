@@ -50,6 +50,9 @@ import { BoardPage as PurchaseBoardPage } from '@/features/purchasing/BoardPage'
 import { PriceHistoryPage } from '@/features/purchasing/PriceHistoryPage'
 import { PurchaseReportPage } from '@/features/purchasing/PurchaseReportPage'
 import { InvoicePage as SupplierInvoicePage, NewInvoicePage } from '@/features/purchasing/InvoicePage'
+import { CreditNotePage, NewCreditNotePage } from '@/features/purchasing/CreditNotePage'
+import { ReturnPage } from '@/features/purchasing/ReturnPage'
+import { ReturnsPage } from '@/features/purchasing/ReturnsPage'
 import { InvoicesPage as SupplierInvoicesPage } from '@/features/purchasing/InvoicesPage'
 import { DirectPurchasePage } from '@/features/purchasing/DirectPurchasePage'
 import { OrderPage as PurchaseOrderPage } from '@/features/purchasing/OrderPage'
@@ -204,6 +207,10 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/factures-fournisseurs', SupplierInvoicesPage],
   ['/factures-fournisseurs/nouvelle', NewInvoicePage],
   ['/factures-fournisseurs/:id', SupplierInvoicePage],
+  ['/retours-fournisseurs', ReturnsPage],
+  ['/retours-fournisseurs/:id', ReturnPage],
+  ['/retours-fournisseurs/avoirs/nouveau', NewCreditNotePage],
+  ['/retours-fournisseurs/avoirs/:id', CreditNotePage],
   ['/fournisseurs', SuppliersPage],
   ['/fournisseurs/:id', SupplierPage],
   ['/prix-fournisseurs', SupplierPricesPage],

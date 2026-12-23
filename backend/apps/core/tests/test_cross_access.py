@@ -202,6 +202,33 @@ def _buying(kind):
                 row = requests.create(department_id=place.pk, **here)
                 paper = requests.attach(row.pk, name="Devis", content=b"%PDF-1.4")
                 return [row.pk if kind == "request" else paper.pk]
+            if kind in ("return", "credit_note"):
+                from apps.purchasing.models import (
+                    PurchaseCreditNote,
+                    PurchaseInvoice,
+                    PurchaseReturn,
+                )
+                from apps.purchasing.services import credit_notes
+
+                if kind == "return":
+                    made = _buying("receipt")(tenant)[0]
+                    row = PurchaseReturn.objects.create(
+                        receipt_id=made, operation_id=uuid4(), returned_on=date(2030, 1, 1), **here
+                    )
+                    return [row.pk]
+                billed = PurchaseInvoice.objects.get(pk=_buying("invoice")(tenant)[0])
+                row = PurchaseCreditNote.objects.create(
+                    invoice=billed,
+                    supplier=billed.supplier,
+                    supplier_number="A1",
+                    credited_on=date(2020, 1, 1),
+                    kind="autre",
+                    total=1,
+                    total_tax=0,
+                    **here,
+                )
+                credit_notes.attach(row.pk, b"%PDF-1.4")
+                return [row.pk]
             seller = suppliers.create(name="Bralima", **here)
             if kind == "order":
                 return [orders.create(supplier_id=seller.pk, **here).pk]
@@ -995,6 +1022,22 @@ CLIENT_ROUTES = {
     "purchasing-direct-list": (None, {"post": None}),
     "purchasing-direct-cancel": (_buying("direct"), {"post": {"version": 1, "reason": "x"}}),
     "purchasing-direct-photo": (_buying("direct"), {"get": None}),
+    "purchasing-return-list": (None, {"get": None, "post": None}),
+    "purchasing-return": (
+        _buying("return"),
+        {"get": None, "patch": {"version": 1}, "delete": {}},
+    ),
+    "purchasing-return-validate": (_buying("return"), {"post": {"version": 1}}),
+    "purchasing-return-reverse": (_buying("return"), {"post": {"version": 1, "reason": "x"}}),
+    "purchasing-return-pdf": (_buying("return"), {"get": None}),
+    "purchasing-credit-note-list": (None, {"get": None, "post": None}),
+    "purchasing-credit-note-expected": (None, {"get": None}),
+    "purchasing-credit-note": (
+        _buying("credit_note"),
+        {"get": None, "patch": {"version": 1}, "delete": {}},
+    ),
+    "purchasing-credit-note-approve": (_buying("credit_note"), {"post": {"version": 1}}),
+    "purchasing-credit-note-file": (_buying("credit_note"), {"get": None, "post": None}),
     "purchasing-invoice-list": (None, {"get": None, "post": None}),
     "purchasing-invoice-setup": (None, {"get": None}),
     "purchasing-invoice-billable": (None, {"get": None}),

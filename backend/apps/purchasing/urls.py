@@ -7,6 +7,7 @@ from . import (
     receipt_views,
     report_views,
     request_views,
+    return_views,
     views,
 )
 
@@ -282,6 +283,46 @@ urlpatterns = [
         "receipts/<uuid:pk>/pdf",
         receipt_views.ReceiptPdfView.as_view(),
         name="purchasing-receipt-pdf",
+    ),
+    path("returns", return_views.ReturnListView.as_view(), name="purchasing-return-list"),
+    path("returns/<uuid:pk>", return_views.ReturnDetailView.as_view(), name="purchasing-return"),
+    path(
+        "returns/<uuid:pk>/validate",
+        return_views.ReturnValidateView.as_view(),
+        name="purchasing-return-validate",
+    ),
+    path(
+        "returns/<uuid:pk>/reverse",
+        return_views.ReturnReverseView.as_view(),
+        name="purchasing-return-reverse",
+    ),
+    path(
+        "returns/<uuid:pk>/pdf", return_views.ReturnPdfView.as_view(), name="purchasing-return-pdf"
+    ),
+    path(
+        "credit-notes",
+        return_views.CreditNoteListView.as_view(),
+        name="purchasing-credit-note-list",
+    ),
+    path(
+        "credit-notes/expected",
+        return_views.ExpectedCreditsView.as_view(),
+        name="purchasing-credit-note-expected",
+    ),
+    path(
+        "credit-notes/<uuid:pk>",
+        return_views.CreditNoteDetailView.as_view(),
+        name="purchasing-credit-note",
+    ),
+    path(
+        "credit-notes/<uuid:pk>/approve",
+        return_views.CreditNoteApproveView.as_view(),
+        name="purchasing-credit-note-approve",
+    ),
+    path(
+        "credit-notes/<uuid:pk>/file",
+        return_views.CreditNoteFileView.as_view(),
+        name="purchasing-credit-note-file",
     ),
     path("invoices", invoice_views.InvoiceListView.as_view(), name="purchasing-invoice-list"),
     path(

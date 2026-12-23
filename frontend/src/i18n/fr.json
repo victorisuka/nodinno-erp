@@ -249,7 +249,8 @@
       "config": "Réglages des achats",
       "reports": "Rapports d’achat",
       "requests": "Demandes d’achat",
-      "invoices": "Factures fournisseurs"
+      "invoices": "Factures fournisseurs",
+      "returns": "Retours et avoirs"
     },
     "approvals": {
       "inbox": "À approuver",
@@ -429,7 +430,8 @@
     "reservationGroup": "Groupes",
     "purchaseOrder": "Commandes d’achat",
     "goodsReceipt": "Bons de réception",
-    "purchaseRequest": "Demandes d’achat"
+    "purchaseRequest": "Demandes d’achat",
+    "supplierReturn": "Retours fournisseurs"
   },
   "notifications": {
     "title": "Notifications",
@@ -481,7 +483,9 @@
       "request.to_order_urgent": "Urgent : la demande {{number}} ({{department}}) est validée, à commander.",
       "supplier_invoice.ready": "La facture {{number}} de {{supplier}} n’a plus d’écart : elle attend votre validation.",
       "supplier_invoice.variance_asked": "La facture {{number}} de {{supplier}} a un écart : votre accord est demandé.",
-      "supplier_invoice.accepted": "L’écart de la facture {{number}} de {{supplier}} est accepté : elle est bonne à payer."
+      "supplier_invoice.accepted": "L’écart de la facture {{number}} de {{supplier}} est accepté : elle est bonne à payer.",
+      "supplier_return.credit_expected": "{{number}} : marchandise rendue à {{supplier}} alors qu’elle est déjà facturée. Un avoir est attendu.",
+      "supplier_return.replacement": "{{number}} : marchandise rendue à {{supplier}}. Son remplacement est attendu sur {{order}}."
     }
   },
   "organisationStatus": {
@@ -3682,7 +3686,8 @@
         "to_approve": "Aucune demande en attente.",
         "to_send": "Tout est envoyé.",
         "to_order": "Aucune demande n’attend une commande.",
-        "invoices": "Aucune facture en écart."
+        "invoices": "Aucune facture en écart.",
+        "credits": "Aucun avoir attendu."
       },
       "to_order": "Demandes à commander",
       "toOrder_one": "{{count}} ligne validée attend une commande",
@@ -3693,7 +3698,8 @@
       "invoiceDays_zero": "datée d’aujourd’hui",
       "invoiceDays_one": "datée d’hier",
       "invoiceDays_other": "datée d’il y a {{count}} jours",
-      "inDispute": "{{value}} à éclaircir"
+      "inDispute": "{{value}} à éclaircir",
+      "credits": "Avoirs attendus"
     },
     "history": {
       "title": "Historique des prix",
@@ -3813,7 +3819,9 @@
       "totalDue": "{{value}} à payer",
       "totalLate": "dont {{value}} en retard",
       "late_one": "{{count}} jour de retard",
-      "late_other": "{{count}} jours de retard"
+      "late_other": "{{count}} jours de retard",
+      "credits": "Avoirs attendus",
+      "creditsHelp": "Situation d’aujourd’hui, taxes comprises, quelle que soit la période choisie."
     },
     "departmentPlace": "Dépôt proposé pour ses demandes",
     "departmentAnyPlace": "Le dépôt principal",
@@ -4039,7 +4047,123 @@
         "accept": "Pourquoi accepter cet écart ?",
         "reject": "Pourquoi rejeter cette facture ?",
         "unpay": "Pourquoi annuler ce règlement ?"
-      }
+      },
+      "paid": "payée : {{value}}",
+      "paidAmount": "Payé"
+    },
+    "returns": {
+      "tabs": {
+        "returns": "Retours",
+        "expected": "Avoirs attendus",
+        "notes": "Avoirs reçus"
+      },
+      "startHelp": "Un retour se prépare depuis la réception de la marchandise.",
+      "seeReceipts": "Voir les réceptions",
+      "search": "Chercher un numéro ou un fournisseur",
+      "status": "État",
+      "allStatuses": "Tous les états",
+      "statuses": {
+        "brouillon": "À valider",
+        "valide": "Validé",
+        "contrepasse": "Contrepassé"
+      },
+      "none": "Aucun retour.",
+      "noMatch": "Aucun retour ne correspond.",
+      "draft": "Retour à valider",
+      "draftOf": "Retour à valider sur {{number}}",
+      "fromReceipt": "réception {{number}}",
+      "ofReceipt": "Retours au fournisseur",
+      "noneHere": "Rien n’a été rendu.",
+      "start": "Faire un retour",
+      "lines": "Ce qui repart",
+      "linesHelp": "Laissez vide ce que vous gardez.",
+      "nothingLeft": "Il ne reste rien à rendre de cette réception.",
+      "left": "au plus {{quantity}}",
+      "present": "en stock : {{quantity}}",
+      "quantity": "{{name}} : quantité rendue ({{unit}})",
+      "reason": "{{name}} : pourquoi ?",
+      "place": "{{name}} : prise dans",
+      "emptyPlace": "Dépôt de la réception (vide)",
+      "outcome": "Ce que doit le fournisseur",
+      "outcomes": {
+        "avoir": "Un avoir",
+        "remplacement": "Un remplacement"
+      },
+      "outcomeHelp": {
+        "avoir": "La quantité rendue ne se paie pas. Si elle est déjà facturée, un avoir est attendu.",
+        "remplacement": "La commande attend de nouveau cette quantité."
+      },
+      "returnedOn": "Rendu le",
+      "note": "Note (facultatif)",
+      "validate": "Valider le retour",
+      "validateHelp": "À la validation, la marchandise sort du stock à son coût d’entrée.",
+      "saved": "Saisie enregistrée. Rien n’est encore sorti du stock.",
+      "drop": "Abandonner ce retour",
+      "confirmDrop": "Abandonner ce retour ? La saisie sera perdue.",
+      "pdf": "Ouvrir le bon de retour",
+      "order": "Commande",
+      "validatedBy": "Validé par",
+      "reversedBy": "Contrepassé par",
+      "empty": "Aucune ligne saisie.",
+      "total": "Valeur sortie : {{value}}",
+      "credits": "Suite du retour",
+      "noCredit": "Rien n’était encore facturé : cette quantité ne sera pas à payer.",
+      "replacementAwaited": "Le remplacement est attendu sur la commande.",
+      "mistake": "La marchandise n’est pas partie ?",
+      "reverseHelp": "Elle rentre en stock au même coût et l’avoir n’est plus attendu. Le bon d’origine reste visible.",
+      "reverseAction": "Contrepasser le retour"
+    },
+    "credits": {
+      "title": "Avoir fournisseur",
+      "new": "Nouvel avoir",
+      "enter": "Saisir l’avoir",
+      "enterNamed": "Saisir l’avoir de {{supplier}} : {{reason}}, facture {{number}}",
+      "ofInvoice": "Avoirs",
+      "noneHere": "Aucun avoir attendu ni reçu.",
+      "notes": "Avoirs reçus",
+      "named": "Avoir {{number}}",
+      "kinds": {
+        "retour": "Retour de marchandise",
+        "ecart": "Écart de facture",
+        "autre": "Autre avoir, pas encore attendu"
+      },
+      "statuses": {
+        "saisi": "À contrôler",
+        "controle": "Contrôlé"
+      },
+      "noExpected": "Aucun avoir attendu.",
+      "expectedTotal": "{{value}} à recevoir",
+      "since_zero": "attendu depuis aujourd’hui",
+      "since_one": "attendu depuis {{count}} jour",
+      "since_other": "attendu depuis {{count}} jours",
+      "forReturn": "Retour {{number}}",
+      "onInvoice": "facture {{number}}",
+      "alreadyReceived": "déjà reçu : {{value}}",
+      "leftOf": "encore attendu : {{left}} sur {{total}}",
+      "complete": "reçu en entier : {{total}}",
+      "search": "Chercher un avoir, une facture ou un fournisseur",
+      "onlyPending": "Seulement les avoirs à contrôler",
+      "none": "Aucun avoir reçu.",
+      "noMatch": "Aucun avoir ne correspond.",
+      "otherHelp": "Un avoir qui n’était pas attendu se saisit depuis sa facture.",
+      "help": "Recopiez ce qui est écrit sur l’avoir. Il ne compte qu’une fois contrôlé.",
+      "why": "Pourquoi cet avoir",
+      "number": "Numéro de l’avoir",
+      "date": "Date de l’avoir",
+      "document": "Avoir reçu (PDF ou photo)",
+      "replaceDocument": "Remplacer l’avoir joint",
+      "fileNotSent": "L’avoir est enregistré, mais le document n’est pas parti. Joignez-le avec « Modifier ».",
+      "invoice": "Facture",
+      "enteredBy": "Saisi par",
+      "approvedBy": "Contrôlé par",
+      "checkHelp": "Comparez avec le document reçu, puis contrôlez : l’avoir est alors déduit de la facture.",
+      "approve": "Contrôler l’avoir",
+      "confirmApprove": "Contrôler cet avoir ? Il devient définitif.",
+      "open": "Télécharger l’avoir",
+      "noDocument": "Le document reçu n’est pas joint.",
+      "confirmDelete": "Supprimer cet avoir et son document ?",
+      "credited": "Avoirs reçus",
+      "refund": "Facture déjà payée : {{name}} vous doit {{value}}."
     }
   },
   "circuits": {

@@ -25,8 +25,9 @@ from ..models import (
     PurchaseOrderVersion,
     PurchaseReceipt,
     PurchaseReceiptLine,
+    PurchaseReturn,
 )
-from . import common, orders, progress
+from . import common, credit_facts, orders, progress
 
 Status, Gap = PurchaseInvoice.Status, PurchaseInvoiceLine.Gap
 ZERO, ONE, HUNDRED = Decimal(0), Decimal(1), Decimal(100)
@@ -53,8 +54,19 @@ class Slice:
         return net_price(self.source) / self.source.factor
 
 
-def arrived(rows) -> dict:
-    """{(commande, clé): [`Slice`]}, la livraison la plus ancienne d'abord."""
+def _gone(rows) -> dict:
+    found = defaultdict(Decimal)
+    for row in rows:
+        found[row.receipt_line_id] += row.gone
+    return found
+
+
+def arrived(rows, returned=None) -> dict:
+    """{(commande, clé): [`Slice`]}, la livraison la plus ancienne d'abord.
+
+    Ce qui est reparti sans avoir été facturé ne se facture plus (9.1). `returned` : lignes rendues
+    à regarder ; vide, tous les retours valides.
+    """
     lines = list(
         rows.filter(accepted__gt=0)
         .select_related("receipt__order__supplier")
@@ -67,10 +79,16 @@ def arrived(rows) -> dict:
             "stock_item"
         )
     }
-    found = defaultdict(list)
+    if returned is None:
+        returned = progress.returned(
+            receipt_line__in=lines, purchase_return__status=PurchaseReturn.Status.VALIDATED
+        )
+    found, gone = defaultdict(list), _gone(returned)
     for line in lines:
         source = sources[(line.receipt.order_version_id, line.line_key)]
-        quantity = (line.accepted * line.factor).quantize(PRECISION)
+        quantity = (line.accepted * line.factor).quantize(PRECISION) - gone[line.pk]
+        if quantity <= 0:
+            continue
         found[(line.receipt.order_id, line.line_key)].append(
             Slice(line.receipt, line, source, quantity)
         )
@@ -304,13 +322,15 @@ def progress_of(order) -> str:
     version = orders.current_of(order)
     if version is None:
         return progress.NONE
-    billed, got = taken([order.pk]), progress.accepted([order.pk])
+    billed = taken([order.pk])
+    got = arrived(valid_receipts([order.pk])) if order.status == PurchaseOrder.Status.CLOSED else {}
     have = whole = 0
     lines = list(version.lines.all())
     for line in lines:
         key = (order.pk, line.line_key)
-        closed = order.status == PurchaseOrder.Status.CLOSED
-        target = got.get(key, ZERO) if closed else progress.ordered(line)
+        target = progress.ordered(line)
+        if order.status == PurchaseOrder.Status.CLOSED:
+            target = sum((part.quantity for part in got.get(key, [])), ZERO)
         have += billed[key] > 0
         whole += billed[key] >= target - DUST
     if not have:
@@ -381,7 +401,7 @@ def _in_unit(quantity, line) -> Decimal:
 def not_invoiced(place, day) -> list[dict]:
     """Livraisons reçues à cette date et pas encore couvertes par une facture contrôlée, au taux
     de leur jour. Une contrepassation faite après la date n'y change rien."""
-    Receipt = PurchaseReceipt.Status
+    Receipt, Return = PurchaseReceipt.Status, PurchaseReturn.Status
     ids = billable(place.pk).values("pk")
     rows = PurchaseReceiptLine.objects.filter(
         receipt__order__in=ids,
@@ -393,7 +413,17 @@ def not_invoiced(place, day) -> list[dict]:
         for receipt in PurchaseReceipt.objects.filter(order__in=ids, status=Receipt.REVERSED)
         if sequences.operating_date(place, receipt.reversed_at) <= day
     ]
-    got = arrived(rows.exclude(receipt__in=undone))
+    back = [
+        row
+        for row in progress.returned(
+            receipt_line__receipt__order__in=ids,
+            purchase_return__returned_on__lte=day,
+            purchase_return__status__in=(Return.VALIDATED, Return.REVERSED),
+        )
+        if row.purchase_return.status == Return.VALIDATED
+        or sequences.operating_date(place, row.purchase_return.reversed_at) > day
+    ]
+    got = arrived(rows.exclude(receipt__in=undone), back)
     gone, found = taken({pk for pk, _ in got}, until=day, settled=True), []
     waiting = set(
         PurchaseInvoiceLine.objects.filter(
@@ -473,12 +503,15 @@ def schedule(place) -> dict:
     """Échéancier : ce qui reste à payer aujourd'hui, la plus proche échéance d'abord."""
     today, rows, totals = movements.day_of(place.pk), [], defaultdict(Decimal)
     late = defaultdict(Decimal)
-    for invoice in (
+    payable = (
         PurchaseInvoice.objects.filter(establishment=place, status=Status.PAYABLE)
         .select_related("supplier")
         .order_by("due_on", "invoiced_on", "pk")
-    ):
-        amount = money.quantize(invoice.total - invoice.disputed, invoice.currency)
+    )
+    for balance in credit_facts.balances(payable).values():
+        invoice, amount = balance.invoice, balance.due
+        if not amount:
+            continue  # Des avoirs la couvrent toute.
         days = max((today - invoice.due_on).days, 0)
         totals[invoice.currency] += amount
         late[invoice.currency] += amount if days else ZERO

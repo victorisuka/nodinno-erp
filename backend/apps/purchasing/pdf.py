@@ -213,6 +213,8 @@ def _build(story, *, title, foot, word) -> bytes:
     return buffer.getvalue()
 
 
+RETURN_MENTIONS = {"brouillon": "PROVISOIRE", "contrepasse": "CONTREPASSÉ"}
+OUTCOMES = {"avoir": "Avoir", "remplacement": "Remplacement"}
 REFUSALS = {
     "casse": "cassé",
     "perime": "périmé",
@@ -222,37 +224,91 @@ REFUSALS = {
     "surplus": "surplus",
 }
 RECEIPT_WIDTHS = (62, 28, 20, 20, 20, 24)
+RETURN_WIDTHS = (82, 34, 24, 34)
 
 
 def render_receipt(content: dict, letterhead: dict, *, mention="") -> bytes:
     """Bon de réception : pièce interne, sans aucun prix, que le livreur peut signer (7.1)."""
-    content, template = _plain(content), _plain(letterhead["template"])
+    content = _plain(content)
+
+    def cells(line):
+        # Pas encore compté : une case à remplir à la main.
+        return [
+            "" if line[key] is None else _quantity(line[key])
+            for key in ("delivered", "refused", "accepted")
+        ]
+
+    return _slip(
+        content,
+        letterhead,
+        title="Bon de réception",
+        facts=[
+            ("Reçu le", _date(content["received_on"])),
+            ("Fournisseur", content["supplier"]),
+            ("Commande", content["order"]),
+            ("Bon de livraison", content["delivery_note"]),
+            ("Validé par", content["validated_by"]),
+            ("Surplus accepté", content["excess_reason"]),
+            ("Contrepassé", content["reversal_reason"]),
+        ],
+        heads=("Livré", "Refusé", "Accepté"),
+        cells=cells,
+        about="Refus",
+        widths=RECEIPT_WIDTHS,
+        signers=("Le livreur", "Le réceptionnaire"),
+        word=RECEIPT_MENTIONS.get(mention, ""),
+    )
+
+
+def render_return(content: dict, letterhead: dict, *, mention="") -> bytes:
+    """Bon de retour, sans aucun prix : le livreur signe ce qu'il remporte (9.1)."""
+    content = _plain(content)
+    return _slip(
+        content,
+        letterhead,
+        title="Bon de retour",
+        facts=[
+            ("Rendu le", _date(content["returned_on"])),
+            ("Fournisseur", content["supplier"]),
+            ("Commande", content["order"]),
+            ("Réception", content["receipt"]),
+            ("Bon de livraison", content["delivery_note"]),
+            ("Demandé au fournisseur", OUTCOMES[content["outcome"]]),
+            ("Validé par", content["validated_by"]),
+            ("Remarque", content["note"]),
+            ("Contrepassé", content["reversal_reason"]),
+        ],
+        heads=("Rendu",),
+        cells=lambda line: [_quantity(line["quantity"])],
+        about="Motif",
+        widths=RETURN_WIDTHS,
+        signers=("Le livreur", "Le magasinier"),
+        word=RETURN_MENTIONS.get(mention, ""),
+    )
+
+
+def _date(value) -> str:
+    return day(datetime.date.fromisoformat(value), "fr")
+
+
+def _slip(
+    content, letterhead, *, title, facts, heads, cells, about, widths, signers, word
+) -> bytes:
+    """Bon interne de marchandise : en-tête, faits, lignes et deux signatures."""
+    template = _plain(letterhead["template"])
     styles = getSampleStyleSheet()
     body = styles["BodyText"]
     small = body.clone("small", fontSize=8, leading=10)
     figure = small.clone("figure", alignment=2)
     colour = colors.HexColor(template.get("color") or "#1f2937")
     reference = content["number"] or "à valider"
-
-    def date(value):
-        return day(datetime.date.fromisoformat(value), "fr")
-
     hotel = content["hotel"]
     sender = [f'<font size="14"><b>{hotel["name"]}</b></font>', hotel["address"]]
-    facts = [
-        ("Reçu le", date(content["received_on"])),
-        ("Fournisseur", content["supplier"]),
-        ("Commande", content["order"]),
-        ("Bon de livraison", content["delivery_note"]),
-        ("Validé par", content["validated_by"]),
-        ("Surplus accepté", content["excess_reason"]),
-        ("Contrepassé", content["reversal_reason"]),
-    ]
     story = [
         *masthead([Paragraph("<br/>".join(v for v in sender if v), body)], letterhead.get("logo")),
         Spacer(1, 6 * mm),
         Paragraph(
-            f'<font color="{colour.hexval()}" size="16"><b>Bon de réception {reference}</b></font>',
+            f'<font color="{colour.hexval()}" size="16"><b>{title} {reference}</b></font>',
             body,
         ),
         Spacer(1, 2 * mm),
@@ -260,29 +316,24 @@ def render_receipt(content: dict, letterhead: dict, *, mention="") -> bytes:
         Spacer(1, 4 * mm),
     ]
     white = small.clone("white", textColor=colors.white)
-    heads = ["Désignation", "Unité", "Livré", "Refusé", "Accepté", "Dépôt"]
-    rows = [[Paragraph(f"<b>{head}</b>", white) for head in heads]]
+    names = ["Désignation", "Unité", *heads, "Dépôt"]
+    rows = [[Paragraph(f"<b>{name}</b>", white) for name in names]]
     for line in content["lines"]:
         details = [
             f"Lot {line['lot']}" if line["lot"] else "",
-            f"Périme le {date(line['expires_on'])}" if line["expires_on"] else "",
-            f"{_quantity(line['temperature'])} °C" if line["temperature"] else "",
-            f"Refus : {REFUSALS[line['reason']]}" if line["reason"] else "",
+            f"Périme le {_date(line['expires_on'])}" if line["expires_on"] else "",
+            f"{_quantity(line['temperature'])} °C" if line.get("temperature") else "",
+            f"{about} : {REFUSALS[line['reason']]}" if line["reason"] else "",
         ]
-        label = "<br/>".join([line["label"], *(v for v in details if v)])
         rows.append(
             [
-                Paragraph(label, small),
+                Paragraph("<br/>".join([line["label"], *(v for v in details if v)]), small),
                 Paragraph(_unit(line["unit"], "fr"), small),
-                # Pas encore compté : une case à remplir à la main.
-                *(
-                    Paragraph("" if line[key] is None else _quantity(line[key]), figure)
-                    for key in ("delivered", "refused", "accepted")
-                ),
+                *(Paragraph(value, figure) for value in cells(line)),
                 Paragraph(line["warehouse"], small),
             ]
         )
-    table = Table(rows, colWidths=[w * mm for w in RECEIPT_WIDTHS], repeatRows=1)
+    table = Table(rows, colWidths=[w * mm for w in widths], repeatRows=1)
     table.setStyle(
         TableStyle(
             [
@@ -293,7 +344,7 @@ def render_receipt(content: dict, letterhead: dict, *, mention="") -> bytes:
         )
     )
     signatures = Table(
-        [[Paragraph("Le livreur", small), Paragraph("Le réceptionnaire", small)]],
+        [[Paragraph(name, small) for name in signers]],
         colWidths=[87 * mm, 87 * mm],
         rowHeights=[24 * mm],
     )
@@ -307,9 +358,4 @@ def render_receipt(content: dict, letterhead: dict, *, mention="") -> bytes:
         )
     )
     story += [table, Spacer(1, 8 * mm), signatures]
-    return _build(
-        story,
-        title=f"Bon de réception {content['number']}".strip(),
-        foot=reference,
-        word=RECEIPT_MENTIONS.get(mention, ""),
-    )
+    return _build(story, title=f"{title} {content['number']}".strip(), foot=reference, word=word)

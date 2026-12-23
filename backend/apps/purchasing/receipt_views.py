@@ -20,6 +20,7 @@ from .models import (
     PurchaseOrderVersion,
     PurchaseReceipt,
     PurchaseReceiptLine,
+    PurchaseReturn,
 )
 from .order_views import (
     DeliveryPlaceSerializer,
@@ -29,7 +30,7 @@ from .order_views import (
     decimals,
 )
 from .order_views import PurchaseVersionInput as VersionInput
-from .services import papers, progress, receipts
+from .services import papers, progress, receipts, returns
 from .views import EXTENSIONS, FigureField, flag, headers, names, valid
 
 ZERO = Decimal(0)
@@ -206,6 +207,13 @@ class SameNoteSerializer(serializers.Serializer):
     received_on = serializers.DateField()
 
 
+class ReceiptReturnSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.CharField()
+    status = serializers.ChoiceField(choices=PurchaseReturn.Status.choices)
+    returned_on = serializers.DateField()
+
+
 class PurchaseReceiptSerializer(ReceiptRowSerializer):
     supplier_blocked = serializers.SerializerMethodField()
     photo_type = serializers.CharField(source="photo.content_type", default="")
@@ -220,6 +228,8 @@ class PurchaseReceiptSerializer(ReceiptRowSerializer):
     blind = serializers.SerializerMethodField()
     lines = serializers.SerializerMethodField()
     same_note = serializers.SerializerMethodField()
+    returns = serializers.SerializerMethodField()
+    returnable = serializers.SerializerMethodField()
     # Vides une fois la réception validée.
     order_lines = serializers.SerializerMethodField()
     warehouses = serializers.SerializerMethodField()
@@ -252,6 +262,14 @@ class PurchaseReceiptSerializer(ReceiptRowSerializer):
         if receipt.status != STATUSES.CHECKING:
             return []
         return SameNoteSerializer(receipts.duplicates(receipt), many=True).data
+
+    @extend_schema_field(ReceiptReturnSerializer(many=True))
+    def get_returns(self, receipt):
+        rows = receipt.returns.order_by("returned_on", "created_at")
+        return ReceiptReturnSerializer(rows, many=True).data
+
+    def get_returnable(self, receipt) -> bool:
+        return returns.returnable(receipt)
 
     @extend_schema_field(ReceivableLineSerializer(many=True))
     def get_order_lines(self, receipt):

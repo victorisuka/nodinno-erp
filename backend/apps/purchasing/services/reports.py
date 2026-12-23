@@ -24,10 +24,13 @@ from ..models import (
     PurchaseOrderVersion,
     PurchaseReceipt,
     PurchaseReceiptLine,
+    PurchaseReturn,
+    PurchaseReturnLine,
 )
-from . import invoice_facts, order_facts, orders, progress, receipts
+from . import credit_facts, invoice_facts, order_facts, orders, progress, receipts
 
 Receipt, Order = PurchaseReceipt.Status, PurchaseOrder.Status
+Return = PurchaseReturn.Status
 ZERO, CENT, FINE = Decimal(0), Decimal("0.01"), Decimal("0.000001")
 TENTH, HUNDRED = Decimal("0.1"), Decimal(100)
 REFUSED, MISSING, EXCESS = "refuse", "manquant", "surplus"
@@ -57,8 +60,9 @@ def _lines():
 
 
 def _purchases(place, start, end) -> list[tuple]:
-    """[(ligne, +1 ou -1)] : une entrée compte à sa livraison, sa contrepassation au jour où elle
-    est faite. Un mois passé garde ainsi ses chiffres (RG-SUI-04)."""
+    """[(ligne de réception, quantité, valeur)] : une entrée compte à sa livraison, un retour au
+    jour où il part, une contrepassation au jour où elle est faite. Un mois passé garde ainsi ses
+    chiffres (RG-SUI-04)."""
     rows = _lines().filter(receipt__establishment=place)
     entered = rows.filter(
         receipt__status__in=(Receipt.VALIDATED, Receipt.REVERSED),
@@ -68,11 +72,35 @@ def _purchases(place, start, end) -> list[tuple]:
     undone = rows.filter(
         receipt__status=Receipt.REVERSED, receipt__reversed_at__range=_moments(start, end)
     )
-    return [(line, 1) for line in spreadsheet.limited(entered)] + [
-        (line, -1)
+    found = [_worth(line, line, 1) for line in spreadsheet.limited(entered)] + [
+        _worth(line, line, -1)
         for line in spreadsheet.limited(undone)
         if start <= sequences.operating_date(place, line.receipt.reversed_at) <= end
     ]
+    rows = PurchaseReturnLine.objects.filter(
+        purchase_return__establishment=place,
+        purchase_return__status__in=(Return.VALIDATED, Return.REVERSED),
+    ).select_related(
+        "purchase_return", "receipt_line__stock_item", "receipt_line__receipt__order__supplier"
+    )
+    gone = rows.filter(
+        purchase_return__returned_on__gte=start, purchase_return__returned_on__lte=end
+    )
+    back = rows.filter(
+        purchase_return__status=Return.REVERSED,
+        purchase_return__reversed_at__range=_moments(start, end),
+    )
+    found += [_worth(line.receipt_line, line, -1) for line in spreadsheet.limited(gone)]
+    return found + [
+        _worth(line.receipt_line, line, 1)
+        for line in spreadsheet.limited(back)
+        if start <= sequences.operating_date(place, line.purchase_return.reversed_at) <= end
+    ]
+
+
+def _worth(source, line, sign) -> tuple:
+    quantity = line.accepted if line is source else line.quantity
+    return source, sign * quantity * line.factor, sign * (line.value or ZERO)
 
 
 def _departments(lines) -> dict:
@@ -87,11 +115,11 @@ def _departments(lines) -> dict:
 
 def _spent(place, start, end) -> dict:
     rows = _purchases(place, start, end)
-    services = _departments([line for line, _ in rows])
+    services = _departments([line for line, *_ in rows])
     groups = {name: defaultdict(Decimal) for name in ("suppliers", "families", "departments")}
     items, total = {}, ZERO
-    for line, sign in rows:
-        value, item = sign * (line.value or ZERO), line.stock_item
+    for line, quantity, value in rows:
+        item = line.stock_item
         total += value
         supplier = line.receipt.order.supplier
         groups["suppliers"][(supplier.pk, supplier.name)] += value
@@ -112,7 +140,7 @@ def _spent(place, start, end) -> dict:
                 "value": ZERO,
             },
         )
-        row["quantity"] += sign * line.accepted * line.factor
+        row["quantity"] += quantity
         row["value"] += value
     shown = {
         name: [
@@ -363,8 +391,9 @@ def _compared(rows) -> list[dict]:
 # Fournisseurs.
 
 
-def _performance(place, start, end) -> list[dict]:
-    """Ponctualité et conformité (10.3) ; vides quand il n'y a rien à mesurer."""
+def _performance(place, start, end, credits) -> list[dict]:
+    """Ponctualité et conformité (10.3) ; vides quand il n'y a rien à mesurer. Les avoirs sont
+    ceux qu'on attend aujourd'hui."""
     found = {}
 
     def of(supplier):
@@ -388,11 +417,29 @@ def _performance(place, start, end) -> list[dict]:
         row["delivered"] += line.delivered * price
         row["accepted"] += line.accepted * price
         row["deliveries"].add(line.receipt_id)
+    waiting = defaultdict(list)
+    for row in credits:
+        waiting[(row["supplier_id"], row["supplier"])].append(row["days"])
+    for pk, name in waiting:
+        found.setdefault(
+            pk,
+            {
+                "id": pk,
+                "name": name,
+                "due": 0,
+                "on_time": 0,
+                "delivered": ZERO,
+                "accepted": ZERO,
+                "deliveries": set(),
+            },
+        )
     return sorted(
         (
             {
                 "id": row["id"],
                 "name": row["name"],
+                "credits": len(waiting.get((row["id"], row["name"]), [])),
+                "credit_days": max(waiting.get((row["id"], row["name"]), []), default=None),
                 "deliveries": len(row["deliveries"]),
                 "due": row["due"],
                 "on_time": row["on_time"],
@@ -540,6 +587,7 @@ def _split(rows) -> set:
 
 def of_period(establishment_id, *, start, end) -> dict:
     place = Establishment.objects.get(pk=establishment_id)
+    credits = credit_facts.expected(place)
     return {
         "establishment": place.name,
         "currency": place.main_currency,
@@ -552,8 +600,9 @@ def of_period(establishment_id, *, start, end) -> dict:
         "not_invoiced": invoice_facts.not_invoiced(place, min(end, movements.day_of(place.pk))),
         "variances": invoice_facts.variances(place, start, end),
         "schedule": invoice_facts.schedule(place),
+        "credits": credits,
         "prices": _changes(place, start, end),
-        "suppliers": _performance(place, start, end),
+        "suppliers": _performance(place, start, end, credits),
         "approvals": _approvals(place, start, end),
     }
 
@@ -719,6 +768,21 @@ def workbook(establishment_id, content) -> dict:
             content["schedule"]["rows"],
         ),
         table(
+            "Avoirs attendus",
+            [
+                ("Depuis le", DATE, field("since")),
+                ("Fournisseur", TEXT, field("supplier")),
+                ("Facture", TEXT, field("invoice_number")),
+                ("Origine", TEXT, lambda row: row["return_number"] or "Écart de facture"),
+                ("Attendu", MONEY, field("amount")),
+                ("Reçu", MONEY, field("received")),
+                ("Reste", MONEY, field("left")),
+                ("Devise", TEXT, field("currency")),
+                ("Jours", NUMBER, field("days")),
+            ],
+            content["credits"],
+        ),
+        table(
             "Évolution des prix",
             [
                 ("Code", TEXT, field("code")),
@@ -742,6 +806,8 @@ def workbook(establishment_id, content) -> dict:
                 ("Complètes à temps", NUMBER, field("on_time")),
                 ("Ponctualité", PERCENT, lambda row: _share(row["punctuality"])),
                 ("Conformité", PERCENT, lambda row: _share(row["conformity"])),
+                ("Avoirs attendus", NUMBER, field("credits")),
+                ("Plus ancien (jours)", NUMBER, field("credit_days")),
             ],
             content["suppliers"],
         ),

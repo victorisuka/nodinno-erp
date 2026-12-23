@@ -1,11 +1,11 @@
 """Suivi des commandes : ce qu'on attend, ce qui est en retard, ce qui bloque (EF-PUR-06)."""
 
-from apps.core.models import Approval, Membership
+from apps.core.models import Approval, Establishment, Membership
 from apps.core.services import approvals, notifications
 from apps.inventory.services import movements
 
 from ..models import PurchaseOrder, PurchaseOrderSending
-from . import invoice_facts, orders, progress, receipts, requests
+from . import credit_facts, invoice_facts, orders, progress, receipts, requests
 
 Status = PurchaseOrder.Status
 
@@ -104,6 +104,7 @@ def board(establishment_id) -> dict:
         "to_send": [row for order, row in rows if order.status == Status.APPROVED],
         # Sans date promise ni prévue, aucun retard ne se verra.
         "invoices": invoice_facts.in_gap(establishment_id),
+        "credits": credit_facts.expected(Establishment.objects.get(pk=establishment_id)),
         "undated": [row for _, row in rows if row["due"] is None],
     }
 

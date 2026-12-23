@@ -307,8 +307,55 @@ def receive(
         return written
 
 
+def send_back(
+    *, establishment_id, source_type, source_id, lines, business_date, reference=""
+) -> list[StockMovement]:
+    """Rend une partie d'une entrée, à son coût : la valeur du stock revient à ce qu'elle était.
+
+    `lines` : [{"entry", "warehouse", "quantity", "reason"}] ; `entry` : le mouvement d'entrée.
+    Jamais plus que ce que le dépôt contient, même là où le stock peut passer sous zéro.
+    """
+    with transaction.atomic():
+        locked = _locked({str(row["entry"].item_id) for row in lines})
+        before = {pk: items.total(item) for pk, item in locked.items()}
+        book = Book(
+            establishment_id,
+            Kind.ENTRY,
+            {
+                "reference": reference,
+                "business_date": business_date,
+                "operation_id": source_id,
+                "created_by_id": current().user_id,
+                "source_type": source_type,
+                "source_id": source_id,
+            },
+        )
+        book.negative, written = False, []
+        for position, row in enumerate(lines):
+            entry, place = row["entry"], row["warehouse"]
+            warehouses.known(establishment_id, place.pk)
+            item = locked[str(entry.item_id)]
+            written.append(
+                book.write(
+                    item,
+                    place,
+                    -row["quantity"],
+                    cost=entry.unit_cost,
+                    revalue=True,
+                    first=batches.same(entry, place, row["quantity"]),
+                    position=position,
+                    reason=row["reason"],
+                )
+            )
+        for pk, item in locked.items():
+            _warn(item, before[pk])
+        events.emit("stock.changed")
+        return written
+
+
 def withdraw(*, establishment_id, source_type, source_id, reason) -> list[StockMovement]:
-    """Annule l'entrée d'une source : même quantité, même coût, mêmes lots."""
+    """Annule l'entrée d'une source, ou ce qui en avait été rendu : même quantité, même coût,
+    mêmes lots."""
     with transaction.atomic():
         rows = StockMovement.objects.filter(
             establishment_id=establishment_id,
@@ -329,19 +376,22 @@ def withdraw(*, establishment_id, source_type, source_id, reason) -> list[StockM
                 "source_id": source_id,
             },
         )
-        written = [
-            book.write(
-                locked[str(row.item_id)],
-                row.warehouse,
-                -row.quantity,
-                cost=row.unit_cost,
-                revalue=True,
-                first=[(pk, quantity) for *_, quantity, pk in batches.details(row)],
-                reference=row.reference,
-                reverses=row,
+        written = []
+        for row in rows.order_by("position"):
+            lots = batches.details(row)
+            written.append(
+                book.write(
+                    locked[str(row.item_id)],
+                    row.warehouse,
+                    -row.quantity,
+                    cost=row.unit_cost,
+                    revalue=True,
+                    first=[(pk, quantity) for *_, quantity, pk in lots],
+                    dated=[lot[:3] for lot in lots],
+                    reference=row.reference,
+                    reverses=row,
+                )
             )
-            for row in rows.order_by("position")
-        ]
         for pk, item in locked.items():
             _warn(item, before[pk])
         if written:

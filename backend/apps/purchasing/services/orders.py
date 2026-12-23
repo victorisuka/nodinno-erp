@@ -732,6 +732,10 @@ def _finish(order, status, reason, event) -> None:
     before = order.status
     version = current_of(order) or order.versions.order_by("-number").first()
     order.status, order.closing_reason = status, reason
+    if status == Status.CLOSED:
+        from . import returns
+
+        returns.no_longer_replaced(order)
     _touch(order)
     audit.record(
         f"purchase_order.{event}",

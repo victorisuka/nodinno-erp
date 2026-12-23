@@ -19,13 +19,14 @@ from apps.socle.models import Currency
 
 from .models import (
     ListStatus,
+    PurchaseCreditNote,
     PurchaseInvoice,
     PurchaseInvoiceLine,
     PurchaseOrderFee,
     PurchaseTax,
 )
 from .order_views import OrderReasonInput, PurchaseTaxSerializer, PurchaseVersionInput
-from .services import invoice_facts, invoices, papers
+from .services import credit_facts, invoice_facts, invoices, papers
 from .views import EXTENSIONS, MONEY, FigureField, PurchasingView, flag, headers, names, valid
 
 Status = PurchaseInvoice.Status
@@ -162,7 +163,9 @@ class SupplierInvoiceRowSerializer(serializers.Serializer):
     overdue = serializers.SerializerMethodField()
     currency = serializers.CharField()
     total = serializers.DecimalField(**MONEY)
-    disputed = serializers.DecimalField(**MONEY, help_text="Avoir attendu, déduit du paiement")
+    disputed = serializers.DecimalField(**MONEY, help_text="Écarts pour lesquels un avoir est dû")
+    # Avoirs attendus et pas encore reçus, retours compris : déduits du paiement.
+    awaited = serializers.SerializerMethodField()
     payable = serializers.SerializerMethodField()
     # Le rapprochement est fait ; un responsable doit accepter un écart.
     matched = serializers.SerializerMethodField()
@@ -173,7 +176,16 @@ class SupplierInvoiceRowSerializer(serializers.Serializer):
 
     @extend_schema_field(serializers.DecimalField(**MONEY))
     def get_payable(self, invoice):
-        return f"{invoice.total - invoice.disputed:.2f}"
+        """Ce qui reste à payer ; une fois réglée, ce qui l'a été."""
+        if invoice.paid_amount is not None:
+            return f"{invoice.paid_amount:.2f}"
+        if invoice.status not in PurchaseInvoice.SETTLED:
+            return f"{invoice.total:.2f}"
+        return f"{self.context['balances'][invoice.pk].due:.2f}"
+
+    @extend_schema_field(serializers.DecimalField(**MONEY))
+    def get_awaited(self, invoice):
+        return f"{self.context['balances'][invoice.pk].awaited:.2f}"
 
     def get_matched(self, invoice) -> bool:
         return invoice.matched_at is not None
@@ -182,7 +194,29 @@ class SupplierInvoiceRowSerializer(serializers.Serializer):
         return invoice.asked_at is not None
 
 
+class InvoiceExpectedCreditSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(choices=PurchaseCreditNote.Kind.choices)
+    return_id = serializers.UUIDField(source="source.pk", default=None, allow_null=True)
+    return_number = serializers.CharField(source="source.number", default="")
+    amount = serializers.DecimalField(**MONEY)
+    received = serializers.DecimalField(**MONEY)
+    left = serializers.DecimalField(**MONEY)
+
+
+class InvoiceCreditNoteSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    supplier_number = serializers.CharField()
+    credited_on = serializers.DateField()
+    status = serializers.ChoiceField(choices=PurchaseCreditNote.Status.choices)
+    total = serializers.DecimalField(**MONEY)
+
+
 class SupplierInvoiceSerializer(SupplierInvoiceRowSerializer):
+    # Avoirs attendus, reçus, et ce que le fournisseur doit rendre si tout est déjà réglé.
+    expected_credits = serializers.SerializerMethodField()
+    credit_notes = serializers.SerializerMethodField()
+    credited = serializers.SerializerMethodField(help_text="Avoirs contrôlés")
+    refund = serializers.SerializerMethodField(help_text="Crédit chez le fournisseur")
     total_tax = serializers.DecimalField(**MONEY)
     note = serializers.CharField()
     file_type = serializers.CharField(source="file.content_type", default="")
@@ -208,6 +242,24 @@ class SupplierInvoiceSerializer(SupplierInvoiceRowSerializer):
     )
     written = serializers.SerializerMethodField()
     lines = serializers.SerializerMethodField()
+
+    @extend_schema_field(InvoiceExpectedCreditSerializer(many=True))
+    def get_expected_credits(self, invoice):
+        rows = self.context["balances"][invoice.pk].expected
+        return InvoiceExpectedCreditSerializer(rows, many=True).data
+
+    @extend_schema_field(InvoiceCreditNoteSerializer(many=True))
+    def get_credit_notes(self, invoice):
+        rows = invoice.credit_notes.order_by("credited_on", "created_at")
+        return InvoiceCreditNoteSerializer(rows, many=True).data
+
+    @extend_schema_field(serializers.DecimalField(**MONEY))
+    def get_credited(self, invoice):
+        return f"{self.context['balances'][invoice.pk].credited:.2f}"
+
+    @extend_schema_field(serializers.DecimalField(**MONEY))
+    def get_refund(self, invoice):
+        return f"{self.context['balances'][invoice.pk].refund:.2f}"
 
     def _name(self, pk) -> str:
         return self.context["names"].get(pk, "")
@@ -332,6 +384,7 @@ class InvoiceView(PurchasingView):
         known, _ = invoice_facts.version_lines(orders)
         people = ("created_by_id", "approved_by_id", "variance_by_id", "rejected_by_id")
         context = {
+            "balances": credit_facts.balances([row]),
             "today": movements.day_of(self.establishment_id),
             "names": names([row], *people),
             "can_accept": self.rights.has(invoices.ACCEPT, self.establishment_id)
@@ -425,7 +478,11 @@ class InvoiceListView(InvoiceView):
             rows.select_related("supplier").order_by(*by, "-created_at", "pk"), request, view=self
         )
         return pages.get_paginated_response(
-            SupplierInvoiceRowSerializer(page, many=True, context={"today": today}).data
+            SupplierInvoiceRowSerializer(
+                page,
+                many=True,
+                context={"today": today, "balances": credit_facts.balances(page)},
+            ).data
         )
 
     @extend_schema(request=SupplierInvoiceInput, responses={201: SupplierInvoiceSerializer})

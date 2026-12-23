@@ -415,6 +415,7 @@ _DIRECTOR = [
     "goods_receipt.create",
     "goods_receipt.reverse",
     "goods_receipt.exceed",
+    "supplier_return.create",
     "supplier_invoice.view",
     ("supplier_invoice.accept_variance", NEEDS_APPROVAL),
     "supplier.create",
@@ -456,8 +457,9 @@ _DIRECTOR = [
 # 34 : réceptions (Directeur, Magasinier ; lecture pour l'Acheteur et le Comptable) ;
 # 35 : achat direct (Directeur, Acheteur) ; 36 : rapports d'achat (Directeur, Comptable) ;
 # 37 : demandes d'achat (services, Magasinier, Acheteur ; validation par le Directeur) ;
-# 38 : factures fournisseurs (Comptable ; écarts acceptés par le Directeur, dans son plafond).
-TEMPLATE_VERSION = 38
+# 38 : factures fournisseurs (Comptable ; écarts acceptés par le Directeur, dans son plafond) ;
+# 39 : retours fournisseurs (Directeur, Magasinier ; lecture pour l'Acheteur et le Comptable).
+TEMPLATE_VERSION = 39
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -517,6 +519,7 @@ TEMPLATES = {
             "purchase_order.view",
             "purchase_report.view",
             "goods_receipt.view",
+            "supplier_return.view",
             "agency.manage",
             "reminder.send",
             "invoice.create",
@@ -548,6 +551,7 @@ TEMPLATES = {
             "purchase_order.edit",
             "purchase_order.cancel",
             "goods_receipt.create",
+            "supplier_return.create",
             "supplier.view",
             "supplier_price.view",
             "work_order.create",
@@ -566,6 +570,7 @@ TEMPLATES = {
             "purchase_order.close",
             "purchase_order.buy_direct",
             "goods_receipt.view",
+            "supplier_return.view",
             "supplier.create",
             "supplier.edit",
             "supplier_price.edit",

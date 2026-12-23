@@ -6,19 +6,51 @@ Une ligne garde sa clé d'une version à l'autre (15.2) : les réceptions s'addi
 from decimal import Decimal
 
 from django.db.models import F, Sum
+from django.db.models.functions import Coalesce
 
 from apps.core.errors_identity import Refused
 from apps.inventory.services.units import PRECISION
 
-from ..models import PurchaseOrder, PurchaseOrderVersion, PurchaseReceipt, PurchaseReceiptLine
+from ..models import (
+    PurchaseOrder,
+    PurchaseOrderVersion,
+    PurchaseReceipt,
+    PurchaseReceiptLine,
+    PurchaseReturn,
+    PurchaseReturnLine,
+)
 
 ZERO = Decimal(0)
 NONE, PARTIAL, COMPLETE = "aucune", "partielle", "complete"
 STATES = (NONE, PARTIAL, COMPLETE)
 
 
+def returned(**where) -> list[PurchaseReturnLine]:
+    """Lignes rendues ; `gone` : leur quantité en unité de stock, sans la part qui attend un avoir.
+    Celle-ci reste facturée, et n'est plus à livrer."""
+    rows = list(
+        PurchaseReturnLine.objects.filter(**where)
+        .select_related("receipt_line__receipt", "purchase_return")
+        .annotate(credited=Coalesce(Sum("credits__quantity"), ZERO))
+    )
+    for row in rows:
+        row.gone = (row.quantity * row.factor).quantize(PRECISION) - row.credited
+    return rows
+
+
+def replaced(order_ids) -> list[PurchaseReturnLine]:
+    """Rendu contre un remplacement : à livrer de nouveau."""
+    return returned(
+        purchase_return__receipt__order__in=order_ids,
+        purchase_return__status=PurchaseReturn.Status.VALIDATED,
+        purchase_return__outcome=PurchaseReturn.Outcome.REPLACEMENT,
+    )
+
+
 def accepted(order_ids) -> dict:
-    """{(commande, clé de ligne): quantité acceptée}, sans les réceptions contrepassées."""
+    """{(commande, clé de ligne): quantité acceptée}, sans les réceptions contrepassées ni ce qui
+    doit être remplacé."""
+    order_ids = list(order_ids)
     rows = (
         PurchaseReceiptLine.objects.filter(
             receipt__order__in=order_ids, receipt__status=PurchaseReceipt.Status.VALIDATED
@@ -26,9 +58,12 @@ def accepted(order_ids) -> dict:
         .values("receipt__order_id", "line_key")
         .annotate(n=Sum(F("accepted") * F("factor")))
     )
-    return {
+    found = {
         (row["receipt__order_id"], row["line_key"]): row["n"].quantize(PRECISION) for row in rows
     }
+    for row in replaced(order_ids):
+        found[(row.receipt_line.receipt.order_id, row.receipt_line.line_key)] -= row.gone
+    return found
 
 
 def ordered(line) -> Decimal:

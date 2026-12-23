@@ -111,6 +111,16 @@ def details(movement) -> list[tuple]:
     return [(r.batch.lot, r.batch.expires_on, abs(r.quantity), r.batch_id) for r in rows]
 
 
+def same(entry, warehouse, quantity) -> list[tuple]:
+    """Les lots rangés par cette entrée, là où ils sont maintenant : un transfert les a suivis."""
+    found = []
+    for lot, expires_on, *_ in details(entry):
+        batch = _present(entry.item, warehouse).filter(lot=lot, expires_on=expires_on).first()
+        if batch:
+            found.append((batch.pk, quantity))
+    return found
+
+
 def given_back(past, item, warehouse, quantity) -> list[tuple]:
     """Lots qu'une source avait pris, pour les lui rendre : la date la plus lointaine d'abord."""
     rows = (

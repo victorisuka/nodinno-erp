@@ -79,6 +79,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0066](decisions/0066-suivi-et-rapports-d-achat.md) | Suivi et rapports d'achat | Retard dès le lendemain, acheteur prévenu une fois, relance préremplie ; achats lus dans les réceptions, contrepassation comptée à son jour ; ponctualité sur la première date, conformité en valeur ; prix comparés par unité de stock au taux de l'achat |
 | [0067](decisions/0067-demandes-d-achat.md) | Demandes d'achat | Un droit simple, jamais sa propre demande ; quantité réduite sans effacer la demande ; une commande par fournisseur et dépôt, arrondi annoncé ; avancement calculé depuis les commandes et réceptions ; demande obligatoire en option |
 | [0068](decisions/0068-factures-fournisseurs.md) | Factures fournisseurs | Comparées par ligne de commande, livraisons confondues ; ce qui n'est pas reçu ou pas commandé attend un avoir ; écart de prix accepté par une autre personne, dans son plafond ; bonne à payer, elle est figée ; règlement noté pour information ; achat direct hors facture |
+| [0069](decisions/0069-retours-avoirs.md) | Retours et avoirs fournisseurs | Un retour part d'une réception et sort le stock au coût d'entrée ; seule la part déjà facturée attend un avoir ; un remplacement rouvre la commande ; un avoir ne compte qu'une fois contrôlé |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

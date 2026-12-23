@@ -10,7 +10,12 @@ from apps.core.models import Approval
 from apps.inventory.models import StockItem, Unit
 from apps.inventory.services import movements
 
-from .models import PurchaseInvoiceLine, PurchaseOrderSending, PurchaseReceiptLine
+from .models import (
+    PurchaseCreditNote,
+    PurchaseInvoiceLine,
+    PurchaseOrderSending,
+    PurchaseReceiptLine,
+)
 from .services import follow, progress, reports
 from .views import FigureField, PurchasingView, headers
 
@@ -66,6 +71,39 @@ class InvoiceInGapSerializer(serializers.Serializer):
         return f"{row['amount']:.2f}" if self.context["priced"] else None
 
 
+class ExpectedCreditSerializer(serializers.Serializer):
+    """Avoir attendu et pas encore reçu (9.2)."""
+
+    invoice_id = serializers.UUIDField()
+    invoice_number = serializers.CharField()
+    supplier_id = serializers.UUIDField()
+    supplier = serializers.CharField()
+    kind = serializers.ChoiceField(choices=PurchaseCreditNote.Kind.choices)
+    return_id = serializers.UUIDField(allow_null=True)
+    return_number = serializers.CharField()
+    since = serializers.DateField()
+    days = serializers.IntegerField()
+    amount = serializers.SerializerMethodField(help_text="Taxes comprises")
+    received = serializers.SerializerMethodField()
+    left = serializers.SerializerMethodField()
+    currency = serializers.CharField()
+
+    def _shown(self, value):
+        return f"{value:.2f}" if self.context.get("priced", True) else None
+
+    @extend_schema_field(serializers.DecimalField(max_digits=18, decimal_places=2, allow_null=True))
+    def get_amount(self, row):
+        return self._shown(row["amount"])
+
+    @extend_schema_field(serializers.DecimalField(max_digits=18, decimal_places=2, allow_null=True))
+    def get_received(self, row):
+        return self._shown(row["received"])
+
+    @extend_schema_field(serializers.DecimalField(max_digits=18, decimal_places=2, allow_null=True))
+    def get_left(self, row):
+        return self._shown(row["left"])
+
+
 class PurchaseBoardSerializer(serializers.Serializer):
     day = serializers.DateField()
     today = ExpectedOrderSerializer(many=True)
@@ -76,6 +114,7 @@ class PurchaseBoardSerializer(serializers.Serializer):
     to_send = ExpectedOrderSerializer(many=True)
     undated = ExpectedOrderSerializer(many=True)
     invoices = InvoiceInGapSerializer(many=True)
+    credits = ExpectedCreditSerializer(many=True)
 
 
 @headers
@@ -221,6 +260,8 @@ class SupplierPerformanceSerializer(serializers.Serializer):
     on_time = serializers.IntegerField()
     punctuality = RateField(allow_null=True)
     conformity = RateField(allow_null=True)
+    credits = serializers.IntegerField(help_text="Avoirs attendus aujourd'hui")
+    credit_days = serializers.IntegerField(allow_null=True, help_text="Âge du plus ancien")
 
 
 class ApprovalRowSerializer(serializers.Serializer):
@@ -264,6 +305,7 @@ class PurchaseReportSerializer(serializers.Serializer):
     not_invoiced = NotInvoicedSerializer(many=True)
     variances = InvoiceVarianceSerializer(many=True)
     schedule = PaymentScheduleSerializer()
+    credits = ExpectedCreditSerializer(many=True)
     prices = PriceChangeSerializer(many=True)
     suppliers = SupplierPerformanceSerializer(many=True)
     approvals = ApprovalReportSerializer()

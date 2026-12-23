@@ -62,7 +62,7 @@ export function InvoicesPage() {
             </div>
             <p className="text-right tabular-nums">
               <strong>{amount(row.total, row.currency)}</strong>
-              {Number(row.disputed) > 0 && <span className="block text-sm text-neutral-600">{t('purchasing.invoices.payable', { value: amount(row.payable, row.currency) })}</span>}
+              {row.payable !== row.total && <span className="block text-sm text-neutral-600">{t(row.status === 'payee' ? 'purchasing.invoices.paid' : 'purchasing.invoices.payable', { value: amount(row.payable, row.currency) })}</span>}
             </p>
           </li>
         ))}

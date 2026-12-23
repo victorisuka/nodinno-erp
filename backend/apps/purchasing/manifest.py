@@ -36,10 +36,15 @@ def discard(establishment_id):
 
 
 def blockers(establishment_id):
-    """Une commande pas encore soldée ou une facture à contrôler empêche la désactivation (11.3)."""
-    from .services import invoices, orders
+    """Une commande pas encore soldée, un retour à valider ou une facture à contrôler empêche la
+    désactivation (11.3)."""
+    from .services import invoices, orders, returns
 
-    return [*orders.pending(establishment_id), *invoices.pending(establishment_id)]
+    return [
+        *orders.pending(establishment_id),
+        *returns.pending(establishment_id),
+        *invoices.pending(establishment_id),
+    ]
 
 
 def decided(approval):
@@ -95,6 +100,8 @@ MANIFEST = Manifest(
             ("accept_variance",),
             ("accept_variance",),
         ),
+        # Lot A-L8 : marchandise rendue. Un avoir reçu suit les droits des factures.
+        *declare(PURCHASING, ESTABLISHMENT, "supplier_return", "view create"),
         # Lot A-L5 : montants, prix et fournisseurs comparés.
         *declare(PURCHASING, ESTABLISHMENT, "purchase_report", "view"),
     ),
@@ -230,6 +237,9 @@ MANIFEST = Manifest(
         SequenceType(
             "goods_receipt", PURCHASING, "sequences.goodsReceipt", "BR-{ETB}-{YYYY}-{N}", 6
         ),
+        SequenceType(
+            "supplier_return", PURCHASING, "sequences.supplierReturn", "RF-{ETB}-{YYYY}-{N}", 6
+        ),
     ),
     menus=(
         Menu("menu.purchasing.board", "/suivi-achats", "purchase_order.view", 8),
@@ -237,6 +247,7 @@ MANIFEST = Manifest(
         Menu("menu.purchasing.orders", "/commandes-achat", "purchase_order.view", 9),
         Menu("menu.purchasing.receipts", "/receptions", "goods_receipt.view", 10),
         Menu("menu.purchasing.invoices", "/factures-fournisseurs", "supplier_invoice.view", 10),
+        Menu("menu.purchasing.returns", "/retours-fournisseurs", "supplier_return.view", 10),
         Menu("menu.purchasing.suppliers", "/fournisseurs", "supplier.view", 10),
         Menu("menu.purchasing.items", "/prix-fournisseurs", "supplier_price.view", 11),
         Menu("menu.approvals.inbox", "/a-approuver", "purchase_order.approve", 12),

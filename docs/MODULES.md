@@ -237,10 +237,10 @@ En direct : `stock.changed`. Notifications : `stock.low`, `stock.missing`, `stoc
 Permissions : `stock_item.view/edit`, `stock_movement.create`, `warehouse.manage`, `stock_count.validate`, `stock_report.view`. Paramètres : `inventory.allow_negative` (non par défaut), `inventory.expiry_alert_days` (7). Écrans : `/stock`, `/mouvements-stock`, `/peremptions`, `/inventaires`, `/inventaires/:id`, `/rapports-de-stock`, `/depots`.
 Reste à faire : transfert entre établissements, code-barres, inventaire lot par lot.
 
-## Achats (`apps/purchasing`) — en cours (A-L1 à A-L7 et A-L9 livrés)
+## Achats (`apps/purchasing`) — A-L1 à A-L9 livrés
 
 Module « Achats », suggéré aux restaurants ; exige le Stock et active le Socle, dont il lit les devises. Routes sous
-`/api/v1/purchasing/` (décisions 0059 à 0062 et 0064 à 0068).
+`/api/v1/purchasing/` (décisions 0059 à 0062 et 0064 à 0069).
 
 | Lot | Contenu | État |
 |---|---|---|
@@ -253,7 +253,7 @@ Module « Achats », suggéré aux restaurants ; exige le Stock et active le Soc
 | A-L5 | Suivi, relances, historique des prix et rapports (décision 0066) | Livré |
 | A-L6 | Demandes d'achat et regroupement en commandes (décision 0067) | Livré |
 | A-L7 | Factures fournisseurs, rapprochement, échéancier (décision 0068) | Livré |
-| A-L8 | Retours et avoirs | À faire |
+| A-L8 | Retours, remplacements et avoirs (décision 0069) | Livré |
 
 Services : `services/suppliers.py` (`create`, `update`, `set_open`, `available`, `block`, `merge`, `resolve`, `MERGE_HANDLERS`),
 `services/bank.py` (`propose`, `decide`, `reveal`), `services/papers.py` (`add`, `remove`, `remind`),
@@ -279,6 +279,12 @@ dernière avec plafond). Paramètres : `purchasing.invoice_tolerance_percent` (2
 `purchasing.invoice_auto_approve` (non). Événement : `purchasing.supplier_invoice_approved`. Notifications :
 `supplier_invoice.ready`, `supplier_invoice.variance_asked`, `supplier_invoice.accepted`. Une facture saisie ou en écart empêche de
 désactiver le module.
+Retours et avoirs : `services/returns.py` (`create`, `update`, `validate`, `reverse`, `offered`, `no_longer_replaced`, `document`),
+`services/credit_notes.py` (`create`, `update`, `attach`, `approve`), `services/credit_facts.py` (`balances`, `expected`) ; au Stock,
+`movements.send_back`. Routes `/returns` et `/credit-notes`. Permissions : `supplier_return.view/create` ; les avoirs suivent celles des
+factures. Numérotation : `supplier_return` (`RF-{ETB}-{YYYY}-{N}`, non fiscale). Événements : `purchasing.goods_returned`,
+`purchasing.return_reversed`, `purchasing.supplier_credit_note_approved`. Notifications : `supplier_return.credit_expected`,
+`supplier_return.replacement`. Un retour à valider empêche de désactiver le module et d'archiver son dépôt.
 Suivi et rapports : `services/follow.py` (`board`, `overdue`, `warn_late`), `services/reports.py` (`of_period`, `price_history`,
 `workbook`), `order_documents.chase`. Routes `/board`, `/reports`, `/reports/export`, `/price-history` et `/orders/{id}/chase`.
 Permission : `purchase_report.view`. Tâche horaire : `warn_late_orders`. Notification : `order.late`.
@@ -294,7 +300,7 @@ Permissions : `supplier.view/create/edit/block/archive/merge/view_bank/edit_bank
 Approbations : `core/services/approvals.py` (`submit`, `decide`, `cancel`, `for_object`, `set_policy`, `delegate`,
 `remind`), type `purchase_order`, routes `/api/v1/approvals`, `/approval-policies` et `/approval-delegations`, événement
 `approval.changed`, tâche `remind_approvals` (toutes les 15 minutes), écrans `/a-approuver` et `/circuits-approbation`.
-Écrans : `/suivi-achats`, `/rapports-achats`, `/historique-prix`, `/demandes-achat`, `/demandes-achat/:id`, `/demandes-a-commander`, `/commandes-achat`, `/commandes-achat/:id`, `/receptions`, `/receptions/:id`, `/fournisseurs`, `/fournisseurs/:id`, `/prix-fournisseurs`, `/reglages-achats`.
+Écrans : `/suivi-achats`, `/rapports-achats`, `/historique-prix`, `/demandes-achat`, `/demandes-achat/:id`, `/demandes-a-commander`, `/commandes-achat`, `/commandes-achat/:id`, `/receptions`, `/receptions/:id`, `/factures-fournisseurs`, `/factures-fournisseurs/:id`, `/retours-fournisseurs`, `/retours-fournisseurs/:id`, `/retours-fournisseurs/avoirs/:id`, `/fournisseurs`, `/fournisseurs/:id`, `/prix-fournisseurs`, `/reglages-achats`.
 
 ## Modules métier déclarés (pas encore développés)
 

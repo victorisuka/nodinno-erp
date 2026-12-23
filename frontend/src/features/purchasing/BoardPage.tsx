@@ -45,6 +45,14 @@ export function BoardPage() {
               </li>
             ))}
           </Block>
+          <Block name="credits" count={board.credits.length} action={canHere('supplier_invoice.view') && board.credits.length > 0 && <LinkButton to="/retours-fournisseurs?tab=expected">{t('purchasing.returns.tabs.expected')}</LinkButton>}>
+            {board.credits.map((row) => (
+              <li key={`${row.invoice_id}${row.kind}${row.return_id}`} className="space-y-1 py-3">
+                <p className="flex flex-wrap items-center gap-2"><strong>{row.supplier}</strong><Badge tone={row.days > 30 ? 'critical' : 'warning'}>{t('purchasing.credits.since', { count: row.days })}</Badge></p>
+                <p className="text-sm text-neutral-600">{[row.return_number ? t('purchasing.credits.forReturn', { number: row.return_number }) : t('purchasing.credits.kinds.ecart'), t('purchasing.credits.onInvoice', { number: row.invoice_number }), row.left && amount(row.left, row.currency)].filter(Boolean).join(' · ')}</p>
+              </li>
+            ))}
+          </Block>
           {board.undated.length > 0 && <Expected name="undated" rows={board.undated} />}
         </>
       )}

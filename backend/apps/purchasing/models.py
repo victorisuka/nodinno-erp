@@ -964,6 +964,8 @@ class PurchaseInvoice(TenantModel):
     paid_on = models.DateField(null=True, blank=True)
     payment_method = models.CharField(max_length=20, choices=Method, blank=True)
     payment_reference = models.CharField(max_length=100, blank=True)
+    # Ce qui était à payer ce jour-là : un avoir reçu ensuite devient un crédit (9.2).
+    paid_amount = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
     paid_by = models.ForeignKey(
         User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
@@ -1059,3 +1061,212 @@ class PurchaseInvoiceLine(TaxedAmount):
 
     def __str__(self):
         return self.label
+
+
+class PurchaseReturn(TenantModel):
+    """Marchandise acceptée puis rendue, depuis une seule réception (section 9). Figé une fois
+    validé (RG-RET-05)."""
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillon"
+        VALIDATED = "valide"
+        REVERSED = "contrepasse"
+
+    class Outcome(models.TextChoices):
+        CREDIT = "avoir"
+        REPLACEMENT = "remplacement"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    # Donné à la validation.
+    number = models.CharField(max_length=40, blank=True)
+    receipt = models.ForeignKey(PurchaseReceipt, on_delete=models.PROTECT, related_name="returns")
+    # Choisi par l'appareil : le même envoi n'ouvre qu'un retour.
+    operation_id = models.UUIDField()
+    outcome = models.CharField(max_length=20, choices=Outcome, default=Outcome.CREDIT)
+    returned_on = models.DateField()
+    note = models.CharField(max_length=300, blank=True)
+    status = models.CharField(max_length=20, choices=Status, default=Status.DRAFT)
+    base_currency = models.CharField(max_length=3, blank=True)
+    validated_at = models.DateTimeField(null=True, blank=True)
+    validated_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    reversed_at = models.DateTimeField(null=True, blank=True)
+    reversed_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    reversal_reason = models.CharField(max_length=300, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("return"),
+            models.UniqueConstraint(
+                fields=["organisation", "operation_id"], name="purchasing_return_once"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "number"],
+                condition=~models.Q(number=""),
+                name="purchasing_return_number",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status="brouillon") | ~models.Q(number=""),
+                name="purchasing_return_numbered",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "establishment", "status", "-returned_on"],
+                name="purchasing_return_status",
+            )
+        ]
+
+    def __str__(self):
+        return self.number or f"Retour {self.pk}"
+
+
+class PurchaseReturnLine(TenantModel):
+    """Quantité rendue d'une ligne de réception, donc d'un lot."""
+
+    purchase_return = models.ForeignKey(
+        PurchaseReturn, on_delete=models.PROTECT, related_name="lines"
+    )
+    position = models.PositiveSmallIntegerField()
+    receipt_line = models.ForeignKey(
+        PurchaseReceiptLine, on_delete=models.PROTECT, related_name="returns"
+    )
+    warehouse = models.ForeignKey("inventory.Warehouse", on_delete=models.PROTECT, related_name="+")
+    unit = models.CharField(max_length=30, blank=True)
+    factor = models.DecimalField(max_digits=18, decimal_places=6, default=1)
+    # Compté dans l'unité de stock : trois bouteilles d'un carton.
+    by_stock_unit = models.BooleanField(default=False)
+    quantity = models.DecimalField(max_digits=18, decimal_places=6)
+    reason = models.CharField(max_length=20, choices=PurchaseReceiptLine.Reason, blank=True)
+    # Écrits à la validation : le coût de l'entrée, dans la devise de l'établissement (9.1).
+    unit_cost = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    value = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    stock_movement = models.ForeignKey(
+        "inventory.StockMovement",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+    )
+
+    class Meta:
+        constraints = [
+            org_id("returnline"),
+            models.UniqueConstraint(
+                fields=["organisation", "purchase_return", "receipt_line"],
+                name="purchasing_return_line_once",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0, factor__gt=0),
+                name="purchasing_return_line_figures",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.receipt_line_id} {self.quantity}"
+
+
+class PurchaseReturnCredit(TenantModel):
+    """Part d'un retour qui était déjà facturée : un avoir est attendu sur cette facture."""
+
+    return_line = models.ForeignKey(
+        PurchaseReturnLine, on_delete=models.PROTECT, related_name="credits"
+    )
+    invoice_line = models.ForeignKey(
+        PurchaseInvoiceLine, on_delete=models.PROTECT, related_name="returned"
+    )
+    quantity = models.DecimalField(max_digits=18, decimal_places=6)  # Unité de stock.
+    # Taxes comprises, au prix payé, dans la devise de la facture.
+    amount = models.DecimalField(max_digits=18, decimal_places=4)
+
+    class Meta:
+        constraints = [
+            org_id("returncredit"),
+            models.UniqueConstraint(
+                fields=["organisation", "return_line", "invoice_line"],
+                name="purchasing_return_credit_once",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0, amount__gte=0),
+                name="purchasing_return_credit_figures",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.invoice_line_id} {self.quantity}"
+
+
+class PurchaseCreditNote(TenantModel):
+    """Avoir reçu d'un fournisseur, sur une facture contrôlée (9.2) ; figé une fois contrôlé."""
+
+    class Status(models.TextChoices):
+        ENTERED = "saisi"
+        APPROVED = "controle"
+
+    class Kind(models.TextChoices):
+        RETURN = "retour"
+        GAP = "ecart"
+        OTHER = "autre"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    supplier = models.ForeignKey(Supplier, on_delete=models.PROTECT, related_name="credit_notes")
+    supplier_number = models.CharField(max_length=60)
+    credited_on = models.DateField()
+    invoice = models.ForeignKey(
+        PurchaseInvoice, on_delete=models.PROTECT, related_name="credit_notes"
+    )
+    kind = models.CharField(max_length=20, choices=Kind)
+    purchase_return = models.ForeignKey(
+        PurchaseReturn,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="credit_notes",
+    )
+    # Dans la devise de la facture ; `total` : taxes comprises.
+    total_tax = models.DecimalField(max_digits=18, decimal_places=4)
+    total = models.DecimalField(max_digits=18, decimal_places=4)
+    file = models.ForeignKey(
+        StoredFile, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    note = models.CharField(max_length=1000, blank=True)
+    status = models.CharField(max_length=20, choices=Status, default=Status.ENTERED)
+    exchange_rate = models.DecimalField(max_digits=24, decimal_places=10, null=True, blank=True)
+    base_currency = models.CharField(max_length=3, blank=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+    approved_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("creditnote"),
+            models.UniqueConstraint(
+                fields=["organisation", "supplier", "supplier_number"],
+                name="purchasing_credit_note_number",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(total__gt=0, total_tax__gte=0)
+                & models.Q(total_tax__lte=models.F("total")),
+                name="purchasing_credit_note_figures",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(kind="retour", purchase_return__isnull=False)
+                | (~models.Q(kind="retour") & models.Q(purchase_return__isnull=True)),
+                name="purchasing_credit_note_source",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "establishment", "status", "-credited_on"],
+                name="purchasing_credit_note_status",
+            )
+        ]
+
+    def __str__(self):
+        return self.supplier_number

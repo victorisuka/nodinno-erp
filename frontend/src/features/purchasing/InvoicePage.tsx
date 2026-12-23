@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { Badge, Button, CardTitle, ErrorMessage, Field, Form } from '@/components/ui'
+import { Badge, Button, CardTitle, ErrorMessage, Field, Form, LinkButton } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { quantity } from '@/features/inventory/model'
 import { amount, download, imageUrl } from '@/features/socle/billing'
 import { showDates } from '@/lib/dates'
 import { InvoiceEditor } from './InvoiceEditor'
-import { INVOICE_TONES, PAYMENT_METHODS, figure, percent, useInvoiceSetup, type Invoice, type InvoiceLine } from './model'
+import { INVOICE_TONES, NOTE_TONES, PAYMENT_METHODS, creditPath, figure, percent, useInvoiceSetup, type Invoice, type InvoiceLine } from './model'
 
 type Credits = Record<string, string[]>
 const LIST = '/factures-fournisseurs'
@@ -49,11 +49,55 @@ export function InvoicePage() {
             <div className="grid items-start gap-6 xl:grid-cols-2">
               {/* Sur un écran étroit, la comparaison passe avant le document. */}
               <div className="order-last min-w-0 xl:order-none"><Document invoice={invoice} /></div>
-              <Matching key={invoice.version} invoice={invoice} onEdit={() => setEditing(true)} />
+              <div className="min-w-0 space-y-6">
+                <Matching key={invoice.version} invoice={invoice} onEdit={() => setEditing(true)} />
+                {settled(invoice) && <Credits invoice={invoice} />}
+              </div>
             </div>
           </>
         ))}
     </AdminPage>
+  )
+}
+
+/** Contrôlée : elle peut recevoir des avoirs. */
+const settled = (invoice: Invoice) => invoice.status === 'bonne_a_payer' || invoice.status === 'payee'
+
+/** Avoirs attendus et reçus sur cette facture (9.2). */
+function Credits({ invoice }: { invoice: Invoice }) {
+  const { t } = useTranslation()
+  const { canHere } = useOrganisation()
+  const money = (value: string) => amount(value, invoice.currency)
+  const creates = canHere('supplier_invoice.create')
+  return (
+    <section className="space-y-3">
+      <CardTitle action={creates && <LinkButton to={creditPath({ invoice_id: invoice.id })}>{t('purchasing.credits.enter')}</LinkButton>}>{t('purchasing.credits.ofInvoice')}</CardTitle>
+      {invoice.expected_credits.length === 0 && invoice.credit_notes.length === 0 && <p>{t('purchasing.credits.noneHere')}</p>}
+      {invoice.expected_credits.length > 0 && (
+        <ul className="divide-y">
+          {invoice.expected_credits.map((e) => {
+            const name = e.return_number ? t('purchasing.credits.forReturn', { number: e.return_number }) : t(`purchasing.credits.kinds.${e.kind}`)
+            return (
+              <li key={`${e.kind}${e.return_id}`} className="py-2">
+                {e.return_id && canHere('supplier_return.view') ? <Link className="underline" to={`/retours-fournisseurs/${e.return_id}`}>{name}</Link> : name}
+                <span className="block text-sm text-neutral-600">{Number(e.left) > 0 ? t('purchasing.credits.leftOf', { left: money(e.left), total: money(e.amount) }) : t('purchasing.credits.complete', { total: money(e.amount) })}</span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {invoice.credit_notes.length > 0 && (
+        <ul aria-label={t('purchasing.credits.notes')} className="divide-y">
+          {invoice.credit_notes.map((n) => (
+            <li key={n.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <span className="flex flex-wrap items-center gap-2"><Link className="underline" to={`/retours-fournisseurs/avoirs/${n.id}`}>{t('purchasing.credits.named', { number: n.supplier_number })}</Link> · {showDates(n.credited_on)} <Badge tone={NOTE_TONES[n.status]}>{t(`purchasing.credits.statuses.${n.status}`)}</Badge></span>
+              <span className="tabular-nums">{money(n.total)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {Number(invoice.refund) > 0 && <p role="status">{t('purchasing.credits.refund', { value: money(invoice.refund), name: invoice.supplier_name })}</p>}
+    </section>
   )
 }
 
@@ -64,8 +108,9 @@ function Facts({ invoice }: { invoice: Invoice }) {
   const rows = [
     [i('totalLabel'), money(invoice.total)],
     [i('taxLabel'), Number(invoice.total_tax) > 0 && money(invoice.total_tax)],
-    [i('disputed'), Number(invoice.disputed) > 0 && money(invoice.disputed)],
-    [i('toPay'), Number(invoice.disputed) > 0 && money(invoice.payable)],
+    [t('purchasing.credits.credited'), Number(invoice.credited) > 0 && money(invoice.credited)],
+    [i('disputed'), Number(invoice.awaited) > 0 && money(invoice.awaited)],
+    [i(invoice.status === 'payee' ? 'paidAmount' : 'toPay'), settled(invoice) && invoice.payable !== invoice.total && money(invoice.payable)],
     [i('date'), showDates(invoice.invoiced_on)],
     [i('due'), showDates(invoice.due_on)],
     [i('rate'), invoice.exchange_rate && invoice.base_currency !== invoice.currency && `1 ${invoice.currency} = ${figure(invoice.exchange_rate)} ${invoice.base_currency}`],
@@ -148,7 +193,7 @@ function Matching({ invoice, onEdit }: { invoice: Invoice; onEdit: () => void })
         {open && creates && <Button disabled={busy} onClick={onEdit}>{t('purchasing.edit')}</Button>}
         {open && approves && <Button aria-expanded={form === 'reject'} onClick={() => show('reject')}>{t('purchasing.invoices.reject')}</Button>}
         {open && creates && !invoice.matched && <Button variant="danger" disabled={busy} onClick={() => window.confirm(t('purchasing.invoices.confirmDelete')) && erase.mutate(undefined)}>{t('purchasing.invoices.delete')}</Button>}
-        {invoice.status === 'bonne_a_payer' && approves && <Button variant="primary" aria-expanded={form === 'pay'} onClick={() => show('pay')}>{t('purchasing.invoices.pay')}</Button>}
+        {invoice.status === 'bonne_a_payer' && approves && Number(invoice.payable) > 0 && <Button variant="primary" aria-expanded={form === 'pay'} onClick={() => show('pay')}>{t('purchasing.invoices.pay')}</Button>}
         {invoice.status === 'payee' && approves && <Button aria-expanded={form === 'unpay'} onClick={() => show('unpay')}>{t('purchasing.invoices.unpay')}</Button>}
       </div>
       <ErrorMessage error={erase.error ?? (form ? null : act.error)} />

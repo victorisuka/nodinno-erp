@@ -107,3 +107,18 @@ export const INVOICE_STATUSES = ['saisie', 'en_ecart', 'bonne_a_payer', 'payee',
 export const INVOICE_TONES: Record<string, Tone> = { saisie: 'info', en_ecart: 'warning', bonne_a_payer: 'good', payee: 'good', rejetee: 'critical' }
 export const PAYMENT_METHODS = ['especes', 'virement', 'mobile_money', 'cheque', 'autre'] as const
 export const useInvoiceSetup = (enabled = true) => useHereQuery<InvoiceSetup>('purchasing/invoices/setup', enabled)
+
+// Retours et avoirs.
+export type ReturnPage = Schemas['SupplierReturnPage']
+export type SupplierReturn = Schemas['SupplierReturn']
+export type ExpectedCredit = Schemas['ExpectedCredit']
+export type CreditNotePage = Schemas['SupplierCreditNotePage']
+export type CreditNote = Schemas['SupplierCreditNote']
+
+export const RETURN_STATUSES = ['brouillon', 'valide', 'contrepasse'] as const
+export const RETURN_TONES: Record<string, Tone> = { brouillon: 'info', valide: 'good', contrepasse: 'critical' }
+export const OUTCOMES = ['avoir', 'remplacement'] as const
+export const NOTE_TONES: Record<string, Tone> = { saisi: 'warning', controle: 'good' }
+/** Saisie d'un avoir, sur sa facture et pour ce qu'on attend. */
+export const creditPath = (row: { invoice_id: string; kind?: string; return_id?: string | null }) =>
+  `/retours-fournisseurs/avoirs/nouveau?${new URLSearchParams({ invoice: row.invoice_id, ...(row.kind && { kind: row.kind }), ...(row.return_id && { return: row.return_id }) })}`

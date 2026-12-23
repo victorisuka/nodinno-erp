@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { Badge, Button, CardTitle, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage } from '@/features/admin/shared'
@@ -8,7 +8,7 @@ import { quantity } from '@/features/inventory/model'
 import { amount, download, openPdf } from '@/features/socle/billing'
 import { showDates } from '@/lib/dates'
 import { ReceiptEditor } from './ReceiptEditor'
-import { RECEIPT_TONES, figure, type Receipt } from './model'
+import { RECEIPT_TONES, RETURN_TONES, figure, type Receipt, type SupplierReturn } from './model'
 
 /** E140 : une livraison, de son contrôle à sa validation (Achats, section 7). */
 export function ReceiptPage() {
@@ -27,7 +27,8 @@ export function ReceiptPage() {
           <Notes receipt={r} />
           <Papers receipt={r} />
           {r.status === 'en_controle' && canHere('goods_receipt.create') ? <ReceiptEditor key={r.id} receipt={r} /> : <Sheet receipt={r} />}
-          {r.status === 'validee' && !r.direct && canHere('goods_receipt.reverse') && <Reverse receipt={r} />}
+          {(r.returnable || r.returns.length > 0) && <Returns receipt={r} />}
+          {r.status === 'validee' && !r.direct && !r.returns.some((x) => x.status === 'valide') && canHere('goods_receipt.reverse') && <Reverse receipt={r} />}
         </>
       )}
     </AdminPage>
@@ -109,6 +110,37 @@ function Sheet({ receipt: r }: { receipt: Receipt }) {
         })}
       </ul>
       {r.value !== null && <p className="text-right"><strong className="tabular-nums">{t('purchasing.receipts.total', { value: amount(r.value, r.base_currency) })}</strong></p>}
+    </section>
+  )
+}
+
+/** Ce qui est reparti chez le fournisseur ; un retour part toujours d'ici (RG-RET-01). */
+function Returns({ receipt: r }: { receipt: Receipt }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { canHere } = useOrganisation()
+  // Le même numéro d'envoi d'un essai à l'autre : un seul retour.
+  const [operation_id] = useState(() => crypto.randomUUID())
+  const start = useOrgMutation<SupplierReturn>(() => ({ path: 'purchasing/returns', here: true, body: { receipt_id: r.id, operation_id } }), (made) => navigate(`/retours-fournisseurs/${made.id}`))
+  const starts = r.returnable && canHere('supplier_return.create')
+  if (!starts && r.returns.length === 0) return null
+  return (
+    <section className="space-y-3">
+      <CardTitle action={starts && <Button disabled={start.isPending} onClick={() => start.mutate(undefined)}>{t('purchasing.returns.start')}</Button>}>{t('purchasing.returns.ofReceipt')}</CardTitle>
+      <ErrorMessage error={start.error} />
+      {r.returns.length === 0 ? <p>{t('purchasing.returns.noneHere')}</p> : (
+        <ul className="divide-y">
+          {r.returns.map((x) => {
+            const name = x.number || t('purchasing.returns.draft')
+            return (
+              <li key={x.id} className="flex flex-wrap items-center gap-2 py-2">
+                {canHere('supplier_return.view') ? <Link className="underline" to={`/retours-fournisseurs/${x.id}`}>{name}</Link> : name} · {showDates(x.returned_on)}
+                <Badge tone={RETURN_TONES[x.status]}>{t(`purchasing.returns.statuses.${x.status}`)}</Badge>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </section>
   )
 }

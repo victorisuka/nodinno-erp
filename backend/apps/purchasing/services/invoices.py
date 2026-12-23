@@ -5,6 +5,7 @@ les commandes d'abord, puis la facture, comme les réceptions.
 """
 
 import calendar
+from collections import defaultdict
 from datetime import timedelta
 from decimal import Decimal
 
@@ -29,7 +30,7 @@ from ..models import (
     PurchaseTax,
     Supplier,
 )
-from . import common, invoice_facts, orders, papers
+from . import common, credit_facts, invoice_facts, orders, papers, progress
 
 APPROVE, ACCEPT = "supplier_invoice.approve", "supplier_invoice.accept_variance"
 Status, Gap = PurchaseInvoice.Status, PurchaseInvoiceLine.Gap
@@ -486,11 +487,15 @@ def refresh(order, *, but=None) -> None:
 
 
 def uncovered(order) -> None:
-    """Après une contrepassation : ce qui est payé doit rester reçu (7.6)."""
+    """Après une contrepassation : ce qui est payé doit rester reçu (7.6), ou être en route pour
+    remplacer un retour."""
     gone = invoice_facts.taken([order.pk], settled=True)
     got = invoice_facts.arrived(invoice_facts.valid_receipts([order.pk]))
+    coming = defaultdict(Decimal)
+    for row in progress.replaced([order.pk]):
+        coming[(order.pk, row.receipt_line.line_key)] += row.gone
     for key, quantity in gone.items():
-        have = sum((part.quantity for part in got.get(key, [])), ZERO)
+        have = sum((part.quantity for part in got.get(key, [])), coming[key])
         if not isinstance(key[1], str) and quantity > have:
             raise Refused(
                 "Une facture contrôlée couvre cette réception : la correction passe par un "
@@ -756,6 +761,11 @@ def record_payment(
             raise Refused("Seule une facture bonne à payer se règle.", code="FACTURE_FIGEE")
         if paid_on > movements.day_of(invoice.establishment_id):
             raise Refused("Le règlement ne peut pas être à venir.", code="DATE_INVALIDE")
+        invoice.paid_amount = credit_facts.balance(invoice).due
+        if not invoice.paid_amount:
+            raise Refused(
+                "Rien n'est à payer : des avoirs couvrent la facture.", code="RIEN_A_PAYER"
+            )
         invoice.status, invoice.paid_on = Status.PAID, paid_on
         invoice.payment_method, invoice.payment_reference = method, reference.strip()
         invoice.paid_by_id = current().user_id
@@ -767,6 +777,7 @@ def record_payment(
             after={
                 "number": invoice.supplier_number,
                 "paid_on": paid_on.isoformat(),
+                "amount": str(invoice.paid_amount),
                 "method": method,
                 "reference": invoice.payment_reference,
             },
@@ -788,7 +799,8 @@ def cancel_payment(invoice_id, *, expected_version, reason) -> PurchaseInvoice:
             "reference": invoice.payment_reference,
         }
         invoice.status, invoice.paid_on, invoice.paid_by = Status.PAYABLE, None, None
-        invoice.payment_method = invoice.payment_reference = ""
+        invoice.payment_method, invoice.payment_reference = "", ""
+        invoice.paid_amount = None
         invoice.version += 1
         invoice.save()
         audit.record(

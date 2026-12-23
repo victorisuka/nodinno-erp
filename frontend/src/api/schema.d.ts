@@ -6456,6 +6456,159 @@ export interface paths {
         patch: operations["purchasing_categories_partial_update"];
         trace?: never;
     };
+    "/api/v1/purchasing/credit-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["purchasing_credit_notes_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["purchasing_credit_notes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/credit-notes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["purchasing_credit_notes_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["purchasing_credit_notes_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["purchasing_credit_notes_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/purchasing/credit-notes/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["purchasing_credit_notes_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/credit-notes/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["purchasing_credit_notes_file_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["purchasing_credit_notes_file_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/credit-notes/expected": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Avoirs attendus et pas encore reçus, avec leur ancienneté. */
+        get: operations["purchasing_credit_notes_expected"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/purchasing/deliveries": {
         parameters: {
             query?: never;
@@ -7795,6 +7948,158 @@ export interface paths {
         get: operations["purchasing_requests_to_order_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["purchasing_returns_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["purchasing_returns_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/returns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["purchasing_returns_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["purchasing_returns_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["purchasing_returns_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/purchasing/returns/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["purchasing_returns_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/returns/{id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["purchasing_returns_reverse_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/returns/{id}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["purchasing_returns_validate_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12529,6 +12834,10 @@ export interface components {
             /** Format: decimal */
             quantity: string;
         };
+        CreditNoteFileInput: {
+            /** Format: uri */
+            file: string;
+        };
         CreditNoteInput: {
             reason: string;
             lines?: components["schemas"]["CreditLineInput"][];
@@ -13057,6 +13366,32 @@ export interface components {
             /** Format: date */
             valid_to?: string | null;
         };
+        /** @description Avoir attendu et pas encore reçu (9.2). */
+        ExpectedCredit: {
+            /** Format: uuid */
+            invoice_id: string;
+            invoice_number: string;
+            /** Format: uuid */
+            supplier_id: string;
+            supplier: string;
+            kind: components["schemas"]["PurchaseCreditNoteKindEnum"];
+            /** Format: uuid */
+            return_id: string | null;
+            return_number: string;
+            /** Format: date */
+            since: string;
+            days: number;
+            /**
+             * Format: decimal
+             * @description Taxes comprises
+             */
+            readonly amount: string | null;
+            /** Format: decimal */
+            readonly received: string | null;
+            /** Format: decimal */
+            readonly left: string | null;
+            currency: string;
+        };
         /** @description Ce qu'un magasinier voit d'une commande : rien des prix. */
         ExpectedDelivery: {
             /** Format: uuid */
@@ -13405,6 +13740,29 @@ export interface components {
             /** Format: uuid */
             line_id: string;
             kinds: components["schemas"]["PurchaseGapKindEnum"][];
+        };
+        InvoiceCreditNote: {
+            /** Format: uuid */
+            id: string;
+            supplier_number: string;
+            /** Format: date */
+            credited_on: string;
+            status: components["schemas"]["PurchaseCreditNoteStatusEnum"];
+            /** Format: decimal */
+            total: string;
+        };
+        InvoiceExpectedCredit: {
+            kind: components["schemas"]["PurchaseCreditNoteKindEnum"];
+            /** Format: uuid */
+            return_id?: string | null;
+            /** @default  */
+            return_number: string;
+            /** Format: decimal */
+            amount: string;
+            /** Format: decimal */
+            received: string;
+            /** Format: decimal */
+            left: string;
         };
         InvoiceFileInput: {
             /** Format: uri */
@@ -15195,6 +15553,21 @@ export interface components {
             name?: string;
             status?: components["schemas"]["RecordStatusEnum"];
         };
+        PatchedSupplierCreditNoteEdit: {
+            /** @description Version de la fiche lue par l'écran */
+            version?: number;
+            supplier_number?: string;
+            /** Format: date */
+            credited_on?: string;
+            /**
+             * Format: decimal
+             * @description Taxes comprises
+             */
+            total?: string;
+            /** Format: decimal */
+            total_tax?: string;
+            note?: string;
+        };
         PatchedSupplierEdit: {
             tax_identifiers?: components["schemas"]["TaxIdentifier"][];
             /** Format: uuid */
@@ -15247,6 +15620,15 @@ export interface components {
             is_cold?: boolean;
             is_preferred?: boolean;
             version?: number;
+        };
+        PatchedSupplierReturnEdit: {
+            /** @description Version de la fiche lue par l'écran */
+            version?: number;
+            /** Format: date */
+            returned_on?: string;
+            outcome?: components["schemas"]["PurchaseReturnOutcomeEnum"];
+            note?: string;
+            lines?: components["schemas"]["ReturnLineInput"][];
         };
         PatchedTableReservationPatch: {
             /** Format: date */
@@ -16062,6 +16444,7 @@ export interface components {
             to_send: components["schemas"]["ExpectedOrder"][];
             undated: components["schemas"]["ExpectedOrder"][];
             invoices: components["schemas"]["InvoiceInGap"][];
+            credits: components["schemas"]["ExpectedCredit"][];
         };
         /**
          * @description * `email` - Email
@@ -16080,6 +16463,19 @@ export interface components {
          * @enum {string}
          */
         PurchaseChosenChannelEnum: "email" | "telephone" | "messagerie" | "main_propre";
+        /**
+         * @description * `retour` - Return
+         *     * `ecart` - Gap
+         *     * `autre` - Other
+         * @enum {string}
+         */
+        PurchaseCreditNoteKindEnum: "retour" | "ecart" | "autre";
+        /**
+         * @description * `saisi` - Entered
+         *     * `controle` - Approved
+         * @enum {string}
+         */
+        PurchaseCreditNoteStatusEnum: "saisi" | "controle";
         /**
          * @description * `transport` - Transport
          *     * `manutention` - Handling
@@ -16236,6 +16632,8 @@ export interface components {
             readonly blind: boolean;
             readonly lines: components["schemas"]["ReceiptLine"][];
             readonly same_note: components["schemas"]["SameNote"][];
+            readonly returns: components["schemas"]["ReceiptReturn"][];
+            readonly returnable: boolean;
             readonly order_lines: components["schemas"]["ReceivableLine"][];
             readonly warehouses: components["schemas"]["DeliveryPlace"][];
         };
@@ -16285,6 +16683,7 @@ export interface components {
             not_invoiced: components["schemas"]["NotInvoiced"][];
             variances: components["schemas"]["InvoiceVariance"][];
             schedule: components["schemas"]["PaymentSchedule"];
+            credits: components["schemas"]["ExpectedCredit"][];
             prices: components["schemas"]["PriceChange"][];
             suppliers: components["schemas"]["SupplierPerformance"][];
             approvals: components["schemas"]["ApprovalReport"];
@@ -16347,6 +16746,19 @@ export interface components {
          * @enum {string}
          */
         PurchaseRequestStatusEnum: "brouillon" | "soumise" | "validee" | "en_commande" | "satisfaite" | "refusee" | "annulee";
+        /**
+         * @description * `avoir` - Credit
+         *     * `remplacement` - Replacement
+         * @enum {string}
+         */
+        PurchaseReturnOutcomeEnum: "avoir" | "remplacement";
+        /**
+         * @description * `brouillon` - Draft
+         *     * `valide` - Validated
+         *     * `contrepasse` - Reversed
+         * @enum {string}
+         */
+        PurchaseReturnStatusEnum: "brouillon" | "valide" | "contrepasse";
         /**
          * @description * `commande` - Order
          *     * `annulation` - Cancellation
@@ -16564,6 +16976,14 @@ export interface components {
         ReceiptPhotoInput: {
             /** Format: uri */
             file: string;
+        };
+        ReceiptReturn: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["PurchaseReturnStatusEnum"];
+            /** Format: date */
+            returned_on: string;
         };
         /** @description `context["priced"]` : la personne voit les prix ; `priced` : les champs à cacher sinon. */
         ReceiptRow: {
@@ -17407,6 +17827,100 @@ export interface components {
             closed_to_arrival?: boolean;
             closed_to_departure?: boolean;
             note?: string;
+        };
+        /** @description Avoir attendu sur une facture, pour ce retour. */
+        ReturnCredit: {
+            /** Format: uuid */
+            invoice_id: string;
+            invoice_number: string;
+            currency: string;
+            /** @description Taxes comprises */
+            readonly amount: string | null;
+            /** @description Pas encore reçu */
+            readonly left: string | null;
+        };
+        ReturnLine: {
+            /** Format: uuid */
+            receipt_line_id: string;
+            label: string;
+            unit: string;
+            /** Format: decimal */
+            factor: string;
+            stock_unit: components["schemas"]["StockUnitEnum"];
+            by_stock_unit: boolean;
+            /** Format: decimal */
+            quantity: string;
+            reason: components["schemas"]["PurchaseRefusalEnum"] | components["schemas"]["BlankEnum"];
+            lot: string;
+            /** Format: date */
+            expires_on: string | null;
+            /** Format: uuid */
+            warehouse_id: string;
+            warehouse_name: string;
+        };
+        ReturnLineInput: {
+            /** Format: uuid */
+            receipt_line_id: string;
+            /** Format: decimal */
+            quantity: string;
+            /** @description Vrai : compté en unité de stock (carton entamé) */
+            by_stock_unit?: boolean;
+            /** Format: uuid */
+            warehouse_id?: string | null;
+            reason?: components["schemas"]["PurchaseRefusalEnum"] | components["schemas"]["BlankEnum"];
+        };
+        /** @description `context["priced"]` : la personne voit les prix ; `priced` : les champs à cacher sinon. */
+        ReturnRow: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["PurchaseReturnStatusEnum"];
+            outcome: components["schemas"]["PurchaseReturnOutcomeEnum"];
+            /** Format: date */
+            returned_on: string;
+            /** Format: uuid */
+            receipt_id: string;
+            receipt_number: string;
+            /** Format: uuid */
+            order_id: string;
+            order_number: string;
+            supplier_name: string;
+            base_currency: string;
+            /** @description Coût d'entrée, devise de l'établissement */
+            readonly value: string | null;
+        };
+        ReturnStock: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /**
+             * Format: decimal
+             * @description Présent dans ce dépôt, en unité de stock
+             */
+            quantity: string;
+        };
+        ReturnableLine: {
+            /** Format: uuid */
+            receipt_line_id: string;
+            label: string;
+            unit: string;
+            /** Format: decimal */
+            factor: string;
+            stock_unit: components["schemas"]["StockUnitEnum"];
+            lot: string;
+            /** Format: date */
+            expires_on: string | null;
+            /**
+             * Format: uuid
+             * @description Dépôt de la réception
+             */
+            warehouse_id: string;
+            /**
+             * Format: decimal
+             * @description Peut encore être rendu, en unité de la réception
+             */
+            left: string;
+            stocks: components["schemas"]["ReturnStock"][];
         };
         ReverseInput: {
             reason: string;
@@ -18543,6 +19057,86 @@ export interface components {
             email?: string;
             is_primary?: boolean;
         };
+        SupplierCreditNote: {
+            /** Format: uuid */
+            id: string;
+            supplier_number: string;
+            supplier_name: string;
+            /** Format: date */
+            credited_on: string;
+            status: components["schemas"]["PurchaseCreditNoteStatusEnum"];
+            kind: components["schemas"]["PurchaseCreditNoteKindEnum"];
+            /** Format: uuid */
+            invoice_id: string;
+            invoice_number: string;
+            /** Format: uuid */
+            return_id: string | null;
+            /** @default  */
+            return_number: string;
+            currency: string;
+            /**
+             * Format: decimal
+             * @description Taxes comprises
+             */
+            total: string;
+            /** Format: decimal */
+            total_tax: string;
+            note: string;
+            /** @default  */
+            file_type: string;
+            readonly entered_by: string;
+            readonly approved_by: string;
+            /** Format: date-time */
+            approved_at: string | null;
+            version: number;
+        };
+        SupplierCreditNoteInput: {
+            supplier_number: string;
+            /** Format: date */
+            credited_on: string;
+            /**
+             * Format: decimal
+             * @description Taxes comprises
+             */
+            total: string;
+            /** Format: decimal */
+            total_tax: string;
+            note?: string;
+            /** Format: uuid */
+            invoice_id: string;
+            kind: components["schemas"]["PurchaseCreditNoteKindEnum"];
+            /** Format: uuid */
+            return_id?: string | null;
+        };
+        SupplierCreditNotePage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["SupplierCreditNoteRow"][];
+        };
+        SupplierCreditNoteRow: {
+            /** Format: uuid */
+            id: string;
+            supplier_number: string;
+            supplier_name: string;
+            /** Format: date */
+            credited_on: string;
+            status: components["schemas"]["PurchaseCreditNoteStatusEnum"];
+            kind: components["schemas"]["PurchaseCreditNoteKindEnum"];
+            /** Format: uuid */
+            invoice_id: string;
+            invoice_number: string;
+            /** Format: uuid */
+            return_id: string | null;
+            /** @default  */
+            return_number: string;
+            currency: string;
+            /**
+             * Format: decimal
+             * @description Taxes comprises
+             */
+            total: string;
+        };
         SupplierDocument: {
             /** Format: uuid */
             readonly id: string;
@@ -18620,13 +19214,27 @@ export interface components {
             total: string;
             /**
              * Format: decimal
-             * @description Avoir attendu, déduit du paiement
+             * @description Écarts pour lesquels un avoir est dû
              */
             disputed: string;
+            /** Format: decimal */
+            readonly awaited: string;
             /** Format: decimal */
             readonly payable: string;
             readonly matched: boolean;
             readonly asked: boolean;
+            readonly expected_credits: components["schemas"]["InvoiceExpectedCredit"][];
+            readonly credit_notes: components["schemas"]["InvoiceCreditNote"][];
+            /**
+             * Format: decimal
+             * @description Avoirs contrôlés
+             */
+            readonly credited: string;
+            /**
+             * Format: decimal
+             * @description Crédit chez le fournisseur
+             */
+            readonly refund: string;
             /** Format: decimal */
             total_tax: string;
             note: string;
@@ -18752,9 +19360,11 @@ export interface components {
             total: string;
             /**
              * Format: decimal
-             * @description Avoir attendu, déduit du paiement
+             * @description Écarts pour lesquels un avoir est dû
              */
             disputed: string;
+            /** Format: decimal */
+            readonly awaited: string;
             /** Format: decimal */
             readonly payable: string;
             readonly matched: boolean;
@@ -18832,6 +19442,10 @@ export interface components {
             punctuality: string | null;
             /** Format: decimal */
             conformity: string | null;
+            /** @description Avoirs attendus aujourd'hui */
+            credits: number;
+            /** @description Âge du plus ancien */
+            credit_days: number | null;
         };
         SupplierPrice: {
             /** Format: uuid */
@@ -18880,6 +19494,57 @@ export interface components {
             last_price: string;
             /** Format: decimal */
             average_price: string;
+        };
+        /** @description `context["priced"]` : la personne voit les prix ; `priced` : les champs à cacher sinon. */
+        SupplierReturn: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["PurchaseReturnStatusEnum"];
+            outcome: components["schemas"]["PurchaseReturnOutcomeEnum"];
+            /** Format: date */
+            returned_on: string;
+            /** Format: uuid */
+            receipt_id: string;
+            receipt_number: string;
+            /** Format: uuid */
+            order_id: string;
+            order_number: string;
+            supplier_name: string;
+            base_currency: string;
+            /** @description Coût d'entrée, devise de l'établissement */
+            readonly value: string | null;
+            note: string;
+            delivery_note: string;
+            /** Format: date */
+            received_on: string;
+            readonly validated_by: string;
+            /** Format: date-time */
+            validated_at: string | null;
+            readonly reversed_by: string;
+            /** Format: date-time */
+            reversed_at: string | null;
+            reversal_reason: string;
+            version: number;
+            readonly lines: components["schemas"]["ReturnLine"][];
+            readonly credits: components["schemas"]["ReturnCredit"][];
+            readonly has_credit_note: boolean;
+            readonly offered: components["schemas"]["ReturnableLine"][];
+        };
+        SupplierReturnInput: {
+            /** Format: uuid */
+            receipt_id: string;
+            /**
+             * Format: uuid
+             * @description Choisi par l'appareil : un envoi, un retour
+             */
+            operation_id: string;
+        };
+        SupplierReturnPage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["ReturnRow"][];
         };
         SupplierRow: {
             /** Format: uuid */
@@ -29101,6 +29766,242 @@ export interface operations {
             };
         };
     };
+    purchasing_credit_notes_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                /** @description À contrôler */
+                pending?: boolean;
+                q?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierCreditNotePage"];
+                };
+            };
+        };
+    };
+    purchasing_credit_notes_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierCreditNoteInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SupplierCreditNoteInput"];
+                "multipart/form-data": components["schemas"]["SupplierCreditNoteInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierCreditNote"];
+                };
+            };
+        };
+    };
+    purchasing_credit_notes_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierCreditNote"];
+                };
+            };
+        };
+    };
+    purchasing_credit_notes_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    purchasing_credit_notes_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSupplierCreditNoteEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSupplierCreditNoteEdit"];
+                "multipart/form-data": components["schemas"]["PatchedSupplierCreditNoteEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierCreditNote"];
+                };
+            };
+        };
+    };
+    purchasing_credit_notes_approve_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PurchaseVersionInput"];
+                "multipart/form-data": components["schemas"]["PurchaseVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierCreditNote"];
+                };
+            };
+        };
+    };
+    purchasing_credit_notes_file_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    purchasing_credit_notes_file_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["CreditNoteFileInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierCreditNote"];
+                };
+            };
+        };
+    };
+    purchasing_credit_notes_expected: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpectedCredit"][];
+                };
+            };
+        };
+    };
     purchasing_deliveries_list: {
         parameters: {
             query?: {
@@ -31087,6 +31988,221 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RequestToOrder"][];
+                };
+            };
+        };
+    };
+    purchasing_returns_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                q?: string;
+                status?: "brouillon" | "contrepasse" | "valide";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierReturnPage"];
+                };
+            };
+        };
+    };
+    purchasing_returns_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierReturnInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SupplierReturnInput"];
+                "multipart/form-data": components["schemas"]["SupplierReturnInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierReturn"];
+                };
+            };
+        };
+    };
+    purchasing_returns_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierReturn"];
+                };
+            };
+        };
+    };
+    purchasing_returns_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    purchasing_returns_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSupplierReturnEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSupplierReturnEdit"];
+                "multipart/form-data": components["schemas"]["PatchedSupplierReturnEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierReturn"];
+                };
+            };
+        };
+    };
+    purchasing_returns_pdf_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    purchasing_returns_reverse_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderReasonInput"];
+                "multipart/form-data": components["schemas"]["OrderReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierReturn"];
+                };
+            };
+        };
+    };
+    purchasing_returns_validate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PurchaseVersionInput"];
+                "multipart/form-data": components["schemas"]["PurchaseVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierReturn"];
                 };
             };
         };

@@ -2018,9 +2018,10 @@ const receiptLine = {
   line_key: 'k1', stock_item_id: 's1', label: 'Riz', unit: 'Sac', factor: '25.000000', by_stock_unit: false, stock_unit: 'kg', warehouse_id: 'w1', warehouse_name: 'Réserve', delivered: null,
   refused: '0.000000', accepted: '0.000000', refusal_reason: '', lot: '', expires_on: null, temperature: null, net_price: null, fees: null, unit_cost: null, value: null,
 }
+const awaitedCredit = { invoice_id: 'fa1', invoice_number: 'F-1', supplier_id: 'f1', supplier: 'Bralima', kind: 'retour', return_id: 'rt1', return_number: 'RF-1', since: '2026-12-20', days: 3, amount: '80.00', received: '0.00', left: '80.00', currency: 'USD' }
 const receipt = {
   id: 'rc1', number: '', status: 'en_controle', order_id: 'o1', order_number: 'BC-1', direct: false, supplier_name: 'Bralima', received_on: '2026-12-20', delivery_note: '', excess_asked: false, refused: false,
-  value: null, base_currency: '', supplier_blocked: false, photo_type: '', excess_reason: '', by_buyer: true, validated_by: '', validated_at: null, reversed_by: '', reversed_at: null, reversal_reason: '', version: 1, blind: false,
+  value: null, base_currency: '', supplier_blocked: false, photo_type: '', excess_reason: '', by_buyer: true, validated_by: '', validated_at: null, reversed_by: '', reversed_at: null, reversal_reason: '', version: 1, blind: false, returns: [], returnable: false,
   lines: [receiptLine], same_note: [], warehouses: [{ id: 'w1', name: 'Réserve', is_default: true }],
   order_lines: [{ line_key: 'k1', label: 'Riz', unit: 'Sac', factor: '25.000000', stock_unit: 'kg', ordered: '4.000000', remaining: '2.000000', is_weighed: false, needs_temperature: false, tracks_expiry: false, warehouse_id: 'w1' }],
 }
@@ -2031,13 +2032,14 @@ test('le suivi montre les retards, et une relance part de la commande', async ()
   pointOfSale('/suivi-achats', ['purchase_order.view', 'purchase_order.send'], {
     ...orderScreen,
     'GET /api/v1/purchasing/board @e1': [200, {
-      day: '2026-12-23', to_order: 2, to_order_urgent: 1, today: [], late: [late], to_send: [{ ...late, id: 'o2', number: 'BC-2', days: 0, received: 'aucune', sending: 'echec' }], undated: [], invoices: [{ id: 'fa1', number: 'F-1', supplier: 'Bralima', days: 3, amount: '100.00', currency: 'USD', asked: true }],
+      day: '2026-12-23', to_order: 2, to_order_urgent: 1, today: [], late: [late], to_send: [{ ...late, id: 'o2', number: 'BC-2', days: 0, received: 'aucune', sending: 'echec' }], undated: [], invoices: [{ id: 'fa1', number: 'F-1', supplier: 'Bralima', days: 3, amount: '100.00', currency: 'USD', asked: true }], credits: [awaitedCredit],
       to_approve: [{ id: 'o3', number: 'BC-3', title: 'Marsavco', role: 'Direction', asked_at: '2026-12-21T09:00:00Z', late: true }],
     }],
     'GET /api/v1/purchasing/orders/o1 @e1': [200, { ...purchase, number: 'BC-1', status: 'envoyee', chasable: true, alerts: [], versions: [{ ...orderVersion, status: 'en_vigueur' }] }],
     'POST /api/v1/purchasing/orders/o1/chase @e1': [200, purchase],
   })
   expect(await screen.findByText('3 jours de retard')).toBeTruthy()
+  expect(screen.getByText('Retour RF-1 · facture F-1 · 80,00 USD')).toBeTruthy()
   expect(screen.getByText('Aucune livraison attendue aujourd’hui.')).toBeTruthy()
   expect(screen.getByText('Échec')).toBeTruthy()
   expect(screen.getByText('2 lignes validées attendent une commande · 1 urgente')).toBeTruthy()
@@ -2130,7 +2132,7 @@ test('les rapports d’achat mènent à l’historique d’un article', async ()
       variances: [{ invoice_id: 'fa1', day: '2026-12-03', number: 'F-1', supplier: 'Bralima', label: 'Riz', kind: 'prix', amount: '16.00', currency: 'USD', outcome: 'accepte', accepted_by: 'Marie T', reason: 'Marché' }],
       schedule: { rows: [{ invoice_id: 'fa1', number: 'F-1', supplier: 'Bralima', invoiced_on: '2026-12-03', due_on: '2026-12-20', days: 3, amount: '336.00', currency: 'USD' }], totals: [{ currency: 'USD', amount: '336.00', late: '336.00' }] },
       prices: [{ item_id: 's1', code: 'RIZ', name: 'Riz', unit: 'kg', from_price: '4.000000', to_price: '5.000000', lowest: '4.000000', highest: '5.000000', change: '25.0', purchases: 2 }],
-      suppliers: [{ id: 'f1', name: 'Bralima', deliveries: 2, due: 2, on_time: 1, punctuality: '50.0', conformity: null }],
+      suppliers: [{ id: 'f1', name: 'Bralima', deliveries: 2, due: 2, on_time: 1, punctuality: '50.0', conformity: null, credits: 1, credit_days: 3 }], credits: [awaitedCredit],
       approvals: { asked: 1, approved: 0, refused: 1, returned: 0, pending: 0, delegated: 0, split: 0, average_hours: '2.5', rows: [{ order_id: 'o1', number: 'BC-1', title: 'Bralima', amount: '20.00', currency: 'USD', asked_by: 'Awa T', asked_at: '2026-12-02T09:00:00Z', closed_at: null, status: 'refusee', hours: '2.5', answered_by: ['Marie T'], delegated: false, comment: 'Trop cher', split: false }] },
     }],
     'GET /api/v1/purchasing/price-history?item=s1 @e1': [200, {
@@ -2146,6 +2148,7 @@ test('les rapports d’achat mènent à l’historique d’un article', async ()
   expect(screen.getByText(/1 refusée ou renvoyée/)).toBeTruthy()
   expect(screen.getByText(/facture en contrôle/)).toBeTruthy()
   expect(screen.getByText('Marie T · Marché')).toBeTruthy()
+  expect(screen.getAllByText(/attendu depuis 3 jours/)).toHaveLength(2)
   expect(screen.getByText(/336,00 USD à payer, dont 336,00 USD en retard/)).toBeTruthy()
   fireEvent.click(screen.getByRole('link', { name: 'Riz' }))
   const chart = await screen.findByRole('img', { name: /Prix du 01\/12\/2026 au 05\/12\/2026/ })
@@ -2163,7 +2166,7 @@ const billedLine = {
 const supplierBill = {
   id: 'fa1', supplier_id: 'f1', supplier_name: 'Bralima', supplier_number: 'F-1', status: 'en_ecart', invoiced_on: '2026-12-03', due_on: '2027-01-02', overdue: false, currency: 'USD', total: '420.00', disputed: '0.00', payable: '420.00',
   matched: true, asked: false, total_tax: '0.00', note: '', file_type: '', exchange_rate: null, base_currency: '', entered_by: 'Awa T', approved_by: '', approved_at: null, variance_by: '', variance_reason: '', rejected_by: '', rejection_reason: '',
-  paid_on: null, payment_method: '', payment_reference: '', version: 2, can_accept: false, invoices_blocked: false,
+  paid_on: null, payment_method: '', payment_reference: '', version: 2, can_accept: false, invoices_blocked: false, awaited: '0.00', credited: '0.00', refund: '0.00', expected_credits: [], credit_notes: [],
   written: { total_ht: '420.00', total_tax: '0.00', total: '420.00', difference: '0.00', tax_difference: '0.00', balanced: true }, lines: [billedLine],
 }
 
@@ -2352,4 +2355,79 @@ test('une réception validée se lit et se contrepasse avec un motif', async () 
   fireEvent.change(screen.getByLabelText('Motif de la contrepassation'), { target: { value: 'Mauvais dépôt' } })
   fireEvent.click(screen.getByRole('button', { name: 'Contrepasser la réception' }))
   await vi.waitFor(() => expect(bodiesOf('POST', '/reverse')).toEqual([{ version: 5, reason: 'Mauvais dépôt' }]))
+})
+
+const goodsBack = {
+  id: 'rt1', number: '', status: 'brouillon', outcome: 'avoir', returned_on: '2026-12-21', receipt_id: 'rc1', receipt_number: 'BR-1', order_id: 'o1', order_number: 'BC-1', supplier_name: 'Bralima', base_currency: 'USD', value: null, note: '',
+  delivery_note: 'BL-7', received_on: '2026-12-20', validated_by: '', validated_at: null, reversed_by: '', reversed_at: null, reversal_reason: '', version: 1, lines: [], credits: [], has_credit_note: false,
+  offered: [{
+    receipt_line_id: 'rl1', label: 'Riz', unit: 'Sac', factor: '25.000000', stock_unit: 'kg', lot: '', expires_on: null, warehouse_id: 'w1', left: '4.000000',
+    stocks: [{ id: 'w2', name: 'Bar', quantity: '50.000000' }, { id: 'w1', name: 'Réserve', quantity: '50.000000' }],
+  }],
+}
+
+test('un retour part de la réception et sort le stock à la validation', async () => {
+  const replies = pointOfSale('/receptions/rc1', ['goods_receipt.view', 'supplier_return.view', 'supplier_return.create', 'supplier_invoice.view', 'supplier_invoice.create'], {
+    'GET /api/v1/purchasing/receipts/rc1 @e1': [200, { ...receipt, number: 'BR-1', status: 'validee', order_lines: [], warehouses: [], returnable: true }],
+    'POST /api/v1/purchasing/returns @e1': [201, goodsBack],
+    'GET /api/v1/purchasing/returns/rt1 @e1': [200, goodsBack],
+    'PATCH /api/v1/purchasing/returns/rt1 @e1': [200, { ...goodsBack, version: 2 }],
+    'POST /api/v1/purchasing/returns/rt1/validate @e1': [409, { code: 'STOCK_INSUFFISANT', message: 'Il ne reste que 50 kg.' }],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Faire un retour' }))
+  expect(await screen.findByText('au plus 4 Sac · Sac de 25 kg · en stock : 50 kg')).toBeTruthy()
+  expect(screen.queryByLabelText('Riz : pourquoi ?')).toBeNull()
+  fireEvent.change(screen.getByLabelText('Riz : quantité rendue (Sac)'), { target: { value: '2,5' } })
+  fireEvent.change(screen.getByLabelText('Riz : pourquoi ?'), { target: { value: 'qualite' } })
+  fireEvent.change(screen.getByLabelText('Riz : prise dans'), { target: { value: 'w2' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Valider le retour' }))
+  expect(await screen.findByText('Il ne reste que 50 kg.')).toBeTruthy()
+  expect(bodiesOf('PATCH', '/returns/rt1')).toEqual([{
+    version: 1, returned_on: '2026-12-21', outcome: 'avoir', note: '', lines: [{ receipt_line_id: 'rl1', quantity: '2.5', by_stock_unit: false, reason: 'qualite', warehouse_id: 'w2' }],
+  }])
+  replies['POST /api/v1/purchasing/returns/rt1/validate @e1'] = [200, goodsBack]
+  replies['GET /api/v1/purchasing/returns/rt1 @e1'] = [200, {
+    ...goodsBack, number: 'RF-1', status: 'valide', version: 3, offered: [], value: '80.00', validated_by: 'Awa T', validated_at: '2026-12-21T09:00:00Z',
+    lines: [{ receipt_line_id: 'rl1', label: 'Riz', unit: 'Sac', factor: '25.000000', stock_unit: 'kg', by_stock_unit: false, quantity: '2.000000', reason: 'qualite', lot: '', expires_on: null, warehouse_id: 'w2', warehouse_name: 'Bar' }],
+    credits: [{ invoice_id: 'fa1', invoice_number: 'F-1', currency: 'USD', amount: '80.00', left: '80.00' }],
+  }]
+  fireEvent.change(screen.getByLabelText('Riz : quantité rendue (Sac)'), { target: { value: '2' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Valider le retour' }))
+  expect(await screen.findByText('encore attendu : 80,00 USD sur 80,00 USD')).toBeTruthy()
+  // La version vient de l'enregistrement qui précède.
+  expect(bodiesOf('POST', '/validate')).toEqual([{ version: 2 }, { version: 2 }])
+  expect(screen.getByRole('link', { name: 'Saisir l’avoir' }).getAttribute('href')).toBe('/retours-fournisseurs/avoirs/nouveau?invoice=fa1&kind=retour&return=rt1')
+})
+
+test('un avoir attendu se saisit sur sa facture, puis se contrôle', async () => {
+  const due = [{ kind: 'ecart', return_id: null, return_number: '', amount: '16.00', received: '0.00', left: '16.00' }, { kind: 'retour', return_id: 'rt1', return_number: 'RF-1', amount: '80.00', received: '0.00', left: '80.00' }]
+  const note = {
+    id: 'av1', supplier_number: 'AV-1', supplier_name: 'Bralima', credited_on: '2026-12-22', status: 'saisi', kind: 'retour', invoice_id: 'fa1', invoice_number: 'F-1', return_id: 'rt1', return_number: 'RF-1', currency: 'USD', total: '80.00',
+    total_tax: '0.00', note: '', file_type: '', entered_by: 'Awa T', approved_by: '', approved_at: null, version: 1,
+  }
+  const replies = pointOfSale('/retours-fournisseurs?tab=expected', ['supplier_return.view', 'supplier_invoice.view', 'supplier_invoice.create', 'supplier_invoice.approve'], {
+    'GET /api/v1/purchasing/credit-notes/expected @e1': [200, [awaitedCredit]],
+    'GET /api/v1/purchasing/invoices/fa1 @e1': [200, { ...supplierBill, status: 'bonne_a_payer', expected_credits: due }],
+    'POST /api/v1/purchasing/credit-notes @e1': [201, note],
+    'GET /api/v1/purchasing/credit-notes/av1 @e1': [200, note],
+    'POST /api/v1/purchasing/credit-notes/av1/approve @e1': [200, note],
+  })
+  expect(await screen.findByText('80,00 USD à recevoir')).toBeTruthy()
+  fireEvent.click(screen.getByRole('link', { name: 'Saisir l’avoir de Bralima : Retour RF-1, facture F-1' }))
+  // Le montant suit ce qui est attendu.
+  const total = await screen.findByLabelText('Total taxes comprises (USD)') as HTMLInputElement
+  expect(total.value).toBe('80')
+  fireEvent.change(screen.getByLabelText('Pourquoi cet avoir'), { target: { value: 'ecart|' } })
+  expect(total.value).toBe('16')
+  fireEvent.change(screen.getByLabelText('Pourquoi cet avoir'), { target: { value: 'retour|rt1' } })
+  fireEvent.change(screen.getByLabelText('Numéro de l’avoir'), { target: { value: 'AV-1' } })
+  fireEvent.change(screen.getByLabelText('Date de l’avoir'), { target: { value: '2026-12-22' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  const approve = await screen.findByRole('button', { name: 'Contrôler l’avoir' })
+  expect(bodiesOf('POST', '/credit-notes')).toEqual([{ invoice_id: 'fa1', kind: 'retour', return_id: 'rt1', supplier_number: 'AV-1', credited_on: '2026-12-22', total: '80', total_tax: '0', note: '' }])
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  replies['GET /api/v1/purchasing/credit-notes/av1 @e1'] = [200, { ...note, status: 'controle', approved_by: 'Marie T', approved_at: '2026-12-22T09:00:00Z', version: 2 }]
+  fireEvent.click(approve)
+  expect(await screen.findByText('Marie T')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Modifier' })).toBeNull()
 })

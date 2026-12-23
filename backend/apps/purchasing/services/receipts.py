@@ -35,6 +35,7 @@ from ..models import (
     PurchaseOrderVersion,
     PurchaseReceipt,
     PurchaseReceiptLine,
+    PurchaseReturn,
     Supplier,
     SupplierItem,
 )
@@ -453,6 +454,10 @@ def _fee_shares(order, version, lines) -> list[Decimal]:
         receipt__order=order, receipt__status=Status.VALIDATED
     )
     spent = sum(spent.values_list("fees", flat=True), ZERO)
+    # Ce qui doit être remplacé est reparti avec sa part de frais.
+    for row in progress.replaced([order.pk]):
+        source = row.receipt_line
+        spent -= source.fees * row.gone / (source.accepted * source.factor)
     target = money.quantize(fees * min((past + total) / whole, ONE), order.currency)
     part = max(target - spent, ZERO)
     shares, given, seen = [], ZERO, ZERO
@@ -677,6 +682,12 @@ def reverse(receipt_id, *, expected_version, reason) -> PurchaseReceipt:
                 code="ACHAT_DIRECT",
             )
         receipt = common.locked(PurchaseReceipt, receipt_id, expected_version)
+        if receipt.returns.filter(status=PurchaseReturn.Status.VALIDATED).exists():
+            raise Refused(
+                "De la marchandise de cette réception a été rendue : contrepassez d'abord le "
+                "retour.",
+                code="RECEPTION_RETOURNEE",
+            )
         withdraw(receipt, order, reason)
         invoices.uncovered(order)
         # Ce qui était arrivé est de nouveau attendu.

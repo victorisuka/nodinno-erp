@@ -77,13 +77,15 @@ function Blocks({ report }: { report: Report }) {
         <Block title={r('schedule')} empty={r('noSchedule')} figures={1} heads={[r('due'), r('invoice'), r('toPay')]}
           note={[r('scheduleHelp'), ...report.schedule.totals.map((s) => [r('totalDue', { value: amount(s.amount, s.currency) }), Number(s.late) > 0 && r('totalLate', { value: amount(s.late, s.currency) })].filter(Boolean).join(', '))].join(' · ')}
           rows={report.schedule.rows.map((s) => [small(showDates(s.due_on), s.days > 0 && r('late', { count: s.days })), small(invoice(s.invoice_id, s.number), s.supplier), amount(s.amount, s.currency)])} />
+        <Block title={r('credits')} note={r('creditsHelp')} empty={t('purchasing.credits.noExpected')} figures={1} heads={[r('supplier'), r('invoice'), r('left')]}
+          rows={report.credits.map((c) => [small(c.supplier, t('purchasing.credits.since', { count: c.days })), small(invoice(c.invoice_id, c.invoice_number), c.return_number ? t('purchasing.credits.forReturn', { number: c.return_number }) : t('purchasing.credits.kinds.ecart')), amount(c.left ?? '0', c.currency)])} />
         <Block title={r('prices')} note={r('pricesHelp', { currency: report.currency })} empty={r('noChange')} figures={3} heads={[r('item'), r('before'), r('last'), r('change')]}
           rows={report.prices.map((p) => [
             <Link key="n" className="underline" to={`/historique-prix?item=${p.item_id}`}>{p.name}</Link>, figure(p.from_price), `${figure(p.to_price)} / ${t(`inventory.units.${p.unit}`)}`,
             p.change === null ? '—' : `${Number(p.change) > 0 ? '+' : ''}${percent(p.change)}`,
           ])} />
-        <Block title={r('performance')} note={r('performanceHelp')} empty={r('noDelivery')} figures={3} heads={[r('supplier'), r('deliveries'), r('punctuality'), r('conformity')]}
-          rows={report.suppliers.map((s) => [s.name, s.deliveries, small(rate(s.punctuality), s.due > 0 && r('onTime', { count: s.on_time, total: s.due })), rate(s.conformity)])} />
+        <Block title={r('performance')} note={r('performanceHelp')} empty={r('noDelivery')} figures={4} heads={[r('supplier'), r('deliveries'), r('punctuality'), r('conformity'), r('credits')]}
+          rows={report.suppliers.map((s) => [s.name, s.deliveries, small(rate(s.punctuality), s.due > 0 && r('onTime', { count: s.on_time, total: s.due })), rate(s.conformity), s.credits === 0 ? '—' : small(s.credits, s.credit_days !== null && t('purchasing.credits.since', { count: s.credit_days }))])} />
         <div className="min-w-0 xl:col-span-2">
           <Block title={r('approvals')} empty={r('noApproval')} figures={1} heads={[r('order'), r('askedBy'), r('answer'), r('delay'), r('amount')]}
             note={[

@@ -346,8 +346,12 @@ prix et quantité restante jamais négatifs.
 | `purchasing_purchaseordersending` | Envoi au fournisseur, relance ou avis d'annulation : moyen, adresse, essais | → purchaseorderversion, → core_user |
 | `purchasing_purchasereceipt` | Réception : numéro à la validation, bon de livraison, photo, surplus accepté, taux copié ; clé d'envoi unique ; figée une fois validée (déclencheur) | → establishment, → purchaseorder, → purchaseorderversion, → core_storedfile, → core_user |
 | `purchasing_purchasereceiptline` | Livré = accepté + refusé, motif, lot, date, température, coût d'entrée ; figée avec sa réception (déclencheur) | → purchasereceipt, → inventory_stockitem, → inventory_warehouse, → inventory_stockmovement |
-| `purchasing_purchaseinvoice` | Facture d'un fournisseur : numéro unique hors factures rejetées, échéance, totaux du document, auteurs, avoir attendu, taux copié, règlement noté ; figée une fois bonne à payer (déclencheur) | → establishment, → supplier, → core_storedfile, → core_user |
+| `purchasing_purchaseinvoice` | Facture d'un fournisseur : numéro unique hors factures rejetées, échéance, totaux du document, auteurs, avoir attendu, taux copié, règlement noté et son montant ; figée une fois bonne à payer (déclencheur) | → establishment, → supplier, → core_storedfile, → core_user |
 | `purchasing_purchaseinvoiceline` | Ligne facturée, reliée à une ligne de commande (clé stable), à ses frais ou à rien ; résultat du rapprochement et écarts ; figée avec sa facture (déclencheur) | → purchaseinvoice, → purchaseorder, → purchasetax |
+| `purchasing_purchasereturn` | Retour d'une réception : numéro à la validation, avoir ou remplacement, motif de contrepassation ; clé d'envoi unique ; figé une fois validé (déclencheur) | → establishment, → purchasereceipt, → core_user |
+| `purchasing_purchasereturnline` | Ligne rendue : quantité, motif, dépôt, valeur au coût d'entrée ; figée avec son retour (déclencheur) | → purchasereturn, → purchasereceiptline, → inventory_warehouse, → inventory_stockmovement |
+| `purchasing_purchasereturncredit` | Avoir attendu : part d'une ligne rendue déjà facturée, au prix payé ; jamais modifiée (déclencheur) | → purchasereturnline, → purchaseinvoiceline |
+| `purchasing_purchasecreditnote` | Avoir d'un fournisseur sur une facture : numéro unique par fournisseur, raison, totaux, taux copié ; figé une fois contrôlé (déclencheur) | → establishment, → supplier, → purchaseinvoice, → purchasereturn, → core_storedfile, → core_user |
 
 ## Migrations
 
