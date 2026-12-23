@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from .bill_views import BillSerializer, BillView
 from .models import Inclusion, Meal, Order
 from .order_views import KEY_HEADER, OrderAccess, PosOrderSerializer
-from .services import rooms
+from .services import bills, rooms
 from .views import headers, valid
 
 
@@ -130,7 +130,7 @@ class InclusionWithdrawView(OrderAccess):
 
 @headers
 class OrderFinishView(OrderAccess):
-    """Tout est compris : la commande se clôt sans rien encaisser."""
+    """Tout est offert ou compris : la commande se clôt sans rien encaisser."""
 
     model = Order
     required = {"POST": "bill.create"}
@@ -138,7 +138,7 @@ class OrderFinishView(OrderAccess):
     @extend_schema(request=OrderVersionInput, responses=PosOrderSerializer)
     def post(self, request, pk):
         self.here().get(pk=pk)
-        order = rooms.finish(
+        order = bills.finish(
             pk,
             actor=self.actor(request),
             expected_version=valid(OrderVersionInput, request)["version"],

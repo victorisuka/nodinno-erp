@@ -4,6 +4,7 @@ import { Badge, Button } from '@/components/ui'
 import { amount } from '@/features/socle/billing'
 import { quantity, unpaid, usePrint, type Part } from './bills'
 import { useOrderAction, type Order } from './orders'
+import { DiscountSheet } from './DiscountSheet'
 import { useAllowed } from './server'
 import { InclusionSheet } from './RoomSheets'
 import { ErrorMessage } from './shared'
@@ -21,6 +22,7 @@ export function Bills({ order, busy, onPay, onRoom }: { order: Order; busy: bool
   const print = usePrint()
   const [splitting, setSplitting] = useState(false)
   const [including, setIncluding] = useState(false)
+  const [reducing, setReducing] = useState<Part | null>(null)
   const ask = useSplit(order)
   const collect = useSplit(order, (now) => {
     const part = now.bills.find((b) => b.status === 'ouverte')
@@ -36,8 +38,8 @@ export function Bills({ order, busy, onPay, onRoom }: { order: Order; busy: bool
   const rows = unpaid(order)
   const left = rows.length > 0
   const rooms = !!order.hotel_name && allowed('bill.charge_to_room')
-  // Tout est compris dans un séjour : rien à encaisser, la commande se termine d'un geste.
-  const allIncluded = open && !left && !waiting && order.bills.every((b) => b.status !== 'ouverte') && order.lines.some((l) => l.inclusions.length > 0)
+  // Tout est compris dans un séjour, ou offert : rien à encaisser, la commande se termine d'un geste.
+  const allIncluded = open && !left && !waiting && order.bills.every((b) => b.status !== 'ouverte') && order.lines.some((l) => l.inclusions.length > 0 || l.discount?.kind === 'offert')
   const asked = order.bills.some((b) => b.status === 'ouverte')
   if (!left && !order.bills.length && !allIncluded) return null
   const settles = allowed('bill.settle')
@@ -55,8 +57,12 @@ export function Bills({ order, busy, onPay, onRoom }: { order: Order; busy: bool
                 <Badge tone={bill.status === 'ouverte' ? 'info' : bill.left_due ? 'warning' : 'good'}>
                   {bill.room ? t('pos.room.room', { number: bill.room }) : t(bill.status === 'ouverte' ? 'pos.bills.toPay' : bill.left_due ? 'pos.bills.due' : 'pos.bills.settled')}
                 </Badge>
+                {Number(bill.discount) > 0 && <span className="block text-sm text-emerald-900">{t('pos.discount.done', { value: amount(bill.discount, bill.currency), reason: bill.discount_reason })}</span>}
               </span>
-              <span className="flex gap-2">
+              <span className="flex flex-wrap gap-2">
+                {bill.status === 'ouverte' && allowed('bill.create') && (Number(bill.total) > 0 || Number(bill.discount) > 0) && (
+                  <Button className="min-h-11" disabled={busy} aria-label={t('pos.discount.part', { rank: bill.rank })} onClick={() => setReducing(bill)}>{t('pos.discount.button')}</Button>
+                )}
                 {bill.status === 'ouverte'
                   ? <Button className="min-h-11" disabled={print.isPending} aria-label={t('pos.bills.notePart', { rank: bill.rank })} onClick={() => print.mutate({ id: bill.id, document: 'note' })}>{t('pos.bills.note')}</Button>
                   : (bill.invoice_number || bill.room) && <Button className="min-h-11" disabled={print.isPending} onClick={() => print.mutate({ id: bill.id, document: 'ticket' })}>{t(bill.room ? 'pos.room.slip' : 'pos.bills.ticket')}</Button>}
@@ -84,6 +90,7 @@ export function Bills({ order, busy, onPay, onRoom }: { order: Order; busy: bool
           <Button variant="primary" className="min-h-12 w-full" disabled={pending} onClick={() => finish.mutate()}>{t('pos.included.finish')}</Button>
         </div>
       )}
+      {reducing && <DiscountSheet order={order} part={reducing} onClose={() => setReducing(null)} />}
       {including && <InclusionSheet order={order} onClose={() => setIncluding(false)} />}
       {splitting && <SplitSheet order={order} onClose={() => setSplitting(false)} />}
     </section>

@@ -32,7 +32,7 @@ nodinno-erp/
 │   │   │                  paramètres, numérotation, audit, temps réel, console, fichiers
 │   │   ├── socle/         Socle partagé : clients, devises, taxes, factures, PDF
 │   │   ├── pms/           PMS, la réception : parc, tarifs, réservations, planning, séjour, folio, ménage, clôture, agences, groupes, vigilance (lots P-L1 à P-L10)
-│   │   └── pos/           Point de vente : lieux, terminaux, carte, salle, commandes, préparation, PIN, additions, fin de service, rapports, chambre du client (V-L1 à V-L6)
+│   │   └── pos/           Point de vente : lieux, terminaux, carte, salle, commandes, préparation, PIN, additions, fin de service, rapports, chambre du client, remises, menus (V-L1 à V-L7)
 │   ├── conftest.py        Fixtures pytest (organisations de test « alpha » et « beta »)
 │   ├── schema.yml         Schéma OpenAPI versionné (généré)
 │   └── requirements*.txt

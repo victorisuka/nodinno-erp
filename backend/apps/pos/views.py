@@ -17,7 +17,17 @@ from apps.core.services import files, images, parameters, rights
 from apps.core.tenant import ESTABLISHMENT_HEADER, HEADER, TenantAPIView
 from apps.socle.models import CashRegister, SalesFamily
 
-from .models import Category, Meal, MenuItem, OptionGroup, Outlet, RecordStatus, Station, Terminal
+from .models import (
+    Category,
+    Meal,
+    MenuItem,
+    OptionGroup,
+    OrderLine,
+    Outlet,
+    RecordStatus,
+    Station,
+    Terminal,
+)
 from .services import menu, outlets, pins, stations, terminals
 
 TERMINAL_HEADER = "X-Terminal-Key"
@@ -554,11 +564,66 @@ class SaleHours(serializers.Serializer):
     end = serializers.RegexField(HOUR)
 
 
+class PriceRuleSerializer(serializers.Serializer):
+    """Prix pour un lieu, une période, ou les deux (3.5) ; vide : partout, ou tout le temps."""
+
+    outlet_id = serializers.UUIDField(required=False, allow_null=True)
+    days = serializers.ListField(
+        child=serializers.IntegerField(min_value=1, max_value=7), required=False, default=list
+    )
+    start = serializers.RegexField(HOUR, required=False, allow_blank=True, default="")
+    end = serializers.RegexField(HOUR, required=False, allow_blank=True, default="")
+    price = serializers.DecimalField(max_digits=18, decimal_places=4, min_value=0)
+
+
+class MenuStepChoiceInput(serializers.Serializer):
+    item_id = serializers.UUIDField()
+    supplement = serializers.DecimalField(
+        max_digits=18, decimal_places=4, min_value=0, required=False, default=0
+    )
+
+
+class MenuStepInput(serializers.Serializer):
+    name = serializers.CharField(max_length=60)
+    course = serializers.ChoiceField(
+        choices=OrderLine.Course.choices, required=False, allow_blank=True, default=""
+    )
+    choices = MenuStepChoiceInput(many=True, max_length=100)
+
+
+class MenuStepChoiceSerializer(serializers.Serializer):
+    item_id = serializers.UUIDField()
+    name = serializers.CharField(source="item.name")
+    supplement = serializers.DecimalField(max_digits=18, decimal_places=None)
+    group_ids = serializers.SerializerMethodField()
+    sold_out = serializers.SerializerMethodField()
+
+    @extend_schema_field(serializers.ListField(child=serializers.UUIDField()))
+    def get_group_ids(self, choice):
+        links = sorted(choice.item.group_links.all(), key=lambda link: link.position)
+        return [str(link.group_id) for link in links]
+
+    def get_sold_out(self, choice) -> bool:
+        return bool({"archive", "epuise"} & set(self.context["state"].blockers(choice.item)))
+
+
+class MenuStepSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    course = serializers.ChoiceField(choices=OrderLine.Course.choices, allow_blank=True)
+    choices = MenuStepChoiceSerializer(many=True)
+
+
 class PosItemSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source="category.name")
     translations = serializers.DictField(child=serializers.CharField())
     allergens = serializers.ListField(child=serializers.CharField())
     hours = SaleHours(many=True)
+    # Prix en ce moment dans le lieu demandé ; hors d'un lieu, celui de la carte.
+    current_price = serializers.SerializerMethodField()
+    price_rules = PriceRuleSerializer(many=True)
+    # Menu composé : ses étapes et ce qu'elles proposent.
+    steps = MenuStepSerializer(many=True)
     # Poste effectif : celui de l'article, sinon celui de la famille.
     effective_station = serializers.SerializerMethodField()
     outlet_ids = serializers.SerializerMethodField()
@@ -580,7 +645,11 @@ class PosItemSerializer(serializers.ModelSerializer):
             "description",
             "allergens",
             "price",
+            "current_price",
+            "price_rules",
             "open_price",
+            "is_menu",
+            "steps",
             "takeaway_family",
             "meal",
             "prepared",
@@ -598,6 +667,10 @@ class PosItemSerializer(serializers.ModelSerializer):
             "status",
             "version",
         ]
+
+    def get_current_price(self, item) -> str | None:
+        price = self.context["state"].price(item)
+        return None if price is None else str(price)
 
     def get_effective_station(self, item) -> str | None:
         station = (item.station or item.category.station) if item.prepared else None
@@ -647,6 +720,10 @@ class PosItemInput(serializers.Serializer):
     prepared = serializers.BooleanField(required=False)
     station_id = serializers.UUIDField(required=False, allow_null=True)
     hours = SaleHours(many=True, required=False)
+    # À la création seulement : un article ne devient pas un menu.
+    is_menu = serializers.BooleanField(required=False)
+    price_rules = PriceRuleSerializer(many=True, required=False, max_length=100)
+    steps = MenuStepInput(many=True, required=False, max_length=20)
     display_order = serializers.IntegerField(min_value=0, max_value=9999, required=False)
     outlet_ids = serializers.ListField(child=serializers.UUIDField(), required=False)
     group_ids = serializers.ListField(child=serializers.UUIDField(), required=False)
@@ -679,7 +756,7 @@ class MenuItemListView(ItemView):
 
     @extend_schema(parameters=[archived_filter], responses=PosItemSerializer(many=True))
     def get(self, request):
-        rows = menu.items().filter(establishment_id=self.establishment_id)
+        rows = menu.with_steps(menu.items()).filter(establishment_id=self.establishment_id)
         if request.query_params.get("archived") not in ("1", "true"):
             rows = rows.filter(status=RecordStatus.ACTIVE)
         rows = rows.order_by("category__display_order", "category__name", "display_order", "name")

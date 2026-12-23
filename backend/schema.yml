@@ -7997,6 +7997,51 @@ paths:
               schema:
                 $ref: '#/components/schemas/Collection'
           description: ''
+  /api/v1/pos/bills/{id}/discount:
+    post:
+      operationId: pos_bills_discount_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiscountInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DiscountInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DiscountInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
   /api/v1/pos/bills/{id}/note:
     post:
       operationId: pos_bills_note_create
@@ -8590,6 +8635,50 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/PosCustomer'
+          description: ''
+  /api/v1/pos/discounts/{id}/withdraw:
+    post:
+      operationId: pos_discounts_withdraw_create
+      description: 'Remise ou offert mis par erreur : la ligne reprend son prix.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiscountVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DiscountVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DiscountVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
           description: ''
   /api/v1/pos/inclusions/{id}/withdraw:
     post:
@@ -9277,6 +9366,129 @@ paths:
               schema:
                 $ref: '#/components/schemas/PosOrder'
           description: ''
+  /api/v1/pos/order-lines/{id}/discount:
+    post:
+      operationId: pos_order_lines_discount_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiscountInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DiscountInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DiscountInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/order-lines/{id}/offer:
+    post:
+      operationId: pos_order_lines_offer_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfferInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OfferInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OfferInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/order-menus/{id}:
+    delete:
+      operationId: pos_order_menus_destroy
+      description: Retire un menu entier, tant que rien n'en est parti.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: version
+        schema:
+          type: integer
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/pos/orders:
     post:
       operationId: pos_orders_create
@@ -9486,10 +9698,100 @@ paths:
               schema:
                 $ref: '#/components/schemas/PosOrder'
           description: ''
+  /api/v1/pos/orders/{id}/change-server:
+    post:
+      operationId: pos_orders_change_server_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeServerInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangeServerInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangeServerInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/orders/{id}/change-table:
+    post:
+      operationId: pos_orders_change_table_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeTableInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangeTableInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangeTableInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
   /api/v1/pos/orders/{id}/finish:
     post:
       operationId: pos_orders_finish_create
-      description: 'Tout est compris : la commande se clôt sans rien encaisser.'
+      description: 'Tout est offert ou compris : la commande se clôt sans rien encaisser.'
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -9619,6 +9921,140 @@ paths:
               schema:
                 $ref: '#/components/schemas/PosOrder'
           description: ''
+  /api/v1/pos/orders/{id}/menus:
+    post:
+      operationId: pos_orders_menus_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderMenuInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderMenuInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderMenuInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/orders/{id}/merge:
+    post:
+      operationId: pos_orders_merge_create
+      description: Renvoie la commande qui a reçu les lignes.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderMergeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderMergeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderMergeInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/orders/{id}/move-lines:
+    post:
+      operationId: pos_orders_move_lines_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveLinesInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MoveLinesInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MoveLinesInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
   /api/v1/pos/orders/{id}/send:
     post:
       operationId: pos_orders_send_create
@@ -9663,6 +10099,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/orders/{id}/servers:
+    get:
+      operationId: pos_orders_servers_list
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderServer'
           description: ''
   /api/v1/pos/orders/{id}/transfer:
     post:
@@ -10262,7 +10733,6 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/AcknowledgeInput'
-        required: true
       security:
       - cookieAuth: []
       responses:
@@ -16850,9 +17320,10 @@ components:
             type: string
             format: uuid
           maxItems: 200
-          minItems: 1
-      required:
-      - cancellation_ids
+        moved_from:
+          type: string
+          default: ''
+          maxLength: 60
     ActivateInput:
       type: object
       properties:
@@ -18980,6 +19451,29 @@ components:
           default: false
       required:
       - room_id
+    ChangeServerInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        server_id:
+          type: string
+          format: uuid
+      required:
+      - server_id
+      - version
+    ChangeTableInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        table_id:
+          type: string
+          format: uuid
+          description: Table libre du même point de vente
+      required:
+      - table_id
+      - version
     ChangeTypeInput:
       type: object
       properties:
@@ -20167,6 +20661,41 @@ components:
         note:
           type: string
           maxLength: 200
+    DiscountInput:
+      type: object
+      description: L'un ou l'autre. Sur une part, zéro retire la remise.
+      properties:
+        version:
+          type: integer
+          description: Version de la commande
+        reason:
+          type: string
+          default: ''
+          maxLength: 300
+        approval:
+          allOf:
+          - $ref: '#/components/schemas/PinApprovalInput'
+          nullable: true
+        percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+          nullable: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+      required:
+      - version
+    DiscountVersionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          description: Version de la commande
+      required:
+      - version
     DocTypeEnum:
       enum:
       - facture
@@ -21802,6 +22331,48 @@ components:
           minimum: 1
       required:
       - version
+    LineDiscount:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/LineDiscountKindEnum'
+        quantity:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+          nullable: true
+        reason:
+          type: string
+          maxLength: 300
+        requested_by_name:
+          type: string
+          readOnly: true
+        approved_by_name:
+          type: string
+          readOnly: true
+      required:
+      - approved_by_name
+      - id
+      - kind
+      - quantity
+      - reason
+      - requested_by_name
+    LineDiscountKindEnum:
+      enum:
+      - remise
+      - offert
+      type: string
+      description: |-
+        * `remise` - Discount
+        * `offert` - Offered
     LineInclusion:
       type: object
       properties:
@@ -22186,6 +22757,32 @@ components:
       required:
       - items
       - module
+    MenuChoiceInput:
+      type: object
+      properties:
+        step_id:
+          type: string
+          format: uuid
+        item_id:
+          type: string
+          format: uuid
+        option_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+        note:
+          type: string
+          default: ''
+          maxLength: 140
+        allergy:
+          type: string
+          default: ''
+          maxLength: 140
+      required:
+      - item_id
+      - step_id
     MenuItem:
       type: object
       properties:
@@ -22196,6 +22793,84 @@ components:
       required:
       - label
       - route
+    MenuStep:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        course:
+          oneOf:
+          - $ref: '#/components/schemas/PosCourseEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        choices:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuStepChoice'
+      required:
+      - choices
+      - course
+      - id
+      - name
+    MenuStepChoice:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        supplement:
+          type: string
+          format: decimal
+        group_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          readOnly: true
+        sold_out:
+          type: boolean
+          readOnly: true
+      required:
+      - group_ids
+      - item_id
+      - name
+      - sold_out
+      - supplement
+    MenuStepChoiceInput:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        supplement:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          default: '0.0000'
+      required:
+      - item_id
+    MenuStepInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        course:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/PosCourseEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        choices:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuStepChoiceInput'
+      required:
+      - choices
+      - name
     MergeInput:
       type: object
       properties:
@@ -22385,6 +23060,25 @@ components:
       required:
       - arrival
       - room_id
+      - version
+    MoveLinesInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        target_id:
+          type: string
+          format: uuid
+          description: Commande ouverte qui reçoit les lignes
+        line_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+      required:
+      - line_ids
+      - target_id
       - version
     MyPin:
       type: object
@@ -22608,6 +23302,26 @@ components:
       - plan_name
       - total
       - violations
+    OfferInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          description: Version de la commande
+        reason:
+          type: string
+          default: ''
+          maxLength: 300
+        approval:
+          allOf:
+          - $ref: '#/components/schemas/PinApprovalInput'
+          nullable: true
+        quantity:
+          type: integer
+          maximum: 999
+          minimum: 1
+      required:
+      - version
     OpenFolioInput:
       type: object
       properties:
@@ -22809,6 +23523,18 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        discount_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+          nullable: true
+        discount_reason:
+          type: string
+          maxLength: 300
         status:
           $ref: '#/components/schemas/BillStatusEnum'
         invoice_number:
@@ -22902,6 +23628,57 @@ components:
           default: false
       required:
       - outlet_id
+    OrderMenuInput:
+      type: object
+      properties:
+        operation_id:
+          type: string
+          format: uuid
+        item_id:
+          type: string
+          format: uuid
+          description: Article de la carte qui est un menu
+        quantity:
+          type: integer
+          maximum: 999
+          minimum: 1
+          default: 1
+        guest:
+          type: integer
+          maximum: 999
+          minimum: 1
+          nullable: true
+        choices:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuChoiceInput'
+      required:
+      - choices
+      - item_id
+      - operation_id
+    OrderMergeInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        target_id:
+          type: string
+          format: uuid
+          description: Commande ouverte qui reçoit les lignes
+      required:
+      - target_id
+      - version
+    OrderServer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
     OrderTicket:
       type: object
       properties:
@@ -23745,6 +24522,16 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SaleHours'
+        is_menu:
+          type: boolean
+        price_rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceRule'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuStepInput'
         display_order:
           type: integer
           maximum: 9999
@@ -24598,10 +25385,16 @@ components:
           type: string
         approves:
           type: boolean
+        discounts:
+          type: boolean
+        offers:
+          type: boolean
       required:
       - approves
+      - discounts
       - id
       - name
+      - offers
     PhotoInput:
       type: object
       properties:
@@ -24633,13 +25426,19 @@ components:
           type: string
         approves:
           type: boolean
+        discounts:
+          type: boolean
+        offers:
+          type: boolean
         set_at:
           type: string
           format: date-time
       required:
       - approves
+      - discounts
       - id
       - name
+      - offers
       - set_at
     Place:
       type: object
@@ -24977,8 +25776,22 @@ components:
           format: decimal
           pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
           nullable: true
+        current_price:
+          type: string
+          nullable: true
+          readOnly: true
+        price_rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceRule'
         open_price:
           type: boolean
+        is_menu:
+          type: boolean
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuStep'
         takeaway_family:
           type: string
           maxLength: 40
@@ -25048,6 +25861,7 @@ components:
       - blockers
       - category_id
       - category_name
+      - current_price
       - effective_station
       - group_ids
       - hours
@@ -25055,10 +25869,12 @@ components:
       - name
       - outlet_ids
       - photo_id
+      - price_rules
       - remaining_quantity
       - short_name
       - sold_out
       - station_id
+      - steps
       - translations
       - untaxed
     PosItemInput:
@@ -25109,6 +25925,16 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SaleHours'
+        is_menu:
+          type: boolean
+        price_rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceRule'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuStepInput'
         display_order:
           type: integer
           maximum: 9999
@@ -25259,6 +26085,15 @@ components:
         cancel_reason:
           type: string
           maxLength: 300
+        merged_into_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        merged_into_number:
+          type: integer
+          nullable: true
+          readOnly: true
         opened_at:
           type: string
           format: date-time
@@ -25306,6 +26141,8 @@ components:
       - hotel_name
       - id
       - lines
+      - merged_into_id
+      - merged_into_number
       - mode
       - number
       - opened_at
@@ -25352,6 +26189,20 @@ components:
         amount:
           type: string
           format: decimal
+        reduction:
+          type: string
+          format: decimal
+        discount:
+          allOf:
+          - $ref: '#/components/schemas/LineDiscount'
+          nullable: true
+        menu_id:
+          type: string
+          format: uuid
+          nullable: true
+        menu_name:
+          type: string
+          readOnly: true
         meal:
           oneOf:
           - $ref: '#/components/schemas/MealEnum'
@@ -25385,15 +26236,19 @@ components:
       - cancelled_quantity
       - course
       - created_by_name
+      - discount
       - guest
       - id
       - inclusions
       - item_id
       - meal
+      - menu_id
+      - menu_name
       - name
       - note
       - options
       - quantity
+      - reduction
       - status
       - ticket_id
       - unit_price
@@ -25410,11 +26265,13 @@ components:
       - ouverte
       - cloturee
       - annulee
+      - fusionnee
       type: string
       description: |-
         * `ouverte` - Open
         * `cloturee` - Closed
         * `annulee` - Cancelled
+        * `fusionnee` - Merged
     PosReport:
       type: object
       properties:
@@ -25454,6 +26311,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ReportIncluded'
+        discounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportDiscount'
         unpaid:
           type: array
           items:
@@ -25473,6 +26334,7 @@ components:
       required:
       - cancellations
       - cash
+      - discounts
       - end
       - establishment
       - included
@@ -25677,6 +26539,9 @@ components:
           type: string
           format: date-time
           nullable: true
+        moved_from:
+          type: string
+          maxLength: 60
         lines:
           type: array
           items:
@@ -25695,6 +26560,41 @@ components:
       - station_id
       - station_name
       - table_number
+    PriceRule:
+      type: object
+      description: 'Prix pour un lieu, une période, ou les deux (3.5) ; vide : partout,
+        ou tout le temps.'
+      properties:
+        outlet_id:
+          type: string
+          format: uuid
+          nullable: true
+        days:
+          type: array
+          items:
+            type: integer
+            maximum: 7
+            minimum: 1
+        start:
+          oneOf:
+          - type: string
+            default: ''
+            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          - type: string
+            maxLength: 0
+        end:
+          oneOf:
+          - type: string
+            default: ''
+            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          - type: string
+            maxLength: 0
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+      required:
+      - price
     Profile:
       type: object
       properties:
@@ -26314,6 +27214,48 @@ components:
       - difference
       - expected
       - opening
+    ReportDiscount:
+      type: object
+      properties:
+        at:
+          type: string
+        order:
+          type: integer
+        outlet:
+          type: string
+        kind:
+          $ref: '#/components/schemas/LineDiscountKindEnum'
+        item:
+          type: string
+        quantity:
+          type: integer
+        percent:
+          type: string
+          nullable: true
+        currency:
+          type: string
+        amount:
+          type: string
+          format: decimal
+        reason:
+          type: string
+        by:
+          type: string
+        approved_by:
+          type: string
+      required:
+      - amount
+      - approved_by
+      - at
+      - by
+      - currency
+      - item
+      - kind
+      - order
+      - outlet
+      - percent
+      - quantity
+      - reason
     ReportFamily:
       type: object
       properties:

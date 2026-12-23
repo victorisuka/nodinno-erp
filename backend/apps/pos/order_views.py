@@ -11,16 +11,18 @@ from .models import (
     Bill,
     BillLine,
     Inclusion,
+    LineDiscount,
     Meal,
     Order,
     OrderLine,
+    OrderMenu,
     Outlet,
     Pin,
     PreparationTicket,
     Station,
     Table,
 )
-from .services import bills, floor, orders, pins, preparation, rooms, terminals
+from .services import bills, floor, orders, pins, preparation, rooms, set_menus, terminals
 from .views import (
     TERMINAL_HEADER,
     CategorySerializer,
@@ -40,16 +42,7 @@ class OrderAccess(PosView):
     """Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07)."""
 
     def actor(self, request):
-        def has(code):
-            return self.rights.has(code, self.establishment_id)
-
-        return orders.Actor(
-            user_id=self.person_id,
-            sees_all=has("order.view_all"),
-            may_price=has("order.set_price"),
-            may_cancel=pins.cancels_alone(self.rights, self.establishment_id),
-            may_refund=has("bill.refund"),
-        )
+        return pins.actor(self.rights, self.establishment_id, self.person_id)
 
     def approver(self, approval):
         """Responsable qui donne son accord avec son PIN, ou None (RG-SRV-04)."""
@@ -57,6 +50,13 @@ class OrderAccess(PosView):
             return None
         terminal = self.terminal()
         return self.counted(lambda: pins.approve(terminal, approval["pin_id"], approval["pin"]))
+
+    def agreeing(self, approval):
+        """Le même, avec ses propres droits : une remise a un plafond (RG-ADD-05)."""
+        if not approval:
+            return None
+        terminal = self.terminal()
+        return self.counted(lambda: pins.approver(terminal, approval["pin_id"], approval["pin"]))
 
 
 # Plan de salle (4.1).
@@ -228,6 +228,30 @@ class SaleMenuView(PosView):
 # Commandes.
 
 
+class LineDiscountSerializer(serializers.ModelSerializer):
+    requested_by_name = serializers.SerializerMethodField()
+    # Vide : accordé sans avoir besoin d'un accord.
+    approved_by_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = LineDiscount
+        fields = [
+            "id",
+            "kind",
+            "quantity",
+            "percent",
+            "reason",
+            "requested_by_name",
+            "approved_by_name",
+        ]
+
+    def get_requested_by_name(self, row) -> str:
+        return self.context["names"].get(row.requested_by_id, "")
+
+    def get_approved_by_name(self, row) -> str:
+        return self.context["names"].get(row.approved_by_id, "")
+
+
 class PosLineOptionSerializer(serializers.Serializer):
     option_id = serializers.UUIDField()
     name = serializers.CharField()
@@ -277,8 +301,14 @@ class PosOrderLineSerializer(serializers.Serializer):
     cancellations = CancellationSerializer(source="line.cancellations", many=True)
     # Options comprises ; la quantité non annulée s'applique ensuite.
     unit_price = serializers.DecimalField(source="unit", **MONEY)
-    # Ce qu'un séjour comprend n'y compte pas.
+    # Remise déduite ; ce qu'un séjour comprend ou ce qui est offert n'y compte pas.
     amount = serializers.DecimalField(**MONEY)
+    # Montant de la remise de la ligne.
+    reduction = serializers.DecimalField(source="less", **MONEY)
+    discount = LineDiscountSerializer(allow_null=True)
+    # Menu composé dont la ligne fait partie.
+    menu_id = serializers.UUIDField(source="line.menu_id", allow_null=True)
+    menu_name = serializers.SerializerMethodField()
     # Repas que l'article peut servir ; vide : aucun.
     meal = serializers.ChoiceField(source="line.item.meal", choices=Meal.choices, allow_blank=True)
     inclusions = LineInclusionSerializer(source="included", many=True)
@@ -290,6 +320,9 @@ class PosOrderLineSerializer(serializers.Serializer):
     note = serializers.CharField(source="line.note")
     allergy = serializers.CharField(source="line.allergy")
     created_by_name = serializers.SerializerMethodField()
+
+    def get_menu_name(self, row) -> str:
+        return row["line"].menu.name if row["line"].menu_id else ""
 
     def get_created_by_name(self, row) -> str:
         return self.context["names"].get(row["by"], "")
@@ -320,6 +353,10 @@ class OrderBillSerializer(serializers.ModelSerializer):
             "guest",
             "currency",
             "total",
+            # Remise sur toute la part, déjà déduite.
+            "discount",
+            "discount_percent",
+            "discount_reason",
             "status",
             "invoice_number",
             "left_due",
@@ -338,6 +375,8 @@ class PosOrderSerializer(serializers.ModelSerializer):
     outlet_name = serializers.CharField(source="outlet.name")
     table_number = serializers.SerializerMethodField()
     register_name = serializers.CharField(source="session.register.name")
+    # Commande qui a repris les lignes de celle-ci.
+    merged_into_number = serializers.SerializerMethodField()
     server_name = serializers.SerializerMethodField()
     lines = serializers.SerializerMethodField()
     tickets = serializers.SerializerMethodField()
@@ -370,6 +409,8 @@ class PosOrderSerializer(serializers.ModelSerializer):
             "prices_include_tax",
             "status",
             "cancel_reason",
+            "merged_into_id",
+            "merged_into_number",
             "opened_at",
             "lines",
             "tickets",
@@ -392,6 +433,9 @@ class PosOrderSerializer(serializers.ModelSerializer):
 
     def get_table_number(self, order) -> str | None:
         return order.table.number if order.table_id else None
+
+    def get_merged_into_number(self, order) -> int | None:
+        return order.merged_into.number if order.merged_into_id else None
 
     def get_server_name(self, order) -> str:
         return self._summary["names"].get(order.server_id, "")
@@ -643,6 +687,55 @@ class LineCancelView(OrderView):
         )
 
 
+# Menus composés (EF-POS-04).
+
+
+class MenuChoiceInput(serializers.Serializer):
+    step_id = serializers.UUIDField()
+    item_id = serializers.UUIDField()
+    option_ids = serializers.ListField(
+        child=serializers.UUIDField(), required=False, default=list, max_length=50
+    )
+    note = serializers.CharField(max_length=140, required=False, allow_blank=True, default="")
+    allergy = serializers.CharField(max_length=140, required=False, allow_blank=True, default="")
+
+
+class OrderMenuInput(serializers.Serializer):
+    operation_id = serializers.UUIDField()
+    item_id = serializers.UUIDField(help_text="Article de la carte qui est un menu")
+    quantity = serializers.IntegerField(min_value=1, max_value=999, required=False, default=1)
+    guest = serializers.IntegerField(min_value=1, max_value=999, required=False, allow_null=True)
+    choices = MenuChoiceInput(many=True, max_length=20)
+
+
+@headers
+class OrderMenusView(OrderView):
+    required = {"POST": "order.create"}
+
+    @extend_schema(request=OrderMenuInput, responses=PosOrderSerializer)
+    def post(self, request, pk):
+        self.here().get(pk=pk)
+        return self.shown(
+            set_menus.add(pk, actor=self.actor(request), **valid(OrderMenuInput, request))
+        )
+
+
+@headers
+class OrderMenuView(OrderView):
+    """Retire un menu entier, tant que rien n'en est parti."""
+
+    model = OrderMenu
+    required = {"DELETE": "order.create"}
+
+    @extend_schema(
+        parameters=[OpenApiParameter("version", int, required=True)], responses=PosOrderSerializer
+    )
+    def delete(self, request, pk):
+        OrderMenu.objects.get(pk=pk, order__establishment_id=self.establishment_id)
+        version = serializers.IntegerField().run_validation(request.query_params.get("version"))
+        return self.shown(set_menus.remove(pk, actor=self.actor(request), expected_version=version))
+
+
 # Écran de préparation (5.2) : aucun prix, aucun client.
 
 
@@ -708,6 +801,8 @@ class PreparationTicketSerializer(serializers.ModelSerializer):
             "server_name",
             "sent_at",
             "ready_at",
+            # Avis de changement de table ou de commande, tant qu'il n'est pas lu.
+            "moved_from",
             "lines",
         ]
 
@@ -725,8 +820,10 @@ class PreparationTicketSerializer(serializers.ModelSerializer):
 
 class AcknowledgeInput(serializers.Serializer):
     cancellation_ids = serializers.ListField(
-        child=serializers.UUIDField(), min_length=1, max_length=200
+        child=serializers.UUIDField(), required=False, default=list, max_length=200
     )
+    # Avis de changement lu, tel qu'il était affiché.
+    moved_from = serializers.CharField(max_length=60, required=False, allow_blank=True, default="")
 
 
 class TicketView(PosView):
@@ -782,7 +879,7 @@ class TicketAcknowledgeView(TicketView):
     @extend_schema(request=AcknowledgeInput, responses={204: None})
     def post(self, request, pk):
         self.here().get(pk=pk)
-        preparation.acknowledge(pk, valid(AcknowledgeInput, request)["cancellation_ids"])
+        preparation.acknowledge(pk, **valid(AcknowledgeInput, request))
         return Response(status=204)
 
 
@@ -818,8 +915,10 @@ class PreparationStationsView(PosView):
 class PersonSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
-    # Peut donner son accord à une annulation.
+    # Peut donner son accord à une annulation, à une remise, à un offert.
     approves = serializers.BooleanField()
+    discounts = serializers.BooleanField()
+    offers = serializers.BooleanField()
 
 
 class TerminalServersSerializer(serializers.Serializer):

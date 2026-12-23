@@ -14,8 +14,8 @@ from apps.core.models import Establishment
 from apps.core.services import audit, domain_events, modules
 from apps.socle.models import CashSession
 
-from ..models import Bill, BillLine, Inclusion, Order, OrderLine, RoomCharge
-from . import bills, orders, preparation
+from ..models import Bill, Inclusion, Order, OrderLine, RoomCharge
+from . import bills, orders
 from .clock import today
 
 Status = Bill.Status
@@ -157,33 +157,9 @@ def reverse(bill_id, *, actor, reason) -> Order:
         done.reversal_reason, done.reversal_date = reason, today(order.establishment_id)
         done.reversal_session = session
         done.save()
-        again = Bill.objects.create(
-            establishment_id=bill.establishment_id,
-            order=order,
-            part=bills.next_part(order),
-            guest=bill.guest,
-            currency=bill.currency,
-            total_ht=bill.total_ht,
-            total=bill.total,
-            created_by_id=actor.user_id,
+        again = bills.write(
+            order, part=bills.next_part(order), created_by_id=actor.user_id, **bills.copied(bill)
         )
-        for row in lines:
-            BillLine.objects.create(
-                bill=again,
-                **{
-                    field: getattr(row, field)
-                    for field in (
-                        "line_id",
-                        "position",
-                        "label",
-                        "quantity",
-                        "unit_ht",
-                        "total_ht",
-                        "total",
-                        "taxes",
-                    )
-                },
-            )
         order.session = session
         if order.status != Order.Status.OPEN:
             order.status, order.closed_at = Order.Status.OPEN, None
@@ -298,16 +274,3 @@ def withdraw_all(order, actor) -> None:
     rows = Inclusion.objects.filter(line__order=order, withdrawn_at=None)
     for row in rows.select_related("line__order"):
         _withdraw(row, actor)
-
-
-def finish(order_id, *, actor, expected_version) -> Order:
-    """Clôt une commande où tout est compris : il n'y a rien à encaisser."""
-    with transaction.atomic():
-        order = orders.locked(order_id, actor, expected_version)
-        bills.refuse_unsent(order)
-        if not orders.included_quantities(order) or bills.unsettled(order):
-            raise Refused("Il reste quelque chose à payer.", code="RESTE_A_PAYER")
-        if bills.pays_first(order):
-            preparation.send_paid(order, actor)
-        bills.close(order)
-        return orders.changed(order)

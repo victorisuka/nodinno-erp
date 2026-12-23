@@ -19,6 +19,7 @@ from ..models import (
     Bill,
     BillLine,
     Inclusion,
+    LineDiscount,
     Option,
     OptionGroup,
     Order,
@@ -31,13 +32,13 @@ from ..models import (
     Table,
 )
 from . import menu
-from .clock import today
+from .clock import local_now, today
 
 Status, Mode = Order.Status, Order.Mode
+ZERO = Decimal(0)
 MAX_QUANTITY = 999
 POPULAR_DAYS = 30
 POPULAR_COUNT = 12
-ZERO = Decimal(0)
 REASONS = {
     "archive": "n'est plus à la carte",
     "sans_prix": "n'a pas de prix",
@@ -55,10 +56,13 @@ class Actor:
     may_price: bool = False
     may_cancel: bool = False  # Une ligne envoyée, sans l'accord d'un autre.
     may_refund: bool = False  # Un responsable : rembourser, laisser partir sans payer (6.6).
+    # Remise accordée seul, en pourcentage ; None : sans plafond (6.3).
+    discount_cap: Decimal | None = ZERO
+    may_offer: bool = False
 
 
 def orders():
-    return Order.objects.select_related("outlet", "table", "session__register")
+    return Order.objects.select_related("outlet", "table", "session__register", "merged_into")
 
 
 def names(user_ids) -> dict:
@@ -119,15 +123,36 @@ def included_quantities(order) -> dict:
     return dict(rows.values_list("line_id").annotate(n=Sum("quantity")))
 
 
-def refuse_included(order, line, quantity) -> None:
-    """Retirer d'abord la mention « compris » rend son repas au client."""
+def active_discount(line) -> LineDiscount | None:
+    """Remise ou offert en vigueur sur la ligne ; une seule à la fois."""
+    return next((row for row in line.discounts.all() if row.withdrawn_at is None), None)
+
+
+def offered_quantity(discount) -> int:
+    return discount.quantity if discount and discount.kind == LineDiscount.Kind.OFFERED else 0
+
+
+def reduction(discount, payable, currency) -> Decimal:
+    """Remise en vigueur, dans la base du prix. Annuler une unité en retire sa part."""
+    if discount is None or discount.kind != LineDiscount.Kind.DISCOUNT:
+        return ZERO
+    return money.quantize(discount.amount * payable / discount.quantity, currency)
+
+
+def refuse_free(order, line, quantity) -> None:
+    """Retirer d'abord la mention « compris » rend son repas au client ; de même pour un offert."""
     included = included_quantities(order).get(line.pk, 0)
-    free = line.active_quantity - included - settled_quantities(order).get(line.pk, 0)
-    if included and quantity > free:
+    offered = offered_quantity(active_discount(line))
+    settled = settled_quantities(order).get(line.pk, 0)
+    if quantity <= line.active_quantity - included - offered - settled:
+        return
+    if included:
         raise Refused(
             "Cette ligne est comprise dans un séjour : retirez d'abord cette mention.",
             code="LIGNE_COMPRISE",
         )
+    if offered:
+        raise Refused("Cette ligne est offerte : retirez d'abord l'offert.", code="LIGNE_OFFERTE")
 
 
 # Caisse du point de vente (RG-CMD-01, décision C8).
@@ -311,9 +336,11 @@ def _chosen(item, option_ids) -> list[Option]:
 
 def _price(item, unit_price, order, actor) -> Decimal:
     if not item.open_price:
-        if unit_price is not None and Decimal(unit_price) != item.price:
+        # L'heure de saisie fait foi, pas celle du paiement (3.5).
+        price = menu.price_at(item, order.outlet_id, local_now(order.establishment_id))
+        if unit_price is not None and Decimal(unit_price) != price:
             raise Refused(f"Le prix de {item.name} est fixé par la carte.", code="PRIX_FIXE")
-        return item.price
+        return price
     if unit_price is None:
         if item.price is None:
             raise Refused(f"Saisissez le prix de {item.name}.", code="PRIX_OBLIGATOIRE")
@@ -374,8 +401,11 @@ def _same(order, item, actor, values, chosen):
     """Ligne identique déjà saisie par la même personne : la quantité s'y ajoute."""
     wanted = _signature(values, [(o.pk, o.price) for o in chosen])
     rows = order.lines.filter(
-        item=item, created_by_id=actor.user_id, status=OrderLine.Status.ENTERED
-    ).prefetch_related("options")
+        item=item, menu=None, created_by_id=actor.user_id, status=OrderLine.Status.ENTERED
+    )
+    # Une unité de plus n'hérite pas d'une remise déjà accordée.
+    rows = rows.exclude(pk__in=LineDiscount.objects.filter(withdrawn_at=None).values("line"))
+    rows = rows.prefetch_related("options")
     for line in rows:
         options = [(o.option_id, o.price) for o in line.options.all()]
         if _signature(vars(line), options) == wanted:
@@ -391,6 +421,13 @@ def _guest(order, guest) -> None:
 def _quantity(line_total) -> None:
     if line_total > MAX_QUANTITY:
         raise Refused(f"{MAX_QUANTITY} au plus par ligne.", code="QUANTITE_INVALIDE")
+
+
+def already_received(order, operation_id) -> bool:
+    known = OrderOperation.objects.filter(operation_id=operation_id).first()
+    if known and known.order_id != order.pk:
+        raise Refused("Saisie déjà reçue pour une autre commande.", code="DOUBLON")
+    return known is not None
 
 
 def add_line(
@@ -410,14 +447,13 @@ def add_line(
     """Ajouter n'écrase rien : aucune version n'est demandée, l'identifiant évite le doublon."""
     with transaction.atomic():
         order = locked(order_id, actor)
-        known = OrderOperation.objects.filter(operation_id=operation_id).first()
-        if known:
-            if known.order_id != order.pk:
-                raise Refused("Saisie déjà reçue pour une autre commande.", code="DOUBLON")
+        if already_received(order, operation_id):
             return orders().get(pk=order.pk)
         item = menu.items().filter(pk=item_id, establishment_id=order.establishment_id).first()
         if item is None:
             raise Refused("Article inconnu.", code="ARTICLE_INCONNU")
+        if item.is_menu:
+            raise Refused(f"Composez {item.name}, étape par étape.", code="MENU_A_COMPOSER")
         _guest(order, guest)
         chosen = _chosen(item, option_ids)
         family = item.category.sales_family
@@ -477,7 +513,9 @@ def _entered(line_id, actor, expected_version):
         )
     if line.pk in settled_quantities(order):
         raise Refused("Cette ligne est déjà réglée.", code="LIGNE_REGLEE")
-    refuse_included(order, line, line.quantity)
+    refuse_free(order, line, line.quantity)
+    if active_discount(line):
+        raise Refused("Retirez d'abord la remise de cette ligne.", code="LIGNE_REMISEE")
     return order, line
 
 
@@ -491,6 +529,8 @@ def update_line(line_id, *, actor, expected_version, option_ids=None, **changes)
         item = menu.items().get(pk=line.item_id)
         _guest(order, changes.get("guest"))
         more = changes.get("quantity", line.quantity) - line.quantity
+        if more and line.menu_id:
+            raise _of_menu(line)
         if more > 0:
             same = order.lines.filter(item=item, status=OrderLine.Status.ENTERED)
             entered = same.aggregate(n=Sum("quantity"))["n"]
@@ -504,16 +544,30 @@ def update_line(line_id, *, actor, expected_version, option_ids=None, **changes)
         return amended(order)
 
 
+def _of_menu(line):
+    return Refused(
+        f"{line.name} fait partie de {line.menu.name} : retirez le menu entier.",
+        code="LIGNE_DE_MENU",
+    )
+
+
+def drop(line) -> None:
+    """Efface une ligne non envoyée."""
+    if line.bill_lines.exists() or line.discounts.exists():
+        # Une ancienne note la cite : la ligne reste, annulée et sans montant.
+        line.cancelled_quantity, line.status = line.quantity, OrderLine.Status.CANCELLED
+        line.save(update_fields=["cancelled_quantity", "status"])
+    else:
+        line.delete()
+
+
 def remove_line(line_id, *, actor, expected_version) -> Order:
     """Avant l'envoi, la ligne disparaît sans trace en cuisine (4.5)."""
     with transaction.atomic():
         order, line = _entered(line_id, actor, expected_version)
-        if line.bill_lines.exists():
-            # Une ancienne note la cite : la ligne reste, annulée et sans montant.
-            line.cancelled_quantity, line.status = line.quantity, OrderLine.Status.CANCELLED
-            line.save(update_fields=["cancelled_quantity", "status"])
-        else:
-            line.delete()
+        if line.menu_id:
+            raise _of_menu(line)
+        drop(line)
         return amended(order)
 
 
@@ -532,7 +586,7 @@ def cancel(
     order_id, *, actor, expected_version, reason="", prepared=False, approver_id=None
 ) -> Order:
     """Avant tout envoi, le serveur annule lui-même ; ensuite, il faut le droit ou un accord."""
-    from . import preparation, rooms
+    from . import discounts, preparation, rooms
 
     with transaction.atomic():
         order = locked(order_id, actor, expected_version)
@@ -548,6 +602,7 @@ def cancel(
             order, actor=actor, reason=reason, prepared=prepared, approver_id=approver_id
         )
         rooms.withdraw_all(order, actor)
+        discounts.withdraw_all(order, actor)
         close_cancelled(order, reason)
         return amended(order)
 
@@ -560,28 +615,40 @@ def priced(order) -> list[dict]:
 
     Chacun garde les taxes et les taux copiés à la saisie. Prix taxes comprises : elles en sont
     extraites, même celles que le pays ajoute d'habitude au hors-taxe (décision 0046). Ce qu'un
-    séjour comprend ne compte pas : `payable` est la quantité restante.
+    séjour comprend et ce qui est offert ne comptent pas : `payable` est la quantité restante.
+    `full_*` sont les montants d'avant la remise.
     """
     result = []
-    lines = order.lines.select_related("item").prefetch_related(
-        "options", "cancellations", "inclusions"
+    lines = order.lines.select_related("item", "menu").prefetch_related(
+        "options", "cancellations", "inclusions", "discounts"
     )
+
+    def detail(line, payable, unit, less=ZERO):
+        return taxes.calculate(
+            [taxes.Line(payable, unit, line.sales_family, taxes=line.taxes, discount_amount=less)],
+            establishment_id=order.establishment_id,
+            currency=order.currency,
+            on_date=order.business_date,
+            prices_include_tax=order.prices_include_tax,
+        )["lines"][0]
+
     for line in lines.order_by("created_at", "id"):
         options = sorted(line.options.all(), key=lambda o: o.position)
         unit = line.unit_price + sum((o.price for o in options), ZERO)
         row = {"line": line, "options": options, "unit": unit, "taxes": []}
         row["included"] = [r for r in line.inclusions.all() if r.withdrawn_at is None]
+        discount = active_discount(line)
         payable = line.active_quantity - sum(r.quantity for r in row["included"])
-        row |= {"total_ht": ZERO, "total": ZERO, "payable": payable}
+        payable -= offered_quantity(discount)
+        less = min(reduction(discount, payable, order.currency), payable * unit)
+        row |= {"total_ht": ZERO, "total": ZERO, "full_ht": ZERO, "full_total": ZERO}
+        row |= {"payable": payable, "discount": discount, "less": less}
         if payable and unit:
-            detail = taxes.calculate(
-                [taxes.Line(payable, unit, line.sales_family, taxes=line.taxes)],
-                establishment_id=order.establishment_id,
-                currency=order.currency,
-                on_date=order.business_date,
-                prices_include_tax=order.prices_include_tax,
-            )["lines"][0]
-            row |= {key: detail[key] for key in ("total_ht", "total", "taxes")}
+            full = detail(line, payable, unit)
+            row |= {"full_ht": full["total_ht"], "full_total": full["total"]}
+            if less < payable * unit:  # Entièrement remisée, la ligne n'a plus ni prix ni taxe.
+                net = detail(line, payable, unit, less) if less else full
+                row |= {key: net[key] for key in ("total_ht", "total", "taxes")}
         result.append(row)
     return result
 
@@ -600,12 +667,15 @@ def summary(order) -> dict:
         people.append(row["line"].created_by_id)
         for cancelled in row["line"].cancellations.all():
             people += [cancelled.requested_by_id, cancelled.approved_by_id]
+        if row["discount"]:
+            people += [row["discount"].requested_by_id, row["discount"].approved_by_id]
     return {
         "lines": [
             {
                 **row,
                 "by": row["line"].created_by_id,
-                "amount": money.quantize(row["unit"] * row["payable"], order.currency),
+                "amount": money.quantize(row["unit"] * row["payable"], order.currency)
+                - row["less"],
             }
             for row in rows
         ],
@@ -631,9 +701,9 @@ def popular(outlet) -> list:
 
 def sale_menu(outlet) -> dict:
     """Ce que la tablette propose : ni article hors horaire, ni article d'un autre lieu."""
-    state = menu.SaleState(outlet.establishment_id)
+    state = menu.SaleState(outlet.establishment_id, outlet.pk)
     rows = (
-        menu.items()
+        menu.with_steps(menu.items())
         .filter(establishment_id=outlet.establishment_id, status=RecordStatus.ACTIVE)
         .order_by("category__display_order", "category__name", "display_order", "name")
     )

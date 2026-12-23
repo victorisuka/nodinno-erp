@@ -20,3 +20,10 @@ export function translations(current: Record<string, string> | undefined, englis
 
 /** Repas qu'un séjour peut comprendre. */
 export const MEALS = ['petit_dejeuner', 'dejeuner', 'diner'] as const
+
+/** Premier groupe dont le minimum n'est pas atteint. */
+export const missing = (groups: OptionGroup[], picked: string[]) =>
+  groups.find((g) => g.options.filter((o) => picked.includes(o.id)).length < g.minimum)
+
+export const groupsOf = (ids: string[] | undefined, groups: OptionGroup[]) =>
+  (ids ?? []).map((id) => groups.find((g) => g.id === id)).filter((g) => g !== undefined)

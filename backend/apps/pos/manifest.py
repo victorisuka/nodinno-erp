@@ -64,6 +64,10 @@ MANIFEST = Manifest(
         *declare(POS, ESTABLISHMENT, "pos_report", "view"),
         # Lot V-L6 : chambre du client et repas compris (section 7).
         *declare(POS, ESTABLISHMENT, "bill", "charge_to_room"),
+        # Lot V-L7 : remise jusqu'au plafond du rôle, article offert (6.3).
+        *declare(
+            POS, ESTABLISHMENT, "bill", "discount offer", ("discount", "offer"), ("discount",)
+        ),
     ),
     menus=(
         Menu("menu.pos.floor", "/salle", "order.view", 10),

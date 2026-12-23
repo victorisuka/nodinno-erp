@@ -4,6 +4,7 @@ import datetime
 from decimal import Decimal
 
 from django.db import transaction
+from django.db.models import Prefetch
 
 from apps.core.errors_identity import Refused
 from apps.core.models import Establishment
@@ -16,9 +17,12 @@ from ..models import (
     MenuItem,
     MenuItemOptionGroup,
     MenuItemOutlet,
+    MenuStep,
+    MenuStepItem,
     Option,
     OptionGroup,
     Outlet,
+    PriceRule,
     RecordStatus,
     Station,
 )
@@ -44,6 +48,7 @@ ITEM_FIELDS = {
     "allergens",
     "price",
     "open_price",
+    "is_menu",
     "takeaway_family",
     "meal",
     "prepared",
@@ -344,21 +349,206 @@ def _set_groups(item, ids) -> None:
         MenuItemOptionGroup.objects.create(item=item, group_id=pk, position=position)
 
 
+# Prix par lieu et par période (EF-POS-05).
+
+DAY, WEEK = 24 * 60, 7 * 24 * 60
+
+
+def _slots(row) -> list[tuple[int, int]]:
+    """Plages de la semaine, en minutes depuis lundi ; celle qui passe dimanche minuit se coupe."""
+    result = []
+    start, end = minutes(row["start"]), minutes(row["end"])
+    for day in row["days"]:
+        first = (day - 1) * DAY + start
+        last = first + (end - start) % DAY
+        result.append((first, min(last, WEEK)))
+        if last > WEEK:
+            result.append((0, last - WEEK))
+    return result
+
+
+def _price_rules(rows, establishment_id) -> list[PriceRule]:
+    """Contrôle la grille ; deux périodes d'un même lieu ne se chevauchent pas (RG-CAR-04)."""
+    known = {str(pk): pk for pk in _outlet_ids(establishment_id)}
+    taken, result = {}, []
+    for row in rows:
+        outlet_id = str(row.get("outlet_id") or "")
+        if outlet_id and outlet_id not in known:
+            raise Refused("Point de vente inconnu.", code="POINT_DE_VENTE_INCONNU")
+        period = {"days": [], "start": "", "end": ""}
+        if row.get("start") or row.get("end") or row.get("days"):
+            if not (row.get("start") and row.get("end")):
+                raise Refused("Une période a un début et une fin.", code="HORAIRE")
+            [period] = _hours([row])
+        elif not outlet_id:
+            raise Refused(
+                "Un prix particulier vaut pour un lieu, une période, ou les deux.",
+                code="PRIX_INVALIDE",
+            )
+        # Sans période, une seule plage impossible à croiser avec les autres : le lieu lui-même.
+        slots = _slots(period) if period["start"] else [(-1, 0)]
+        others = taken.setdefault(outlet_id, [])
+        if any(a < d and c < b for a, b in slots for c, d in others):
+            raise Refused(
+                "Deux prix particuliers se chevauchent pour le même lieu.", code="PRIX_CHEVAUCHES"
+            )
+        others += slots
+        price = _price(row["price"], establishment_id)
+        result.append(PriceRule(outlet_id=known.get(outlet_id), price=price, **period))
+    return result
+
+
+def _outlet_ids(establishment_id):
+    return Outlet.objects.filter(establishment_id=establishment_id).values_list("pk", flat=True)
+
+
+def _grid(rules) -> list[dict]:
+    """Grille lisible dans le journal."""
+    return [
+        {
+            "outlet_id": str(r.outlet_id) if r.outlet_id else None,
+            "days": r.days,
+            "start": r.start,
+            "end": r.end,
+            "price": common.plain(r.price.normalize()),
+        }
+        for r in rules
+    ]
+
+
+def _set_price_rules(item, rows) -> None:
+    rules = _price_rules(rows, item.establishment_id)
+    before = _grid(item.price_rules.order_by("created_at", "id"))
+    after = _grid(rules)
+    if before == after:
+        return
+    item.price_rules.all().delete()
+    for rule in rules:
+        rule.item = item
+        rule.save()
+    audit.record("menu_item.prices", item, before={"prices": before}, after={"prices": after})
+
+
+def price_at(item, outlet_id, at: datetime.datetime) -> Decimal | None:
+    """Prix en vigueur : lieu et période, puis période, puis lieu, puis base (3.5)."""
+    if item.price is None or item.open_price:
+        return item.price
+    best, rank = item.price, 0
+    for rule in item.price_rules.all():
+        if rule.outlet_id and rule.outlet_id != outlet_id:
+            continue
+        period = {"days": rule.days, "start": rule.start, "end": rule.end}
+        if rule.start and not within([period], at):
+            continue
+        found = (2 if rule.start else 0) + (1 if rule.outlet_id else 0)
+        if found > rank:
+            best, rank = rule.price, found
+    return best
+
+
+# Menus composés (EF-POS-04).
+
+
+def _steps_summary(item) -> list[dict]:
+    return [
+        {
+            "name": step.name,
+            "choices": [
+                {"item": choice.item.name, "supplement": common.plain(choice.supplement)}
+                for choice in step.choices.select_related("item").order_by("position")
+            ],
+        }
+        for step in item.steps.order_by("position")
+    ]
+
+
+def _set_steps(item, rows) -> None:
+    """La composition reçue remplace l'ancienne : une vente garde ses propres lignes."""
+    if not item.is_menu:
+        if rows:
+            raise Refused("Seul un menu composé a des étapes.", code="MENU_INVALIDE")
+        return
+    if not rows:
+        raise Refused("Un menu composé a au moins une étape.", code="MENU_INVALIDE")
+    wanted = {str(choice["item_id"]) for row in rows for choice in row["choices"]}
+    known = {
+        str(row.pk): row
+        for row in MenuItem.objects.filter(
+            pk__in=wanted, establishment_id=item.establishment_id, status=ACTIVE, is_menu=False
+        )
+    }
+    if len(known) != len(wanted):
+        raise Refused(
+            "Un article proposé est inconnu, archivé, ou est lui-même un menu.",
+            code="ARTICLE_INCONNU",
+        )
+    before = _steps_summary(item)
+    item.steps.all().delete()
+    for position, row in enumerate(rows):
+        ids = [str(choice["item_id"]) for choice in row["choices"]]
+        if not ids or len(set(ids)) != len(ids):
+            raise Refused(
+                f"« {row['name']} » propose des articles, chacun une seule fois.",
+                code="MENU_INVALIDE",
+            )
+        step = MenuStep.objects.create(
+            menu=item, name=row["name"].strip(), course=row.get("course") or "", position=position
+        )
+        for place, choice in enumerate(row["choices"]):
+            MenuStepItem.objects.create(
+                step=step,
+                item=known[str(choice["item_id"])],
+                supplement=_price(choice.get("supplement") or 0, item.establishment_id),
+                position=place,
+            )
+    after = _steps_summary(item)
+    if before != after:
+        audit.record("menu_item.steps", item, before={"steps": before}, after={"steps": after})
+
+
+def _check_menu(item) -> None:
+    """Un menu a un prix fixe ; options, poste et repas sont ceux de ses articles."""
+    if item.price is None or item.open_price:
+        raise Refused("Un menu composé a un prix fixe.", code="PRIX_OBLIGATOIRE")
+    if item.group_links.exists():
+        raise Refused("Les options sont celles des articles du menu.", code="MENU_INVALIDE")
+    if item.meal:
+        raise Refused("Le repas compris se règle sur les articles du menu.", code="MENU_INVALIDE")
+
+
+def _in_menus(item):
+    menus = MenuItem.objects.filter(steps__choices__item=item, status=ACTIVE).distinct()
+    menus = menus.order_by("name")
+    return [f"proposé dans {common.names(menus)}"] if menus else []
+
+
 def _item_duplicate(name):
     return f"Un article actif s'appelle déjà {name}."
 
 
 def get_item(item_id) -> MenuItem:
-    return items().get(pk=item_id)
+    return with_steps(items()).get(pk=item_id)
 
 
 def items():
     return MenuItem.objects.select_related("category__station", "station").prefetch_related(
-        "outlet_links", "group_links"
+        "outlet_links", "group_links", "price_rules"
     )
 
 
-def create_item(*, establishment_id, outlet_ids=(), group_ids=(), **values) -> MenuItem:
+def with_steps(rows):
+    """Avec la composition des menus, telle qu'elle se propose."""
+    choices = MenuStepItem.objects.select_related("item").order_by("position")
+    choices = choices.prefetch_related("item__group_links")
+    steps = MenuStep.objects.order_by("position").prefetch_related(
+        Prefetch("choices", queryset=choices)
+    )
+    return rows.prefetch_related(Prefetch("steps", queryset=steps))
+
+
+def create_item(
+    *, establishment_id, outlet_ids=(), group_ids=(), price_rules=(), steps=(), **values
+) -> MenuItem:
     _allowed(values, ITEM_FIELDS)
     _check_item(establishment_id, values)
     values["short_name"] = values.get("short_name") or values["name"][:SHORT]
@@ -367,6 +557,10 @@ def create_item(*, establishment_id, outlet_ids=(), group_ids=(), **values) -> M
         common.save(item, _item_duplicate(item.name))
         _set_outlets(item, outlet_ids)
         _set_groups(item, group_ids)
+        _set_price_rules(item, price_rules)
+        _set_steps(item, steps)
+        if item.is_menu:
+            _check_menu(item)
         audit.record(
             "menu_item.create", item, after={"name": item.name, "price": common.plain(item.price)}
         )
@@ -375,13 +569,24 @@ def create_item(*, establishment_id, outlet_ids=(), group_ids=(), **values) -> M
 
 
 def update_item(
-    item_id, *, expected_version, outlet_ids=None, group_ids=None, **changes
+    item_id,
+    *,
+    expected_version,
+    outlet_ids=None,
+    group_ids=None,
+    price_rules=None,
+    steps=None,
+    **changes,
 ) -> MenuItem:
     """Une vente garde son prix copié : modifier la carte ne la change pas (RG-CAR-03)."""
     _allowed(changes, ITEM_FIELDS)
     with transaction.atomic():
         item = common.locked(MenuItem, item_id, expected_version)
         _check_item(item.establishment_id, changes)
+        if changes.get("is_menu", item.is_menu) != item.is_menu:
+            raise Refused(
+                "Un article ne devient pas un menu : créez-en un nouveau.", code="MENU_INVALIDE"
+            )
         if "short_name" in changes:
             name = changes.get("name", item.name)
             changes["short_name"] = changes["short_name"] or name[:SHORT]
@@ -389,12 +594,18 @@ def update_item(
             _set_outlets(item, outlet_ids)
         if group_ids is not None:
             _set_groups(item, group_ids)
+        if price_rules is not None:
+            _set_price_rules(item, price_rules)
+        if steps is not None:
+            _set_steps(item, steps)
         common.apply(
             item,
             changes,
             action="menu_item.edit",
             duplicate=_item_duplicate(changes.get("name", item.name)),
         )
+        if item.is_menu:
+            _check_menu(item)
         events.emit("menu.changed")
     return get_item(item.pk)
 
@@ -418,6 +629,7 @@ def set_item_archived(item_id, archived: bool) -> MenuItem:
             archived,
             resource="menu_item",
             duplicate=_item_duplicate(name),
+            blockers=_in_menus,
             needs=_item_needs,
         )
         events.emit("menu.changed")
@@ -465,6 +677,10 @@ def set_availability(item_id, *, sold_out, remaining_quantity=None, until_furthe
         item = MenuItem.objects.select_for_update().get(pk=item_id)
         if item.status != ACTIVE:
             raise Refused("Cet article est archivé.", code="ARTICLE_ARCHIVE")
+        if item.is_menu and remaining_quantity is not None:
+            raise Refused(
+                "La quantité restante se suit sur les articles du menu.", code="MENU_INVALIDE"
+            )
         day = today(item.establishment_id)
         was_out, was_left = availability(item, day)
         limited = sold_out or remaining_quantity is not None
@@ -532,12 +748,14 @@ def _sold_out(item) -> None:
 
 
 def in_hours(item, at: datetime.datetime) -> bool:
+    return not item.hours or within(item.hours, at)
+
+
+def within(rows, at: datetime.datetime) -> bool:
     """Une plage qui passe minuit appartient au jour où elle commence."""
-    if not item.hours:
-        return True
     now, day = at.hour * 60 + at.minute, at.isoweekday()
     yesterday = (day - 2) % 7 + 1
-    for row in item.hours:
+    for row in rows:
         start, end = minutes(row["start"]), minutes(row["end"])
         if start < end:
             if day in row["days"] and start <= now < end:
@@ -550,14 +768,18 @@ def in_hours(item, at: datetime.datetime) -> bool:
 class SaleState:
     """État de vente des articles d'un établissement, à un instant donné."""
 
-    def __init__(self, establishment_id):
+    def __init__(self, establishment_id, outlet_id=None):
         self.establishment_id = establishment_id
+        self.outlet_id = outlet_id  # Vide : la carte, hors de tout lieu.
         self.now = local_now(establishment_id)
         self.day = today(establishment_id)
         self._untaxed = {}
 
     def availability(self, item):
         return availability(item, self.day)
+
+    def price(self, item):
+        return price_at(item, self.outlet_id, self.now) if self.outlet_id else item.price
 
     def blockers(self, item) -> list[str]:
         """Ce qui empêche de vendre l'article maintenant."""

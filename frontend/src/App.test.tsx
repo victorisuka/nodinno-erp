@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from './App'
@@ -846,7 +846,7 @@ test('les relevés partent en une fois, sauf aux clients déjà servis ou sans a
 
 function pointOfSale(path: string, permissions: string[], replies: Record<string, Reply>) {
   useActiveEstablishment.setState({ byOrganisation: { a: 'e1' } })
-  open(path, {
+  const all: Record<string, Reply> = {
     'GET /api/v1/me': [200, solo],
     'GET /api/v1/me/context': [200, context()],
     'GET /api/v1/me/context @e1': [200, {
@@ -855,14 +855,17 @@ function pointOfSale(path: string, permissions: string[], replies: Record<string
     'GET /api/v1/pos/terminals/current/servers @e1': [200, { lock_seconds: 60, servers: [] }],
     'GET /api/v1/pos/setup @e1': [200, { currency: 'USD', prices_include_tax: true, sales_families: [{ code: 'restauration', name: 'Restauration' }], registers: [] }],
     ...replies,
-  })
+  }
+  open(path, all)
+  // Un test peut changer une réponse en cours de route.
+  return all
 }
 
 const dish = {
   id: 'i1', category_id: 'c1', category_name: 'Plats', name: 'Poulet', short_name: 'Poulet', translations: {}, description: '',
   allergens: ['lait'], price: null, open_price: false, takeaway_family: '', prepared: true, station_id: null, effective_station: 'Cuisine',
   photo_id: null, hours: [], outlet_ids: [], group_ids: [], sold_out: false, remaining_quantity: null, blockers: ['sans_prix'],
-  untaxed: true, display_order: 0, status: 'actif', version: 1,
+  untaxed: true, display_order: 0, status: 'actif', version: 1, is_menu: false, steps: [], price_rules: [], current_price: null,
 }
 
 test('la carte signale un article sans prix et une famille sans taxe', async () => {
@@ -913,7 +916,7 @@ const serviceState = {
 }
 const orderRow = {
   id: 'c1', number: 1, business_date: '2026-12-23', outlet_id: 'o1', outlet_name: 'Restaurant', table_number: '1', session_id: 's1', register_name: 'Caisse 1',
-  server_name: 'Jean Martin', mode: 'sur_place', covers: 2, currency: 'USD', prices_include_tax: true, status: 'ouverte', cancel_reason: '',
+  server_name: 'Jean Martin', mode: 'sur_place', covers: 2, currency: 'USD', prices_include_tax: true, status: 'ouverte', cancel_reason: '', merged_into_id: null, merged_into_number: null,
   opened_at: new Date().toISOString(), lines: [], tickets: [], subtotal: null, tax: null, total: '0.00', bills: [], pay_first: false, hotel_name: null, version: 1,
 }
 const cooking = { id: 'g1', name: 'Cuisson', kind: 'choix', minimum: 1, maximum: 1, status: 'actif', version: 1, options: [{ id: 'p1', name: 'Saignant', price: '0' }, { id: 'p2', name: 'À point', price: '0' }] }
@@ -923,7 +926,7 @@ const taking = {
   'GET /api/v1/pos/orders/c1 @e1': [200, orderRow],
   'GET /api/v1/pos/outlets/o1/sale-menu @e1': [200, {
     categories: [{ id: 'c1', name: 'Plats', color: '#c2410c' }], groups: [cooking], popular: [],
-    items: [{ ...dish, price: '12.50', blockers: [] }, { ...dish, id: 'i2', name: 'Steak', price: '20', blockers: [], group_ids: ['g1'] }],
+    items: [{ ...dish, price: '12.50', current_price: '12.50', blockers: [] }, { ...dish, id: 'i2', name: 'Steak', price: '20', current_price: '20', blockers: [], group_ids: ['g1'] }],
   }],
 } satisfies Record<string, Reply>
 const sentTo = (end: string) => vi.mocked(fetch).mock.calls.filter(([url, init]) => String(url).endsWith(end) && init?.method === 'POST')
@@ -1077,7 +1080,7 @@ const eaten = {
   amount: '25.00', options: [], guest: null, course: '', note: '', allergy: '', created_by_name: '',
 }
 const fed = { ...orderRow, lines: [eaten], total: '25.00', version: 3 }
-const openPart = { id: 'b1', rank: 1, guest: null, currency: 'USD', total: '25.0000', status: 'ouverte', invoice_number: null, left_due: false, room: null, lines: [{ id: 'x1', line_id: 'l1', label: 'Poulet', quantity: '2.0000', total: '25.0000' }] }
+const openPart = { id: 'b1', rank: 1, guest: null, currency: 'USD', total: '25.0000', discount: '0.0000', discount_percent: null, discount_reason: '', status: 'ouverte', invoice_number: null, left_due: false, room: null, lines: [{ id: 'x1', line_id: 'l1', label: 'Poulet', quantity: '2.0000', total: '25.0000' }] }
 const cashier = ['order.view', 'order.create', 'bill.view', 'bill.create', 'bill.settle']
 const collecting = {
   register_name: 'Caisse 1', change_currencies: ['USD', 'CDF'],
@@ -1300,6 +1303,7 @@ const salesReport = {
     servers: [{ name: 'Léa Kanza', orders: 2, covers: 4, total: '34.00', average: '17.00' }],
   }],
   payments: [{ method: 'Espèces', currency: 'USD', count: 3, amount: '34.00', tips: '1.00' }], tips: [{ server: 'Léa Kanza', currency: 'USD', amount: '1.00' }],
+  discounts: [{ at: '2026-12-23T13:05', order: 4, outlet: 'Restaurant', kind: 'offert', item: 'Primus', quantity: 1, percent: null, currency: 'USD', amount: '3.00', reason: 'Client fidèle', by: 'Léa', approved_by: 'Max' }],
   unpaid: [], cash: [], refunds: [], included: [{ meal: 'Petit-déjeuner', item: 'Buffet', quantity: 2, currency: 'USD', value: '20.00' }],
   rooms: [{ at: '2026-12-23T13:00:00+01:00', order: 4, outlet: 'Restaurant', room: '101', guest: 'Paul Ilunga', currency: 'USD', amount: '-12.50', reversed: true, reason: 'Mauvaise chambre', by: 'Max' }],
   cancellations: [{ at: '2026-12-23T13:05+01:00', order: 1, outlet: 'Restaurant', item: 'Poulet', quantity: 1, currency: 'USD', amount: '12.50', prepared: true, reason: 'Erreur', by: 'Léa Kanza', approved_by: 'Max Ilunga' }],
@@ -1315,6 +1319,7 @@ test('le rapport des ventes se lit par jour, puis pour un service', async () => 
   })
   const sales = await screen.findByRole('region', { name: 'Ventes en USD' })
   expect(sales.textContent).toMatch(/Net18,50/)
+  expect(screen.getByRole('region', { name: 'Remises et offerts, hors ventes' }).textContent).toMatch(/1 × Primus Offert.*Léa, accord de Max3,00/)
   // L'heure est celle de l'hôtel, quel que soit le fuseau de l'appareil.
   expect(screen.getByRole('region', { name: 'Annulations' }).textContent).toMatch(/23\/12\/2026 13:05.*accord de Max Ilunga/)
   // Un bloc vide ne s'affiche pas.
@@ -1322,4 +1327,122 @@ test('le rapport des ventes se lit par jour, puis pour un service', async () => 
   fireEvent.change(screen.getByLabelText('Point de vente'), { target: { value: 'o1' } })
   fireEvent.change(await screen.findByLabelText('Service'), { target: { value: 'Déjeuner' } })
   expect(await screen.findByText('Aucune vente réglée.')).toBeTruthy()
+})
+
+const lunch = {
+  ...dish, id: 'i9', name: 'Menu du midi', price: '20', current_price: '18', blockers: [], is_menu: true,
+  steps: [
+    { id: 'st1', name: 'Plat', course: 'plat', choices: [
+      { item_id: 'i1', name: 'Poulet', supplement: '0', group_ids: [], sold_out: false },
+      { item_id: 'i2', name: 'Steak', supplement: '3', group_ids: ['g1'], sold_out: false }] },
+    { id: 'st2', name: 'Boisson', course: '', choices: [{ item_id: 'i3', name: 'Primus', supplement: '0', group_ids: [], sold_out: false }] },
+  ],
+}
+
+test('un menu se compose étape par étape, options comprises', async () => {
+  const sale = taking['GET /api/v1/pos/outlets/o1/sale-menu @e1'][1] as { items: object[] }
+  pointOfSale('/salle/c1', ['order.view', 'order.create'], {
+    ...taking,
+    'GET /api/v1/pos/outlets/o1/sale-menu @e1': [200, { ...sale, items: [...sale.items, lunch] }],
+    'POST /api/v1/pos/orders/c1/menus @e1': [200, { ...orderRow, version: 2 }],
+  })
+  // Le prix du moment, pas celui de la carte.
+  const button = await screen.findByRole('button', { name: /Menu du midi/ })
+  expect(button.textContent).toContain('18,00')
+  fireEvent.click(button)
+  const sheet = within(await screen.findByRole('dialog', { name: 'Menu du midi' }))
+  expect((sheet.getByRole('button', { name: 'À choisir : Plat' }) as HTMLButtonElement).disabled).toBe(true)
+  fireEvent.click(sheet.getByRole('button', { name: /Steak/ }))
+  expect(sheet.getByRole('button', { name: 'À choisir : Cuisson' })).toBeTruthy()
+  fireEvent.click(sheet.getByRole('button', { name: 'À point' }))
+  fireEvent.click(sheet.getByRole('button', { name: 'Ajouter' }))
+  await vi.waitFor(() => expect(sentTo('/orders/c1/menus')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/orders/c1/menus')[0][1]?.body))).toMatchObject({
+    item_id: 'i9', quantity: 1, choices: [{ step_id: 'st1', item_id: 'i2', option_ids: ['p2'] }, { step_id: 'st2', item_id: 'i3', option_ids: [] }],
+  })
+  localStorage.clear()
+})
+
+test("une remise au-delà du plafond demande l'accord d'un responsable", async () => {
+  const granted = { id: 'd1', kind: 'remise', quantity: 2, percent: '10.0000', reason: 'Client fidèle', requested_by_name: 'Jean', approved_by_name: 'Max Ilunga' }
+  const reduced = { ...fed, version: 4, total: '22.50', lines: [{ ...eaten, amount: '22.50', reduction: '2.50', discount: granted }] }
+  const replies: Record<string, Reply> = {
+    ...taking, 'GET /api/v1/pos/orders/c1 @e1': [200, fed],
+    'GET /api/v1/pos/terminals/current/servers @e1': [200, { lock_seconds: 60, servers: [
+      { id: 'p2', name: 'Max Ilunga', approves: true, discounts: true, offers: true }, { id: 'p3', name: 'Ada Kasa', approves: true, discounts: false, offers: false }] }],
+    'POST /api/v1/pos/terminals/current/pin-login @e1': [200, { ...lea, permissions: cashier }],
+    'POST /api/v1/pos/order-lines/l1/discount @e1': [403, { code: 'ACCORD_REQUIS', message: 'Accord nécessaire.' }],
+    'POST /api/v1/pos/discounts/d1/withdraw @e1': [200, { ...fed, version: 5 }],
+  }
+  localStorage.setItem('nodinno.terminal.a.e1', 'cle')
+  const live = pointOfSale('/salle/c1', cashier, replies)
+  fireEvent.click(await screen.findByRole('button', { name: 'Max Ilunga' }))
+  type('9173')
+  fireEvent.click(screen.getByRole('button', { name: 'Entrer' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Remise : Poulet' }))
+  const sheet = within(await screen.findByRole('dialog', { name: 'Remise : Poulet' }))
+  fireEvent.click(sheet.getByRole('button', { name: '10 %' }))
+  fireEvent.click(sheet.getByRole('button', { name: 'Client fidèle' }))
+  fireEvent.click(sheet.getByRole('button', { name: 'Appliquer la remise' }))
+  fireEvent.change(await sheet.findByLabelText('Responsable'), { target: { value: 'p2' } })
+  // Annuler n'est pas remiser : seuls ceux qui le peuvent sont proposés.
+  expect(sheet.queryByRole('option', { name: 'Ada Kasa' })).toBeNull()
+  const calls = sentTo('/order-lines/l1/discount').length
+  live['POST /api/v1/pos/order-lines/l1/discount @e1'] = [200, reduced]
+  live['GET /api/v1/pos/orders/c1 @e1'] = [200, reduced]
+  for (const digit of '9173') fireEvent.click(sheet.getByRole('button', { name: digit }))
+  fireEvent.click(sheet.getByRole('button', { name: 'Accorder' }))
+  expect((await screen.findByText(/Remise 10 % : Client fidèle/)).textContent).toContain('Accord : Max Ilunga.')
+  const sent = sentTo('/order-lines/l1/discount')
+  expect(sent).toHaveLength(calls + 1)
+  expect(JSON.parse(String(sent[calls][1]?.body))).toEqual({ version: 3, reason: 'Client fidèle', percent: '10', approval: { pin_id: 'p2', pin: '9173' } })
+  // Remisée, la ligne ne se remise pas deux fois ; elle retrouve son prix d'un geste.
+  expect(screen.queryByRole('button', { name: 'Remise : Poulet' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Retirer la remise de Poulet' }))
+  await vi.waitFor(() => expect(sentTo('/discounts/d1/withdraw')).toHaveLength(1))
+  localStorage.clear()
+})
+
+test('fusionner mène à la commande qui reçoit, et l’ancienne y renvoie', async () => {
+  const other = { ...serviceState.orders[0], accessible: true }
+  pointOfSale('/salle/c1', ['order.view', 'order.create', 'order.transfer'], {
+    ...taking, 'GET /api/v1/pos/orders/c1 @e1': [200, fed],
+    'GET /api/v1/pos/outlets/o1/service @e1': [200, { ...serviceState, orders: [other, { ...other, id: 'c1', table_id: 't1' }] }],
+    'GET /api/v1/pos/orders/c9 @e1': [200, { ...orderRow, id: 'c9', number: 9, status: 'fusionnee', merged_into_id: 'c4', merged_into_number: 4 }],
+    'POST /api/v1/pos/orders/c1/merge @e1': [200, { ...fed, id: 'c9', number: 9 }],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Déplacer' }))
+  const sheet = within(await screen.findByRole('dialog', { name: 'Déplacer' }))
+  expect(sheet.getByText('Aucune table libre.')).toBeTruthy()
+  fireEvent.click(sheet.getByRole('button', { name: 'Fusionner' }))
+  fireEvent.change(sheet.getByLabelText('Commande qui reçoit'), { target: { value: 'c9' } })
+  fireEvent.click(sheet.getByRole('button', { name: 'Fusionner les commandes' }))
+  await vi.waitFor(() => expect(sentTo('/orders/c1/merge')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/orders/c1/merge')[0][1]?.body))).toEqual({ version: 3, target_id: 'c9' })
+  expect((await screen.findByRole('link', { name: 'Fusionnée avec la commande n° 4' })).getAttribute('href')).toContain('/salle/c4')
+})
+
+test('un menu se crée avec ses étapes et un prix à certaines heures', async () => {
+  const chicken = { ...dish, price: '12.50', current_price: '12.50', blockers: [], untaxed: false }
+  pointOfSale('/carte', ['menu_item.view', 'menu_item.edit'], {
+    'GET /api/v1/pos/menu-items @e1': [200, [chicken]],
+    'GET /api/v1/pos/categories @e1': [200, [{ id: 'c1', name: 'Plats', translations: {}, color: '#c2410c', sales_family: 'restauration', station_id: null, station_name: null, display_order: 0, status: 'actif', version: 1 }]],
+    'GET /api/v1/pos/stations @e1': [200, []], 'GET /api/v1/pos/outlets @e1': [200, []], 'GET /api/v1/pos/option-groups @e1': [200, []],
+    'POST /api/v1/pos/menu-items @e1': [201, lunch],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Nouveau menu composé' }))
+  fireEvent.change(await screen.findByLabelText('Nom'), { target: { value: 'Menu du midi' } })
+  fireEvent.change(screen.getByLabelText('Famille'), { target: { value: 'c1' } })
+  fireEvent.change(screen.getByLabelText('Prix taxes comprises (USD)'), { target: { value: '20' } })
+  expect(screen.queryByLabelText('Préparation')).toBeNull()
+  fireEvent.change(screen.getByRole('textbox', { name: 'Étape 1' }), { target: { value: 'Plat' } })
+  fireEvent.change(screen.getByLabelText('Ajouter un article au choix'), { target: { value: 'i1' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter un prix' }))
+  fireEvent.change(screen.getByLabelText('Prix 1'), { target: { value: '17,5' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Créer' }))
+  await vi.waitFor(() => expect(sentTo('/pos/menu-items')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/pos/menu-items')[0][1]?.body))).toMatchObject({
+    is_menu: true, price: '20', steps: [{ name: 'Plat', course: '', choices: [{ item_id: 'i1', supplement: '0' }] }],
+    price_rules: [{ outlet_id: null, days: [1, 2, 3, 4, 5, 6, 7], start: '17:00', end: '19:00', price: '17.5' }],
+  })
 })

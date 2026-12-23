@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import bill_views, order_views, report_views, room_views, views
+from . import bill_views, discount_views, move_views, order_views, report_views, room_views, views
 
 
 def element(prefix, name, resource):
@@ -95,6 +95,45 @@ urlpatterns = [
         "order-lines/<uuid:pk>/cancel",
         order_views.LineCancelView.as_view(),
         name="pos-line-cancel",
+    ),
+    path("orders/<uuid:pk>/menus", order_views.OrderMenusView.as_view(), name="pos-order-menus"),
+    path("order-menus/<uuid:pk>", order_views.OrderMenuView.as_view(), name="pos-order-menu"),
+    path(
+        "order-lines/<uuid:pk>/discount",
+        discount_views.LineDiscountView.as_view(),
+        name="pos-line-discount",
+    ),
+    path(
+        "order-lines/<uuid:pk>/offer", discount_views.LineOfferView.as_view(), name="pos-line-offer"
+    ),
+    path(
+        "discounts/<uuid:pk>/withdraw",
+        discount_views.DiscountWithdrawView.as_view(),
+        name="pos-discount-withdraw",
+    ),
+    path(
+        "bills/<uuid:pk>/discount",
+        discount_views.BillDiscountView.as_view(),
+        name="pos-bill-discount",
+    ),
+    path(
+        "orders/<uuid:pk>/change-table",
+        move_views.ChangeTableView.as_view(),
+        name="pos-order-change-table",
+    ),
+    path(
+        "orders/<uuid:pk>/move-lines",
+        move_views.MoveLinesView.as_view(),
+        name="pos-order-move-lines",
+    ),
+    path("orders/<uuid:pk>/merge", move_views.MergeView.as_view(), name="pos-order-merge"),
+    path(
+        "orders/<uuid:pk>/servers", move_views.OrderServersView.as_view(), name="pos-order-servers"
+    ),
+    path(
+        "orders/<uuid:pk>/change-server",
+        move_views.ChangeServerView.as_view(),
+        name="pos-order-change-server",
     ),
     path("preparation-tickets", order_views.TicketListView.as_view(), name="pos-ticket-list"),
     path(

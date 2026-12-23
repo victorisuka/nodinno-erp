@@ -69,7 +69,7 @@ def _dispatch(order, lines, actor) -> bool:
     )
     wanted, stations = {}, {}
     for line in lines:
-        wanted[line.item_id] = wanted.get(line.item_id, 0) + line.quantity
+        wanted[line.item_id] = wanted.get(line.item_id, 0) + line.active_quantity
         stations.setdefault(_station(line.item), []).append(line)
     menu.take(wanted)
     now = timezone.now()
@@ -177,8 +177,12 @@ def serve(ticket_id, *, actor) -> Order:
         return order
 
 
-def acknowledge(ticket_id, cancellation_ids) -> None:
-    """Seulement celles que l'écran montrait : une autre a pu arriver entre-temps."""
+def acknowledge(ticket_id, cancellation_ids, moved_from="") -> None:
+    """Seulement ce que l'écran montrait : un autre avis a pu arriver entre-temps."""
+    if moved_from:
+        shown = PreparationTicket.objects.filter(pk=ticket_id, moved_from=moved_from)
+        if shown.update(moved_from=""):
+            events.emit("order.changed")
     rows = Cancellation.objects.filter(
         line__ticket_id=ticket_id, pk__in=cancellation_ids, seen_at=None
     )
@@ -194,6 +198,13 @@ def _authorise(actor, approver_id) -> None:
         raise ApprovalRequired
 
 
+def _started_menu(line) -> bool:
+    """L'entrée est partie : renoncer au dessert baisse le prix du menu, avec motif et accord."""
+    if not line.menu_id:
+        return False
+    return line.menu.lines.exclude(sent_at=None).exists()
+
+
 def cancel_line(
     line_id, *, actor, expected_version, reason, quantity=None, prepared=False, approver_id=None
 ) -> Order:
@@ -203,7 +214,11 @@ def cancel_line(
         order = orders.locked(order_id, actor, expected_version)
         line = order.lines.select_related("ticket").get(pk=line_id)
         if line.status == Line.ENTERED:
-            raise Refused("Cette ligne n'est pas envoyée : retirez-la.", code="LIGNE_NON_ENVOYEE")
+            if not _started_menu(line):
+                raise Refused(
+                    "Cette ligne n'est pas envoyée : retirez-la.", code="LIGNE_NON_ENVOYEE"
+                )
+            quantity = None  # Une ligne en attente s'annule entière.
         if not line.active_quantity:
             raise Refused("Cette ligne est déjà annulée.", code="LIGNE_ANNULEE")
         _authorise(actor, approver_id)
@@ -221,7 +236,7 @@ def cancel_line(
                 "Cette ligne est déjà réglée, au moins en partie : passez par un remboursement.",
                 code="LIGNE_REGLEE",
             )
-        orders.refuse_included(order, line, quantity)
+        orders.refuse_free(order, line, quantity)
         _cancel(order, line, quantity, reason, prepared, actor, approver_id)
         if not order.lines.exclude(status=Line.CANCELLED).exists():
             orders.close_cancelled(order, reason)  # Section 2 : tout est annulé.
@@ -263,7 +278,7 @@ def _cancel(order, line, quantity, reason, prepared, actor, approver_id) -> None
     )
     if ticket and not ticket.lines.exclude(status=Line.CANCELLED).exists():
         PreparationTicket.objects.filter(pk=ticket.pk).update(status=Ticket.CANCELLED)
-    if not prepared:
+    if not prepared and line.sent_at:
         menu.give_back(line.item_id, quantity)
     approved_by = None if actor.may_cancel else approver_id
     audit.record(

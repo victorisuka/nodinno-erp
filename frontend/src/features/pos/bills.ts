@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import type { components } from '@/api/schema'
 import { useOrganisation } from '@/features/admin/api'
 import { openPdf } from '@/features/socle/billing'
-import type { Order } from './orders'
+import type { Line, Order } from './orders'
 
 export type Part = Order['bills'][number]
 export type Bill = Required<components['schemas']['Bill']>
@@ -22,7 +22,10 @@ export function usePrint() {
 /** Quantité lisible : 2, 0,5 ou 0,33. */
 export const quantity = (value: string | number) => Number(value).toLocaleString('fr-FR', { maximumFractionDigits: 2 })
 
-/** Ce qui reste de chaque ligne, une fois retiré ce qui est réglé et ce qu'un séjour comprend. */
+/** Unités d'une ligne que personne d'autre ne prend en charge. */
+export const payable = (line: Line) => line.quantity - line.cancelled_quantity - line.inclusions.reduce((sum, row) => sum + row.quantity, 0)
+
+/** Ce qui reste de chaque ligne, une fois retiré ce qui est réglé et ce qu'un séjour comprend ou qui est offert. */
 export function unpaid(order: Order) {
   const settled = new Map<string, number>()
   for (const part of order.bills) {
@@ -30,7 +33,7 @@ export function unpaid(order: Order) {
     for (const row of part.lines) settled.set(row.line_id, (settled.get(row.line_id) ?? 0) + Number(row.quantity))
   }
   return order.lines
-    .map((line) => ({ line, left: line.quantity - line.cancelled_quantity - line.inclusions.reduce((sum, row) => sum + row.quantity, 0) - (settled.get(line.id) ?? 0) }))
+    .map((line) => ({ line, left: payable(line) - (line.discount?.kind === 'offert' ? line.discount.quantity : 0) - (settled.get(line.id) ?? 0) }))
     .filter((row) => row.left > 0.00005)
 }
 

@@ -75,6 +75,12 @@ function Card({ ticket, now, stationShown }: { ticket: Ticket; now: number; stat
         </p>
         <Badge tone={status === 'commence' ? 'warning' : status === 'pret' ? 'good' : status === 'annule' ? 'critical' : 'info'}>{t(`pos.send.states.${status}`)}</Badge>
       </header>
+      {ticket.moved_from && (
+        <div role="alert" className="space-y-2 rounded border-2 border-amber-600 bg-amber-50 p-3 text-amber-900">
+          <p className="font-semibold">{t('pos.board.movedFrom', { place: ticket.moved_from })}</p>
+          <Button className="min-h-12 w-full" disabled={act.isPending} onClick={() => act.mutate({ action: 'acknowledge', body: { moved_from: ticket.moved_from } })}>{t('pos.board.seen')}</Button>
+        </div>
+      )}
       {unread.length > 0 && (
         <div role="alert" className="space-y-2 rounded border-2 border-red-700 bg-red-50 p-3 text-red-900">
           {unread.map((c) => (

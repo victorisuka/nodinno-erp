@@ -12,7 +12,7 @@ from apps.core import downloads
 from apps.core.tenant import ESTABLISHMENT_HEADER
 from apps.socle.models import CashSession
 
-from .models import Order, Outlet
+from .models import LineDiscount, Order, Outlet
 from .order_views import MONEY, OrderAccess, PosOrderSerializer
 from .services import orders, reports, shifts
 from .services.clock import today
@@ -244,6 +244,21 @@ class ReportCancellationSerializer(serializers.Serializer):
     approved_by = serializers.CharField()
 
 
+class ReportDiscountSerializer(serializers.Serializer):
+    at = serializers.CharField()
+    order = serializers.IntegerField()
+    outlet = serializers.CharField()
+    kind = serializers.ChoiceField(choices=LineDiscount.Kind.choices)
+    item = serializers.CharField()  # Vide : toute l'addition.
+    quantity = serializers.IntegerField()
+    percent = serializers.CharField(allow_null=True)
+    currency = serializers.CharField()
+    amount = serializers.DecimalField(**MONEY)
+    reason = serializers.CharField()
+    by = serializers.CharField()
+    approved_by = serializers.CharField()
+
+
 class ReportRefundSerializer(serializers.Serializer):
     at = serializers.CharField()
     order = serializers.IntegerField()
@@ -276,6 +291,7 @@ class PosReportSerializer(serializers.Serializer):
     tips = ReportTipSerializer(many=True)
     rooms = ReportRoomSerializer(many=True)
     included = ReportIncludedSerializer(many=True)
+    discounts = ReportDiscountSerializer(many=True)
     unpaid = ReportUnpaidSerializer(many=True)
     cancellations = ReportCancellationSerializer(many=True)
     refunds = ReportRefundSerializer(many=True)

@@ -218,6 +218,8 @@ def create_from_lines(
                 quantity=Decimal(raw["quantity"]),
                 unit_price=Decimal(raw["unit_price"]),
                 family=raw.get("family", ""),
+                # Déjà déduite du total : elle se lit sur la facture.
+                discount_amount=Decimal(raw.get("discount_amount") or 0),
                 total_ht=line_ht,
                 total_tax=line_total - line_ht,
                 total=line_total,
@@ -442,7 +444,8 @@ def _checks(invoice, *, held, issue_date, backdate_reason, may_backdate):
     entity = LegalEntity.objects.get(pk=invoice.legal_entity_id)
     if entity.status != LegalEntity.Status.ACTIVE:
         raise Refused("L'entité juridique de l'établissement est archivée.")
-    needed = required_discount(invoice)
+    # Une remise accordée dans un module y a reçu son accord, selon les plafonds de ce module.
+    needed = Decimal(0) if invoice.precomputed else required_discount(invoice)
     cap = discount_cap(held, invoice.establishment_id) if needed else None
     if cap is not None and needed > cap and _approved(invoice, needed) is None:
         raise Refused(
@@ -843,6 +846,7 @@ def reissue(invoice_id, *, customer_id, reason) -> Invoice:
                 "label": line.label,
                 "quantity": line.quantity,
                 "unit_price": line.unit_price,
+                "discount_amount": line.discount_amount,
                 "family": line.family,
                 "total_ht": line.total_ht,
                 "total": line.total,

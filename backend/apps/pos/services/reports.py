@@ -24,6 +24,7 @@ from ..models import (
     BillRefund,
     Cancellation,
     Inclusion,
+    LineDiscount,
     Meal,
     Order,
     Outlet,
@@ -33,7 +34,7 @@ from ..models import (
 )
 from .bills import ORIGIN
 from .clock import minutes, zone
-from .orders import names
+from .orders import names, reduction
 
 ZERO = Decimal(0)
 MAX_DAYS = 31
@@ -336,6 +337,56 @@ def _cancelled(rows, scope, people) -> list[dict]:
     return result
 
 
+def _reduced(rows, bills, scope, people) -> list[dict]:
+    """Remises et offerts : montant, motif, auteur et accord (8.4). Hors du chiffre d'affaires."""
+    result = []
+    for row in rows:
+        line, order = row.line, row.line.order
+        offered = row.kind == LineDiscount.Kind.OFFERED
+        included = sum(i.quantity for i in line.inclusions.all() if i.withdrawn_at is None)
+        payable = line.active_quantity - included
+        amount = row.amount if offered else reduction(row, payable, order.currency)
+        if not amount and not offered:
+            continue  # Ligne annulée depuis.
+        result.append(
+            {
+                "at": scope.time(row.created_at),
+                "order": order.number,
+                "outlet": order.outlet.name,
+                "kind": row.kind,
+                "item": line.name,
+                "quantity": row.quantity if offered else payable,
+                "percent": f"{row.percent.normalize():f}" if row.percent else None,
+                "currency": order.currency,
+                "amount": _text(amount, order.currency),
+                "reason": row.reason,
+                "by": people.get(row.requested_by_id, ""),
+                "approved_by": people.get(row.approved_by_id, ""),
+            }
+        )
+    for bill in bills:
+        if not bill.discount:
+            continue
+        percent = bill.discount_percent
+        result.append(
+            {
+                "at": scope.time(bill.settled_at),
+                "order": bill.order.number,
+                "outlet": bill.order.outlet.name,
+                "kind": LineDiscount.Kind.DISCOUNT.value,
+                "item": "",  # Toute l'addition.
+                "quantity": 1,
+                "percent": f"{percent.normalize():f}" if percent else None,
+                "currency": bill.currency,
+                "amount": _text(bill.discount, bill.currency),
+                "reason": bill.discount_reason,
+                "by": people.get(bill.discounted_by_id, ""),
+                "approved_by": people.get(bill.discount_approved_by_id, ""),
+            }
+        )
+    return sorted(result, key=lambda row: row["at"])
+
+
 def _refunded(rows, scope, people) -> list[dict]:
     return [
         {
@@ -370,7 +421,7 @@ def _drawer(session) -> list[dict]:
 def _build(scope) -> dict:
     bills = scope.pick(
         Bill.objects.filter(status__in=SOLD)
-        .select_related("order", "customer", "invoice")
+        .select_related("order__outlet", "customer", "invoice")
         .order_by("settled_at"),
         session="session",
         day="business_date",
@@ -414,10 +465,22 @@ def _build(scope) -> dict:
         order="line__order",
     )
     included = [row for row in included if scope.inside(row.line.order)]
+    reduced = scope.pick(
+        LineDiscount.objects.filter(withdrawn_at=None)
+        .select_related("line__order__outlet")
+        .prefetch_related("line__inclusions"),
+        session="session",
+        day="business_date",
+        order="line__order",
+    )
+    reduced = [row for row in reduced if scope.inside(row.line.order)]
     session = scope.session
     people = {bill.order.server_id for bill in bills} | {bill.settled_by_id for bill in bills}
     people |= {row.created_by_id for row in refunds} | {row.reversed_by_id for row in reversals}
     people |= {row.requested_by_id for row in cancelled} | {row.approved_by_id for row in cancelled}
+    people |= {row.requested_by_id for row in reduced} | {row.approved_by_id for row in reduced}
+    people |= {bill.discounted_by_id for bill in bills}
+    people |= {bill.discount_approved_by_id for bill in bills}
     if session:
         people |= {session.opened_by_id, session.validated_by_id}
     people = names(people - {None})
@@ -457,6 +520,7 @@ def _build(scope) -> dict:
         "tips": tips,
         "rooms": _rooms(charges, reversals, scope, people),
         "included": _included(included),
+        "discounts": _reduced(reduced, bills, scope, people),
         "unpaid": _unpaid(bills, people),
         "cancellations": _cancelled(cancelled, scope, people),
         "refunds": _refunded(refunds, scope, people),
@@ -476,9 +540,9 @@ def of_days(establishment_id, *, start, end, outlet_id=None, service="") -> dict
 
 
 def _completed(content) -> dict:
-    """Un rapport figé avant les imputations sur chambre n'en avait aucune."""
+    """Un rapport figé avant les imputations sur chambre, ou avant les remises, n'en avait pas."""
     sales = [{"room_reversed": "0", **sale} for sale in content["sales"]]
-    return {"rooms": [], "included": [], **content, "sales": sales}
+    return {"rooms": [], "included": [], "discounts": [], **content, "sales": sales}
 
 
 def of_session(session) -> dict:
@@ -675,6 +739,40 @@ def workbook(establishment_id, content) -> dict:
                 ("Au prix de la carte", MONEY),
             ],
             rows("included", "meal", "item", "quantity", "currency", "value"),
+        ),
+        Sheet(
+            "Remises et offerts",
+            [
+                ("Date", TEXT),
+                ("Commande", NUMBER),
+                ("Point de vente", TEXT),
+                ("Nature", TEXT),
+                ("Article", TEXT),
+                ("Quantité", NUMBER),
+                ("Pourcentage", NUMBER),
+                code,
+                amount,
+                ("Motif", TEXT),
+                ("Par", TEXT),
+                ("Accord", TEXT),
+            ],
+            [
+                [
+                    row["at"][:16].replace("T", " "),
+                    row["order"],
+                    row["outlet"],
+                    row["kind"],
+                    row["item"] or "Toute l'addition",
+                    row["quantity"],
+                    number(row["percent"]),
+                    row["currency"],
+                    number(row["amount"]),
+                    row["reason"],
+                    row["by"],
+                    row["approved_by"],
+                ]
+                for row in content["discounts"]
+            ],
         ),
         Sheet(
             "Non payé",

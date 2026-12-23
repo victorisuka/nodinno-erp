@@ -110,7 +110,17 @@ def _pos(kind):
                 pin = Pin(membership=tenant.membership, pin_hash="x", set_at=timezone.now())
                 pin.save()
                 return [pin.pk]
-            if kind in ("order", "line", "ticket", "bill", "session", "closed", "inclusion"):
+            if kind in (
+                "order",
+                "line",
+                "ticket",
+                "bill",
+                "session",
+                "closed",
+                "inclusion",
+                "menu",
+                "discount",
+            ):
                 import uuid
 
                 from apps.pos.services import bills, orders, preparation
@@ -132,6 +142,17 @@ def _pos(kind):
                 )
                 if kind == "order":
                     return [order.pk]
+                if kind == "menu":
+                    from apps.pos.models import MenuItem, OrderMenu
+
+                    category = menu.create_category(
+                        name="Menus", sales_family="restauration", **here
+                    )
+                    dish = MenuItem(name="Menu", category=category, is_menu=True, price=5, **here)
+                    dish.save()
+                    sold = OrderMenu(order=order, item=dish, name="Menu", price=5, quantity=1)
+                    sold.save()
+                    return [sold.pk]
                 kitchen = stations.create(name="Four", **here)
                 category = menu.create_category(
                     name="Plats", sales_family="restauration", station_id=kitchen.pk, **here
@@ -140,6 +161,13 @@ def _pos(kind):
                 orders.add_line(order.pk, actor=actor, operation_id=uuid.uuid4(), item_id=item.pk)
                 if kind == "line":
                     return [order.lines.get().pk]
+                if kind == "discount":
+                    from apps.pos.services import discounts
+
+                    chief = orders.Actor(user_id=tenant.user.pk, sees_all=True, may_offer=True)
+                    line = order.lines.get()
+                    discounts.offer(line.pk, actor=chief, expected_version=2, reason="x")
+                    return [line.discounts.get().pk]
                 preparation.send(
                     order.pk, actor=actor, operation_id=uuid.uuid4(), expected_version=2
                 )
@@ -696,6 +724,41 @@ CLIENT_ROUTES = {
     "pos-order-send": (
         _pos("order"),
         {"post": {"version": 1, "operation_id": "7f0c6f0e-57a5-4c4b-9f43-3d0a3f0f3a01"}},
+    ),
+    "pos-order-menus": (
+        _pos("order"),
+        {
+            "post": {
+                "operation_id": str(uuid4()),
+                "item_id": str(uuid4()),
+                "choices": [{"step_id": str(uuid4()), "item_id": str(uuid4())}],
+            }
+        },
+    ),
+    "pos-order-menu": (_pos("menu"), {"delete": {}}),
+    "pos-line-discount": (
+        _pos("line"),
+        {"post": {"version": 2, "percent": "10", "reason": "x"}},
+    ),
+    "pos-line-offer": (_pos("line"), {"post": {"version": 2, "reason": "x"}}),
+    "pos-discount-withdraw": (_pos("discount"), {"post": {"version": 3}}),
+    "pos-bill-discount": (
+        _pos("bill"),
+        {"post": {"version": 4, "percent": "10", "reason": "x"}},
+    ),
+    "pos-order-change-table": (
+        _pos("order"),
+        {"post": {"version": 1, "table_id": str(uuid4())}},
+    ),
+    "pos-order-move-lines": (
+        _pos("order"),
+        {"post": {"version": 1, "target_id": str(uuid4()), "line_ids": [str(uuid4())]}},
+    ),
+    "pos-order-merge": (_pos("order"), {"post": {"version": 1, "target_id": str(uuid4())}}),
+    "pos-order-servers": (_pos("order"), {"get": None}),
+    "pos-order-change-server": (
+        _pos("order"),
+        {"post": {"version": 1, "server_id": str(uuid4())}},
     ),
     "pos-ticket-list": (None, {"get": None}),
     "pos-ticket-start": (_pos("ticket"), {"post": {}}),

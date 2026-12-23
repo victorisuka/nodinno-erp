@@ -398,7 +398,8 @@
       "pre_registration.received": "Le client de la réservation {{number}} a rempli son pré-enregistrement : à vérifier.",
       "pre_registration.failed": "Le lien de pré-enregistrement de la réservation {{number}} n'a pas pu être envoyé : vérifiez l'e-mail du client.",
       "reminder.due": "Factures échues ({{establishment}}) : {{count}} client(s) à relancer.",
-      "pin.locked": "Code PIN de {{name}} bloqué sur {{terminal}} après cinq essais."
+      "pin.locked": "Code PIN de {{name}} bloqué sur {{terminal}} après cinq essais.",
+      "order.received": "La commande n° {{number}} ({{place}}) vous est confiée."
     }
   },
   "organisationStatus": {
@@ -2298,7 +2299,9 @@
       "approves": "Peut donner son accord",
       "remove": "Retirer",
       "removeNamed": "Retirer le code PIN de {{name}}",
-      "confirmRemove": "Retirer le code PIN de {{name}} ? Cette personne devra en choisir un autre."
+      "confirmRemove": "Retirer le code PIN de {{name}} ? Cette personne devra en choisir un autre.",
+      "discounts": "Peut accorder une remise",
+      "offers": "Peut offrir"
     },
     "board": {
       "station": "Poste",
@@ -2313,7 +2316,8 @@
       "start": "Commencer",
       "done": "Prêt",
       "resume": "Reprendre",
-      "offline": "Connexion perdue : les nouveaux envois n'arrivent plus. Voyez avec la salle."
+      "offline": "Connexion perdue : les nouveaux envois n'arrivent plus. Voyez avec la salle.",
+      "movedFrom": "Vient de : {{place}}"
     },
     "payFirst": "Au comptoir, encaisser avant d'envoyer en préparation",
     "bills": {
@@ -2476,7 +2480,11 @@
       "room": "Chambre et client",
       "included": "Repas compris dans un séjour, hors ventes",
       "meal": "Repas",
-      "menuValue": "Au prix de la carte"
+      "menuValue": "Au prix de la carte",
+      "discounts": "Remises et offerts, hors ventes",
+      "wholeBill": "Toute l'addition",
+      "discount": "Remise",
+      "offered": "Offert"
     },
     "meals": {
       "petit_dejeuner": "Petit-déjeuner",
@@ -2520,10 +2528,89 @@
       "line_other": "{{count}} compris, chambre {{number}}",
       "withdraw": "Faire payer",
       "withdrawNamed": "Faire payer {{name}}",
-      "all": "Tout est compris dans le séjour : rien à encaisser.",
+      "all": "Tout est offert ou compris dans un séjour : rien à encaisser.",
       "finish": "Terminer la commande",
       "itemMeal": "Peut être compris dans un séjour",
       "noMeal": "Non"
+    },
+    "menus": {
+      "new": "Nouveau menu composé",
+      "badge": "Menu",
+      "steps": "Étapes du menu",
+      "stepN": "Étape {{n}}",
+      "stepExample": "Entrée au choix",
+      "course": "Servie comme",
+      "removeStep": "Retirer l'étape",
+      "addStep": "Ajouter une étape",
+      "addChoice": "Ajouter un article au choix",
+      "extraFor": "Supplément pour {{name}}",
+      "noteFor": "Note pour la cuisine : {{name}}"
+    },
+    "prices": {
+      "title": "Prix particuliers",
+      "help": "Un prix pour un lieu, une période, ou les deux. Le prix d'une période l'emporte ; ailleurs, le prix ci-dessus s'applique.",
+      "price": "Prix {{n}}",
+      "everywhere": "Partout",
+      "when": "Quand",
+      "always": "Toujours",
+      "period": "À certaines heures",
+      "add": "Ajouter un prix",
+      "count_one": "{{count}} prix particulier",
+      "count_other": "{{count}} prix particuliers"
+    },
+    "discount": {
+      "button": "Remise",
+      "line": "Remise : {{name}}",
+      "part": "Remise sur la part {{rank}}",
+      "kind": "Sorte de remise",
+      "modes": {
+        "percent": "En %",
+        "amount": "En montant",
+        "offer": "Offrir"
+      },
+      "base": "Sur {{amount}}.",
+      "offerHelp": "L'article reste sur la commande et au rapport, mais ne se paie pas.",
+      "percent": "Pourcentage",
+      "amount": "Montant ({{currency}})",
+      "reasons": {
+        "late": "Attente trop longue",
+        "quality": "Plat non conforme",
+        "loyal": "Client fidèle",
+        "gesture": "Geste commercial"
+      },
+      "apply": "Appliquer la remise",
+      "offer": "Offrir",
+      "remove": "Retirer la remise",
+      "removeNamed": "Retirer la remise de {{name}}",
+      "done": "Remise {{value}} : {{reason}}.",
+      "offered_one": "{{count}} offert : {{reason}}.",
+      "offered_other": "{{count}} offerts : {{reason}}."
+    },
+    "move": {
+      "title": "Déplacer",
+      "modes": {
+        "table": "Changer de table",
+        "merge": "Fusionner",
+        "lines": "Quelques articles",
+        "server": "Changer de serveur"
+      },
+      "help": {
+        "table": "Toute la commande passe à une table libre. La cuisine est prévenue.",
+        "merge": "Tout rejoint une autre commande : articles, couverts et envois. Celle-ci se ferme.",
+        "lines": "Les articles choisis rejoignent une autre commande. Un menu se déplace entier.",
+        "server": "Une autre personne devient responsable de la commande. Ce qui est déjà saisi garde son auteur."
+      },
+      "noTable": "Aucune table libre.",
+      "noOrder": "Aucune autre commande ouverte dans ce lieu.",
+      "to": "Commande qui reçoit",
+      "server": "Nouveau serveur",
+      "confirm": {
+        "table": "Changer de table",
+        "merge": "Fusionner les commandes",
+        "lines": "Déplacer ces articles",
+        "server": "Confier la commande"
+      },
+      "mergedInto": "Fusionnée avec la commande n° {{number}}"
     }
   }
 }

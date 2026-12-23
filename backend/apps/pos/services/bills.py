@@ -17,7 +17,7 @@ from apps.core.services.legal_entities import VersionConflict
 from apps.socle.models import ApprovalRequest, Customer, Invoice, Payment, PaymentMethod
 from apps.socle.services import cash, credit, customers, invoices, languages, money, payments
 
-from ..models import Bill, BillLine, BillRefund, BillSending, Order, OrderLine
+from ..models import Bill, BillLine, BillRefund, BillSending, LineDiscount, Order, OrderLine
 from . import orders
 from .clock import today
 
@@ -68,6 +68,21 @@ def refuse_unsent(order) -> None:
 # Partage (6.2).
 
 
+def _details(row) -> list[str]:
+    """Ce que la note et la facture disent de plus que le nom de l'article."""
+    found = [option.name for option in row["options"]]
+    if row["line"].menu_id:
+        found.insert(0, row["line"].menu.name)
+    if row["less"]:
+        percent = row["discount"].percent
+        found.append(f"remise {percent_text(percent)}" if percent else "remise")
+    return found
+
+
+def percent_text(value) -> str:
+    return f"{Decimal(value).normalize():f} %".replace(".", ",")
+
+
 def unsettled(order) -> list[dict]:
     """Ce qui reste à payer de chaque ligne : ni réglé, ni compris dans un séjour."""
     done = {}
@@ -75,10 +90,11 @@ def unsettled(order) -> list[dict]:
     for row in rows:
         seen = done.setdefault(row.line_id, {"quantity": ZERO, "total": ZERO, "taxes": {}})
         seen["quantity"] += row.quantity
-        seen["total"] += row.total
+        # Avant la remise de cette part : elle ne se reporte pas sur ce qui reste.
+        seen["total"] += row.total + row.discount
         for tax in row.taxes:
             seen["taxes"][tax["code"]] = seen["taxes"].get(tax["code"], ZERO) + Decimal(
-                tax["amount"]
+                tax.get("full", tax["amount"])
             )
     result = []
     for row in orders.priced(order):
@@ -87,14 +103,16 @@ def unsettled(order) -> list[dict]:
         quantity = Decimal(row["payable"]) - past["quantity"]
         if quantity <= 0:
             continue
-        names = ", ".join(option.name for option in row["options"])
+        names = ", ".join(_details(row))
         result.append(
             {
                 "line": line,
                 "label": f"{line.name} ({names})" if names else line.name,
                 "quantity": quantity,
                 "total": max(row["total"] - past["total"], ZERO),
-                "unit_ht": (row["total_ht"] / row["payable"]).quantize(STEP),
+                "unit_ht": (row["full_ht"] / row["payable"]).quantize(STEP),
+                "full": row["full_total"] / row["payable"],
+                "reduced": bool(row["less"]),
                 "taxes": [
                     {**tax, "amount": max(tax["amount"] - past["taxes"].get(tax["code"], 0), ZERO)}
                     for tax in row["taxes"]
@@ -171,6 +189,13 @@ def _plan(order, rest, mode, count, parts):
     return [(None, {pk: found[i] for pk, found in shares.items()}) for i in range(count)]
 
 
+def _hidden(row, quantity, total_ht, currency) -> Decimal:
+    """Remise hors taxe : ce qui sépare quantité × prix du total. Zéro sans remise."""
+    if not row["reduced"]:
+        return ZERO
+    return max(money.quantize(row["unit_ht"] * quantity, currency) - total_ht, ZERO)
+
+
 def _spread(row, wanted, carries, currency) -> list[dict | None]:
     """Répartit une ligne entre les parts : la somme est exacte, au centime près.
 
@@ -195,6 +220,7 @@ def _spread(row, wanted, carries, currency) -> list[dict | None]:
             "quantity": wanted[i],
             "total": amount,
             "total_ht": amount - sum(shares, ZERO),
+            "discount_ht": _hidden(row, wanted[i], amount - sum(shares, ZERO), currency),
             "taxes": [
                 {**tax, "rate": str(tax["rate"]), "amount": str(share)}
                 for tax, share in zip(row["taxes"], shares, strict=True)
@@ -227,26 +253,72 @@ def create(order_id, *, actor, expected_version, mode, count=None, parts=None) -
         ]
         for i, (guest, _) in enumerate(plan):
             mine = [(row, share[i]) for row, share in zip(rest, shares, strict=True) if share[i]]
-            bill = Bill.objects.create(
-                establishment_id=order.establishment_id,
-                order=order,
+            write(
+                order,
                 part=number + i,
                 guest=guest,
-                currency=order.currency,
-                total_ht=sum((share["total_ht"] for _, share in mine), ZERO),
-                total=sum((share["total"] for _, share in mine), ZERO),
                 created_by_id=actor.user_id,
+                lines=[
+                    {
+                        "line_id": row["line"].pk,
+                        "label": row["label"],
+                        "unit_ht": row["unit_ht"],
+                        **share,
+                    }
+                    for row, share in mine
+                ],
             )
-            for position, (row, share) in enumerate(mine, start=1):
-                BillLine.objects.create(
-                    bill=bill,
-                    line=row["line"],
-                    position=position,
-                    label=row["label"],
-                    unit_ht=row["unit_ht"],
-                    **share,
-                )
         return orders.changed(order)
+
+
+LINE_FIELDS = (
+    "line_id",
+    "label",
+    "quantity",
+    "unit_ht",
+    "total_ht",
+    "total",
+    "taxes",
+    "discount",
+    "discount_ht",
+)
+DISCOUNT_FIELDS = (
+    "discount",
+    "discount_percent",
+    "discount_reason",
+    "discounted_by_id",
+    "discount_approved_by_id",
+)
+
+
+def write(order, *, part, guest, created_by_id, lines, **discount) -> Bill:
+    """Écrit une part ; ses totaux sont la somme de ses lignes."""
+    bill = Bill.objects.create(
+        establishment_id=order.establishment_id,
+        order=order,
+        part=part,
+        guest=guest,
+        currency=order.currency,
+        total_ht=sum((line["total_ht"] for line in lines), ZERO),
+        total=sum((line["total"] for line in lines), ZERO),
+        created_by_id=created_by_id,
+        **discount,
+    )
+    for position, line in enumerate(lines, start=1):
+        BillLine.objects.create(bill=bill, position=position, **line)
+    return bill
+
+
+def copied(bill) -> dict:
+    """De quoi réécrire la même part, avec sa remise."""
+    return {
+        "guest": bill.guest,
+        "lines": [
+            {field: getattr(line, field) for field in LINE_FIELDS}
+            for line in bill.lines.order_by("position")
+        ],
+        **{field: getattr(bill, field) for field in DISCOUNT_FIELDS},
+    }
 
 
 # Encaissement (6.4).
@@ -411,6 +483,7 @@ def _invoice(bill, customer) -> Invoice:
                 "family": line.line.sales_family,
                 "total_ht": line.total_ht,
                 "total": line.total,
+                "discount_amount": line.discount_ht,
                 "taxes": line.taxes,
             }
             for line in bill.lines.select_related("line").order_by("position")
@@ -482,9 +555,11 @@ def settle(
             # Rien à facturer : un motif et l'accord d'un responsable (14.3).
             if payments_:
                 raise Refused("Cette part est à zéro.", code="MONTANT_TROP_ELEVE")
+            reason = reason or bill.discount_reason
             if not reason:
                 raise Refused("Indiquez pourquoi rien n'est à payer.", code="MOTIF_OBLIGATOIRE")
-            if not actor.may_cancel and approver_id is None:
+            # Une remise de tout le total a déjà reçu son accord.
+            if not bill.discount and not actor.may_cancel and approver_id is None:
                 raise preparation.ApprovalRequired(
                     "L'accord d'un responsable est nécessaire pour une addition à zéro."
                 )
@@ -529,6 +604,7 @@ def payload(bill) -> dict:
         "establishment_id": str(bill.establishment_id),
         "currency": bill.currency,
         "total": str(bill.total),
+        "discount": str(bill.discount),
         "items": [
             {
                 "menu_item_id": str(row.line.item_id),
@@ -551,11 +627,47 @@ def close_if_settled(order) -> None:
 def close(order) -> None:
     order.status, order.closed_at = Order.Status.CLOSED, timezone.now()
     audit.record("order.close", order, after={"number": order.number})
+    offered = LineDiscount.objects.filter(
+        line__order=order, kind=LineDiscount.Kind.OFFERED, withdrawn_at=None
+    )
     domain_events.publish(
         "order.closed",
-        {"order_id": str(order.pk), "establishment_id": str(order.establishment_id)},
+        {
+            "order_id": str(order.pk),
+            "establishment_id": str(order.establishment_id),
+            # Consommés sans être vendus : aucune addition ne les porte (6.3).
+            "offered": [
+                {
+                    "menu_item_id": str(row.line.item_id),
+                    "order_line_id": str(row.line_id),
+                    "quantity": row.quantity,
+                }
+                for row in offered.select_related("line").order_by("created_at")
+            ],
+        },
         producer="pos",
     )
+
+
+def finish(order_id, *, actor, expected_version) -> Order:
+    """Clôt une commande où tout est offert ou compris : il n'y a rien à encaisser (14.3).
+
+    Chaque offert porte déjà son motif et son accord.
+    """
+    from . import preparation
+
+    with transaction.atomic():
+        order = orders.locked(order_id, actor, expected_version)
+        refuse_unsent(order)
+        rows = orders.priced(order)
+        if unsettled(order) or not any(
+            row["included"] or orders.offered_quantity(row["discount"]) for row in rows
+        ):
+            raise Refused("Il reste quelque chose à payer.", code="RESTE_A_PAYER")
+        if pays_first(order):
+            preparation.send_paid(order, actor)
+        close(order)
+        return orders.changed(order)
 
 
 # Après l'encaissement (6.5 et 6.7).

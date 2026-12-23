@@ -15,8 +15,9 @@ export type Course = Line['course'] & string
 export const COURSES: Course[] = ['entree', 'plat', 'dessert']
 
 export type Details = { quantity: number; option_ids?: string[]; guest: number | null; course: string; note: string; allergy: string }
-/** Saisie faite sur l'appareil, pas encore confirmée par le serveur. */
-export type Tap = Details & { operation_id: string; item_id: string; name: string; unit_price?: string }
+export type MenuChoice = { step_id: string; item_id: string; option_ids: string[]; note: string; allergy: string }
+/** Saisie faite sur l'appareil, pas encore confirmée par le serveur ; `choices` : un menu composé. */
+export type Tap = Details & { choices?: MenuChoice[];  operation_id: string; item_id: string; name: string; unit_price?: string }
 
 /** Les saisies d'un serveur identifié par PIN ne partent jamais au nom d'un autre. */
 const slot = (orderId: string) => {
@@ -75,7 +76,7 @@ export function useTaps(orderId: string) {
       for (let [tap] = waiting(orderId); tap; [tap] = waiting(orderId)) {
         const { name: _, ...body } = tap
         try {
-          keepOrder(await request<Order>(`pos/orders/${orderId}/lines`, { method: 'POST', body, organisationId, establishmentId }))
+          keepOrder(await request<Order>(`pos/orders/${orderId}/${tap.choices ? 'menus' : 'lines'}`, { method: 'POST', body, organisationId, establishmentId }))
           if (useServer.getState().server?.id !== author) return
           setOffline(false)
         } catch (failure) {

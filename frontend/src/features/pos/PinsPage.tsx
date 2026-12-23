@@ -42,7 +42,7 @@ export function PinsPage() {
           <ul className="divide-y">
             {list.data?.map((row) => (
               <li key={row.id} className="flex flex-wrap items-center justify-between gap-3">
-                <span><strong>{row.name}</strong> {row.approves && <Badge tone="info">{t('pos.pin.approves')}</Badge>} <span className="text-sm text-neutral-600">{t('pos.pin.setOn', { date: day(row.set_at) })}</span></span>
+                <span><strong>{row.name}</strong> {(['approves', 'discounts', 'offers'] as const).filter((r) => row[r]).map((r) => <Badge key={r} tone="info">{t(`pos.pin.${r}`)}</Badge>)} <span className="text-sm text-neutral-600">{t('pos.pin.setOn', { date: day(row.set_at) })}</span></span>
                 <Button disabled={remove.isPending} aria-label={t('pos.pin.removeNamed', { name: row.name })} onClick={() => {
                   if (window.confirm(t('pos.pin.confirmRemove', { name: row.name }))) remove.mutate(row)
                 }}>{t('pos.pin.remove')}</Button>

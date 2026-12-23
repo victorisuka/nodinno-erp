@@ -97,6 +97,15 @@ def _place(order) -> str:
     return f"{where} · Commande n° {order.number}"
 
 
+def _discounted(bill, subtotal, label) -> list:
+    if not bill.discount:
+        return []
+    if bill.discount_percent:
+        label += f" {_count(bill.discount_percent)} %"
+    whole = _amount(bill.total + bill.discount, bill.currency)
+    return [_table([(subtotal, whole), (label, f"-{_amount(bill.discount, bill.currency)}")])]
+
+
 def render_note(bill, rank, count) -> bytes:
     order, establishment = bill.order, bill.establishment
     story = [
@@ -110,12 +119,14 @@ def render_note(bill, rank, count) -> bytes:
     if count > 1:
         story.append(Paragraph(f"Part {rank} sur {count}", CENTRE))
     rows = [
-        (f"{_count(line.quantity)} × {_plain(line.label)}", _amount(line.total, bill.currency))
+        (
+            f"{_count(line.quantity)} × {_plain(line.label)}",
+            _amount(line.total + line.discount, bill.currency),
+        )
         for line in bill.lines.all()
     ]
+    story += [_rule(), _table(rows), *_discounted(bill, "Sous-total", "Remise")]
     story += [
-        _rule(),
-        _table(rows),
         _rule(),
         _table([("<b>Total</b>", _amount(bill.total, bill.currency))], bold_last=True),
     ]
@@ -181,15 +192,21 @@ def render_ticket(bill, paid: list[dict], *, duplicate: bool) -> bytes:
         name = [f"{both('Client', 'Customer')} : {client.get('name', '')}"]
         name += [f"{i.get('type')} : {i.get('value')}" for i in client.get("tax_identifiers", [])]
         story += [Spacer(1, 1 * mm), *[Paragraph(row, CENTRE) for row in name]]
+    # La remise de part se lit en une ligne, sous les articles à leur prix.
+    cuts = dict(bill.lines.values_list("position", "discount"))
     rows = [
-        (f"{_count(line.quantity)} × {_plain(line.label)}", _amount(line.total, currency))
+        (
+            f"{_count(line.quantity)} × {_plain(line.label)}",
+            _amount(line.total + cuts.get(line.position, 0), currency),
+        )
         for line in invoice.lines.order_by("position")
     ]
+    less = _discounted(bill, both("Sous-total", "Subtotal"), both("Remise", "Discount"))
     _, taxes = _rows(invoice)
     totals = [(both("Total hors taxe", "Excl. tax"), _amount(invoice.total_ht, currency))]
     totals += [(_plain(name), _amount(amount, currency)) for (name, _, _), amount in taxes.items()]
     totals.append(("<b>Total</b>", _amount(invoice.total, currency)))
-    story += [_rule(), _table(rows), _rule(), _table(totals, bold_last=True)]
+    story += [_rule(), _table(rows), *less, _rule(), _table(totals, bold_last=True)]
     settled = []
     for row in paid:
         shown = row["tendered"] or row["amount"] + row["tip"]
@@ -415,6 +432,29 @@ def render_report(content, title, letterhead) -> bytes:
         [
             (r["meal"], r["item"], r["quantity"], _amount(r["value"], r["currency"]))
             for r in content["included"]
+        ],
+    )
+    block(
+        "Remises et offerts, hors ventes",
+        [
+            ("Heure", 26, False),
+            ("Commande", 20, True),
+            ("Article", 44, False),
+            ("Montant", 26, True),
+            ("Motif", 30, False),
+            ("Par, accord", 28, False),
+        ],
+        [
+            (
+                _moment(r["at"]),
+                r["order"],
+                (f"{r['quantity']} × {r['item']}" if r["item"] else "Toute l'addition")
+                + (" (offert)" if r["kind"] == "offert" else " (remise)"),
+                _amount(r["amount"], r["currency"]),
+                r["reason"],
+                ", ".join(v for v in (r["by"], r["approved_by"]) if v),
+            )
+            for r in content["discounts"]
         ],
     )
     block(

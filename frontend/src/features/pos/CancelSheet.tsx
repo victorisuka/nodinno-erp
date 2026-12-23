@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/api/client'
-import { Button, Field } from '@/components/ui'
+import { Button } from '@/components/ui'
 import { useOrderAction, type Line, type Order } from './orders'
 import { Approval } from './Approval'
+import { Reason, Stepper } from './Reason'
 import { useServer } from './server'
 import { ErrorMessage } from './shared'
 import { Sheet } from './Sheet'
@@ -44,25 +45,8 @@ export function CancelSheet({ order, line, onClose, onDone }: { order: Order; li
     <Sheet title={line ? t('pos.voiding.lineTitle', { name: line.name }) : t('pos.order.cancel')} onClose={onClose}>
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (ready && !needsApproval) run() }}>
         {!line && <p>{t(sent ? 'pos.voiding.orderSent' : 'pos.order.cancelHelp')}</p>}
-        {left > 1 && (
-          <div className="flex items-center gap-3">
-            <span className="font-medium">{t('pos.quantity')}</span>
-            <Button className="min-h-11 min-w-11" aria-label={t('pos.order.lessOne')} disabled={quantity <= 1} onClick={() => setQuantity(quantity - 1)}>−</Button>
-            <output className="w-14 text-center text-lg font-semibold tabular-nums">{t('pos.voiding.of', { count: quantity, total: left })}</output>
-            <Button className="min-h-11 min-w-11" aria-label={t('pos.order.moreOne')} disabled={quantity >= left} onClick={() => setQuantity(quantity + 1)}>+</Button>
-          </div>
-        )}
-        {order.lines.length > 0 && (
-          <div className="space-y-2">
-            <div role="group" aria-label={t('pos.order.reason')} className="flex flex-wrap gap-2">
-              {REASONS.map((r) => {
-                const text = t(`pos.voiding.reasons.${r}`)
-                return <Button key={r} className="min-h-11" aria-pressed={reason === text} onClick={() => setReason(text)}>{text}</Button>
-              })}
-            </div>
-            <Field label={t('pos.order.reason')} required maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
-          </div>
-        )}
+        {left > 1 && <Stepper value={quantity} total={left} onChange={setQuantity} />}
+        {order.lines.length > 0 && <Reason base="pos.voiding.reasons" names={REASONS} value={reason} onChange={setReason} />}
         {sent && (
           <label className="flex min-h-11 items-center gap-3">
             <input type="checkbox" className="size-5" checked={prepared || (surelyLost && !!line)} disabled={surelyLost && !!line} onChange={(e) => setPrepared(e.target.checked)} />

@@ -16,7 +16,7 @@ from apps.pms.services import dining, folios, stays
 from apps.pms.services import rooms as hotel_rooms
 from apps.pms.tests.test_reservations import book, prepare
 from apps.pos.models import Bill, Inclusion, Order, RoomCharge, SessionReport
-from apps.pos.services import bills, menu, orders, reports, rooms
+from apps.pos.services import bills, discounts, menu, orders, reports, rooms
 from apps.socle.models import Invoice, Payment
 from apps.socle.services import cash, customers, money
 
@@ -339,11 +339,11 @@ def test_an_order_with_only_included_meals_is_finished_without_money(guest, monk
     )
     order = served(guest, (dish, 2))
     refused(
-        "RESTE_A_PAYER", rooms.finish, order.pk, actor=boss(guest), expected_version=order.version
+        "RESTE_A_PAYER", bills.finish, order.pk, actor=boss(guest), expected_version=order.version
     )
     order = include(order, guest, (line_of(order, dish), 2))
     refused("RIEN_A_PAYER", ask, order, guest)
-    done = rooms.finish(order.pk, actor=boss(guest), expected_version=order.version)
+    done = bills.finish(order.pk, actor=boss(guest), expected_version=order.version)
     assert done.status == "cloturee" and not Bill.objects.exists()
 
 
@@ -466,3 +466,22 @@ def test_every_right_through_the_api(client, guest, monkeypatch):
     assert call("get", "pms-room-charges", args=where)[1]["mode"] == "permise"
     assert call("put", "pms-room-charges", {"mode": "bloquee"}, where)[1]["mode"] == "bloquee"
     assert call("get", "pos-stay-list", query="?q=101")[1][0]["refusal"] == "IMPUTATION_BLOQUEE"
+
+
+def test_a_discounted_part_goes_to_the_room_at_its_reduced_price(guest):
+    """La chambre porte le net, et l'annulation rend la part avec sa remise (V-L7)."""
+    order = served(guest, (guest.dish, 2), (guest.drink, 1))
+    (bill,) = ask(order, guest)
+    chief = boss(guest, discount_cap=None)
+    version = Order.objects.get(pk=order.pk).version
+    discounts.discount_bill(
+        bill.pk, actor=chief, expected_version=version, percent=D(10), reason="Client fidèle"
+    )
+    bill = order.bills.get(status="ouverte")
+    charge(bill, guest)
+    assert folio_total(guest) == bill.total == D("25.20")
+    undo(bill, guest)
+    assert folio_total(guest) == 0
+    again = order.bills.get(status="ouverte")
+    assert (again.total, again.discount) == (D("25.20"), D("2.80"))
+    assert again.discount_reason == "Client fidèle"

@@ -276,6 +276,8 @@ class MenuItem(TenantModel):
     # Dans la devise principale ; taxes comprises ou non selon `pos.prices_include_tax`.
     price = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
     open_price = models.BooleanField(default=False)
+    # Menu composé (EF-POS-04) : un prix fixe et des étapes. Il se vend par ses articles.
+    is_menu = models.BooleanField(default=False)
     # Famille de vente à emporter, si la taxe y diffère (décision C5).
     takeaway_family = models.CharField(max_length=40, blank=True)
     # Repas du séjour que l'article peut servir, sans rien payer (7.5) ; vide : aucun.
@@ -351,6 +353,72 @@ class MenuItemOptionGroup(TenantModel):
         return f"{self.item_id} {self.group_id}"
 
 
+class PriceRule(TenantModel):
+    """Prix d'un article pour un lieu, une période, ou les deux (EF-POS-05).
+
+    Aucune vente ne la cite : le prix est copié sur la ligne. La grille se remplace donc entière.
+    """
+
+    item = models.ForeignKey(MenuItem, on_delete=models.CASCADE, related_name="price_rules")
+    outlet = models.ForeignKey(
+        Outlet, null=True, blank=True, on_delete=models.CASCADE, related_name="+"
+    )
+    days = models.JSONField(default=list, blank=True)  # Lundi = 1 ; vide avec les heures.
+    start = models.CharField(max_length=5, blank=True)
+    end = models.CharField(max_length=5, blank=True)
+    price = models.DecimalField(max_digits=18, decimal_places=4)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(price__gte=0)
+                & (models.Q(outlet__isnull=False) | ~models.Q(start="")),
+                name="pos_price_rule_content",
+            )
+        ]
+
+    def __str__(self):
+        return str(self.price)
+
+
+class MenuStep(TenantModel):
+    """Étape d'un menu composé : le client y prend un article (EF-POS-04)."""
+
+    menu = models.ForeignKey(MenuItem, on_delete=models.CASCADE, related_name="steps")
+    name = models.CharField(max_length=60)
+    # Étape du repas donnée à la ligne : elle peut s'envoyer à part.
+    course = models.CharField(max_length=10, blank=True)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        constraints = [org_id("menustep")]
+
+    def __str__(self):
+        return self.name
+
+
+class MenuStepItem(TenantModel):
+    """Article possible à une étape, avec son supplément."""
+
+    step = models.ForeignKey(MenuStep, on_delete=models.CASCADE, related_name="choices")
+    item = models.ForeignKey(MenuItem, on_delete=models.PROTECT, related_name="menu_choices")
+    supplement = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "step", "item"], name="pos_menu_step_item"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(supplement__gte=0), name="pos_menu_step_supplement"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.step_id} {self.item_id}"
+
+
 # Salle et commandes (section 4 ; lot V-L2).
 
 
@@ -419,6 +487,8 @@ class Order(TenantModel):
         # Toutes les parts sont réglées ; seule une imputation annulée la rouvre (7.4).
         CLOSED = "cloturee"
         CANCELLED = "annulee"
+        # Ses lignes sont passées à une autre commande (4.6).
+        MERGED = "fusionnee"
 
     establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
     outlet = models.ForeignKey(Outlet, on_delete=models.PROTECT, related_name="orders")
@@ -439,6 +509,9 @@ class Order(TenantModel):
     opened_at = models.DateTimeField()
     closed_at = models.DateTimeField(null=True, blank=True)
     cancel_reason = models.CharField(max_length=300, blank=True)
+    merged_into = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
     idempotency_key = models.CharField(max_length=100)
     version = models.PositiveIntegerField(default=1)
 
@@ -456,6 +529,11 @@ class Order(TenantModel):
                 condition=models.Q(mode="sur_place", table__isnull=False, covers__gte=1)
                 | models.Q(mode="comptoir", table__isnull=True),
                 name="pos_order_place",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status="fusionnee", merged_into__isnull=False)
+                | ~models.Q(status="fusionnee") & models.Q(merged_into__isnull=True),
+                name="pos_order_merged",
             ),
         ]
         indexes = [models.Index(fields=["organisation", "outlet", "status"])]
@@ -484,6 +562,8 @@ class PreparationTicket(TenantModel):
     started_at = models.DateTimeField(null=True, blank=True)
     ready_at = models.DateTimeField(null=True, blank=True)
     served_at = models.DateTimeField(null=True, blank=True)
+    # D'où venaient les plats, tant que le poste n'a pas lu l'avis de changement (4.6).
+    moved_from = models.CharField(max_length=60, blank=True)
 
     class Meta:
         constraints = [
@@ -496,6 +576,29 @@ class PreparationTicket(TenantModel):
 
     def __str__(self):
         return str(self.number)
+
+
+class OrderMenu(TenantModel):
+    """Menu composé vendu : ses lignes se partagent son prix, exactement (RG-CAR-05)."""
+
+    order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="menus")
+    item = models.ForeignKey(MenuItem, on_delete=models.PROTECT, related_name="+")
+    name = models.CharField(max_length=100)
+    price = models.DecimalField(max_digits=18, decimal_places=4)  # Sans les suppléments.
+    quantity = models.PositiveSmallIntegerField()
+    created_by = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            org_id("ordermenu"),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gte=1, price__gte=0), name="pos_order_menu_amounts"
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
 
 
 class OrderLine(TenantModel):
@@ -521,6 +624,10 @@ class OrderLine(TenantModel):
     item = models.ForeignKey(MenuItem, on_delete=models.PROTECT, related_name="+")
     name = models.CharField(max_length=100)
     short_name = models.CharField(max_length=30)
+    # Menu dont la ligne fait partie ; son prix en est alors la part.
+    menu = models.ForeignKey(
+        OrderMenu, null=True, blank=True, on_delete=models.PROTECT, related_name="lines"
+    )
     unit_price = models.DecimalField(max_digits=18, decimal_places=4)  # Sans les options.
     sales_family = models.CharField(max_length=40)
     # [{"code", "name", "kind", "mode", "rate", "currency"}] en vigueur à la saisie.
@@ -591,6 +698,52 @@ class Cancellation(TenantModel):
         return self.reason
 
 
+class LineDiscount(TenantModel):
+    """Remise ou offert sur une ligne (6.3) : motif, demandeur, accord. Se retire, reste écrit."""
+
+    class Kind(models.TextChoices):
+        DISCOUNT = "remise"
+        OFFERED = "offert"
+
+    line = models.ForeignKey(OrderLine, on_delete=models.PROTECT, related_name="discounts")
+    kind = models.CharField(max_length=10, choices=Kind)
+    # Unités offertes, ou unités à payer quand la remise a été accordée.
+    quantity = models.PositiveSmallIntegerField()
+    percent = models.DecimalField(max_digits=7, decimal_places=4, null=True, blank=True)
+    # Dans la base du prix de la carte, taxes comprises ou non selon la commande.
+    amount = models.DecimalField(max_digits=18, decimal_places=4)
+    reason = models.CharField(max_length=300)
+    requested_by = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
+    # Vide : la personne a agi de son propre droit.
+    approved_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    session = models.ForeignKey(CashSession, on_delete=models.PROTECT, related_name="+")
+    business_date = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    withdrawn_at = models.DateTimeField(null=True, blank=True)
+    withdrawn_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    class Meta:
+        constraints = [
+            org_id("linediscount"),
+            models.UniqueConstraint(
+                fields=["organisation", "line"],
+                condition=models.Q(withdrawn_at__isnull=True),
+                name="pos_line_discount_once",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gte=1, amount__gte=0) & ~models.Q(reason=""),
+                name="pos_line_discount_content",
+            ),
+        ]
+
+    def __str__(self):
+        return self.reason
+
+
 class OrderLineOption(TenantModel):
     """Choix fait sur une ligne, avec son nom et son prix copiés."""
 
@@ -650,6 +803,16 @@ class Bill(TenantModel):
     currency = models.CharField(max_length=3)
     total_ht = models.DecimalField(max_digits=18, decimal_places=4)
     total = models.DecimalField(max_digits=18, decimal_places=4)
+    # Remise sur toute la part, taxes comprises, déjà déduite des totaux (6.3).
+    discount = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    discount_percent = models.DecimalField(max_digits=7, decimal_places=4, null=True, blank=True)
+    discount_reason = models.CharField(max_length=300, blank=True)
+    discounted_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    discount_approved_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
     status = models.CharField(max_length=20, choices=Status, default=Status.OPEN)
     created_by = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -679,6 +842,12 @@ class Bill(TenantModel):
     class Meta:
         constraints = [
             org_id("bill"),
+            models.CheckConstraint(
+                condition=models.Q(discount=0)
+                | models.Q(discount__gt=0, discounted_by__isnull=False)
+                & ~models.Q(discount_reason=""),
+                name="pos_bill_discount",
+            ),
             models.UniqueConstraint(fields=["organisation", "order", "part"], name="pos_bill_part"),
             models.UniqueConstraint(
                 fields=["organisation", "idempotency_key"],
@@ -720,8 +889,13 @@ class BillLine(TenantModel):
     unit_ht = models.DecimalField(max_digits=18, decimal_places=4)
     total_ht = models.DecimalField(max_digits=18, decimal_places=4)
     total = models.DecimalField(max_digits=18, decimal_places=4)
-    # [{"code", "name", "kind", "mode", "rate", "amount"}], comme sur la facture.
+    # [{"code", "name", "kind", "mode", "rate", "amount"}], comme sur la facture. Avec une remise
+    # sur la part, "full" garde la taxe d'avant : le reste de la ligne n'en dépend pas.
     taxes = models.JSONField(default=list, blank=True)
+    # Sa part de la remise faite sur l'addition, taxes comprises.
+    discount = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    # Toute remise, hors taxe, à montrer sur la facture : quantité × prix - remise = total.
+    discount_ht = models.DecimalField(max_digits=18, decimal_places=4, default=0)
 
     class Meta:
         constraints = [

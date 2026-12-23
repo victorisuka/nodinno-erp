@@ -160,6 +160,10 @@ function Blocks({ report }: { report: Report }) {
           r.by, amount(r.amount, r.currency)])} />
       <Block title={b('included')} heads={[b('meal'), b('item'), b('quantity'), b('menuValue')]} figures={2}
         rows={report.included.map((r) => [r.meal, r.item, r.quantity, amount(r.value, r.currency)])} />
+      <Block title={b('discounts')} heads={[b('at'), b('item'), b('reason'), b('by'), b('amount')]} figures={1}
+        rows={report.discounts.map((r) => [moment(r.at),
+          <span key="i">{r.item ? `${r.quantity} × ${r.item}` : b('wholeBill')} <Badge tone={r.kind === 'offert' ? 'info' : 'neutral'}>{r.kind === 'offert' ? b('offered') : `${b('discount')}${r.percent ? ` ${r.percent.replace('.', ',')} %` : ''}`}</Badge><span className="block text-neutral-600">{t('pos.order.number', { number: r.order })}</span></span>,
+          r.reason, r.approved_by ? t('pos.report.agreed', { by: r.by, name: r.approved_by }) : r.by, amount(r.amount, r.currency)])} />
       <Block title={b('unpaid')} heads={[b('order'), b('customer'), b('reason'), b('by'), b('left')]} figures={1}
         rows={report.unpaid.map((r) => [r.order, [r.invoice, r.customer].filter(Boolean).join(' · '), r.reason, r.by, amount(r.amount, r.currency)])} />
       <Block title={b('cancellations')} heads={[b('at'), b('item'), b('reason'), b('by'), b('amount')]} figures={1}

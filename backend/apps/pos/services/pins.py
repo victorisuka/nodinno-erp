@@ -6,6 +6,7 @@ choisit son nom puis saisit son code (décision C7).
 
 import datetime
 from dataclasses import replace
+from decimal import Decimal
 
 from django.contrib.auth.hashers import check_password, make_password
 from django.db import transaction
@@ -38,6 +39,8 @@ ALLOWED = {
     "bill.settle",
     "bill.refund",
     "bill.charge_to_room",
+    "bill.discount",
+    "bill.offer",
     "menu_item.view",
     "menu_item.set_availability",
 }
@@ -115,6 +118,27 @@ def cancels_alone(held, establishment_id) -> bool:
     )
 
 
+def actor(held, establishment_id, user_id) -> orders.Actor:
+    """Ce que ces droits permettent en salle."""
+
+    def has(code):
+        return held.has(code, establishment_id)
+
+    try:
+        cap = held.limit("bill.discount", establishment_id)
+    except KeyError:
+        cap = Decimal(0)
+    return orders.Actor(
+        user_id=user_id,
+        sees_all=has("order.view_all"),
+        may_price=has("order.set_price"),
+        may_cancel=cancels_alone(held, establishment_id),
+        may_refund=has("bill.refund"),
+        discount_cap=cap,
+        may_offer=has("bill.offer"),
+    )
+
+
 def _usable(establishment_id) -> list[Pin]:
     """PIN des membres en activité qui ont affaire à la salle ici."""
     now = timezone.now()
@@ -136,15 +160,19 @@ def _usable(establishment_id) -> list[Pin]:
 def people(establishment_id) -> list[dict]:
     rows = _usable(establishment_id)
     names = orders.names(pin.membership.user_id for pin in rows)
-    found = [
-        {
-            "id": pin.pk,
-            "name": names.get(pin.membership.user_id, ""),
-            "approves": cancels_alone(rights_of(pin), establishment_id),
-            "set_at": pin.set_at,
-        }
-        for pin in rows
-    ]
+    found = []
+    for pin in rows:
+        person = actor(rights_of(pin), establishment_id, pin.membership.user_id)
+        found.append(
+            {
+                "id": pin.pk,
+                "name": names.get(pin.membership.user_id, ""),
+                "approves": person.may_cancel,
+                "discounts": person.discount_cap is None or person.discount_cap > 0,
+                "offers": person.may_offer,
+                "set_at": pin.set_at,
+            }
+        )
     return sorted(found, key=lambda row: row["name"].lower())
 
 
@@ -205,12 +233,18 @@ def _alert(pin, terminal) -> None:
     )
 
 
-def approve(terminal, pin_id, code):
-    """Accord d'un responsable pour une seule action (RG-SRV-04) ; renvoie son identité."""
+def approver(terminal, pin_id, code) -> orders.Actor:
+    """Responsable qui donne son accord pour une seule action (RG-SRV-04), avec ses droits."""
     pin = verify(terminal, pin_id, code)
-    if not cancels_alone(rights_of(pin), terminal.establishment_id):
+    return actor(rights_of(pin), terminal.establishment_id, pin.membership.user_id)
+
+
+def approve(terminal, pin_id, code):
+    """Accord pour une annulation ; renvoie l'identité du responsable."""
+    person = approver(terminal, pin_id, code)
+    if not person.may_cancel:
         raise PermissionRefused("Cette personne ne peut pas donner cet accord.")
-    return pin.membership.user_id
+    return person.user_id
 
 
 # Serveur identifié sur un terminal.

@@ -390,6 +390,8 @@ _DIRECTOR = [
     "bill.settle",
     "bill.refund",
     "bill.charge_to_room",
+    "bill.discount",
+    "bill.offer",
     "preparation.execute",
     "menu_item.edit",
     "menu_item.set_availability",
@@ -417,7 +419,7 @@ _DIRECTOR = [
 # 19 : consignes de santé (Directeur, Réceptionniste) ; 20 : carte du point de vente ;
 # 21 : commandes (Chef de salle) ; 22 : préparation (Cuisine) ; 23 : additions (Caissier) ;
 # 24 : fin de service (transfert de commandes, rapports de vente).
-TEMPLATE_VERSION = 25
+TEMPLATE_VERSION = 26
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -508,6 +510,9 @@ TEMPLATES = {
             "bill.create",
             "bill.charge_to_room",
             "bill.settle",
+            # Zéro : chaque organisation fixe son plafond sur le rôle (14.2 du POS).
+            ("bill.discount", NEEDS_APPROVAL),
+            "bill.offer",
             "menu_item.view",
             "menu_item.set_availability",
             "payment.create",

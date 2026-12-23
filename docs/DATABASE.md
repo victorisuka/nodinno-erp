@@ -259,16 +259,20 @@ numéro et clé d'idempotence uniques.
 | `pos_menuitemoutlet` | Lieu où l'article se vend ; aucune ligne : partout | → menuitem, → outlet |
 | `pos_optiongroup` / `pos_option` | Groupe d'options (choix ou retrait, minimum, maximum) et ses choix | → establishment ; → optiongroup |
 | `pos_menuitemoptiongroup` | Groupe proposé sur un article, dans l'ordre | → menuitem, → optiongroup |
+| `pos_pricerule` | Prix d'un article pour un lieu, une période, ou les deux | → menuitem, → outlet |
+| `pos_menustep` / `pos_menustepitem` | Étape d'un menu composé ; article proposé et supplément | → menuitem ; → menustep, → menuitem |
 | `pos_area` / `pos_table` | Zone du plan ; table : numéro, places, forme, case sur la grille | → outlet ; → outlet, → area |
 | `pos_order` | Commande : numéro du jour, mode, couverts, serveur, état, clé d'idempotence | → establishment, → outlet, → table, → socle_cashsession, → core_user |
 | `pos_orderline` / `pos_orderlineoption` | Ligne : nom, prix et taxes copiés, quantité, convive, étape, note, allergie ; choix copiés | → order, → menuitem ; → orderline, → option |
+| `pos_ordermenu` | Menu vendu : nom, prix et quantité copiés ; ses plats sont des lignes | → order, → menuitem, → core_user |
+| `pos_linediscount` | Remise ou offert d'une ligne : quantité, %, montant, motif, demandeur, accord, retrait | → orderline, → socle_cashsession, → core_user |
 | `pos_orderoperation` | Saisie déjà reçue d'un appareil | → order |
 | `pos_preparationticket` | Envoi à un poste : numéro dans la commande, état, heures, par qui | → order, → station, → core_user |
 | `pos_cancellation` | Annulation d'une ligne envoyée : quantité, motif, perte, demandeur, accord, vue par le poste | → orderline, → socle_cashsession, → core_user |
 | `pos_pin` | Code PIN d'une personne : empreinte, date | → core_membership |
 | `pos_pinattempt` | Échecs d'un code sur un terminal, fin du blocage | → pin, → terminal |
-| `pos_bill` | Part à payer : convive, total, état, clé d'idempotence, motif, première impression | → establishment, → order, → socle_invoice, → socle_customer, → socle_cashsession, → core_user |
-| `pos_billline` | Quantité d'une ligne dans une part : montants et taxes figés | → bill, → orderline |
+| `pos_bill` | Part à payer : convive, total, remise et son motif, état, clé d'idempotence, motif, première impression | → establishment, → order, → socle_invoice, → socle_customer, → socle_cashsession, → core_user |
+| `pos_billline` | Quantité d'une ligne dans une part : montants, remise et taxes figés | → bill, → orderline |
 | `pos_billrefund` | Remboursement : motif, date d'exploitation, argent rendu, retour en stock | → bill, → socle_invoice (avoir), → socle_cashsession, → core_user |
 | `pos_billsending` | Facture envoyée par e-mail et suivi de l'envoi | → bill, → socle_invoice |
 | `pos_roomcharge` | Part mise sur une chambre : séjour, chambre et nom copiés, journée de l'hôtel, annulation (motif, date, caisse) | → bill, → core_establishment (hôtel), → socle_cashsession, → core_user |
@@ -277,7 +281,8 @@ numéro et clé d'idempotence uniques.
 
 Numéro de commande unique par lieu et par date d'exploitation (non fiscal, un trou est permis) ; clé
 d'ouverture et identifiant de saisie uniques ; une commande sur place a une table et des couverts.
-Une ligne envoyée et ses choix ne changent plus (déclencheurs `line_frozen`,
+Une ligne a une seule remise active, et ne se paie ni ne s'offre deux fois (`line_discount_guard`,
+`free_units_fit`). Une ligne envoyée et ses choix ne changent plus, sauf pour rejoindre une autre commande (déclencheurs `line_frozen`,
 `line_option_frozen`) ; une annulation ne se modifie ni ne se supprime (`cancellation_frozen`).
 Une part réglée et ses lignes ne changent plus (`bill_frozen`, `bill_line_guard`), sauf la facture qui la
 remplace au nom d'un client ; un remboursement est figé (`bill_refund_frozen`), comme le

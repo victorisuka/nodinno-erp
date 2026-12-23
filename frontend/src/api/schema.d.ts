@@ -3796,6 +3796,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/bills/{id}/discount": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_bills_discount_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/bills/{id}/note": {
         parameters: {
             query?: never;
@@ -4038,6 +4055,23 @@ export interface paths {
         get: operations["pos_customers_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/discounts/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Remise ou offert mis par erreur : la ligne reprend son prix. */
+        post: operations["pos_discounts_withdraw_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4306,6 +4340,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/order-lines/{id}/discount": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_order_lines_discount_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/order-lines/{id}/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_order_lines_offer_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/order-menus/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Retire un menu entier, tant que rien n'en est parti. */
+        delete: operations["pos_order_menus_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/orders": {
         parameters: {
             query?: never;
@@ -4375,6 +4460,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/orders/{id}/change-server": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_orders_change_server_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/orders/{id}/change-table": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_orders_change_table_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/orders/{id}/finish": {
         parameters: {
             query?: never;
@@ -4384,7 +4503,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Tout est compris : la commande se clôt sans rien encaisser. */
+        /** @description Tout est offert ou compris : la commande se clôt sans rien encaisser. */
         post: operations["pos_orders_finish_create"];
         delete?: never;
         options?: never;
@@ -4426,6 +4545,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/orders/{id}/menus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_orders_menus_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/orders/{id}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Renvoie la commande qui a reçu les lignes. */
+        post: operations["pos_orders_merge_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/orders/{id}/move-lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_orders_move_lines_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/orders/{id}/send": {
         parameters: {
             query?: never;
@@ -4437,6 +4607,23 @@ export interface paths {
         put?: never;
         /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
         post: operations["pos_orders_send_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/orders/{id}/servers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        get: operations["pos_orders_servers_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7799,7 +7986,9 @@ export interface components {
             net: string;
         };
         AcknowledgeInput: {
-            cancellation_ids: string[];
+            cancellation_ids?: string[];
+            /** @default  */
+            moved_from: string;
         };
         ActivateInput: {
             /** @default false */
@@ -8669,6 +8858,19 @@ export interface components {
             /** @default false */
             preview: boolean;
         };
+        ChangeServerInput: {
+            version: number;
+            /** Format: uuid */
+            server_id: string;
+        };
+        ChangeTableInput: {
+            version: number;
+            /**
+             * Format: uuid
+             * @description Table libre du même point de vente
+             */
+            table_id: string;
+        };
         ChangeTypeInput: {
             /** Format: uuid */
             room_type_id: string;
@@ -9151,6 +9353,22 @@ export interface components {
         };
         DiscardInput: {
             note?: string;
+        };
+        /** @description L'un ou l'autre. Sur une part, zéro retire la remise. */
+        DiscountInput: {
+            /** @description Version de la commande */
+            version: number;
+            /** @default  */
+            reason: string;
+            approval?: components["schemas"]["PinApprovalInput"] | null;
+            /** Format: decimal */
+            percent?: string | null;
+            /** Format: decimal */
+            amount?: string | null;
+        };
+        DiscountVersionInput: {
+            /** @description Version de la commande */
+            version: number;
         };
         /**
          * @description * `facture` - Invoice
@@ -9787,6 +10005,23 @@ export interface components {
             approval?: components["schemas"]["PinApprovalInput"] | null;
             quantity?: number;
         };
+        LineDiscount: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["LineDiscountKindEnum"];
+            quantity: number;
+            /** Format: decimal */
+            percent?: string | null;
+            reason: string;
+            readonly requested_by_name: string;
+            readonly approved_by_name: string;
+        };
+        /**
+         * @description * `remise` - Discount
+         *     * `offert` - Offered
+         * @enum {string}
+         */
+        LineDiscountKindEnum: "remise" | "offert";
         LineInclusion: {
             /** Format: uuid */
             readonly id: string;
@@ -9957,9 +10192,51 @@ export interface components {
             module: string;
             items: components["schemas"]["MenuItem"][];
         };
+        MenuChoiceInput: {
+            /** Format: uuid */
+            step_id: string;
+            /** Format: uuid */
+            item_id: string;
+            option_ids?: string[];
+            /** @default  */
+            note: string;
+            /** @default  */
+            allergy: string;
+        };
         MenuItem: {
             label: string;
             route: string;
+        };
+        MenuStep: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            course: components["schemas"]["PosCourseEnum"] | components["schemas"]["BlankEnum"];
+            choices: components["schemas"]["MenuStepChoice"][];
+        };
+        MenuStepChoice: {
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            /** Format: decimal */
+            supplement: string;
+            readonly group_ids: string[];
+            readonly sold_out: boolean;
+        };
+        MenuStepChoiceInput: {
+            /** Format: uuid */
+            item_id: string;
+            /**
+             * Format: decimal
+             * @default 0.0000
+             */
+            supplement: string;
+        };
+        MenuStepInput: {
+            name: string;
+            /** @default  */
+            course: components["schemas"]["PosCourseEnum"] | components["schemas"]["BlankEnum"];
+            choices: components["schemas"]["MenuStepChoiceInput"][];
         };
         MergeInput: {
             /** Format: uuid */
@@ -10035,6 +10312,15 @@ export interface components {
             /** @default false */
             preview: boolean;
             override_reason?: string;
+        };
+        MoveLinesInput: {
+            version: number;
+            /**
+             * Format: uuid
+             * @description Commande ouverte qui reçoit les lignes
+             */
+            target_id: string;
+            line_ids: string[];
         };
         MyPin: {
             /** Format: date-time */
@@ -10121,6 +10407,14 @@ export interface components {
             violations: string[];
             error: string;
         };
+        OfferInput: {
+            /** @description Version de la commande */
+            version: number;
+            /** @default  */
+            reason: string;
+            approval?: components["schemas"]["PinApprovalInput"] | null;
+            quantity?: number;
+        };
         OpenFolioInput: {
             /** Format: uuid */
             payer_id: string;
@@ -10199,6 +10493,11 @@ export interface components {
             currency: string;
             /** Format: decimal */
             total: string;
+            /** Format: decimal */
+            discount?: string;
+            /** Format: decimal */
+            discount_percent?: string | null;
+            discount_reason?: string;
             status?: components["schemas"]["BillStatusEnum"];
             readonly invoice_number: string | null;
             left_due?: boolean;
@@ -10234,6 +10533,32 @@ export interface components {
             session_id?: string | null;
             /** @default false */
             share: boolean;
+        };
+        OrderMenuInput: {
+            /** Format: uuid */
+            operation_id: string;
+            /**
+             * Format: uuid
+             * @description Article de la carte qui est un menu
+             */
+            item_id: string;
+            /** @default 1 */
+            quantity: number;
+            guest?: number | null;
+            choices: components["schemas"]["MenuChoiceInput"][];
+        };
+        OrderMergeInput: {
+            version: number;
+            /**
+             * Format: uuid
+             * @description Commande ouverte qui reçoit les lignes
+             */
+            target_id: string;
+        };
+        OrderServer: {
+            /** Format: uuid */
+            id: string;
+            name: string;
         };
         OrderTicket: {
             /** Format: uuid */
@@ -10567,6 +10892,9 @@ export interface components {
             /** Format: uuid */
             station_id?: string | null;
             hours?: components["schemas"]["SaleHours"][];
+            is_menu?: boolean;
+            price_rules?: components["schemas"]["PriceRule"][];
+            steps?: components["schemas"]["MenuStepInput"][];
             display_order?: number;
             outlet_ids?: string[];
             group_ids?: string[];
@@ -10908,6 +11236,8 @@ export interface components {
             id: string;
             name: string;
             approves: boolean;
+            discounts: boolean;
+            offers: boolean;
         };
         PhotoInput: {
             /** Format: uri */
@@ -10923,6 +11253,8 @@ export interface components {
             id: string;
             name: string;
             approves: boolean;
+            discounts: boolean;
+            offers: boolean;
             /** Format: date-time */
             set_at: string;
         };
@@ -11057,7 +11389,11 @@ export interface components {
             allergens: string[];
             /** Format: decimal */
             price?: string | null;
+            readonly current_price: string | null;
+            price_rules: components["schemas"]["PriceRule"][];
             open_price?: boolean;
+            is_menu?: boolean;
+            steps: components["schemas"]["MenuStep"][];
             takeaway_family?: string;
             meal?: components["schemas"]["MealEnum"] | components["schemas"]["BlankEnum"];
             prepared?: boolean;
@@ -11096,6 +11432,9 @@ export interface components {
             /** Format: uuid */
             station_id?: string | null;
             hours?: components["schemas"]["SaleHours"][];
+            is_menu?: boolean;
+            price_rules?: components["schemas"]["PriceRule"][];
+            steps?: components["schemas"]["MenuStepInput"][];
             display_order?: number;
             outlet_ids?: string[];
             group_ids?: string[];
@@ -11158,6 +11497,9 @@ export interface components {
             prices_include_tax: boolean;
             status?: components["schemas"]["PosOrderStatusEnum"];
             cancel_reason?: string;
+            /** Format: uuid */
+            readonly merged_into_id: string | null;
+            readonly merged_into_number: number | null;
             /** Format: date-time */
             opened_at: string;
             readonly lines: components["schemas"]["PosOrderLine"][];
@@ -11186,6 +11528,12 @@ export interface components {
             unit_price: string;
             /** Format: decimal */
             amount: string;
+            /** Format: decimal */
+            reduction: string;
+            discount: components["schemas"]["LineDiscount"] | null;
+            /** Format: uuid */
+            menu_id: string | null;
+            readonly menu_name: string;
             meal: components["schemas"]["MealEnum"] | components["schemas"]["BlankEnum"];
             inclusions: components["schemas"]["LineInclusion"][];
             options: components["schemas"]["PosLineOption"][];
@@ -11205,9 +11553,10 @@ export interface components {
          * @description * `ouverte` - Open
          *     * `cloturee` - Closed
          *     * `annulee` - Cancelled
+         *     * `fusionnee` - Merged
          * @enum {string}
          */
-        PosOrderStatusEnum: "ouverte" | "cloturee" | "annulee";
+        PosOrderStatusEnum: "ouverte" | "cloturee" | "annulee" | "fusionnee";
         PosReport: {
             establishment: string;
             start: string | null;
@@ -11220,6 +11569,7 @@ export interface components {
             tips: components["schemas"]["ReportTip"][];
             rooms: components["schemas"]["ReportRoom"][];
             included: components["schemas"]["ReportIncluded"][];
+            discounts: components["schemas"]["ReportDiscount"][];
             unpaid: components["schemas"]["ReportUnpaid"][];
             cancellations: components["schemas"]["ReportCancellation"][];
             refunds: components["schemas"]["ReportRefund"][];
@@ -11301,7 +11651,18 @@ export interface components {
             sent_at: string;
             /** Format: date-time */
             ready_at?: string | null;
+            moved_from?: string;
             readonly lines: components["schemas"]["TicketLine"][];
+        };
+        /** @description Prix pour un lieu, une période, ou les deux (3.5) ; vide : partout, ou tout le temps. */
+        PriceRule: {
+            /** Format: uuid */
+            outlet_id?: string | null;
+            days?: number[];
+            start?: string;
+            end?: string;
+            /** Format: decimal */
+            price: string;
         };
         Profile: {
             currencies: string[];
@@ -11554,6 +11915,21 @@ export interface components {
             counted: string;
             /** Format: decimal */
             difference: string;
+        };
+        ReportDiscount: {
+            at: string;
+            order: number;
+            outlet: string;
+            kind: components["schemas"]["LineDiscountKindEnum"];
+            item: string;
+            quantity: number;
+            percent: string | null;
+            currency: string;
+            /** Format: decimal */
+            amount: string;
+            reason: string;
+            by: string;
+            approved_by: string;
         };
         ReportFamily: {
             name: string;
@@ -18606,6 +18982,36 @@ export interface operations {
             };
         };
     };
+    pos_bills_discount_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DiscountInput"];
+                "multipart/form-data": components["schemas"]["DiscountInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
     pos_bills_note_create: {
         parameters: {
             query?: never;
@@ -19010,6 +19416,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PosCustomer"][];
+                };
+            };
+        };
+    };
+    pos_discounts_withdraw_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DiscountVersionInput"];
+                "multipart/form-data": components["schemas"]["DiscountVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
                 };
             };
         };
@@ -19501,6 +19937,91 @@ export interface operations {
             };
         };
     };
+    pos_order_lines_discount_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DiscountInput"];
+                "multipart/form-data": components["schemas"]["DiscountInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_order_lines_offer_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OfferInput"];
+                "multipart/form-data": components["schemas"]["OfferInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_order_menus_destroy: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     pos_orders_create: {
         parameters: {
             query?: never;
@@ -19644,6 +20165,66 @@ export interface operations {
             };
         };
     };
+    pos_orders_change_server_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeServerInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChangeServerInput"];
+                "multipart/form-data": components["schemas"]["ChangeServerInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_orders_change_table_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeTableInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChangeTableInput"];
+                "multipart/form-data": components["schemas"]["ChangeTableInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
     pos_orders_finish_create: {
         parameters: {
             query?: never;
@@ -19734,6 +20315,96 @@ export interface operations {
             };
         };
     };
+    pos_orders_menus_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderMenuInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderMenuInput"];
+                "multipart/form-data": components["schemas"]["OrderMenuInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_orders_merge_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderMergeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderMergeInput"];
+                "multipart/form-data": components["schemas"]["OrderMergeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_orders_move_lines_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveLinesInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["MoveLinesInput"];
+                "multipart/form-data": components["schemas"]["MoveLinesInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
     pos_orders_send_create: {
         parameters: {
             query?: never;
@@ -19760,6 +20431,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_orders_servers_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderServer"][];
                 };
             };
         };
@@ -20180,7 +20875,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["AcknowledgeInput"];
                 "application/x-www-form-urlencoded": components["schemas"]["AcknowledgeInput"];
