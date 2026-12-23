@@ -377,6 +377,8 @@ class PurchaseOrder(TenantModel):
     first_promised_on = models.DateField(null=True, blank=True)
     supplier_reference = models.CharField(max_length=60, blank=True)
     closing_reason = models.CharField(max_length=300, blank=True)
+    # Achat au marché : déjà payé et en stock quand l'accord se demande (5.6).
+    direct = models.BooleanField(default=False)
     version = models.PositiveIntegerField(default=1)
 
     class Meta:

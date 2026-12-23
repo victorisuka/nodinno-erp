@@ -65,6 +65,8 @@ MANIFEST = Manifest(
         ),
         # Lot A-L3 : la commande après sa création.
         *declare(PURCHASING, ESTABLISHMENT, "purchase_order", "edit cancel send close"),
+        # Lot A-L9 : acheter, recevoir et payer d'un seul geste, dans la limite du plafond.
+        *declare(PURCHASING, ESTABLISHMENT, "purchase_order", "buy_direct", ("buy_direct",)),
         *declare(
             PURCHASING,
             ESTABLISHMENT,
@@ -152,6 +154,17 @@ MANIFEST = Manifest(
             "boolean",
             True,
             LEVELS,
+        ),
+        # Montant le plus haut d'un achat direct, dans la devise de l'établissement. Zéro : fermé.
+        Setting(
+            "purchasing.direct_purchase_limit",
+            PURCHASING,
+            "settings.directPurchaseLimit",
+            "integer",
+            0,
+            (ESTABLISHMENT_LEVEL,),
+            minimum=0,
+            maximum=1_000_000_000,
         ),
     ),
     # Pas une pièce fiscale : un trou est permis (RG-BCO-02).

@@ -123,6 +123,7 @@ class ReceiptRowSerializer(PricedSerializer):
     order_id = serializers.UUIDField()
     order_number = serializers.CharField(source="order.number")
     supplier_name = serializers.CharField(source="order.supplier.name")
+    direct = serializers.BooleanField(source="order.direct", help_text="Reçue par achat direct")
     received_on = serializers.DateField()
     delivery_note = serializers.CharField()
     # Un responsable doit se prononcer sur un surplus.
@@ -308,6 +309,18 @@ class ReceiptPhotoInput(serializers.Serializer):
     file = serializers.FileField()
 
 
+def photo_of(receipt) -> HttpResponse:
+    stored = receipt.photo
+    if stored is None:
+        raise PurchaseReceipt.DoesNotExist
+    response = HttpResponse(files.read(stored), content_type=stored.content_type)
+    # Téléchargé, jamais ouvert dans la page : le fichier vient de l'extérieur.
+    name = f"{receipt.pk}{EXTENSIONS[stored.content_type]}"
+    response["Content-Disposition"] = f'attachment; filename="{name}"'
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
 class ReceiptView(OrderView):
     def receipt(self, pk) -> PurchaseReceipt:
         return receipts.of_place(self.establishment_id).get(pk=pk)
@@ -456,15 +469,10 @@ class ReceiptPhotoView(ReceiptView):
 
     @extend_schema(responses={(200, "application/pdf"): OpenApiTypes.BINARY})
     def get(self, request, pk):
-        stored = self.receipt(pk).photo
-        if stored is None:
-            raise PurchaseReceipt.DoesNotExist
-        response = HttpResponse(files.read(stored), content_type=stored.content_type)
-        # Téléchargé, jamais ouvert dans la page : le fichier vient de l'extérieur.
-        name = f"{pk}{EXTENSIONS[stored.content_type]}"
-        response["Content-Disposition"] = f'attachment; filename="{name}"'
-        response["X-Content-Type-Options"] = "nosniff"
-        return response
+        receipt = self.receipt(pk)
+        if receipt.order.direct:
+            self.pricing()  # Le reçu d'un achat porte les prix.
+        return photo_of(receipt)
 
     @extend_schema(
         request={"multipart/form-data": ReceiptPhotoInput}, responses=PurchaseReceiptSerializer

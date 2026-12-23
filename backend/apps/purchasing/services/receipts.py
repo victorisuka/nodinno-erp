@@ -303,6 +303,11 @@ def delete(receipt_id) -> None:
         common.changed()
 
 
+def _stored(checked):
+    body, content_type, extension = checked
+    return files.store(body, name=f"bon-de-livraison.{extension}", content_type=content_type)
+
+
 def set_photo(receipt_id, content) -> PurchaseReceipt:
     """Photo ou PDF du bon de livraison ; `None` la retire."""
     made = papers.checked(content) if content is not None else None
@@ -310,10 +315,7 @@ def set_photo(receipt_id, content) -> PurchaseReceipt:
         receipt = _open(receipt_id)
         old, receipt.photo = receipt.photo, None
         if made:
-            body, content_type, extension = made
-            receipt.photo = files.store(
-                body, name=f"bon-de-livraison.{extension}", content_type=content_type
-            )
+            receipt.photo = _stored(made)
         receipt.version += 1
         receipt.save()
         if old:
@@ -510,54 +512,78 @@ def validate(
                 "l'accord d'un responsable.",
                 code="TOLERANCE_DEPASSEE",
             )
-        _price(receipt, order, version, lines)
-        receipt.lines.exclude(pk__in=[line.pk for line in lines]).delete()
-        receipt.number = sequences.take(receipt.establishment_id, SEQUENCE)[0]
-        stocked = [line for line in lines if line.stock_item_id and line.accepted]
-        written = movements.receive(
-            establishment_id=receipt.establishment_id,
-            source_type=SOURCE,
-            source_id=receipt.pk,
-            business_date=receipt.received_on,
-            reference=receipt.number,
-            confirm_expiry=confirm_expiry,
-            lines=[
-                {
-                    "item_id": line.stock_item_id,
-                    "warehouse": line.warehouse,
-                    "quantity": line.accepted * line.factor,
-                    "cost": line.unit_cost,
-                    "lot": line.lot,
-                    "expires_on": line.expires_on,
-                }
-                for line in stocked
-            ],
-        )
-        for line, movement in zip(stocked, written, strict=True):
-            line.stock_movement = movement
-        for line in lines:
-            line.save()
-        receipt.status, receipt.order_version = Status.VALIDATED, version
-        receipt.validated_at, receipt.validated_by_id = timezone.now(), current().user_id
-        receipt.by_buyer = order.buyer_id == current().user_id
         if excess:
             receipt.excess_reason = excess_reason
-        receipt.version += 1
-        receipt.save()
-        audit.record(
-            "goods_receipt.validate",
-            receipt,
-            after={
-                "number": receipt.number,
-                "order": order.number,
-                "lines": len(lines),
-                "refused": sum(1 for line in lines if line.refused),
-                "by_buyer": receipt.by_buyer,
-                "excess": receipt.excess_reason,
-            },
-        )
-        _publish("goods_received", receipt, order, lines)
+        _enter(receipt, order, version, lines, confirm_expiry=confirm_expiry)
         _arrived(receipt, order, version, lines)
+    return receipt
+
+
+def _enter(receipt, order, version, lines, *, confirm_expiry, photo=None) -> None:
+    """Coût, entrées de stock et numéro : la réception se fige."""
+    _price(receipt, order, version, lines)
+    receipt.lines.exclude(pk__in=[line.pk for line in lines]).delete()
+    receipt.number = sequences.take(receipt.establishment_id, SEQUENCE)[0]
+    stocked = [line for line in lines if line.stock_item_id and line.accepted]
+    written = movements.receive(
+        establishment_id=receipt.establishment_id,
+        source_type=SOURCE,
+        source_id=receipt.pk,
+        business_date=receipt.received_on,
+        reference=receipt.number,
+        confirm_expiry=confirm_expiry,
+        lines=[
+            {
+                "item_id": line.stock_item_id,
+                "warehouse": line.warehouse,
+                "quantity": line.accepted * line.factor,
+                "cost": line.unit_cost,
+                "lot": line.lot,
+                "expires_on": line.expires_on,
+            }
+            for line in stocked
+        ],
+    )
+    for line, movement in zip(stocked, written, strict=True):
+        line.stock_movement = movement
+    for line in lines:
+        line.save()
+    if photo:  # Écrite en dernier : un refus plus haut ne laisse pas de fichier orphelin.
+        receipt.photo = _stored(photo)
+    receipt.status, receipt.order_version = Status.VALIDATED, version
+    receipt.validated_at, receipt.validated_by_id = timezone.now(), current().user_id
+    receipt.by_buyer = order.buyer_id == current().user_id
+    receipt.version += 1
+    receipt.save()
+    audit.record(
+        "goods_receipt.validate",
+        receipt,
+        after={
+            "number": receipt.number,
+            "order": order.number,
+            "lines": len(lines),
+            "refused": sum(1 for line in lines if line.refused),
+            "by_buyer": receipt.by_buyer,
+            "excess": receipt.excess_reason,
+        },
+    )
+    _publish("goods_received", receipt, order, lines)
+
+
+def record(
+    order, version, rows, *, operation_id, received_on, delivery_note, photo, confirm_expiry
+) -> PurchaseReceipt:
+    """Réception d'un achat direct, déjà complète (5.6) : elle n'attend pas l'accord."""
+    receipt = PurchaseReceipt.objects.create(
+        establishment_id=order.establishment_id,
+        order=order,
+        operation_id=operation_id,
+        received_on=received_on,
+        delivery_note=delivery_note.strip(),
+    )
+    _write(receipt, version, rows)
+    lines = _checked(receipt, order, version)
+    _enter(receipt, order, version, lines, confirm_expiry=confirm_expiry, photo=photo)
     return receipt
 
 
@@ -646,32 +672,42 @@ def reverse(receipt_id, *, expected_version, reason) -> PurchaseReceipt:
     with transaction.atomic():
         found = PurchaseReceipt.objects.get(pk=receipt_id)
         order = common.locked(PurchaseOrder, found.order_id)
+        if order.direct:
+            raise Refused(
+                "Annulez l'achat direct depuis sa fiche : le stock et la caisse suivent.",
+                code="ACHAT_DIRECT",
+            )
         receipt = common.locked(PurchaseReceipt, receipt_id, expected_version)
-        if receipt.status != Status.VALIDATED:
-            raise Refused("Seule une réception validée se contrepasse.", code="RECEPTION_FIGEE")
-        movements.withdraw(
-            establishment_id=receipt.establishment_id,
-            source_type=SOURCE,
-            source_id=receipt.pk,
-            reason=reason,
-        )
-        receipt.status, receipt.reversal_reason = Status.REVERSED, reason
-        receipt.reversed_at, receipt.reversed_by_id = timezone.now(), current().user_id
-        receipt.version += 1
-        receipt.save()
-        audit.record(
-            "goods_receipt.reverse",
-            receipt,
-            before={"status": Status.VALIDATED},
-            after={"status": Status.REVERSED, "reason": reason},
-        )
+        withdraw(receipt, order, reason)
         # Ce qui était arrivé est de nouveau attendu.
         if order.status == PurchaseOrder.Status.CLOSED:
             order.status, order.closing_reason = PurchaseOrder.Status.SENT, ""
             audit.record("purchase_order.reopen", order, after={"receipt": receipt.number})
         orders._touch(order)
-        _publish("receipt_reversed", receipt, order, list(receipt.lines.all()))
     return receipt
+
+
+def withdraw(receipt, order, reason) -> None:
+    """Le stock ressort au même coût. La commande et la réception sont déjà verrouillées."""
+    if receipt.status != Status.VALIDATED:
+        raise Refused("Seule une réception validée se contrepasse.", code="RECEPTION_FIGEE")
+    movements.withdraw(
+        establishment_id=receipt.establishment_id,
+        source_type=SOURCE,
+        source_id=receipt.pk,
+        reason=reason,
+    )
+    receipt.status, receipt.reversal_reason = Status.REVERSED, reason
+    receipt.reversed_at, receipt.reversed_by_id = timezone.now(), current().user_id
+    receipt.version += 1
+    receipt.save()
+    audit.record(
+        "goods_receipt.reverse",
+        receipt,
+        before={"status": Status.VALIDATED},
+        after={"status": Status.REVERSED, "reason": reason},
+    )
+    _publish("receipt_reversed", receipt, order, list(receipt.lines.all()))
 
 
 def document(receipt) -> dict:

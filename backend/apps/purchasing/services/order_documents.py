@@ -106,6 +106,11 @@ def _name(order, version) -> str:
 
 def document(order, number=None) -> dict:
     """PDF d'une version : celui qui a été conservé, sinon un projet (RG-BCO-05)."""
+    if order.direct:
+        raise Refused(
+            "Un achat direct n'a pas de bon de commande : ouvrez son bon de réception.",
+            code="ACHAT_DIRECT",
+        )
     versions = order.versions.select_related("document", "warehouse", "payment_term")
     if number:
         version = versions.get(number=number)

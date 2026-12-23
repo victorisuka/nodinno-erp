@@ -6514,6 +6514,65 @@ export interface paths {
         patch: operations["purchasing_departments_partial_update"];
         trace?: never;
     };
+    "/api/v1/purchasing/direct-purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["purchasing_direct_purchases_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/direct-purchases/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Le stock ressort : le même droit que pour contrepasser une réception. */
+        post: operations["purchasing_direct_purchases_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/direct-purchases/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Le reçu, pour la personne qui approuve. */
+        get: operations["purchasing_direct_purchases_photo_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/purchasing/orders": {
         parameters: {
             query?: never;
@@ -11912,6 +11971,65 @@ export interface components {
          * @enum {string}
          */
         DetailsEnum: "libelle" | "service" | "unite" | "remise" | "taxe" | "date";
+        DirectLineInput: {
+            /** Format: uuid */
+            stock_item_id?: string | null;
+            /** Format: uuid */
+            department_id?: string | null;
+            label?: string;
+            /** Format: decimal */
+            quantity: string;
+            unit?: string;
+            /** @description Vrai : acheté en unité de stock, sans conditionnement */
+            by_stock_unit?: boolean;
+            /**
+             * Format: decimal
+             * @description Prix payé ; aucun prix n'est proposé à sa place
+             */
+            unit_price: string;
+            /** Format: uuid */
+            tax_id?: string | null;
+            lot?: string;
+            /** Format: date */
+            expires_on?: string | null;
+            /** Format: decimal */
+            temperature?: string | null;
+        };
+        DirectPayment: {
+            register: string;
+            /** @description L'argent est revenu dans la caisse */
+            returned: boolean;
+        };
+        DirectPurchaseContent: {
+            /**
+             * Format: uuid
+             * @description Choisi par l'appareil : un envoi, un achat
+             */
+            operation_id: string;
+            /** Format: uuid */
+            supplier_id: string;
+            currency?: string;
+            /** Format: uuid */
+            warehouse_id?: string | null;
+            /** Format: date */
+            bought_on?: string | null;
+            receipt_number?: string;
+            internal_note?: string;
+            /** @description Vrai : l'argent sort de la caisse ouverte par la personne */
+            from_cash?: boolean;
+            confirm_expiry?: boolean;
+            lines: components["schemas"]["DirectLineInput"][];
+            fees?: components["schemas"]["OrderFeeInput"][];
+        };
+        /** @description La forme publiée : `content` est un objet JSON. */
+        DirectPurchaseInput: {
+            /**
+             * Format: uri
+             * @description Photo ou PDF du reçu
+             */
+            file: string;
+            content: components["schemas"]["DirectPurchaseContent"];
+        };
         DiscardInput: {
             note?: string;
         };
@@ -13444,6 +13562,7 @@ export interface components {
             supplier_id: string;
             supplier_name: string;
             status: components["schemas"]["PurchaseOrderStatusEnum"];
+            direct: boolean;
             currency: string;
             readonly total: string | null;
             readonly expected_on: string | null;
@@ -13487,6 +13606,11 @@ export interface components {
             taxes: components["schemas"]["PurchaseTax"][];
             departments: components["schemas"]["Department"][];
             warehouses: components["schemas"]["DeliveryPlace"][];
+            direct_limit: number;
+            main_currency: string;
+            temperature: boolean;
+            cash_register: string | null;
+            cash_currencies: string[];
         };
         OrderTicket: {
             /** Format: uuid */
@@ -14858,6 +14982,9 @@ export interface components {
             /** Format: uuid */
             id: string;
             number: string;
+            /** @description Achat direct : payé et reçu avant l'accord */
+            direct: boolean;
+            readonly cash: components["schemas"]["DirectPayment"] | null;
             status: components["schemas"]["PurchaseOrderStatusEnum"];
             /** Format: uuid */
             supplier_id: string;
@@ -14930,6 +15057,8 @@ export interface components {
             order_id: string;
             order_number: string;
             supplier_name: string;
+            /** @description Reçue par achat direct */
+            direct: boolean;
             /** Format: date */
             received_on: string;
             delivery_note: string;
@@ -15224,6 +15353,8 @@ export interface components {
             order_id: string;
             order_number: string;
             supplier_name: string;
+            /** @description Reçue par achat direct */
+            direct: boolean;
             /** Format: date */
             received_on: string;
             delivery_note: string;
@@ -27354,6 +27485,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Department"];
+                };
+            };
+        };
+    };
+    purchasing_direct_purchases_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["DirectPurchaseInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrder"];
+                };
+            };
+        };
+    };
+    purchasing_direct_purchases_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderReasonInput"];
+                "multipart/form-data": components["schemas"]["OrderReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrder"];
+                };
+            };
+        };
+    };
+    purchasing_direct_purchases_photo_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
         };

@@ -14088,6 +14088,122 @@ paths:
               schema:
                 $ref: '#/components/schemas/Department'
           description: ''
+  /api/v1/purchasing/direct-purchases:
+    post:
+      operationId: purchasing_direct_purchases_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DirectPurchaseInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+  /api/v1/purchasing/direct-purchases/{id}/cancel:
+    post:
+      operationId: purchasing_direct_purchases_cancel_create
+      description: 'Le stock ressort : le même droit que pour contrepasser une réception.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+  /api/v1/purchasing/direct-purchases/{id}/photo:
+    get:
+      operationId: purchasing_direct_purchases_photo_retrieve
+      description: Le reçu, pour la personne qui approuve.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/purchasing/orders:
     get:
       operationId: purchasing_orders_list
@@ -26333,6 +26449,122 @@ components:
         * `remise` - remise
         * `taxe` - taxe
         * `date` - date
+    DirectLineInput:
+      type: object
+      properties:
+        stock_item_id:
+          type: string
+          format: uuid
+          nullable: true
+        department_id:
+          type: string
+          format: uuid
+          nullable: true
+        label:
+          type: string
+          maxLength: 200
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        unit:
+          type: string
+          maxLength: 30
+        by_stock_unit:
+          type: boolean
+          description: 'Vrai : acheté en unité de stock, sans conditionnement'
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          description: Prix payé ; aucun prix n'est proposé à sa place
+        tax_id:
+          type: string
+          format: uuid
+          nullable: true
+        lot:
+          type: string
+          maxLength: 40
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+        temperature:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          nullable: true
+      required:
+      - quantity
+      - unit_price
+    DirectPayment:
+      type: object
+      properties:
+        register:
+          type: string
+        returned:
+          type: boolean
+          description: L'argent est revenu dans la caisse
+      required:
+      - register
+      - returned
+    DirectPurchaseContent:
+      type: object
+      properties:
+        operation_id:
+          type: string
+          format: uuid
+          description: 'Choisi par l''appareil : un envoi, un achat'
+        supplier_id:
+          type: string
+          format: uuid
+        currency:
+          type: string
+          maxLength: 3
+        warehouse_id:
+          type: string
+          format: uuid
+          nullable: true
+        bought_on:
+          type: string
+          format: date
+          nullable: true
+        receipt_number:
+          type: string
+          maxLength: 60
+        internal_note:
+          type: string
+          maxLength: 1000
+        from_cash:
+          type: boolean
+          description: 'Vrai : l''argent sort de la caisse ouverte par la personne'
+        confirm_expiry:
+          type: boolean
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/DirectLineInput'
+        fees:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderFeeInput'
+      required:
+      - lines
+      - operation_id
+      - supplier_id
+    DirectPurchaseInput:
+      type: object
+      description: 'La forme publiée : `content` est un objet JSON.'
+      properties:
+        file:
+          type: string
+          format: uri
+          description: Photo ou PDF du reçu
+        content:
+          $ref: '#/components/schemas/DirectPurchaseContent'
+      required:
+      - content
+      - file
     DiscardInput:
       type: object
       properties:
@@ -30159,6 +30391,8 @@ components:
           type: string
         status:
           $ref: '#/components/schemas/PurchaseOrderStatusEnum'
+        direct:
+          type: boolean
         currency:
           type: string
         total:
@@ -30189,6 +30423,7 @@ components:
       required:
       - created_at
       - currency
+      - direct
       - expected_on
       - id
       - late
@@ -30284,9 +30519,27 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DeliveryPlace'
+        direct_limit:
+          type: integer
+        main_currency:
+          type: string
+        temperature:
+          type: boolean
+        cash_register:
+          type: string
+          nullable: true
+        cash_currencies:
+          type: array
+          items:
+            type: string
       required:
+      - cash_currencies
+      - cash_register
       - departments
+      - direct_limit
+      - main_currency
       - taxes
+      - temperature
       - warehouses
     OrderTicket:
       type: object
@@ -33848,6 +34101,14 @@ components:
           format: uuid
         number:
           type: string
+        direct:
+          type: boolean
+          description: 'Achat direct : payé et reçu avant l''accord'
+        cash:
+          allOf:
+          - $ref: '#/components/schemas/DirectPayment'
+          nullable: true
+          readOnly: true
         status:
           $ref: '#/components/schemas/PurchaseOrderStatusEnum'
         supplier_id:
@@ -33925,12 +34186,14 @@ components:
       - answers
       - buyer
       - can_answer
+      - cash
       - changes
       - closing_reason
       - contact_email
       - contact_name
       - contact_phone
       - currency
+      - direct
       - first_promised_on
       - id
       - internal_note
@@ -34040,6 +34303,9 @@ components:
           type: string
         supplier_name:
           type: string
+        direct:
+          type: boolean
+          description: Reçue par achat direct
         received_on:
           type: string
           format: date
@@ -34118,6 +34384,7 @@ components:
       - blind
       - by_buyer
       - delivery_note
+      - direct
       - excess_asked
       - excess_reason
       - id
@@ -34753,6 +35020,9 @@ components:
           type: string
         supplier_name:
           type: string
+        direct:
+          type: boolean
+          description: Reçue par achat direct
         received_on:
           type: string
           format: date
@@ -34775,6 +35045,7 @@ components:
       required:
       - base_currency
       - delivery_note
+      - direct
       - excess_asked
       - id
       - number

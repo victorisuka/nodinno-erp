@@ -1957,13 +1957,13 @@ const orderVersion = {
   }],
 }
 const purchase = {
-  id: 'o1', number: '', status: 'brouillon', supplier_id: 'f1', supplier_name: 'Bralima', currency: 'USD', buyer: 'Awa T', contact_name: '', contact_email: 'awa@bralima.test', contact_phone: '', internal_note: '',
+  id: 'o1', number: '', direct: false, cash: null, status: 'brouillon', supplier_id: 'f1', supplier_name: 'Bralima', currency: 'USD', buyer: 'Awa T', contact_name: '', contact_email: 'awa@bralima.test', contact_phone: '', internal_note: '',
   promised_on: null, first_promised_on: null, supplier_reference: '', closing_reason: '', version: 3, priced: true, notice_due: false, versions: [orderVersion],
   can_answer: false, alerts: [{ code: 'prix_convenu', line_key: 'k1', label: 'Riz', value: '9', currency: '', count: 0 }], changes: [], answers: [], received: 'aucune', receipts: [],
 }
 const orderScreen = {
   'GET /api/v1/purchasing/setup @e1': [200, buyingSetup],
-  'GET /api/v1/purchasing/orders/setup @e1': [200, { taxes: [], departments: [{ id: 'd1', name: 'Cuisine', status: 'actif', version: 1 }], warehouses: [{ id: 'w1', name: 'Réserve', is_default: true }] }],
+  'GET /api/v1/purchasing/orders/setup @e1': [200, { taxes: [], departments: [{ id: 'd1', name: 'Cuisine', status: 'actif', version: 1 }], warehouses: [{ id: 'w1', name: 'Réserve', is_default: true }], direct_limit: 100, main_currency: 'USD', temperature: false, cash_register: 'Caisse A', cash_currencies: ['USD'] }],
   'GET /api/v1/inventory/items @e1': [200, { currency: 'USD', items: [], warehouses: [] }],
   'GET /api/v1/purchasing/supplier-items?supplier=f1 @e1': [200, []],
 } satisfies Record<string, Reply>
@@ -2019,12 +2019,48 @@ const receiptLine = {
   refused: '0.000000', accepted: '0.000000', refusal_reason: '', lot: '', expires_on: null, temperature: null, net_price: null, fees: null, unit_cost: null, value: null,
 }
 const receipt = {
-  id: 'rc1', number: '', status: 'en_controle', order_id: 'o1', order_number: 'BC-1', supplier_name: 'Bralima', received_on: '2026-12-20', delivery_note: '', excess_asked: false, refused: false,
+  id: 'rc1', number: '', status: 'en_controle', order_id: 'o1', order_number: 'BC-1', direct: false, supplier_name: 'Bralima', received_on: '2026-12-20', delivery_note: '', excess_asked: false, refused: false,
   value: null, base_currency: '', supplier_blocked: false, photo_type: '', excess_reason: '', by_buyer: true, validated_by: '', validated_at: null, reversed_by: '', reversed_at: null, reversal_reason: '', version: 1, blind: false,
   lines: [receiptLine], same_note: [], warehouses: [{ id: 'w1', name: 'Réserve', is_default: true }],
   order_lines: [{ line_key: 'k1', label: 'Riz', unit: 'Sac', factor: '25.000000', stock_unit: 'kg', ordered: '4.000000', remaining: '2.000000', is_weighed: false, needs_temperature: false, tracks_expiry: false, warehouse_id: 'w1' }],
 }
 const bodiesOf = (method: string, end: string) => vi.mocked(fetch).mock.calls.filter(([url, init]) => String(url).endsWith(end) && init?.method === method).map(([, init]) => JSON.parse(String(init?.body)))
+
+test('un achat direct part en un envoi, avec le reçu et la caisse', async () => {
+  const bought = { ...purchase, id: 'o5', number: 'BC-5', direct: true, status: 'en_approbation', alerts: [], cash: { register: 'Caisse A', returned: false }, versions: [{ ...orderVersion, status: 'en_approbation' }] }
+  const replies = pointOfSale('/commandes-achat/direct', ['purchase_order.view', 'purchase_order.buy_direct', 'goods_receipt.reverse'], {
+    ...orderScreen,
+    'GET /api/v1/inventory/items @e1': [200, { currency: 'USD', items: [{ ...rice, tracks_expiry: false }], warehouses: [] }],
+    'GET /api/v1/purchasing/suppliers?page_size=100&page=1&q= @e1': [200, { count: 1, next: null, previous: null, results: [seller] }],
+    'POST /api/v1/purchasing/direct-purchases @e1': [409, { code: 'PEREMPTION_PROCHE', message: 'Périme bientôt : Riz.' }],
+    'GET /api/v1/purchasing/orders/o5 @e1': [200, bought],
+    'POST /api/v1/purchasing/direct-purchases/o5/cancel @e1': [200, { ...bought, status: 'annulee' }],
+  })
+  await screen.findByRole('option', { name: 'Bralima' })
+  fireEvent.change(screen.getByLabelText('Fournisseur'), { target: { value: 'f1' } })
+  fireEvent.change(await screen.findByLabelText('Ajouter un article'), { target: { value: 's1' } })
+  fireEvent.click(screen.getByLabelText('Compter en kg'))
+  fireEvent.change(screen.getByLabelText('Quantité (kg)'), { target: { value: '3,5' } })
+  fireEvent.change(screen.getByLabelText('Prix payé par kg, hors taxe (USD)'), { target: { value: '2' } })
+  expect(screen.getByText(/^Total : 7,00/)).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Photo du reçu'), { target: { files: [new File(['x'], 'recu.jpg', { type: 'image/jpeg' })] } })
+  fireEvent.click(screen.getByLabelText('L’argent sort de ma caisse : Caisse A'))
+  fireEvent.submit(screen.getByRole('button', { name: 'Enregistrer l’achat' }).closest('form')!)
+  const confirm = await screen.findByRole('button', { name: 'Accepter ces dates et enregistrer' })
+  replies['POST /api/v1/purchasing/direct-purchases @e1'] = [201, bought]
+  fireEvent.click(confirm)
+  expect(await screen.findByText('Sorti de la caisse : Caisse A')).toBeTruthy()
+  const [first, second] = sentTo('/direct-purchases').map(([, init]) => JSON.parse(String((init!.body as FormData).get('content'))))
+  expect(first).toMatchObject({ from_cash: true, confirm_expiry: false, lines: [{ stock_item_id: 's1', by_stock_unit: true, quantity: '3.5', unit_price: '2' }] })
+  // Le second envoi est le même achat.
+  expect(second).toEqual({ ...first, confirm_expiry: true })
+  // Ni bon de commande, ni envoi au fournisseur.
+  expect(screen.queryByRole('button', { name: 'Envoyer au fournisseur' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Annuler l’achat' }))
+  fireEvent.change(screen.getByLabelText('Motif de l’annulation'), { target: { value: 'Rendu' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Annuler l’achat et sortir le stock' }))
+  await vi.waitFor(() => expect(bodiesOf('POST', '/o5/cancel')).toEqual([{ version: 3, reason: 'Rendu' }]))
+})
 
 test('une livraison attendue s’ouvre au contrôle, sans un second si l’un est en cours', async () => {
   const row = { order_id: 'o1', number: 'BC-1', supplier_name: 'Bralima', due_on: '2026-12-19', late: true, received: 'partielle', checking_id: null }

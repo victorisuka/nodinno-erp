@@ -27,7 +27,7 @@ export function ReceiptPage() {
           <Notes receipt={r} />
           <Papers receipt={r} />
           {r.status === 'en_controle' && canHere('goods_receipt.create') ? <ReceiptEditor key={r.id} receipt={r} /> : <Sheet receipt={r} />}
-          {r.status === 'validee' && canHere('goods_receipt.reverse') && <Reverse receipt={r} />}
+          {r.status === 'validee' && !r.direct && canHere('goods_receipt.reverse') && <Reverse receipt={r} />}
         </>
       )}
     </AdminPage>
@@ -42,7 +42,7 @@ function Notes({ receipt: r }: { receipt: Receipt }) {
     checking && r.excess_asked && t('purchasing.receipts.excessAsked'),
     checking && r.supplier_blocked && t('purchasing.receipts.supplierBlocked', { name: r.supplier_name }),
     ...r.same_note.map((s) => t('purchasing.receipts.sameNote', { number: s.number || t('purchasing.receipts.checking'), date: s.received_on })),
-    r.by_buyer && t(checking ? 'purchasing.receipts.ownOrder' : 'purchasing.receipts.byBuyer'),
+    r.direct ? t('purchasing.direct.receiptNote') : r.by_buyer && t(checking ? 'purchasing.receipts.ownOrder' : 'purchasing.receipts.byBuyer'),
   ].filter((note): note is string => !!note)
   if (notes.length === 0) return null
   return <ul role="status" className="space-y-1 rounded border border-amber-400 bg-amber-50 p-3">{notes.map((note) => <li key={note}>{note}</li>)}</ul>
@@ -50,14 +50,16 @@ function Notes({ receipt: r }: { receipt: Receipt }) {
 
 function Papers({ receipt: r }: { receipt: Receipt }) {
   const { t } = useTranslation()
-  const { organisationId, establishmentId } = useOrganisation()
+  const { organisationId, establishmentId, canHere } = useOrganisation()
+  // Le reçu d'un achat direct porte les prix.
+  const photo = r.photo_type && (!r.direct || canHere('supplier_price.view'))
   const context = { organisationId, establishmentId }
   const [error, setError] = useState<unknown>(null)
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => { setError(null); openPdf(`purchasing/receipts/${r.id}/pdf`, context).catch(setError) }}>{t(r.number ? 'purchasing.receipts.pdf' : 'purchasing.receipts.draftPdf')}</Button>
-        {r.photo_type && <Button onClick={() => { setError(null); download(`purchasing/receipts/${r.id}/photo`, context).catch(setError) }}>{t('purchasing.receipts.photoOpen')}</Button>}
+        {photo && <Button onClick={() => { setError(null); download(`purchasing/receipts/${r.id}/photo`, context).catch(setError) }}>{t(r.direct ? 'purchasing.direct.proofOpen' : 'purchasing.receipts.photoOpen')}</Button>}
       </div>
       <ErrorMessage error={error} />
     </div>

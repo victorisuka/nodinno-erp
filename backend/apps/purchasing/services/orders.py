@@ -79,6 +79,7 @@ def place_uses(warehouse) -> list[str]:
     """Un dépôt attendu par une commande ne s'archive pas."""
     found = PurchaseOrderVersion.objects.filter(
         warehouse=warehouse,
+        order__direct=False,  # Déjà entré en stock.
         status__in=(Content.CURRENT, *PurchaseOrderVersion.OPEN),
         order__status__in=(Status.DRAFT, *PurchaseOrder.ONGOING),
     )
@@ -217,7 +218,10 @@ def _line(draft, position, row, today) -> PurchaseOrderLine:
         made.department_id = department
         return made
     supply = draft.supplies.get(str(item.pk))
-    if base:
+    if row.get("by_stock_unit"):
+        # Acheté au kilo ou à la pièce, sans conditionnement.
+        made.unit, made.factor = "", Decimal(1)
+    elif base:
         made.unit, made.factor, made.reference = base.unit, base.factor, base.reference
         made.label = base.label
     elif supply:
@@ -404,7 +408,7 @@ def _publish(kind, order, version, **extra) -> None:
 
 
 def create(
-    *, establishment_id, supplier_id, currency="", lines=(), fees=(), **values
+    *, establishment_id, supplier_id, currency="", lines=(), fees=(), direct=False, **values
 ) -> PurchaseOrder:
     with transaction.atomic():
         supplier = suppliers.available(establishment_id, supplier_id)
@@ -414,6 +418,7 @@ def create(
             supplier=supplier,
             currency=money.currency(currency or supplier.currency or hotel.main_currency).code,
             buyer_id=current().user_id,
+            direct=direct,
         )
         version = PurchaseOrderVersion(
             authors=[str(current().user_id)],
@@ -443,10 +448,20 @@ def _draft(order) -> PurchaseOrderVersion:
     return version
 
 
+def _ordinary(order) -> None:
+    """Un achat direct est déjà payé et en stock : son contenu ne change plus."""
+    if order.direct:
+        raise Refused(
+            "Un achat direct ne se modifie pas : annulez-le et saisissez-le de nouveau.",
+            code="ACHAT_DIRECT",
+        )
+
+
 def update(order_id, *, expected_version, lines=None, fees=None, **changes) -> PurchaseOrder:
     """Modifie le brouillon en cours : la première version, ou la suivante."""
     with transaction.atomic():
         order = _locked(order_id, expected_version)
+        _ordinary(order)
         version = _draft(order)
         before = _trace(order, version)
         supplier_id = changes.pop("supplier_id", None) or order.supplier_id
@@ -533,8 +548,11 @@ def submit(order_id, *, expected_version) -> PurchaseOrder:
     with transaction.atomic():
         order = _locked(order_id, expected_version)
         version = _draft(order)
-        supplier = suppliers.available(order.establishment_id, order.supplier_id)
-        _complete(order, version)
+        supplier = order.supplier
+        # Un achat direct soumis de nouveau a déjà eu lieu : rien ne sert de le recontrôler.
+        if not (order.direct and order.number):
+            suppliers.available(order.establishment_id, order.supplier_id)
+            _complete(order, version)
         valid = current_of(order)
         if valid and not differences(valid, version):
             raise Refused("Cette version ne change rien à la commande.", code="VERSION_IDENTIQUE")
@@ -556,7 +574,7 @@ def submit(order_id, *, expected_version) -> PurchaseOrder:
             establishment_id=order.establishment_id,
             object_id=order.pk,
             reference=order.number,
-            title=supplier.name,
+            title=f"{supplier.name} (achat direct)" if order.direct else supplier.name,
             amount=version.base_total,
             currency=version.base_currency,
             authors=version.authors,
@@ -591,7 +609,8 @@ def decided(approval) -> None:
     version.status, version.approved_at = Content.CURRENT, timezone.now()
     # Une nouvelle version doit repartir chez le fournisseur (5.4).
     order.status = Status.APPROVED
-    version.document = order_documents.keep(order, version)
+    if not order.direct:  # Rien à envoyer : le reçu et le bon de réception suffisent.
+        version.document = order_documents.keep(order, version)
     version.save()
     _touch(order)
     audit.record("purchase_order.approved", order, after=_trace(order, version))
@@ -748,6 +767,7 @@ def cancel(order_id, *, expected_version, reason) -> PurchaseOrder:
     """Abandonne une commande soumise ; le fournisseur se prévient ensuite (5.5)."""
     with transaction.atomic():
         order = _locked(order_id, expected_version)
+        _ordinary(order)
         _ongoing(order)
         if not order.number:
             raise Refused(

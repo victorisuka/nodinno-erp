@@ -3,9 +3,16 @@ import { Badge, CardTitle } from '@/components/ui'
 import { quantity } from '@/features/inventory/model'
 import { amount } from '@/features/socle/billing'
 import { showDates } from '@/lib/dates'
-import { figure, type Order, type OrderVersion } from './model'
+import { ORDER_TONES, figure, type Order, type OrderVersion } from './model'
 
 const moment = (value: string) => new Date(value).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
+
+/** État d'une commande ; un achat direct refusé n'est pas un brouillon comme un autre. */
+export function OrderStatus({ order }: { order: Pick<Order, 'status' | 'direct'> }) {
+  const { t } = useTranslation()
+  if (order.direct && order.status === 'brouillon') return <Badge tone="critical">{t('purchasing.direct.refused')}</Badge>
+  return <Badge tone={ORDER_TONES[order.status]}>{t(`purchasing.orders.statuses.${order.status}`)}</Badge>
+}
 
 /** Totaux d'une version, une ligne par taxe ; `fresh` : ceux du dernier enregistrement. */
 export function OrderTotals({ version, currency, fresh }: { version: OrderVersion; currency: string; fresh?: boolean }) {

@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { Badge, Button, CardTitle, ErrorMessage, Field, Form } from '@/components/ui'
+import { Badge, Button, CardTitle, ErrorMessage, Field, Form, LinkButton } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
 import { showDates } from '@/lib/dates'
-import { ORDER_STATUSES, ORDER_TONES, PROGRESS_TONES, type Order, type OrderPage as Orders, type SupplierPage } from './model'
+import { OrderStatus } from './OrderSheet'
+import { ORDER_STATUSES, PROGRESS_TONES, useOrderSetup, type Order, type OrderPage as Orders, type SupplierPage } from './model'
 
 /** E137 : commandes de l'établissement (Achats, 5.2). */
 export function OrdersPage() {
@@ -18,6 +19,8 @@ export function OrdersPage() {
   const q = params.get('q') ?? ''
   const page = Number(params.get('page') ?? 1)
   const list = useHereQuery<Orders>(`purchasing/orders?${params}`)
+  const buyer = canHere('purchase_order.buy_direct')
+  const direct = useOrderSetup(buyer).data?.direct_limit
   const title = t('menu.purchasing.orders')
   if (!establishmentId) return <AdminPage title={title}><p>{t('context.chooseEstablishment')}</p></AdminPage>
   function filter(name: string, value: string) {
@@ -30,7 +33,12 @@ export function OrdersPage() {
   const filtered = [...params.keys()].some((name) => name !== 'page')
   return (
     <AdminPage title={title} loading={list.isPending} error={list.error}
-      actions={canHere('purchase_order.create') && !adding && <Button variant="primary" onClick={() => setAdding(true)}>{t('purchasing.orders.new')}</Button>}>
+      actions={!adding && (
+        <>
+          {buyer && !!direct && <LinkButton to="/commandes-achat/direct">{t('purchasing.direct.title')}</LinkButton>}
+          {canHere('purchase_order.create') && <Button variant="primary" onClick={() => setAdding(true)}>{t('purchasing.orders.new')}</Button>}
+        </>
+      )}>
       {adding && (
         <section>
           <CardTitle action={<Button onClick={() => setAdding(false)}>{t('common.cancel')}</Button>}>{t('purchasing.orders.new')}</CardTitle>
@@ -54,7 +62,8 @@ export function OrdersPage() {
               <div className="space-y-1">
                 <p className="flex flex-wrap items-center gap-2">
                   <Link className="font-semibold underline" to={`/commandes-achat/${row.id}`}>{row.number || t('purchasing.orders.draftOf', { date: row.created_at.slice(0, 10) })}</Link>
-                  <Badge tone={ORDER_TONES[row.status]}>{t(`purchasing.orders.statuses.${row.status}`)}</Badge>
+                  <OrderStatus order={row} />
+                  {row.direct && <Badge>{t('purchasing.direct.title')}</Badge>}
                   {row.revising && <Badge tone="info">{t('purchasing.orders.revising')}</Badge>}
                   {row.received !== 'aucune' && <Badge tone={PROGRESS_TONES[row.received]}>{t(`purchasing.receipts.progress.${row.received}`)}</Badge>}
                   {row.late && <Badge tone="critical">{t('purchasing.orders.late')}</Badge>}

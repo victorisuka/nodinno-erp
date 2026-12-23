@@ -263,6 +263,28 @@ def add_movement(session_id, *, user_id, kind, amount, currency, reason="", refe
     return movement
 
 
+def give_back(key, *, reason) -> CashMovement | None:
+    """Annule une dépense dans sa session. Rien si elle n'existe pas, ou si la caisse est fermée :
+    son comptage ne change plus."""
+    with transaction.atomic():
+        spent = CashMovement.objects.filter(idempotency_key=key, kind=Move.EXPENSE).first()
+        if spent is None:
+            return None
+        session = CashSession.objects.select_for_update().get(pk=spent.session_id)
+        if session.status != Status.OPEN:
+            return None
+        back = CashMovement.objects.filter(idempotency_key=f"{key}:retour").first()
+        return back or move(
+            session,
+            Move.REVERSAL,
+            -spent.amount,
+            spent.currency,
+            reason=reason,
+            reference=spent.reference,
+            key=f"{key}:retour",
+        )
+
+
 def expected(session) -> dict[str, Decimal]:
     """Fonds + espèces reçues − monnaie rendue − remboursements − retraits + dépôts (7.3)."""
     totals = {c.currency: c.opening_float for c in session.counts.all()}

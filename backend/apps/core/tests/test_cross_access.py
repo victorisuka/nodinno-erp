@@ -198,16 +198,18 @@ def _buying(kind):
             seller = suppliers.create(name="Bralima", **here)
             if kind == "order":
                 return [orders.create(supplier_id=seller.pk, **here).pk]
-            if kind == "receipt":
+            if kind in ("receipt", "direct"):
                 from apps.purchasing.models import PurchaseOrder, PurchaseReceipt
 
                 order = orders.create(supplier_id=seller.pk, **here)
-                PurchaseOrder.objects.filter(pk=order.pk).update(number="X", status="envoyee")
+                PurchaseOrder.objects.filter(pk=order.pk).update(
+                    number="X", status="envoyee", direct=kind == "direct"
+                )
                 row = PurchaseReceipt.objects.create(
                     order=order, operation_id=uuid4(), received_on=date(2030, 1, 1), **here
                 )
                 receipts.set_photo(row.pk, b"%PDF-1.4")
-                return [row.pk]
+                return [order.pk if kind == "direct" else row.pk]
             if kind == "supplier":
                 return [seller.pk]
             if kind == "document":
@@ -948,6 +950,9 @@ CLIENT_ROUTES = {
     "purchasing-order-cancel": (_buying("order"), {"post": {"version": 1, "reason": "x"}}),
     "purchasing-order-pdf": (_buying("order"), {"get": None}),
     "purchasing-delivery-list": (None, {"get": None}),
+    "purchasing-direct-list": (None, {"post": None}),
+    "purchasing-direct-cancel": (_buying("direct"), {"post": {"version": 1, "reason": "x"}}),
+    "purchasing-direct-photo": (_buying("direct"), {"get": None}),
     "purchasing-receipt-list": (None, {"get": None, "post": None}),
     "purchasing-receipt": (
         _buying("receipt"),

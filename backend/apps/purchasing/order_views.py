@@ -10,12 +10,14 @@ from rest_framework import serializers
 from rest_framework.response import Response
 
 from apps.core.errors_identity import Refused
+from apps.core.models import Establishment
 from apps.core.pagination import DefaultPagination
 from apps.core.services import approvals
 from apps.inventory.models import Unit
 from apps.inventory.services import movements, warehouses
 from apps.inventory.services.units import PRECISION
 from apps.socle.models import Currency
+from apps.socle.services import cash
 
 from .models import (
     Department,
@@ -26,7 +28,7 @@ from .models import (
     PurchaseReceipt,
     PurchaseTax,
 )
-from .services import lists, order_documents, order_facts, orders, progress
+from .services import direct, lists, order_documents, order_facts, orders, progress, receipts
 from .views import (
     MONEY,
     FigureField,
@@ -129,6 +131,14 @@ class OrderSetupSerializer(serializers.Serializer):
     taxes = PurchaseTaxSerializer(many=True)
     departments = DepartmentSerializer(many=True)
     warehouses = DeliveryPlaceSerializer(many=True)
+    # Plafond de l'achat direct, dans la devise de l'établissement ; zéro : fermé.
+    direct_limit = serializers.IntegerField()
+    main_currency = serializers.CharField()
+    # Un article froid demande sa température à la réception.
+    temperature = serializers.BooleanField()
+    # Caisse que la personne a ouverte ici.
+    cash_register = serializers.CharField(allow_null=True)
+    cash_currencies = serializers.ListField(child=serializers.CharField())
 
 
 @headers
@@ -137,7 +147,13 @@ class OrderSetupView(PurchasingView):
 
     @extend_schema(responses=OrderSetupSerializer)
     def get(self, request):
+        session = cash.current(self.establishment_id, request.user.pk)
         found = {
+            "direct_limit": direct.limit(self.establishment_id),
+            "main_currency": Establishment.objects.get(pk=self.establishment_id).main_currency,
+            "temperature": receipts.setting("receipt_temperature", self.establishment_id),
+            "cash_register": session.register.name if session else None,
+            "cash_currencies": session.register.currencies if session else [],
             "taxes": lists.rows(PurchaseTax),
             "departments": lists.departments(self.establishment_id),
             "warehouses": warehouses.active(self.establishment_id),
@@ -188,6 +204,7 @@ class OrderRowSerializer(PricedSerializer):
     supplier_id = serializers.UUIDField()
     supplier_name = serializers.CharField(source="supplier.name")
     status = serializers.ChoiceField(choices=PurchaseOrder.Status.choices)
+    direct = serializers.BooleanField()
     currency = serializers.CharField()
     total = serializers.SerializerMethodField()
     expected_on = serializers.SerializerMethodField()
@@ -405,9 +422,17 @@ class OrderReceiptSerializer(serializers.Serializer):
     received_on = serializers.DateField()
 
 
+class DirectPaymentSerializer(serializers.Serializer):
+    register = serializers.CharField()
+    returned = serializers.BooleanField(help_text="L'argent est revenu dans la caisse")
+
+
 class PurchaseOrderSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     number = serializers.CharField()
+    direct = serializers.BooleanField(help_text="Achat direct : payé et reçu avant l'accord")
+    # Vide : pas un achat direct, ou réglé autrement que par une caisse.
+    cash = serializers.SerializerMethodField()
     status = serializers.ChoiceField(choices=PurchaseOrder.Status.choices)
     supplier_id = serializers.UUIDField()
     supplier_name = serializers.CharField(source="supplier.name")
@@ -435,6 +460,11 @@ class PurchaseOrderSerializer(serializers.Serializer):
 
     def get_buyer(self, order) -> str:
         return self.context["names"].get(order.buyer_id, "")
+
+    @extend_schema_field(DirectPaymentSerializer(allow_null=True))
+    def get_cash(self, order):
+        found = direct.payment(order) if order.direct else None
+        return DirectPaymentSerializer(found).data if found else None
 
     def get_priced(self, order) -> bool:
         return self.context["priced"]
@@ -636,7 +666,8 @@ class OrderView(PurchasingView):
             "answers": answers_of(order),
             "can_answer": self.can_answer(order, opened),
             "names": people,
-            "current": valid_one,
+            # Un achat direct est reçu avant son accord.
+            "current": valid_one or (opened if order.direct else None),
             "order_id": order.pk,
             "got": progress.accepted([order.pk]),
         }

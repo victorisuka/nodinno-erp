@@ -8,8 +8,9 @@ import { quantity } from '@/features/inventory/model'
 import { amount, openPdf } from '@/features/socle/billing'
 import { showDates } from '@/lib/dates'
 import { OrderEditor } from './OrderEditor'
-import { OrderAnswers, OrderSheet } from './OrderSheet'
-import { CHANNELS, ORDER_TONES, PROGRESS_TONES, RECEIPT_TONES, figure, useReceive, type Order } from './model'
+import { DirectActions } from './DirectActions'
+import { OrderAnswers, OrderSheet, OrderStatus } from './OrderSheet'
+import { CHANNELS, PROGRESS_TONES, RECEIPT_TONES, figure, useReceive, type Order } from './model'
 
 type Panel = 'send' | 'confirm' | 'details' | 'close' | 'cancel'
 
@@ -24,7 +25,7 @@ export function OrderPage() {
   if (!establishmentId) return <AdminPage title={title} back="/commandes-achat"><p>{t('context.chooseEstablishment')}</p></AdminPage>
   return (
     <AdminPage title={order ? order.number || t('purchasing.orders.draft') : title} back="/commandes-achat" loading={found.isPending} error={found.error}
-      subtitle={order && <><Link className="underline" to={`/fournisseurs/${order.supplier_id}`}>{order.supplier_name}</Link> · <Badge tone={ORDER_TONES[order.status]}>{t(`purchasing.orders.statuses.${order.status}`)}</Badge></>}>
+      subtitle={order && <><Link className="underline" to={`/fournisseurs/${order.supplier_id}`}>{order.supplier_name}</Link> · <OrderStatus order={order} />{order.direct && <> <Badge>{t('purchasing.direct.title')}</Badge></>}</>}>
       {order && <Content key={order.id} order={order} />}
     </AdminPage>
   )
@@ -38,12 +39,12 @@ function Content({ order }: { order: Order }) {
   const open = order.versions.find((v) => v.status === 'brouillon' || v.status === 'en_approbation')
   const main = open ?? order.versions.find((v) => v.status === 'en_vigueur') ?? order.versions[0]
   const version = order.versions.find((v) => v.number === shown) ?? main
-  const editable = version.status === 'brouillon' && canHere('purchase_order.edit') && order.priced
+  const editable = !order.direct && version.status === 'brouillon' && canHere('purchase_order.edit') && order.priced
   // Rouverte après un refus ou un renvoi : la raison se lit avant de corriger.
   const reply = open?.status === 'brouillon' ? order.answers.find((a) => a.version === open.number && a.comment) : undefined
   return (
     <>
-      <Actions order={order} />
+      {order.direct ? <DirectActions order={order} /> : <Actions order={order} />}
       {reply && <p role="status" className="rounded border border-amber-400 bg-amber-50 p-3">{t(`purchasing.orders.reply.${reply.outcome}`, { name: reply.person, comment: reply.comment })}</p>}
       {open && order.versions.some((v) => v.status === 'en_vigueur') && <p role="status">{t(open.status === 'brouillon' ? 'purchasing.orders.preparing' : 'purchasing.orders.waiting', { number: open.number })}</p>}
       <Notes order={order} />

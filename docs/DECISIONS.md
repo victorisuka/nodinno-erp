@@ -75,6 +75,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0062](decisions/0062-commandes-d-achat.md) | Commandes d'achat | Contenu en versions figées en base ; l'ancienne vaut jusqu'à l'accord ; taxes d'achat vides au départ ; « envoyée » quand le message est parti |
 | [0063](decisions/0063-lots-et-peremption.md) | Lots datés et péremption | Suivi choisi article par article ; le premier à périmer sort d'abord, le périmé en dernier ; le stock d'avant est « sans date » ; date proche à confirmer |
 | [0064](decisions/0064-receptions.md) | Réceptions | Rien en stock avant la validation, tout ou rien ensuite ; tolérances à zéro au départ, un responsable accepte tout surplus ; coût net, taxes non récupérables et frais compris ; une erreur se contrepasse |
+| [0065](decisions/0065-achat-direct.md) | Achat direct | Commande, réception et caisse en un envoi, reçu obligatoire ; fermé tant que le plafond est à zéro ; accord après coup, un refus n'annule rien de lui-même ; l'annulation sort le stock et rend l'argent à la caisse encore ouverte |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import order_views, receipt_views, views
+from . import direct_views, order_views, receipt_views, views
 
 urlpatterns = [
     path("setup", views.SetupView.as_view(), name="purchasing-setup"),
@@ -148,6 +148,21 @@ urlpatterns = [
         "orders/<uuid:pk>/pdf",
         order_views.OrderPdfView.as_view(),
         name="purchasing-order-pdf",
+    ),
+    path(
+        "direct-purchases",
+        direct_views.DirectPurchaseListView.as_view(),
+        name="purchasing-direct-list",
+    ),
+    path(
+        "direct-purchases/<uuid:pk>/cancel",
+        direct_views.DirectPurchaseCancelView.as_view(),
+        name="purchasing-direct-cancel",
+    ),
+    path(
+        "direct-purchases/<uuid:pk>/photo",
+        direct_views.DirectPurchasePhotoView.as_view(),
+        name="purchasing-direct-photo",
     ),
     path(
         "deliveries",
