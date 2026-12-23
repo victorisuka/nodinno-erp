@@ -39,7 +39,7 @@ from ..models import (
     Supplier,
     SupplierItem,
 )
-from . import common, orders, papers, progress
+from . import common, orders, papers, progress, requests
 
 SEQUENCE = SOURCE = "goods_receipt"
 Status, Reason = PurchaseReceipt.Status, PurchaseReceiptLine.Reason
@@ -626,6 +626,7 @@ def _arrived(receipt, order, version, lines) -> None:
         )
         order.status = PurchaseOrder.Status.SENT
     orders._touch(order)
+    requests.arrived(order, lines)
     orders.close_if_received(order)
     if receipt.by_buyer:
         return

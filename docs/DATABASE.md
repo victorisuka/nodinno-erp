@@ -335,7 +335,11 @@ prix et quantité restante jamais négatifs.
 | `purchasing_supplieritem` | Article vendu : conditionnement, minimum, multiple ; un seul préféré par article | → supplier, → inventory_stockitem |
 | `purchasing_supplierprice` | Prix daté par palier ; sans chevauchement (contrainte d'exclusion) | → supplieritem |
 | `purchasing_purchasetax` | Taxe d'achat : taux, récupérable ou non ; aucune au départ | — |
-| `purchasing_department` | Services de l'établissement, pour les lignes libres | → establishment |
+| `purchasing_department` | Services de l'établissement, avec le dépôt proposé dans leurs demandes | → establishment, → inventory_warehouse |
+| `purchasing_purchaserequest` | Demande d'achat : numéro à la première soumission, date de besoin, urgence, état, réponse ; deux personnes différentes (contrainte) | → establishment, → department, → inventory_warehouse, → core_user |
+| `purchasing_purchaserequestline` | Quantité demandée, accordée et abandonnée ; prix estimé | → purchaserequest, → inventory_stockitem |
+| `purchasing_purchaserequestlink` | Part d'une ligne servie par une ligne de commande (clé stable), en unité de stock | → purchaserequestline, → purchaseorder |
+| `purchasing_purchaserequestfile` | Pièce jointe d'une demande | → purchaserequest, → core_storedfile |
 | `purchasing_purchaseorder` | Commande, ou achat direct (`direct`) : numéro à la première soumission, état, contact, date promise, retard déjà signalé (`late_notified_for`) ; devise figée après soumission (déclencheur) | → establishment, → supplier, → core_user |
 | `purchasing_purchaseorderversion` | Contenu daté : dépôt, conditions, totaux, taux de change copié, PDF ; une en vigueur et une en cours au plus ; figée hors brouillon (déclencheur) | → purchaseorder, → inventory_warehouse, → paymentterm, → core_storedfile |
 | `purchasing_purchaseorderline`, `purchasing_purchaseorderfee` | Lignes (clé stable d'une version à l'autre, conversion et taxe copiées) et frais ; figés avec leur version (déclencheur) | → purchaseorderversion, → inventory_stockitem, → department, → purchasetax |

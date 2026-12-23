@@ -55,6 +55,9 @@ import { OrdersPage as PurchaseOrdersPage } from '@/features/purchasing/OrdersPa
 import { ReceiptPage as PurchaseReceiptPage } from '@/features/purchasing/ReceiptPage'
 import { ReceiptsPage as PurchaseReceiptsPage } from '@/features/purchasing/ReceiptsPage'
 import { PurchasingConfigPage } from '@/features/purchasing/PurchasingConfigPage'
+import { NewRequestPage, RequestPage } from '@/features/purchasing/RequestPage'
+import { RequestsPage } from '@/features/purchasing/RequestsPage'
+import { ToOrderPage } from '@/features/purchasing/ToOrderPage'
 import { SupplierPage } from '@/features/purchasing/SupplierPage'
 import { SupplierPricesPage } from '@/features/purchasing/SupplierPricesPage'
 import { CircuitsPage } from '@/features/approvals/CircuitsPage'
@@ -187,6 +190,10 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/suivi-achats', PurchaseBoardPage],
   ['/rapports-achats', PurchaseReportPage],
   ['/historique-prix', PriceHistoryPage],
+  ['/demandes-achat', RequestsPage],
+  ['/demandes-achat/nouvelle', NewRequestPage],
+  ['/demandes-achat/:id', RequestPage],
+  ['/demandes-a-commander', ToOrderPage],
   ['/commandes-achat', PurchaseOrdersPage],
   ['/commandes-achat/direct', DirectPurchasePage],
   ['/commandes-achat/:id', PurchaseOrderPage],

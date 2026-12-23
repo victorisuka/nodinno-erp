@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import direct_views, order_views, receipt_views, report_views, views
+from . import direct_views, order_views, receipt_views, report_views, request_views, views
 
 urlpatterns = [
     path("setup", views.SetupView.as_view(), name="purchasing-setup"),
@@ -105,6 +105,64 @@ urlpatterns = [
     ),
     path(
         "departments/<uuid:pk>", order_views.DepartmentView.as_view(), name="purchasing-department"
+    ),
+    path(
+        "requests/setup", request_views.RequestSetupView.as_view(), name="purchasing-request-setup"
+    ),
+    path(
+        "requests/to-order",
+        request_views.RequestToOrderView.as_view(),
+        name="purchasing-request-to-order",
+    ),
+    path("requests/plan", request_views.RequestPlanView.as_view(), name="purchasing-request-plan"),
+    path(
+        "requests/convert",
+        request_views.RequestConvertView.as_view(),
+        name="purchasing-request-convert",
+    ),
+    path("requests", request_views.RequestListView.as_view(), name="purchasing-request-list"),
+    path(
+        "requests/<uuid:pk>", request_views.RequestDetailView.as_view(), name="purchasing-request"
+    ),
+    path(
+        "requests/<uuid:pk>/submit",
+        request_views.RequestSubmitView.as_view(),
+        name="purchasing-request-submit",
+    ),
+    path(
+        "requests/<uuid:pk>/approve",
+        request_views.RequestApproveView.as_view(),
+        name="purchasing-request-approve",
+    ),
+    path(
+        "requests/<uuid:pk>/reject",
+        request_views.RequestRejectView.as_view(),
+        name="purchasing-request-reject",
+    ),
+    path(
+        "requests/<uuid:pk>/return",
+        request_views.RequestReturnView.as_view(),
+        name="purchasing-request-return",
+    ),
+    path(
+        "requests/<uuid:pk>/cancel",
+        request_views.RequestCancelView.as_view(),
+        name="purchasing-request-cancel",
+    ),
+    path(
+        "requests/<uuid:pk>/duplicate",
+        request_views.RequestDuplicateView.as_view(),
+        name="purchasing-request-duplicate",
+    ),
+    path(
+        "requests/<uuid:pk>/files",
+        request_views.RequestFileListView.as_view(),
+        name="purchasing-request-file-list",
+    ),
+    path(
+        "request-files/<uuid:pk>",
+        request_views.RequestFileView.as_view(),
+        name="purchasing-request-file",
     ),
     path("orders/setup", order_views.OrderSetupView.as_view(), name="purchasing-order-setup"),
     path("orders", order_views.OrderListView.as_view(), name="purchasing-order-list"),

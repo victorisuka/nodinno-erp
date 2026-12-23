@@ -77,6 +77,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0064](decisions/0064-receptions.md) | Réceptions | Rien en stock avant la validation, tout ou rien ensuite ; tolérances à zéro au départ, un responsable accepte tout surplus ; coût net, taxes non récupérables et frais compris ; une erreur se contrepasse |
 | [0065](decisions/0065-achat-direct.md) | Achat direct | Commande, réception et caisse en un envoi, reçu obligatoire ; fermé tant que le plafond est à zéro ; accord après coup, un refus n'annule rien de lui-même ; l'annulation sort le stock et rend l'argent à la caisse encore ouverte |
 | [0066](decisions/0066-suivi-et-rapports-d-achat.md) | Suivi et rapports d'achat | Retard dès le lendemain, acheteur prévenu une fois, relance préremplie ; achats lus dans les réceptions, contrepassation comptée à son jour ; ponctualité sur la première date, conformité en valeur ; prix comparés par unité de stock au taux de l'achat |
+| [0067](decisions/0067-demandes-d-achat.md) | Demandes d'achat | Un droit simple, jamais sa propre demande ; quantité réduite sans effacer la demande ; une commande par fournisseur et dépôt, arrondi annoncé ; avancement calculé depuis les commandes et réceptions ; demande obligatoire en option |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

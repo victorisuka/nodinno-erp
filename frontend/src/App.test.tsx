@@ -1958,7 +1958,7 @@ const orderVersion = {
 }
 const purchase = {
   id: 'o1', number: '', direct: false, cash: null, status: 'brouillon', supplier_id: 'f1', supplier_name: 'Bralima', currency: 'USD', buyer: 'Awa T', contact_name: '', contact_email: 'awa@bralima.test', contact_phone: '', internal_note: '',
-  promised_on: null, first_promised_on: null, supplier_reference: '', closing_reason: '', version: 3, priced: true, notice_due: false, chasable: false, versions: [orderVersion],
+  promised_on: null, first_promised_on: null, supplier_reference: '', closing_reason: '', version: 3, priced: true, notice_due: false, chasable: false, requests: [], versions: [orderVersion],
   can_answer: false, alerts: [{ code: 'prix_convenu', line_key: 'k1', label: 'Riz', value: '9', currency: '', count: 0 }], changes: [], answers: [], received: 'aucune', receipts: [],
 }
 const orderScreen = {
@@ -2031,7 +2031,7 @@ test('le suivi montre les retards, et une relance part de la commande', async ()
   pointOfSale('/suivi-achats', ['purchase_order.view', 'purchase_order.send'], {
     ...orderScreen,
     'GET /api/v1/purchasing/board @e1': [200, {
-      day: '2026-12-23', today: [], late: [late], to_send: [{ ...late, id: 'o2', number: 'BC-2', days: 0, received: 'aucune', sending: 'echec' }], undated: [],
+      day: '2026-12-23', to_order: 2, to_order_urgent: 1, today: [], late: [late], to_send: [{ ...late, id: 'o2', number: 'BC-2', days: 0, received: 'aucune', sending: 'echec' }], undated: [],
       to_approve: [{ id: 'o3', number: 'BC-3', title: 'Marsavco', role: 'Direction', asked_at: '2026-12-21T09:00:00Z', late: true }],
     }],
     'GET /api/v1/purchasing/orders/o1 @e1': [200, { ...purchase, number: 'BC-1', status: 'envoyee', chasable: true, alerts: [], versions: [{ ...orderVersion, status: 'en_vigueur' }] }],
@@ -2040,6 +2040,7 @@ test('le suivi montre les retards, et une relance part de la commande', async ()
   expect(await screen.findByText('3 jours de retard')).toBeTruthy()
   expect(screen.getByText('Aucune livraison attendue aujourd’hui.')).toBeTruthy()
   expect(screen.getByText('Échec')).toBeTruthy()
+  expect(screen.getByText('2 lignes validées attendent une commande · 1 urgente')).toBeTruthy()
   expect(screen.getByText('Réponse en retard')).toBeTruthy()
   fireEvent.click(screen.getByRole('link', { name: 'BC-1' }))
   fireEvent.click(await screen.findByRole('button', { name: 'Relancer le fournisseur' }))
@@ -2047,6 +2048,71 @@ test('le suivi montre les retards, et une relance part de la commande', async ()
   fireEvent.click(screen.getAllByRole('button', { name: 'Relancer le fournisseur' })[1])
   await vi.waitFor(() => expect(sentTo('/chase')).toHaveLength(1))
   expect(JSON.parse(String(sentTo('/chase')[0][1]?.body))).toEqual({ version: 3, channel: 'email', email: 'awa@bralima.test', message: '' })
+})
+
+const requestLine = {
+  id: 'l1', stock_item_id: 'i1', label: 'Riz', quantity: '30.000000', approved_quantity: null, unit: '', factor: '1.000000', stock_unit: 'kg', estimated_price: null,
+  ordered: '0.000000', received: '0.000000', dropped: '0.000000', orders: [], stock: '2.000000', threshold: '5.000000', incoming: '25.000000', short_notice: true,
+}
+const purchaseRequest = {
+  id: 'r1', number: 'DA-1', status: 'soumise', department_id: 'd1', department: 'Cuisine', warehouse_id: 'w1', warehouse: 'Réserve', needed_on: '2099-01-10', urgent: false, urgency_reason: '', note: '',
+  currency: 'USD', requested_by: 'Awa', decided_by: '', submitted_at: '2026-12-23T09:00:00Z', decided_at: null, reason: '', version: 4, priced: false, estimate: null, mine: false, can_answer: true, cancellable: true, files: [], lines: [requestLine],
+}
+
+test('un service demande un article sous le seuil et envoie sa demande', async () => {
+  pointOfSale('/demandes-achat/nouvelle', ['purchase_request.view', 'purchase_request.create'], {
+    'GET /api/v1/purchasing/requests/setup @e1': [200, {
+      departments: [{ id: 'd1', name: 'Cuisine', warehouse_id: 'w2', status: 'actif', version: 1 }], currency: 'USD', priced: false,
+      warehouses: [{ id: 'w1', name: 'Réserve', is_default: true }, { id: 'w2', name: 'Chambre froide', is_default: false }],
+      items: [{ id: 'i1', code: 'RIZ', name: 'Riz', unit: 'kg', purchase_unit: 'Sac', purchase_factor: '25.000000', alert_threshold: '5.000000', total: '2.000000', low: true, incoming: '25.000000', lead_time_days: null, stock: { w2: '2.000000' } }],
+    }],
+    'POST /api/v1/purchasing/requests @e1': [201, { ...purchaseRequest, status: 'brouillon', version: 1 }],
+    'POST /api/v1/purchasing/requests/r1/submit @e1': [200, purchaseRequest],
+    'GET /api/v1/purchasing/requests/r1 @e1': [200, { ...purchaseRequest, mine: true, can_answer: false }],
+  })
+  fireEvent.change(await screen.findByLabelText('Service'), { target: { value: 'd1' } })
+  expect((screen.getByLabelText('Dépôt de destination') as HTMLSelectElement).value).toBe('w2')
+  fireEvent.change(screen.getByLabelText('Date de besoin'), { target: { value: '2099-01-10' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter l’article sous le seuil' }))
+  expect(screen.getByText('en stock : 2 kg · seuil : 5 kg · déjà commandé : 25 kg')).toBeTruthy()
+  expect(screen.queryByLabelText(/Prix estimé/)).toBeNull()
+  fireEvent.change(screen.getByLabelText('Quantité (Sac)'), { target: { value: '2' } })
+  expect(screen.getByText('Soit 50 kg')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Envoyer la demande' }))
+  expect(await screen.findByText('À valider')).toBeTruthy()
+  expect(bodiesOf('POST', '/purchasing/requests')[0]).toEqual({
+    department_id: 'd1', warehouse_id: 'w2', needed_on: '2099-01-10', urgent: false, urgency_reason: '', note: '', lines: [{ stock_item_id: 'i1', by_purchase_unit: true, quantity: '2' }],
+  })
+  expect(bodiesOf('POST', '/requests/r1/submit')).toEqual([{ version: 1 }])
+})
+
+test('le responsable réduit une quantité avant de valider', async () => {
+  pointOfSale('/demandes-achat/r1', ['purchase_request.view', 'purchase_request.approve'], {
+    'GET /api/v1/purchasing/requests/r1 @e1': [200, purchaseRequest],
+    'POST /api/v1/purchasing/requests/r1/approve @e1': [200, { ...purchaseRequest, status: 'validee', can_answer: false }],
+  })
+  fireEvent.change(await screen.findByLabelText('Quantité accordée : Riz'), { target: { value: '12,5' } })
+  expect(screen.getByText(/plus proche que le délai/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Valider' }))
+  await vi.waitFor(() => expect(bodiesOf('POST', '/approve')).toEqual([{ version: 4, lines: [{ id: 'l1', quantity: '12.5' }] }]))
+})
+
+test('les demandes validées deviennent des commandes après un aperçu', async () => {
+  pointOfSale('/demandes-a-commander', ['purchase_order.view', 'purchase_order.create', 'supplier_price.view', 'supplier.view'], {
+    ...orderScreen,
+    'GET /api/v1/purchasing/requests/to-order @e1': [200, [{ line_id: 'l1', request_id: 'r1', number: 'DA-1', department: 'Cuisine', needed_on: '2099-01-10', urgent: true, label: 'Riz', stocked: true, left: '30.000000', unit: '', stock_unit: 'kg', sellers: [{ id: 's1', name: 'Bralima', is_preferred: true }] }]],
+    'GET /api/v1/purchasing/suppliers?page_size=100&page=1 @e1': [200, { count: 0, next: null, results: [] }],
+    'POST /api/v1/purchasing/requests/plan @e1': [200, [{ supplier: 'Bralima', warehouse: 'Réserve', lines: [{ label: 'Riz', unit: 'Sac', factor: '25.000000', stock_unit: 'kg', quantity: '2.000000', need: '30.000000', rounded: true, requests: ['DA-1'] }] }]],
+    'POST /api/v1/purchasing/requests/convert @e1': [201, [{ id: 'o1', supplier: 'Bralima' }]],
+    'GET /api/v1/purchasing/orders/o1 @e1': [200, { ...purchase, requests: [{ line_key: 'k1', request_id: 'r1', number: 'DA-1', department: 'Cuisine', needed_on: '2099-01-10', urgent: true }] }],
+  })
+  fireEvent.click(await screen.findByRole('checkbox', { name: /Riz/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'Voir les commandes à préparer' }))
+  expect(await screen.findByText('Arrondi au conditionnement : 50 kg pour 30 kg demandés.')).toBeTruthy()
+  expect(bodiesOf('POST', '/requests/convert')).toHaveLength(0)
+  fireEvent.click(screen.getByRole('button', { name: 'Créer la commande' }))
+  expect(await screen.findByText('Demandes d’origine')).toBeTruthy()
+  expect(bodiesOf('POST', '/requests/convert')).toEqual([{ lines: [{ line_id: 'l1', supplier_id: 's1', quantity: null }] }])
 })
 
 test('les rapports d’achat mènent à l’historique d’un article', async () => {

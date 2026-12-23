@@ -84,6 +84,8 @@ MANIFEST = Manifest(
             "view create reverse exceed",
             ("reverse", "exceed"),
         ),
+        # Lot A-L6 : la demande d'un service et sa validation, sans montant à plafonner.
+        *declare(PURCHASING, ESTABLISHMENT, "purchase_request", "view create cancel approve"),
         # Lot A-L5 : montants, prix et fournisseurs comparés.
         *declare(PURCHASING, ESTABLISHMENT, "purchase_report", "view"),
     ),
@@ -168,9 +170,21 @@ MANIFEST = Manifest(
             minimum=0,
             maximum=1_000_000_000,
         ),
+        # Vrai : une commande ne reprend que des demandes validées (section 4).
+        Setting(
+            "purchasing.request_required",
+            PURCHASING,
+            "settings.requestRequired",
+            "boolean",
+            False,
+            (ESTABLISHMENT_LEVEL,),
+        ),
     ),
     # Pas une pièce fiscale : un trou est permis (RG-BCO-02).
     sequences=(
+        SequenceType(
+            "purchase_request", PURCHASING, "sequences.purchaseRequest", "DA-{ETB}-{YYYY}-{N}", 6
+        ),
         SequenceType(
             "purchase_order", PURCHASING, "sequences.purchaseOrder", "BC-{ETB}-{YYYY}-{N}", 6
         ),
@@ -180,6 +194,7 @@ MANIFEST = Manifest(
     ),
     menus=(
         Menu("menu.purchasing.board", "/suivi-achats", "purchase_order.view", 8),
+        Menu("menu.purchasing.requests", "/demandes-achat", "purchase_request.view", 8),
         Menu("menu.purchasing.orders", "/commandes-achat", "purchase_order.view", 9),
         Menu("menu.purchasing.receipts", "/receptions", "goods_receipt.view", 10),
         Menu("menu.purchasing.suppliers", "/fournisseurs", "supplier.view", 10),

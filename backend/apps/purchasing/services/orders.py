@@ -376,7 +376,15 @@ def _locked(order_id, expected_version=None) -> PurchaseOrder:
 def _touch(order) -> None:
     order.version += 1
     order.save()
+    _followed(order)
     common.changed()
+
+
+def _followed(order) -> None:
+    """Les demandes reprises dans cette commande avancent avec elle (4.3)."""
+    from . import requests
+
+    requests.refresh(order)
 
 
 def _trace(order, version) -> dict:
@@ -490,18 +498,22 @@ def update(order_id, *, expected_version, lines=None, fees=None, **changes) -> P
         )
         version.authors = sorted({*version.authors, str(current().user_id)})
         version.save()
+        _followed(order)  # Une ligne réduite ou retirée libère la demande.
         audit.record("purchase_order.edit", order, before=before, after=_trace(order, version))
     return order
 
 
 def delete(order_id) -> None:
     """Seulement une commande jamais soumise : elle n'a pas de numéro (5.2)."""
+    from . import requests
+
     with transaction.atomic():
         order = _locked(order_id)
         if order.status != Status.DRAFT or order.number:
             raise Refused("Cette commande a déjà été soumise : annulez-la.", code="COMMANDE_FIGEE")
         version = open_of(order)
         audit.record("purchase_order.delete", order, before=_trace(order, version))
+        requests.release(order)
         _erase(version)
         order.delete()
         common.changed()
@@ -545,6 +557,8 @@ def _complete(order, version) -> None:
 
 def submit(order_id, *, expected_version) -> PurchaseOrder:
     """Numérote, fige et ouvre le circuit (12.2). Tout est annulé si un contrôle échoue."""
+    from . import requests
+
     with transaction.atomic():
         order = _locked(order_id, expected_version)
         version = _draft(order)
@@ -557,6 +571,7 @@ def submit(order_id, *, expected_version) -> PurchaseOrder:
         if valid and not differences(valid, version):
             raise Refused("Cette version ne change rien à la commande.", code="VERSION_IDENTIQUE")
         progress.covers(order, version)
+        requests.check(order, version)
         hotel = Establishment.objects.get(pk=order.establishment_id)
         if not order.number:
             order.number = sequences.take(order.establishment_id, SEQUENCE)[0]

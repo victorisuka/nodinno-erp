@@ -5,7 +5,7 @@ from apps.core.services import approvals, notifications
 from apps.inventory.services import movements
 
 from ..models import PurchaseOrder, PurchaseOrderSending
-from . import orders, progress, receipts
+from . import orders, progress, receipts, requests
 
 Status = PurchaseOrder.Status
 
@@ -89,7 +89,7 @@ def _asked(establishment_id) -> list[dict]:
 
 
 def board(establishment_id) -> dict:
-    today = movements.day_of(establishment_id)
+    today, asked = movements.day_of(establishment_id), requests.to_order(establishment_id)
     waiting = _expected(orders.of_place(establishment_id))
     sendings = _sendings(waiting)
     rows = [(order, _row(order, today, sendings)) for order in waiting]
@@ -98,6 +98,9 @@ def board(establishment_id) -> dict:
         "today": [row for _, row in rows if row["due"] == today],
         "late": [row for _, row in rows if row["days"]],
         "to_approve": _asked(establishment_id),
+        # Lignes de demandes validées qui attendent une commande.
+        "to_order": len(asked),
+        "to_order_urgent": sum(1 for line in asked if line.request.urgent),
         "to_send": [row for order, row in rows if order.status == Status.APPROVED],
         # Sans date promise ni prévue, aucun retard ne se verra.
         "undated": [row for _, row in rows if row["due"] is None],

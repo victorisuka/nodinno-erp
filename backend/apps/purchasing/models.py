@@ -332,6 +332,10 @@ class Department(TenantModel):
 
     establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
     name = models.CharField(max_length=60)
+    # Dépôt proposé pour ses demandes d'achat (4.1).
+    warehouse = models.ForeignKey(
+        "inventory.Warehouse", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
     status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
     version = models.PositiveIntegerField(default=1)
 
@@ -740,3 +744,157 @@ class PurchaseReceiptLine(TenantModel):
 
     def __str__(self):
         return self.label
+
+
+class PurchaseRequest(TenantModel):
+    """Besoin d'un service, sans fournisseur ni prix obligatoires (spécifications, section 4)."""
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillon"
+        SUBMITTED = "soumise"
+        APPROVED = "validee"
+        ORDERED = "en_commande"
+        SATISFIED = "satisfaite"
+        REFUSED = "refusee"
+        CANCELLED = "annulee"
+
+    # Validée : son avancement suit celui des commandes.
+    FOLLOWED = (Status.APPROVED, Status.ORDERED, Status.SATISFIED)
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    # Donné à la première soumission.
+    number = models.CharField(max_length=40, blank=True)
+    department = models.ForeignKey(Department, on_delete=models.PROTECT, related_name="+")
+    warehouse = models.ForeignKey(
+        "inventory.Warehouse", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    needed_on = models.DateField(null=True, blank=True)
+    urgent = models.BooleanField(default=False)
+    urgency_reason = models.CharField(max_length=300, blank=True)
+    note = models.CharField(max_length=1000, blank=True)
+    status = models.CharField(max_length=20, choices=Status, default=Status.DRAFT)
+    # Devise des prix estimés : la principale de l'établissement, copiée à la création.
+    currency = models.CharField(max_length=3)
+    requested_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    decided_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    # Motif du refus, du renvoi ou de l'annulation (RG-DAC-06).
+    reason = models.CharField(max_length=300, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("request"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "number"],
+                condition=~models.Q(number=""),
+                name="purchasing_request_number",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status="brouillon")
+                | ~models.Q(number="") & models.Q(needed_on__isnull=False),
+                name="purchasing_request_complete",
+            ),
+            # RG-DAC-01, tenue aussi par la base.
+            models.CheckConstraint(
+                condition=models.Q(decided_by=None)
+                | ~models.Q(decided_by=models.F("requested_by")),
+                name="purchasing_request_other_person",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "establishment", "status", "-created_at"],
+                name="purchasing_request_status",
+            )
+        ]
+
+    def __str__(self):
+        return self.number or f"Brouillon {self.pk}"
+
+
+class PurchaseRequestLine(TenantModel):
+    """Article du stock, ou description libre pour un service ou un achat non stocké (4.1)."""
+
+    request = models.ForeignKey(PurchaseRequest, on_delete=models.PROTECT, related_name="lines")
+    position = models.PositiveSmallIntegerField()
+    stock_item = models.ForeignKey(
+        StockItem, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    label = models.CharField(max_length=200)
+    quantity = models.DecimalField(max_digits=18, decimal_places=6)
+    unit = models.CharField(max_length=30, blank=True)
+    # Unités de stock dans l'unité demandée, copiées de l'article.
+    factor = models.DecimalField(max_digits=18, decimal_places=6, default=1)
+    # Quantité accordée ; zéro : ligne retirée par le responsable (RG-DAC-02).
+    approved_quantity = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    # Ce qui ne sera plus commandé, en unité de stock : l'annulation du reste.
+    dropped = models.DecimalField(max_digits=18, decimal_places=6, default=0)
+    # Prix estimé d'une unité demandée, dans la devise de la demande.
+    estimated_price = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("requestline"),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0, factor__gt=0, dropped__gte=0)
+                & (
+                    models.Q(approved_quantity=None)
+                    | models.Q(
+                        approved_quantity__gte=0, approved_quantity__lte=models.F("quantity")
+                    )
+                )
+                & (models.Q(estimated_price=None) | models.Q(estimated_price__gte=0)),
+                name="purchasing_request_line_figures",
+            ),
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class PurchaseRequestLink(TenantModel):
+    """Part d'une ligne de demande reprise dans une ligne de commande.
+
+    La ligne de commande se désigne par sa clé, qui reste la même d'une version à l'autre.
+    """
+
+    request_line = models.ForeignKey(
+        PurchaseRequestLine, on_delete=models.PROTECT, related_name="links"
+    )
+    order = models.ForeignKey(PurchaseOrder, on_delete=models.PROTECT, related_name="request_links")
+    line_key = models.UUIDField()
+    # En unité de stock.
+    quantity = models.DecimalField(max_digits=18, decimal_places=6)
+
+    class Meta:
+        constraints = [
+            org_id("requestlink"),
+            models.UniqueConstraint(
+                fields=["organisation", "request_line", "order", "line_key"],
+                name="purchasing_request_link_once",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0), name="purchasing_request_link_quantity"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.request_line_id} → {self.order_id}"
+
+
+class PurchaseRequestFile(TenantModel):
+    """Photo ou devis joint à une demande."""
+
+    request = models.ForeignKey(PurchaseRequest, on_delete=models.PROTECT, related_name="files")
+    name = models.CharField(max_length=120)
+    file = models.ForeignKey(StoredFile, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        constraints = [org_id("requestfile")]
+
+    def __str__(self):
+        return self.name

@@ -247,7 +247,8 @@
       "suppliers": "Fournisseurs",
       "items": "Articles et prix",
       "config": "Réglages des achats",
-      "reports": "Rapports d’achat"
+      "reports": "Rapports d’achat",
+      "requests": "Demandes d’achat"
     },
     "approvals": {
       "inbox": "À approuver",
@@ -406,7 +407,8 @@
     "receiptTemperature": "Achats : relever la température des articles froids à la livraison",
     "buyerMayReceive": "Achats : l’acheteur peut recevoir sa propre commande (c’est alors signalé)",
     "directPurchaseLimit": "Achats : montant le plus haut d’un achat direct, dans la devise de l’établissement (0 : achat direct fermé)",
-    "inventoryExpiryAlertDays": "Stock : jours d’avance pour annoncer une péremption"
+    "inventoryExpiryAlertDays": "Stock : jours d’avance pour annoncer une péremption",
+    "requestRequired": "Achats : ne commander que sur une demande validée"
   },
   "sequences": {
     "title": "Numérotation",
@@ -422,7 +424,8 @@
     "reservation": "Réservations",
     "reservationGroup": "Groupes",
     "purchaseOrder": "Commandes d’achat",
-    "goodsReceipt": "Bons de réception"
+    "goodsReceipt": "Bons de réception",
+    "purchaseRequest": "Demandes d’achat"
   },
   "notifications": {
     "title": "Notifications",
@@ -462,7 +465,16 @@
       "receipt.validated": "{{number}} ({{supplier}}) : une livraison est entrée en stock, bon {{receipt}}.",
       "receipt.refused": "{{number}} ({{supplier}}) : une livraison est reçue avec des refus, bon {{receipt}}.",
       "receipt.excess": "{{number}} ({{supplier}}) : la livraison dépasse la commande. Acceptez le surplus, ou faites-le refuser.",
-      "order.late": "{{number}} ({{supplier}}) est en retard : attendue le {{date}}. Relancez le fournisseur."
+      "order.late": "{{number}} ({{supplier}}) est en retard : attendue le {{date}}. Relancez le fournisseur.",
+      "request.submitted": "{{number}} ({{department}}) attend votre validation.",
+      "request.submitted_urgent": "Urgent : {{number}} ({{department}}) attend votre validation.",
+      "request.approved": "Votre demande {{number}} est validée.",
+      "request.reduced": "Votre demande {{number}} est validée avec moins que demandé : {{items}}.",
+      "request.refused": "Votre demande {{number}} est refusée : {{reason}}",
+      "request.returned": "Votre demande {{number}} est à corriger : {{reason}}",
+      "request.cancelled": "Votre demande {{number}} est annulée pour ce qui n’était pas commandé : {{reason}}",
+      "request.arrived": "{{number}} : c’est arrivé. {{items}}.",
+      "request.to_order_urgent": "Urgent : la demande {{number}} ({{department}}) est validée, à commander."
     }
   },
   "organisationStatus": {
@@ -3329,7 +3341,7 @@
     "recovered": "récupérable",
     "notRecovered": "non récupérable : entre dans le coût",
     "departments": "Services",
-    "departmentsHelp": "Pour qui l’on achète une prestation ou un article non stocké.",
+    "departmentsHelp": "Pour qui l’on achète. Chaque service peut avoir son dépôt, proposé dans ses demandes d’achat.",
     "orders": {
       "new": "Nouvelle commande",
       "start": "Préparer la commande",
@@ -3655,8 +3667,14 @@
         "late": "Aucun retard.",
         "today": "Aucune livraison attendue aujourd’hui.",
         "to_approve": "Aucune demande en attente.",
-        "to_send": "Tout est envoyé."
-      }
+        "to_send": "Tout est envoyé.",
+        "to_order": "Aucune demande n’attend une commande."
+      },
+      "to_order": "Demandes à commander",
+      "toOrder_one": "{{count}} ligne validée attend une commande",
+      "toOrder_other": "{{count}} lignes validées attendent une commande",
+      "toOrderUrgent_one": "{{count}} urgente",
+      "toOrderUrgent_other": "{{count}} urgentes"
     },
     "history": {
       "title": "Historique des prix",
@@ -3746,6 +3764,109 @@
         "renvoyee": "Renvoyée",
         "annulee": "Annulée"
       }
+    },
+    "departmentPlace": "Dépôt proposé pour ses demandes",
+    "departmentAnyPlace": "Le dépôt principal",
+    "requests": {
+      "new": "Nouvelle demande",
+      "search": "Chercher un numéro, un article ou un service",
+      "status": "État",
+      "allStatuses": "Tous les états",
+      "onlyMine": "Seulement mes demandes",
+      "none": "Aucune demande.",
+      "noMatch": "Aucune demande ne correspond.",
+      "draft": "Demande en brouillon",
+      "draftOf": "Brouillon du {{date}}",
+      "urgent": "Urgente",
+      "neededFor": "pour le {{date}}",
+      "more_one": "et {{count}} autre",
+      "more_other": "et {{count}} autres",
+      "statuses": {
+        "brouillon": "Brouillon",
+        "soumise": "À valider",
+        "validee": "Validée",
+        "en_commande": "En commande",
+        "satisfaite": "Reçue ou soldée",
+        "refusee": "Refusée",
+        "annulee": "Annulée"
+      },
+      "department": "Service",
+      "neededOn": "Date de besoin",
+      "warehouse": "Dépôt de destination",
+      "note": "Note (facultatif)",
+      "isUrgent": "C’est urgent",
+      "urgencyReason": "Pourquoi c’est urgent",
+      "lines": "Ce qu’il faut",
+      "addLow_one": "Ajouter l’article sous le seuil",
+      "addLow_other": "Ajouter les {{count}} articles sous le seuil",
+      "addFree": "Ajouter autre chose",
+      "freeLine": "Hors stock",
+      "what": "Description",
+      "unit": "Unité (facultatif)",
+      "quantity": "Quantité ({{unit}})",
+      "estimate": "Prix estimé par {{unit}}, facultatif ({{currency}})",
+      "converted": "Soit {{value}}",
+      "stock": "en stock : {{value}}",
+      "threshold": "seuil : {{value}}",
+      "incoming": "déjà commandé : {{value}}",
+      "shortNotice_one": "Le fournisseur habituel livre en {{count}} jour : la date est trop proche.",
+      "shortNotice_other": "Le fournisseur habituel livre en {{count}} jours : la date est trop proche.",
+      "tooSoon": "La date de besoin est plus proche que le délai habituel du fournisseur.",
+      "submit": "Envoyer la demande",
+      "keep": "Garder en brouillon",
+      "filesLater": "Gardez d’abord le brouillon pour y joindre une photo ou un devis.",
+      "returnedBy": "Renvoyée par {{name}} : {{reason}}",
+      "requestedBy": "Demandé par",
+      "decidedBy": "Réponse de",
+      "reason": "Motif",
+      "estimateTotal": "Total estimé",
+      "duplicate": "Demander de nouveau",
+      "cancel": "Annuler la demande",
+      "cancelRest": "Annuler le reste",
+      "cancelRestHelp": "Ce qui est déjà en commande continue. Seul le reste ne sera plus commandé.",
+      "cancelReason": "Pourquoi annuler ?",
+      "delete": "Supprimer le brouillon",
+      "confirmDelete": "Supprimer ce brouillon ?",
+      "answerHelp": "Vous pouvez réduire une quantité, ou mettre 0 pour retirer la ligne.",
+      "granted": "Quantité accordée : {{name}}",
+      "approve": "Valider",
+      "reject": "Refuser",
+      "return": "Renvoyer pour correction",
+      "reasons": {
+        "reject": "Pourquoi refuser ?",
+        "return": "Que faut-il corriger ?"
+      },
+      "confirm": {
+        "reject": "Confirmer le refus",
+        "return": "Renvoyer"
+      },
+      "approved": "accordé : {{value}}",
+      "removed": "retiré par le responsable",
+      "ordered": "en commande : {{value}}",
+      "received": "reçu : {{value}}",
+      "dropped": "reste annulé : {{value}}",
+      "estimated": "prix estimé : {{value}} par {{unit}}",
+      "preparing": "Commande en préparation",
+      "files": "Pièces jointes",
+      "filesHelp": "Une photo ou un devis : JPEG, PNG ou PDF, 5 Mo au plus. Enregistrez vos changements avant de joindre un fichier.",
+      "toOrder": "Demandes à commander",
+      "toOrderHelp": "Choisissez les lignes : une commande en brouillon se prépare pour chaque fournisseur.",
+      "nothingToOrder": "Aucune demande validée n’attend une commande.",
+      "needPrices": "Il faut le droit de voir les prix pour préparer une commande.",
+      "pickAll": "Tout choisir",
+      "pickNone": "Ne rien choisir",
+      "supplierFor": "Fournisseur : {{name}}",
+      "preferredSeller": "{{name}} (préféré)",
+      "otherSeller": "{{name}} (article absent de sa liste)",
+      "prepare": "Voir les commandes à préparer",
+      "planned_one": "{{count}} commande à préparer",
+      "planned_other": "{{count}} commandes à préparer",
+      "deliveredTo": "livraison : {{name}}",
+      "rounded": "Arrondi au conditionnement : {{total}} pour {{need}} demandés.",
+      "plannedHelp": "Rien n’est envoyé : chaque commande reste un brouillon, à compléter puis à soumettre.",
+      "convert_one": "Créer la commande",
+      "convert_other": "Créer les {{count}} commandes",
+      "origins": "Demandes d’origine"
     }
   },
   "circuits": {

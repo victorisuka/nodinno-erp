@@ -45,6 +45,7 @@ const LOOK: Record<string, [IconName, string?]> = {
   '/rapports-de-stock': ['chart', 'store'],
   '/depots': ['building', 'setup'],
   '/suivi-achats': ['calendar', 'buying'],
+  '/demandes-achat': ['checklist', 'buying'],
   '/commandes-achat': ['invoice', 'buying'],
   '/receptions': ['box', 'buying'],
   '/fournisseurs': ['briefcase', 'buying'],

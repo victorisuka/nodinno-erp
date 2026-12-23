@@ -400,6 +400,9 @@ _DIRECTOR = [
     "stock_movement.create",
     "stock_count.validate",
     "stock_report.view",
+    "purchase_request.create",
+    "purchase_request.cancel",
+    "purchase_request.approve",
     "purchase_order.create",
     "purchase_order.edit",
     "purchase_order.cancel",
@@ -448,8 +451,9 @@ _DIRECTOR = [
 # 32 : fournisseurs et prix convenus (Directeur, Comptable, Magasinier), rôle Acheteur ;
 # 33 : commandes d'achat (Directeur, Acheteur, Magasinier ; lecture pour le Comptable) ;
 # 34 : réceptions (Directeur, Magasinier ; lecture pour l'Acheteur et le Comptable) ;
-# 35 : achat direct (Directeur, Acheteur) ; 36 : rapports d'achat (Directeur, Comptable).
-TEMPLATE_VERSION = 36
+# 35 : achat direct (Directeur, Acheteur) ; 36 : rapports d'achat (Directeur, Comptable) ;
+# 37 : demandes d'achat (services, Magasinier, Acheteur ; validation par le Directeur).
+TEMPLATE_VERSION = 37
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -532,6 +536,8 @@ TEMPLATES = {
             "warehouse.manage",
             "stock_movement.create",
             "stock_report.view",
+            "purchase_request.create",
+            "purchase_request.cancel",
             "purchase_order.create",
             "purchase_order.edit",
             "purchase_order.cancel",
@@ -545,6 +551,8 @@ TEMPLATES = {
         "Acheteur",
         [
             "stock_item.view",
+            "purchase_request.create",
+            "purchase_request.cancel",
             "purchase_order.create",
             "purchase_order.edit",
             "purchase_order.cancel",
@@ -594,6 +602,8 @@ TEMPLATES = {
             "menu_item.set_availability",
             "payment.create",
             "cash.use",
+            "purchase_request.create",
+            "purchase_request.cancel",
             "work_order.create",
             "customer.create",
         ],
@@ -615,12 +625,26 @@ TEMPLATES = {
             "customer.create",
         ],
     ),
-    # Ni commande ni prix : seulement ce qui est à préparer.
+    # Ni commande ni prix : ce qui est à préparer, et ce qui manque.
     "cuisine": (
         "Cuisine",
-        ["preparation.execute", "menu_item.view", "menu_item.set_availability"],
+        [
+            "preparation.execute",
+            "menu_item.view",
+            "menu_item.set_availability",
+            "purchase_request.create",
+        ],
     ),
-    "technicien": ("Technicien", ["work_order.create", "work_order.close", "room_issue.resolve"]),
+    "technicien": (
+        "Technicien",
+        [
+            "work_order.create",
+            "work_order.close",
+            "room_issue.resolve",
+            "purchase_request.create",
+            "purchase_request.cancel",
+        ],
+    ),
     "gouvernante": (
         "Gouvernante",
         [
@@ -628,6 +652,8 @@ TEMPLATES = {
             "housekeeping.execute",
             "room_issue.report",
             "room_issue.resolve",
+            "purchase_request.create",
+            "purchase_request.cancel",
             "lost_item.view",
             "lost_item.report",
             "lost_item.manage",

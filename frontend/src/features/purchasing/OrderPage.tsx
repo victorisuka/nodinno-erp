@@ -47,6 +47,7 @@ function Content({ order }: { order: Order }) {
       {order.direct ? <DirectActions order={order} /> : <Actions order={order} />}
       {reply && <p role="status" className="rounded border border-amber-400 bg-amber-50 p-3">{t(`purchasing.orders.reply.${reply.outcome}`, { name: reply.person, comment: reply.comment })}</p>}
       {open && order.versions.some((v) => v.status === 'en_vigueur') && <p role="status">{t(open.status === 'brouillon' ? 'purchasing.orders.preparing' : 'purchasing.orders.waiting', { number: open.number })}</p>}
+      <Origins order={order} />
       <Notes order={order} />
       {order.versions.length > 1 && (
         <div className="flex flex-wrap gap-2">
@@ -63,6 +64,28 @@ function Content({ order }: { order: Order }) {
       <Receipts order={order} />
       <OrderAnswers order={order} />
     </>
+  )
+}
+
+/** Demandes que cette commande sert, une fois chacune. */
+function Origins({ order }: { order: Order }) {
+  const { t } = useTranslation()
+  const { canHere } = useOrganisation()
+  const rows = order.requests.filter((r, i) => order.requests.findIndex((x) => x.request_id === r.request_id) === i)
+  if (rows.length === 0) return null
+  return (
+    <section className="space-y-2">
+      <CardTitle>{t('purchasing.requests.origins')}</CardTitle>
+      <ul className="space-y-1">
+        {rows.map((r) => (
+          <li key={r.request_id} className="flex flex-wrap items-center gap-2">
+            {canHere('purchase_request.view') ? <Link className="underline" to={`/demandes-achat/${r.request_id}`}>{r.number}</Link> : r.number}
+            <span>{r.department} · {t('purchasing.requests.neededFor', { date: showDates(r.needed_on) })}</span>
+            {r.urgent && <Badge tone="critical">{t('purchasing.requests.urgent')}</Badge>}
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 

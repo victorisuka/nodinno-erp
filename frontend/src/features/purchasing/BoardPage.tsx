@@ -29,6 +29,9 @@ export function BoardPage() {
               </li>
             ))}
           </Block>
+          <Block name="to_order" count={board.to_order} action={canHere('purchase_order.create') && board.to_order > 0 && <LinkButton to="/demandes-a-commander">{t('purchasing.requests.toOrder')}</LinkButton>}>
+            <li className="py-3">{[t('purchasing.board.toOrder', { count: board.to_order }), board.to_order_urgent > 0 && t('purchasing.board.toOrderUrgent', { count: board.to_order_urgent })].filter(Boolean).join(' · ')}</li>
+          </Block>
           <Expected name="to_send" rows={board.to_send} />
           {board.undated.length > 0 && <Expected name="undated" rows={board.undated} />}
         </>

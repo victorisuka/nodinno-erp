@@ -56,6 +56,8 @@ class PurchaseBoardSerializer(serializers.Serializer):
     today = ExpectedOrderSerializer(many=True)
     late = ExpectedOrderSerializer(many=True)
     to_approve = WaitingApprovalSerializer(many=True)
+    to_order = serializers.IntegerField(help_text="Lignes de demandes à commander")
+    to_order_urgent = serializers.IntegerField()
     to_send = ExpectedOrderSerializer(many=True)
     undated = ExpectedOrderSerializer(many=True)
 

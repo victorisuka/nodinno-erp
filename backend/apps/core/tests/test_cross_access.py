@@ -195,6 +195,13 @@ def _buying(kind):
                 return [lists.create(PurchaseTax, name="Taxe", rate=1, recoverable=True).pk]
             if kind == "department":
                 return [lists.departments(tenant.establishment.pk)[0].pk]
+            if kind in ("request", "request_file"):
+                from apps.purchasing.services import requests
+
+                place = lists.departments(tenant.establishment.pk)[0]
+                row = requests.create(department_id=place.pk, **here)
+                paper = requests.attach(row.pk, name="Devis", content=b"%PDF-1.4")
+                return [row.pk if kind == "request" else paper.pk]
             seller = suppliers.create(name="Bralima", **here)
             if kind == "order":
                 return [orders.create(supplier_id=seller.pk, **here).pk]
@@ -932,6 +939,23 @@ CLIENT_ROUTES = {
     "purchasing-tax": (_buying("tax"), {"patch": {"version": 1, "name": "x"}}),
     "purchasing-department-list": (None, {"post": None}),
     "purchasing-department": (_buying("department"), {"patch": {"version": 1, "name": "x"}}),
+    "purchasing-request-setup": (None, {"get": None}),
+    "purchasing-request-to-order": (None, {"get": None}),
+    "purchasing-request-plan": (None, {"post": None}),
+    "purchasing-request-convert": (None, {"post": None}),
+    "purchasing-request-list": (None, {"get": None, "post": None}),
+    "purchasing-request": (
+        _buying("request"),
+        {"get": None, "patch": {"version": 1}, "delete": {}},
+    ),
+    "purchasing-request-submit": (_buying("request"), {"post": {"version": 1}}),
+    "purchasing-request-approve": (_buying("request"), {"post": {"version": 1}}),
+    "purchasing-request-reject": (_buying("request"), {"post": {"version": 1, "reason": "x"}}),
+    "purchasing-request-return": (_buying("request"), {"post": {"version": 1, "reason": "x"}}),
+    "purchasing-request-cancel": (_buying("request"), {"post": {"version": 1, "reason": "x"}}),
+    "purchasing-request-duplicate": (_buying("request"), {"post": {}}),
+    "purchasing-request-file-list": (_buying("request"), {"post": None}),
+    "purchasing-request-file": (_buying("request_file"), {"get": None, "delete": {}}),
     "purchasing-order-setup": (None, {"get": None}),
     "purchasing-order-list": (None, {"get": None, "post": None}),
     "purchasing-order": (

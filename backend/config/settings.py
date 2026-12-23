@@ -293,6 +293,7 @@ SPECTACULAR_SETTINGS = {
         "SupplierAddressKindEnum": "apps.purchasing.models.SupplierAddress.Kind",
         "PurchaseOrderStatusEnum": "apps.purchasing.models.PurchaseOrder.Status",
         "PurchaseVersionStatusEnum": "apps.purchasing.models.PurchaseOrderVersion.Status",
+        "PurchaseRequestStatusEnum": "apps.purchasing.models.PurchaseRequest.Status",
         "PurchaseFeeKindEnum": "apps.purchasing.models.PurchaseOrderFee.Kind",
         "PurchaseSendingKindEnum": "apps.purchasing.models.PurchaseOrderSending.Kind",
         "PurchaseChannelEnum": "apps.purchasing.models.PurchaseOrderSending.Channel",

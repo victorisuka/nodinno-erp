@@ -49,6 +49,20 @@ export const CHANNELS = ['email', 'telephone', 'messagerie', 'main_propre'] as c
 
 export const useOrderSetup = (enabled = true) => useHereQuery<OrderSetup>('purchasing/orders/setup', enabled)
 
+// Demandes des services.
+export type PurchaseRequest = Schemas['PurchaseRequest']
+export type RequestLine = Schemas['RequestLine']
+export type RequestPage = Schemas['RequestPage']
+export type RequestSetup = Schemas['RequestSetup']
+export type RequestItem = Schemas['RequestItem']
+export type ToOrderLine = Schemas['RequestToOrder']
+export type PlannedOrder = Schemas['PlannedOrder']
+export type MadeOrder = Schemas['MadeOrder']
+
+export const REQUEST_STATUSES = ['brouillon', 'soumise', 'validee', 'en_commande', 'satisfaite', 'refusee', 'annulee'] as const
+export const REQUEST_TONES: Record<string, Tone> = { soumise: 'warning', validee: 'good', en_commande: 'info', satisfaite: 'good', refusee: 'critical', annulee: 'critical' }
+export const useRequestSetup = (enabled = true) => useHereQuery<RequestSetup>('purchasing/requests/setup', enabled)
+
 // Réceptions.
 export type Receipt = Schemas['PurchaseReceipt']
 export type ReceiptList = Schemas['ReceiptPage']

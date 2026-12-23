@@ -7199,6 +7199,336 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/purchasing/request-files/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["purchasing_request_files_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["purchasing_request_files_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["purchasing_requests_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["purchasing_requests_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["purchasing_requests_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["purchasing_requests_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["purchasing_requests_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/purchasing/requests/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST : un changement d'état de la demande. */
+        post: operations["purchasing_requests_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST : un changement d'état de la demande. */
+        post: operations["purchasing_requests_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/requests/{id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["purchasing_requests_duplicate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/requests/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["purchasing_requests_files_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/requests/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST : un changement d'état de la demande. */
+        post: operations["purchasing_requests_reject_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/requests/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Renvoi en brouillon : la demande redevient visible de son seul auteur. */
+        post: operations["purchasing_requests_return_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/requests/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST : un changement d'état de la demande. */
+        post: operations["purchasing_requests_submit_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/requests/convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["purchasing_requests_convert_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/requests/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Montre les commandes qui seraient préparées ; n'écrit rien. */
+        post: operations["purchasing_requests_plan_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/requests/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["purchasing_requests_setup_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/requests/to-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Lignes validées qui attendent une commande. */
+        get: operations["purchasing_requests_to_order_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/purchasing/setup": {
         parameters: {
             query?: never;
@@ -12080,6 +12410,8 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             name: string;
+            /** Format: uuid */
+            warehouse_id: string | null;
             status?: components["schemas"]["RecordStatusEnum"];
             version?: number;
         };
@@ -13011,6 +13343,11 @@ export interface components {
          * @enum {string}
          */
         LostItemStatusEnum: "garde" | "restitue" | "jete";
+        MadeOrder: {
+            /** Format: uuid */
+            id: string;
+            supplier: string;
+        };
         Me: {
             /** Format: uuid */
             readonly id: string;
@@ -13704,6 +14041,18 @@ export interface components {
              */
             target_id: string;
         };
+        /** @description Demande d'achat servie par une ligne de la commande. */
+        OrderOrigin: {
+            /** Format: uuid */
+            line_key: string;
+            /** Format: uuid */
+            request_id: string;
+            number: string;
+            department: string;
+            /** Format: date */
+            needed_on: string;
+            urgent: boolean;
+        };
         OrderPage: {
             count: number;
             next: string | null;
@@ -14043,6 +14392,13 @@ export interface components {
             addresses?: components["schemas"]["Address"][];
             version?: number;
         };
+        PatchedDepartmentEdit: {
+            version?: number;
+            name?: string;
+            status?: components["schemas"]["RecordStatusEnum"];
+            /** Format: uuid */
+            warehouse_id?: string | null;
+        };
         PatchedEstablishmentEdit: {
             code?: string;
             name?: string;
@@ -14233,6 +14589,20 @@ export interface components {
             received_on?: string;
             delivery_note?: string;
             lines?: components["schemas"]["ReceiptLineInput"][];
+        };
+        PatchedPurchaseRequestEdit: {
+            /** Format: uuid */
+            warehouse_id?: string | null;
+            /** Format: date */
+            needed_on?: string | null;
+            urgent?: boolean;
+            urgency_reason?: string;
+            note?: string;
+            lines?: components["schemas"]["RequestLineInput"][];
+            /** @description Version de la fiche lue par l'écran */
+            version?: number;
+            /** Format: uuid */
+            department_id?: string;
         };
         PatchedPurchaseTaxEdit: {
             version?: number;
@@ -14728,6 +15098,31 @@ export interface components {
             x: number;
             y: number;
         };
+        PlannedLine: {
+            label: string;
+            unit: string;
+            /** Format: decimal */
+            factor: string;
+            stock_unit?: (components["schemas"]["StockUnitEnum"] | components["schemas"]["NullEnum"]) | null;
+            /**
+             * Format: decimal
+             * @description À commander, en unité d'achat
+             */
+            quantity: string;
+            /**
+             * Format: decimal
+             * @description Demandé, en unité de stock
+             */
+            need: string;
+            /** @description Arrondi au conditionnement du fournisseur */
+            rounded: boolean;
+            readonly requests: string[];
+        };
+        PlannedOrder: {
+            supplier: string;
+            warehouse: string;
+            lines: components["schemas"]["PlannedLine"][];
+        };
         Planning: {
             /** Format: date */
             start: string;
@@ -15179,6 +15574,9 @@ export interface components {
             today: components["schemas"]["ExpectedOrder"][];
             late: components["schemas"]["ExpectedOrder"][];
             to_approve: components["schemas"]["WaitingApproval"][];
+            /** @description Lignes de demandes à commander */
+            to_order: number;
+            to_order_urgent: number;
             to_send: components["schemas"]["ExpectedOrder"][];
             undated: components["schemas"]["ExpectedOrder"][];
         };
@@ -15236,6 +15634,7 @@ export interface components {
             readonly chasable: boolean;
             readonly received: components["schemas"]["PurchaseProgressEnum"];
             readonly receipts: components["schemas"]["OrderReceipt"][];
+            readonly requests: components["schemas"]["OrderOrigin"][];
             readonly versions: components["schemas"]["OrderVersion"][];
             readonly alerts: components["schemas"]["OrderAlert"][];
             readonly changes: components["schemas"]["OrderChange"][];
@@ -15367,6 +15766,64 @@ export interface components {
             suppliers: components["schemas"]["SupplierPerformance"][];
             approvals: components["schemas"]["ApprovalReport"];
         };
+        PurchaseRequest: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["PurchaseRequestStatusEnum"];
+            /** Format: uuid */
+            department_id: string;
+            department: string;
+            /** Format: uuid */
+            warehouse_id: string | null;
+            /** @default  */
+            warehouse: string;
+            /** Format: date */
+            needed_on: string | null;
+            urgent: boolean;
+            urgency_reason: string;
+            note: string;
+            currency: string;
+            readonly requested_by: string;
+            readonly decided_by: string;
+            /** Format: date-time */
+            submitted_at: string | null;
+            /** Format: date-time */
+            decided_at: string | null;
+            reason: string;
+            version: number;
+            readonly priced: boolean;
+            readonly estimate: string | null;
+            readonly mine: boolean;
+            readonly can_answer: boolean;
+            readonly cancellable: boolean;
+            /** @description Vide si la personne ne peut les ouvrir */
+            readonly files: components["schemas"]["RequestFile"][];
+            readonly lines: components["schemas"]["RequestLine"][];
+        };
+        PurchaseRequestInput: {
+            /** Format: uuid */
+            warehouse_id?: string | null;
+            /** Format: date */
+            needed_on?: string | null;
+            urgent?: boolean;
+            urgency_reason?: string;
+            note?: string;
+            lines?: components["schemas"]["RequestLineInput"][];
+            /** Format: uuid */
+            department_id: string;
+        };
+        /**
+         * @description * `brouillon` - Draft
+         *     * `soumise` - Submitted
+         *     * `validee` - Approved
+         *     * `en_commande` - Ordered
+         *     * `satisfaite` - Satisfied
+         *     * `refusee` - Refused
+         *     * `annulee` - Cancelled
+         * @enum {string}
+         */
+        PurchaseRequestStatusEnum: "brouillon" | "soumise" | "validee" | "en_commande" | "satisfaite" | "refusee" | "annulee";
         /**
          * @description * `commande` - Order
          *     * `annulation` - Cancellation
@@ -15997,12 +16454,179 @@ export interface components {
             id: string;
             name: string;
         };
+        RequestApproveInput: {
+            /** @description Version de la fiche lue par l'écran */
+            version: number;
+            /** @description Lignes réduites ; zéro retire la ligne */
+            lines?: components["schemas"]["RequestGrantInput"][];
+        };
+        RequestConvertInput: {
+            lines: components["schemas"]["RequestPickInput"][];
+        };
         /**
          * @description * `a_nettoyer` - Clean
          *     * `ne_pas_deranger` - Do Not Disturb
          * @enum {string}
          */
         RequestEnum: "a_nettoyer" | "ne_pas_deranger";
+        RequestFile: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        RequestFileInput: {
+            name: string;
+            /** Format: uri */
+            file: string;
+        };
+        RequestGrantInput: {
+            /** Format: uuid */
+            id: string;
+            /** Format: decimal */
+            quantity: string;
+        };
+        RequestItem: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            unit: components["schemas"]["StockUnitEnum"];
+            purchase_unit: string;
+            /** Format: decimal */
+            purchase_factor: string | null;
+            /** Format: decimal */
+            alert_threshold: string | null;
+            /** Format: decimal */
+            total: string;
+            /** @description Sous le seuil, tous dépôts confondus */
+            low: boolean;
+            /**
+             * Format: decimal
+             * @description Déjà commandé et pas encore reçu
+             */
+            incoming: string;
+            lead_time_days: number | null;
+            /** @description Quantité par dépôt */
+            readonly stock: {
+                [key: string]: string;
+            };
+        };
+        /** @description `context["priced"]` : la personne voit les prix ; `priced` : les champs à cacher sinon. */
+        RequestLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            stock_item_id: string | null;
+            label: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            approved_quantity: string | null;
+            unit: string;
+            /** Format: decimal */
+            factor: string;
+            stock_unit?: (components["schemas"]["StockUnitEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** Format: decimal */
+            estimated_price: string | null;
+            readonly ordered: string;
+            readonly received: string;
+            readonly dropped: string;
+            readonly orders: components["schemas"]["RequestOrder"][];
+            readonly stock: string | null;
+            readonly threshold: string | null;
+            readonly incoming: string | null;
+            readonly short_notice: boolean;
+        };
+        RequestLineInput: {
+            /** Format: uuid */
+            stock_item_id?: string | null;
+            label?: string;
+            /** Format: decimal */
+            quantity: string;
+            unit?: string;
+            /** @description Quantité en unité d'achat de l'article, sinon en unité de stock */
+            by_purchase_unit?: boolean;
+            /**
+             * Format: decimal
+             * @description Vide : le dernier prix payé. Ignoré sans le droit de voir les prix
+             */
+            estimated_price?: string | null;
+        };
+        /** @description Commande qui sert une ligne : le demandeur suit sa ligne jusqu'à la réception. */
+        RequestOrder: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["PurchaseOrderStatusEnum"];
+            /** Format: date */
+            promised_on: string | null;
+        };
+        RequestPage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["RequestRow"][];
+        };
+        RequestPickInput: {
+            /** Format: uuid */
+            line_id: string;
+            /**
+             * Format: uuid
+             * @description Vide : le fournisseur préféré de l'article
+             */
+            supplier_id?: string | null;
+            /**
+             * Format: decimal
+             * @description En unité demandée ; vide : tout le reste
+             */
+            quantity?: string | null;
+        };
+        RequestRow: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["PurchaseRequestStatusEnum"];
+            department: string;
+            readonly requested_by: string;
+            /** Format: date */
+            needed_on: string | null;
+            urgent: boolean;
+            /** @description Libellés des lignes */
+            readonly lines: string[];
+            /** Format: date-time */
+            created_at: string;
+        };
+        RequestSeller: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            is_preferred: boolean;
+        };
+        RequestSetup: {
+            departments: components["schemas"]["Department"][];
+            warehouses: components["schemas"]["DeliveryPlace"][];
+            items: components["schemas"]["RequestItem"][];
+            currency: string;
+            priced: boolean;
+        };
+        RequestToOrder: {
+            /** Format: uuid */
+            line_id: string;
+            /** Format: uuid */
+            request_id: string;
+            number: string;
+            department: string;
+            /** Format: date */
+            needed_on: string;
+            urgent: boolean;
+            label: string;
+            readonly stocked: boolean;
+            /** @description Reste à commander, en unité demandée */
+            readonly left: string;
+            unit: string;
+            stock_unit?: (components["schemas"]["StockUnitEnum"] | components["schemas"]["NullEnum"]) | null;
+            sellers: components["schemas"]["RequestSeller"][];
+        };
         Reservation: {
             /** Format: uuid */
             readonly id: string;
@@ -27838,9 +28462,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedSupplierCategoryEdit"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedSupplierCategoryEdit"];
-                "multipart/form-data": components["schemas"]["PatchedSupplierCategoryEdit"];
+                "application/json": components["schemas"]["PatchedDepartmentEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedDepartmentEdit"];
+                "multipart/form-data": components["schemas"]["PatchedDepartmentEdit"];
             };
         };
         responses: {
@@ -28830,6 +29454,487 @@ export interface operations {
                 };
                 content: {
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
+    purchasing_request_files_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    purchasing_request_files_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    purchasing_requests_list: {
+        parameters: {
+            query?: {
+                department?: string;
+                mine?: boolean;
+                page?: number;
+                q?: string;
+                status?: "annulee" | "brouillon" | "en_commande" | "refusee" | "satisfaite" | "soumise" | "validee";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestPage"];
+                };
+            };
+        };
+    };
+    purchasing_requests_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseRequestInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PurchaseRequestInput"];
+                "multipart/form-data": components["schemas"]["PurchaseRequestInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequest"];
+                };
+            };
+        };
+    };
+    purchasing_requests_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequest"];
+                };
+            };
+        };
+    };
+    purchasing_requests_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    purchasing_requests_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPurchaseRequestEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPurchaseRequestEdit"];
+                "multipart/form-data": components["schemas"]["PatchedPurchaseRequestEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequest"];
+                };
+            };
+        };
+    };
+    purchasing_requests_approve_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestApproveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RequestApproveInput"];
+                "multipart/form-data": components["schemas"]["RequestApproveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequest"];
+                };
+            };
+        };
+    };
+    purchasing_requests_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderReasonInput"];
+                "multipart/form-data": components["schemas"]["OrderReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequest"];
+                };
+            };
+        };
+    };
+    purchasing_requests_duplicate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequest"];
+                };
+            };
+        };
+    };
+    purchasing_requests_files_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["RequestFileInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequest"];
+                };
+            };
+        };
+    };
+    purchasing_requests_reject_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderReasonInput"];
+                "multipart/form-data": components["schemas"]["OrderReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequest"];
+                };
+            };
+        };
+    };
+    purchasing_requests_return_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderReasonInput"];
+                "multipart/form-data": components["schemas"]["OrderReasonInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    purchasing_requests_submit_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PurchaseVersionInput"];
+                "multipart/form-data": components["schemas"]["PurchaseVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequest"];
+                };
+            };
+        };
+    };
+    purchasing_requests_convert_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestConvertInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RequestConvertInput"];
+                "multipart/form-data": components["schemas"]["RequestConvertInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MadeOrder"][];
+                };
+            };
+        };
+    };
+    purchasing_requests_plan_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestConvertInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RequestConvertInput"];
+                "multipart/form-data": components["schemas"]["RequestConvertInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannedOrder"][];
+                };
+            };
+        };
+    };
+    purchasing_requests_setup_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestSetup"];
+                };
+            };
+        };
+    };
+    purchasing_requests_to_order_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestToOrder"][];
                 };
             };
         };

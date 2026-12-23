@@ -546,7 +546,9 @@ def test_a_reversed_receipt_leaves_the_price_history(alpha):
 
     def last():
         order = ordered(alpha, line(alpha.rice, 1, 10))
-        return order_facts.last_paid(order, orders.open_of(order), [alpha.rice.pk])[alpha.rice.pk]
+        return order_facts.last_paid(order.establishment_id, [alpha.rice.pk], but=order)[
+            alpha.rice.pk
+        ]
 
     assert last().price == D("1.2")
     undo(second_)

@@ -37,6 +37,7 @@ from .services import (
     orders,
     progress,
     receipts,
+    requests,
 )
 from .views import (
     MONEY,
@@ -100,9 +101,16 @@ class PurchaseTaxView(PurchasingView):
 
 
 class DepartmentSerializer(serializers.ModelSerializer):
+    # Dépôt proposé pour ses demandes d'achat.
+    warehouse_id = serializers.UUIDField(allow_null=True)
+
     class Meta:
         model = Department
-        fields = ["id", "name", "status", "version"]
+        fields = ["id", "name", "warehouse_id", "status", "version"]
+
+
+class DepartmentEdit(SupplierCategoryEdit):
+    warehouse_id = serializers.UUIDField(required=False, allow_null=True)
 
 
 @headers
@@ -120,10 +128,12 @@ class DepartmentListView(PurchasingView):
 class DepartmentView(PurchasingView):
     required = {"PATCH": "purchase_config.manage"}
 
-    @extend_schema(request=SupplierCategoryEdit, responses=DepartmentSerializer)
+    @extend_schema(request=DepartmentEdit, responses=DepartmentSerializer)
     def patch(self, request, pk):
         Department.objects.get(pk=pk, establishment_id=self.establishment_id)
-        data = valid(SupplierCategoryEdit, request)
+        data = valid(DepartmentEdit, request)
+        if data.get("warehouse_id"):
+            warehouses.known(self.establishment_id, data["warehouse_id"])
         row = lists.update(Department, pk, expected_version=data.pop("version"), **data)
         return Response(DepartmentSerializer(row).data)
 
@@ -431,6 +441,17 @@ class OrderReceiptSerializer(serializers.Serializer):
     received_on = serializers.DateField()
 
 
+class OrderOriginSerializer(serializers.Serializer):
+    """Demande d'achat servie par une ligne de la commande."""
+
+    line_key = serializers.UUIDField()
+    request_id = serializers.UUIDField()
+    number = serializers.CharField()
+    department = serializers.CharField()
+    needed_on = serializers.DateField()
+    urgent = serializers.BooleanField()
+
+
 class DirectPaymentSerializer(serializers.Serializer):
     register = serializers.CharField()
     returned = serializers.BooleanField(help_text="L'argent est revenu dans la caisse")
@@ -463,6 +484,7 @@ class PurchaseOrderSerializer(serializers.Serializer):
     chasable = serializers.SerializerMethodField()
     received = serializers.SerializerMethodField()
     receipts = serializers.SerializerMethodField()
+    requests = serializers.SerializerMethodField()
     versions = serializers.SerializerMethodField()
     alerts = serializers.SerializerMethodField()
     changes = serializers.SerializerMethodField()
@@ -489,6 +511,10 @@ class PurchaseOrderSerializer(serializers.Serializer):
     def get_receipts(self, order):
         rows = order.receipts.order_by("received_on", "created_at")
         return OrderReceiptSerializer(rows, many=True).data
+
+    @extend_schema_field(OrderOriginSerializer(many=True))
+    def get_requests(self, order):
+        return OrderOriginSerializer(requests.origins(order), many=True).data
 
     def get_chasable(self, order) -> bool:
         return order.status == PurchaseOrder.Status.SENT and follow.overdue(order)

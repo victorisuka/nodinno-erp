@@ -59,20 +59,20 @@ class Paid:
     supplier: str
 
 
-def last_paid(order, version, item_ids) -> dict:
-    """{article: `Paid`} avant cette version, tous fournisseurs : le prix de la dernière
-    réception ; à défaut, celui de la dernière commande accordée."""
-    before = version.submitted_at or timezone.now()
+def last_paid(establishment_id, item_ids, *, before=None, but=None) -> dict:
+    """{article: `Paid`} avant ce moment, tous fournisseurs, sans la commande `but` : le prix de
+    la dernière réception ; à défaut, celui de la dernière commande accordée."""
+    before = before or timezone.now()
     asked = (
         PurchaseOrderLine.objects.filter(
             stock_item_id__in=item_ids,
             unit_price__isnull=False,
             version__status=Content.CURRENT,
-            version__order__establishment_id=order.establishment_id,
+            version__order__establishment_id=establishment_id,
             version__order__status__in=(*PurchaseOrder.LIVE, PurchaseOrder.Status.CLOSED),
             version__approved_at__lt=before,
         )
-        .exclude(version__order=order)
+        .exclude(version__order=but)
         .select_related("version__order__supplier")
         .order_by("stock_item_id", "-version__approved_at")
         .distinct("stock_item_id")
@@ -83,10 +83,10 @@ def last_paid(order, version, item_ids) -> dict:
             stock_item_id__in=item_ids,
             accepted__gt=0,
             receipt__status=PurchaseReceipt.Status.VALIDATED,
-            receipt__establishment_id=order.establishment_id,
+            receipt__establishment_id=establishment_id,
             receipt__validated_at__lt=before,
         )
-        .exclude(receipt__order=order)
+        .exclude(receipt__order=but)
         .select_related("receipt__order__supplier")
         .order_by("stock_item_id", "-receipt__validated_at")
         .distinct("stock_item_id")
@@ -100,7 +100,7 @@ def last_paid(order, version, item_ids) -> dict:
     return found
 
 
-def _in_currency(amount, source, target) -> Decimal | None:
+def in_currency(amount, source, target) -> Decimal | None:
     """Sans taux, pas de comparaison : elle se tait plutôt que de se tromper."""
     try:
         return amount * money.rate(source, target)
@@ -112,7 +112,7 @@ def _increase(order, line, past) -> Decimal | None:
     """Hausse en pour cent sur le dernier achat, par unité de stock."""
     if past is None or line.unit_price is None:
         return None
-    old = _in_currency(past.price, past.currency, order.currency)
+    old = in_currency(past.price, past.currency, order.currency)
     if not old:
         return None
     return ((_net(line) - old) / old * HUNDRED).quantize(Decimal("0.1"))
@@ -146,7 +146,7 @@ def split(order, version) -> dict | None:
     moment = version.submitted_at or timezone.now()
     amount = version.base_total
     if amount is None:
-        amount = _in_currency(version.total, order.currency, main)
+        amount = in_currency(version.total, order.currency, main)
     others = PurchaseOrderVersion.objects.filter(
         order__establishment_id=order.establishment_id,
         order__supplier_id=order.supplier_id,
@@ -186,7 +186,7 @@ def of(order, version) -> dict:
     lines = list(version.lines.all())
     ids = {line.stock_item_id for line in lines if line.stock_item_id}
     present, expected = stock(ids), incoming(ids, but=order)
-    past = last_paid(order, version, ids)
+    past = last_paid(order.establishment_id, ids, before=version.submitted_at, but=order)
     known = {
         row.stock_item_id: row
         for row in SupplierItem.objects.filter(supplier_id=order.supplier_id, stock_item__in=ids)
