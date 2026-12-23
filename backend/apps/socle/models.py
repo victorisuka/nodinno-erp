@@ -392,6 +392,8 @@ class Invoice(TenantModel):
     # Objet d'origine (séjour, addition, devis) : facturé une seule fois (RG-FAC-12).
     origin_type = models.CharField(max_length=40, blank=True)
     origin_id = models.CharField(max_length=64, blank=True)
+    # Papier déjà remis au client avant l'émission, par exemple un reçu provisoire hors ligne.
+    receipt_reference = models.CharField(max_length=60, blank=True, default="", db_default="")
     original_invoice = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )

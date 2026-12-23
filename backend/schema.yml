@@ -11392,6 +11392,160 @@ paths:
                 items:
                   $ref: '#/components/schemas/PosStay'
           description: ''
+  /api/v1/pos/sync/bootstrap:
+    get:
+      operationId: pos_sync_bootstrap_retrieve
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Terminal-Key
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bootstrap'
+          description: ''
+  /api/v1/pos/sync/conflicts:
+    get:
+      operationId: pos_sync_conflicts_list
+      description: |-
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Conflict'
+          description: ''
+  /api/v1/pos/sync/conflicts/{id}/resolve:
+    post:
+      operationId: pos_sync_conflicts_resolve_create
+      description: |-
+        Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+        ses droits, réduits à la salle, et son nom dans le journal (8.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConflictResolveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConflictResolveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConflictResolveInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conflict'
+          description: ''
+  /api/v1/pos/sync/operations:
+    post:
+      operationId: pos_sync_operations_create
+      description: La personne de chaque geste est vérifiée ici ; le terminal suffit
+        pour envoyer.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Terminal-Key
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OperationsInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OperationsInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OperationsInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OperationResult'
+          description: ''
   /api/v1/pos/table-reservations:
     get:
       operationId: pos_table_reservations_list
@@ -11899,6 +12053,17 @@ paths:
         required: true
       tags:
       - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TerminalRevokeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TerminalRevokeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TerminalRevokeInput'
       security:
       - cookieAuth: []
       responses:
@@ -17718,6 +17883,16 @@ components:
           type: string
           default: ''
           maxLength: 60
+    ActionEnum:
+      enum:
+      - acquitter
+      - rejouer
+      - ecarter
+      type: string
+      description: |-
+        * `acquitter` - acquitter
+        * `rejouer` - rejouer
+        * `ecarter` - ecarter
     ActivateInput:
       type: object
       properties:
@@ -19232,6 +19407,45 @@ components:
         * `agence` - Agency
         * `societe` - Company
         * `plateforme` - Platform
+    Bootstrap:
+      type: object
+      description: 'Ce que l''appareil garde pour travailler sans réseau : aucun client
+        (14.5).'
+      properties:
+        person_id:
+          type: string
+          format: uuid
+        person_name:
+          type: string
+        terminal_name:
+          type: string
+        reference_prefix:
+          type: string
+        max_hours:
+          type: integer
+        currency:
+          type: string
+        prices_include_tax:
+          type: boolean
+        service:
+          $ref: '#/components/schemas/Service'
+        menu:
+          $ref: '#/components/schemas/SaleMenu'
+        cash:
+          allOf:
+          - $ref: '#/components/schemas/OfflineDrawer'
+          nullable: true
+      required:
+      - cash
+      - currency
+      - max_hours
+      - menu
+      - person_id
+      - person_name
+      - prices_include_tax
+      - reference_prefix
+      - service
+      - terminal_name
     Calculation:
       type: object
       properties:
@@ -20398,6 +20612,80 @@ components:
       - default_language
       - default_prices
       - rows
+    Conflict:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/SyncOperationKindEnum'
+        status:
+          $ref: '#/components/schemas/SyncOperationStatusEnum'
+        terminal_name:
+          type: string
+        author_name:
+          type: string
+          readOnly: true
+        entered_at:
+          type: string
+          format: date-time
+        received_at:
+          type: string
+          format: date-time
+        order_ref:
+          type: string
+          maxLength: 100
+        order_id:
+          type: string
+          format: uuid
+          nullable: true
+        order_number:
+          type: integer
+          nullable: true
+          readOnly: true
+        place:
+          type: string
+          readOnly: true
+        summary:
+          type: string
+          readOnly: true
+        refusal_code:
+          type: string
+          maxLength: 60
+        refusal_message:
+          type: string
+          maxLength: 300
+        notices:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notice'
+      required:
+      - author_name
+      - entered_at
+      - id
+      - kind
+      - notices
+      - order_id
+      - order_number
+      - order_ref
+      - place
+      - received_at
+      - status
+      - summary
+      - terminal_name
+    ConflictResolveInput:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/ActionEnum'
+        reason:
+          type: string
+          default: ''
+          maxLength: 300
+      required:
+      - action
     ConnectInput:
       type: object
       properties:
@@ -23644,6 +23932,36 @@ components:
       - id
       - number
       - penalty
+    Notice:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/NoticeKindEnum'
+        detail:
+          type: string
+      required:
+      - detail
+      - kind
+    NoticeKindEnum:
+      enum:
+      - table_occupee
+      - table_archivee
+      - article_epuise
+      - article_archive
+      - prix_different
+      - en_retard
+      - compte_suspendu
+      - encaissement_interdit
+      type: string
+      description: |-
+        * `table_occupee` - table_occupee
+        * `table_archivee` - table_archivee
+        * `article_epuise` - article_epuise
+        * `article_archive` - article_archive
+        * `prix_different` - prix_different
+        * `en_retard` - en_retard
+        * `compte_suspendu` - compte_suspendu
+        * `encaissement_interdit` - encaissement_interdit
     Notification:
       type: object
       properties:
@@ -23750,6 +24068,49 @@ components:
           minimum: 1
       required:
       - version
+    OfflineDrawer:
+      type: object
+      properties:
+        session_id:
+          type: string
+          format: uuid
+        register_name:
+          type: string
+        change_currencies:
+          type: array
+          items:
+            type: string
+        methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/OfflineMethod'
+      required:
+      - change_currencies
+      - methods
+      - register_name
+      - session_id
+    OfflineMethod:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        currency:
+          type: string
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,10})?$
+        decimals:
+          type: integer
+      required:
+      - currency
+      - decimals
+      - id
+      - name
+      - rate
     OpenFolioInput:
       type: object
       properties:
@@ -23837,6 +24198,78 @@ components:
       - kind
       - reason
       - reference
+    OperationInput:
+      type: object
+      properties:
+        operation_id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/SyncOperationKindEnum'
+        user_id:
+          type: string
+          format: uuid
+        entered_at:
+          type: string
+          format: date-time
+        order_ref:
+          type: string
+          maxLength: 100
+        payload:
+          type: object
+          additionalProperties: {}
+      required:
+      - entered_at
+      - kind
+      - operation_id
+      - order_ref
+      - payload
+      - user_id
+    OperationResult:
+      type: object
+      properties:
+        operation_id:
+          type: string
+          format: uuid
+        order_ref:
+          type: string
+          maxLength: 100
+        order_id:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          $ref: '#/components/schemas/SyncOperationStatusEnum'
+        refusal_message:
+          type: string
+          maxLength: 300
+        invoice_number:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - invoice_number
+      - operation_id
+      - order_id
+      - order_ref
+      - status
+    OperationsInput:
+      type: object
+      properties:
+        sent_at:
+          type: string
+          format: date-time
+        remaining:
+          type: integer
+          minimum: 0
+        operations:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperationInput'
+      required:
+      - operations
+      - remaining
+      - sent_at
     Option:
       type: object
       properties:
@@ -27107,6 +27540,8 @@ components:
           type: string
           format: date-time
           nullable: true
+        offline:
+          type: boolean
         moved_from:
           type: string
           maxLength: 60
@@ -30812,6 +31247,30 @@ components:
       description: |-
         * `lecture` - lecture
         * `ecriture` - ecriture
+    SyncOperationKindEnum:
+      enum:
+      - ouvrir
+      - ligne
+      - menu
+      - envoyer
+      - encaisser
+      type: string
+      description: |-
+        * `ouvrir` - Open
+        * `ligne` - Line
+        * `menu` - Menu
+        * `envoyer` - Send
+        * `encaisser` - Settle
+    SyncOperationStatusEnum:
+      enum:
+      - appliquee
+      - bloquee
+      - ecartee
+      type: string
+      description: |-
+        * `appliquee` - Applied
+        * `bloquee` - Blocked
+        * `ecartee` - Discarded
     TableReservation:
       type: object
       properties:
@@ -31455,6 +31914,10 @@ components:
           type: string
           format: date-time
           nullable: true
+        pending_operations:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
         version:
           type: integer
           maximum: 2147483647
@@ -31508,6 +31971,13 @@ components:
       required:
       - key
       - terminal
+    TerminalRevokeInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          default: ''
+          maxLength: 300
     TerminalServers:
       type: object
       properties:

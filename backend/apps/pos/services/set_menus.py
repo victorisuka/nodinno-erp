@@ -52,6 +52,19 @@ def _picked(item, choices) -> list[tuple]:
     return result
 
 
+def _kept(order, choices) -> list[tuple]:
+    """(étape, supplément, plat, saisie) d'un menu vendu hors ligne, tel que le terminal l'a vu."""
+    found = {str(d.pk): d for d in menu.items().filter(establishment_id=order.establishment_id)}
+    result = []
+    for row in choices:
+        dish = found.get(str(row["item_id"]))
+        if dish is None:
+            raise Refused("Article inconnu.", code="ARTICLE_INCONNU")
+        supplement = orders.kept_price(row["supplement"], order.currency)
+        result.append((row["course"], supplement, dish, row))
+    return result
+
+
 def _check_dish(dish, order, state, quantity) -> None:
     """Le menu décide où et quand ses plats se servent : seul compte ce qui reste à servir."""
     found = [b for b in state.blockers(dish) if b in ("archive", "epuise")]
@@ -65,8 +78,14 @@ def _check_dish(dish, order, state, quantity) -> None:
         raise Refused(f"Il ne reste que {left} {dish.name}.", code="ARTICLE_EPUISE")
 
 
-def add(order_id, *, actor, operation_id, item_id, choices, quantity=1, guest=None) -> Order:
-    """`choices` : [{"step_id", "item_id", "option_ids", "note", "allergy"}], un par étape."""
+def add(
+    order_id, *, actor, operation_id, item_id, choices, quantity=1, guest=None, kept=None
+) -> Order:
+    """`choices` : [{"step_id", "item_id", "option_ids", "note", "allergy"}], un par étape.
+
+    `kept` : vendu hors ligne, le prix du menu sur le terminal. Chaque choix porte alors aussi
+    `course`, `supplement` et `options` ({id: prix}) : la composition a pu changer depuis (9.3).
+    """
     with transaction.atomic():
         order = orders.locked(order_id, actor)
         if orders.already_received(order, operation_id):
@@ -79,11 +98,18 @@ def add(order_id, *, actor, operation_id, item_id, choices, quantity=1, guest=No
             raise Refused("Menu inconnu.", code="ARTICLE_INCONNU")
         orders._guest(order, guest)
         orders._quantity(quantity)
-        orders._check_sale(item, order.outlet, quantity)
-        picked = _picked(item, choices)
+        if kept is None:
+            orders._check_sale(item, order.outlet, quantity)
+            picked = [
+                (step.course, choice.supplement, menu.items().get(pk=choice.item_id), row)
+                for step, choice, row in _picked(item, choices)
+            ]
+            price = menu.price_at(item, order.outlet_id, local_now(order.establishment_id))
+        else:
+            picked = _kept(order, choices)
+            price = orders.kept_price(kept, order.currency)
         state = menu.SaleState(order.establishment_id, order.outlet_id)
-        price = menu.price_at(item, order.outlet_id, local_now(order.establishment_id))
-        parts = shares(price, [choice.item.price or 0 for _, choice, _ in picked], order.currency)
+        parts = shares(price, [dish.price or 0 for _, _, dish, _ in picked], order.currency)
         sold = OrderMenu.objects.create(
             order=order,
             item=item,
@@ -92,10 +118,12 @@ def add(order_id, *, actor, operation_id, item_id, choices, quantity=1, guest=No
             quantity=quantity,
             created_by_id=actor.user_id,
         )
-        for (step, choice, row), part in zip(picked, parts, strict=True):
-            dish = menu.items().get(pk=choice.item_id)
-            _check_dish(dish, order, state, quantity)
-            chosen = orders._chosen(dish, row.get("option_ids") or ())
+        for (course, supplement, dish, row), part in zip(picked, parts, strict=True):
+            if kept is None:
+                _check_dish(dish, order, state, quantity)
+                chosen = orders._chosen(dish, row.get("option_ids") or ())
+            else:
+                chosen = orders.kept_options(dish, row["options"])
             family = orders.sales_family(order, dish)
             line = OrderLine.objects.create(
                 order=order,
@@ -103,12 +131,12 @@ def add(order_id, *, actor, operation_id, item_id, choices, quantity=1, guest=No
                 item=dish,
                 name=dish.name,
                 short_name=dish.short_name,
-                unit_price=part + choice.supplement,
+                unit_price=part + supplement,
                 sales_family=family,
                 taxes=orders._taxes(order, family),
                 quantity=quantity,
                 guest=guest,
-                course=step.course,
+                course=course,
                 note=(row.get("note") or "").strip(),
                 allergy=(row.get("allergy") or "").strip(),
                 created_by_id=actor.user_id,

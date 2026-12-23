@@ -35,7 +35,7 @@ from ..models import (
     TableReservation,
 )
 from . import menu
-from .clock import local_now, today, upcoming, zone
+from .clock import local_now, now, offline, today, upcoming, zone
 
 logger = logging.getLogger(__name__)
 Status, Mode = Order.Status, Order.Mode
@@ -208,8 +208,8 @@ def held_open(session) -> CashSession:
 
 
 def _table(outlet, table_id, share) -> Table:
-    table = Table.objects.filter(pk=table_id, outlet=outlet, status=RecordStatus.ACTIVE).first()
-    if table is None:
+    table = Table.objects.filter(pk=table_id, outlet=outlet).first()
+    if table is None or (table.status != RecordStatus.ACTIVE and not offline()):
         raise Refused("Table inconnue dans ce point de vente.", code="TABLE_INCONNUE")
     if not share and table.orders.filter(status=Status.OPEN).exists():
         raise Refused(
@@ -251,7 +251,7 @@ def open_order(
         if existing:
             _allow(existing, actor)
             return existing
-        if outlet.status != RecordStatus.ACTIVE:
+        if outlet.status != RecordStatus.ACTIVE and not offline():
             raise Refused("Ce point de vente est archivé.", code="POINT_DE_VENTE_ARCHIVE")
         session = held_open(chosen_session(outlet, actor.user_id, session_id))
         table = _table(outlet, table_id, share) if table_id else None
@@ -278,7 +278,7 @@ def open_order(
             **contact,
             currency=Establishment.objects.get(pk=establishment_id).main_currency,
             prices_include_tax=parameters.get("pos.prices_include_tax", establishment_id),
-            opened_at=timezone.now(),
+            opened_at=now(),
             idempotency_key=key,
         )
         audit.record(
@@ -415,6 +415,27 @@ def _check_sale(item, outlet, quantity) -> None:
     _, left = state.availability(item)
     if left is not None and quantity > left:
         raise Refused(f"Il ne reste que {left} {item.name}.", code="ARTICLE_EPUISE")
+
+
+def kept_options(item, prices) -> list[Option]:
+    """Choix d'une saisie hors ligne, au prix du terminal, même retirés de la carte depuis (9.3)."""
+    prices = {str(pk): Decimal(price) for pk, price in prices.items()}
+    rows = Option.objects.select_related("group").filter(
+        pk__in=prices, group__establishment_id=item.establishment_id
+    )
+    found = sorted(rows, key=lambda o: (o.group.name, o.position))
+    if len(found) != len(prices):
+        raise Refused(f"Un choix n'est pas proposé pour {item.name}.", code="OPTION_INCONNUE")
+    for option in found:
+        option.price = prices[str(option.pk)]
+    return found
+
+
+def kept_price(price, currency) -> Decimal:
+    amount = Decimal(price)
+    if amount < 0 or money.quantize(amount, currency) != amount:
+        raise Refused("Prix invalide pour cette devise.", code="PRIX_INVALIDE")
+    return amount
 
 
 def _chosen(item, option_ids) -> list[Option]:
@@ -559,8 +580,13 @@ def add_line(
     course="",
     note="",
     allergy="",
+    kept=None,
 ) -> Order:
-    """Ajouter n'écrase rien : aucune version n'est demandée, l'identifiant évite le doublon."""
+    """Ajouter n'écrase rien : aucune version n'est demandée, l'identifiant évite le doublon.
+
+    `kept` : vendu hors ligne, {"unit_price", "options": {id: prix}}. La vente est faite : elle
+    garde le prix du terminal, et rien de ce qui manque aujourd'hui ne la refuse (9.3).
+    """
     with transaction.atomic():
         order = locked(order_id, actor)
         if already_received(order, operation_id):
@@ -571,11 +597,13 @@ def add_line(
         if item.is_menu:
             raise Refused(f"Composez {item.name}, étape par étape.", code="MENU_A_COMPOSER")
         _guest(order, guest)
-        chosen = _chosen(item, option_ids)
+        chosen = kept_options(item, kept["options"]) if kept else _chosen(item, option_ids)
         family = sales_family(order, item)
         values = {
             "name": item.name,
-            "unit_price": _price(item, unit_price, order, actor),
+            "unit_price": kept_price(kept["unit_price"], order.currency)
+            if kept
+            else _price(item, unit_price, order, actor),
             "sales_family": family,
             "taxes": _taxes(order, family),
             "guest": guest,
@@ -585,7 +613,8 @@ def add_line(
         }
         entered = order.lines.filter(item=item, status=OrderLine.Status.ENTERED)
         already = entered.aggregate(n=Sum("quantity"))["n"] or 0
-        _check_sale(item, order.outlet, already + quantity)
+        if not kept:
+            _check_sale(item, order.outlet, already + quantity)
         line = _same(order, item, actor, values, chosen)
         if line:
             line.quantity += quantity

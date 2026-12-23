@@ -196,6 +196,25 @@
   padding: 0.75rem 1.25rem;
 }
 
+/* Reçu provisoire ou bon : le panneau s'imprime, l'écran derrière non. */
+@media print {
+  body:has(.print-alone) > :not(:has(.print-alone)),
+  :has(> [role='dialog'] > .print-alone) > :not([role='dialog']),
+  [role='dialog']:has(.print-alone) > :not(.print-alone) {
+    display: none;
+  }
+  :has(> [role='dialog'] > .print-alone),
+  [role='dialog']:has(.print-alone) {
+    position: static;
+    display: block;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    box-shadow: none;
+  }
+}
+
 @media print {
   body {
     background: white;

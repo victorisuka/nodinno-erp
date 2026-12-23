@@ -251,6 +251,8 @@ SPECTACULAR_SETTINGS = {
         "ReservationStatusEnum": "apps.pms.models.Reservation.Status",
         "ChargeKindEnum": "apps.pms.models.Charge.Kind",
         "ChargeOriginEnum": "apps.pms.models.Charge.Origin",
+        "SyncOperationKindEnum": "apps.pos.models.SyncOperation.Kind",
+        "SyncOperationStatusEnum": "apps.pos.models.SyncOperation.Status",
         "LineDiscountKindEnum": "apps.pos.models.LineDiscount.Kind",
         "RoomChargesModeEnum": "apps.pms.models.Stay.RoomCharges",
         "FolioStatusEnum": "apps.pms.models.Folio.Status",

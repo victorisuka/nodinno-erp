@@ -5217,6 +5217,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/sync/bootstrap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        get: operations["pos_sync_bootstrap_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/sync/conflicts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+         *     ses droits, réduits à la salle, et son nom dans le journal (8.5).
+         */
+        get: operations["pos_sync_conflicts_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/sync/conflicts/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+         *     ses droits, réduits à la salle, et son nom dans le journal (8.5).
+         */
+        post: operations["pos_sync_conflicts_resolve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/sync/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description La personne de chaque geste est vérifiée ici ; le terminal suffit pour envoyer. */
+        post: operations["pos_sync_operations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/table-reservations": {
         parameters: {
             query?: never;
@@ -8144,6 +8218,13 @@ export interface components {
             /** @default  */
             moved_from: string;
         };
+        /**
+         * @description * `acquitter` - acquitter
+         *     * `rejouer` - rejouer
+         *     * `ecarter` - ecarter
+         * @enum {string}
+         */
+        ActionEnum: "acquitter" | "rejouer" | "ecarter";
         ActivateInput: {
             /** @default false */
             with_dependencies: boolean;
@@ -8775,6 +8856,20 @@ export interface components {
          * @enum {string}
          */
         BookingSourceCategoryEnum: "direct" | "agence" | "societe" | "plateforme";
+        /** @description Ce que l'appareil garde pour travailler sans réseau : aucun client (14.5). */
+        Bootstrap: {
+            /** Format: uuid */
+            person_id: string;
+            person_name: string;
+            terminal_name: string;
+            reference_prefix: string;
+            max_hours: number;
+            currency: string;
+            prices_include_tax: boolean;
+            service: components["schemas"]["Service"];
+            menu: components["schemas"]["SaleMenu"];
+            cash: components["schemas"]["OfflineDrawer"] | null;
+        };
         Calculation: {
             currency: string;
             /** Format: date */
@@ -9248,6 +9343,32 @@ export interface components {
             default_prices: boolean;
             default_language: string;
             rows: components["schemas"]["Confirmation"][];
+        };
+        Conflict: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["SyncOperationKindEnum"];
+            status: components["schemas"]["SyncOperationStatusEnum"];
+            terminal_name: string;
+            readonly author_name: string;
+            /** Format: date-time */
+            entered_at: string;
+            /** Format: date-time */
+            received_at: string;
+            order_ref: string;
+            /** Format: uuid */
+            order_id: string | null;
+            readonly order_number: number | null;
+            readonly place: string;
+            readonly summary: string;
+            refusal_code?: string;
+            refusal_message?: string;
+            notices: components["schemas"]["Notice"][];
+        };
+        ConflictResolveInput: {
+            action: components["schemas"]["ActionEnum"];
+            /** @default  */
+            reason: string;
         };
         ConnectInput: {
             /** Format: uuid */
@@ -10542,6 +10663,22 @@ export interface components {
             currency: string;
             penalty_invoice?: string;
         };
+        Notice: {
+            kind: components["schemas"]["NoticeKindEnum"];
+            detail: string;
+        };
+        /**
+         * @description * `table_occupee` - table_occupee
+         *     * `table_archivee` - table_archivee
+         *     * `article_epuise` - article_epuise
+         *     * `article_archive` - article_archive
+         *     * `prix_different` - prix_different
+         *     * `en_retard` - en_retard
+         *     * `compte_suspendu` - compte_suspendu
+         *     * `encaissement_interdit` - encaissement_interdit
+         * @enum {string}
+         */
+        NoticeKindEnum: "table_occupee" | "table_archivee" | "article_epuise" | "article_archive" | "prix_different" | "en_retard" | "compte_suspendu" | "encaissement_interdit";
         Notification: {
             /** Format: uuid */
             readonly id: string;
@@ -10582,6 +10719,22 @@ export interface components {
             approval?: components["schemas"]["PinApprovalInput"] | null;
             quantity?: number;
         };
+        OfflineDrawer: {
+            /** Format: uuid */
+            session_id: string;
+            register_name: string;
+            change_currencies: string[];
+            methods: components["schemas"]["OfflineMethod"][];
+        };
+        OfflineMethod: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            currency: string;
+            /** Format: decimal */
+            rate: string;
+            decimals: number;
+        };
         OpenFolioInput: {
             /** Format: uuid */
             payer_id: string;
@@ -10612,6 +10765,35 @@ export interface components {
             reference: string;
             /** Format: date-time */
             created_at: string;
+        };
+        OperationInput: {
+            /** Format: uuid */
+            operation_id: string;
+            kind: components["schemas"]["SyncOperationKindEnum"];
+            /** Format: uuid */
+            user_id: string;
+            /** Format: date-time */
+            entered_at: string;
+            order_ref: string;
+            payload: {
+                [key: string]: unknown;
+            };
+        };
+        OperationResult: {
+            /** Format: uuid */
+            operation_id: string;
+            order_ref: string;
+            /** Format: uuid */
+            order_id: string | null;
+            status: components["schemas"]["SyncOperationStatusEnum"];
+            refusal_message?: string;
+            readonly invoice_number: string | null;
+        };
+        OperationsInput: {
+            /** Format: date-time */
+            sent_at: string;
+            remaining: number;
+            operations: components["schemas"]["OperationInput"][];
         };
         Option: {
             /** Format: uuid */
@@ -11870,6 +12052,7 @@ export interface components {
             sent_at: string;
             /** Format: date-time */
             ready_at?: string | null;
+            offline?: boolean;
             moved_from?: string;
             readonly lines: components["schemas"]["TicketLine"][];
         };
@@ -13329,6 +13512,22 @@ export interface components {
          * @enum {string}
          */
         SupportRequestInputLevelEnum: "lecture" | "ecriture";
+        /**
+         * @description * `ouvrir` - Open
+         *     * `ligne` - Line
+         *     * `menu` - Menu
+         *     * `envoyer` - Send
+         *     * `encaisser` - Settle
+         * @enum {string}
+         */
+        SyncOperationKindEnum: "ouvrir" | "ligne" | "menu" | "envoyer" | "encaisser";
+        /**
+         * @description * `appliquee` - Applied
+         *     * `bloquee` - Blocked
+         *     * `ecartee` - Discarded
+         * @enum {string}
+         */
+        SyncOperationStatusEnum: "appliquee" | "bloquee" | "ecartee";
         TableReservation: {
             /** Format: uuid */
             readonly id: string;
@@ -13574,6 +13773,7 @@ export interface components {
             status?: components["schemas"]["TerminalStatusEnum"];
             /** Format: date-time */
             last_seen_at?: string | null;
+            pending_operations?: number;
             version?: number;
         };
         /** @description Le code n'est montré qu'une fois. */
@@ -13594,6 +13794,10 @@ export interface components {
         TerminalKey: {
             terminal: components["schemas"]["Terminal"];
             key: string;
+        };
+        TerminalRevokeInput: {
+            /** @default  */
+            reason: string;
         };
         TerminalServers: {
             lock_seconds: number;
@@ -21726,6 +21930,110 @@ export interface operations {
             };
         };
     };
+    pos_sync_bootstrap_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+                "X-Terminal-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bootstrap"];
+                };
+            };
+        };
+    };
+    pos_sync_conflicts_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conflict"][];
+                };
+            };
+        };
+    };
+    pos_sync_conflicts_resolve_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConflictResolveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConflictResolveInput"];
+                "multipart/form-data": components["schemas"]["ConflictResolveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conflict"];
+                };
+            };
+        };
+    };
+    pos_sync_operations_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+                "X-Terminal-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OperationsInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OperationsInput"];
+                "multipart/form-data": components["schemas"]["OperationsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationResult"][];
+                };
+            };
+        };
+    };
     pos_table_reservations_list: {
         parameters: {
             query?: {
@@ -22066,7 +22374,13 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TerminalRevokeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TerminalRevokeInput"];
+                "multipart/form-data": components["schemas"]["TerminalRevokeInput"];
+            };
+        };
         responses: {
             200: {
                 headers: {

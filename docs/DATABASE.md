@@ -126,7 +126,7 @@ Les modules, permissions et rôles modèles ne sont **pas** en base : ils vivent
 
 | Table | Rôle | Relations |
 |---|---|---|
-| `socle_invoice` | Facture ou avoir (`kind`, `original_invoice`, motif `reason`, part `billing_group` / `part_number`) : statut, numéro (`number`, `number_value`, `series_period`), devise et taux figé, dates, origine, totaux, copies du client et des mentions légales, version et langue du modèle (`template_language`), certification, PDF ; `precomputed` : lignes calculées par un module (folio), jamais recalculées | → legalentity, → establishment, → customer, → invoice (avoir), → storedfile |
+| `socle_invoice` | Facture ou avoir (`kind`, `original_invoice`, motif `reason`, reçu provisoire `receipt_reference`, part `billing_group` / `part_number`) : statut, numéro (`number`, `number_value`, `series_period`), devise et taux figé, dates, origine, totaux, copies du client et des mentions légales, version et langue du modèle (`template_language`), certification, PDF ; `precomputed` : lignes calculées par un module (folio), jamais recalculées | → legalentity, → establishment, → customer, → invoice (avoir), → storedfile |
 | `socle_billinggroup` | Note partagée entre payeurs : mode, devise, total d'origine, objet facturé | → establishment |
 | `socle_invoiceline` | Ligne : libellé, quantité, prix, remise, famille, totaux ; ligne d'origine pour un avoir | → invoice, → invoiceline |
 | `socle_invoicelinetax` | Taxe appliquée à une ligne (copie du code, nom, taux, montant) | → invoiceline |
@@ -253,7 +253,9 @@ numéro et clé d'idempotence uniques.
 |---|---|---|
 | `pos_outlet` / `pos_outletregister` | Point de vente, type, horaires des services, préavis de réservation, supplément de plateau ; caisses utilisées | → establishment, → menuitem ; → outlet, → socle_cashregister |
 | `pos_station` | Poste de préparation | → establishment |
-| `pos_terminal` | Appareil déclaré : empreintes du code et de la clé, échéance, dernière connexion ; serveur identifié par PIN | → establishment, → outlet, → socle_cashregister |
+| `pos_terminal` | Appareil déclaré : empreintes du code et de la clé, échéance, dernière connexion ; serveur identifié par PIN ; opérations annoncées en attente | → establishment, → outlet, → socle_cashregister |
+| `pos_terminalpresence` | Personne déjà venue sur ce terminal, dernière fois | → terminal, → core_user |
+| `pos_syncoperation` | Geste fait hors ligne, contenu figé : identifiant, rang, sorte, auteur, heure de saisie corrigée, état, refus, avis, décision | → establishment, → terminal, → core_user, → order, → bill, → socle_cashsession |
 | `pos_category` | Famille de la carte : couleur, famille de vente, poste | → establishment, → station |
 | `pos_menuitem` | Article : noms, prix, préparation, horaires, disponibilité et journée où elle vaut | → establishment, → category, → station, → core_storedfile |
 | `pos_menuitemoutlet` | Lieu où l'article se vend ; aucune ligne : partout | → menuitem, → outlet |
@@ -269,7 +271,7 @@ numéro et clé d'idempotence uniques.
 | `pos_tablereservation` | Réservation d'une table : début, fin, couverts, client ou nom, contact, état, table prise malgré l'avertissement | → establishment, → outlet, → table, → socle_customer, → order |
 | `pos_tablereminder` | Rappel envoyé, un par heure annoncée | → tablereservation |
 | `pos_orderoperation` | Saisie déjà reçue d'un appareil | → order |
-| `pos_preparationticket` | Envoi à un poste : numéro dans la commande, état, heures, par qui | → order, → station, → core_user |
+| `pos_preparationticket` | Envoi à un poste : numéro dans la commande, état, heures, par qui, saisi hors ligne | → order, → station, → core_user |
 | `pos_cancellation` | Annulation d'une ligne envoyée : quantité, motif, perte, demandeur, accord, vue par le poste | → orderline, → socle_cashsession, → core_user |
 | `pos_pin` | Code PIN d'une personne : empreinte, date | → core_membership |
 | `pos_pinattempt` | Échecs d'un code sur un terminal, fin du blocage | → pin, → terminal |

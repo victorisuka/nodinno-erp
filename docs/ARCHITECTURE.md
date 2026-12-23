@@ -32,7 +32,7 @@ nodinno-erp/
 │   │   │                  paramètres, numérotation, audit, temps réel, console, fichiers
 │   │   ├── socle/         Socle partagé : clients, devises, taxes, factures, PDF
 │   │   ├── pms/           PMS, la réception : parc, tarifs, réservations, planning, séjour, folio, ménage, clôture, agences, groupes, vigilance (lots P-L1 à P-L10)
-│   │   └── pos/           Point de vente : lieux, terminaux, carte, salle, commandes, préparation, PIN, additions, fin de service, rapports, chambre du client, remises, menus, à emporter, réservations de tables (V-L1 à V-L8)
+│   │   └── pos/           Point de vente : lieux, terminaux, carte, salle, commandes, préparation, PIN, additions, fin de service, rapports, chambre du client, remises, menus, à emporter, réservations de tables, hors ligne (V-L1 à V-L9)
 │   ├── conftest.py        Fixtures pytest (organisations de test « alpha » et « beta »)
 │   ├── schema.yml         Schéma OpenAPI versionné (généré)
 │   └── requirements*.txt
@@ -122,7 +122,8 @@ conservés, livrés aux lecteurs déclarés dans les manifestes jusqu'à accusé
 ## Frontend
 
 - `api/client.ts` : `request()` ajoute les en-têtes d'organisation et d'établissement et le
-  jeton CSRF ; `ApiError` expose `code`, `message` et le corps complet.
+  jeton CSRF ; `ApiError` expose `code`, `message` et le corps complet. `throughGateway` laisse un module répondre
+  sans réseau : `features/pos/offline` (décision 0055). `public/sw.js` rouvre l'application construite.
 - `features/admin/api.ts` : hooks React Query `useOrgQuery`, `useHereQuery` (avec
   l'établissement actif), `useOrgMutation`, et `useOrganisation()` (contexte, `canHere`).
 - Types générés depuis l'OpenAPI : `npm run gen:api` → `src/api/schema.d.ts`.

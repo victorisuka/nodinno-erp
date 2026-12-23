@@ -23,7 +23,10 @@ export function TerminalsPage() {
   const [adding, setAdding] = useState(false)
   const [code, setCode] = useState<Code | null>(null)
   const renew = useOrgMutation<Code, Terminal>((row) => ({ path: `pos/terminals/${row.id}/code`, here: true }), setCode)
-  const revoke = useOrgMutation<Terminal, Terminal>((row) => ({ path: `pos/terminals/${row.id}/revoke`, here: true }), () => setCode(null))
+  // Révoquer un appareil qui n'a pas tout envoyé perd ces ventes : il faut le dire et l'écrire.
+  const [abandoning, setAbandoning] = useState<Terminal | null>(null)
+  const revoke = useOrgMutation<Terminal, { row: Terminal; reason?: string }>(({ row, reason }) => ({ path: `pos/terminals/${row.id}/revoke`, here: true, body: reason ? { reason } : {} }), () => { setCode(null); setAbandoning(null) })
+  const queued = revoke.error instanceof ApiError && revoke.error.code === 'FILE_NON_VIDE'
   if (!establishmentId) return <AdminPage title={t('menu.pos.terminals')}><p>{t('context.chooseEstablishment')}</p></AdminPage>
   const ready = (outlets.data?.length ?? 0) > 0
   return (
@@ -46,6 +49,13 @@ export function TerminalsPage() {
       )}
       {list.data?.length === 0 && <p>{t('pos.noTerminal')}</p>}
       <ErrorMessage error={renew.error ?? revoke.error} />
+      {queued && abandoning && (
+        <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); revoke.mutate({ row: abandoning, reason: String(new FormData(e.currentTarget).get('reason')) }) }}>
+          <p className="basis-full">{t('pos.offline.abandonHelp', { name: abandoning.name })}</p>
+          <Field name="reason" label={t('pos.offline.reason')} required maxLength={300} />
+          <Button type="submit" disabled={revoke.isPending}>{t('pos.offline.abandon')}</Button>
+        </form>
+      )}
       <ul className="divide-y">
         {list.data?.map((row) => (
           <li key={row.id} className="space-y-3">
@@ -57,6 +67,7 @@ export function TerminalsPage() {
                 <p className="text-sm text-neutral-600">
                   {row.outlet_name} · {row.register_name ?? t('pos.noOwnRegister')}
                   {' '}· {row.last_seen_at ? t('pos.seen', { when: moment(row.last_seen_at) }) : t('pos.neverSeen')}
+                  {row.pending_operations > 0 && <strong className="block text-amber-900">{t('pos.offline.waiting', { count: row.pending_operations })}</strong>}
                 </p>
               </div>
               {row.status !== 'revoque' && (
@@ -64,7 +75,10 @@ export function TerminalsPage() {
                   <Button aria-label={t('pos.editNamed', { name: row.name })} onClick={() => setEditing(editing === row.id ? null : row.id)}>{t('pos.edit')}</Button>
                   <Button disabled={renew.isPending} onClick={() => renew.mutate(row)}>{t('pos.newCode')}</Button>
                   <Button disabled={revoke.isPending} onClick={() => {
-                    if (window.confirm(t('pos.confirmRevoke', { name: row.name }))) revoke.mutate(row)
+                    if (window.confirm(t('pos.confirmRevoke', { name: row.name }))) {
+                      setAbandoning(row)
+                      revoke.mutate({ row })
+                    }
                   }}>{t('pos.revoke')}</Button>
                 </div>
               )}

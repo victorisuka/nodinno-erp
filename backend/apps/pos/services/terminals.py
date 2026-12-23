@@ -145,11 +145,29 @@ def lock(terminal) -> None:
     )
 
 
-def revoke(terminal_id) -> Terminal:
-    """Définitif : un appareil perdu ne redevient jamais valable avec son ancienne clé."""
+def revoke(terminal_id, *, reason="") -> Terminal:
+    """Définitif : un appareil perdu ne redevient jamais valable avec son ancienne clé.
+
+    Tant que sa file hors ligne n'est pas vide, il faut un motif, gardé au journal (RG-HLI-06).
+    """
+    from . import sync
+
+    reason = (reason or "").strip()
     with transaction.atomic():
         terminal = Terminal.objects.select_for_update().get(pk=terminal_id)
         _refuse_revoked(terminal)
+        waiting = sync.unsettled(terminal)
+        if waiting and not reason:
+            raise Refused(
+                f"{waiting} opération(s) hors ligne de ce terminal ne sont pas traitées : "
+                "indiquez pourquoi le retirer quand même.",
+                code="FILE_NON_VIDE",
+            )
+        if waiting:
+            audit.record(
+                "terminal.abandon_queue", terminal, after={"operations": waiting, "reason": reason}
+            )
+        terminal.pending_operations = 0
         terminal.pairing_hash, terminal.pairing_expires_at = "", None
         common.apply(
             terminal, {"status": Status.REVOKED}, action="terminal.revoke", duplicate=DUPLICATE

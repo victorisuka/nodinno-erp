@@ -18,7 +18,7 @@ from apps.core.models import Membership, User
 from apps.core.services import audit, identity, notifications, parameters, rights, tokens
 
 from ..models import Pin, PinAttempt, Terminal
-from . import orders, terminals
+from . import orders, sync, terminals
 
 LENGTHS = range(4, 9)
 MAX_FAILURES = 5
@@ -259,6 +259,7 @@ def login(terminal, pin_id, code) -> tuple[Pin, str]:
     Terminal.objects.filter(pk=terminal.pk).update(
         server_pin=pin, server_token_hash=digest, server_since=timezone.now()
     )
+    sync.met(terminal, pin.membership.user_id)
     audit.record("terminal.pin_login", terminal, after={"membership_id": str(pin.membership_id)})
     return pin, token
 

@@ -19,7 +19,7 @@ from apps.socle.services import cash, credit, customers, invoices, languages, mo
 
 from ..models import Bill, BillLine, BillRefund, BillSending, LineDiscount, Order, OrderLine
 from . import orders
-from .clock import today
+from .clock import now, today
 
 ORIGIN = "pos_bill"
 STEP = Decimal("0.0001")
@@ -347,15 +347,15 @@ def locked_bill(bill_id, actor) -> Bill:
     return bill
 
 
-def methods(order) -> list[dict]:
+def methods(establishment_id, currency) -> list[dict]:
     """Moyens utilisables ici, avec le taux vers la devise de la commande."""
     rows = PaymentMethod.objects.filter(
-        establishment_id=order.establishment_id, active=True, needs_validation=False
+        establishment_id=establishment_id, active=True, needs_validation=False
     ).order_by("kind", "name")
     result = []
     for method in rows:
         try:
-            rate = money.rate(method.currency, order.currency)
+            rate = money.rate(method.currency, currency)
         except Refused:
             continue  # Aucun taux saisi : ce moyen ne sert pas encore.
         result.append({"method": method, "rate": rate})
@@ -383,7 +383,7 @@ def collection(bill_id, actor) -> dict:
                 "needs_reference": row["method"].kind in WITH_REFERENCE,
                 "needs_comment": row["method"].comment_required,
             }
-            for row in methods(bill.order)
+            for row in methods(bill.establishment_id, bill.currency)
         ],
         "register_name": session.register.name if session else None,
         "change_currencies": session.register.currencies if session else [],
@@ -470,7 +470,7 @@ def _in(currency, amount, bill) -> Decimal:
     return money.convert(amount, bill.currency, currency)["amount"]
 
 
-def _invoice(bill, customer) -> Invoice:
+def _invoice(bill, customer, reference="") -> Invoice:
     draft = invoices.create_from_lines(
         establishment_id=bill.establishment_id,
         customer_id=customer.pk,
@@ -490,6 +490,7 @@ def _invoice(bill, customer) -> Invoice:
         ],
         origin_type=ORIGIN,
         origin_id=bill.pk,
+        receipt_reference=reference,
     )
     return invoices.issue(draft.pk, held=None)
 
@@ -508,7 +509,7 @@ def already_settled(bill, key) -> bool:
 def mark_settled(bill, *, session, actor, key) -> None:
     bill.status, bill.session = Status.SETTLED, session
     bill.business_date = today(bill.establishment_id)
-    bill.settled_by_id, bill.settled_at = actor.user_id, timezone.now()
+    bill.settled_by_id, bill.settled_at = actor.user_id, now()
     bill.idempotency_key = key
     bill.save()
 
@@ -534,8 +535,12 @@ def settle(
     on_account=False,
     reason="",
     approver_id=None,
+    reference="",
 ) -> Bill:
-    """Règle une part. Le même envoi reçu deux fois ne règle qu'une fois (RG-ADD-07)."""
+    """Règle une part. Le même envoi reçu deux fois ne règle qu'une fois (RG-ADD-07).
+
+    `reference` : reçu provisoire remis hors ligne, repris sur la facture (9.2).
+    """
     from . import preparation
 
     if not key:
@@ -566,7 +571,7 @@ def settle(
         else:
             walk_in = customers.walk_in(bill.establishment_id)
             customer = customers.resolve(customer_id) if customer_id else walk_in
-            invoice = _invoice(bill, customer)
+            invoice = _invoice(bill, customer, reference)
             for position, row in enumerate(payments_, start=1):
                 _pay(bill, invoice, customer.pk, position, row)
             rest = payments.balance_due(invoice)
@@ -625,7 +630,7 @@ def close_if_settled(order) -> None:
 
 
 def close(order) -> None:
-    order.status, order.closed_at = Order.Status.CLOSED, timezone.now()
+    order.status, order.closed_at = Order.Status.CLOSED, now()
     audit.record("order.close", order, after={"number": order.number})
     offered = LineDiscount.objects.filter(
         line__order=order, kind=LineDiscount.Kind.OFFERED, withdrawn_at=None

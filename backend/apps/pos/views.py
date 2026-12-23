@@ -287,6 +287,8 @@ class TerminalSerializer(serializers.ModelSerializer):
             "register_name",
             "status",
             "last_seen_at",
+            # Annoncées par l'appareil et pas encore envoyées.
+            "pending_operations",
             "version",
         ]
 
@@ -317,6 +319,11 @@ class TerminalInput(serializers.Serializer):
 
 class TerminalEdit(TerminalInput):
     version = serializers.IntegerField()
+
+
+class TerminalRevokeInput(serializers.Serializer):
+    # Obligatoire si des opérations hors ligne attendent encore.
+    reason = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")
 
 
 class PairInput(serializers.Serializer):
@@ -372,10 +379,11 @@ class TerminalRevokeView(PosView):
     model = Terminal
     required = {"POST": "pos_config.manage"}
 
-    @extend_schema(request=None, responses=TerminalSerializer)
+    @extend_schema(request=TerminalRevokeInput, responses=TerminalSerializer)
     def post(self, request, pk):
         self.here().get(pk=pk)
-        return Response(TerminalSerializer(terminals.revoke(pk)).data)
+        terminal = terminals.revoke(pk, **valid(TerminalRevokeInput, request))
+        return Response(TerminalSerializer(terminal).data)
 
 
 @headers

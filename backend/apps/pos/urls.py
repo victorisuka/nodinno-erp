@@ -10,6 +10,7 @@ from . import (
     report_views,
     reservation_views,
     room_views,
+    sync_views,
     views,
 )
 
@@ -277,6 +278,14 @@ urlpatterns = [
         "terminals/current/lock",
         order_views.TerminalLockView.as_view(),
         name="pos-terminal-lock",
+    ),
+    path("sync/bootstrap", sync_views.BootstrapView.as_view(), name="pos-sync-bootstrap"),
+    path("sync/operations", sync_views.OperationsView.as_view(), name="pos-sync-operations"),
+    path("sync/conflicts", sync_views.ConflictListView.as_view(), name="pos-sync-conflicts"),
+    path(
+        "sync/conflicts/<uuid:pk>/resolve",
+        sync_views.ConflictResolveView.as_view(),
+        name="pos-sync-conflict-resolve",
     ),
     path("terminals/<uuid:pk>", views.TerminalDetailView.as_view(), name="pos-terminal"),
     path("terminals/<uuid:pk>/code", views.TerminalCodeView.as_view(), name="pos-terminal-code"),

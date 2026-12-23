@@ -394,6 +394,7 @@ _DIRECTOR = [
     "bill.offer",
     "table_reservation.manage",
     "table_reservation.override",
+    "sync_conflict.resolve",
     "preparation.execute",
     "menu_item.edit",
     "menu_item.set_availability",
@@ -421,8 +422,9 @@ _DIRECTOR = [
 # 19 : consignes de santé (Directeur, Réceptionniste) ; 20 : carte du point de vente ;
 # 21 : commandes (Chef de salle) ; 22 : préparation (Cuisine) ; 23 : additions (Caissier) ;
 # 24 : fin de service (transfert de commandes, rapports de vente) ;
-# 25 : chambre du client ; 26 : remises et offerts ; 27 : réservations de tables.
-TEMPLATE_VERSION = 27
+# 25 : chambre du client ; 26 : remises et offerts ; 27 : réservations de tables ;
+# 28 : conflits de synchronisation (Directeur, Chef de salle).
+TEMPLATE_VERSION = 28
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -520,6 +522,7 @@ TEMPLATES = {
             "bill.offer",
             "table_reservation.manage",
             "table_reservation.override",
+            "sync_conflict.resolve",
             "menu_item.view",
             "menu_item.set_availability",
             "payment.create",

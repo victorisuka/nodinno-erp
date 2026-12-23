@@ -228,7 +228,8 @@
       "bills": "Additions",
       "reports": "Rapports de vente",
       "scheduled": "À emporter et en chambre",
-      "tableReservations": "Réservations de tables"
+      "tableReservations": "Réservations de tables",
+      "sync": "Synchronisation"
     }
   },
   "context": {
@@ -370,7 +371,9 @@
     "reminderIntervalDays": "Délai entre deux relances (jours)",
     "posPricesIncludeTax": "Point de vente : prix de la carte taxes comprises",
     "posTerminalLock": "Point de vente : verrouillage d'un terminal sans activité (secondes)",
-    "posReservationReminder": "Point de vente : rappel d'une réservation de table (heures avant, 0 : aucun)"
+    "posReservationReminder": "Point de vente : rappel d'une réservation de table (heures avant, 0 : aucun)",
+    "posOfflineCash": "Point de vente : encaisser en espèces sans connexion (à confirmer avec votre comptable)",
+    "posOfflineMaxHours": "Point de vente : durée maximale de travail sans connexion (heures)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -402,7 +405,8 @@
       "pre_registration.failed": "Le lien de pré-enregistrement de la réservation {{number}} n'a pas pu être envoyé : vérifiez l'e-mail du client.",
       "reminder.due": "Factures échues ({{establishment}}) : {{count}} client(s) à relancer.",
       "pin.locked": "Code PIN de {{name}} bloqué sur {{terminal}} après cinq essais.",
-      "order.received": "La commande n° {{number}} ({{place}}) vous est confiée."
+      "order.received": "La commande n° {{number}} ({{place}}) vous est confiée.",
+      "sync.conflicts": "Synchronisation de {{terminal}} : {{count}} opération(s) à vérifier."
     }
   },
   "organisationStatus": {
@@ -2702,6 +2706,88 @@
       "noShow": "Non venue",
       "note": "Note : occasion, emplacement…",
       "notice": "Annoncer une réservation sur le plan (minutes avant)"
+    },
+    "offline": {
+      "offline": "Hors ligne",
+      "syncing": "Envoi des opérations en cours…",
+      "waiting_zero": "Rien en attente",
+      "waiting_one": "{{count}} opération en attente d'envoi",
+      "waiting_other": "{{count}} opérations en attente d'envoi",
+      "until": "Travail possible jusqu'à {{time}}",
+      "signIn": "Le réseau est revenu, mais votre session a expiré :",
+      "blocked_one": "{{count}} opération n'a pas pu être appliquée : un responsable doit décider.",
+      "blocked_other": "{{count}} opérations n'ont pas pu être appliquées : un responsable doit décider.",
+      "noNumber": "numéro à venir",
+      "late": "Saisi hors ligne à {{time}} : peut-être déjà préparé.",
+      "collect": "Encaisser en espèces",
+      "cashOnly": "Sans connexion, l'addition se règle entière et en espèces. La facture sera établie au retour du réseau.",
+      "noCash": "L'encaissement attend le retour du réseau.",
+      "paidCash": "Espèces",
+      "changeGiven": "Monnaie rendue",
+      "print": "Imprimer",
+      "receipt": "Reçu provisoire",
+      "showReceipt": "Reçu provisoire {{reference}}",
+      "notInvoice": "Ce reçu n'est pas une facture. La facture sera établie au retour du réseau et portera cette référence.",
+      "slip": "Bon de préparation",
+      "showSlip": "Bon de {{time}}",
+      "announce": "Sans réseau, la préparation n'a rien reçu : annoncez ou portez ce bon.",
+      "noStation": "Sans poste",
+      "did": {
+        "ouvrir": "Ouverture d'une commande",
+        "envoyer": "Envoi en préparation",
+        "encaisser": "Encaissement de {{amount}}"
+      },
+      "kinds": {
+        "ouvrir": "Ouverture",
+        "ligne": "Article",
+        "menu": "Menu",
+        "envoyer": "Envoi en préparation",
+        "encaisser": "Encaissement"
+      },
+      "errors": {
+        "needsNetwork": "Pas de connexion : ce geste attend le retour du réseau.",
+        "elsewhere": "Pas de connexion : cette commande n'est pas gardée sur cet appareil.",
+        "someoneElse": "Pas de connexion : seule la personne qui a pris cette commande peut l'ouvrir ici.",
+        "readOnly": "Pas de connexion : cette commande vient d'un autre terminal, elle se consulte seulement.",
+        "closed": "Cette commande ne se modifie plus.",
+        "tooLong": "Durée maximale sans connexion atteinte : l'appareil n'accepte plus de saisie, il ne fait plus qu'envoyer.",
+        "unknownPerson": "Pas de connexion : cette personne doit avoir ouvert ce terminal en ligne aujourd'hui.",
+        "otherOutlet": "Pas de connexion : seul le point de vente de ce terminal est disponible.",
+        "noPrice": "Pas de connexion : cet article n'est pas gardé avec son prix sur cet appareil.",
+        "alreadyGone": "Ce geste est déjà parti : il se corrige au retour du réseau.",
+        "sendFirst": "Des lignes ne sont pas envoyées : envoyez-les ou retirez-les.",
+        "notEnough": "Le montant reçu ne couvre pas l'addition.",
+        "paymentCut": "La connexion s'est coupée pendant l'encaissement. Il ne comptera qu'une fois : au retour du réseau, vérifiez l'addition, ou réglez-la en espèces ici.",
+        "wrongPin": "Code PIN incorrect.",
+        "unknownPin": "Pas de connexion : cette personne doit avoir ouvert ce terminal en ligne aujourd'hui."
+      },
+      "pageHelp": "Ce que les terminaux ont fait sans connexion et qui demande votre décision.",
+      "here": "Sur cet appareil",
+      "noConflict": "Aucune décision à prendre : tout ce que les terminaux ont envoyé a été appliqué.",
+      "unopened": "Commande non ouverte",
+      "seeOrder": "Voir la commande",
+      "from": "{{terminal}} · {{name}} · reçu le {{date}}",
+      "nobody": "personne inconnue",
+      "notApplied": "Non appliqué",
+      "applied": "Appliqué, à vérifier",
+      "replay": "Rejouer",
+      "discard": "Écarter",
+      "acknowledge": "Pris en compte",
+      "reason": "Motif",
+      "discardHelp": "Écartée, cette opération ne sera pas appliquée. Le motif reste dans le journal.",
+      "discardCash": "L'argent reçu ne sera pas enregistré en caisse par cette opération : ne l'écartez qu'après l'avoir réencaissé ou rendu. Le motif reste dans le journal.",
+      "notices": {
+        "table_occupee": "La table {{detail}} avait déjà une commande : gardez les deux, ou fusionnez-les.",
+        "table_archivee": "La table {{detail}} n'est plus sur le plan.",
+        "article_epuise": "{{detail}} était marqué épuisé.",
+        "article_archive": "{{detail}} n'est plus à la carte.",
+        "prix_different": "Prix du terminal / prix actuel : {{detail}}. Le prix du terminal est gardé.",
+        "en_retard": "Arrivé après la fin du service : enregistré le {{detail}}.",
+        "compte_suspendu": "Le compte de {{detail}} est suspendu.",
+        "encaissement_interdit": "L'encaissement hors ligne est interdit ici ; cet argent est enregistré quand même."
+      },
+      "abandon": "Révoquer et abandonner ces opérations",
+      "abandonHelp": "{{name}} n'a pas tout envoyé. Le révoquer maintenant perd ces ventes ; s'il se reconnecte, il s'effacera sans les envoyer."
     }
   }
 }

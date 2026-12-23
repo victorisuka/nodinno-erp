@@ -162,6 +162,9 @@ def render_invoice(invoice, template: dict, *, logo=None, sample: bool = False) 
         dates += f"<br/>Issued on {day(invoice.issue_date, 'en')}"
         if invoice.due_date:
             dates += f" · due on {day(invoice.due_date, 'en')}"
+    if invoice.receipt_reference:
+        label = both("Reçu provisoire", "Provisional receipt")
+        dates += f"<br/>{label} : {_plain(invoice.receipt_reference)}"
     story.append(Paragraph(dates, styles["BodyText"]))
     if invoice.billing_group_id:
         group = invoice.billing_group

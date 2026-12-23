@@ -194,6 +194,9 @@ def render_ticket(bill, paid: list[dict], *, duplicate: bool) -> bytes:
         Paragraph(_when(bill.settled_at, bill.establishment), CENTRE),
         Paragraph(_place(order), CENTRE),
     ]
+    if invoice.receipt_reference:
+        label = both("Reçu provisoire", "Provisional receipt")
+        story.append(Paragraph(f"{label} : {_plain(invoice.receipt_reference)}", CENTRE))
     if bill.customer_id and not bill.customer.walk_in_establishment_id:
         name = [f"{both('Client', 'Customer')} : {client.get('name', '')}"]
         name += [f"{i.get('type')} : {i.get('value')}" for i in client.get("tax_identifiers", [])]

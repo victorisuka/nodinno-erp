@@ -70,6 +70,8 @@ MANIFEST = Manifest(
         ),
         # Lot V-L8 : réservations de tables ; passer outre une table prise ou trop petite (4.2).
         *declare(POS, ESTABLISHMENT, "table_reservation", "manage override", ("override",)),
+        # Lot V-L9 : décider des conflits au retour du réseau (9.3).
+        *declare(POS, ESTABLISHMENT, "sync_conflict", "resolve", ("resolve",)),
     ),
     menus=(
         Menu("menu.pos.floor", "/salle", "order.view", 10),
@@ -82,6 +84,7 @@ MANIFEST = Manifest(
         Menu("menu.pos.availability", "/articles-epuises", "menu_item.set_availability", 21),
         Menu("menu.pos.outlets", "/points-de-vente", "pos_config.manage", 50),
         Menu("menu.pos.terminals", "/terminaux", "pos_config.manage", 51),
+        Menu("menu.pos.sync", "/synchronisation", "sync_conflict.resolve", 31),
         Menu("menu.pos.device", "/cet-appareil", "order.view", 52),
         Menu("menu.pos.pins", "/codes-pin", "order.view", 53),
     ),
@@ -115,6 +118,26 @@ MANIFEST = Manifest(
             3,
             (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
             minimum=0,
+            maximum=72,
+        ),
+        # 14.2 : interdit tant que l'établissement ne l'a pas autorisé ; la loi du pays décide.
+        Setting(
+            "pos.offline_cash",
+            POS,
+            "settings.posOfflineCash",
+            "boolean",
+            False,
+            (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+        ),
+        # RG-HLI-03 : au-delà, le terminal ne fait plus qu'envoyer ce qui attend.
+        Setting(
+            "pos.offline_max_hours",
+            POS,
+            "settings.posOfflineMaxHours",
+            "integer",
+            12,
+            (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+            minimum=1,
             maximum=72,
         ),
     ),

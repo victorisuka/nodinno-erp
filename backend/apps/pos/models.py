@@ -138,6 +138,8 @@ class Terminal(TenantModel):
     )
     server_token_hash = models.CharField(max_length=64, blank=True)
     server_since = models.DateTimeField(null=True, blank=True)
+    # Opérations hors ligne que l'appareil a annoncées et pas encore envoyées (RG-HLI-06).
+    pending_operations = models.PositiveIntegerField(default=0)
     version = models.PositiveIntegerField(default=1)
 
     class Meta:
@@ -157,6 +159,24 @@ class Terminal(TenantModel):
 
     def __str__(self):
         return self.name
+
+
+class TerminalPresence(TenantModel):
+    """Personne venue travailler sur ce terminal : elle seule y saisit hors ligne (9.4 et 14.5)."""
+
+    terminal = models.ForeignKey(Terminal, on_delete=models.CASCADE, related_name="presences")
+    user = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
+    last_seen_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "terminal", "user"], name="pos_terminal_presence"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.terminal_id} {self.user_id}"
 
 
 class PinAttempt(TenantModel):
@@ -670,6 +690,8 @@ class PreparationTicket(TenantModel):
     served_at = models.DateTimeField(null=True, blank=True)
     # D'où venaient les plats, tant que le poste n'a pas lu l'avis de changement (4.6).
     moved_from = models.CharField(max_length=60, blank=True)
+    # Saisi pendant une coupure : la cuisine l'a sans doute déjà appris de vive voix (9.1).
+    offline = models.BooleanField(default=False)
 
     class Meta:
         constraints = [
@@ -1166,3 +1188,72 @@ class SessionReport(TenantModel):
 
     def __str__(self):
         return str(self.session_id)
+
+
+class SyncOperation(TenantModel):
+    """Opération saisie hors ligne et reçue du terminal (9.3). Jamais effacée ; reçue deux fois,
+    elle n'a qu'un effet (RG-HLI-05)."""
+
+    class Kind(models.TextChoices):
+        OPEN = "ouvrir"
+        LINE = "ligne"
+        MENU = "menu"
+        SEND = "envoyer"
+        SETTLE = "encaisser"
+
+    class Status(models.TextChoices):
+        APPLIED = "appliquee"
+        BLOCKED = "bloquee"  # Refusée par le serveur : elle attend un responsable.
+        DISCARDED = "ecartee"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    terminal = models.ForeignKey(Terminal, on_delete=models.PROTECT, related_name="operations")
+    operation_id = models.UUIDField()  # Donné par l'appareil.
+    # Rang dans la file du terminal : la reprise suit l'ordre de saisie.
+    rank = models.PositiveBigIntegerField()
+    kind = models.CharField(max_length=20, choices=Kind)
+    payload = models.JSONField()
+    author = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    entered_at = models.DateTimeField()  # Corrigé de l'écart entre les deux horloges.
+    received_at = models.DateTimeField()
+    # Commande telle que l'appareil la nomme : son identifiant, ou la clé de son ouverture.
+    order_ref = models.CharField(max_length=100)
+    order = models.ForeignKey(
+        Order, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    bill = models.ForeignKey(
+        Bill, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    session = models.ForeignKey(
+        CashSession, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    status = models.CharField(max_length=20, choices=Status)
+    refusal_code = models.CharField(max_length=60, blank=True)
+    refusal_message = models.CharField(max_length=300, blank=True)
+    # Appliquée, mais à savoir : [{"kind", "detail"}].
+    notices = models.JSONField(default=list, blank=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    resolved_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    resolution_reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("sync_operation"),
+            models.UniqueConstraint(
+                fields=["organisation", "terminal", "operation_id"], name="pos_sync_once"
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(status="ecartee")
+                | models.Q(resolved_at__isnull=False, resolved_by__isnull=False)
+                & ~models.Q(resolution_reason=""),
+                name="pos_sync_discarded",
+            ),
+        ]
+        indexes = [models.Index(fields=["organisation", "establishment", "status"])]
+
+    def __str__(self):
+        return f"{self.kind} {self.operation_id}"

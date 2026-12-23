@@ -1,15 +1,19 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { Badge, Button, Field } from '@/components/ui'
 import { useHereQuery } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
 import { cn } from '@/lib/utils'
 import { groupsOf, missing, type Item, type OptionGroup } from './model'
-import { COURSES, REFRESH, useOrderAction, useTaps, type Details, type Line, type Order, type SaleMenu, type Service } from './orders'
+import { COURSES, REFRESH, useNumber, useOrderAction, useTaps, type Details, type Line, type Order, type SaleMenu, type Service } from './orders'
 import { Bills } from './OrderBills'
 import type { Part } from './bills'
+import { isMine } from './offline/engine'
+import { OfflineBill } from './offline/OfflineCash'
+import { useIsOffline } from './offline/hooks'
+import { useOffline } from './offline/store'
 import { CancelSheet } from './CancelSheet'
 import { DiscountSheet } from './DiscountSheet'
 import { MenuSheet } from './MenuSheet'
@@ -48,10 +52,15 @@ function OrderScreen() {
   const [toRoom, setToRoom] = useState<Part | null>(null)
   const allowed = useAllowed()
   const placeName = usePlaceName()
+  const numbered = useNumber()
+  const offline = useIsOffline()
+  const alias = useOffline((state) => (state.mode === 'online' ? state.aliases[id] : undefined))
   // Tout est réglé : la table est libre, retour au plan. Sinon, les autres parts attendent ici.
   const leave = () => { if (order.data?.status === 'cloturee') void navigate('/salle') }
+  // Ouverte sans réseau, elle a maintenant son identifiant du serveur.
+  if (alias) return <Navigate to={`/salle/${alias}`} replace />
   const title = order.data
-    ? `${placeName(order.data)} · ${t('pos.order.number', { number: order.data.number })}`
+    ? `${placeName(order.data)} · ${numbered(order.data.number)}`
     : t('pos.order.title')
   return (
     <AdminPage wide back="/salle" actions={<CurrentServer />} title={title} loading={order.isPending} error={order.error}
@@ -66,8 +75,8 @@ function OrderScreen() {
                 : <><Badge tone="critical">{t('pos.order.cancelled')}</Badge> {order.data.cancel_reason}</>}</p>
             {/* Fusionnée, elle n'a plus rien : tout est dans l'autre. */}
             {order.data.status !== 'fusionnee' && <><Lines order={order.data} /><Totals order={order.data} /></>}
-            <Bills order={order.data} busy={false} onPay={setPaying} onRoom={setToRoom} />
-            <Tickets order={order.data} serves={allowed('order.create')} />
+            {offline ? <OfflineBill order={order.data} busy={false} /> : <Bills order={order.data} busy={false} onPay={setPaying} onRoom={setToRoom} />}
+            <Tickets order={order.data} serves={allowed('order.create') && !offline} />
           </section>
         ))}
       {paying && <PaymentSheet part={paying} onClose={() => { setPaying(null); leave() }} />}
@@ -82,7 +91,8 @@ function Taking({ order, onPay, onRoom }: { order: Order; onPay: (part: Part) =>
   const { t } = useTranslation()
   const allowed = useAllowed()
   const navigate = useNavigate()
-  const sells = allowed('order.create')
+  const isOffline = useIsOffline()
+  const sells = allowed('order.create') && (!isOffline || isMine(order.id))
   const menu = useHereQuery<SaleMenu>(`pos/outlets/${order.outlet_id}/sale-menu`, sells, MINUTE)
   const service = useHereQuery<Service>(`pos/outlets/${order.outlet_id}/service`)
   const { taps, add, error, offline } = useTaps(order.id)
@@ -117,12 +127,14 @@ function Taking({ order, onPay, onRoom }: { order: Order; onPay: (part: Part) =>
   }
   const busy = change.isPending || withdraw.isPending || restore.isPending || removeMenu.isPending || taps.length > 0
   const others = service.data?.sessions.filter((s) => s.id !== order.session_id) ?? []
-  const transfers = allowed('order.transfer')
+  // Ce qui touche à la commande d'un autre, à une remise ou à une chambre attend le réseau (9.2).
+  const transfers = allowed('order.transfer') && !isOffline
   const moves = transfers && others.length > 0
-  const reduces = allowed('bill.create')
+  const reduces = allowed('bill.create') && !isOffline
   return (
     <>
-      {offline && <p role="status" className="rounded border border-amber-200 bg-amber-50 px-3 py-2.5 text-amber-900">{t('pos.order.offline', { count: taps.length })}</p>}
+      {isOffline && !isMine(order.id) && <p role="status" className="rounded border border-amber-200 bg-amber-50 px-3 py-2.5 text-amber-900">{t('pos.offline.errors.readOnly')}</p>}
+      {offline && !isOffline && <p role="status" className="rounded border border-amber-200 bg-amber-50 px-3 py-2.5 text-amber-900">{t('pos.order.offline', { count: taps.length })}</p>}
       <ErrorMessage error={error ?? (editing ? null : change.error) ?? withdraw.error ?? restore.error ?? removeMenu.error ?? menu.error} />
       <div className={cn('grid items-start gap-4', sells && 'lg:grid-cols-[10rem_minmax(0,1fr)_22rem]')}>
         {sells && menu.data && (
@@ -163,7 +175,7 @@ function Taking({ order, onPay, onRoom }: { order: Order; onPay: (part: Part) =>
         <section id="commande" aria-label={t('pos.order.title')} className={cn('card space-y-4 lg:sticky lg:top-20', sells && 'lg:col-start-3')}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-semibold">{t('pos.order.title')}</h2>
-            {!!order.covers && (sells
+            {!!order.covers && (sells && !isOffline
               ? <Button className="min-h-11" onClick={() => setAsking('covers')}>{t('pos.floor.covers', { count: order.covers })}</Button>
               : <span>{t('pos.floor.covers', { count: order.covers })}</span>)}
           </div>
@@ -174,12 +186,12 @@ function Taking({ order, onPay, onRoom }: { order: Order; onPay: (part: Part) =>
                 {order.due_day !== order.business_date && order.due_day && <span className="block">{dayName(order.due_day, { weekday: 'long', day: 'numeric', month: 'long' })}</span>}
                 <span className="block text-sm text-neutral-600">{[order.contact_name, order.contact_phone].filter(Boolean).join(' · ')}</span>
               </p>
-              {sells && <Button className="min-h-11" aria-label={t('pos.scheduled.edit')} onClick={() => setAsking('scheduled')}>{t('pos.edit')}</Button>}
+              {sells && !isOffline && <Button className="min-h-11" aria-label={t('pos.scheduled.edit')} onClick={() => setAsking('scheduled')}>{t('pos.edit')}</Button>}
             </div>
           )}
           <Lines order={order} busy={busy} onEdit={sells ? (line) => setEditing({ line, item: items.find((i) => i.id === line.item_id) }) : undefined}
             onQuantity={sells ? (line, quantity) => change.mutate({ line, values: { quantity } }) : undefined}
-            onCancel={sells ? setCancelling : undefined} onWithdraw={allowed('bill.charge_to_room') ? withdraw.mutate : undefined}
+            onCancel={sells && !isOffline ? setCancelling : undefined} onWithdraw={allowed('bill.charge_to_room') && !isOffline ? withdraw.mutate : undefined}
             onReduce={reduces ? setReducing : undefined} onRestore={reduces ? restore.mutate : undefined} onRemoveMenu={sells ? removeMenu.mutate : undefined} />
           {taps.length > 0 && (
             <ul aria-label={t('pos.order.saving')} className="space-y-1 text-sm text-neutral-600">
@@ -188,8 +200,8 @@ function Taking({ order, onPay, onRoom }: { order: Order; onPay: (part: Part) =>
           )}
           <Totals order={order} />
           {sells && !order.pay_first && <Sending order={order} busy={busy} />}
-          <Bills order={order} busy={busy} onPay={onPay} onRoom={onRoom} />
-          <Tickets order={order} serves={sells} />
+          {isOffline ? <OfflineBill order={order} busy={busy} /> : <Bills order={order} busy={busy} onPay={onPay} onRoom={onRoom} />}
+          <Tickets order={order} serves={sells && !isOffline} />
           {(sells || transfers) && (
             <div className="flex flex-wrap gap-2">
               {sells && <Button className="min-h-11" disabled={busy} onClick={() => setAsking('cancel')}>{t('pos.order.cancel')}</Button>}

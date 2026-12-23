@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ApiError, request } from '@/api/client'
 import type { components } from '@/api/schema'
 import { useOrganisation } from '@/features/admin/api'
@@ -150,6 +151,12 @@ export function useMinute() {
     return () => clearInterval(timer)
   }, [])
   return now
+}
+
+/** Ouverte sans réseau, une commande reçoit son numéro au retour. */
+export const useNumber = () => {
+  const { t } = useTranslation()
+  return (number: number) => (number ? t('pos.order.number', { number }) : t('pos.offline.noNumber'))
 }
 
 export const minutesSince = (from: string, now: number) => Math.max(0, Math.floor((now - Date.parse(from)) / 60_000))

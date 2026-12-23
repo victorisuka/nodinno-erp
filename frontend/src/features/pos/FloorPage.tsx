@@ -6,7 +6,7 @@ import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/
 import { AdminPage, Select } from '@/features/admin/shared'
 import { cn } from '@/lib/utils'
 import type { Outlet } from './model'
-import { minutesSince, useMinute, useOutletChoice, REFRESH, waiting, type OpenOrder, type Order, type Service } from './orders'
+import { minutesSince, useMinute, useOutletChoice, REFRESH, useNumber, waiting, type OpenOrder, type Order, type Service } from './orders'
 import { CELL, extent, place, type PlanTable } from './plan'
 import { usePlaceName } from './place'
 import { ScheduledForm, type Contact } from './ScheduledFields'
@@ -61,6 +61,7 @@ function Floor({ outlet }: { outlet: Outlet }) {
   const [opened, setTarget] = useState<Target | null>(null)
   const [seating, setSeating] = useState<Announced | null>(null)
   const placeName = usePlaceName()
+  const numbered = useNumber()
   const now = useMinute()
   if (!service.data) return service.error ? <ErrorMessage error={service.error} /> : <p role="status">{t('common.loading')}</p>
   const { areas, orders, sessions, reservations } = service.data
@@ -130,7 +131,7 @@ function Floor({ outlet }: { outlet: Outlet }) {
             {counter.map((o) => (
               <li key={o.id}>
                 <Button className="min-h-11" disabled={!o.accessible} onClick={() => void navigate(`/salle/${o.id}`)}>
-                  {o.mode !== 'comptoir' && `${placeName(o)} · `}{t('pos.order.number', { number: o.number })} · {o.server_name} · {t('pos.floor.minutes', { count: minutesSince(o.opened_at, now) })}
+                  {o.mode !== 'comptoir' && `${placeName(o)} · `}{numbered(o.number)} · {o.server_name} · {t('pos.floor.minutes', { count: minutesSince(o.opened_at, now) })}
                   {o.ready ? ` · ${t('pos.floor.ready')}` : o.billed ? ` · ${t('pos.floor.billed')}` : o.unsent ? ` · ${t('pos.floor.unsent')}` : ''}
                 </Button>
               </li>
@@ -212,6 +213,7 @@ function Opening({ outlet, target: { table, share, mode }, sessions, now, expect
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const numbered = useNumber()
   const own = sessions.find((s) => s.mine)
   const [sessionId, setSessionId] = useState(own?.id ?? (sessions.length === 1 ? sessions[0].id : ''))
   const [many, setMany] = useState('')
@@ -227,7 +229,7 @@ function Opening({ outlet, target: { table, share, mode }, sessions, now, expect
       {busy.length > 0 && (
         <p className="flex flex-wrap items-center gap-2">
           <Badge tone="warning">{t('pos.floor.busy')}</Badge>
-          {t('pos.floor.alreadyOpen', { names: busy.map((o) => `${t('pos.order.number', { number: o.number })} (${o.server_name})`).join(', ') })}
+          {t('pos.floor.alreadyOpen', { names: busy.map((o) => `${numbered(o.number)} (${o.server_name})`).join(', ') })}
         </p>
       )}
       {expected.map((r) => (

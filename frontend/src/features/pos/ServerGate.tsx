@@ -6,6 +6,7 @@ import { ApiError, request } from '@/api/client'
 import { Button, ErrorMessage } from '@/components/ui'
 import { useOrganisation } from '@/features/admin/api'
 import { AdminPage } from '@/features/admin/shared'
+import { useOfflineReady } from './offline/hooks'
 import { PinPad } from './PinPad'
 import { closeFloorScreen, GONE, lockTerminal, openFloorScreen, useServer, useServers, type Servers, type ServerSession } from './server'
 
@@ -20,6 +21,8 @@ export function ServerGate({ children }: { children: ReactNode }) {
   const server = useServer((state) => state.server)
   const servers = useServers()
   const seconds = servers.data?.lock_seconds ?? 60
+
+  useOfflineReady(!!servers.data && (!servers.data.servers.length || !!server))
 
   const lock = useCallback(() => lockTerminal(organisationId, establishmentId), [organisationId, establishmentId])
 

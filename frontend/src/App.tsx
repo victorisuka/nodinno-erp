@@ -40,6 +40,8 @@ import { PinsPage } from '@/features/pos/PinsPage'
 import { PlanPage } from '@/features/pos/PlanPage'
 import { PreparationPage } from '@/features/pos/PreparationPage'
 import { TableReservationsPage } from '@/features/pos/TableReservationsPage'
+import { OfflineLink } from '@/features/pos/offline/OfflineLink'
+import { SyncPage } from '@/features/pos/offline/SyncPage'
 import { ScheduledPage } from '@/features/pos/ScheduledPage'
 import { DevicePage, TerminalsPage } from '@/features/pos/TerminalsPages'
 import { CashPage, CashValidationPage } from '@/features/socle/CashPages'
@@ -147,6 +149,7 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/a-emporter', ScheduledPage],
   ['/reservations-tables', TableReservationsPage],
   ['/preparation', PreparationPage],
+  ['/synchronisation', SyncPage],
   ['/carte', MenuPage],
   ['/articles-epuises', SoldOutPage],
   ['/points-de-vente', OutletsPage],
@@ -208,6 +211,7 @@ export default function App() {
             <Private
               render={(me) => (
                 <RequireOrganisation me={me}>
+                  <OfflineLink />
                   <Screen />
                 </RequireOrganisation>
               )}

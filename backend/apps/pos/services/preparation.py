@@ -11,7 +11,7 @@ from apps.core.services import audit, domain_events, events
 from apps.core.services.legal_entities import VersionConflict
 
 from ..models import Cancellation, Order, OrderLine, OrderOperation, PreparationTicket
-from . import bills, menu, orders
+from . import bills, clock, menu, orders
 
 Line, Ticket = OrderLine.Status, PreparationTicket.Status
 # Un envoi prêt quitte l'écran du poste après ce délai, même si personne ne le marque servi.
@@ -72,7 +72,7 @@ def _dispatch(order, lines, actor) -> bool:
         wanted[line.item_id] = wanted.get(line.item_id, 0) + line.active_quantity
         stations.setdefault(_station(line.item), []).append(line)
     menu.take(wanted)
-    now = timezone.now()
+    now = clock.now()
     direct = stations.pop(None, [])
     _mark(direct, status=Line.SERVED, sent_at=now)  # RG-PRE-02.
     number = order.tickets.aggregate(n=Max("number"))["n"] or 0
@@ -85,6 +85,7 @@ def _dispatch(order, lines, actor) -> bool:
             number=number,
             sent_by_id=actor.user_id,
             sent_at=now,
+            offline=clock.offline(),
         )
         _mark(stations[station], status=Line.SENT, sent_at=now, ticket=ticket)
     return bool(lines)
@@ -190,6 +191,13 @@ def hand_over(order_id, *, actor) -> Order:
         for ticket in rows:
             _move(ticket, Ticket.SERVED, Line.SERVED, served_at=timezone.now())
         return orders.get(order_id, actor)
+
+
+def serve_offline(order) -> None:
+    """Commande sur place payée hors ligne : les plats annoncés de vive voix sont mangés (9.1)."""
+    rows = order.tickets.filter(offline=True)
+    for ticket in rows.exclude(status__in=[Ticket.SERVED, Ticket.CANCELLED]):
+        _move(ticket, Ticket.SERVED, Line.SERVED, served_at=clock.now())
 
 
 def acknowledge(ticket_id, cancellation_ids, moved_from="") -> None:

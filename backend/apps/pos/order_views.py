@@ -225,22 +225,24 @@ class ServiceView(OrderAccess):
     @extend_schema(responses=ServiceSerializer)
     def get(self, request, pk):
         outlet = self.here().get(pk=pk)
-        opened = list(orders.open_in(outlet))
-        body = {
-            "outlet_id": outlet.pk,
-            "columns": floor.COLUMNS,
-            "areas": floor.plan(outlet),
-            "orders": opened,
-            "sessions": orders.sessions(outlet),
-            "reservations": reservations.announced(outlet),
-            "room_service": bool(orders.serves_rooms(outlet)),
-            "now": f"{local_now(outlet.establishment_id):%H:%M}",
-        }
-        context = {
-            "actor": self.actor(request),
-            "names": orders.names(order.server_id for order in opened),
-        }
-        return Response(ServiceSerializer(body, context=context).data)
+        return Response(service_of(outlet, self.actor(request), reservations.announced(outlet)))
+
+
+def service_of(outlet, actor, announced) -> dict:
+    """Ce que montre le plan de salle."""
+    opened = list(orders.open_in(outlet))
+    body = {
+        "outlet_id": outlet.pk,
+        "columns": floor.COLUMNS,
+        "areas": floor.plan(outlet),
+        "orders": opened,
+        "sessions": orders.sessions(outlet),
+        "reservations": announced,
+        "room_service": bool(orders.serves_rooms(outlet)),
+        "now": f"{local_now(outlet.establishment_id):%H:%M}",
+    }
+    names = orders.names(order.server_id for order in opened)
+    return ServiceSerializer(body, context={"actor": actor, "names": names}).data
 
 
 class SaleMenuSerializer(serializers.Serializer):
@@ -869,6 +871,8 @@ class PreparationTicketSerializer(serializers.ModelSerializer):
             "server_name",
             "sent_at",
             "ready_at",
+            # Saisi pendant une coupure : peut-être déjà annoncé de vive voix.
+            "offline",
             # Avis de changement de table ou de commande, tant qu'il n'est pas lu.
             "moved_from",
             "lines",

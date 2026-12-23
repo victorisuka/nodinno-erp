@@ -37,24 +37,41 @@ export function moduleHeaders(path: string, organisationId: string, establishmen
   return Object.assign({}, ...extensions.filter((e) => path.startsWith(e.prefix)).map((e) => e.headers(organisationId, establishmentId)))
 }
 
+export type Call = {
+  path: string
+  method: string
+  body?: unknown
+  organisationId?: string
+  establishmentId?: string | null
+  headers: Record<string, string>
+}
+/** Peut répondre à la place du serveur (mode hors ligne) ; sans elle, tout part sur le réseau. */
+type Gateway = (call: Call, send: (signal?: AbortSignal) => Promise<unknown>) => Promise<unknown>
+let gateway: Gateway | undefined
+export const throughGateway = (value: Gateway | undefined) => { gateway = value }
+
 const csrfToken = () => /(?:^|; )csrftoken=([^;]+)/.exec(document.cookie)?.[1] ?? ''
 
-export async function request<T>(
+type Options = {
+  method?: string
+  body?: unknown
+  organisationId?: string
+  establishmentId?: string | null
+  /** Par exemple Idempotency-Key sur la création d'un encaissement. */
+  extraHeaders?: Record<string, string>
+}
+
+export function request<T>(path: string, options: Options = {}): Promise<T> {
+  if (!gateway) return send<T>(path, options)
+  const { method = 'GET', extraHeaders: headers = {}, ...rest } = options
+  return gateway({ path, method, headers, ...rest }, (signal) => send(path, options, signal)) as Promise<T>
+}
+
+/** Toujours par le réseau, quoi que dise la passerelle. */
+export async function send<T>(
   path: string,
-  {
-    method = 'GET',
-    body,
-    organisationId,
-    establishmentId,
-    extraHeaders = {},
-  }: {
-    method?: string
-    body?: unknown
-    organisationId?: string
-    establishmentId?: string | null
-    /** Par exemple Idempotency-Key sur la création d'un encaissement. */
-    extraHeaders?: Record<string, string>
-  } = {},
+  { method = 'GET', body, organisationId, establishmentId, extraHeaders = {} }: Options = {},
+  signal?: AbortSignal,
 ): Promise<T> {
   const extended = extensions.filter((e) => path.startsWith(e.prefix))
   const headers: Record<string, string> = {}
@@ -72,6 +89,7 @@ export async function request<T>(
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
+    ...(signal ? { signal } : {}),
   })
   // null et non undefined : React Query refuse une donnée undefined.
   if (response.status === 204) return null as T

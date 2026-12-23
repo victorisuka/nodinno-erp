@@ -27,7 +27,7 @@ from ..models import (
     Station,
 )
 from . import common
-from .clock import local_now, minutes, today
+from .clock import local_now, minutes, offline, today
 
 ACTIVE = RecordStatus.ACTIVE
 CATEGORY_FIELDS = {
@@ -709,16 +709,19 @@ def set_availability(item_id, *, sold_out, remaining_quantity=None, until_furthe
 def take(wanted: dict) -> None:
     """Retire de la quantité restante ce qui part en préparation (décompte de 3.2).
 
+    Vendu hors ligne, le plat est déjà promis : la quantité s'arrête à zéro sans refus (9.3).
     Verrouillés dans l'ordre : deux envois du dernier article ne passent pas tous les deux.
     """
     changed = False
     for item in MenuItem.objects.select_for_update().filter(pk__in=wanted).order_by("pk"):
         out, left = availability(item, today(item.establishment_id))
         quantity = wanted[item.pk]
-        if out or (left is not None and quantity > left):
+        if offline():
+            quantity = min(quantity, left or 0)
+        elif out or (left is not None and quantity > left):
             rest = f"il n'en reste que {left}" if left else "article épuisé"
             raise Refused(f"{item.name} : {rest}.", code="ARTICLE_EPUISE")
-        if left is None:
+        if left is None or not quantity:
             continue
         item.remaining_quantity = left - quantity
         item.save(update_fields=["remaining_quantity"])

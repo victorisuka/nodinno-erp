@@ -8,9 +8,10 @@ class PosConfig(AppConfig):
     def ready(self):
         from apps.socle.services import cash, customers
 
-        from .services import reports, reservations, shifts
+        from .services import reports, reservations, shifts, sync
 
         for hooks, handler in (
+            (cash.CLOSING_CHECKS, sync.check_closing),
             (cash.CLOSING_CHECKS, shifts.check_closing),
             (cash.VALIDATION_HANDLERS, reports.freeze),
             (customers.MERGE_HANDLERS, reservations.merged),

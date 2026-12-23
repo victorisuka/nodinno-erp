@@ -35,6 +35,7 @@ const LOOK: Record<string, [IconName, string?]> = {
   '/points-de-vente': ['building', 'setup'],
   '/terminaux': ['register', 'setup'],
   '/cet-appareil': ['link', 'setup'],
+  '/synchronisation': ['link', 'service'],
   '/codes-pin': ['key', 'setup'],
   '/clients': ['user', 'customers'],
   '/clients/doublons': ['group', 'customers'],

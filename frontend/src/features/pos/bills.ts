@@ -45,4 +45,4 @@ export function restAfter(total: string, paid: { method: Method; amount: string 
 }
 
 /** Le même reste dans la devise d'un moyen ; le serveur refait le calcul exact. */
-export const inMethod = (rest: number, method: Method) => round(rest / Number(method.rate), method.decimals).toFixed(method.decimals)
+export const inMethod = (rest: number, method: Pick<Method, 'rate' | 'decimals'>) => round(rest / Number(method.rate), method.decimals).toFixed(method.decimals)

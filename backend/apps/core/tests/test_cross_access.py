@@ -120,6 +120,25 @@ def _pos(kind):
             if kind == "terminal":
                 outlet = outlets.create(code="BAR", name="Bar", kind="bar", **here)
                 return [terminals.create(outlet_id=outlet.pk, name="Tablette", **here)[0].pk]
+            if kind == "sync":
+                import uuid
+
+                from django.utils import timezone
+
+                from apps.pos.services import sync
+
+                outlet = outlets.create(code="BAR", name="Bar", kind="bar", **here)
+                terminal = terminals.create(outlet_id=outlet.pk, name="Tablette", **here)[0]
+                now = timezone.now()
+                row = {
+                    "operation_id": uuid.uuid4(),
+                    "kind": "envoyer",
+                    "user_id": tenant.user.pk,
+                    "entered_at": now,
+                    "order_ref": "x",
+                    "payload": {},
+                }
+                return [sync.receive(terminal, sent_at=now, operations=[row], remaining=0)[0].pk]
             if kind == "pin":
                 from django.utils import timezone
 
@@ -842,6 +861,10 @@ CLIENT_ROUTES = {
     "pos-menu-item-reactivate": (_pos("item"), {"post": {}}),
     "pos-availability": (_pos("item"), {"post": {"sold_out": True}}),
     "pos-photo": (_pos("item"), {"get": None, "post": None, "delete": {}}),
+    "pos-sync-bootstrap": (None, {"get": None}),
+    "pos-sync-operations": (None, {"post": None}),
+    "pos-sync-conflicts": (None, {"get": None}),
+    "pos-sync-conflict-resolve": (_pos("sync"), {"post": {"action": "acquitter"}}),
     "pos-terminal-list": (None, {"get": None, "post": None}),
     "pos-terminal-pair": (None, {"post": None}),
     "pos-terminal-current": (None, {"get": None}),
@@ -1122,6 +1145,17 @@ def headers_for(tenant, organisation_id=None):
     }
 
 
+def on_a_terminal(tenant):
+    """La clé d'un terminal associé : certaines routes ne répondent qu'à lui."""
+    from apps.pos.services import outlets, terminals
+
+    here = {"establishment_id": tenant.establishment.pk}
+    with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+        outlet = outlets.create(code="BAR", name="Bar", kind="bar", **here)
+        _, code = terminals.create(outlet_id=outlet.pk, name="Tablette", **here)
+        return {"X-Terminal-Key": terminals.pair(tenant.establishment.pk, code)[1]}
+
+
 def get(client, url, organisation_id):
     return client.get(url, headers={"X-Organisation-Id": str(organisation_id)})
 
@@ -1168,7 +1202,8 @@ def test_module_routes_share_their_prefix():
 def test_own_data_only(client, tenants, name):
     alpha, beta = tenants
     client.force_login(alpha.user)
-    response = client.get(url_for(name, alpha), headers=headers_for(alpha))
+    device = on_a_terminal(alpha) if name == "pos-sync-bootstrap" else {}
+    response = client.get(url_for(name, alpha), headers={**headers_for(alpha), **device})
     assert response.status_code in (200, 204), response.content  # 204 : rien à montrer.
     body = response.content
     if body.startswith(b"PK"):  # Un classeur est un ZIP : on lit ses feuilles.

@@ -77,6 +77,7 @@ function Card({ ticket, now, stationShown }: { ticket: Ticket; now: number; stat
           {[stationShown && ticket.station_name, t('pos.board.order', { order: ticket.order_number, number: ticket.number }), ticket.server_name, ticket.outlet_name].filter(Boolean).join(' · ')}
         </p>
         <Badge tone={status === 'commence' ? 'warning' : status === 'pret' ? 'good' : status === 'annule' ? 'critical' : 'info'}>{t(`pos.send.states.${status}`)}</Badge>
+        {ticket.offline && <p className="font-semibold text-amber-900">{t('pos.offline.late', { time: new Date(ticket.sent_at).toLocaleTimeString('fr-FR', { timeStyle: 'short' }) })}</p>}
       </header>
       {ticket.moved_from && (
         <div role="alert" className="space-y-2 rounded border-2 border-amber-600 bg-amber-50 p-3 text-amber-900">

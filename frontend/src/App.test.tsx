@@ -3,8 +3,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
+import { queryDefaults } from './api/queries'
 import App from './App'
 import { useActiveEstablishment } from './features/account/store'
+import { useOffline } from './features/pos/offline/store'
 import './i18n'
 
 afterEach(() => {
@@ -25,7 +27,7 @@ function open(path: string, replies: Record<string, Reply>) {
     return status === 204 ? new Response(null, { status }) : Response.json(body, { status })
   })
   vi.stubGlobal('fetch', fetchMock)
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const client = new QueryClient({ defaultOptions: { ...queryDefaults, queries: { ...queryDefaults.queries, retry: false } } })
   render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[path]}>
@@ -1534,4 +1536,92 @@ test('un menu se crée avec ses étapes et un prix à certaines heures', async (
     is_menu: true, price: '20', steps: [{ name: 'Plat', course: '', choices: [{ item_id: 'i1', supplement: '0' }] }],
     price_rules: [{ outlet_id: null, days: [1, 2, 3, 4, 5, 6, 7], start: '17:00', end: '19:00', price: '17.5' }],
   })
+})
+
+const offlineKit = {
+  person_id: 'u1', person_name: 'Jean Martin', terminal_name: 'Tablette 1', reference_prefix: 'P-AB12', max_hours: 12, currency: 'USD', prices_include_tax: true,
+  service: { ...serviceState, sessions: [{ id: 's1', register_name: 'Caisse 1', mine: true }] }, menu: taking['GET /api/v1/pos/outlets/o1/sale-menu @e1'][1],
+  cash: { session_id: 's1', register_name: 'Caisse 1', change_currencies: ['USD'], methods: [{ id: 'm1', name: 'Espèces', currency: 'USD', rate: '1', decimals: 2 }] },
+}
+
+test('sans réseau, une table s\'ouvre, se sert et s\'encaisse, puis tout part', async () => {
+  localStorage.setItem('nodinno.terminal.a.e1', 'cle')
+  pointOfSale('/salle', ['order.view', 'order.create', 'bill.create', 'bill.settle', 'order.transfer'], {
+    ...taking, 'GET /api/v1/pos/sync/bootstrap @e1': [200, offlineKit], 'GET /api/v1/pos/terminals/current @e1': [200, { id: 'T1', outlet_id: 'o1' }],
+  })
+  await screen.findByRole('button', { name: /^Table 1/ })
+  await vi.waitFor(() => expect(localStorage.getItem('nodinno.offline.a.e1.carte')).toBeTruthy())
+  const online = vi.mocked(fetch).getMockImplementation()!
+  vi.mocked(fetch).mockImplementation(async () => { throw new TypeError('Failed to fetch') })
+  fireEvent(window, new Event('offline'))
+  expect(await screen.findByText('Hors ligne')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: /^Table 1/ }))
+  fireEvent.click(await screen.findByRole('button', { name: '2 couverts' }))
+  expect(await screen.findByRole('heading', { name: 'Table 1 · numéro à venir' })).toBeTruthy()
+  fireEvent.click(await screen.findByRole('button', { name: /^Poulet/ }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Envoyer (1 article)' }))
+  expect(await screen.findByText(/annoncez ou portez ce bon/)).toBeTruthy()
+  // Ce qui attend le réseau n'est pas proposé.
+  for (const name of ['Partager', 'Remise sur Poulet', 'Annuler Poulet', 'Changer de caisse']) expect(screen.queryByRole('button', { name })).toBeNull()
+  fireEvent.click(await screen.findByRole('button', { name: 'Encaisser en espèces' }))
+  fireEvent.change(screen.getByLabelText(/^Le client donne/), { target: { value: '20' } })
+  fireEvent.click(screen.getByRole('button', { name: /^Encaisser 12,50/ }))
+  // Le reçu s'ouvre de lui-même, avec la monnaie à rendre.
+  expect(await screen.findByRole('button', { name: /^Reçu provisoire P-AB12-\d{4}-01$/ })).toBeTruthy()
+  const receipt = await screen.findByRole('dialog', { name: 'Reçu provisoire' })
+  expect(within(receipt).getByText(/n'est pas une facture/)).toBeTruthy()
+  expect(within(receipt).getByText('Monnaie rendue').parentElement?.textContent).toMatch(/7,50/)
+  expect(screen.getByText('4 opérations en attente d\'envoi')).toBeTruthy()
+
+  vi.mocked(fetch).mockImplementation(async (url, init) => {
+    if (!String(url).endsWith('/sync/operations')) return online(url, init)
+    const { operations } = JSON.parse(String(init?.body)) as { operations: { operation_id: string; order_ref: string; kind: string }[] }
+    return Response.json(operations.map((op) => ({ ...op, order_id: 'c1', status: op.kind === 'encaisser' ? 'bloquee' : 'appliquee', invoice_number: null })))
+  })
+  fireEvent(window, new Event('online'))
+  // La commande a pris son identifiant et son numéro ; l'opération bloquée se dit.
+  expect(await screen.findByRole('heading', { name: 'Table 1 · n° 1' })).toBeTruthy()
+  expect(screen.queryByText('Hors ligne')).toBeNull()
+  expect(screen.getByText(/1 opération n'a pas pu être appliquée/)).toBeTruthy()
+  localStorage.clear()
+  useOffline.setState({ place: null, blocked: 0, shared: null, people: {}, aliases: {}, opened: [], orders: {} })
+})
+
+test('un responsable traite ce que la synchronisation a laissé', async () => {
+  const conflict = {
+    id: 'x1', kind: 'encaisser', status: 'bloquee', terminal_name: 'Tablette 1', author_name: 'Léa Kanza', entered_at: new Date().toISOString(), received_at: new Date().toISOString(),
+    order_ref: 'c1', order_id: 'c1', order_number: 4, place: 'Table 1', summary: '12,50 USD', refusal_code: 'MONTANT_DIFFERENT', refusal_message: "Reçu 12.50 USD, mais l'addition est de 15.50 USD.", notices: [],
+  }
+  pointOfSale('/synchronisation', ['sync_conflict.resolve'], {
+    'GET /api/v1/pos/sync/conflicts @e1': [200, [{ ...conflict, id: 'x0', kind: 'ouvrir', status: 'appliquee', refusal_message: '', notices: [{ kind: 'table_occupee', detail: '1' }] }, conflict]],
+    'POST /api/v1/pos/sync/conflicts/x0/resolve @e1': [200, conflict], 'POST /api/v1/pos/sync/conflicts/x1/resolve @e1': [200, conflict],
+  })
+  expect(await screen.findByText(/l'addition est de 15.50 USD/)).toBeTruthy()
+  expect(screen.getByText(/La table 1 avait déjà une commande/)).toBeTruthy()
+  // Une seule carte pour la commande, avec le lien pour la fusionner.
+  expect(screen.getAllByRole('link', { name: 'Voir la commande' })).toHaveLength(1)
+  fireEvent.click(screen.getByRole('button', { name: 'Pris en compte' }))
+  await vi.waitFor(() => expect(sentTo('/x0/resolve')).toHaveLength(1))
+  fireEvent.click(screen.getByRole('button', { name: 'Écarter' }))
+  expect(screen.getByText(/qu'après l'avoir réencaissé ou rendu/)).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Motif'), { target: { value: 'Rendu au client' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Écarter' }))
+  await vi.waitFor(() => expect(sentTo('/x1/resolve')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/x1/resolve')[0][1]?.body))).toEqual({ action: 'ecarter', reason: 'Rendu au client' })
+})
+
+test('révoquer un terminal qui n\'a pas tout envoyé demande un motif', async () => {
+  const row = { id: 'T1', name: 'Tablette 1', outlet_id: 'o1', outlet_name: 'Restaurant', register_id: null, register_name: null, status: 'actif', last_seen_at: null, pending_operations: 3, version: 1 }
+  const replies = pointOfSale('/terminaux', ['pos_config.manage'], {
+    'GET /api/v1/pos/outlets @e1': [200, [outletRow]], 'GET /api/v1/pos/terminals @e1': [200, [row]],
+    'POST /api/v1/pos/terminals/T1/revoke @e1': [409, { code: 'FILE_NON_VIDE', message: 'Trois opérations attendent.' }],
+  })
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  expect(await screen.findByText('3 opérations en attente d\'envoi')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Révoquer' }))
+  fireEvent.change(await screen.findByLabelText('Motif'), { target: { value: 'Tablette volée' } })
+  replies['POST /api/v1/pos/terminals/T1/revoke @e1'] = [200, { ...row, status: 'revoque' }]
+  fireEvent.click(screen.getByRole('button', { name: 'Révoquer et abandonner ces opérations' }))
+  await vi.waitFor(() => expect(sentTo('/T1/revoke')).toHaveLength(2))
+  expect(JSON.parse(String(sentTo('/T1/revoke')[1][1]?.body))).toEqual({ reason: 'Tablette volée' })
 })

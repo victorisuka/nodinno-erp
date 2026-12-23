@@ -187,7 +187,15 @@ def create_draft(
 
 
 def create_from_lines(
-    *, establishment_id, customer_id, currency, lines, origin_type, origin_id, language=""
+    *,
+    establishment_id,
+    customer_id,
+    currency,
+    lines,
+    origin_type,
+    origin_id,
+    language="",
+    receipt_reference="",
 ) -> Invoice:
     """Brouillon depuis des lignes déjà calculées par un module (décision B4).
 
@@ -237,6 +245,7 @@ def create_from_lines(
             total_ht += line_ht
             total += line_total
         invoice.precomputed = True
+        invoice.receipt_reference = receipt_reference
         invoice.total_ht, invoice.total, invoice.total_tax = total_ht, total, total - total_ht
         invoice.save()
     return invoice
@@ -871,6 +880,7 @@ def reissue(invoice_id, *, customer_id, reason) -> Invoice:
             lines=lines,
             origin_type=original.origin_type,
             origin_id=original.origin_id,
+            receipt_reference=original.receipt_reference,
         )
         invoice = issue(invoice.pk, held=None)
         for payment_id in used:
