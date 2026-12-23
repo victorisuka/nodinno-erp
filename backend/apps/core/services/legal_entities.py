@@ -20,6 +20,10 @@ EDITABLE = {
 }
 
 
+# Fonctions (entité, changements) d'un module qui dépend de l'entité : elles refusent en levant.
+GUARDS = []
+
+
 def create_legal_entity(**fields) -> LegalEntity:
     unknown = set(fields) - EDITABLE
     if unknown:
@@ -47,6 +51,8 @@ def update_legal_entity(entity_id, *, expected_version, **changes) -> LegalEntit
         raise ValueError(f"Champs non modifiables : {sorted(unknown)}")
     with transaction.atomic():
         entity = _locked(entity_id, expected_version)
+        for guard in GUARDS:
+            guard(entity, changes)
         before = audit.snapshot(entity)
         for name, value in changes.items():
             setattr(entity, name, value)

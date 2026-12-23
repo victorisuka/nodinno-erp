@@ -34,6 +34,7 @@ nodinno-erp/
 │   │   ├── pms/           PMS, la réception : parc, tarifs, réservations, planning, séjour, folio, ménage, clôture, agences, groupes, vigilance (lots P-L1 à P-L10)
 │   │   ├── inventory/     Stock : articles, dépôts, mouvements, coût moyen, inventaire physique, rapports
 │   │   ├── purchasing/    Achats : fournisseurs, coordonnées bancaires, articles fournis, prix convenus, commandes, réceptions
+│   │   ├── accounting/    Comptabilité : dossier par société, plan de comptes, journaux, exercices et périodes (C-L1)
 │   │   └── pos/           Point de vente : lieux, terminaux, carte, salle, commandes, préparation, PIN, additions, fin de service, rapports, chambre du client, remises, menus, à emporter, réservations de tables, hors ligne, recettes (V-L1 à V-L10)
 │   ├── conftest.py        Fixtures pytest (organisations de test « alpha » et « beta »)
 │   ├── schema.yml         Schéma OpenAPI versionné (généré)
@@ -42,7 +43,7 @@ nodinno-erp/
 │   └── src/
 │       ├── api/           client.ts (fetch + en-têtes + CSRF), schema.d.ts (généré)
 │       ├── components/    ui.tsx (composants de base)
-│       ├── features/      account, admin, auth, dashboard, live, platform, pms, pos, settings, shell, socle
+│       ├── features/      account, accounting, admin, auth, dashboard, live, platform, pms, pos, settings, shell, socle
 │       ├── i18n/fr.json   Tous les textes de l'interface
 │       └── App.tsx        Routes
 ├── infra/

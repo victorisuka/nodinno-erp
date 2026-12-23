@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from apps.core.errors_identity import Refused
 from apps.core.models import Establishment, LegalEntity
-from apps.core.services import audit, events, parameters, sequences
+from apps.core.services import audit, books, events, parameters, sequences
 from apps.core.services.legal_entities import VersionConflict
 
 from .. import certification
@@ -427,6 +427,7 @@ def _issue_date(invoice, requested, reason, may_backdate) -> datetime.date:
         )
     if not reason.strip():
         raise Refused("Antidater exige un motif.", code="MOTIF_OBLIGATOIRE")
+    books.check(invoice.legal_entity_id, requested)
     latest = (
         Invoice.objects.filter(
             establishment=invoice.establishment, kind=invoice.kind, number_value__isnull=False

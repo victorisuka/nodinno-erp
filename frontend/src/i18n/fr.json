@@ -165,7 +165,9 @@
     "preview": "Voir l'impact",
     "gained": "Droits gagnés : {{list}}",
     "lost": "Droits perdus : {{list}}",
-    "roleSaved": "Rôle enregistré."
+    "roleSaved": "Rôle enregistré.",
+    "until": "Jusqu'au (facultatif)",
+    "untilDate": "jusqu'au {{date}}"
   },
   "menu": {
     "establishments": "Établissements",
@@ -255,6 +257,12 @@
     "approvals": {
       "inbox": "À approuver",
       "circuits": "Circuits d’approbation"
+    },
+    "accounting": {
+      "ledger": "Dossier comptable",
+      "accounts": "Plan de comptes",
+      "journals": "Journaux",
+      "periods": "Exercices et périodes"
     }
   },
   "context": {
@@ -485,7 +493,8 @@
       "supplier_invoice.variance_asked": "La facture {{number}} de {{supplier}} a un écart : votre accord est demandé.",
       "supplier_invoice.accepted": "L’écart de la facture {{number}} de {{supplier}} est accepté : elle est bonne à payer.",
       "supplier_return.credit_expected": "{{number}} : marchandise rendue à {{supplier}} alors qu’elle est déjà facturée. Un avoir est attendu.",
-      "supplier_return.replacement": "{{number}} : marchandise rendue à {{supplier}}. Son remplacement est attendu sur {{order}}."
+      "supplier_return.replacement": "{{number}} : marchandise rendue à {{supplier}}. Son remplacement est attendu sur {{order}}.",
+      "accounting_period.reopening": "Votre accord est attendu pour rouvrir {{period}} : {{reason}}"
     }
   },
   "organisationStatus": {
@@ -4253,5 +4262,224 @@
     "removeTier": "Retirer la tranche",
     "addTier": "Ajouter une tranche",
     "save": "Enregistrer le circuit"
+  },
+  "accounting": {
+    "edit": "Modifier",
+    "save": "Enregistrer",
+    "noLedger": "{{name}} n’a pas encore de dossier comptable.",
+    "goToLedger": "Aller au dossier comptable",
+    "booksIn": "livres en {{currency}}",
+    "ledgerStatus": {
+      "preparation": "En préparation",
+      "actif": "Actif"
+    },
+    "yearFromTo": "Exercice du {{start}} au {{end}}",
+    "yearTakenOver": "Exercice du {{start}} au {{end}}, tenu ici à partir du {{kept}}",
+    "open": {
+      "title": "Ouvrir le dossier de {{name}}",
+      "help": "Un dossier par société. Il couvrira tous ses établissements : {{places}}. Rien n’est comptabilisé avant son activation.",
+      "submit": "Ouvrir le dossier",
+      "noRight": "Demandez à votre chef comptable de l’ouvrir."
+    },
+    "steps": {
+      "done": "Fait",
+      "todo": "À faire",
+      "later": "Bientôt",
+      "framework": "Référentiel",
+      "frameworkHelp": "SYSCOHADA révisé, système normal.",
+      "fiscalWarning": "Les règles fiscales du pays ne sont pas renseignées : votre expert-comptable doit les confirmer.",
+      "year": "Monnaie et premier exercice",
+      "currency": "Les livres sont tenus en {{currency}}, la monnaie de l’entité juridique. Elle ne changera plus après l’activation : corrigez-la avant, dans Entités juridiques, si besoin.",
+      "accounts": "Plan de comptes et journaux",
+      "accountsCount": "{{count}} comptes au plan.",
+      "links": "Relier les ventes, taxes et paiements aux comptes",
+      "linksHelp": "Cette étape sera disponible avec les écritures automatiques.",
+      "balances": "Reprendre les soldes de l’ancienne comptabilité",
+      "balancesHelp": "Balance d’ouverture, soldes des tiers et immobilisations : cette étape viendra ensuite.",
+      "activate": "Contrôler et activer",
+      "activateHelp": "L’activation fige la monnaie ({{currency}}) et le premier exercice, puis ouvre les mois déjà commencés.",
+      "activateSubmit": "Activer le dossier",
+      "activateConfirm": "Activer le dossier de {{name}} en {{currency}} ? La monnaie et le premier exercice ne pourront plus changer."
+    },
+    "firstYear": {
+      "question": "La société",
+      "existing": "Existait déjà : elle tient une comptabilité ailleurs, ou commence l’année ici",
+      "new": "Vient d’être créée",
+      "keptFrom": "Premier mois tenu dans Nodinno",
+      "createdOn": "Date de création",
+      "extended": "Prolonger le premier exercice jusqu’au 31 décembre de l’année suivante",
+      "submit": "Créer l’exercice",
+      "change": "Corriger l’exercice"
+    },
+    "active": {
+      "title": "Dossier en service",
+      "places": "Établissements couverts : {{places}}.",
+      "since": "Actif depuis le {{date}}, en {{currency}}.",
+      "next": "La saisie des écritures et les écritures automatiques arrivent dans les prochaines versions.",
+      "accounts": "Plan de comptes ({{count}})",
+      "journals": "Journaux ({{count}})"
+    },
+    "checks": {
+      "blocking": "Bloquant",
+      "warning": "Avertissement",
+      "PLAN_VIDE": "Le plan de comptes est vide.",
+      "EXERCICE_ABSENT": "Le premier exercice n’est pas créé.",
+      "SANS_TRESORERIE": "Aucun journal de banque ou de caisse.",
+      "ETABLISSEMENT_SANS_MODULE": "Comptabilité non activée dans : {{detail}}. Ses pièces n’arriveront pas ici.",
+      "PERIODE_PRECEDENTE_OUVERTE": "{{detail}} n’est pas fermée ou reste à recontrôler.",
+      "PERIODE_EN_COURS": "La période n’est pas terminée."
+    },
+    "classes": {
+      "1": "Ressources durables",
+      "2": "Actif immobilisé",
+      "3": "Stocks",
+      "4": "Tiers",
+      "5": "Trésorerie",
+      "6": "Charges des activités ordinaires",
+      "7": "Produits des activités ordinaires",
+      "8": "Autres charges et produits"
+    },
+    "natures": {
+      "bilan": "Bilan",
+      "charge": "Charge",
+      "produit": "Produit"
+    },
+    "axes": {
+      "evenement": "Événement exigé",
+      "immobilisation": "Immobilisation exigée",
+      "evenementHelp": "Exiger l’événement sur chaque ligne",
+      "immobilisationHelp": "Exiger l’immobilisation sur chaque ligne"
+    },
+    "account": {
+      "new": "Nouveau compte",
+      "search": "Rechercher un compte",
+      "searchHint": "Numéro ou intitulé",
+      "showArchived": "Montrer les comptes archivés",
+      "none": "Le plan est vide : importez le plan officiel.",
+      "noMatch": "Aucun compte ne correspond.",
+      "own": "Ajouté",
+      "subdivided": "Subdivisé",
+      "statuses": {
+        "actif": "Actif",
+        "ferme": "Fermé à la saisie",
+        "archive": "Archivé"
+      },
+      "set": {
+        "actif": "Réactiver",
+        "ferme": "Fermer à la saisie",
+        "archive": "Archiver"
+      },
+      "is_control": "Collectif",
+      "is_matchable": "Lettrable",
+      "is_reconcilable": "À rapprocher",
+      "is_controlHelp": "Collectif : un tiers est exigé sur chaque ligne",
+      "is_matchableHelp": "Lettrable : factures et règlements se relient",
+      "is_reconcilableHelp": "À rapprocher d’un relevé",
+      "options": "Réglages",
+      "currency": "Devise imposée",
+      "currencyHint": "Vide : toutes",
+      "locked": "Compte du plan officiel : son numéro et son intitulé ne changent pas.",
+      "number": "Numéro",
+      "label": "Intitulé",
+      "create": "Créer le compte",
+      "extends": "Prolonge {{name}} : il en reprend la nature et les réglages, modifiables ensuite.",
+      "extendsHelp": "Le numéro prolonge celui d’un compte du plan officiel. Exemple : 7061 sous 706.",
+      "editNamed": "Modifier {{name}}",
+      "restoreNamed": "Réactiver {{name}}"
+    },
+    "import": {
+      "open": "Importer le plan officiel",
+      "title": "Importer le plan officiel",
+      "help": "Demandez à votre expert-comptable le plan SYSCOHADA révisé, au format CSV. Rien n’est écrit avant votre accord.",
+      "columns": "Colonnes attendues : numéro, intitulé. Facultatives : nature (bilan, charge, produit), collectif, lettrable, à rapprocher (oui ou non), devise. Sans elles, l’application propose des réglages, à vérifier.",
+      "file": "Fichier CSV",
+      "line": "Ligne {{line}}",
+      "done": "Plan importé.",
+      "confirm": "Importer {{count}} comptes",
+      "statuses": {
+        "a_creer": "À créer : {{count}}",
+        "a_modifier": "À modifier : {{count}}",
+        "inchange": "Inchangés : {{count}}",
+        "different": "Différents, laissés tels quels : {{count}}",
+        "ignore": "Ignorés (titres de classe, classe 9) : {{count}}",
+        "erreur": "En erreur : {{count}}"
+      },
+      "one": {
+        "a_modifier": "À modifier",
+        "different": "Différent",
+        "erreur": "Erreur"
+      }
+    },
+    "journal": {
+      "help": "Chaque journal a sa propre numérotation. Créez un journal par compte bancaire, par caisse et par opérateur de paiement mobile.",
+      "new": "Nouveau journal",
+      "create": "Créer le journal",
+      "code": "Code (1 à 6 lettres ou chiffres, définitif)",
+      "label": "Nom",
+      "type": "Type",
+      "account": "Compte de trésorerie",
+      "chooseAccount": "Choisissez un compte",
+      "noAccount": "Aucun compte de classe 5 disponible",
+      "auto": "Validation automatique",
+      "autoHelp": "Valider sans relecture les écritures reçues des autres modules",
+      "archived": "Archivé",
+      "archive": "Archiver",
+      "restore": "Réactiver",
+      "editNamed": "Modifier le journal {{name}}",
+      "archiveNamed": "Archiver le journal {{name}}",
+      "restoreNamed": "Réactiver le journal {{name}}",
+      "types": {
+        "ventes": "Ventes",
+        "achats": "Achats",
+        "banque": "Banque",
+        "caisse": "Caisse",
+        "monnaie_electronique": "Monnaie électronique",
+        "stocks": "Stocks",
+        "paie": "Paie",
+        "immobilisations": "Immobilisations",
+        "operations_diverses": "Opérations diverses",
+        "a_nouveaux": "À-nouveaux"
+      }
+    },
+    "period": {
+      "help": "Un mois s’ouvre seul à son premier jour. Fermé, il ne reçoit plus de pièce antidatée ; le rouvrir demande deux personnes.",
+      "none": "Aucun exercice.",
+      "preparing": "Les mois s’ouvriront à l’activation du dossier.",
+      "inventory": "Inventaire et clôture",
+      "yearStatus": {
+        "ouvert": "Ouvert",
+        "cloture": "Clôturé"
+      },
+      "statuses": {
+        "a_venir": "À venir",
+        "ouverte": "Ouverte",
+        "fermee": "Fermée",
+        "cloturee": "Clôturée définitivement"
+      },
+      "needsReview": "À recontrôler",
+      "asked": "Réouverture demandée",
+      "closedBy": "Fermée par {{name}} le {{date}}",
+      "justified": "Avertissement justifié : {{reason}}",
+      "open": "Ouvrir en avance",
+      "close": "Fermer",
+      "review": "Recontrôler",
+      "confirmClose": "Confirmer la fermeture",
+      "closeHelp": "La fermeture se défait à deux, avec un motif.",
+      "justify": "Motif",
+      "reopen": "Rouvrir",
+      "askReopen": "Demander la réouverture",
+      "reopenHelp": "Une autre personne devra donner son accord. Les périodes suivantes seront à recontrôler.",
+      "reason": "Motif de la réouverture",
+      "askedBy": "{{name}} demande la réouverture : {{reason}}",
+      "waitOther": "Une autre personne doit donner son accord.",
+      "grant": "Accorder et rouvrir",
+      "deny": "Refuser",
+      "withdraw": "Retirer ma demande",
+      "addYear": "Ouvrir l’exercice {{year}}",
+      "addYearConfirm": "Ouvrir l’exercice {{year}} ? Deux exercices au plus restent ouverts en même temps.",
+      "openNamed": "Ouvrir {{name}} en avance",
+      "closeNamed": "Fermer {{name}}",
+      "reopenNamed": "Rouvrir {{name}}"
+    }
   }
 }

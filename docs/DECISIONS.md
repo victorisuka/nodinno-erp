@@ -80,6 +80,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0067](decisions/0067-demandes-d-achat.md) | Demandes d'achat | Un droit simple, jamais sa propre demande ; quantité réduite sans effacer la demande ; une commande par fournisseur et dépôt, arrondi annoncé ; avancement calculé depuis les commandes et réceptions ; demande obligatoire en option |
 | [0068](decisions/0068-factures-fournisseurs.md) | Factures fournisseurs | Comparées par ligne de commande, livraisons confondues ; ce qui n'est pas reçu ou pas commandé attend un avoir ; écart de prix accepté par une autre personne, dans son plafond ; bonne à payer, elle est figée ; règlement noté pour information ; achat direct hors facture |
 | [0069](decisions/0069-retours-avoirs.md) | Retours et avoirs fournisseurs | Un retour part d'une réception et sort le stock au coût d'entrée ; seule la part déjà facturée attend un avoir ; un remplacement rouvre la commande ; un avoir ne compte qu'une fois contrôlé |
+| [0070](decisions/0070-comptabilite.md) | Comptabilité : dossier, plan, journaux et périodes | Un dossier par société, plan importé du comptable et jamais inventé ; fermer dans l'ordre, rouvrir à deux ; la date de fermeture est déposée dans le CORE |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
@@ -132,4 +133,7 @@ Les décisions S1 à S9 des spécifications du Socle sont reprises telles quelle
 | Part de la restauration dans une chambre avec repas compris ; imputation entre deux sociétés | 0052, comptable |
 | Adaptateur réel de facture normalisée en RDC (certification) | 0014, comptable |
 | Taxes d'achat, leurs taux et lesquelles sont récupérables ; traitement des écarts de prix | 0059, comptable |
+| Plan SYSCOHADA révisé à remettre en fichier ; nature des comptes de classe 8 et réglages proposés à l'import | 0070, comptable |
+| Schémas d'écritures des ventes, taxes et caisse (spécifications Comptabilité, 7.2 à 7.4) : accord écrit avant C-L3 | 0070, comptable |
+| Écart de prix et repas entre sociétés (avant C-L5) ; postes des états financiers et agrément éventuel du logiciel (avant C-L6) | 0070, comptable |
 | Paliers et étapes d'approbation, tolérances de quantité ; écart de prix toléré à la facture et plafond du Directeur | 0059, 0068, porteur du projet |

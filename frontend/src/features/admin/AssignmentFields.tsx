@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Field } from '@/components/ui'
 import { useOrgQuery, type Establishment, type Role } from './api'
 import { Select } from './shared'
 
@@ -63,6 +64,7 @@ export function AssignmentFields({
           </label>
         </fieldset>
       )}
+      <Field name="valid_to" type="date" label={t('admin.until')} />
     </>
   )
 }

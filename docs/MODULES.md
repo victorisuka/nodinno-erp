@@ -52,9 +52,9 @@ Fin de souscription : 30 jours de lecture seule, puis inactif (calculé à la le
 | Fichiers | Stockage chiffré, empreinte SHA-256 | `files` |
 | E-mails | Envoi par Celery | `mail` |
 
-Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 38`) : Administrateur Organisation
+Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 40`) : Administrateur Organisation
 (tout le catalogue, verrouillé), Directeur, Réceptionniste, Comptable, Magasinier, Serveur,
-Technicien, Gouvernante, Femme de chambre. `manage.py mettre_a_jour_roles_modeles` met à jour
+Technicien, Gouvernante, Femme de chambre, Chef comptable, Expert-comptable externe (date de fin exigée). `manage.py mettre_a_jour_roles_modeles` met à jour
 les rôles non modifiés et crée les rôles modèles ajoutés au catalogue.
 
 Commandes : `creer_organisation`, `souscrire_module`, `creer_etablissement`,
@@ -302,13 +302,30 @@ Approbations : `core/services/approvals.py` (`submit`, `decide`, `cancel`, `for_
 `approval.changed`, tâche `remind_approvals` (toutes les 15 minutes), écrans `/a-approuver` et `/circuits-approbation`.
 Écrans : `/suivi-achats`, `/rapports-achats`, `/historique-prix`, `/demandes-achat`, `/demandes-achat/:id`, `/demandes-a-commander`, `/commandes-achat`, `/commandes-achat/:id`, `/receptions`, `/receptions/:id`, `/factures-fournisseurs`, `/factures-fournisseurs/:id`, `/retours-fournisseurs`, `/retours-fournisseurs/:id`, `/retours-fournisseurs/avoirs/:id`, `/fournisseurs`, `/fournisseurs/:id`, `/prix-fournisseurs`, `/reglages-achats`.
 
+## Comptabilité (`apps/accounting`) — C-L1 livré
+
+Module `accounting`, sans dépendance obligatoire. Un dossier par entité juridique, désigné par l'établissement actif.
+Routes sous `/api/v1/accounting/` (décision 0070).
+
+| Lot | Contenu | État |
+|---|---|---|
+| C-L1 | Dossier, import du plan, journaux, exercices et périodes, deux rôles | Livré |
+| C-L2 à C-L10 | Saisie, écritures automatiques, reprise, achats et stock, états, puis la suite (spécifications, 19.4) | À venir |
+
+Services : `ledgers` (`open_ledger`, `checks`, `activate`), `accounts` (`create`, `update`, `set_status`, `check_postable`),
+`chart_import`, `journals`, `periods` (`set_first_year`, `add_next_year`, `open_due`, `checks`, `close`,
+`request_reopening`, `confirm_reopening`). CORE : `services/books.py` garde la date de fermeture, lue par le Socle.
+Permissions : `ledger.manage`, `account.view/create/edit/archive`, `journal.manage`, `period.view/close/reopen`.
+Événements : `accounting.period_closed`, `accounting.period_reopened`. En direct : `accounting.changed`.
+Notification : `accounting_period.reopening`. Tâche horaire : `open_months`.
+Écrans : `/comptabilite`, `/plan-comptable`, `/journaux-comptables`, `/exercices`.
+
 ## Modules métier déclarés (pas encore développés)
 
 Déclarés dans `apps/core/catalogue.py` (permissions et dépendances), sans application Django :
 
 | Code | Nom | Obligatoire | Facultatif | Facture |
 |---|---|---|---|---|
-| `accounting` | Comptabilité | — | — | non |
 | `events` | Événements | — | pms, pos | oui |
 | `laundry` | Blanchisserie | — | pms, inventory | oui |
 | `maintenance` | Maintenance | — | pms, inventory | non |

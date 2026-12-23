@@ -102,6 +102,7 @@ export function UserPage() {
                 {assignment.scope === 'organisation'
                   ? t('admin.wholeOrganisation')
                   : names(assignment.establishment_ids)}
+                {assignment.valid_to && ` · ${t('admin.untilDate', { date: new Date(assignment.valid_to).toLocaleDateString() })}`}
               </span>
               {!self && can('role.assign') && (
                 <button type="button" className="underline" onClick={() => remove.mutate(assignment.id)}>

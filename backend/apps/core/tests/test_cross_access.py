@@ -34,6 +34,8 @@ def tenants(tenants):
             modules.activate(tenant.establishment.pk, "inventory")
             modules.subscribe("purchasing", starts_on=date(2020, 1, 1))
             modules.activate(tenant.establishment.pk, "purchasing")
+            modules.subscribe("accounting", starts_on=date(2020, 1, 1))
+            modules.activate(tenant.establishment.pk, "accounting")
     return tenants
 
 
@@ -128,6 +130,25 @@ def _stock(kind):
                 **here,
             )
             return [item.batches.get().pk if kind == "batch" else row.pk]
+
+    return build
+
+
+def _books(kind):
+    """Argument d'une route de la comptabilité : un compte, un journal ou une période."""
+
+    def build(tenant):
+        from apps.accounting.models import Account, Journal, Period
+        from apps.accounting.services import chart_import, ledgers, periods
+
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            ledger = ledgers.open_ledger(tenant.establishment.pk)
+            plan = "numéro;intitulé\n706;Services vendus\n"
+            chart_import.run(ledger.pk, plan.encode(), confirm=True)
+            periods.set_first_year(ledger.pk, starts_on=date(periods.today().year, 1, 1))
+            ledgers.activate(ledger.pk, expected_version=1)
+            model = {"account": Account, "journal": Journal, "period": Period}[kind]
+            return [model.objects.first().pk]
 
     return build
 
@@ -944,6 +965,21 @@ CLIENT_ROUTES = {
     "purchasing-category": (_buying("category"), {"patch": {"version": 1, "name": "x"}}),
     "purchasing-term-list": (None, {"post": None}),
     "purchasing-term": (_buying("term"), {"patch": {"version": 1, "name": "x"}}),
+    "accounting-ledger": (None, {"get": None, "post": None}),
+    "accounting-ledger-activate": (None, {"post": None}),
+    "accounting-account-list": (None, {"get": None, "post": None}),
+    "accounting-account-import": (None, {"post": None}),
+    "accounting-account": (_books("account"), {"patch": {"version": 1}}),
+    "accounting-account-status": (_books("account"), {"post": {"version": 1, "status": "ferme"}}),
+    "accounting-journal-list": (None, {"get": None, "post": None}),
+    "accounting-journal": (_books("journal"), {"patch": {"version": 1}}),
+    "accounting-year-list": (None, {"get": None, "post": None}),
+    "accounting-period-checks": (_books("period"), {"get": None}),
+    "accounting-period-open": (_books("period"), {"post": {"version": 1}}),
+    "accounting-period-close": (_books("period"), {"post": {"version": 1}}),
+    "accounting-period-reopen": (_books("period"), {"post": {"version": 1, "reason": "x"}}),
+    "accounting-period-reopen-confirm": (_books("period"), {"post": {"version": 1}}),
+    "accounting-period-reopen-cancel": (_books("period"), {"post": {"version": 1}}),
     "purchasing-supplier-list": (None, {"get": None, "post": None}),
     "purchasing-supplier-import": (None, {"post": None}),
     "purchasing-supplier": (_buying("supplier"), {"get": None, "patch": {"version": 1}}),

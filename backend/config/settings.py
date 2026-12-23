@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "apps.inventory",
     "apps.purchasing",
     "apps.pos",
+    "apps.accounting",
 ]
 
 MIDDLEWARE = [
@@ -120,6 +121,10 @@ CELERY_BEAT_SCHEDULE = {
     "purchasing-redispatch-orders": {
         "task": "apps.purchasing.tasks.redispatch_orders",
         "schedule": 60.0,
+    },
+    "accounting-open-months": {
+        "task": "apps.accounting.tasks.open_months",
+        "schedule": 3600.0,
     },
     "pms-expire-options": {"task": "apps.pms.tasks.expire_options", "schedule": 60.0},
     "pos-redispatch-invoices": {
@@ -247,6 +252,7 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "ENUM_NAME_OVERRIDES": {
+        "TypeEnum": "apps.core.manifest.TYPES",
         "EstablishmentStatusEnum": "apps.core.models.Establishment.Status",
         "CustomerKindEnum": "apps.socle.models.Customer.Kind",
         "AddressKindEnum": "apps.socle.models.CustomerAddress.Kind",
@@ -288,6 +294,14 @@ SPECTACULAR_SETTINGS = {
         "PosLineStatusEnum": "apps.pos.models.OrderLine.Status",
         "PosCourseEnum": "apps.pos.models.OrderLine.Course",
         "PosTicketStatusEnum": "apps.pos.models.PreparationTicket.Status",
+        "LedgerStatusEnum": "apps.accounting.models.Ledger.Status",
+        "AccountStatusEnum": "apps.accounting.models.Account.Status",
+        "AccountNatureEnum": "apps.accounting.models.Account.Nature",
+        "AccountAxisEnum": "apps.accounting.models.Account.Axis",
+        "JournalTypeEnum": "apps.accounting.models.Journal.Type",
+        "FiscalYearStatusEnum": "apps.accounting.models.FiscalYear.Status",
+        "PeriodStatusEnum": "apps.accounting.models.Period.Status",
+        "PeriodKindEnum": "apps.accounting.models.Period.Kind",
         "SupplierStatusEnum": "apps.purchasing.models.Supplier.Status",
         "SupplierBankStatusEnum": "apps.purchasing.models.SupplierBankAccount.Status",
         "SupplierAddressKindEnum": "apps.purchasing.models.SupplierAddress.Kind",

@@ -192,6 +192,8 @@ class LegalEntity(TenantModel):
     accounting_currency = models.CharField(max_length=3)
     fiscal_year_start_month = models.PositiveSmallIntegerField(default=1)
     fiscal_year_start_day = models.PositiveSmallIntegerField(default=1)
+    # Dernier jour des livres fermés, déposé par la Comptabilité (services/books.py).
+    books_closed_through = models.DateField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=Status, default=Status.ACTIVE)
     version = models.PositiveIntegerField(default=1)
 

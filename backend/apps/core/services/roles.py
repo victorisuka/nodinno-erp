@@ -289,6 +289,11 @@ def assign(
         _check_actor_holds(actor, rights.role_permissions(role), targets)
         if valid_from and valid_to and valid_to <= valid_from:
             raise Refused("La fin doit suivre le début.")
+        if role.template_code in catalogue.TIME_LIMITED and valid_to is None:
+            raise Refused(
+                f"Le rôle « {role.name} » se donne avec une date de fin.",
+                code="DATE_FIN_OBLIGATOIRE",
+            )
         assignment = RoleAssignment.objects.create(
             membership=membership,
             role=role,

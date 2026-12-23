@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import { queryDefaults } from './api/queries'
@@ -2430,4 +2430,61 @@ test('un avoir attendu se saisit sur sa facture, puis se contrôle', async () =>
   fireEvent.click(approve)
   expect(await screen.findByText('Marie T')).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Modifier' })).toBeNull()
+})
+
+// Comptabilité.
+const books = {
+  legal_entity: 'Groupe SARL', currency: 'CDF', establishments: ['Hôtel'], today: '2026-03-10', accounts: 0, journals: 7,
+  ledger: { id: 'g1', framework: 'ohada', status: 'preparation', activated_at: null, version: 1 },
+  checks: [{ code: 'PLAN_VIDE', blocking: true, detail: '' }],
+}
+const bookPeriod = {
+  id: 'p1', number: 1, kind: 'mois', starts_on: '2026-01-01', ends_on: '2026-01-31', status: 'ouverte', closed_at: null, closed_by: '', justifications: {},
+  needs_review: false, reopen_reason: '', reopen_requested_at: null, reopen_requested_by: '', requested_by_me: false, version: 2,
+}
+const bookYear = { id: 'y1', starts_on: '2026-01-01', ends_on: '2026-12-31', kept_from: '2026-01-01', status: 'ouvert', periods: [bookPeriod] }
+
+test('le dossier s’ouvre, se prépare et ne s’active pas sans plan', async () => {
+  const replies = pointOfSale('/comptabilite', ['account.view', 'ledger.manage', 'period.view'], {
+    'GET /api/v1/accounting/ledger @e1': [200, { ...books, ledger: null, checks: [] }],
+    'GET /api/v1/accounting/fiscal-years @e1': [200, []],
+    'POST /api/v1/accounting/ledger @e1': [201, books],
+    'POST /api/v1/accounting/fiscal-years @e1': [201, [bookYear]],
+  })
+  const button = await screen.findByRole('button', { name: 'Ouvrir le dossier' })
+  replies['GET /api/v1/accounting/ledger @e1'] = [200, books]
+  fireEvent.click(button)
+  expect(await screen.findByText('Le plan de comptes est vide.')).toBeTruthy()
+  expect((screen.getByRole('button', { name: 'Activer le dossier' }) as HTMLButtonElement).disabled).toBe(true)
+  // Une reprise en juillet : l'exercice reste l'année civile.
+  fireEvent.change(await screen.findByLabelText('Premier mois tenu dans Nodinno'), { target: { value: '2026-07' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Créer l’exercice' }))
+  await waitFor(() => expect(sentTo('/fiscal-years').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/fiscal-years')[0][1]?.body))).toEqual({ starts_on: '2026-01-01', kept_from: '2026-07-01' })
+})
+
+test('fermer un mois demande de justifier chaque avertissement', async () => {
+  pointOfSale('/exercices', ['period.view', 'period.close'], {
+    'GET /api/v1/accounting/ledger @e1': [200, { ...books, ledger: { ...books.ledger, status: 'actif' } }],
+    'GET /api/v1/accounting/fiscal-years @e1': [200, [bookYear]],
+    'GET /api/v1/accounting/periods/p1/checks @e1': [200, [{ code: 'ETABLISSEMENT_SANS_MODULE', blocking: false, detail: 'Annexe' }]],
+    'POST /api/v1/accounting/periods/p1/close @e1': [200, [bookYear]],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Fermer janvier 2026' }))
+  expect(await screen.findByText(/Comptabilité non activée dans : Annexe/)).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Motif'), { target: { value: 'Fermée' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmer la fermeture' }))
+  await waitFor(() => expect(sentTo('/periods/p1/close').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/periods/p1/close')[0][1]?.body))).toEqual({ version: 2, justifications: { ETABLISSEMENT_SANS_MODULE: 'Fermée' } })
+})
+
+test('qui demande une réouverture ne peut pas l’accorder', async () => {
+  const asked = { ...bookPeriod, status: 'fermee', closed_at: '2026-02-03T10:00:00Z', closed_by: 'Ada', reopen_reason: 'Oubli', reopen_requested_at: '2026-02-04T10:00:00Z', reopen_requested_by: 'Ada', requested_by_me: true }
+  pointOfSale('/exercices', ['period.view', 'period.reopen'], {
+    'GET /api/v1/accounting/ledger @e1': [200, { ...books, ledger: { ...books.ledger, status: 'actif' } }],
+    'GET /api/v1/accounting/fiscal-years @e1': [200, [{ ...bookYear, periods: [asked] }]],
+  })
+  expect(await screen.findByText('Une autre personne doit donner son accord.')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Accorder et rouvrir' })).toBeNull()
+  expect(screen.getByRole('button', { name: 'Retirer ma demande' })).toBeTruthy()
 })

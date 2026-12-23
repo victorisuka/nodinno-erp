@@ -72,6 +72,10 @@ import { PreparationPage } from '@/features/pos/PreparationPage'
 import { TableReservationsPage } from '@/features/pos/TableReservationsPage'
 import { OfflineLink } from '@/features/pos/offline/OfflineLink'
 import { SyncPage } from '@/features/pos/offline/SyncPage'
+import { AccountsPage } from '@/features/accounting/AccountsPage'
+import { JournalsPage } from '@/features/accounting/JournalsPage'
+import { LedgerPage } from '@/features/accounting/LedgerPage'
+import { PeriodsPage } from '@/features/accounting/PeriodsPage'
 import { ScheduledPage } from '@/features/pos/ScheduledPage'
 import { DevicePage, TerminalsPage } from '@/features/pos/TerminalsPages'
 import { CashPage, CashValidationPage } from '@/features/socle/CashPages'
@@ -215,6 +219,10 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/fournisseurs/:id', SupplierPage],
   ['/prix-fournisseurs', SupplierPricesPage],
   ['/reglages-achats', PurchasingConfigPage],
+  ['/comptabilite', LedgerPage],
+  ['/plan-comptable', AccountsPage],
+  ['/journaux-comptables', JournalsPage],
+  ['/exercices', PeriodsPage],
   ['/points-de-vente', OutletsPage],
   ['/points-de-vente/:id/plan', PlanPage],
   ['/terminaux', TerminalsPage],

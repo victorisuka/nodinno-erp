@@ -64,7 +64,7 @@ Tests : `test_isolation.py` (SQL sans contexte : aucune ligne), `test_cross_acce
 | `core_organisation` | Client (tenant) : code, pays, fuseau, devise, limites, `permissions_version` | — |
 | `core_membership` | Adhésion d'une personne à une organisation (identifiant local, statut, validité) | → user |
 | `core_invitation` | Invitation à usage unique (72 h, empreinte du jeton) | → membership |
-| `core_legalentity` | Entité juridique : raison sociale, identifiants, devise comptable, début d'exercice | — |
+| `core_legalentity` | Entité juridique : raison sociale, identifiants, devise comptable, début d'exercice, fin des livres fermés (`books_closed_through`) | — |
 | `core_establishment` | Établissement : code, type, statut, devise principale et acceptées, heure de bascule, parent, logo | → legalentity, → establishment, → storedfile |
 
 ### Modules, droits, paramètres
@@ -352,6 +352,16 @@ prix et quantité restante jamais négatifs.
 | `purchasing_purchasereturnline` | Ligne rendue : quantité, motif, dépôt, valeur au coût d'entrée ; figée avec son retour (déclencheur) | → purchasereturn, → purchasereceiptline, → inventory_warehouse, → inventory_stockmovement |
 | `purchasing_purchasereturncredit` | Avoir attendu : part d'une ligne rendue déjà facturée, au prix payé ; jamais modifiée (déclencheur) | → purchasereturnline, → purchaseinvoiceline |
 | `purchasing_purchasecreditnote` | Avoir d'un fournisseur sur une facture : numéro unique par fournisseur, raison, totaux, taux copié ; figé une fois contrôlé (déclencheur) | → establishment, → supplier, → purchaseinvoice, → purchasereturn, → core_storedfile, → core_user |
+
+### Comptabilité
+
+| Table | Rôle | Relations |
+|---|---|---|
+| `accounting_ledger` | Dossier : un par société, référentiel, état ; monnaie et société figées une fois actif (déclencheur) | → core_legalentity |
+| `accounting_account` | Compte : numéro unique par dossier et figé, nature, collectif, lettrable, à rapprocher, devise et axes imposés, état | → ledger |
+| `accounting_journal` | Journal : code, type et dossier figés, compte de trésorerie, validation automatique | → ledger, → account |
+| `accounting_fiscalyear` | Exercice : dates sans chevauchement (contrainte d'exclusion), premier mois tenu | → ledger |
+| `accounting_period` | Mois ou inventaire : état, fermeture et motifs, réouverture à deux personnes (contrainte) ; scellée une fois clôturée (déclencheur) | → fiscalyear, → core_user |
 
 ## Migrations
 

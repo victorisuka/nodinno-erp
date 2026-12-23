@@ -137,7 +137,6 @@ CORE_MENUS = [
 
 E = ESTABLISHMENT
 _BUILT_IN = [
-    Manifest("accounting", "Comptabilité", "0.1.0"),
     Manifest(
         "events",
         "Événements",
@@ -436,6 +435,50 @@ _DIRECTOR = [
     "invoice.issue",
 ]
 
+_ACCOUNTANT = [
+    "audit.view",
+    "report.view",
+    "pos_report.view",
+    "stock_report.view",
+    # Pour associer un article à son fournisseur.
+    "stock_item.view",
+    "supplier.create",
+    "supplier.edit",
+    "supplier.block",
+    "supplier.archive",
+    "supplier.merge",
+    "supplier.view_bank",
+    "supplier.edit_bank",
+    "supplier_price.edit",
+    "supplier_invoice.create",
+    "supplier_invoice.approve",
+    "purchase_order.view",
+    "purchase_report.view",
+    "goods_receipt.view",
+    "supplier_return.view",
+    "agency.manage",
+    "reminder.send",
+    "invoice.create",
+    "invoice.cancel",
+    "customer.view",
+    "tax.manage",
+    "currency.manage",
+    "invoice.issue",
+    "invoice.backdate",
+    "payment.view",
+    "payment_method.manage",
+    "credit_note.create",
+    "payment.reverse",
+    "payment.refund",
+    "cash.validate",
+    "payment.reconcile",
+    # Le dossier, les clôtures et la publication des règles restent au chef comptable.
+    "account.create",
+    "account.edit",
+    "account.archive",
+    "period.view",
+]
+
 # Version 2 : clients du Socle ; 3 : taxes et devises ; 4 : émission des factures ;
 # 5 : encaissements ; 6 : avoirs, contrepassations, remboursements ;
 # 7 : caisses et bons cadeaux ; 8 : rapprochement et fusion de clients (Socle, 13.1) ;
@@ -458,8 +501,12 @@ _DIRECTOR = [
 # 35 : achat direct (Directeur, Acheteur) ; 36 : rapports d'achat (Directeur, Comptable) ;
 # 37 : demandes d'achat (services, Magasinier, Acheteur ; validation par le Directeur) ;
 # 38 : factures fournisseurs (Comptable ; écarts acceptés par le Directeur, dans son plafond) ;
-# 39 : retours fournisseurs (Directeur, Magasinier ; lecture pour l'Acheteur et le Comptable).
-TEMPLATE_VERSION = 39
+# 39 : retours fournisseurs (Directeur, Magasinier ; lecture pour l'Acheteur et le Comptable) ;
+# 40 : plan de comptes (Comptable), rôles Chef comptable et Expert-comptable externe.
+TEMPLATE_VERSION = 40
+
+# Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
+TIME_LIMITED = {"expert_comptable"}
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -497,47 +544,13 @@ TEMPLATES = {
             "table_reservation.manage",
         ],
     ),
-    "comptable": (
-        "Comptable",
-        [
-            "audit.view",
-            "report.view",
-            "pos_report.view",
-            "stock_report.view",
-            # Pour associer un article à son fournisseur.
-            "stock_item.view",
-            "supplier.create",
-            "supplier.edit",
-            "supplier.block",
-            "supplier.archive",
-            "supplier.merge",
-            "supplier.view_bank",
-            "supplier.edit_bank",
-            "supplier_price.edit",
-            "supplier_invoice.create",
-            "supplier_invoice.approve",
-            "purchase_order.view",
-            "purchase_report.view",
-            "goods_receipt.view",
-            "supplier_return.view",
-            "agency.manage",
-            "reminder.send",
-            "invoice.create",
-            "invoice.cancel",
-            "customer.view",
-            "tax.manage",
-            "currency.manage",
-            "invoice.issue",
-            "invoice.backdate",
-            "payment.view",
-            "payment_method.manage",
-            "credit_note.create",
-            "payment.reverse",
-            "payment.refund",
-            "cash.validate",
-            "payment.reconcile",
-        ],
+    "comptable": ("Comptable", _ACCOUNTANT),
+    "chef_comptable": (
+        "Chef comptable",
+        [*_ACCOUNTANT, "ledger.manage", "journal.manage", "period.close", "period.reopen"],
     ),
+    # Lecture seule, et toujours avec une date de fin (TIME_LIMITED).
+    "expert_comptable": ("Expert-comptable externe", ["account.view", "period.view"]),
     "magasinier": (
         "Magasinier",
         [

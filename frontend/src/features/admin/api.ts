@@ -117,6 +117,7 @@ export type AssignmentValues = {
   scope: 'organisation' | 'etablissements'
   establishment_ids: string[]
   include_children: boolean
+  valid_to: string | null
 }
 
 export function readAssignment(values: Record<string, string>, ids: string[]): AssignmentValues {
@@ -125,6 +126,8 @@ export function readAssignment(values: Record<string, string>, ids: string[]): A
     scope: values.scope as AssignmentValues['scope'],
     establishment_ids: ids,
     include_children: values.include_children === 'on',
+    // Dernier jour compris : le droit cesse à minuit.
+    valid_to: values.valid_to ? new Date(`${values.valid_to}T23:59:59`).toISOString() : null,
   }
 }
 
