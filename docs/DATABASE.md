@@ -340,6 +340,8 @@ prix et quantité restante jamais négatifs.
 | `purchasing_purchaseorderversion` | Contenu daté : dépôt, conditions, totaux, taux de change copié, PDF ; une en vigueur et une en cours au plus ; figée hors brouillon (déclencheur) | → purchaseorder, → inventory_warehouse, → paymentterm, → core_storedfile |
 | `purchasing_purchaseorderline`, `purchasing_purchaseorderfee` | Lignes (clé stable d'une version à l'autre, conversion et taxe copiées) et frais ; figés avec leur version (déclencheur) | → purchaseorderversion, → inventory_stockitem, → department, → purchasetax |
 | `purchasing_purchaseordersending` | Envoi au fournisseur ou avis d'annulation : moyen, adresse, essais | → purchaseorderversion, → core_user |
+| `purchasing_purchasereceipt` | Réception : numéro à la validation, bon de livraison, photo, surplus accepté, taux copié ; clé d'envoi unique ; figée une fois validée (déclencheur) | → establishment, → purchaseorder, → purchaseorderversion, → core_storedfile, → core_user |
+| `purchasing_purchasereceiptline` | Livré = accepté + refusé, motif, lot, date, température, coût d'entrée ; figée avec sa réception (déclencheur) | → purchasereceipt, → inventory_stockitem, → inventory_warehouse, → inventory_stockmovement |
 
 ## Migrations
 

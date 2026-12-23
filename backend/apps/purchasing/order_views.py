@@ -14,6 +14,7 @@ from apps.core.pagination import DefaultPagination
 from apps.core.services import approvals
 from apps.inventory.models import Unit
 from apps.inventory.services import movements, warehouses
+from apps.inventory.services.units import PRECISION
 from apps.socle.models import Currency
 
 from .models import (
@@ -22,9 +23,10 @@ from .models import (
     PurchaseOrderFee,
     PurchaseOrderSending,
     PurchaseOrderVersion,
+    PurchaseReceipt,
     PurchaseTax,
 )
-from .services import lists, order_documents, order_facts, orders
+from .services import lists, order_documents, order_facts, orders, progress
 from .views import (
     MONEY,
     FigureField,
@@ -193,7 +195,12 @@ class OrderRowSerializer(PricedSerializer):
     # Une nouvelle version se prépare ou attend son accord ; la commande reste valable.
     revising = serializers.SerializerMethodField()
     late = serializers.SerializerMethodField()
+    received = serializers.SerializerMethodField()
     created_at = serializers.DateTimeField()
+
+    @extend_schema_field(serializers.ChoiceField(choices=list(progress.STATES)))
+    def get_received(self, order):
+        return progress.state(self._version(order), self.context["got"])
 
     def _version(self, order):
         rows = sorted(order.versions.all(), key=lambda v: (v.status != Content.CURRENT, -v.number))
@@ -245,11 +252,17 @@ class OrderLineSerializer(PricedSerializer):
     expected_on = serializers.DateField(allow_null=True)
     total_ht = AmountField()
     total_tax = AmountField()
+    # Déjà accepté, en unité de commande.
+    received = serializers.SerializerMethodField()
     # Repères de la version qui se décide ; vides sur les autres.
     stock = serializers.SerializerMethodField()
     incoming = serializers.SerializerMethodField()
     increase = serializers.SerializerMethodField()
     last_supplier = serializers.SerializerMethodField()
+
+    def get_received(self, line) -> str:
+        got = self.context["got"].get((self.context["order_id"], line.line_key), Decimal(0))
+        return str((got / line.factor).quantize(PRECISION))
 
     def _mark(self, line, name):
         value = self.context.get("marks", {}).get(line.line_key, {}).get(name)
@@ -385,6 +398,13 @@ class OrderAnswerSerializer(serializers.Serializer):
     decided_at = serializers.DateTimeField(allow_null=True)
 
 
+class OrderReceiptSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.CharField()
+    status = serializers.ChoiceField(choices=PurchaseReceipt.Status.choices)
+    received_on = serializers.DateField()
+
+
 class PurchaseOrderSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     number = serializers.CharField()
@@ -405,6 +425,8 @@ class PurchaseOrderSerializer(serializers.Serializer):
     # Faux : les montants sont cachés à cette personne.
     priced = serializers.SerializerMethodField()
     notice_due = serializers.SerializerMethodField()
+    received = serializers.SerializerMethodField()
+    receipts = serializers.SerializerMethodField()
     versions = serializers.SerializerMethodField()
     alerts = serializers.SerializerMethodField()
     changes = serializers.SerializerMethodField()
@@ -416,6 +438,16 @@ class PurchaseOrderSerializer(serializers.Serializer):
 
     def get_priced(self, order) -> bool:
         return self.context["priced"]
+
+    @extend_schema_field(serializers.ChoiceField(choices=list(progress.STATES)))
+    def get_received(self, order):
+        version = self.context["current"]
+        return progress.state(version, self.context["got"]) if version else progress.NONE
+
+    @extend_schema_field(OrderReceiptSerializer(many=True))
+    def get_receipts(self, order):
+        rows = order.receipts.order_by("received_on", "created_at")
+        return OrderReceiptSerializer(rows, many=True).data
 
     def get_notice_due(self, order) -> bool:
         return orders.notice_due(order)
@@ -515,7 +547,8 @@ class OrderReasonInput(PurchaseVersionInput):
 
 
 class OrderSendInput(PurchaseVersionInput):
-    channel = serializers.ChoiceField(choices=PurchaseOrderSending.Channel.choices)
+    # « Livrée sans envoi » se déduit d'une réception.
+    channel = serializers.ChoiceField(choices=PurchaseOrderSending.CHOSEN)
     email = serializers.EmailField(required=False, allow_blank=True)
     message = serializers.CharField(max_length=1000, required=False, allow_blank=True)
     sent_on = serializers.DateField(required=False, allow_null=True)
@@ -603,6 +636,9 @@ class OrderView(PurchasingView):
             "answers": answers_of(order),
             "can_answer": self.can_answer(order, opened),
             "names": people,
+            "current": valid_one,
+            "order_id": order.pk,
+            "got": progress.accepted([order.pk]),
         }
         return Response(PurchaseOrderSerializer(order, context=context).data, status=status)
 
@@ -635,10 +671,15 @@ class OrderListView(OrderView):
             rows = rows.filter(supplier_id=supplier_id)
         if flag(request, "late"):
             rows = orders.late(rows, today)
-        rows = rows.select_related("supplier").prefetch_related("versions")
+        rows = rows.select_related("supplier").prefetch_related("versions__lines")
         pages = DefaultPagination()
         page = pages.paginate_queryset(rows.order_by("-created_at", "pk"), request, view=self)
-        context = {"priced": self.priced, "today": today, "decimals": decimals()}
+        context = {
+            "priced": self.priced,
+            "today": today,
+            "decimals": decimals(),
+            "got": progress.accepted([order.pk for order in page]),
+        }
         return pages.get_paginated_response(
             OrderRowSerializer(page, many=True, context=context).data
         )

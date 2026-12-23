@@ -74,6 +74,14 @@ MANIFEST = Manifest(
         ),
         *declare(PURCHASING, ESTABLISHMENT, "supplier_price", "view edit"),
         *declare(PURCHASING, ESTABLISHMENT, "purchase_config", "manage", ("manage",)),
+        # Lot A-L4. `exceed` : accepter plus que la commande et sa tolérance.
+        *declare(
+            PURCHASING,
+            ESTABLISHMENT,
+            "goods_receipt",
+            "view create reverse exceed",
+            ("reverse", "exceed"),
+        ),
     ),
     settings=(
         # Hausse par rapport au dernier achat qui se signale à l'acheteur et à l'approbateur.
@@ -98,15 +106,66 @@ MANIFEST = Manifest(
             minimum=0,
             maximum=90,
         ),
+        # Surplus accepté sans autre accord (RG-PUR-03). Zéro : à fixer avec l'établissement.
+        Setting(
+            "purchasing.receipt_tolerance_percent",
+            PURCHASING,
+            "settings.receiptTolerancePercent",
+            "integer",
+            0,
+            LEVELS,
+            minimum=0,
+            maximum=100,
+        ),
+        Setting(
+            "purchasing.receipt_weighed_tolerance_percent",
+            PURCHASING,
+            "settings.receiptWeighedTolerancePercent",
+            "integer",
+            0,
+            LEVELS,
+            minimum=0,
+            maximum=100,
+        ),
+        # La quantité commandée reste cachée jusqu'à la validation (7.2).
+        Setting(
+            "purchasing.blind_receipt",
+            PURCHASING,
+            "settings.blindReceipt",
+            "boolean",
+            False,
+            LEVELS,
+        ),
+        Setting(
+            "purchasing.receipt_temperature",
+            PURCHASING,
+            "settings.receiptTemperature",
+            "boolean",
+            False,
+            LEVELS,
+        ),
+        # Faux : l'acheteur ne reçoit pas sa propre commande (RG-REC-07).
+        Setting(
+            "purchasing.buyer_may_receive",
+            PURCHASING,
+            "settings.buyerMayReceive",
+            "boolean",
+            True,
+            LEVELS,
+        ),
     ),
     # Pas une pièce fiscale : un trou est permis (RG-BCO-02).
     sequences=(
         SequenceType(
             "purchase_order", PURCHASING, "sequences.purchaseOrder", "BC-{ETB}-{YYYY}-{N}", 6
         ),
+        SequenceType(
+            "goods_receipt", PURCHASING, "sequences.goodsReceipt", "BR-{ETB}-{YYYY}-{N}", 6
+        ),
     ),
     menus=(
         Menu("menu.purchasing.orders", "/commandes-achat", "purchase_order.view", 9),
+        Menu("menu.purchasing.receipts", "/receptions", "goods_receipt.view", 10),
         Menu("menu.purchasing.suppliers", "/fournisseurs", "supplier.view", 10),
         Menu("menu.purchasing.items", "/prix-fournisseurs", "supplier_price.view", 11),
         Menu("menu.approvals.inbox", "/a-approuver", "purchase_order.approve", 12),

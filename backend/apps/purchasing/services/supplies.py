@@ -23,6 +23,7 @@ FIELDS = {
     "multiple",
     "lead_time_days",
     "is_weighed",
+    "is_cold",
     "is_preferred",
 }
 FIGURES = ("minimum", "multiple")

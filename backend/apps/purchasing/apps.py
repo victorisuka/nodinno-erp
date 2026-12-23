@@ -8,12 +8,13 @@ class PurchasingConfig(AppConfig):
     def ready(self):
         from apps.inventory.services import items, warehouses
 
-        from .services import orders, suppliers, supplies
+        from .services import orders, receipts, suppliers, supplies
 
         for hooks, handler in (
             (items.UNIT_USES, supplies.unit_uses),
             (items.UNIT_USES, orders.unit_uses),
             (warehouses.USES, orders.place_uses),
+            (warehouses.USES, receipts.place_uses),
             (suppliers.MERGE_HANDLERS, orders.merged),
         ):
             if handler not in hooks:

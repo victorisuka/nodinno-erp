@@ -52,7 +52,7 @@ Fin de souscription : 30 jours de lecture seule, puis inactif (calculé à la le
 | Fichiers | Stockage chiffré, empreinte SHA-256 | `files` |
 | E-mails | Envoi par Celery | `mail` |
 
-Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 23`) : Administrateur Organisation
+Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 34`) : Administrateur Organisation
 (tout le catalogue, verrouillé), Directeur, Réceptionniste, Comptable, Magasinier, Serveur,
 Technicien, Gouvernante, Femme de chambre. `manage.py mettre_a_jour_roles_modeles` met à jour
 les rôles non modifiés et crée les rôles modèles ajoutés au catalogue.
@@ -237,10 +237,10 @@ En direct : `stock.changed`. Notifications : `stock.low`, `stock.missing`, `stoc
 Permissions : `stock_item.view/edit`, `stock_movement.create`, `warehouse.manage`, `stock_count.validate`, `stock_report.view`. Paramètres : `inventory.allow_negative` (non par défaut), `inventory.expiry_alert_days` (7). Écrans : `/stock`, `/mouvements-stock`, `/peremptions`, `/inventaires`, `/inventaires/:id`, `/rapports-de-stock`, `/depots`.
 Reste à faire : transfert entre établissements, code-barres, inventaire lot par lot.
 
-## Achats (`apps/purchasing`) — en cours (A-L1 à A-L3 livrés)
+## Achats (`apps/purchasing`) — en cours (A-L1 à A-L4 livrés)
 
 Module « Achats », suggéré aux restaurants ; exige le Stock et active le Socle, dont il lit les devises. Routes sous
-`/api/v1/purchasing/` (décisions 0059 à 0062).
+`/api/v1/purchasing/` (décisions 0059 à 0062 et 0064).
 
 | Lot | Contenu | État |
 |---|---|---|
@@ -248,7 +248,7 @@ Module « Achats », suggéré aux restaurants ; exige le Stock et active le Soc
 | A-L2 | Approbation (composant du CORE, décision 0061) | Livré |
 | A-L3 | Commandes, versions, taxes d'achat, PDF, envoi | Livré |
 | Stock | Péremption (décision 0063) | Livré |
-| A-L4 | Réceptions | À faire |
+| A-L4 | Réceptions, entrée en stock, contrepassation (décision 0064) | Livré |
 | A-L9 | Achat direct | À faire |
 | A-L5 | Suivi et rapports | À faire |
 | A-L6 | Demandes d'achat | À faire |
@@ -264,13 +264,20 @@ Commandes : `services/orders.py` (`create`, `update`, `submit`, `decided`, `revi
 (`BC-{ETB}-{YYYY}-{N}`, non fiscale). Paramètres : `purchasing.price_alert_percent` (10), `purchasing.split_window_days` (7).
 Événements : `purchasing.order_submitted/approved/sent/closed/cancelled`. Une commande en approbation ou pas soldée empêche de
 désactiver le module.
+Réceptions : `services/receipts.py` (`create`, `update`, `validate`, `ask`, `reverse`, `set_photo`, `document`),
+`services/progress.py` (`accepted`, `state`, `covers`) ; au Stock, `movements.receive` et `movements.withdraw`. Routes
+`/deliveries` et `/receipts`. Numérotation : `goods_receipt` (`BR-{ETB}-{YYYY}-{N}`, non fiscale). Paramètres :
+`purchasing.receipt_tolerance_percent` et `purchasing.receipt_weighed_tolerance_percent` (0), `purchasing.blind_receipt` et
+`purchasing.receipt_temperature` (non), `purchasing.buyer_may_receive` (oui). Événements : `purchasing.goods_received`,
+`purchasing.receipt_reversed`. Permissions : `goods_receipt.view/create/reverse/exceed`. Notifications : `receipt.validated`,
+`receipt.refused`, `receipt.excess`.
 Tâche quotidienne : `remind_documents`. En direct : `purchasing.changed`. Notifications : `supplier.bank_pending`, `supplier.document_expiring`.
 Permissions : `supplier.view/create/edit/block/archive/merge/view_bank/edit_bank/approve_bank`, `supplier_price.view/edit`,
 `purchase_config.manage`, `purchase_order.view/create/edit/cancel/send/close/approve`. Rôle modèle propre : Acheteur.
 Approbations : `core/services/approvals.py` (`submit`, `decide`, `cancel`, `for_object`, `set_policy`, `delegate`,
 `remind`), type `purchase_order`, routes `/api/v1/approvals`, `/approval-policies` et `/approval-delegations`, événement
 `approval.changed`, tâche `remind_approvals` (toutes les 15 minutes), écrans `/a-approuver` et `/circuits-approbation`.
-Écrans : `/commandes-achat`, `/commandes-achat/:id`, `/fournisseurs`, `/fournisseurs/:id`, `/prix-fournisseurs`, `/reglages-achats`.
+Écrans : `/commandes-achat`, `/commandes-achat/:id`, `/receptions`, `/receptions/:id`, `/fournisseurs`, `/fournisseurs/:id`, `/prix-fournisseurs`, `/reglages-achats`.
 
 ## Modules métier déclarés (pas encore développés)
 

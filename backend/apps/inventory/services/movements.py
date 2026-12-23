@@ -255,6 +255,100 @@ def record(
         return written
 
 
+def receive(
+    *,
+    establishment_id,
+    source_type,
+    source_id,
+    lines,
+    business_date,
+    reference="",
+    confirm_expiry=False,
+) -> list[StockMovement]:
+    """Entrée demandée par un autre module, au coût qu'il a calculé, dans sa transaction.
+
+    `lines` : [{"item_id", "warehouse", "quantity", "cost", "lot", "expires_on"}], en unité de
+    stock. Un article archivé depuis la commande entre quand même. La source sert de clé : la base
+    refuse une seconde entrée pour la même.
+    """
+    if not lines:
+        return []
+    with transaction.atomic():
+        locked = _locked({str(row["item_id"]) for row in lines})
+        stock = [locked[str(row["item_id"])] for row in lines]
+        for row in lines:
+            warehouses.known(establishment_id, row["warehouse"].pk)
+        dates = batches.arriving(stock, lines, day_of(establishment_id), confirmed=confirm_expiry)
+        book = Book(
+            establishment_id,
+            Kind.ENTRY,
+            {
+                "reference": reference,
+                "business_date": business_date,
+                "operation_id": source_id,
+                "created_by_id": current().user_id,
+                "source_type": source_type,
+                "source_id": source_id,
+            },
+        )
+        written = [
+            book.write(
+                item,
+                row["warehouse"],
+                Decimal(row["quantity"]).quantize(PRECISION),
+                cost=row["cost"],
+                revalue=True,
+                dated=[(*lot, Decimal(row["quantity"]).quantize(PRECISION)) for lot in dated],
+                position=position,
+            )
+            for position, (item, row, dated) in enumerate(zip(stock, lines, dates, strict=True))
+        ]
+        events.emit("stock.changed")
+        return written
+
+
+def withdraw(*, establishment_id, source_type, source_id, reason) -> list[StockMovement]:
+    """Annule l'entrée d'une source : même quantité, même coût, mêmes lots."""
+    with transaction.atomic():
+        rows = StockMovement.objects.filter(
+            establishment_id=establishment_id,
+            source_type=source_type,
+            source_id=source_id,
+            reverses=None,
+        ).select_related("warehouse")
+        locked = _locked({str(pk) for pk in rows.values_list("item_id", flat=True)})
+        before = {pk: items.total(item) for pk, item in locked.items()}
+        book = Book(
+            establishment_id,
+            Kind.ENTRY,
+            {
+                "reason": reason,
+                "business_date": day_of(establishment_id),
+                "created_by_id": current().user_id,
+                "source_type": source_type,
+                "source_id": source_id,
+            },
+        )
+        written = [
+            book.write(
+                locked[str(row.item_id)],
+                row.warehouse,
+                -row.quantity,
+                cost=row.unit_cost,
+                revalue=True,
+                first=[(pk, quantity) for *_, quantity, pk in batches.details(row)],
+                reference=row.reference,
+                reverses=row,
+            )
+            for row in rows.order_by("position")
+        ]
+        for pk, item in locked.items():
+            _warn(item, before[pk])
+        if written:
+            events.emit("stock.changed")
+        return written
+
+
 def reverse(movement_id, *, reason) -> list[StockMovement]:
     """Mouvement inverse, au même coût ; un transfert se corrige des deux côtés (RG-INV-02)."""
     reason = reason.strip()
@@ -263,7 +357,7 @@ def reverse(movement_id, *, reason) -> list[StockMovement]:
     with transaction.atomic():
         asked = StockMovement.objects.get(pk=movement_id)
         item = _locked([asked.item_id])[str(asked.item_id)]
-        if asked.kind not in MANUAL or asked.reverses_id:
+        if asked.kind not in MANUAL or asked.reverses_id or asked.source_type:
             raise Refused("Ce mouvement ne se corrige pas ici.", code="MOUVEMENT_INVALIDE")
         rows = StockMovement.objects.filter(
             operation_id=asked.operation_id, position=asked.position

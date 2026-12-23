@@ -397,7 +397,7 @@ class StockMovementSerializer(serializers.ModelSerializer):
 
     def get_by(self, row) -> str | None:
         # Demandé par un autre module : automatique, même si clore un inventaire l'a libéré.
-        if row.source_type and row.kind != StockMovement.Kind.COUNT:
+        if row.source_type and row.kind not in (StockMovement.Kind.COUNT, StockMovement.Kind.ENTRY):
             return None
         return self.context["names"].get(row.created_by_id)
 
@@ -409,7 +409,10 @@ class StockMovementSerializer(serializers.ModelSerializer):
         return MovementBatchSerializer(self.context["batches"].get(row.pk, []), many=True).data
 
     def get_reversible(self, row) -> bool:
-        return row.kind in movements.MANUAL and not row.reverses_id and not self.get_reversed(row)
+        # Une entrée d'achat se corrige sur sa réception.
+        if row.kind not in movements.MANUAL or row.reverses_id or row.source_type:
+            return False
+        return not self.get_reversed(row)
 
 
 def shown(rows):

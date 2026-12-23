@@ -66,6 +66,7 @@ export function OrderSheet({ order, version: v }: { order: Order; version: Order
                     l.expected_on && t('purchasing.orders.expectedFor', { date: showDates(l.expected_on) }),
                   ].filter(Boolean).join(' · ')}
                 </p>
+                {Number(l.received) > 0 && <p className="text-sm text-neutral-600">{t('purchasing.receipts.alreadyReceived', { quantity: quantity(l.received, unit) })}</p>}
                 {l.stock !== null && (
                   <p className="text-sm text-neutral-600">
                     {t('purchasing.orders.marks', { stock: quantity(l.stock), incoming: quantity(l.incoming ?? 0), unit: stockUnit })}

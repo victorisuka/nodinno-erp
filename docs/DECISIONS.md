@@ -74,6 +74,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0061](decisions/0061-approbations-communes.md) | Approbations communes | Circuits du CORE par montant et par rôle ; jamais l'auteur ; déléguer prête un rôle et un plafond, pas la permission |
 | [0062](decisions/0062-commandes-d-achat.md) | Commandes d'achat | Contenu en versions figées en base ; l'ancienne vaut jusqu'à l'accord ; taxes d'achat vides au départ ; « envoyée » quand le message est parti |
 | [0063](decisions/0063-lots-et-peremption.md) | Lots datés et péremption | Suivi choisi article par article ; le premier à périmer sort d'abord, le périmé en dernier ; le stock d'avant est « sans date » ; date proche à confirmer |
+| [0064](decisions/0064-receptions.md) | Réceptions | Rien en stock avant la validation, tout ou rien ensuite ; tolérances à zéro au départ, un responsable accepte tout surplus ; coût net, taxes non récupérables et frais compris ; une erreur se contrepasse |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

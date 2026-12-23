@@ -93,6 +93,7 @@ function LineRow({ line, setup, editable }: { line: Line; setup: Setup; editable
               line.minimum && `${t('purchasing.minimum')} : ${quantity(line.minimum)}`,
               line.multiple && `${t('purchasing.multiple')} ${quantity(line.multiple)}`,
               line.is_weighed && t('purchasing.weighed'),
+              line.is_cold && t('purchasing.cold'),
             ].filter(Boolean).join(' · ')}
           </p>
         </div>
@@ -122,6 +123,7 @@ function LineFields({ line, unit }: { line?: Partial<Line>; unit: string }) {
       <Field name="multiple" inputMode="decimal" pattern={NUMBER} label={t('purchasing.multiple')} defaultValue={plain(line?.multiple)} />
       <Field name="lead_time_days" type="number" min={0} max={365} label={t('purchasing.leadTime')} defaultValue={line?.lead_time_days ?? ''} />
       <label className="flex gap-2 text-sm"><input type="checkbox" name="is_weighed" defaultChecked={line?.is_weighed} /> {t('purchasing.weighed')}</label>
+      <label className="flex gap-2 text-sm"><input type="checkbox" name="is_cold" defaultChecked={line?.is_cold} /> {t('purchasing.cold')}</label>
       <label className="flex gap-2 text-sm"><input type="checkbox" name="is_preferred" defaultChecked={line?.is_preferred} /> {t('purchasing.makePreferred')}</label>
     </>
   )
@@ -129,7 +131,7 @@ function LineFields({ line, unit }: { line?: Partial<Line>; unit: string }) {
 
 const readLine = (v: Record<string, string>) => ({
   purchase_unit: v.purchase_unit, factor: v.factor ? decimal(v.factor) : '1', reference: v.reference, minimum: optional(v.minimum), multiple: optional(v.multiple),
-  lead_time_days: days(v.lead_time_days), is_weighed: v.is_weighed === 'on', is_preferred: v.is_preferred === 'on',
+  lead_time_days: days(v.lead_time_days), is_weighed: v.is_weighed === 'on', is_cold: v.is_cold === 'on', is_preferred: v.is_preferred === 'on',
 })
 
 function AddLine({ supplier, onDone }: { supplier: string; onDone: () => void }) {

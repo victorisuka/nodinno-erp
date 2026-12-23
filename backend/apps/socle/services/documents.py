@@ -12,6 +12,7 @@ REGISTRATION = "fiche_enregistrement"
 STATEMENT = "releve"
 GIFT_CARD = "bon_cadeau"
 PURCHASE_ORDER = "bon_commande"
+GOODS_RECEIPT = "bon_reception"  # Document interne, comme le rapport de caisse.
 CASH_REPORT = "rapport_caisse"  # Document interne : pas de modèle, seulement la couleur.
 MODULE_TYPES = [
     (CONFIRMATION, "Confirmation de réservation"),

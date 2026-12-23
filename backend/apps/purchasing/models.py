@@ -240,6 +240,7 @@ class SupplierItem(TenantModel):
     multiple = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
     lead_time_days = models.PositiveSmallIntegerField(null=True, blank=True)
     is_weighed = models.BooleanField(default=False)
+    is_cold = models.BooleanField(default=False)  # Température relevée à la livraison (7.2).
     is_preferred = models.BooleanField(default=False)
     status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
     version = models.PositiveIntegerField(default=1)
@@ -560,6 +561,10 @@ class PurchaseOrderSending(TenantModel):
         PHONE = "telephone"
         MESSAGING = "messagerie"
         HAND = "main_propre"
+        # Commandée au téléphone : la livraison vaut transmission (5.2).
+        DELIVERED = "livree_sans_envoi"
+
+    CHOSEN = Channel.choices[:-1]  # Ceux qu'une personne choisit.
 
     class Status(models.TextChoices):
         PENDING = "en_attente"
@@ -597,3 +602,136 @@ class PurchaseOrderSending(TenantModel):
 
     def __str__(self):
         return f"{self.order_version_id} {self.channel}"
+
+
+class PurchaseReceipt(TenantModel):
+    """Constat d'une livraison, pour une seule commande (section 7). Figé une fois validé."""
+
+    class Status(models.TextChoices):
+        CHECKING = "en_controle"
+        VALIDATED = "validee"
+        REVERSED = "contrepassee"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    # Donné à la validation.
+    number = models.CharField(max_length=40, blank=True)
+    order = models.ForeignKey(PurchaseOrder, on_delete=models.PROTECT, related_name="receipts")
+    # Version en vigueur à la validation.
+    order_version = models.ForeignKey(
+        PurchaseOrderVersion, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Choisi par l'appareil : la même livraison envoyée deux fois n'en ouvre qu'une.
+    operation_id = models.UUIDField()
+    received_on = models.DateField()
+    delivery_note = models.CharField(max_length=60, blank=True)
+    photo = models.ForeignKey(
+        StoredFile, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    status = models.CharField(max_length=20, choices=Status, default=Status.CHECKING)
+    # Un responsable a été prévenu d'un surplus ; puis pourquoi il l'a accepté.
+    excess_asked = models.BooleanField(default=False)
+    excess_reason = models.CharField(max_length=300, blank=True)
+    # L'acheteur a reçu sa propre commande (RG-REC-07).
+    by_buyer = models.BooleanField(default=False)
+    exchange_rate = models.DecimalField(max_digits=24, decimal_places=10, null=True, blank=True)
+    base_currency = models.CharField(max_length=3, blank=True)
+    validated_at = models.DateTimeField(null=True, blank=True)
+    validated_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    reversed_at = models.DateTimeField(null=True, blank=True)
+    reversed_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    reversal_reason = models.CharField(max_length=300, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("receipt"),
+            models.UniqueConstraint(
+                fields=["organisation", "operation_id"], name="purchasing_receipt_once"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "number"],
+                condition=~models.Q(number=""),
+                name="purchasing_receipt_number",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status="en_controle") | ~models.Q(number=""),
+                name="purchasing_receipt_numbered",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "establishment", "status", "-received_on"],
+                name="purchasing_receipt_status",
+            )
+        ]
+
+    def __str__(self):
+        return self.number or f"Contrôle {self.pk}"
+
+
+class PurchaseReceiptLine(TenantModel):
+    """Livré, refusé, accepté ; une ligne de commande peut arriver en plusieurs lots."""
+
+    class Reason(models.TextChoices):
+        BROKEN = "casse"
+        EXPIRED = "perime"
+        TEMPERATURE = "temperature"
+        QUALITY = "qualite"
+        WRONG_ITEM = "erreur_article"
+        EXCESS = "surplus"
+
+    receipt = models.ForeignKey(PurchaseReceipt, on_delete=models.PROTECT, related_name="lines")
+    line_key = models.UUIDField()  # Celle de la ligne de commande.
+    position = models.PositiveSmallIntegerField()
+    stock_item = models.ForeignKey(
+        StockItem, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    warehouse = models.ForeignKey(
+        "inventory.Warehouse", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    label = models.CharField(max_length=200)
+    unit = models.CharField(max_length=30, blank=True)
+    factor = models.DecimalField(max_digits=18, decimal_places=6, default=1)
+    # Compté dans l'unité de stock : poids réel, ou carton entamé.
+    by_stock_unit = models.BooleanField(default=False)
+    # Vide : pas encore compté.
+    delivered = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    refused = models.DecimalField(max_digits=18, decimal_places=6, default=0)
+    accepted = models.DecimalField(max_digits=18, decimal_places=6, default=0)
+    refusal_reason = models.CharField(max_length=20, choices=Reason, blank=True)
+    lot = models.CharField(max_length=40, blank=True)
+    expires_on = models.DateField(null=True, blank=True)
+    temperature = models.DecimalField(max_digits=5, decimal_places=1, null=True, blank=True)
+    # Écrits à la validation (7.4). Prix net et frais : devise de la commande ; coût et valeur :
+    # devise de l'établissement, taxes non récupérables et frais compris.
+    net_price = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    fees = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    unit_cost = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    value = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    stock_movement = models.ForeignKey(
+        "inventory.StockMovement",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+    )
+
+    class Meta:
+        constraints = [
+            org_id("receiptline"),
+            models.CheckConstraint(
+                condition=models.Q(refused__gte=0, accepted__gte=0, factor__gt=0)
+                & (
+                    models.Q(delivered=models.F("accepted") + models.F("refused"))
+                    | models.Q(delivered__isnull=True, accepted=0, refused=0)
+                ),
+                name="purchasing_receipt_figures",
+            ),
+        ]
+
+    def __str__(self):
+        return self.label

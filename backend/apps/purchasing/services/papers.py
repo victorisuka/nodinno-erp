@@ -15,7 +15,8 @@ MAX_BYTES = 5 * 1024 * 1024
 WARN_DAYS = 30
 
 
-def _content(content) -> tuple[bytes, str, str]:
+def checked(content) -> tuple[bytes, str, str]:
+    """Pièce venue de l'extérieur : (contenu sûr, type, extension)."""
     if len(content) > MAX_BYTES:
         raise Refused("Le document ne dépasse pas 5 Mo.", code="DOCUMENT_TROP_LOURD")
     if content.startswith(b"%PDF-"):
@@ -35,7 +36,7 @@ def add(supplier_id, *, name, content, expires_on=None) -> SupplierDocument:
     name = name.strip()
     if not name:
         raise Refused("Donnez un nom au document.", code="NOM_OBLIGATOIRE")
-    body, content_type, extension = _content(content)
+    body, content_type, extension = checked(content)
     with transaction.atomic():
         supplier = common.locked(Supplier, supplier_id)
         stored = files.store(body, name=f"{name}.{extension}", content_type=content_type)

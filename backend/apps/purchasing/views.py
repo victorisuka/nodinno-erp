@@ -731,6 +731,7 @@ class SupplierItemSerializer(serializers.ModelSerializer):
             "multiple",
             "lead_time_days",
             "is_weighed",
+            "is_cold",
             "is_preferred",
             "status",
             "version",
@@ -768,6 +769,7 @@ class SupplierItemFields(serializers.Serializer):
         min_value=0, max_value=365, required=False, allow_null=True
     )
     is_weighed = serializers.BooleanField(required=False)
+    is_cold = serializers.BooleanField(required=False)
     is_preferred = serializers.BooleanField(required=False)
 
 

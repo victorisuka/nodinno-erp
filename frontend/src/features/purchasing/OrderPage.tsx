@@ -9,7 +9,7 @@ import { amount, openPdf } from '@/features/socle/billing'
 import { showDates } from '@/lib/dates'
 import { OrderEditor } from './OrderEditor'
 import { OrderAnswers, OrderSheet } from './OrderSheet'
-import { CHANNELS, ORDER_TONES, figure, type Order } from './model'
+import { CHANNELS, ORDER_TONES, PROGRESS_TONES, RECEIPT_TONES, figure, useReceive, type Order } from './model'
 
 type Panel = 'send' | 'confirm' | 'details' | 'close' | 'cancel'
 
@@ -59,8 +59,32 @@ function Content({ order }: { order: Order }) {
       {editable
         ? <OrderEditor key={order.version} order={order} version={version} submitting={submit.isPending} submitError={submit.error} onSubmit={canHere('purchase_order.create') ? submit.mutate : undefined} />
         : <OrderSheet order={order} version={version} />}
+      <Receipts order={order} />
       <OrderAnswers order={order} />
     </>
+  )
+}
+
+/** Livraisons déjà reçues ou en contrôle, et où en est la commande (décision A5). */
+function Receipts({ order }: { order: Order }) {
+  const { t } = useTranslation()
+  const { canHere } = useOrganisation()
+  if (order.receipts.length === 0) return null
+  return (
+    <section className="space-y-3">
+      <CardTitle action={<Badge tone={PROGRESS_TONES[order.received]}>{t(`purchasing.receipts.progress.${order.received}`)}</Badge>}>{t('purchasing.receipts.made')}</CardTitle>
+      <ul className="divide-y">
+        {order.receipts.map((r) => {
+          const name = r.number || t('purchasing.receipts.checking')
+          return (
+            <li key={r.id} className="flex flex-wrap items-center gap-2 py-3">
+              {canHere('goods_receipt.view') ? <Link className="underline" to={`/receptions/${r.id}`}>{name}</Link> : name}
+              <span>{showDates(r.received_on)}</span> <Badge tone={RECEIPT_TONES[r.status]}>{t(`purchasing.receipts.statuses.${r.status}`)}</Badge>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }
 
@@ -109,6 +133,7 @@ function Actions({ order }: { order: Order }) {
   const [panel, setPanel] = useState<Panel | null>(null)
   const [pdfError, setPdfError] = useState<unknown>(null)
   const path = `purchasing/orders/${order.id}`
+  const receive = useReceive()
   const act = useOrgMutation<Order, { name: string; body?: Record<string, unknown> }>(
     ({ name, body }) => ({ path: `${path}/${name}`, here: true, body: { version: order.version, ...body } }), () => setPanel(null),
   )
@@ -117,13 +142,14 @@ function Actions({ order }: { order: Order }) {
   const live = order.status === 'approuvee' || order.status === 'envoyee'
   const open = order.versions.find((v) => v.status === 'brouillon' || v.status === 'en_approbation')
   const ended = order.status === 'soldee' || order.status === 'annulee'
-  const busy = act.isPending || drop.isPending || erase.isPending
+  const checking = order.receipts.find((r) => r.status === 'en_controle')
+  const busy = receive.isPending || act.isPending || drop.isPending || erase.isPending
   const buttons: [Panel, boolean][] = [
     ['send', canHere('purchase_order.send') && (live || order.notice_due)],
     ['confirm', canHere('purchase_order.edit') && live],
     ['details', canHere('purchase_order.edit') && !ended],
-    ['close', canHere('purchase_order.close') && order.status === 'envoyee' && !open],
-    ['cancel', canHere('purchase_order.cancel') && !ended && order.number !== ''],
+    ['close', canHere('purchase_order.close') && (order.status === 'envoyee' || (order.status === 'approuvee' && order.received !== 'aucune')) && !open],
+    ['cancel', canHere('purchase_order.cancel') && !ended && order.number !== '' && order.received === 'aucune'],
   ]
   const label = (name: Panel) => t(name === 'send' && order.notice_due ? 'purchasing.orders.sendNotice' : `purchasing.orders.actions.${name}`)
   const contact = [order.contact_name, order.contact_phone, order.contact_email].filter(Boolean).join(' · ')
@@ -142,6 +168,9 @@ function Actions({ order }: { order: Order }) {
       {order.notice_due && <p role="status">{t('purchasing.orders.noticeDue')}</p>}
       <div className="flex flex-wrap gap-2">
         {order.can_answer && <LinkButton variant="primary" to="/a-approuver">{t('purchasing.orders.answer')}</LinkButton>}
+        {live && canHere('goods_receipt.create') && (checking
+          ? <LinkButton variant="primary" to={`/receptions/${checking.id}`}>{t('purchasing.receipts.resume')}</LinkButton>
+          : <Button variant={order.status === 'envoyee' ? 'primary' : 'secondary'} disabled={busy} onClick={() => receive.mutate(order.id)}>{t('purchasing.receipts.receive')}</Button>)}
         {order.priced && <Button onClick={() => { setPdfError(null); openPdf(`${path}/pdf`, { organisationId, establishmentId }).catch(setPdfError) }}>{t('purchasing.orders.pdf')}</Button>}
         {buttons.filter(([, allowed]) => allowed).map(([name]) => (
           <Button key={name} variant={name === 'send' && (order.status === 'approuvee' || order.notice_due) ? 'primary' : 'secondary'} aria-expanded={panel === name} onClick={() => { act.reset(); setPanel(panel === name ? null : name) }}>{label(name)}</Button>
@@ -152,7 +181,7 @@ function Actions({ order }: { order: Order }) {
           <Button variant="danger" disabled={busy} onClick={() => window.confirm(t('purchasing.orders.confirmDelete')) && erase.mutate(undefined)}>{t('purchasing.orders.delete')}</Button>
         )}
       </div>
-      <ErrorMessage error={pdfError ?? drop.error ?? erase.error ?? (panel ? null : act.error)} />
+      <ErrorMessage error={pdfError ?? receive.error ?? drop.error ?? erase.error ?? (panel ? null : act.error)} />
       {panel && <ActionForm key={panel} order={order} panel={panel} submit={label(panel)} pending={act.isPending} error={act.error} onSubmit={(body) => act.mutate({ name: panel, body })} />}
     </section>
   )

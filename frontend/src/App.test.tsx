@@ -1876,7 +1876,7 @@ test('le prix convenu se compare à l’unité de stock', async () => {
   const price = { id: 'p1', price: '40.000000', currency: 'USD', from_quantity: '0.000000', starts_on: '2026-12-01', ends_on: null, everywhere: true, unit_price: '2.000000', state: 'en_cours' }
   const line = {
     id: 'l1', supplier_id: 'f1', supplier_name: 'Marsavco', supplier_status: 'actif', stock_item_id: 's1', item_code: 'HUILE', item_name: 'Huile', item_archived: false, unit: 'l', reference: 'H20',
-    purchase_unit: 'Carton', factor: '20.000000', minimum: null, multiple: null, lead_time_days: null, is_weighed: false, is_preferred: true, status: 'actif', version: 1, prices: [price], current: price,
+    purchase_unit: 'Carton', factor: '20.000000', minimum: null, multiple: null, lead_time_days: null, is_weighed: false, is_cold: false, is_preferred: true, status: 'actif', version: 1, prices: [price], current: price,
   }
   pointOfSale('/prix-fournisseurs', ['supplier.view', 'supplier_price.view', 'supplier_price.edit'], {
     'GET /api/v1/purchasing/supplier-items @e1': [200, [line]],
@@ -1953,13 +1953,13 @@ const orderVersion = {
   total_ht: '20.00', total_tax: '0.00', total: '20.00', base_total: null, base_currency: '', exchange_rate: null, submitted_at: null, approved_at: null, fees: [], sendings: [],
   lines: [{
     line_key: 'k1', stock_item_id: 's1', department_id: null, label: 'Riz', reference: '', quantity: '2.000000', unit: 'Sac', factor: '25.000000', stock_unit: 'kg', unit_price: '10.000000', agreed_price: '9.000000',
-    discount_percent: '0.00', tax_id: null, tax_name: '', tax_rate: '0.0000', expected_on: null, total_ht: '20.00', total_tax: '0.00', stock: '7.000000', incoming: '100.000000', increase: '12.0', last_supplier: 'Marsavco',
+    discount_percent: '0.00', tax_id: null, tax_name: '', tax_rate: '0.0000', expected_on: null, total_ht: '20.00', total_tax: '0.00', stock: '7.000000', incoming: '100.000000', increase: '12.0', last_supplier: 'Marsavco', received: '0.000000',
   }],
 }
 const purchase = {
   id: 'o1', number: '', status: 'brouillon', supplier_id: 'f1', supplier_name: 'Bralima', currency: 'USD', buyer: 'Awa T', contact_name: '', contact_email: 'awa@bralima.test', contact_phone: '', internal_note: '',
   promised_on: null, first_promised_on: null, supplier_reference: '', closing_reason: '', version: 3, priced: true, notice_due: false, versions: [orderVersion],
-  can_answer: false, alerts: [{ code: 'prix_convenu', line_key: 'k1', label: 'Riz', value: '9', currency: '', count: 0 }], changes: [], answers: [],
+  can_answer: false, alerts: [{ code: 'prix_convenu', line_key: 'k1', label: 'Riz', value: '9', currency: '', count: 0 }], changes: [], answers: [], received: 'aucune', receipts: [],
 }
 const orderScreen = {
   'GET /api/v1/purchasing/setup @e1': [200, buyingSetup],
@@ -2012,4 +2012,83 @@ test('une nouvelle version montre ce qui change et laisse l’ancienne valable',
   fireEvent.click(screen.getAllByRole('button', { name: 'Envoyer au fournisseur' })[1])
   await vi.waitFor(() => expect(sentTo('/send')).toHaveLength(1))
   expect(JSON.parse(String(sentTo('/send')[0][1]?.body))).toEqual({ version: 3, channel: 'telephone', sent_on: null })
+})
+
+const receiptLine = {
+  line_key: 'k1', stock_item_id: 's1', label: 'Riz', unit: 'Sac', factor: '25.000000', by_stock_unit: false, stock_unit: 'kg', warehouse_id: 'w1', warehouse_name: 'Réserve', delivered: null,
+  refused: '0.000000', accepted: '0.000000', refusal_reason: '', lot: '', expires_on: null, temperature: null, net_price: null, fees: null, unit_cost: null, value: null,
+}
+const receipt = {
+  id: 'rc1', number: '', status: 'en_controle', order_id: 'o1', order_number: 'BC-1', supplier_name: 'Bralima', received_on: '2026-12-20', delivery_note: '', excess_asked: false, refused: false,
+  value: null, base_currency: '', supplier_blocked: false, photo_type: '', excess_reason: '', by_buyer: true, validated_by: '', validated_at: null, reversed_by: '', reversed_at: null, reversal_reason: '', version: 1, blind: false,
+  lines: [receiptLine], same_note: [], warehouses: [{ id: 'w1', name: 'Réserve', is_default: true }],
+  order_lines: [{ line_key: 'k1', label: 'Riz', unit: 'Sac', factor: '25.000000', stock_unit: 'kg', ordered: '4.000000', remaining: '2.000000', is_weighed: false, needs_temperature: false, tracks_expiry: false, warehouse_id: 'w1' }],
+}
+const bodiesOf = (method: string, end: string) => vi.mocked(fetch).mock.calls.filter(([url, init]) => String(url).endsWith(end) && init?.method === method).map(([, init]) => JSON.parse(String(init?.body)))
+
+test('une livraison attendue s’ouvre au contrôle, sans un second si l’un est en cours', async () => {
+  const row = { order_id: 'o1', number: 'BC-1', supplier_name: 'Bralima', due_on: '2026-12-19', late: true, received: 'partielle', checking_id: null }
+  pointOfSale('/receptions', ['goods_receipt.view', 'goods_receipt.create'], {
+    'GET /api/v1/purchasing/deliveries?q=&page=1 @e1': [200, { count: 2, next: null, previous: null, results: [row, { ...row, order_id: 'o2', number: 'BC-2', checking_id: 'rc9' }] }],
+    'GET /api/v1/purchasing/receipts? @e1': [200, { count: 0, next: null, previous: null, results: [] }],
+    'POST /api/v1/purchasing/receipts @e1': [201, receipt],
+    'GET /api/v1/purchasing/receipts/rc1 @e1': [200, receipt],
+  })
+  expect((await screen.findByRole('link', { name: 'Reprendre le contrôle de BC-2' })).getAttribute('href')).toBe('/receptions/rc9')
+  fireEvent.click(screen.getByRole('button', { name: 'Recevoir une livraison de BC-1' }))
+  expect(await screen.findByText('attendu : 2 Sac · Sac de 25 kg')).toBeTruthy()
+  expect(bodiesOf('POST', '/receipts')[0]).toMatchObject({ order_id: 'o1', operation_id: expect.any(String) })
+})
+
+test('tout conforme se valide d’un geste ; un surplus se demande ou s’accepte', async () => {
+  const replies = pointOfSale('/receptions/rc1', ['goods_receipt.view', 'goods_receipt.create'], {
+    'GET /api/v1/purchasing/receipts/rc1 @e1': [200, receipt],
+    'PATCH /api/v1/purchasing/receipts/rc1 @e1': [200, { ...receipt, version: 2 }],
+    'POST /api/v1/purchasing/receipts/rc1/validate @e1': [409, { code: 'TOLERANCE_DEPASSEE', message: 'Plus que la commande : Riz.' }],
+    'POST /api/v1/purchasing/receipts/rc1/ask @e1': [200, { ...receipt, version: 3, excess_asked: true }],
+  })
+  expect(await screen.findByText('Vous avez préparé cette commande : ce sera noté sur la réception.')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Tout est conforme' }))
+  expect((screen.getByLabelText('Livré (Sac)') as HTMLInputElement).value).toBe('2')
+  fireEvent.change(screen.getByLabelText('Refusé (Sac)'), { target: { value: '0,5' } })
+  fireEvent.change(screen.getByLabelText('Pourquoi refuser ?'), { target: { value: 'casse' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Valider la réception' }))
+  const asking = await screen.findByRole('button', { name: 'Demander l’accord d’un responsable' })
+  expect(bodiesOf('PATCH', '/rc1')[0]).toMatchObject({ version: 1, lines: [{ line_key: 'k1', delivered: '2', refused: '0.5', refusal_reason: 'casse', warehouse_id: 'w1' }] })
+  expect(bodiesOf('POST', '/validate')[0]).toEqual({ version: 2, confirm_expiry: false })
+  // Sans le droit d'accepter, l'écran ne le propose pas.
+  expect(screen.queryByLabelText('Pourquoi accepter le surplus ?')).toBeNull()
+  replies['GET /api/v1/purchasing/receipts/rc1 @e1'] = [200, { ...receipt, version: 3, excess_asked: true }]
+  fireEvent.click(asking)
+  expect(await screen.findByText(/Demande envoyée/)).toBeTruthy()
+  expect(bodiesOf('POST', '/ask')[0]).toEqual({ version: 2 })
+})
+
+test('un responsable accepte le surplus avec sa raison', async () => {
+  pointOfSale('/receptions/rc1', ['goods_receipt.view', 'goods_receipt.create', 'goods_receipt.exceed'], {
+    'GET /api/v1/purchasing/receipts/rc1 @e1': [200, { ...receipt, lines: [{ ...receiptLine, delivered: '3.000000', accepted: '3.000000' }] }],
+    'PATCH /api/v1/purchasing/receipts/rc1 @e1': [200, { ...receipt, version: 2 }],
+    'POST /api/v1/purchasing/receipts/rc1/validate @e1': [409, { code: 'TOLERANCE_DEPASSEE', message: 'Plus que la commande : Riz.' }],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Valider la réception' }))
+  fireEvent.change(await screen.findByLabelText('Pourquoi accepter le surplus ?'), { target: { value: 'Offert' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Accepter le surplus et valider' }))
+  await vi.waitFor(() => expect(bodiesOf('POST', '/validate')).toHaveLength(2))
+  expect(bodiesOf('POST', '/validate')[1]).toEqual({ version: 2, confirm_expiry: false, excess_reason: 'Offert' })
+})
+
+test('une réception validée se lit et se contrepasse avec un motif', async () => {
+  pointOfSale('/receptions/rc1', ['goods_receipt.view', 'goods_receipt.reverse'], {
+    'GET /api/v1/purchasing/receipts/rc1 @e1': [200, {
+      ...receipt, number: 'BR-1', status: 'validee', value: '10.00', base_currency: 'USD', order_lines: [], warehouses: [], version: 5,
+      lines: [{ ...receiptLine, delivered: '2.000000', refused: '1.000000', accepted: '1.000000', refusal_reason: 'casse', unit_cost: '0.400000', value: '10.00' }],
+    }],
+    'POST /api/v1/purchasing/receipts/rc1/reverse @e1': [200, receipt],
+  })
+  expect(await screen.findByText('accepté : 1 Sac · refusé : 1 Sac (cassé) · Sac de 25 kg · Réserve')).toBeTruthy()
+  expect(screen.getByText('coût d’entrée : 0,40 USD / kg')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Contrepasser' }))
+  fireEvent.change(screen.getByLabelText('Motif de la contrepassation'), { target: { value: 'Mauvais dépôt' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Contrepasser la réception' }))
+  await vi.waitFor(() => expect(bodiesOf('POST', '/reverse')).toEqual([{ version: 5, reason: 'Mauvais dépôt' }]))
 })

@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import type { components } from '@/api/schema'
 import type { Tone } from '@/components/ui'
-import { useHereQuery } from '@/features/admin/api'
+import { useNavigate } from 'react-router'
+import { useHereQuery, useOrgMutation } from '@/features/admin/api'
 
 type Schemas = components['schemas']
 export type SupplierRow = Schemas['SupplierRow']
@@ -46,3 +48,28 @@ export const FEES = ['transport', 'manutention', 'douane', 'autre'] as const
 export const CHANNELS = ['email', 'telephone', 'messagerie', 'main_propre'] as const
 
 export const useOrderSetup = (enabled = true) => useHereQuery<OrderSetup>('purchasing/orders/setup', enabled)
+
+// Réceptions.
+export type Receipt = Schemas['PurchaseReceipt']
+export type ReceiptList = Schemas['ReceiptPage']
+export type ReceivableLine = Schemas['ReceivableLine']
+export type Deliveries = Schemas['ExpectedDeliveryPage']
+
+export const RECEIPT_STATUSES = ['en_controle', 'validee', 'contrepassee'] as const
+export const RECEIPT_TONES: Record<string, Tone> = { en_controle: 'info', validee: 'good', contrepassee: 'critical' }
+export const PROGRESS_TONES: Record<string, Tone> = { partielle: 'warning', complete: 'good' }
+export const REFUSALS = ['casse', 'perime', 'temperature', 'qualite', 'erreur_article', 'surplus'] as const
+
+/** Ouvre le contrôle d'une livraison. Une commande garde son numéro d'envoi d'un essai à l'autre : une seule fiche. */
+export function useReceive() {
+  const navigate = useNavigate()
+  const [operations] = useState(() => new Map<string, string>())
+  return useOrgMutation<Receipt, string>(
+    (order_id) => {
+      const operation_id = operations.get(order_id) ?? crypto.randomUUID()
+      operations.set(order_id, operation_id)
+      return { path: 'purchasing/receipts', here: true, body: { order_id, operation_id } }
+    },
+    (made) => navigate(`/receptions/${made.id}`),
+  )
+}

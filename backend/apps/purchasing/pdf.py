@@ -17,6 +17,7 @@ from apps.socle.services.languages import day, say
 
 DRAFT, CANCELLED = "projet", "annulee"
 MENTIONS = {DRAFT: ("PROJET", "DRAFT"), CANCELLED: ("COMMANDE ANNULÉE", "ORDER CANCELLED")}
+RECEIPT_MENTIONS = {"en_controle": "PROVISOIRE", "contrepassee": "CONTREPASSÉ"}
 FEES = {
     "transport": ("Transport", "Transport"),
     "manutention": ("Manutention", "Handling"),
@@ -176,6 +177,15 @@ def render_order(content: dict, letterhead: dict, *, mention="") -> bytes:
     issuer += [f"{i.get('type')} : {i.get('value')}" for i in legal.get("identifiers", [])]
     story.append(Paragraph(" · ".join(v for v in issuer if v), small))
 
+    return _build(
+        story,
+        title=f"{title} {content['number']}".strip(),
+        foot=f"{reference} · v{content['version']}",
+        word=word,
+    )
+
+
+def _build(story, *, title, foot, word) -> bytes:
     def page(canvas, document):
         canvas.saveState()
         if word:
@@ -187,9 +197,7 @@ def render_order(content: dict, letterhead: dict, *, mention="") -> bytes:
             canvas.drawCentredString(0, 0, word)
         canvas.restoreState()
         canvas.setFont("Helvetica", 8)
-        canvas.drawRightString(
-            A4[0] - 18 * mm, 10 * mm, f"{reference} · v{content['version']} · {document.page}"
-        )
+        canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, f"{foot} · {document.page}")
 
     buffer = io.BytesIO()
     document = SimpleDocTemplate(
@@ -199,7 +207,109 @@ def render_order(content: dict, letterhead: dict, *, mention="") -> bytes:
         rightMargin=18 * mm,
         topMargin=16 * mm,
         bottomMargin=16 * mm,
-        title=f"{title} {content['number']}".strip(),
+        title=title,
     )
     document.build(story, onFirstPage=page, onLaterPages=page)
     return buffer.getvalue()
+
+
+REFUSALS = {
+    "casse": "cassé",
+    "perime": "périmé",
+    "temperature": "température",
+    "qualite": "qualité",
+    "erreur_article": "erreur d'article",
+    "surplus": "surplus",
+}
+RECEIPT_WIDTHS = (62, 28, 20, 20, 20, 24)
+
+
+def render_receipt(content: dict, letterhead: dict, *, mention="") -> bytes:
+    """Bon de réception : pièce interne, sans aucun prix, que le livreur peut signer (7.1)."""
+    content, template = _plain(content), _plain(letterhead["template"])
+    styles = getSampleStyleSheet()
+    body = styles["BodyText"]
+    small = body.clone("small", fontSize=8, leading=10)
+    figure = small.clone("figure", alignment=2)
+    colour = colors.HexColor(template.get("color") or "#1f2937")
+    reference = content["number"] or "à valider"
+
+    def date(value):
+        return day(datetime.date.fromisoformat(value), "fr")
+
+    hotel = content["hotel"]
+    sender = [f'<font size="14"><b>{hotel["name"]}</b></font>', hotel["address"]]
+    facts = [
+        ("Reçu le", date(content["received_on"])),
+        ("Fournisseur", content["supplier"]),
+        ("Commande", content["order"]),
+        ("Bon de livraison", content["delivery_note"]),
+        ("Validé par", content["validated_by"]),
+        ("Surplus accepté", content["excess_reason"]),
+        ("Contrepassé", content["reversal_reason"]),
+    ]
+    story = [
+        *masthead([Paragraph("<br/>".join(v for v in sender if v), body)], letterhead.get("logo")),
+        Spacer(1, 6 * mm),
+        Paragraph(
+            f'<font color="{colour.hexval()}" size="16"><b>Bon de réception {reference}</b></font>',
+            body,
+        ),
+        Spacer(1, 2 * mm),
+        Paragraph("<br/>".join(f"{name} : {value}" for name, value in facts if value), body),
+        Spacer(1, 4 * mm),
+    ]
+    white = small.clone("white", textColor=colors.white)
+    heads = ["Désignation", "Unité", "Livré", "Refusé", "Accepté", "Dépôt"]
+    rows = [[Paragraph(f"<b>{head}</b>", white) for head in heads]]
+    for line in content["lines"]:
+        details = [
+            f"Lot {line['lot']}" if line["lot"] else "",
+            f"Périme le {date(line['expires_on'])}" if line["expires_on"] else "",
+            f"{_quantity(line['temperature'])} °C" if line["temperature"] else "",
+            f"Refus : {REFUSALS[line['reason']]}" if line["reason"] else "",
+        ]
+        label = "<br/>".join([line["label"], *(v for v in details if v)])
+        rows.append(
+            [
+                Paragraph(label, small),
+                Paragraph(_unit(line["unit"], "fr"), small),
+                # Pas encore compté : une case à remplir à la main.
+                *(
+                    Paragraph("" if line[key] is None else _quantity(line[key]), figure)
+                    for key in ("delivered", "refused", "accepted")
+                ),
+                Paragraph(line["warehouse"], small),
+            ]
+        )
+    table = Table(rows, colWidths=[w * mm for w in RECEIPT_WIDTHS], repeatRows=1)
+    table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colour),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LINEBELOW", (0, 1), (-1, -1), 0.25, colors.lightgrey),
+            ]
+        )
+    )
+    signatures = Table(
+        [[Paragraph("Le livreur", small), Paragraph("Le réceptionnaire", small)]],
+        colWidths=[87 * mm, 87 * mm],
+        rowHeights=[24 * mm],
+    )
+    signatures.setStyle(
+        TableStyle(
+            [
+                ("BOX", (0, 0), (-1, -1), 0.25, colors.lightgrey),
+                ("INNERGRID", (0, 0), (-1, -1), 0.25, colors.lightgrey),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]
+        )
+    )
+    story += [table, Spacer(1, 8 * mm), signatures]
+    return _build(
+        story,
+        title=f"Bon de réception {content['number']}".strip(),
+        foot=reference,
+        word=RECEIPT_MENTIONS.get(mention, ""),
+    )

@@ -3,10 +3,11 @@
 Tout est calculé à la lecture : une alerte informe, elle ne bloque jamais (RG-APP-05).
 """
 
+from dataclasses import dataclass
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db.models import F, Sum
+from django.db.models import Sum
 from django.utils import timezone
 
 from apps.core.errors_identity import Refused
@@ -14,8 +15,15 @@ from apps.core.services import approvals, parameters
 from apps.inventory.models import StockLevel
 from apps.socle.services import money
 
-from ..models import PurchaseOrder, PurchaseOrderLine, PurchaseOrderVersion, SupplierItem
-from . import orders, supplies
+from ..models import (
+    PurchaseOrder,
+    PurchaseOrderLine,
+    PurchaseOrderVersion,
+    PurchaseReceipt,
+    PurchaseReceiptLine,
+    SupplierItem,
+)
+from . import orders, progress, supplies
 
 Content = PurchaseOrderVersion.Status
 HUNDRED, ZERO = Decimal(100), Decimal(0)
@@ -28,14 +36,13 @@ def stock(item_ids) -> dict:
 
 
 def incoming(item_ids, *, but=None) -> dict:
-    """{article: quantité commandée et attendue}, en unité de stock, sans la commande `but`."""
+    """{article: quantité encore attendue}, en unité de stock, sans la commande `but`."""
     rows = PurchaseOrderLine.objects.filter(
         stock_item_id__in=item_ids,
         version__status=Content.CURRENT,
         version__order__status__in=PurchaseOrder.LIVE,
     ).exclude(version__order=but)
-    found = rows.values("stock_item_id").annotate(n=Sum(F("quantity") * F("factor")))
-    return {row["stock_item_id"]: row["n"].quantize(supplies.PRECISION) for row in found}
+    return progress.waiting(rows)
 
 
 def _net(line) -> Decimal:
@@ -43,10 +50,20 @@ def _net(line) -> Decimal:
     return line.unit_price * (1 - line.discount_percent / HUNDRED) / line.factor
 
 
+@dataclass(frozen=True)
+class Paid:
+    """Dernier prix net d'une unité de stock, dans la devise de sa commande."""
+
+    price: Decimal
+    currency: str
+    supplier: str
+
+
 def last_paid(order, version, item_ids) -> dict:
-    """{article: ligne la plus récente accordée avant cette version}, tous fournisseurs."""
+    """{article: `Paid`} avant cette version, tous fournisseurs : le prix de la dernière
+    réception ; à défaut, celui de la dernière commande accordée."""
     before = version.submitted_at or timezone.now()
-    rows = (
+    asked = (
         PurchaseOrderLine.objects.filter(
             stock_item_id__in=item_ids,
             unit_price__isnull=False,
@@ -60,7 +77,27 @@ def last_paid(order, version, item_ids) -> dict:
         .order_by("stock_item_id", "-version__approved_at")
         .distinct("stock_item_id")
     )
-    return {row.stock_item_id: row for row in rows}
+    # Une réception contrepassée quitte l'historique des prix (7.6).
+    got = (
+        PurchaseReceiptLine.objects.filter(
+            stock_item_id__in=item_ids,
+            accepted__gt=0,
+            receipt__status=PurchaseReceipt.Status.VALIDATED,
+            receipt__establishment_id=order.establishment_id,
+            receipt__validated_at__lt=before,
+        )
+        .exclude(receipt__order=order)
+        .select_related("receipt__order__supplier")
+        .order_by("stock_item_id", "-receipt__validated_at")
+        .distinct("stock_item_id")
+    )
+    found = {}
+    for row, price, owner in (
+        *((row, _net(row), row.version.order) for row in asked),
+        *((row, row.net_price, row.receipt.order) for row in got),
+    ):
+        found[row.stock_item_id] = Paid(price, owner.currency, owner.supplier.name)
+    return found
 
 
 def _in_currency(amount, source, target) -> Decimal | None:
@@ -75,7 +112,7 @@ def _increase(order, line, past) -> Decimal | None:
     """Hausse en pour cent sur le dernier achat, par unité de stock."""
     if past is None or line.unit_price is None:
         return None
-    old = _in_currency(_net(past), past.version.order.currency, order.currency)
+    old = _in_currency(past.price, past.currency, order.currency)
     if not old:
         return None
     return ((_net(line) - old) / old * HUNDRED).quantize(Decimal("0.1"))
@@ -163,7 +200,7 @@ def of(order, version) -> dict:
             "stock": present.get(line.stock_item_id, ZERO) if line.stock_item_id else None,
             "incoming": expected.get(line.stock_item_id, ZERO) if line.stock_item_id else None,
             "increase": increase,
-            "last_supplier": last.version.order.supplier.name if last else "",
+            "last_supplier": last.supplier if last else "",
         }
         alerts += _line_alerts(line, known.get(line.stock_item_id), increase, threshold)
     supplier = order.supplier

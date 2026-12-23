@@ -31,10 +31,11 @@ from ..models import (
     PurchaseOrderLine,
     PurchaseOrderSending,
     PurchaseOrderVersion,
+    PurchaseReceipt,
     PurchaseTax,
     SupplierItem,
 )
-from . import common, lists, suppliers, supplies
+from . import common, lists, progress, suppliers, supplies
 
 KIND = SEQUENCE = "purchase_order"
 Status, Content = PurchaseOrder.Status, PurchaseOrderVersion.Status
@@ -537,6 +538,7 @@ def submit(order_id, *, expected_version) -> PurchaseOrder:
         valid = current_of(order)
         if valid and not differences(valid, version):
             raise Refused("Cette version ne change rien à la commande.", code="VERSION_IDENTIQUE")
+        progress.covers(order, version)
         hotel = Establishment.objects.get(pk=order.establishment_id)
         if not order.number:
             order.number = sequences.take(order.establishment_id, SEQUENCE)[0]
@@ -580,6 +582,8 @@ def decided(approval) -> None:
             order.status = Status.DRAFT
         _touch(order)
         return
+    # Une livraison a pu arriver pendant le circuit : le déjà reçu se recontrôle (12.3).
+    progress.covers(order, version)
     replaced = current_of(order)
     if replaced:
         replaced.status = Content.REPLACED
@@ -592,6 +596,7 @@ def decided(approval) -> None:
     _touch(order)
     audit.record("purchase_order.approved", order, after=_trace(order, version))
     _publish("order_approved", order, version, replaces=replaced.number if replaced else None)
+    close_if_received(order)
 
 
 def _live(order) -> PurchaseOrderVersion:
@@ -644,6 +649,7 @@ def drop_revision(order_id) -> PurchaseOrder:
         audit.record("purchase_order.drop_revision", order, before=_trace(order, version))
         _drop(order, version)
         _touch(order)
+        close_if_received(order)
     return order
 
 
@@ -702,12 +708,34 @@ def _finish(order, status, reason, event) -> None:
     _publish(f"order_{event}", order, version, reason=reason)
 
 
+def close_if_received(order) -> None:
+    """Tout est là : plus rien n'est attendu. Une nouvelle version, ou un autre contrôle en
+    cours, retient la commande."""
+    version = current_of(order)
+    if order.status not in PurchaseOrder.LIVE or open_of(order):
+        return
+    if progress.has_receipts(order, PurchaseReceipt.Status.CHECKING):
+        return
+    if progress.state(version, progress.accepted([order.pk])) == progress.COMPLETE:
+        _finish(order, Status.CLOSED, "", "closed")
+
+
+def _nothing_checking(order) -> None:
+    if progress.has_receipts(order, PurchaseReceipt.Status.CHECKING):
+        raise Refused(
+            "Une réception est en contrôle : validez-la ou abandonnez-la d'abord.",
+            code="RECEPTION_EN_COURS",
+        )
+
+
 def close(order_id, *, expected_version, reason) -> PurchaseOrder:
     """Plus rien n'est attendu du fournisseur (5.5)."""
     with transaction.atomic():
         order = _locked(order_id, expected_version)
-        if order.status != Status.SENT:
+        started = progress.has_receipts(order, PurchaseReceipt.Status.VALIDATED)
+        if order.status != Status.SENT and not (order.status == Status.APPROVED and started):
             raise Refused("Seule une commande envoyée se solde.", code="COMMANDE_NON_ENVOYEE")
+        _nothing_checking(order)
         if open_of(order):
             raise Refused(
                 "Abandonnez d'abord la nouvelle version en cours.", code="VERSION_EN_ATTENTE"
@@ -725,6 +753,12 @@ def cancel(order_id, *, expected_version, reason) -> PurchaseOrder:
             raise Refused(
                 "Cette commande n'a jamais été soumise : supprimez-la.", code="COMMANDE_NON_SOUMISE"
             )
+        if progress.has_receipts(order, PurchaseReceipt.Status.VALIDATED):
+            raise Refused(
+                "Une partie est déjà reçue : soldez le reste au lieu d'annuler.",
+                code="COMMANDE_RECUE",
+            )
+        _nothing_checking(order)
         reason, version = _reason(reason), open_of(order)
         if version:
             _drop(order, version)

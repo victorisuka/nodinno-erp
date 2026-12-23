@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import order_views, views
+from . import order_views, receipt_views, views
 
 urlpatterns = [
     path("setup", views.SetupView.as_view(), name="purchasing-setup"),
@@ -148,5 +148,45 @@ urlpatterns = [
         "orders/<uuid:pk>/pdf",
         order_views.OrderPdfView.as_view(),
         name="purchasing-order-pdf",
+    ),
+    path(
+        "deliveries",
+        receipt_views.ExpectedDeliveryListView.as_view(),
+        name="purchasing-delivery-list",
+    ),
+    path(
+        "receipts",
+        receipt_views.ReceiptListView.as_view(),
+        name="purchasing-receipt-list",
+    ),
+    path(
+        "receipts/<uuid:pk>",
+        receipt_views.ReceiptDetailView.as_view(),
+        name="purchasing-receipt",
+    ),
+    path(
+        "receipts/<uuid:pk>/validate",
+        receipt_views.ReceiptValidateView.as_view(),
+        name="purchasing-receipt-validate",
+    ),
+    path(
+        "receipts/<uuid:pk>/ask",
+        receipt_views.ReceiptAskView.as_view(),
+        name="purchasing-receipt-ask",
+    ),
+    path(
+        "receipts/<uuid:pk>/reverse",
+        receipt_views.ReceiptReverseView.as_view(),
+        name="purchasing-receipt-reverse",
+    ),
+    path(
+        "receipts/<uuid:pk>/photo",
+        receipt_views.ReceiptPhotoView.as_view(),
+        name="purchasing-receipt-photo",
+    ),
+    path(
+        "receipts/<uuid:pk>/pdf",
+        receipt_views.ReceiptPdfView.as_view(),
+        name="purchasing-receipt-pdf",
     ),
 ]

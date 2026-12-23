@@ -298,7 +298,10 @@ def test_groups_grant_their_permissions(alpha):
 def test_risky_combination_is_reported(alpha):
     membership = person()
     give(membership, "directeur")
-    assert roles.risks(membership.pk) == ["purchase_order.create + purchase_order.approve"]
+    assert roles.risks(membership.pk) == [
+        "purchase_order.create + purchase_order.approve",
+        "purchase_order.create + goods_receipt.create",
+    ]
 
 
 def test_database_refuses_a_reference_to_another_organisation(alpha, tenants):

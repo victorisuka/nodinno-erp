@@ -176,7 +176,15 @@ def _buying(kind):
 
     def build(tenant):
         from apps.purchasing.models import PaymentTerm, PurchaseTax, SupplierCategory
-        from apps.purchasing.services import bank, lists, orders, papers, suppliers, supplies
+        from apps.purchasing.services import (
+            bank,
+            lists,
+            orders,
+            papers,
+            receipts,
+            suppliers,
+            supplies,
+        )
 
         with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
             if kind in ("category", "term"):
@@ -190,6 +198,16 @@ def _buying(kind):
             seller = suppliers.create(name="Bralima", **here)
             if kind == "order":
                 return [orders.create(supplier_id=seller.pk, **here).pk]
+            if kind == "receipt":
+                from apps.purchasing.models import PurchaseOrder, PurchaseReceipt
+
+                order = orders.create(supplier_id=seller.pk, **here)
+                PurchaseOrder.objects.filter(pk=order.pk).update(number="X", status="envoyee")
+                row = PurchaseReceipt.objects.create(
+                    order=order, operation_id=uuid4(), received_on=date(2030, 1, 1), **here
+                )
+                receipts.set_photo(row.pk, b"%PDF-1.4")
+                return [row.pk]
             if kind == "supplier":
                 return [seller.pk]
             if kind == "document":
@@ -929,6 +947,20 @@ CLIENT_ROUTES = {
     "purchasing-order-close": (_buying("order"), {"post": {"version": 1, "reason": "x"}}),
     "purchasing-order-cancel": (_buying("order"), {"post": {"version": 1, "reason": "x"}}),
     "purchasing-order-pdf": (_buying("order"), {"get": None}),
+    "purchasing-delivery-list": (None, {"get": None}),
+    "purchasing-receipt-list": (None, {"get": None, "post": None}),
+    "purchasing-receipt": (
+        _buying("receipt"),
+        {"get": None, "patch": {"version": 1}, "delete": {}},
+    ),
+    "purchasing-receipt-validate": (_buying("receipt"), {"post": {"version": 1}}),
+    "purchasing-receipt-ask": (_buying("receipt"), {"post": {"version": 1}}),
+    "purchasing-receipt-reverse": (_buying("receipt"), {"post": {"version": 1, "reason": "x"}}),
+    "purchasing-receipt-photo": (
+        _buying("receipt"),
+        {"get": None, "post": None, "delete": {}},
+    ),
+    "purchasing-receipt-pdf": (_buying("receipt"), {"get": None}),
     "pos-recipe-list": (None, {"get": None}),
     "pos-item-recipe": (_pos("item"), {"put": {"version": 1, "lines": []}}),
     "pos-option-recipe": (_pos("option"), {"put": {"version": 1, "lines": []}}),
