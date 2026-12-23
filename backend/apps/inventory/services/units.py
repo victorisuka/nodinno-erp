@@ -34,3 +34,9 @@ def convert(quantity, source, target) -> Decimal:
     if kind != other:
         raise Refused(f"« {source} » ne se convertit pas en « {target} ».", code="UNITE_INVALIDE")
     return Decimal(quantity) * factor / divisor
+
+
+def plain(value) -> str:
+    """1.500000 → 1,5 : une quantité dans une phrase."""
+    text = f"{Decimal(value):f}"
+    return (text.rstrip("0").rstrip(".") if "." in text else text).replace(".", ",")

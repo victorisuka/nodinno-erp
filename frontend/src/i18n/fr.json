@@ -237,7 +237,8 @@
       "movements": "Mouvements",
       "warehouses": "Dépôts",
       "counts": "Inventaires",
-      "reports": "Rapports de stock"
+      "reports": "Rapports de stock",
+      "expiries": "Péremptions"
     },
     "purchasing": {
       "orders": "Commandes d’achat",
@@ -395,7 +396,8 @@
     "inventoryAllowNegative": "Stock : autoriser une quantité négative",
     "approvalReminder": "Délai avant de rappeler une approbation sans réponse (heures)",
     "priceAlertPercent": "Achats : hausse de prix signalée (pourcentage sur le dernier achat)",
-    "splitWindowDays": "Achats : jours où les commandes au même fournisseur se regardent ensemble (0 : jamais)"
+    "splitWindowDays": "Achats : jours où les commandes au même fournisseur se regardent ensemble (0 : jamais)",
+    "inventoryExpiryAlertDays": "Stock : jours d’avance pour annoncer une péremption"
   },
   "sequences": {
     "title": "Numérotation",
@@ -444,7 +446,9 @@
       "approval.blocked_role": "{{reference}} ({{title}}) : personne ne porte le rôle « {{role}} » avec le droit d’approuver. Donnez-le à quelqu’un.",
       "approval.blocked_author": "{{reference}} ({{title}}) : la seule personne du rôle « {{role}} » a préparé la pièce. Désignez une autre personne.",
       "approval.blocked_twice": "{{reference}} ({{title}}) : la seule personne du rôle « {{role}} » a déjà approuvé une autre étape. Désignez une autre personne.",
-      "approval.blocked_limit": "{{reference}} ({{title}}) : le plafond du rôle « {{role}} » ne couvre pas ce montant."
+      "approval.blocked_limit": "{{reference}} ({{title}}) : le plafond du rôle « {{role}} » ne couvre pas ce montant.",
+      "stock.expiring": "Bientôt périmé ({{place}}) : {{items}}. À utiliser en premier.",
+      "stock.expired": "Périmé ({{place}}) : {{items}}. À retirer du stock."
     }
   },
   "organisationStatus": {
@@ -3053,6 +3057,39 @@
       "quantity": "Quantité",
       "value": "Valeur",
       "showAll": "Tout montrer ({{count}})"
+    },
+    "expiry": {
+      "help": "Ce qui est à jeter, ce qu’il faut utiliser vite, et ce qui n’a pas encore de date.",
+      "none": "Rien n’est suivi par date. Cochez « Suivre la date de péremption » sur un article en stock, puis enregistrez son entrée.",
+      "nothingUrgent": "Rien de périmé ni de proche de sa date.",
+      "showGood": "Montrer aussi ce qui est encore bon",
+      "sections": {
+        "perime": "Périmé, à retirer",
+        "proche": "À utiliser vite",
+        "sans_date": "Sans date",
+        "bon": "Encore bon"
+      },
+      "on": "Périme le {{date}}",
+      "past": "Date dépassée : {{date}}",
+      "undated": "Sans date",
+      "lotNamed": "lot {{lot}}",
+      "discard": "Retirer en perte",
+      "discardNamed": "Retirer {{name}} en perte",
+      "correct": "Corriger la date",
+      "correctNamed": "Corriger la date de {{name}}",
+      "give": "Donner une date",
+      "giveNamed": "Donner une date à {{name}}",
+      "date": "Date de péremption",
+      "lot": "Numéro de lot (facultatif)",
+      "track": "Suivre la date de péremption",
+      "trackHelp": "Chaque entrée demandera une date ; ce qui périme le plus tôt sortira d’abord.",
+      "stopHelp": "Les dates en cours seront effacées ; les quantités ne changent pas.",
+      "alertDays": "Prévenir combien de jours avant ?",
+      "alertDaysDefault": "Réglage de l’établissement",
+      "taken": "{{quantity}} au {{date}}",
+      "which": "Lot",
+      "soonest": "Le premier à périmer",
+      "accept": "Accepter cette date et enregistrer"
     }
   },
   "purchasing": {

@@ -6,7 +6,7 @@ import { useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { plain as fold } from '@/features/shell/nav'
 import { amount } from '@/features/socle/billing'
-import { NUMBER, UNITS, decimal, plain, quantity, useStock, type StockItem } from './model'
+import { EXPIRY_TONES, NUMBER, UNITS, decimal, plain, quantity, useStock, type StockItem } from './model'
 import { ArchivedToggle, RowActions } from './shared'
 
 /** Stock : ce qu'il reste, où, et ce que cela vaut (EF-INV-01, 04 et 05). */
@@ -56,6 +56,7 @@ export function StockPage() {
                   <strong className="tabular-nums">{quantity(item.quantity, t(`inventory.units.${item.unit}`))}</strong>
                   {Number(item.quantity) < 0 ? <Badge tone="critical">{t('inventory.negative')}</Badge>
                     : item.low && <Badge tone="warning">{t('inventory.low')}</Badge>}
+                  {item.next_expiry && item.expiry_state !== 'bon' && <Badge tone={EXPIRY_TONES[item.expiry_state]}>{t(item.expiry_state === 'perime' ? 'inventory.expiry.past' : 'inventory.expiry.on', { date: item.next_expiry })}</Badge>}
                   {item.status === 'archive' && <Badge>{t('inventory.archived')}</Badge>}
                 </p>
                 <p className="text-sm text-neutral-600">
@@ -82,6 +83,7 @@ function ItemForm({ item, families: known, onDone }: { item?: StockItem; familie
   const { t } = useTranslation()
   const [unit, setUnit] = useState<string>(item?.unit ?? 'kg')
   const [packaging, setPackaging] = useState(item?.purchase_unit ?? '')
+  const [dated, setDated] = useState(item?.tracks_expiry ?? false)
   const save = useOrgMutation<StockItem, Record<string, string>>((v) => ({
     path: item ? `inventory/items/${item.id}` : 'inventory/items',
     method: item ? 'PATCH' : 'POST',
@@ -92,6 +94,7 @@ function ItemForm({ item, families: known, onDone }: { item?: StockItem; familie
       purchase_unit: packaging,
       purchase_factor: v.purchase_factor ? decimal(v.purchase_factor) : null,
       alert_threshold: v.alert_threshold ? decimal(v.alert_threshold) : null,
+      tracks_expiry: dated, expiry_alert_days: dated && v.expiry_alert_days ? Number(v.expiry_alert_days) : null,
     },
   }), onDone)
   return (
@@ -109,6 +112,11 @@ function ItemForm({ item, families: known, onDone }: { item?: StockItem; familie
           defaultValue={plain(item?.purchase_factor)} />
       )}
       <Field name="alert_threshold" label={t('inventory.threshold', { unit: t(`inventory.units.${unit}`) })} inputMode="decimal" pattern={NUMBER} defaultValue={plain(item?.alert_threshold)} />
+      <div className="space-y-1">
+        <label className="flex gap-2"><input type="checkbox" checked={dated} onChange={(e) => setDated(e.target.checked)} /> {t('inventory.expiry.track')}</label>
+        <p className="text-sm text-neutral-600">{t(item?.tracks_expiry && !dated ? 'inventory.expiry.stopHelp' : 'inventory.expiry.trackHelp')}</p>
+      </div>
+      {dated && <Field name="expiry_alert_days" type="number" min={0} max={365} label={t('inventory.expiry.alertDays')} placeholder={t('inventory.expiry.alertDaysDefault')} defaultValue={item?.expiry_alert_days ?? ''} />}
     </Form>
   )
 }

@@ -74,6 +74,10 @@ class StockItem(TenantModel):
     alert_threshold = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
     # Par unité de stock, dans la devise de l'établissement ; vide tant que rien n'est entré.
     average_cost = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    # Péremption (EF-INV-01) : chaque entrée donne une date, les sorties prennent la plus proche.
+    tracks_expiry = models.BooleanField(default=False)
+    # Jours d'avance de l'alerte ; vide : ceux de l'établissement.
+    expiry_alert_days = models.PositiveSmallIntegerField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=StockStatus, default=StockStatus.ACTIVE)
     version = models.PositiveIntegerField(default=1)
 
@@ -180,6 +184,54 @@ class StockMovement(TenantModel):
 
     def __str__(self):
         return f"{self.kind} {self.quantity}"
+
+
+class StockBatch(TenantModel):
+    """Lot daté d'un article dans un dépôt. La somme des lots ne dépasse pas la quantité du dépôt ;
+    la différence est du stock sans date connue."""
+
+    item = models.ForeignKey(StockItem, on_delete=models.PROTECT, related_name="batches")
+    warehouse = models.ForeignKey(Warehouse, on_delete=models.PROTECT, related_name="batches")
+    lot = models.CharField(max_length=40, blank=True)  # Numéro du fabricant, facultatif.
+    expires_on = models.DateField()
+    quantity = models.DecimalField(max_digits=18, decimal_places=6, default=0)
+    # Dernière alerte envoyée : « proche », puis « perime ».
+    warned = models.CharField(max_length=10, blank=True)
+    version = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            org_id("stockbatch"),
+            models.UniqueConstraint(
+                fields=["organisation", "item", "warehouse", "lot", "expires_on"],
+                name="inventory_batch",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gte=0), name="inventory_batch_quantity"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.lot} {self.expires_on}".strip()
+
+
+class StockMovementBatch(TenantModel):
+    """Lots pris ou rangés par un mouvement ; immuable comme lui."""
+
+    movement = models.ForeignKey(StockMovement, on_delete=models.PROTECT, related_name="batches")
+    batch = models.ForeignKey(StockBatch, on_delete=models.PROTECT, related_name="movements")
+    quantity = models.DecimalField(max_digits=18, decimal_places=6)  # Négative : une sortie.
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "movement", "batch"], name="inventory_movement_batch"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.batch_id} {self.quantity}"
 
 
 class StockCount(TenantModel):

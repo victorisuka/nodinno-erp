@@ -2,6 +2,7 @@ import { useContext, useId, type ComponentProps, type FormEvent, type ReactNode 
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ApiError } from '@/api/client'
+import { showDates } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 import { Icon } from './Icon'
 import { Logo, LogoMark } from './Logo'
@@ -149,7 +150,7 @@ export function ErrorMessage({ error }: { error: unknown }) {
       <Icon name="alert" className="size-5" />
       <div>
         {messages.map((message) => (
-          <p key={message}>{message}</p>
+          <p key={message}>{showDates(message)}</p>
         ))}
       </div>
     </div>

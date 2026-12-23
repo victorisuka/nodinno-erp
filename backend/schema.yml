@@ -1322,6 +1322,133 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/v1/inventory/batches:
+    get:
+      operationId: inventory_batches_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - inventory
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockBatchList'
+          description: ''
+    post:
+      operationId: inventory_batches_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockBatchInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StockBatchInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StockBatchInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockBatchList'
+          description: ''
+  /api/v1/inventory/batches/{id}:
+    patch:
+      operationId: inventory_batches_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStockBatchEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStockBatchEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStockBatchEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockBatchList'
+          description: ''
   /api/v1/inventory/counts:
     get:
       operationId: inventory_counts_list
@@ -26172,6 +26299,14 @@ components:
           nullable: true
       required:
       - reason
+    ExpiryStateEnum:
+      enum:
+      - perime
+      - proche
+      - bon
+      type: string
+      description: "* `perime` - perime\n* `proche` - proche\n* `bon` - bon\n* ``
+        - "
     Family:
       type: object
       properties:
@@ -28097,6 +28232,22 @@ components:
       - line_ids
       - target_id
       - version
+    MovementBatch:
+      type: object
+      properties:
+        lot:
+          type: string
+        expires_on:
+          type: string
+          format: date
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+      required:
+      - expires_on
+      - lot
+      - quantity
     MovementInput:
       type: object
       properties:
@@ -28122,6 +28273,8 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        confirm_expiry:
+          type: boolean
         lines:
           type: array
           items:
@@ -28147,6 +28300,17 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        lot:
+          type: string
+          maxLength: 40
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+        batch_id:
+          type: string
+          format: uuid
           nullable: true
       required:
       - item_id
@@ -30821,6 +30985,17 @@ components:
           type: string
           format: uuid
           nullable: true
+    PatchedStockBatchEdit:
+      type: object
+      properties:
+        version:
+          type: integer
+        expires_on:
+          type: string
+          format: date
+        lot:
+          type: string
+          maxLength: 40
     PatchedStockItemEdit:
       type: object
       properties:
@@ -30846,6 +31021,13 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        tracks_expiry:
+          type: boolean
+        expiry_alert_days:
+          type: integer
+          maximum: 365
+          minimum: 0
           nullable: true
     PatchedSupplierCategoryEdit:
       type: object
@@ -36724,6 +36906,114 @@ components:
       required:
       - code
       - done
+    StockBatchInput:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        warehouse_id:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        expires_on:
+          type: string
+          format: date
+        lot:
+          type: string
+          maxLength: 40
+      required:
+      - expires_on
+      - item_id
+      - quantity
+      - warehouse_id
+    StockBatchList:
+      type: object
+      properties:
+        currency:
+          type: string
+        today:
+          type: string
+          format: date
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockBatchRow'
+      required:
+      - currency
+      - rows
+      - today
+    StockBatchRow:
+      type: object
+      description: Un lot présent, ou (sans identifiant) ce qui reste à dater dans
+        un dépôt.
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        item_id:
+          type: string
+          format: uuid
+        item_name:
+          type: string
+        unit:
+          $ref: '#/components/schemas/StockUnitEnum'
+        warehouse_id:
+          type: string
+          format: uuid
+        warehouse_name:
+          type: string
+        lot:
+          type: string
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        value:
+          type: string
+          nullable: true
+          description: |-
+            Given the *incoming* primitive data, return the value for this field
+            that should be validated and transformed to a native value.
+          readOnly: true
+        state:
+          $ref: '#/components/schemas/StockBatchRowStateEnum'
+        version:
+          type: integer
+          nullable: true
+      required:
+      - expires_on
+      - id
+      - item_id
+      - item_name
+      - lot
+      - quantity
+      - state
+      - unit
+      - value
+      - version
+      - warehouse_id
+      - warehouse_name
+    StockBatchRowStateEnum:
+      enum:
+      - perime
+      - proche
+      - bon
+      - sans_date
+      type: string
+      description: |-
+        * `perime` - perime
+        * `proche` - proche
+        * `bon` - bon
+        * `sans_date` - sans_date
     StockCountStatusEnum:
       enum:
       - ouvert
@@ -36881,6 +37171,23 @@ components:
         low:
           type: boolean
           readOnly: true
+        tracks_expiry:
+          type: boolean
+        expiry_alert_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        next_expiry:
+          type: string
+          format: date
+          nullable: true
+          readOnly: true
+        expiry_state:
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/ExpiryStateEnum'
+          - $ref: '#/components/schemas/BlankEnum'
         levels:
           type: array
           items:
@@ -36894,10 +37201,12 @@ components:
           minimum: 0
       required:
       - code
+      - expiry_state
       - id
       - levels
       - low
       - name
+      - next_expiry
       - quantity
       - unit
       - value
@@ -36927,6 +37236,13 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        tracks_expiry:
+          type: boolean
+        expiry_alert_days:
+          type: integer
+          maximum: 365
+          minimum: 0
           nullable: true
       required:
       - code
@@ -37038,8 +37354,14 @@ components:
         reversed:
           type: boolean
           readOnly: true
+        batches:
+          type: array
+          items:
+            $ref: '#/components/schemas/MovementBatch'
+          readOnly: true
       required:
       - balance
+      - batches
       - business_date
       - by
       - created_at

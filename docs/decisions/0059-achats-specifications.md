@@ -9,7 +9,7 @@ Adaptations et ordre des lots validés le 23 décembre 2026.
 |---|---|---|
 | D1 | Le Stock sait déjà entrer, corriger et valoriser. | Réutiliser ses services ; il manque le lien réception ↔ entrée et le retour au coût d'origine. |
 | D2 | L'article porte déjà une unité d'achat. | Elle reste la valeur proposée ; chaque fournisseur peut avoir son conditionnement. |
-| D3 | Le Stock ne suit pas la péremption, que la réception demande. | Petit lot « Péremption » dans le Stock, juste avant A-L4. |
+| D3 | Le Stock ne suit pas la péremption, que la réception demande. | Petit lot « Péremption » dans le Stock, juste avant A-L4. Livré : décision 0063. |
 | D4 | L'approbation à plusieurs étapes servira à d'autres modules. | Composant commun, dans le CORE. |
 | D5 | Les taxes de vente ne disent pas si une taxe est récupérable. | Taxes d'achat à part, « récupérable ou non » ; aucun taux inventé. |
 | D6 | « Service » (cuisine, bar…) n'existe pas. | Liste modifiable par établissement. |
@@ -24,7 +24,7 @@ Adaptations et ordre des lots validés le 23 décembre 2026.
 | A-L1 | Fournisseurs, articles fournis, prix convenus, import (décision 0060) |
 | A-L2 | Approbation |
 | A-L3 | Commandes, versions, PDF, envoi |
-| Stock | Péremption |
+| Stock | Péremption (livrée, décision 0063) |
 | A-L4 | Réceptions |
 | A-L9 | Achat direct |
 | A-L5 | Suivi et rapports |

@@ -9,6 +9,8 @@ export type Warehouse = Required<Schemas['Warehouse']>
 export type CountSheet = Schemas['CountSheet']
 export type CountLine = Schemas['CountLine']
 export type Movement = Schemas['StockMovement']
+export type Batch = Schemas['StockBatchRow']
+export type BatchList = Schemas['StockBatchList']
 export type MovementPage = { count: number; next: string | null; results: Movement[] }
 
 export const UNITS = ['kg', 'g', 'l', 'cl', 'ml', 'piece'] as const
@@ -18,6 +20,9 @@ export const KINDS = [...MANUAL, 'vente', 'retour', 'inventaire'] as const
 
 export const useStock = (archived = false, enabled = true) => useHereQuery<StockList>(`inventory/items${archived ? '?archived=1' : ''}`, enabled)
 export const useWarehouses = (archived = false) => useHereQuery<Warehouse[]>(`inventory/warehouses${archived ? '?archived=1' : ''}`)
+
+export const useBatches = (enabled = true) => useHereQuery<BatchList>('inventory/batches', enabled)
+export const EXPIRY_TONES: Record<string, Tone> = { perime: 'critical', proche: 'warning', bon: 'good' }
 
 /** « 1,5 kg » : sans les zéros que garde la base. */
 export const quantity = (value: string | number, unit?: string) =>

@@ -49,7 +49,8 @@ MANIFEST = Manifest(
         Menu("menu.inventory.items", "/stock", "stock_item.view", 10),
         Menu("menu.inventory.movements", "/mouvements-stock", "stock_item.view", 11),
         Menu("menu.inventory.counts", "/inventaires", "stock_item.view", 12),
-        Menu("menu.inventory.reports", "/rapports-de-stock", "stock_report.view", 13),
+        Menu("menu.inventory.expiries", "/peremptions", "stock_item.view", 13),
+        Menu("menu.inventory.reports", "/rapports-de-stock", "stock_report.view", 14),
         Menu("menu.inventory.warehouses", "/depots", "warehouse.manage", 50),
     ),
     settings=(
@@ -61,6 +62,17 @@ MANIFEST = Manifest(
             "boolean",
             False,
             (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+        ),
+        # EF-INV-07 : jours d'avance de l'alerte, sauf délai propre à l'article.
+        Setting(
+            "inventory.expiry_alert_days",
+            INVENTORY,
+            "settings.inventoryExpiryAlertDays",
+            "integer",
+            7,
+            (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+            minimum=0,
+            maximum=365,
         ),
     ),
     initialise=initialise,

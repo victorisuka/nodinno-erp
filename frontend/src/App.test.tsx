@@ -1636,7 +1636,7 @@ const stores = [
 ]
 const sold = {
   id: 'm1', kind: 'vente', item_id: 's1', item_name: 'Riz', unit: 'kg', warehouse_id: 'w1', warehouse_name: 'Réserve', quantity: '-0.500000', unit_cost: '2.000000', value: '-1.00',
-  balance: '0.000000', shortage: '0.250000', reason: 'Commande n° 4', reference: '', created_at: '2026-12-23T12:00:00Z', by: null, reverses_id: null, reversed: false, reversible: false,
+  batches: [], balance: '0.000000', shortage: '0.250000', reason: 'Commande n° 4', reference: '', created_at: '2026-12-23T12:00:00Z', by: null, reverses_id: null, reversed: false, reversible: false,
 }
 
 test('le stock montre ce qui manque, et un article se crée avec son achat au sac', async () => {
@@ -1677,6 +1677,57 @@ test('une entrée se saisit au sac, et une vente ne se corrige pas à la main', 
   expect(JSON.parse(String(sentTo('/inventory/movements')[0][1]?.body))).toMatchObject({
     kind: 'entree', warehouse_id: 'w1', target_id: null, lines: [{ item_id: 's1', quantity: '2', packaged: true, unit_price: '37.50' }],
   })
+})
+
+const milk = { ...rice, id: 's9', code: 'LAIT', name: 'Lait', unit: 'l', purchase_unit: '', purchase_factor: null, low: false, tracks_expiry: true, expiry_alert_days: null, next_expiry: '2026-12-20', expiry_state: 'perime' }
+const oldMilk = { id: 'b1', item_id: 's9', item_name: 'Lait', unit: 'l', warehouse_id: 'w2', warehouse_name: 'Cuisine', lot: 'A12', expires_on: '2026-12-20', quantity: '2.000000', value: '4.00', state: 'perime', version: 2 }
+const dates = { currency: 'USD', today: '2026-12-23', rows: [oldMilk, { ...oldMilk, id: 'b2', lot: '', expires_on: '2027-12-20', state: 'bon' }, { ...oldMilk, id: null, lot: '', expires_on: null, quantity: '3.000000', state: 'sans_date', version: null }] }
+const milkMoves = {
+  'GET /api/v1/inventory/items?archived=1 @e1': [200, { currency: 'USD', value: '9.00', items: [milk] }],
+  'GET /api/v1/inventory/warehouses?archived=1 @e1': [200, stores],
+  'GET /api/v1/inventory/batches @e1': [200, dates],
+} satisfies Record<string, [number, unknown]>
+
+test('les péremptions mènent à la perte du lot périmé, et le stock ancien se date', async () => {
+  pointOfSale('/peremptions', ['stock_item.view', 'stock_movement.create'], {
+    ...milkMoves,
+    'POST /api/v1/inventory/batches @e1': [201, dates],
+    'GET /api/v1/inventory/movements?item=s9&warehouse=w2&kind=&page=1 @e1': [200, { count: 0, next: null, results: [] }],
+    'POST /api/v1/inventory/movements @e1': [201, []],
+  })
+  expect(await screen.findByRole('region', { name: 'Périmé, à retirer' })).toBeTruthy()
+  expect(screen.queryByRole('region', { name: 'Encore bon' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Donner une date à Lait' }))
+  fireEvent.change(screen.getByLabelText('Date de péremption'), { target: { value: '2027-01-15' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  await vi.waitFor(() => expect(sentTo('/inventory/batches').at(-1)?.[1]?.body).toBeTruthy())
+  expect(JSON.parse(String(sentTo('/inventory/batches').find(([, o]) => o?.body)![1]?.body))).toEqual({ item_id: 's9', warehouse_id: 'w2', quantity: '3', expires_on: '2027-01-15', lot: '' })
+  fireEvent.click(screen.getByRole('link', { name: 'Retirer Lait en perte' }))
+  fireEvent.change(await screen.findByLabelText('Motif'), { target: { value: 'Périmé' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer la perte' }))
+  await vi.waitFor(() => expect(sentTo('/inventory/movements').some(([, o]) => o?.body)).toBe(true))
+  expect(JSON.parse(String(sentTo('/inventory/movements').find(([, o]) => o?.body)![1]?.body))).toMatchObject({ kind: 'perte', warehouse_id: 'w2', lines: [{ item_id: 's9', quantity: '2', batch_id: 'b1' }] })
+})
+
+test('une date proche se confirme avant d\'entrer en stock', async () => {
+  const replies = pointOfSale('/mouvements-stock?nouveau=1&article=s9', ['stock_item.view', 'stock_movement.create'], {
+    ...milkMoves,
+    'GET /api/v1/inventory/movements?item=s9&warehouse=&kind=&page=1 @e1': [200, { count: 0, next: null, results: [] }],
+    'POST /api/v1/inventory/movements @e1': [409, { code: 'PEREMPTION_PROCHE', message: 'Périme bientôt : Lait.' }],
+  })
+  const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
+  await screen.findByLabelText('Date de péremption')
+  fill('Quantité (l)', '4')
+  fill('Prix par l (USD)', '1')
+  fill('Date de péremption', '2026-12-26')
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer l’entrée' }))
+  const accept = await screen.findByRole('button', { name: 'Accepter cette date et enregistrer' })
+  replies['POST /api/v1/inventory/movements @e1'] = [201, []]
+  fireEvent.click(accept)
+  const bodies = () => sentTo('/inventory/movements').filter(([, o]) => o?.body).map(([, o]) => JSON.parse(String(o?.body)))
+  await vi.waitFor(() => expect(bodies()).toHaveLength(2))
+  expect(bodies()[0].confirm_expiry).toBeUndefined()
+  expect(bodies()[1]).toMatchObject({ confirm_expiry: true, operation_id: bodies()[0].operation_id, lines: [{ expires_on: '2026-12-26', lot: '' }] })
 })
 
 test('une recette s\'écrit en grammes, et un coût incomplet ne donne pas de marge', async () => {

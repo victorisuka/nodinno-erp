@@ -1,5 +1,6 @@
 """Articles, dépôts et mouvements de stock : /api/v1/inventory/… (cahier des charges, 7.1)."""
 
+from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_field
@@ -10,8 +11,8 @@ from apps.core.models import Establishment, User
 from apps.core.pagination import DefaultPagination
 from apps.core.tenant import ESTABLISHMENT_HEADER, HEADER, TenantAPIView
 
-from .models import StockItem, StockMovement, StockStatus, Unit, Warehouse
-from .services import items, movements, warehouses
+from .models import StockBatch, StockItem, StockMovement, StockStatus, Unit, Warehouse
+from .services import batches, items, movements, warehouses
 
 headers = extend_schema(
     parameters=[
@@ -131,6 +132,9 @@ class StockItemSerializer(serializers.ModelSerializer):
     quantity = QuantityField(source="total")
     value = serializers.SerializerMethodField()
     low = serializers.SerializerMethodField()
+    # Du premier lot à périmer ; vide : pas suivi, ou rien de daté.
+    next_expiry = serializers.SerializerMethodField()
+    expiry_state = serializers.SerializerMethodField()
     levels = serializers.SerializerMethodField()
 
     class Meta:
@@ -148,6 +152,10 @@ class StockItemSerializer(serializers.ModelSerializer):
             "quantity",
             "value",
             "low",
+            "tracks_expiry",
+            "expiry_alert_days",
+            "next_expiry",
+            "expiry_state",
             "levels",
             "status",
             "version",
@@ -158,6 +166,20 @@ class StockItemSerializer(serializers.ModelSerializer):
 
     def get_low(self, item) -> bool:
         return items.is_low(item, item.total)
+
+    def _soonest(self, item):
+        if not item.tracks_expiry:
+            return None, ""
+        if "soonest" not in self.context:
+            self.context["soonest"] = batches.soonest(item.establishment_id)
+        return self.context["soonest"].get(item.pk, (None, ""))
+
+    def get_next_expiry(self, item) -> date | None:
+        return self._soonest(item)[0]
+
+    @extend_schema_field(serializers.ChoiceField(choices=["perime", "proche", "bon", ""]))
+    def get_expiry_state(self, item):
+        return self._soonest(item)[1]
 
     @extend_schema_field(StockLevelSerializer(many=True))
     def get_levels(self, item):
@@ -180,6 +202,10 @@ class StockItemInput(serializers.Serializer):
     purchase_unit = serializers.CharField(max_length=30, required=False, allow_blank=True)
     purchase_factor = QuantityField(required=False, allow_null=True)
     alert_threshold = QuantityField(required=False, allow_null=True)
+    tracks_expiry = serializers.BooleanField(required=False)
+    expiry_alert_days = serializers.IntegerField(
+        required=False, allow_null=True, min_value=0, max_value=365
+    )
 
 
 class StockItemEdit(serializers.Serializer):
@@ -190,6 +216,11 @@ class StockItemEdit(serializers.Serializer):
     purchase_unit = serializers.CharField(max_length=30, required=False, allow_blank=True)
     purchase_factor = QuantityField(required=False, allow_null=True)
     alert_threshold = QuantityField(required=False, allow_null=True)
+    # Faux : les dates en cours s'effacent.
+    tracks_expiry = serializers.BooleanField(required=False)
+    expiry_alert_days = serializers.IntegerField(
+        required=False, allow_null=True, min_value=0, max_value=365
+    )
 
 
 @headers
@@ -239,7 +270,89 @@ class StockItemStatusView(InventoryView):
         return Response(StockItemSerializer(items.set_archived(pk, self.archived)).data)
 
 
+# Lots et péremption.
+
+
+class StockBatchRowSerializer(serializers.Serializer):
+    """Un lot présent, ou (sans identifiant) ce qui reste à dater dans un dépôt."""
+
+    id = serializers.UUIDField(allow_null=True)
+    item_id = serializers.UUIDField(source="item.pk")
+    item_name = serializers.CharField(source="item.name")
+    unit = serializers.ChoiceField(source="item.unit", choices=Unit.choices)
+    warehouse_id = serializers.UUIDField(source="warehouse.pk")
+    warehouse_name = serializers.CharField(source="warehouse.name")
+    lot = serializers.CharField(allow_blank=True)
+    expires_on = serializers.DateField(allow_null=True)
+    quantity = QuantityField()
+    value = serializers.SerializerMethodField()
+    state = serializers.ChoiceField(choices=["perime", "proche", "bon", "sans_date"])
+    version = serializers.IntegerField(allow_null=True)
+
+    def get_value(self, row) -> str | None:
+        return worth(row["quantity"], row["item"].average_cost)
+
+
+class StockBatchListSerializer(serializers.Serializer):
+    currency = serializers.CharField()
+    today = serializers.DateField()
+    rows = StockBatchRowSerializer(many=True)
+
+
+class StockBatchInput(serializers.Serializer):
+    item_id = serializers.UUIDField()
+    warehouse_id = serializers.UUIDField()
+    quantity = QuantityField()
+    expires_on = serializers.DateField()
+    lot = serializers.CharField(max_length=40, required=False, allow_blank=True)
+
+
+class StockBatchEdit(serializers.Serializer):
+    version = serializers.IntegerField()
+    expires_on = serializers.DateField()
+    lot = serializers.CharField(max_length=40, required=False, allow_blank=True)
+
+
+@headers
+class StockBatchListView(InventoryView):
+    required = {"GET": "stock_item.view", "POST": "stock_movement.create"}
+
+    def shown(self, status=200):
+        content = batches.listing(self.establishment_id)
+        return Response(StockBatchListSerializer(content).data, status=status)
+
+    @extend_schema(responses=StockBatchListSerializer)
+    def get(self, request):
+        return self.shown()
+
+    @extend_schema(request=StockBatchInput, responses={201: StockBatchListSerializer})
+    def post(self, request):
+        batches.date_stock(
+            establishment_id=self.establishment_id, **valid(StockBatchInput, request)
+        )
+        return self.shown(201)
+
+
+@headers
+class StockBatchDetailView(StockBatchListView):
+    http_method_names = ["patch", "options"]
+    required = {"PATCH": "stock_movement.create"}
+
+    @extend_schema(request=StockBatchEdit, responses=StockBatchListSerializer)
+    def patch(self, request, pk):
+        StockBatch.objects.get(pk=pk, item__establishment_id=self.establishment_id)
+        data = valid(StockBatchEdit, request)
+        batches.correct(pk, expected_version=data.pop("version"), **data)
+        return self.shown()
+
+
 # Mouvements.
+
+
+class MovementBatchSerializer(serializers.Serializer):
+    lot = serializers.CharField(allow_blank=True)
+    expires_on = serializers.DateField()
+    quantity = QuantityField()
 
 
 class StockMovementSerializer(serializers.ModelSerializer):
@@ -250,6 +363,8 @@ class StockMovementSerializer(serializers.ModelSerializer):
     by = serializers.SerializerMethodField()
     reversible = serializers.SerializerMethodField()
     reversed = serializers.SerializerMethodField()
+    # Lots pris ou rangés ; vide : article sans suivi, ou stock sans date.
+    batches = serializers.SerializerMethodField()
 
     class Meta:
         model = StockMovement
@@ -274,6 +389,7 @@ class StockMovementSerializer(serializers.ModelSerializer):
             "reverses_id",
             "reversible",
             "reversed",
+            "batches",
         ]
 
     def get_value(self, row) -> str | None:
@@ -288,6 +404,10 @@ class StockMovementSerializer(serializers.ModelSerializer):
     def get_reversed(self, row) -> bool:
         return row.pk in self.context["reversed"]
 
+    @extend_schema_field(MovementBatchSerializer(many=True))
+    def get_batches(self, row):
+        return MovementBatchSerializer(self.context["batches"].get(row.pk, []), many=True).data
+
     def get_reversible(self, row) -> bool:
         return row.kind in movements.MANUAL and not row.reverses_id and not self.get_reversed(row)
 
@@ -299,6 +419,7 @@ def shown(rows):
     corrected = StockMovement.objects.filter(reverses__in=[row.pk for row in rows])
     context = {
         "names": {user.pk: f"{user.first_name} {user.last_name}".strip() for user in people},
+        "batches": batches.of_movements(rows),
         "reversed": set(corrected.values_list("reverses_id", flat=True)),
     }
     return StockMovementSerializer(rows, many=True, context=context).data
@@ -310,6 +431,11 @@ class MovementLine(serializers.Serializer):
     # Quantité et prix donnés par unité d'achat (carton, sac…).
     packaged = serializers.BooleanField(required=False)
     unit_price = QuantityField(required=False, allow_null=True, min_value=Decimal(0))
+    # Entrée d'un article suivi : sa date, et le numéro du fabricant s'il y en a un.
+    lot = serializers.CharField(max_length=40, required=False, allow_blank=True)
+    expires_on = serializers.DateField(required=False, allow_null=True)
+    # Sortie d'un lot précis ; vide : le premier à périmer.
+    batch_id = serializers.UUIDField(required=False, allow_null=True)
 
 
 class MovementInput(serializers.Serializer):
@@ -323,6 +449,8 @@ class MovementInput(serializers.Serializer):
     reference = serializers.CharField(max_length=60, required=False, allow_blank=True)
     # Transport, douane : répartis sur les articles selon leur valeur.
     fees = QuantityField(required=False, min_value=Decimal(0))
+    # Accepter une entrée dont la date est proche.
+    confirm_expiry = serializers.BooleanField(required=False)
     lines = MovementLine(many=True, max_length=200)
 
 

@@ -16,8 +16,8 @@ from apps.core.models import Establishment
 from apps.core.services import audit, events, notifications, parameters, sequences
 
 from ..models import PendingSettlement, StockCount, StockItem, StockLevel, StockMovement
-from . import items, units, warehouses
-from .units import PRECISION
+from . import batches, items, units, warehouses
+from .units import PRECISION, plain
 
 Kind = StockMovement.Kind
 MANUAL = (Kind.ENTRY, Kind.EXIT, Kind.LOSS, Kind.TRANSFER)
@@ -37,9 +37,12 @@ class Book:
         # Lu une fois les articles verrouillés : aucun inventaire ne s'ouvre entre-temps.
         self.counting = _counting(self.establishment_id)
 
-    def write(self, item, warehouse, quantity, *, cost=None, revalue=False, **extra):
+    def write(
+        self, item, warehouse, quantity, *, cost=None, revalue=False, first=(), dated=(), **extra
+    ):
         """`quantity` négative : une sortie, au coût moyen si `cost` est vide. `revalue` : le coût
-        entre dans la moyenne, ou en ressort."""
+        entre dans la moyenne, ou en ressort. `first` : lots à prendre d'abord ; `dated` : lots à
+        ranger. Le mouvement rendu porte `moved`, les lots qu'il a pris."""
         if warehouse.pk in self.counting:
             raise Refused(
                 f"Un inventaire est en cours dans {warehouse.name} : ses mouvements attendent "
@@ -59,7 +62,7 @@ class Book:
         cost = item.average_cost if cost is None else cost
         if revalue and cost is not None:
             _revalue(item, before, quantity, cost)
-        return StockMovement.objects.create(
+        row = StockMovement.objects.create(
             establishment_id=self.establishment_id,
             item=item,
             warehouse=warehouse,
@@ -70,6 +73,14 @@ class Book:
             average_cost=item.average_cost,
             **{**self.values, **extra},
         )
+        row.moved = []
+        if item.tracks_expiry and quantity < 0:
+            row.moved = batches.take(
+                row, item, warehouse, before=level.quantity - quantity, first=first
+            )
+        elif item.tracks_expiry and dated:
+            batches.put(row, item, warehouse, dated, after=level.quantity)
+        return row
 
 
 def _counting(establishment_id) -> set:
@@ -77,12 +88,6 @@ def _counting(establishment_id) -> set:
         establishment_id=establishment_id, status__in=StockCount.ONGOING
     )
     return set(rows.values_list("warehouse_id", flat=True))
-
-
-def plain(value) -> str:
-    """1.500000 → 1,5 : une quantité dans une phrase."""
-    text = f"{Decimal(value):f}"
-    return (text.rstrip("0").rstrip(".") if "." in text else text).replace(".", ",")
 
 
 def _revalue(item, before, quantity, cost) -> None:
@@ -168,8 +173,11 @@ def record(
     reason="",
     reference="",
     fees=ZERO,
+    confirm_expiry=False,
 ) -> list[StockMovement]:
-    """Geste du magasinier. `lines` : [{"item_id", "quantity", "packaged", "unit_price"}].
+    """Geste du magasinier. `lines` : [{"item_id", "quantity", "packaged", "unit_price"}], avec
+    "lot" et "expires_on" pour l'entrée d'un article daté, "batch_id" pour sortir un lot précis.
+    `confirm_expiry` : une date proche est acceptée en connaissance de cause.
 
     Tout réussit ensemble, ou rien ; le même envoi reçu deux fois ne compte qu'une fois.
     """
@@ -181,7 +189,9 @@ def record(
     if not lines:
         raise Refused("Ajoutez au moins un article.", code="MOUVEMENT_INVALIDE")
     ids = [str(row["item_id"]) for row in lines]
-    if len(set(ids)) != len(ids):
+    # Un article revient seulement avec un autre lot.
+    marks = ("lot", "expires_on") if kind == Kind.ENTRY else ("batch_id",)
+    if len({(row["item_id"], *(row.get(m) or "" for m in marks)) for row in lines}) != len(ids):
         raise Refused("Un article est présent deux fois.", code="ARTICLE_EN_DOUBLE")
     with transaction.atomic():
         warehouse = warehouses.known(establishment_id, warehouse_id)
@@ -198,32 +208,47 @@ def record(
         stock = [locked[pk] for pk in ids]
         quantities = [_quantity(item, row) for item, row in zip(stock, lines, strict=True)]
         costs = _costs(lines, quantities, fees) if kind == Kind.ENTRY else [None] * len(lines)
+        today = day_of(establishment_id)
         book = Book(
             establishment_id,
             kind,
             {
                 "reason": reason,
                 "reference": reference.strip(),
-                "business_date": day_of(establishment_id),
+                "business_date": today,
                 "operation_id": operation_id,
                 "created_by_id": current().user_id,
             },
         )
+        dates = [()] * len(lines)
+        if kind == Kind.ENTRY:
+            dates = batches.arriving(stock, lines, today, confirmed=confirm_expiry)
         written = []
-        for position, (item, quantity, cost) in enumerate(
-            zip(stock, quantities, costs, strict=True)
+        for position, (item, line, quantity, cost, dated) in enumerate(
+            zip(stock, lines, quantities, costs, dates, strict=True)
         ):
             before = items.total(item)
             if kind == Kind.ENTRY:
                 written.append(
                     book.write(
-                        item, warehouse, quantity, cost=cost, revalue=True, position=position
+                        item,
+                        warehouse,
+                        quantity,
+                        cost=cost,
+                        revalue=True,
+                        dated=[(*lot, quantity) for lot in dated],
+                        position=position,
                     )
                 )
                 continue
-            written.append(book.write(item, warehouse, -quantity, position=position))
+            first = batches.chosen(item, warehouse, line.get("batch_id"), quantity)
+            out = book.write(item, warehouse, -quantity, first=first, position=position)
+            written.append(out)
             if target:
-                written.append(book.write(item, target, quantity, position=position))
+                # Les lots suivent la marchandise.
+                written.append(
+                    book.write(item, target, quantity, dated=out.moved, position=position)
+                )
             else:
                 _warn(item, before)
         events.emit("stock.changed")
@@ -257,17 +282,22 @@ def reverse(movement_id, *, reason) -> list[StockMovement]:
         )
         before = items.total(item)
         # Un transfert reprend d'abord là où la marchandise est arrivée.
-        written = [
-            book.write(
+        written, moved = [], None
+        for row in rows.order_by("-quantity"):
+            lots = batches.details(row)
+            done = book.write(
                 item,
                 row.warehouse,
                 -row.quantity,
                 cost=row.unit_cost,
                 revalue=asked.kind != Kind.TRANSFER,
+                first=[(pk, quantity) for *_, quantity, pk in lots],
+                # Un transfert ramène ce que l'autre dépôt a rendu ; une sortie, ce qu'elle a pris.
+                dated=[lot[:3] for lot in lots] if moved is None else moved,
                 reverses=row,
             )
-            for row in rows.order_by("-quantity")
-        ]
+            written.append(done)
+            moved = done.moved
         audit.record("stock_movement.reverse", asked, after={"reason": reason})
         _warn(item, before)
         events.emit("stock.changed")
@@ -347,7 +377,9 @@ def settle(
                 # Ce qui n'était pas sorti n'est pas rendu.
                 missing = max(gap, -short)
                 taken = gap - missing
-            written.append(book.write(item, warehouse, -taken, shortage=missing))
+            # Ce qui revient reprend les dates des lots que cette source avait pris.
+            dated = batches.given_back(past, item, warehouse, -taken) if taken < 0 else ()
+            written.append(book.write(item, warehouse, -taken, shortage=missing, dated=dated))
             _warn(item, before)
         if written:
             events.emit("stock.changed")

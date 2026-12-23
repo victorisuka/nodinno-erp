@@ -9,7 +9,7 @@ from apps.core.errors_identity import Refused
 from apps.core.services import audit, events
 
 from ..models import StockCount, StockCountLine, StockItem, StockLevel, StockStatus
-from . import common
+from . import batches, common
 
 FIELDS = {
     "name",
@@ -18,6 +18,8 @@ FIELDS = {
     "purchase_unit",
     "purchase_factor",
     "alert_threshold",
+    "tracks_expiry",
+    "expiry_alert_days",
 }
 ZERO = Decimal(0)
 # Un module qui utilise des articles dit ici ce qui empêche d'en archiver un ou d'en changer
@@ -44,6 +46,8 @@ def _clean(values) -> dict:
         )
     if (values.get("alert_threshold") or 0) < 0:
         raise Refused("Le seuil d'alerte n'est pas négatif.", code="QUANTITE_INVALIDE")
+    if values.get("tracks_expiry") is False:
+        values["expiry_alert_days"] = None
     return values
 
 
@@ -124,6 +128,8 @@ def update(item_id, *, expected_version, **changes) -> StockItem:
                     "fournisseur ou un inventaire en cours.",
                     code="UNITE_UTILISEE",
                 )
+        if item.tracks_expiry and changes.get("tracks_expiry") is False:
+            batches.forget(item)
         common.apply(
             item, _clean(changes), action="stock_item.edit", duplicate=_duplicate(item.code)
         )

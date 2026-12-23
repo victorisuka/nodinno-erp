@@ -29,6 +29,8 @@ def element(prefix, name, resource):
 urlpatterns = [
     *element("items", "item", "StockItem"),
     *element("warehouses", "warehouse", "Warehouse"),
+    path("batches", views.StockBatchListView.as_view(), name="inventory-batch-list"),
+    path("batches/<uuid:pk>", views.StockBatchDetailView.as_view(), name="inventory-batch"),
     path("movements", views.MovementListView.as_view(), name="inventory-movement-list"),
     path(
         "movements/<uuid:pk>/reverse",

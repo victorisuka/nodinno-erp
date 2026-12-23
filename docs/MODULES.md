@@ -221,20 +221,21 @@ la caisse reste sous `cash.use` et `cash.validate` (C6). Paramètres : `pos.pric
 Écrans : `/salle`, `/salle/:id`, `/a-emporter`, `/reservations-tables`, `/additions`, `/rapports-de-vente`, `/rapports-de-vente/caisse/:id`, `/preparation`, `/carte`, `/articles-epuises`, `/recettes`, `/points-de-vente`,
 `/points-de-vente/:id/plan`, `/terminaux`, `/cet-appareil`, `/codes-pin`, `/synchronisation`.
 
-## Stock (`apps/inventory`) — en cours (articles, dépôts, mouvements : lot V-L10 ; inventaire physique ; rapports)
+## Stock (`apps/inventory`) — en cours (articles, dépôts, mouvements : lot V-L10 ; inventaire physique ; rapports ; péremption)
 
 Module « Stock », proposé aux hôtels, restaurants et bars ; il ne facture pas. Routes sous `/api/v1/inventory/`.
-Il n'importe ni le point de vente ni le PMS : ils s'abonnent à lui (décisions 0056 à 0058).
+Il n'importe ni le point de vente ni le PMS : ils s'abonnent à lui (décisions 0056 à 0058 et 0063).
 
 Services : `services/items.py` (`create`, `update`, `set_archived`, `known`, `rows`, `USES`),
 `services/warehouses.py` (`defaults`, `serving`, `create`, `update`, `set_archived`, `USES`),
 `services/movements.py` (`record`, `reverse`, `settle` : amène ce qu'une source a sorti à une quantité voulue),
 `services/units.py` (`convert`, `compatible`),
 `services/counts.py` (`open_count`, `save_lines`, `submit`, `reopen`, `validate`, `cancel`),
-`services/reports.py` (`of_period`, `workbook`).
-En direct : `stock.changed`. Notifications : `stock.low`, `stock.missing`, `stock.count_ready`.
-Permissions : `stock_item.view/edit`, `stock_movement.create`, `warehouse.manage`, `stock_count.validate`, `stock_report.view`. Paramètre : `inventory.allow_negative` (non par défaut). Écrans : `/stock`, `/mouvements-stock`, `/inventaires`, `/inventaires/:id`, `/rapports-de-stock`, `/depots`.
-Reste à faire : péremption, transfert entre établissements, code-barres.
+`services/reports.py` (`of_period`, `workbook`),
+`services/batches.py` (`arriving`, `take`, `put`, `date_stock`, `correct`, `listing`, `remind`). Tâche : `remind_expiries` (chaque heure).
+En direct : `stock.changed`. Notifications : `stock.low`, `stock.missing`, `stock.count_ready`, `stock.expiring`, `stock.expired`.
+Permissions : `stock_item.view/edit`, `stock_movement.create`, `warehouse.manage`, `stock_count.validate`, `stock_report.view`. Paramètres : `inventory.allow_negative` (non par défaut), `inventory.expiry_alert_days` (7). Écrans : `/stock`, `/mouvements-stock`, `/peremptions`, `/inventaires`, `/inventaires/:id`, `/rapports-de-stock`, `/depots`.
+Reste à faire : transfert entre établissements, code-barres, inventaire lot par lot.
 
 ## Achats (`apps/purchasing`) — en cours (A-L1 à A-L3 livrés)
 
@@ -246,7 +247,7 @@ Module « Achats », suggéré aux restaurants ; exige le Stock et active le Soc
 | A-L1 | Fournisseurs, articles fournis, prix convenus, import | Livré |
 | A-L2 | Approbation (composant du CORE, décision 0061) | Livré |
 | A-L3 | Commandes, versions, taxes d'achat, PDF, envoi | Livré |
-| Stock | Péremption | À faire |
+| Stock | Péremption (décision 0063) | Livré |
 | A-L4 | Réceptions | À faire |
 | A-L9 | Achat direct | À faire |
 | A-L5 | Suivi et rapports | À faire |

@@ -105,6 +105,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.socle.tasks.notify_due_reminders",
         "schedule": 86400.0,
     },
+    "inventory-remind-expiries": {
+        "task": "apps.inventory.tasks.remind_expiries",
+        "schedule": 3600.0,
+    },
     "purchasing-remind-documents": {
         "task": "apps.purchasing.tasks.remind_documents",
         "schedule": 86400.0,

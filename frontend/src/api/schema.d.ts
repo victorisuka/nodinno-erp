@@ -715,6 +715,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inventory/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["inventory_batches_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["inventory_batches_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/batches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["inventory_batches_partial_update"];
+        trace?: never;
+    };
     "/api/v1/inventory/counts": {
         parameters: {
             query?: never;
@@ -11828,6 +11887,14 @@ export interface components {
             /** Format: date */
             valid_to?: string | null;
         };
+        /**
+         * @description * `perime` - perime
+         *     * `proche` - proche
+         *     * `bon` - bon
+         *     * `` -
+         * @enum {string}
+         */
+        ExpiryStateEnum: "perime" | "proche" | "bon";
         Family: {
             /** Format: uuid */
             readonly id: string;
@@ -12593,6 +12660,13 @@ export interface components {
             target_id: string;
             line_ids: string[];
         };
+        MovementBatch: {
+            lot: string;
+            /** Format: date */
+            expires_on: string;
+            /** Format: decimal */
+            quantity: string;
+        };
         MovementInput: {
             /** Format: uuid */
             operation_id: string;
@@ -12605,6 +12679,7 @@ export interface components {
             reference?: string;
             /** Format: decimal */
             fees?: string;
+            confirm_expiry?: boolean;
             lines: components["schemas"]["MovementLine"][];
         };
         MovementLine: {
@@ -12615,6 +12690,11 @@ export interface components {
             packaged?: boolean;
             /** Format: decimal */
             unit_price?: string | null;
+            lot?: string;
+            /** Format: date */
+            expires_on?: string | null;
+            /** Format: uuid */
+            batch_id?: string | null;
         };
         MovementReverseInput: {
             reason: string;
@@ -13671,6 +13751,12 @@ export interface components {
             /** Format: uuid */
             warehouse_id?: string | null;
         };
+        PatchedStockBatchEdit: {
+            version?: number;
+            /** Format: date */
+            expires_on?: string;
+            lot?: string;
+        };
         PatchedStockItemEdit: {
             version?: number;
             name?: string;
@@ -13681,6 +13767,8 @@ export interface components {
             purchase_factor?: string | null;
             /** Format: decimal */
             alert_threshold?: string | null;
+            tracks_expiry?: boolean;
+            expiry_alert_days?: number | null;
         };
         PatchedSupplierCategoryEdit: {
             version?: number;
@@ -15946,6 +16034,55 @@ export interface components {
             code: string;
             done: boolean;
         };
+        StockBatchInput: {
+            /** Format: uuid */
+            item_id: string;
+            /** Format: uuid */
+            warehouse_id: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: date */
+            expires_on: string;
+            lot?: string;
+        };
+        StockBatchList: {
+            currency: string;
+            /** Format: date */
+            today: string;
+            rows: components["schemas"]["StockBatchRow"][];
+        };
+        /** @description Un lot présent, ou (sans identifiant) ce qui reste à dater dans un dépôt. */
+        StockBatchRow: {
+            /** Format: uuid */
+            id: string | null;
+            /** Format: uuid */
+            item_id: string;
+            item_name: string;
+            unit: components["schemas"]["StockUnitEnum"];
+            /** Format: uuid */
+            warehouse_id: string;
+            warehouse_name: string;
+            lot: string;
+            /** Format: date */
+            expires_on: string | null;
+            /** Format: decimal */
+            quantity: string;
+            /**
+             * @description Given the *incoming* primitive data, return the value for this field
+             *     that should be validated and transformed to a native value.
+             */
+            readonly value: string | null;
+            state: components["schemas"]["StockBatchRowStateEnum"];
+            version: number | null;
+        };
+        /**
+         * @description * `perime` - perime
+         *     * `proche` - proche
+         *     * `bon` - bon
+         *     * `sans_date` - sans_date
+         * @enum {string}
+         */
+        StockBatchRowStateEnum: "perime" | "proche" | "bon" | "sans_date";
         /**
          * @description * `ouvert` - Open
          *     * `a_valider` - Submitted
@@ -16014,6 +16151,11 @@ export interface components {
              */
             readonly value: string | null;
             readonly low: boolean;
+            tracks_expiry?: boolean;
+            expiry_alert_days?: number | null;
+            /** Format: date */
+            readonly next_expiry: string | null;
+            readonly expiry_state: components["schemas"]["ExpiryStateEnum"] | components["schemas"]["BlankEnum"];
             readonly levels: components["schemas"]["StockLevel"][];
             status?: components["schemas"]["RecordStatusEnum"];
             version?: number;
@@ -16028,6 +16170,8 @@ export interface components {
             purchase_factor?: string | null;
             /** Format: decimal */
             alert_threshold?: string | null;
+            tracks_expiry?: boolean;
+            expiry_alert_days?: number | null;
         };
         StockLevel: {
             /** Format: uuid */
@@ -16076,6 +16220,7 @@ export interface components {
             readonly reverses_id: string | null;
             readonly reversible: boolean;
             readonly reversed: boolean;
+            readonly batches: components["schemas"]["MovementBatch"][];
         };
         /**
          * @description * `entree` - Entry
@@ -18062,6 +18207,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    inventory_batches_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockBatchList"];
+                };
+            };
+        };
+    };
+    inventory_batches_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockBatchInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["StockBatchInput"];
+                "multipart/form-data": components["schemas"]["StockBatchInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockBatchList"];
+                };
+            };
+        };
+    };
+    inventory_batches_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedStockBatchEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedStockBatchEdit"];
+                "multipart/form-data": components["schemas"]["PatchedStockBatchEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockBatchList"];
                 };
             };
         };

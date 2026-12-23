@@ -116,14 +116,18 @@ def _stock(kind):
                 from apps.inventory.services import counts
 
                 return [counts.open_count(warehouse_id=place.pk, **here).pk]
+            dated = {}
+            if kind == "batch":
+                item = items.update(item.pk, expected_version=1, tracks_expiry=True)
+                dated = {"expires_on": date(2099, 1, 1)}
             (row,) = movements.record(
                 operation_id=uuid4(),
                 kind="entree",
                 warehouse_id=place.pk,
-                lines=[{"item_id": item.pk, "quantity": 2, "unit_price": 1}],
+                lines=[{"item_id": item.pk, "quantity": 2, "unit_price": 1, **dated}],
                 **here,
             )
-            return [row.pk]
+            return [item.batches.get().pk if kind == "batch" else row.pk]
 
     return build
 
@@ -852,6 +856,11 @@ CLIENT_ROUTES = {
     "inventory-warehouse": (_stock("warehouse"), {"patch": {"version": 1, "name": "x"}}),
     "inventory-warehouse-archive": (_stock("warehouse"), {"post": {}}),
     "inventory-warehouse-reactivate": (_stock("warehouse"), {"post": {}}),
+    "inventory-batch-list": (None, {"get": None, "post": None}),
+    "inventory-batch": (
+        _stock("batch"),
+        {"patch": {"version": 2, "expires_on": "2099-02-01"}},
+    ),
     "inventory-movement-list": (None, {"get": None, "post": None}),
     "inventory-movement-reverse": (_stock("movement"), {"post": {"reason": "x"}}),
     "inventory-report": (None, {"get": None}),
