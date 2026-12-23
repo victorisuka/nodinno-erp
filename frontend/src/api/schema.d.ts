@@ -612,6 +612,283 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inventory/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["inventory_items_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["inventory_items_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["inventory_items_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/inventory/items/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["inventory_items_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/items/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["inventory_items_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["inventory_movements_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["inventory_movements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/movements/{id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["inventory_movements_reverse_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/warehouses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["inventory_warehouses_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["inventory_warehouses_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/warehouses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["inventory_warehouses_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/inventory/warehouses/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["inventory_warehouses_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/warehouses/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["inventory_warehouses_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/legal-entities": {
         parameters: {
             query?: never;
@@ -4227,6 +4504,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/menu-items/{id}/recipe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+         *     ses droits, réduits à la salle, et son nom dans le journal (8.5).
+         */
+        put: operations["pos_menu_items_recipe_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/option-groups": {
         parameters: {
             query?: never;
@@ -4299,6 +4596,26 @@ export interface paths {
         put?: never;
         /** @description Archivage ou réactivation, selon la route. */
         post: operations["pos_option_groups_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/options/{id}/recipe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+         *     ses droits, réduits à la salle, et son nom dans le journal (8.5).
+         */
+        put: operations["pos_options_recipe_update"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4963,6 +5280,26 @@ export interface paths {
         put?: never;
         /** @description « Commencé » ou « prêt », selon la route. */
         post: operations["pos_preparation_tickets_start_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Route du point de vente. Un serveur identifié par son PIN y remplace la personne connectée :
+         *     ses droits, réduits à la salle, et son nom dans le journal (8.5).
+         */
+        get: operations["pos_recipes_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9658,6 +9995,19 @@ export interface components {
             /** @description Version de la commande */
             version: number;
         };
+        DishRecipe: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            category_name: string;
+            version: number;
+            lines: components["schemas"]["RecipeLine"][];
+            price_ht: string | null;
+            cost: string | null;
+            complete: boolean;
+            margin: string | null;
+            ratio: string | null;
+        };
         /**
          * @description * `facture` - Invoice
          *     * `avoir` - Credit Note
@@ -10610,6 +10960,32 @@ export interface components {
             target_id: string;
             line_ids: string[];
         };
+        MovementInput: {
+            /** Format: uuid */
+            operation_id: string;
+            kind: components["schemas"]["StockMovementKindEnum"];
+            /** Format: uuid */
+            warehouse_id: string;
+            /** Format: uuid */
+            target_id?: string | null;
+            reason?: string;
+            reference?: string;
+            /** Format: decimal */
+            fees?: string;
+            lines: components["schemas"]["MovementLine"][];
+        };
+        MovementLine: {
+            /** Format: uuid */
+            item_id: string;
+            /** Format: decimal */
+            quantity: string;
+            packaged?: boolean;
+            /** Format: decimal */
+            unit_price?: string | null;
+        };
+        MovementReverseInput: {
+            reason: string;
+        };
         MyPin: {
             /** Format: date-time */
             set_at: string | null;
@@ -10835,6 +11211,17 @@ export interface components {
              * @default 0.0000
              */
             price: string;
+        };
+        OptionRecipe: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            group_name: string;
+            removal: boolean;
+            version: number;
+            lines: components["schemas"]["RecipeLine"][];
+            cost: string | null;
+            complete: boolean;
         };
         /** @description Part de la commande, pour la salle. */
         OrderBill: {
@@ -11378,8 +11765,21 @@ export interface components {
             permissions?: string[];
         };
         PatchedStationEdit: {
-            name?: string;
             version?: number;
+            name?: string;
+            /** Format: uuid */
+            warehouse_id?: string | null;
+        };
+        PatchedStockItemEdit: {
+            version?: number;
+            name?: string;
+            family?: string;
+            unit?: components["schemas"]["StockUnitEnum"];
+            purchase_unit?: string;
+            /** Format: decimal */
+            purchase_factor?: string | null;
+            /** Format: decimal */
+            alert_threshold?: string | null;
         };
         PatchedTableReservationPatch: {
             /** Format: date */
@@ -11416,6 +11816,12 @@ export interface components {
         };
         PatchedUserEdit: {
             job_title?: string;
+        };
+        PatchedWarehouseEdit: {
+            version?: number;
+            name?: string;
+            location?: string;
+            is_default?: boolean;
         };
         PauseInput: {
             reason?: string;
@@ -11978,6 +12384,7 @@ export interface components {
             prices_include_tax: boolean;
             sales_families: components["schemas"]["NamedCode"][];
             registers: components["schemas"]["NamedRegister"][];
+            stock_places: components["schemas"]["NamedRegister"][];
         };
         /** @description Le nécessaire pour reconnaître la personne : ni pièce, ni solde, ni plafond (7.1). */
         PosStay: {
@@ -12201,6 +12608,42 @@ export interface components {
         ReasonEnum: "depart" | "recouche" | "arrivee" | "libre_sale";
         ReasonInput: {
             reason?: string;
+        };
+        RecipeBook: {
+            active: boolean;
+            currency: string;
+            stock_items: components["schemas"]["RecipeStockItem"][];
+            items: components["schemas"]["DishRecipe"][];
+            options: components["schemas"]["OptionRecipe"][];
+        };
+        RecipeInput: {
+            version: number;
+            lines: components["schemas"]["RecipeLineInput"][];
+        };
+        RecipeLine: {
+            /** Format: uuid */
+            stock_item_id: string;
+            /** Format: decimal */
+            quantity: string | null;
+            unit: string;
+        };
+        RecipeLineInput: {
+            /** Format: uuid */
+            stock_item_id: string;
+            /** Format: decimal */
+            quantity?: string | null;
+            unit?: string;
+        };
+        RecipeStockItem: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            unit: string;
+            units: string[];
+            /** Format: decimal */
+            average_cost: string | null;
+            active: boolean;
         };
         /**
          * @description * `actif` - Active
@@ -13385,6 +13828,8 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             name: string;
+            /** Format: uuid */
+            warehouse_id?: string | null;
             status?: components["schemas"]["RecordStatusEnum"];
             version?: number;
         };
@@ -13418,6 +13863,111 @@ export interface components {
             code: string;
             done: boolean;
         };
+        StockItem: {
+            /** Format: uuid */
+            readonly id: string;
+            code: string;
+            name: string;
+            family?: string;
+            unit: components["schemas"]["StockUnitEnum"];
+            purchase_unit?: string;
+            /** Format: decimal */
+            purchase_factor?: string | null;
+            /** Format: decimal */
+            alert_threshold?: string | null;
+            /** Format: decimal */
+            average_cost?: string | null;
+            /** Format: decimal */
+            quantity: string;
+            /**
+             * @description Given the *incoming* primitive data, return the value for this field
+             *     that should be validated and transformed to a native value.
+             */
+            readonly value: string | null;
+            readonly low: boolean;
+            readonly levels: components["schemas"]["StockLevel"][];
+            status?: components["schemas"]["RecordStatusEnum"];
+            version?: number;
+        };
+        StockItemInput: {
+            code: string;
+            name: string;
+            family?: string;
+            unit: components["schemas"]["StockUnitEnum"];
+            purchase_unit?: string;
+            /** Format: decimal */
+            purchase_factor?: string | null;
+            /** Format: decimal */
+            alert_threshold?: string | null;
+        };
+        StockLevel: {
+            /** Format: uuid */
+            warehouse_id: string;
+            warehouse_name: string;
+            /** Format: decimal */
+            quantity: string;
+        };
+        StockList: {
+            currency: string;
+            value: string;
+            items: components["schemas"]["StockItem"][];
+        };
+        StockMovement: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["StockMovementKindEnum"];
+            /** Format: uuid */
+            readonly item_id: string;
+            item_name: string;
+            unit: components["schemas"]["StockUnitEnum"];
+            /** Format: uuid */
+            readonly warehouse_id: string;
+            warehouse_name: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            shortage?: string;
+            /** Format: decimal */
+            unit_cost?: string | null;
+            /**
+             * @description Given the *incoming* primitive data, return the value for this field
+             *     that should be validated and transformed to a native value.
+             */
+            readonly value: string | null;
+            /** Format: decimal */
+            balance: string;
+            reason?: string;
+            reference?: string;
+            /** Format: date */
+            business_date: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly by: string | null;
+            /** Format: uuid */
+            readonly reverses_id: string | null;
+            readonly reversible: boolean;
+            readonly reversed: boolean;
+        };
+        /**
+         * @description * `entree` - Entry
+         *     * `sortie` - Exit
+         *     * `perte` - Loss
+         *     * `transfert` - Transfer
+         *     * `vente` - Sale
+         *     * `retour` - Return
+         * @enum {string}
+         */
+        StockMovementKindEnum: "entree" | "sortie" | "perte" | "transfert" | "vente" | "retour";
+        /**
+         * @description * `kg` - Kilogram
+         *     * `g` - Gram
+         *     * `l` - Litre
+         *     * `cl` - Centilitre
+         *     * `ml` - Millilitre
+         *     * `piece` - Piece
+         * @enum {string}
+         */
+        StockUnitEnum: "kg" | "g" | "l" | "cl" | "ml" | "piece";
         Subscription: {
             module: string;
             name: string;
@@ -13986,6 +14536,19 @@ export interface components {
          * @enum {string}
          */
         WaitlistStatusEnum: "en_attente" | "convertie" | "annulee";
+        Warehouse: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            location?: string;
+            is_default?: boolean;
+            status?: components["schemas"]["RecordStatusEnum"];
+            version?: number;
+        };
+        WarehouseInput: {
+            name: string;
+            location?: string;
+        };
         WatchDecisionInput: {
             accepted: boolean;
             comment?: string;
@@ -14861,6 +15424,351 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    inventory_items_retrieve: {
+        parameters: {
+            query?: {
+                archived?: boolean;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockList"];
+                };
+            };
+        };
+    };
+    inventory_items_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockItemInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["StockItemInput"];
+                "multipart/form-data": components["schemas"]["StockItemInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockItem"];
+                };
+            };
+        };
+    };
+    inventory_items_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedStockItemEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedStockItemEdit"];
+                "multipart/form-data": components["schemas"]["PatchedStockItemEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockItem"];
+                };
+            };
+        };
+    };
+    inventory_items_archive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockItem"];
+                };
+            };
+        };
+    };
+    inventory_items_reactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockItem"];
+                };
+            };
+        };
+    };
+    inventory_movements_list: {
+        parameters: {
+            query?: {
+                item?: string;
+                kind?: string;
+                page?: number;
+                warehouse?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockMovement"][];
+                };
+            };
+        };
+    };
+    inventory_movements_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MovementInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["MovementInput"];
+                "multipart/form-data": components["schemas"]["MovementInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockMovement"][];
+                };
+            };
+        };
+    };
+    inventory_movements_reverse_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MovementReverseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["MovementReverseInput"];
+                "multipart/form-data": components["schemas"]["MovementReverseInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockMovement"][];
+                };
+            };
+        };
+    };
+    inventory_warehouses_list: {
+        parameters: {
+            query?: {
+                archived?: boolean;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Warehouse"][];
+                };
+            };
+        };
+    };
+    inventory_warehouses_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WarehouseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WarehouseInput"];
+                "multipart/form-data": components["schemas"]["WarehouseInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Warehouse"];
+                };
+            };
+        };
+    };
+    inventory_warehouses_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedWarehouseEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedWarehouseEdit"];
+                "multipart/form-data": components["schemas"]["PatchedWarehouseEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Warehouse"];
+                };
+            };
+        };
+    };
+    inventory_warehouses_archive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Warehouse"];
+                };
+            };
+        };
+    };
+    inventory_warehouses_reactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Warehouse"];
                 };
             };
         };
@@ -20293,6 +21201,36 @@ export interface operations {
             };
         };
     };
+    pos_menu_items_recipe_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecipeInput"];
+                "multipart/form-data": components["schemas"]["RecipeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeBook"];
+                };
+            };
+        };
+    };
     pos_option_groups_list: {
         parameters: {
             query?: {
@@ -20419,6 +21357,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OptionGroup"];
+                };
+            };
+        };
+    };
+    pos_options_recipe_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecipeInput"];
+                "multipart/form-data": components["schemas"]["RecipeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeBook"];
                 };
             };
         };
@@ -21554,6 +22522,28 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    pos_recipes_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeBook"];
+                };
             };
         };
     };

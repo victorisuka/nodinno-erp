@@ -1,0 +1,315 @@
+"""Mouvements de stock et coût moyen pondéré (EF-INV-03, 05 et 08 ; RG-INV-01, 02 et 05).
+
+Chaque écriture verrouille les articles dans l'ordre de leur identifiant, puis tient la quantité
+du dépôt et le coût moyen de l'article sur tout l'établissement.
+"""
+
+from dataclasses import dataclass
+from decimal import Decimal
+
+from django.db import transaction
+from django.db.models import Sum
+
+from apps.core.context import current
+from apps.core.errors_identity import Refused
+from apps.core.models import Establishment
+from apps.core.services import audit, events, notifications, parameters, sequences
+
+from ..models import StockItem, StockLevel, StockMovement
+from . import items, units, warehouses
+from .units import PRECISION
+
+Kind = StockMovement.Kind
+MANUAL = (Kind.ENTRY, Kind.EXIT, Kind.LOSS, Kind.TRANSFER)
+ZERO = Decimal(0)
+
+
+@dataclass
+class Book:
+    """Ce qui est commun aux écritures d'une même demande."""
+
+    establishment_id: object
+    kind: str
+    values: dict
+
+    def __post_init__(self):
+        self.negative = parameters.get("inventory.allow_negative", self.establishment_id)
+
+    def write(self, item, warehouse, quantity, *, cost=None, revalue=False, **extra):
+        """`quantity` négative : une sortie, au coût moyen si `cost` est vide. `revalue` : le coût
+        entre dans la moyenne, ou en ressort."""
+        level, _ = StockLevel.objects.get_or_create(item=item, warehouse=warehouse)
+        before = items.total(item)
+        level.quantity += quantity
+        if quantity < 0 and level.quantity < 0 and not self.negative:
+            raise Refused(
+                f"Stock insuffisant : il reste {plain(level.quantity - quantity)} "
+                f"{units.label(item.unit)} de {item.name} dans {warehouse.name}.",
+                code="STOCK_INSUFFISANT",
+            )
+        level.save(update_fields=["quantity"])
+        cost = item.average_cost if cost is None else cost
+        if revalue and cost is not None:
+            _revalue(item, before, quantity, cost)
+        return StockMovement.objects.create(
+            establishment_id=self.establishment_id,
+            item=item,
+            warehouse=warehouse,
+            kind=self.kind,
+            quantity=quantity,
+            unit_cost=cost,
+            balance=level.quantity,
+            **{**self.values, **extra},
+        )
+
+
+def plain(value) -> str:
+    """1.500000 → 1,5 : une quantité dans une phrase."""
+    text = f"{Decimal(value):f}"
+    return (text.rstrip("0").rstrip(".") if "." in text else text).replace(".", ",")
+
+
+def _revalue(item, before, quantity, cost) -> None:
+    """Moyenne pondérée. Un stock nul ou négatif n'a plus de valeur : le nouveau coût la donne."""
+    after = before + quantity
+    if quantity > 0 and (before <= 0 or item.average_cost is None):
+        average = cost
+    elif after > 0:
+        average = (before * item.average_cost + quantity * cost) / after
+    else:
+        return  # Tout ressort : la dernière moyenne connue reste.
+    item.average_cost = max(average, ZERO).quantize(PRECISION)
+    item.save(update_fields=["average_cost"])
+
+
+def _locked(ids) -> dict:
+    found = StockItem.objects.select_for_update().filter(pk__in=ids).order_by("pk")
+    return {str(row.pk): row for row in found}
+
+
+def day_of(establishment_id, at=None):
+    return sequences.operating_date(Establishment.objects.get(pk=establishment_id), at)
+
+
+def _warn(item, before) -> None:
+    """Une fois, quand le seuil est franchi ou que l'article vient à manquer (EF-INV-07)."""
+    after = items.total(item)
+    low = items.is_low(item, after) and not items.is_low(item, before)
+    if low or (before > 0 >= after):
+        notifications.notify_holders(
+            "stock_movement.create",
+            item.establishment_id,
+            "stock.low" if after > 0 else "stock.missing",
+            item=item.name,
+            quantity=plain(after),
+            unit=units.label(item.unit),
+        )
+
+
+def _quantity(item, row) -> Decimal:
+    quantity = Decimal(row["quantity"])
+    if row.get("packaged"):
+        if not item.purchase_factor:
+            raise Refused(f"{item.name} n'a pas d'unité d'achat.", code="CONVERSION_INVALIDE")
+        quantity *= item.purchase_factor
+    quantity = quantity.quantize(PRECISION)
+    if quantity <= 0:
+        raise Refused("Une quantité est plus grande que zéro.", code="QUANTITE_INVALIDE")
+    return quantity
+
+
+def _costs(rows, quantities, fees) -> list[Decimal]:
+    """Coût par unité de stock, frais d'approche répartis selon la valeur (RG-INV-05)."""
+    if any(row.get("unit_price") is None for row in rows):
+        raise Refused("Indiquez le prix d'achat de chaque article.", code="PRIX_INVALIDE")
+    values = [Decimal(row["quantity"]) * Decimal(row["unit_price"]) for row in rows]
+    total = sum(values, ZERO)
+    if fees and not total:
+        raise Refused(
+            "Des frais se répartissent sur des articles qui ont un prix.", code="PRIX_INVALIDE"
+        )
+    return [
+        ((value + (fees * value / total if fees else ZERO)) / quantity).quantize(PRECISION)
+        for value, quantity in zip(values, quantities, strict=True)
+    ]
+
+
+def _already(operation_id, establishment_id):
+    rows = StockMovement.objects.filter(
+        operation_id=operation_id, establishment_id=establishment_id
+    )
+    return list(rows.order_by("position", "quantity"))
+
+
+def record(
+    *,
+    establishment_id,
+    operation_id,
+    kind,
+    warehouse_id,
+    lines,
+    target_id=None,
+    reason="",
+    reference="",
+    fees=ZERO,
+) -> list[StockMovement]:
+    """Geste du magasinier. `lines` : [{"item_id", "quantity", "packaged", "unit_price"}].
+
+    Tout réussit ensemble, ou rien ; le même envoi reçu deux fois ne compte qu'une fois.
+    """
+    kind, reason, fees = Kind(kind), reason.strip(), Decimal(fees or 0)
+    if kind not in MANUAL:
+        raise Refused("Ce mouvement ne se saisit pas.", code="MOUVEMENT_INVALIDE")
+    if kind in (Kind.EXIT, Kind.LOSS) and not reason:
+        raise Refused("Indiquez le motif de la sortie.", code="MOTIF_OBLIGATOIRE")
+    if not lines:
+        raise Refused("Ajoutez au moins un article.", code="MOUVEMENT_INVALIDE")
+    ids = [str(row["item_id"]) for row in lines]
+    if len(set(ids)) != len(ids):
+        raise Refused("Un article est présent deux fois.", code="ARTICLE_EN_DOUBLE")
+    with transaction.atomic():
+        warehouse = warehouses.known(establishment_id, warehouse_id)
+        target = None
+        if kind == Kind.TRANSFER:
+            target = warehouses.known(establishment_id, target_id)
+            if target.pk == warehouse.pk:
+                raise Refused("Choisissez deux dépôts différents.", code="DEPOT_INCONNU")
+        items.known(establishment_id, ids)
+        locked = _locked(ids)
+        done = _already(operation_id, establishment_id)
+        if done:
+            return done
+        stock = [locked[pk] for pk in ids]
+        quantities = [_quantity(item, row) for item, row in zip(stock, lines, strict=True)]
+        costs = _costs(lines, quantities, fees) if kind == Kind.ENTRY else [None] * len(lines)
+        book = Book(
+            establishment_id,
+            kind,
+            {
+                "reason": reason,
+                "reference": reference.strip(),
+                "business_date": day_of(establishment_id),
+                "operation_id": operation_id,
+                "created_by_id": current().user_id,
+            },
+        )
+        written = []
+        for position, (item, quantity, cost) in enumerate(
+            zip(stock, quantities, costs, strict=True)
+        ):
+            before = items.total(item)
+            if kind == Kind.ENTRY:
+                written.append(
+                    book.write(
+                        item, warehouse, quantity, cost=cost, revalue=True, position=position
+                    )
+                )
+                continue
+            written.append(book.write(item, warehouse, -quantity, position=position))
+            if target:
+                written.append(book.write(item, target, quantity, position=position))
+            else:
+                _warn(item, before)
+        events.emit("stock.changed")
+        return written
+
+
+def reverse(movement_id, *, reason) -> list[StockMovement]:
+    """Mouvement inverse, au même coût ; un transfert se corrige des deux côtés (RG-INV-02)."""
+    reason = reason.strip()
+    if not reason:
+        raise Refused("Indiquez pourquoi ce mouvement est corrigé.", code="MOTIF_OBLIGATOIRE")
+    with transaction.atomic():
+        asked = StockMovement.objects.get(pk=movement_id)
+        item = _locked([asked.item_id])[str(asked.item_id)]
+        if asked.kind not in MANUAL or asked.reverses_id:
+            raise Refused("Ce mouvement ne se corrige pas ici.", code="MOUVEMENT_INVALIDE")
+        rows = StockMovement.objects.filter(
+            operation_id=asked.operation_id, position=asked.position
+        ).select_related("warehouse")
+        if StockMovement.objects.filter(reverses__in=rows).exists():
+            raise Refused("Ce mouvement est déjà corrigé.", code="MOUVEMENT_CORRIGE")
+        book = Book(
+            asked.establishment_id,
+            asked.kind,
+            {
+                "reason": reason,
+                "reference": asked.reference,
+                "business_date": day_of(asked.establishment_id),
+                "created_by_id": current().user_id,
+            },
+        )
+        before = items.total(item)
+        # Un transfert reprend d'abord là où la marchandise est arrivée.
+        written = [
+            book.write(
+                item,
+                row.warehouse,
+                -row.quantity,
+                cost=row.unit_cost,
+                revalue=asked.kind != Kind.TRANSFER,
+                reverses=row,
+            )
+            for row in rows.order_by("-quantity")
+        ]
+        audit.record("stock_movement.reverse", asked, after={"reason": reason})
+        _warn(item, before)
+        events.emit("stock.changed")
+        return written
+
+
+def sourced(source_type, source_id) -> bool:
+    return StockMovement.objects.filter(source_type=source_type, source_id=source_id).exists()
+
+
+def settle(
+    *, establishment_id, source_type, source_id, wanted, kind=Kind.SALE, reason="", at=None
+) -> list[StockMovement]:
+    """Amène ce que `source` a sorti du stock à `wanted` : {article: (dépôt ou None, quantité)}.
+
+    Seul l'écart bouge : rejouée, la demande n'a pas d'autre effet (EF-INV-08). Une vente n'est
+    jamais refusée : ce qui manque est noté sur le mouvement. Une quantité négative rend au stock.
+    """
+    past = StockMovement.objects.filter(
+        establishment_id=establishment_id, source_type=source_type, source_id=source_id
+    )
+    wanted = {str(pk): row for pk, row in wanted.items()}
+    ids = set(wanted) | {str(pk) for pk in past.values_list("item_id", flat=True)}
+    written = []
+    with transaction.atomic():
+        for pk, item in _locked(ids).items():
+            place, quantity = wanted.get(pk, (None, ZERO))
+            sums = past.filter(item=item).aggregate(
+                out=Sum("quantity", default=ZERO), short=Sum("shortage", default=ZERO)
+            )
+            gap = Decimal(quantity).quantize(PRECISION) + sums["out"] - sums["short"]
+            if not gap:
+                continue
+            if place is None and pk not in wanted:
+                place = past.filter(item=item).values_list("warehouse_id", flat=True).first()
+            warehouse = warehouses.serving(establishment_id, place)
+            book = Book(
+                establishment_id,
+                kind if gap > 0 else Kind.RETURN,
+                {
+                    "reason": reason[:300],
+                    "business_date": day_of(establishment_id, at),
+                    "source_type": source_type,
+                    "source_id": source_id,
+                },
+            )
+            before = items.total(item)
+            if gap > 0:
+                level = StockLevel.objects.filter(item=item, warehouse=warehouse).first()
+                there = max(level.quantity, ZERO) if level else ZERO
+                taken = gap if book.negative else min(there, gap)
+                missing = gap - taken
+            else:
+                # Ce qui n'était pas sorti n'est pas rendu.
+                missing = max(gap, -sums["short"])
+                taken = gap - missing
+            written.append(book.write(item, warehouse, -taken, shortage=missing))
+            _warn(item, before)
+        if written:
+            events.emit("stock.changed")
+    return written

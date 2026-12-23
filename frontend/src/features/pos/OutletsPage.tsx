@@ -148,15 +148,22 @@ function Stations() {
 
 function StationForm({ station, onDone }: { station?: Station; onDone?: () => void }) {
   const { t } = useTranslation()
+  const places = useSetup().data?.stock_places ?? []
   const save = useOrgMutation<Station, Record<string, string>>((v) => ({
     path: station ? `pos/stations/${station.id}` : 'pos/stations',
     method: station ? 'PATCH' : 'POST',
     here: true,
-    body: { name: v.name, ...(station ? { version: station.version } : {}) },
+    body: { name: v.name, ...(station ? { version: station.version, ...(places.length ? { warehouse_id: v.warehouse_id || null } : {}) } : {}) },
   }), onDone)
   return (
     <Form onSubmit={save.mutate} pending={save.isPending} error={save.error} submit={t(station ? 'profile.save' : 'pos.addStation')}>
       <Field name="name" label={t(station ? 'pos.name' : 'pos.newStation')} defaultValue={station?.name} maxLength={60} required />
+      {station && places.length > 0 && (
+        <Select name="warehouse_id" label={t('pos.recipes.stationPlace')} defaultValue={station.warehouse_id ?? ''}>
+          <option value="">{t('pos.recipes.defaultPlace')}</option>
+          {places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </Select>
+      )}
     </Form>
   )
 }

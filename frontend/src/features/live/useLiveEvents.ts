@@ -5,10 +5,11 @@ import { useNavigate } from 'react-router'
 // Codes de fermeture du serveur (apps/core/realtime.py) : l'accès n'existe plus.
 const ACCESS_LOST = [4403, 4404]
 
-// Ce que chaque événement du point de vente rend périmé.
-const POINT_OF_SALE: Record<string, RegExp> = {
+// Ce que chaque événement du point de vente ou du stock rend périmé.
+const NARROW: Record<string, RegExp> = {
   'order.changed': /^pos\/(orders\/|outlets\/[^/]+\/service|preparation-tickets|scheduled-orders|table-reservations|sync\/)/,
   'menu.changed': /^pos\//,
+  'stock.changed': /^(inventory\/|pos\/(recipes|setup))/,
 }
 
 /**
@@ -43,11 +44,11 @@ export function useLiveEvents(organisationId: string | undefined) {
           void queryClient.invalidateQueries({ queryKey: ['me'] })
         } else if (event.type === 'notification.created') {
           void queryClient.invalidateQueries({ queryKey: ['org', organisationId, 'notifications'] })
-        } else if (event.type in POINT_OF_SALE) {
-          // Une saisie en salle ne recharge pas tous les écrans de l'organisation.
+        } else if (event.type in NARROW) {
+          // Une saisie en salle ou au stock ne recharge pas tous les écrans de l'organisation.
           void queryClient.invalidateQueries({
             queryKey: ['org', organisationId],
-            predicate: ({ queryKey }) => POINT_OF_SALE[event.type].test(String(queryKey[queryKey.length - 1])),
+            predicate: ({ queryKey }) => NARROW[event.type].test(String(queryKey[queryKey.length - 1])),
           })
         } else {
           // permissions.changed, module.state_changed : contexte, menus et écrans à jour.

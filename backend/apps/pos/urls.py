@@ -7,6 +7,7 @@ from . import (
     discount_views,
     move_views,
     order_views,
+    recipe_views,
     report_views,
     reservation_views,
     room_views,
@@ -48,6 +49,17 @@ urlpatterns = [
         name="pos-availability",
     ),
     path("menu-items/<uuid:pk>/photo", views.MenuItemPhotoView.as_view(), name="pos-photo"),
+    path("recipes", recipe_views.RecipeBookView.as_view(), name="pos-recipe-list"),
+    path(
+        "menu-items/<uuid:pk>/recipe",
+        recipe_views.ItemRecipeView.as_view(),
+        name="pos-item-recipe",
+    ),
+    path(
+        "options/<uuid:pk>/recipe",
+        recipe_views.OptionRecipeView.as_view(),
+        name="pos-option-recipe",
+    ),
     path(
         "outlets/<uuid:pk>/floor-plan", order_views.FloorPlanView.as_view(), name="pos-floor-plan"
     ),

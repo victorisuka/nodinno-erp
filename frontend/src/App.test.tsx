@@ -1625,3 +1625,77 @@ test('révoquer un terminal qui n\'a pas tout envoyé demande un motif', async (
   await vi.waitFor(() => expect(sentTo('/T1/revoke')).toHaveLength(2))
   expect(JSON.parse(String(sentTo('/T1/revoke')[1][1]?.body))).toEqual({ reason: 'Tablette volée' })
 })
+
+const rice = {
+  id: 's1', code: 'RIZ', name: 'Riz', family: 'Épicerie', unit: 'kg', purchase_unit: 'Sac', purchase_factor: '25.000000', alert_threshold: '5.000000', average_cost: '2.000000',
+  quantity: '4.500000', value: '9.00', low: true, levels: [{ warehouse_id: 'w1', warehouse_name: 'Réserve', quantity: '4.500000' }], status: 'actif', version: 3,
+}
+const stores = [
+  { id: 'w1', name: 'Réserve', location: '', is_default: true, status: 'actif', version: 1 },
+  { id: 'w2', name: 'Cuisine', location: '', is_default: false, status: 'actif', version: 1 },
+]
+const sold = {
+  id: 'm1', kind: 'vente', item_id: 's1', item_name: 'Riz', unit: 'kg', warehouse_id: 'w1', warehouse_name: 'Réserve', quantity: '-0.500000', unit_cost: '2.000000', value: '-1.00',
+  balance: '0.000000', shortage: '0.250000', reason: 'Commande n° 4', reference: '', created_at: '2026-12-23T12:00:00Z', by: null, reverses_id: null, reversed: false, reversible: false,
+}
+
+test('le stock montre ce qui manque, et un article se crée avec son achat au sac', async () => {
+  pointOfSale('/stock', ['stock_item.view', 'stock_item.edit', 'stock_movement.create'], {
+    'GET /api/v1/inventory/items @e1': [200, { currency: 'USD', value: '9.00', items: [rice, { ...rice, id: 's2', code: 'SEL', name: 'Sel', low: false }] }],
+    'POST /api/v1/inventory/items @e1': [201, rice],
+  })
+  expect(await screen.findByText('Stock bas')).toBeTruthy()
+  expect(screen.getByText(/Valeur du stock : 9,00/)).toBeTruthy()
+  fireEvent.click(screen.getByLabelText('Seulement le stock bas'))
+  expect(screen.queryByText('Sel')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Nouvel article' }))
+  const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
+  fill('Code', 'HUI')
+  fill('Nom', 'Huile')
+  fill('Unité', 'l')
+  fill('Unité d’achat (facultatif)', 'Bidon')
+  fill('Bidon : combien de l ?', '2,5')
+  fireEvent.click(screen.getByRole('button', { name: 'Créer' }))
+  await vi.waitFor(() => expect(sentTo('/inventory/items')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/inventory/items')[0][1]?.body))).toMatchObject({ code: 'HUI', unit: 'l', purchase_unit: 'Bidon', purchase_factor: '2.5', alert_threshold: null })
+})
+
+test('une entrée se saisit au sac, et une vente ne se corrige pas à la main', async () => {
+  pointOfSale('/mouvements-stock?nouveau=1&article=s1', ['stock_movement.view', 'stock_movement.create'], {
+    'GET /api/v1/inventory/items?archived=1 @e1': [200, { currency: 'USD', value: '9.00', items: [rice] }],
+    'GET /api/v1/inventory/warehouses?archived=1 @e1': [200, stores],
+    'GET /api/v1/inventory/movements?item=s1&warehouse=&kind=&page=1 @e1': [200, { count: 1, next: null, results: [sold] }],
+    'POST /api/v1/inventory/movements @e1': [201, []],
+  })
+  fireEvent.change(await screen.findByLabelText('Quantité (Sac)'), { target: { value: '2' } })
+  fireEvent.change(screen.getByLabelText('Prix par Sac (USD)'), { target: { value: '37,50' } })
+  expect(screen.getByText(/Total : 75,00/)).toBeTruthy()
+  expect(screen.getByText('Manquait : 0,25 kg')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /Corriger/ })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer l’entrée' }))
+  await vi.waitFor(() => expect(sentTo('/inventory/movements')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/inventory/movements')[0][1]?.body))).toMatchObject({
+    kind: 'entree', warehouse_id: 'w1', target_id: null, lines: [{ item_id: 's1', quantity: '2', packaged: true, unit_price: '37.50' }],
+  })
+})
+
+test('une recette s\'écrit en grammes, et un coût incomplet ne donne pas de marge', async () => {
+  const stock = [{ id: 's1', code: 'RIZ', name: 'Riz', unit: 'kg', units: ['kg', 'g'], average_cost: '2.000000', active: true }]
+  const chicken = { id: 'i1', name: 'Poulet', category_name: 'Plats', version: 4, lines: [], price_ht: '10.78', cost: null, complete: true, margin: null, ratio: null }
+  const soup = { ...chicken, id: 'i2', name: 'Soupe', lines: [{ stock_item_id: 's1', quantity: '100.000000', unit: 'g' }], cost: '0.20', complete: false }
+  const book = { active: true, currency: 'USD', stock_items: stock, items: [chicken, soup], options: [] }
+  pointOfSale('/recettes', ['recipe.view', 'recipe.edit'], {
+    'GET /api/v1/pos/recipes @e1': [200, book],
+    'PUT /api/v1/pos/menu-items/i1/recipe @e1': [200, book],
+  })
+  expect(await screen.findByText('Coût incomplet')).toBeTruthy()
+  expect(screen.getByText('100 g Riz')).toBeTruthy()
+  expect(screen.queryByText(/marge .* sur/)).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Recette : Poulet' }))
+  fireEvent.change(screen.getByLabelText('Ajouter un ingrédient'), { target: { value: 's1' } })
+  fireEvent.change(screen.getByLabelText('Quantité'), { target: { value: '150' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  const put = () => vi.mocked(fetch).mock.calls.filter(([url, init]) => String(url).endsWith('/recipe') && init?.method === 'PUT')
+  await vi.waitFor(() => expect(put()).toHaveLength(1))
+  expect(JSON.parse(String(put()[0][1]?.body))).toEqual({ version: 4, lines: [{ stock_item_id: 's1', quantity: '150', unit: 'g' }] })
+})

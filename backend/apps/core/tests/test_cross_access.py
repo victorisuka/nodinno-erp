@@ -23,6 +23,8 @@ def tenants(tenants):
         with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
             modules.subscribe("pos", starts_on=date(2020, 1, 1))
             modules.activate(tenant.establishment.pk, "pos")
+            modules.subscribe("inventory", starts_on=date(2020, 1, 1))
+            modules.activate(tenant.establishment.pk, "inventory")
     return tenants
 
 
@@ -85,6 +87,32 @@ def _room(tenant):
         return rooms.create_room(
             establishment_id=tenant.establishment.pk, number="101", room_type_id=room_type.pk
         )
+
+
+def _stock(kind):
+    """Argument d'une route du stock : article, dépôt ou mouvement."""
+
+    def build(tenant):
+        from apps.inventory.services import items, movements, warehouses
+
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            here = {"establishment_id": tenant.establishment.pk}
+            place = warehouses.serving(tenant.establishment.pk)
+            if kind == "warehouse":
+                return [place.pk]
+            item = items.create(code="RIZ", name="Riz", unit="kg", **here)
+            if kind == "item":
+                return [item.pk]
+            (row,) = movements.record(
+                operation_id=uuid4(),
+                kind="entree",
+                warehouse_id=place.pk,
+                lines=[{"item_id": item.pk, "quantity": 2, "unit_price": 1}],
+                **here,
+            )
+            return [row.pk]
+
+    return build
 
 
 def _pos(kind):
@@ -228,6 +256,9 @@ def _pos(kind):
                     )
                     return [row.pk]
                 return [order.tickets.get().pk]
+            if kind == "option":
+                group = menu.create_group(name="Cuisson", options=[{"name": "Bleu"}], **here)
+                return [group.options.get().pk]
             if kind == "group":
                 return [menu.create_group(name="Cuisson", options=[{"name": "Bleu"}], **here).pk]
             category = menu.create_category(name="Plats", sales_family="restauration", **here)
@@ -724,6 +755,19 @@ CLIENT_ROUTES = {
     "socle-unmatched-payments": (None, {"get": None}),
     "event-list": (None, {"get": None}),
     "event-detail": (DOMAIN_EVENT, {"get": None}),
+    "inventory-item-list": (None, {"get": None, "post": None}),
+    "inventory-item": (_stock("item"), {"patch": {"version": 1, "name": "x"}}),
+    "inventory-item-archive": (_stock("item"), {"post": {}}),
+    "inventory-item-reactivate": (_stock("item"), {"post": {}}),
+    "inventory-warehouse-list": (None, {"get": None, "post": None}),
+    "inventory-warehouse": (_stock("warehouse"), {"patch": {"version": 1, "name": "x"}}),
+    "inventory-warehouse-archive": (_stock("warehouse"), {"post": {}}),
+    "inventory-warehouse-reactivate": (_stock("warehouse"), {"post": {}}),
+    "inventory-movement-list": (None, {"get": None, "post": None}),
+    "inventory-movement-reverse": (_stock("movement"), {"post": {"reason": "x"}}),
+    "pos-recipe-list": (None, {"get": None}),
+    "pos-item-recipe": (_pos("item"), {"put": {"version": 1, "lines": []}}),
+    "pos-option-recipe": (_pos("option"), {"put": {"version": 1, "lines": []}}),
     "pos-setup": (None, {"get": None}),
     "pos-station-list": (None, {"get": None, "post": None}),
     "pos-station": (_pos("station"), {"patch": {"version": 1, "name": "x"}}),

@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.socle",
     "apps.pms",
+    "apps.inventory",
     "apps.pos",
 ]
 
@@ -268,6 +269,8 @@ SPECTACULAR_SETTINGS = {
         "PosLineStatusEnum": "apps.pos.models.OrderLine.Status",
         "PosCourseEnum": "apps.pos.models.OrderLine.Course",
         "PosTicketStatusEnum": "apps.pos.models.PreparationTicket.Status",
+        "StockUnitEnum": "apps.inventory.models.Unit",
+        "StockMovementKindEnum": "apps.inventory.models.StockMovement.Kind",
         "BookingSourceCategoryEnum": "apps.pms.models.BookingSource.Category",
     },
 }

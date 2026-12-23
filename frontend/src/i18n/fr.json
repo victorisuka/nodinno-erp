@@ -229,7 +229,13 @@
       "reports": "Rapports de vente",
       "scheduled": "À emporter et en chambre",
       "tableReservations": "Réservations de tables",
-      "sync": "Synchronisation"
+      "sync": "Synchronisation",
+      "recipes": "Recettes et marges"
+    },
+    "inventory": {
+      "items": "Articles en stock",
+      "movements": "Mouvements",
+      "warehouses": "Dépôts"
     }
   },
   "context": {
@@ -373,7 +379,8 @@
     "posTerminalLock": "Point de vente : verrouillage d'un terminal sans activité (secondes)",
     "posReservationReminder": "Point de vente : rappel d'une réservation de table (heures avant, 0 : aucun)",
     "posOfflineCash": "Point de vente : encaisser en espèces sans connexion (à confirmer avec votre comptable)",
-    "posOfflineMaxHours": "Point de vente : durée maximale de travail sans connexion (heures)"
+    "posOfflineMaxHours": "Point de vente : durée maximale de travail sans connexion (heures)",
+    "inventoryAllowNegative": "Stock : autoriser une quantité négative"
   },
   "sequences": {
     "title": "Numérotation",
@@ -406,7 +413,9 @@
       "reminder.due": "Factures échues ({{establishment}}) : {{count}} client(s) à relancer.",
       "pin.locked": "Code PIN de {{name}} bloqué sur {{terminal}} après cinq essais.",
       "order.received": "La commande n° {{number}} ({{place}}) vous est confiée.",
-      "sync.conflicts": "Synchronisation de {{terminal}} : {{count}} opération(s) à vérifier."
+      "sync.conflicts": "Synchronisation de {{terminal}} : {{count}} opération(s) à vérifier.",
+      "stock.low": "Stock bas : il reste {{quantity}} {{unit}} de {{item}}.",
+      "stock.missing": "{{item}} : il n’y en a plus en stock."
     }
   },
   "organisationStatus": {
@@ -1871,7 +1880,8 @@
       "customers": "Fichier clients",
       "billing": "Facturation",
       "money": "Caisse et paiements",
-      "service": "Restaurant et bar"
+      "service": "Restaurant et bar",
+      "store": "Stock"
     }
   },
   "dashboard": {
@@ -2788,6 +2798,126 @@
       },
       "abandon": "Révoquer et abandonner ces opérations",
       "abandonHelp": "{{name}} n'a pas tout envoyé. Le révoquer maintenant perd ces ventes ; s'il se reconnecte, il s'effacera sans les envoyer."
+    },
+    "recipes": {
+      "help": "Ce que chaque plat sort du stock à la vente, ce qu’il coûte et ce qu’il laisse.",
+      "inactive": "Les recettes demandent le module Stock. Un administrateur peut l’activer pour cet établissement dans « Modules ».",
+      "noStock": "Aucun article en stock : créez d’abord vos ingrédients dans « Articles en stock ».",
+      "none": "Sans recette",
+      "incomplete": "Coût incomplet",
+      "onlyMissing": "Seulement sans recette",
+      "cost": "Coût matière {{cost}}",
+      "margin": "marge {{margin}} sur {{price}} hors taxes · matière {{ratio}} %",
+      "write": "Écrire la recette",
+      "editNamed": "Recette : {{name}}",
+      "without": "enlève {{name}}",
+      "portionHelp": "Quantités pour une portion vendue.",
+      "removalHelp": "Ces ingrédients ne sortent pas du stock quand le client les refuse.",
+      "add": "Ajouter un ingrédient",
+      "stationPlace": "Se sert dans le dépôt",
+      "defaultPlace": "Dépôt par défaut"
     }
+  },
+  "inventory": {
+    "worth": "Valeur du stock : {{value}}",
+    "newItem": "Nouvel article",
+    "newMovement": "Nouveau mouvement",
+    "newWarehouse": "Nouveau dépôt",
+    "search": "Chercher un article",
+    "onlyLow": "Seulement le stock bas",
+    "showArchived": "Montrer les éléments archivés",
+    "noItem": "Aucun article en stock. Créez le premier, puis enregistrez son entrée.",
+    "noMatch": "Aucun article ne correspond.",
+    "negative": "Négatif",
+    "low": "Stock bas",
+    "archived": "Archivé",
+    "noCost": "Aucun coût : rien n’est encore entré.",
+    "cost": "{{cost}} par {{unit}} · valeur {{value}}",
+    "edit": "Modifier",
+    "editNamed": "Modifier {{name}}",
+    "archive": "Archiver",
+    "archiveNamed": "Archiver {{name}}",
+    "reactivate": "Réactiver",
+    "reactivateNamed": "Réactiver {{name}}",
+    "create": "Créer",
+    "remove": "Retirer",
+    "code": "Code",
+    "name": "Nom",
+    "family": "Famille",
+    "familyExample": "Épicerie, boissons…",
+    "unit": "Unité",
+    "packaging": "Unité d’achat (facultatif)",
+    "packagingExample": "Carton, sac, casier…",
+    "factor": "{{packaging}} : combien de {{unit}} ?",
+    "threshold": "Alerter à partir de ({{unit}})",
+    "units": {
+      "kg": "kg",
+      "g": "g",
+      "l": "l",
+      "cl": "cl",
+      "ml": "ml",
+      "piece": "pièce(s)"
+    },
+    "unitNames": {
+      "kg": "Kilogramme",
+      "g": "Gramme",
+      "l": "Litre",
+      "cl": "Centilitre",
+      "ml": "Millilitre",
+      "piece": "Pièce"
+    },
+    "warehousesHelp": "Les endroits où la marchandise se range : réserve, cuisine, bar…",
+    "noWarehouse": "Aucun dépôt. Créez le premier.",
+    "default": "Par défaut",
+    "makeDefault": "En faire le dépôt par défaut",
+    "location": "Emplacement (facultatif)",
+    "warehouseExample": "Cuisine",
+    "item": "Article",
+    "warehouse": "Dépôt",
+    "fromWarehouse": "Du dépôt",
+    "toWarehouse": "Vers le dépôt",
+    "kind": "Type de mouvement",
+    "choose": "Choisir…",
+    "kinds": {
+      "entree": "Entrée",
+      "sortie": "Sortie",
+      "perte": "Perte",
+      "transfert": "Transfert",
+      "vente": "Vente",
+      "retour": "Retour"
+    },
+    "save": {
+      "entree": "Enregistrer l’entrée",
+      "sortie": "Enregistrer la sortie",
+      "perte": "Enregistrer la perte",
+      "transfert": "Enregistrer le transfert"
+    },
+    "noMovement": "Aucun mouvement.",
+    "shortage": "Manquait : {{quantity}}",
+    "correction": "Correction",
+    "corrected": "Corrigé",
+    "balance": "reste {{quantity}}",
+    "automatic": "Automatique",
+    "correct": "Corriger",
+    "correctNamed": "Corriger le mouvement de {{name}}",
+    "correctHelp": "Un mouvement inverse sera ajouté ; l’historique garde les deux. Enregistrez le bon mouvement avant ou après ; avant, si une partie de cette entrée est déjà sortie.",
+    "correctTransferHelp": "La marchandise reviendra dans son dépôt de départ ; l’historique garde les deux mouvements.",
+    "confirmCorrection": "Ajouter le mouvement inverse",
+    "reason": "Motif",
+    "optionalReason": "Remarque (facultatif)",
+    "reference": "Bon de livraison (facultatif)",
+    "fees": "Transport et autres frais ({{currency}}, facultatif)",
+    "lines": "Articles",
+    "lineN": "Ligne {{n}}",
+    "countedIn": "Compté en",
+    "packagingOf": "{{packaging}} de {{quantity}}",
+    "quantity": "Quantité",
+    "quantityIn": "Quantité ({{unit}})",
+    "price": "Prix d’achat ({{currency}})",
+    "priceFor": "Prix par {{unit}} ({{currency}})",
+    "removeLine": "Retirer la ligne {{n}}",
+    "addLine": "Ajouter un article",
+    "total": "Total : {{total}}",
+    "priceHelp": "Prix d’achat hors taxes récupérables."
   }
 }

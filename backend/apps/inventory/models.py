@@ -1,0 +1,177 @@
+"""Tables du stock : articles, dépôts, quantités et mouvements (cahier des charges, 7.1)."""
+
+from django.db import models
+
+from apps.core.models import Establishment, TenantModel
+
+
+class StockStatus(models.TextChoices):
+    ACTIVE = "actif"
+    ARCHIVED = "archive"
+
+
+class Unit(models.TextChoices):
+    """Unités de stock ; `services/units.py` dit lesquelles se convertissent."""
+
+    KILOGRAM = "kg"
+    GRAM = "g"
+    LITRE = "l"
+    CENTILITRE = "cl"
+    MILLILITRE = "ml"
+    PIECE = "piece"
+
+
+def org_id(name):
+    """Unicité (organisation, id) : elle porte les clés étrangères composées (A7)."""
+    return models.UniqueConstraint(fields=["organisation", "id"], name=f"inventory_{name}_org_id")
+
+
+class Warehouse(TenantModel):
+    """Dépôt d'un établissement : réserve, cuisine, bar… (EF-INV-02)."""
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    name = models.CharField(max_length=60)
+    location = models.CharField(max_length=100, blank=True)
+    # Reçoit et sert quand rien d'autre n'est précisé ; un seul par établissement.
+    is_default = models.BooleanField(default=False)
+    status = models.CharField(max_length=20, choices=StockStatus, default=StockStatus.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("warehouse"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "name"],
+                condition=models.Q(status="actif"),
+                name="inventory_warehouse_name",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment"],
+                condition=models.Q(is_default=True),
+                name="inventory_warehouse_default",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(is_default=False) | models.Q(status="actif"),
+                name="inventory_warehouse_default_active",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class StockItem(TenantModel):
+    """Article tenu en stock (EF-INV-01), valorisé au coût moyen pondéré (EF-INV-05)."""
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    code = models.CharField(max_length=30)
+    name = models.CharField(max_length=100)
+    family = models.CharField(max_length=60, blank=True)
+    unit = models.CharField(max_length=10, choices=Unit)
+    # « Carton » de 24 pièces ; vide : l'achat se fait dans l'unité de stock.
+    purchase_unit = models.CharField(max_length=30, blank=True)
+    purchase_factor = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    alert_threshold = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    # Par unité de stock, dans la devise de l'établissement ; vide tant que rien n'est entré.
+    average_cost = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    status = models.CharField(max_length=20, choices=StockStatus, default=StockStatus.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("stockitem"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "code"], name="inventory_item_code"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(purchase_unit="", purchase_factor__isnull=True)
+                | (~models.Q(purchase_unit="") & models.Q(purchase_factor__gt=0)),
+                name="inventory_item_purchase",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(average_cost__isnull=True) | models.Q(average_cost__gte=0),
+                name="inventory_item_cost",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class StockLevel(TenantModel):
+    """Quantité présente d'un article dans un dépôt : la somme de ses mouvements."""
+
+    item = models.ForeignKey(StockItem, on_delete=models.PROTECT, related_name="levels")
+    warehouse = models.ForeignKey(Warehouse, on_delete=models.PROTECT, related_name="levels")
+    quantity = models.DecimalField(max_digits=18, decimal_places=6, default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "item", "warehouse"], name="inventory_level"
+            )
+        ]
+
+    def __str__(self):
+        return str(self.quantity)
+
+
+class StockMovement(TenantModel):
+    """Entrée ou sortie d'un article (EF-INV-03). Immuable, en base aussi : elle se corrige par un
+    mouvement inverse (RG-INV-02)."""
+
+    class Kind(models.TextChoices):
+        ENTRY = "entree"
+        EXIT = "sortie"
+        LOSS = "perte"
+        TRANSFER = "transfert"
+        # Demandés par un autre module, sans geste du magasinier (EF-INV-08).
+        SALE = "vente"
+        RETURN = "retour"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    item = models.ForeignKey(StockItem, on_delete=models.PROTECT, related_name="movements")
+    warehouse = models.ForeignKey(Warehouse, on_delete=models.PROTECT, related_name="movements")
+    kind = models.CharField(max_length=20, choices=Kind)
+    quantity = models.DecimalField(max_digits=18, decimal_places=6)  # Négative : une sortie.
+    # Demandé par une vente mais absent du stock, quand il ne peut pas passer sous zéro.
+    shortage = models.DecimalField(max_digits=18, decimal_places=6, default=0)
+    # Coût à ce moment, par unité de stock ; vide : l'article n'a encore aucun coût.
+    unit_cost = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    balance = models.DecimalField(max_digits=18, decimal_places=6)  # Du dépôt, après.
+    reason = models.CharField(max_length=300, blank=True)
+    reference = models.CharField(max_length=60, blank=True)  # Bon de livraison…
+    business_date = models.DateField()
+    # Saisie d'un appareil : renvoyée, elle ne compte qu'une fois.
+    operation_id = models.UUIDField(null=True, blank=True)
+    position = models.PositiveSmallIntegerField(default=0)
+    # Ce qui a demandé la sortie : « order_line » et l'identifiant de la ligne vendue.
+    source_type = models.CharField(max_length=30, blank=True)
+    source_id = models.UUIDField(null=True, blank=True)
+    reverses = models.OneToOneField(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="reversal"
+    )
+    # Vide : sortie automatique.
+    created_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            org_id("stockmovement"),
+            models.UniqueConstraint(
+                fields=["organisation", "operation_id", "position", "warehouse"],
+                name="inventory_movement_once",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(quantity=0, shortage=0), name="inventory_movement_quantity"
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "establishment", "-created_at"]),
+            models.Index(fields=["organisation", "source_type", "source_id"]),
+        ]
+
+    def __str__(self):
+        return f"{self.kind} {self.quantity}"

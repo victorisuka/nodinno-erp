@@ -5,7 +5,7 @@ from django.db import transaction
 from apps.core.services import audit
 
 from ..models import PreparationTicket, RecordStatus, Station
-from . import common
+from . import common, recipes
 
 DUPLICATE = "Un poste actif porte déjà ce nom."
 DEFAULTS = ("Cuisine", "Bar")
@@ -31,10 +31,14 @@ def create(*, establishment_id, name) -> Station:
     return station
 
 
-def rename(station_id, *, expected_version, name) -> Station:
+def update(station_id, *, expected_version, **changes) -> Station:
+    """`warehouse_id` : dépôt du module Stock où le poste se sert ; vide, celui par défaut."""
+    if "name" in changes:
+        changes["name"] = changes["name"].strip()
     with transaction.atomic():
         station = common.locked(Station, station_id, expected_version)
-        common.apply(station, {"name": name.strip()}, action="station.edit", duplicate=DUPLICATE)
+        recipes.check_place(station.establishment_id, changes.get("warehouse_id"))
+        common.apply(station, changes, action="station.edit", duplicate=DUPLICATE)
     return station
 
 

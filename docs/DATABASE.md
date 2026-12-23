@@ -252,7 +252,7 @@ numéro et clé d'idempotence uniques.
 | Table | Rôle | Relations |
 |---|---|---|
 | `pos_outlet` / `pos_outletregister` | Point de vente, type, horaires des services, préavis de réservation, supplément de plateau ; caisses utilisées | → establishment, → menuitem ; → outlet, → socle_cashregister |
-| `pos_station` | Poste de préparation | → establishment |
+| `pos_station` | Poste de préparation ; dépôt du Stock où il se sert (sans clé étrangère) | → establishment |
 | `pos_terminal` | Appareil déclaré : empreintes du code et de la clé, échéance, dernière connexion ; serveur identifié par PIN ; opérations annoncées en attente | → establishment, → outlet, → socle_cashregister |
 | `pos_terminalpresence` | Personne déjà venue sur ce terminal, dernière fois | → terminal, → core_user |
 | `pos_syncoperation` | Geste fait hors ligne, contenu figé : identifiant, rang, sorte, auteur, heure de saisie corrigée, état, refus, avis, décision | → establishment, → terminal, → core_user, → order, → bill, → socle_cashsession |
@@ -261,6 +261,7 @@ numéro et clé d'idempotence uniques.
 | `pos_menuitemoutlet` | Lieu où l'article se vend ; aucune ligne : partout | → menuitem, → outlet |
 | `pos_optiongroup` / `pos_option` | Groupe d'options (choix ou retrait, minimum, maximum) et ses choix | → establishment ; → optiongroup |
 | `pos_menuitemoptiongroup` | Groupe proposé sur un article, dans l'ordre | → menuitem, → optiongroup |
+| `pos_recipeline` | Ingrédient d'une portion d'un article ou d'une option : article de stock (sans clé étrangère), quantité, unité ; quantité vide : retrait | → menuitem ou → option |
 | `pos_pricerule` | Prix d'un article pour un lieu, une période, ou les deux | → menuitem, → outlet |
 | `pos_menustep` / `pos_menustepitem` | Étape d'un menu composé ; article proposé et supplément | → menuitem ; → menustep, → menuitem |
 | `pos_area` / `pos_table` | Zone du plan ; table : numéro, places, forme, case sur la grille | → outlet ; → outlet, → area |
@@ -295,6 +296,15 @@ seule fois (`room_charge_frozen`) ; un repas compris, que pour être retiré (`i
 pas une clé étrangère : le point de vente fonctionne sans l'hébergement.
 Noms uniques parmi les éléments actifs d'un établissement (index partiels) ; clé d'un terminal unique ;
 prix et quantité restante jamais négatifs.
+
+## Stock (`apps/inventory`)
+
+| Table | Contenu | Liens |
+|---|---|---|
+| `inventory_warehouse` | Dépôt ; un seul par défaut par établissement | → establishment |
+| `inventory_stockitem` | Article : code, unité, unité d'achat et son contenu, seuil d'alerte, coût moyen | → establishment |
+| `inventory_stocklevel` | Quantité d'un article dans un dépôt | → stockitem, → warehouse |
+| `inventory_stockmovement` | Mouvement figé (déclencheur) : sorte, quantité signée, coût, reste, manque, motif, source, inverse | → establishment, → stockitem, → warehouse, → stockmovement |
 
 ## Migrations
 

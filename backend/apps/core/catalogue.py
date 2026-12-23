@@ -12,7 +12,6 @@ import importlib.util
 from django.conf import settings
 
 from .manifest import (
-    BAR,
     ESTABLISHMENT,
     ESTABLISHMENT_LEVEL,
     EVENTS,
@@ -129,17 +128,6 @@ CORE_MENUS = [
 
 E = ESTABLISHMENT
 _BUILT_IN = [
-    Manifest(
-        "inventory",
-        "Stock",
-        "0.1.0",
-        optional=("accounting",),
-        suggested_for=(HOTEL, RESTAURANT, BAR),
-        permissions=(
-            *declare("inventory", E, "stock_movement", "create"),
-            *declare("inventory", E, "stock_count", "validate"),
-        ),
-    ),
     Manifest(
         "purchasing",
         "Achats",
@@ -398,6 +386,9 @@ _DIRECTOR = [
     "preparation.execute",
     "menu_item.edit",
     "menu_item.set_availability",
+    "recipe.edit",
+    "stock_item.edit",
+    "warehouse.manage",
     "stock_movement.create",
     "purchase_order.create",
     ("purchase_order.approve", NEEDS_APPROVAL),
@@ -423,8 +414,9 @@ _DIRECTOR = [
 # 21 : commandes (Chef de salle) ; 22 : préparation (Cuisine) ; 23 : additions (Caissier) ;
 # 24 : fin de service (transfert de commandes, rapports de vente) ;
 # 25 : chambre du client ; 26 : remises et offerts ; 27 : réservations de tables ;
-# 28 : conflits de synchronisation (Directeur, Chef de salle).
-TEMPLATE_VERSION = 28
+# 28 : conflits de synchronisation (Directeur, Chef de salle) ;
+# 29 : stock (Directeur, Magasinier) et recettes (Directeur).
+TEMPLATE_VERSION = 29
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -488,7 +480,13 @@ TEMPLATES = {
     ),
     "magasinier": (
         "Magasinier",
-        ["stock_movement.create", "purchase_order.create", "work_order.create"],
+        [
+            "stock_item.edit",
+            "warehouse.manage",
+            "stock_movement.create",
+            "purchase_order.create",
+            "work_order.create",
+        ],
     ),
     "serveur": (
         "Serveur",

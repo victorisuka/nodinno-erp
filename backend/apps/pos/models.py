@@ -23,6 +23,9 @@ class Station(TenantModel):
 
     establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
     name = models.CharField(max_length=60)
+    # Dépôt du module Stock où ce poste se sert ; vide : celui par défaut. Sans clé étrangère :
+    # le point de vente vit sans ce module.
+    warehouse_id = models.UUIDField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=RecordStatus, default=RecordStatus.ACTIVE)
     version = models.PositiveIntegerField(default=1)
 
@@ -377,6 +380,47 @@ class MenuItemOptionGroup(TenantModel):
 
     def __str__(self):
         return f"{self.item_id} {self.group_id}"
+
+
+class RecipeLine(TenantModel):
+    """Ingrédient d'un article ou d'un choix, pour une portion vendue (EF-POS-06).
+
+    `stock_item_id` désigne un article du module Stock, sans clé étrangère : le point de vente vit
+    sans lui. Pour un retrait (« sans oignon »), la quantité est vide : tout l'ingrédient s'enlève.
+    """
+
+    item = models.ForeignKey(
+        MenuItem, null=True, blank=True, on_delete=models.CASCADE, related_name="recipe"
+    )
+    option = models.ForeignKey(
+        Option, null=True, blank=True, on_delete=models.CASCADE, related_name="recipe"
+    )
+    stock_item_id = models.UUIDField()
+    quantity = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    unit = models.CharField(max_length=10, blank=True)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            org_id("recipeline"),
+            models.UniqueConstraint(
+                fields=["organisation", "item", "stock_item_id"], name="pos_recipe_item"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "option", "stock_item_id"], name="pos_recipe_option"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(item__isnull=False, option__isnull=True, quantity__gt=0)
+                | (
+                    models.Q(item__isnull=True, option__isnull=False)
+                    & (models.Q(quantity__isnull=True) | models.Q(quantity__gt=0))
+                ),
+                name="pos_recipe_content",
+            ),
+        ]
+
+    def __str__(self):
+        return str(self.stock_item_id)
 
 
 class PriceRule(TenantModel):

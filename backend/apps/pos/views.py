@@ -28,7 +28,7 @@ from .models import (
     Station,
     Terminal,
 )
-from .services import menu, outlets, pins, stations, terminals
+from .services import menu, outlets, pins, recipes, stations, terminals
 
 TERMINAL_HEADER = "X-Terminal-Key"
 SERVER_HEADER = "X-Server-Token"
@@ -126,15 +126,18 @@ class StatusView(PosView):
 class StationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Station
-        fields = ["id", "name", "status", "version"]
+        fields = ["id", "name", "warehouse_id", "status", "version"]
 
 
 class StationInput(serializers.Serializer):
     name = serializers.CharField(max_length=60)
 
 
-class StationEdit(StationInput):
+class StationEdit(serializers.Serializer):
     version = serializers.IntegerField()
+    name = serializers.CharField(max_length=60, required=False)
+    # Dépôt du module Stock où le poste se sert ; vide : celui par défaut.
+    warehouse_id = serializers.UUIDField(required=False, allow_null=True)
 
 
 @headers
@@ -161,9 +164,7 @@ class StationDetailView(PosView):
 
     @extend_schema(request=StationEdit, responses=StationSerializer)
     def patch(self, request, pk):
-        self.here().get(pk=pk)
-        data = valid(StationEdit, request)
-        station = stations.rename(pk, expected_version=data["version"], name=data["name"])
+        station = self.change(request, pk, StationEdit, stations.update)
         return Response(StationSerializer(station).data)
 
 
@@ -862,6 +863,8 @@ class PosSetupSerializer(serializers.Serializer):
     prices_include_tax = serializers.BooleanField()
     sales_families = NamedCode(many=True)
     registers = NamedRegister(many=True)
+    # Dépôts où un poste peut se servir ; vide sans le module Stock.
+    stock_places = NamedRegister(many=True)
 
 
 @headers
@@ -879,5 +882,6 @@ class PosSetupView(PosView):
             "prices_include_tax": parameters.get("pos.prices_include_tax", place),
             "sales_families": SalesFamily.objects.order_by("name"),
             "registers": registers.order_by("name"),
+            "stock_places": recipes.places(place),
         }
         return Response(PosSetupSerializer(body).data)

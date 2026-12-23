@@ -38,6 +38,10 @@ import { OrderPage } from '@/features/pos/OrderPage'
 import { OutletsPage } from '@/features/pos/OutletsPage'
 import { PinsPage } from '@/features/pos/PinsPage'
 import { PlanPage } from '@/features/pos/PlanPage'
+import { RecipesPage } from '@/features/pos/RecipesPage'
+import { MovementsPage } from '@/features/inventory/MovementsPage'
+import { StockPage } from '@/features/inventory/StockPage'
+import { WarehousesPage } from '@/features/inventory/WarehousesPage'
 import { PreparationPage } from '@/features/pos/PreparationPage'
 import { TableReservationsPage } from '@/features/pos/TableReservationsPage'
 import { OfflineLink } from '@/features/pos/offline/OfflineLink'
@@ -152,6 +156,10 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/synchronisation', SyncPage],
   ['/carte', MenuPage],
   ['/articles-epuises', SoldOutPage],
+  ['/recettes', RecipesPage],
+  ['/stock', StockPage],
+  ['/mouvements-stock', MovementsPage],
+  ['/depots', WarehousesPage],
   ['/points-de-vente', OutletsPage],
   ['/points-de-vente/:id/plan', PlanPage],
   ['/terminaux', TerminalsPage],

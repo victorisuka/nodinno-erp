@@ -66,6 +66,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0053](decisions/0053-pos-remises-menus-tables.md) | Point de vente : remises, offerts, menus, prix et tables | Plafond de remise par rôle, accord par PIN au-delà ; un menu vendu devient une ligne par étape ; fusion et déplacement avec avis en cuisine |
 | [0054](decisions/0054-pos-emporter-chambre-reservations.md) | Point de vente : à emporter, en chambre, réservations de tables | Heures lues à l'horloge du lieu ; à emporter jamais mêlée aux autres ; table déjà prise = avertissement levé par un responsable ; installer ouvre la commande |
 | [0055](decisions/0055-pos-hors-ligne.md) | Point de vente : mode hors ligne | Une vente faite est appliquée et signalée, un écart d'argent est bloqué ; facture au retour avec la référence du reçu provisoire ; espèces hors ligne interdites par défaut |
+| [0056](decisions/0056-stock-et-recettes.md) | Stock et recettes | Le Stock ignore le restaurant ; une vente n'est jamais refusée par le stock, le manque est noté ; coût moyen par établissement ; mouvement figé, corrigé par un inverse |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

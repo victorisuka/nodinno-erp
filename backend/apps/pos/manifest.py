@@ -15,6 +15,7 @@ from apps.core.manifest import (
     Manifest,
     Menu,
     Setting,
+    Subscription,
     declare,
 )
 
@@ -72,6 +73,8 @@ MANIFEST = Manifest(
         *declare(POS, ESTABLISHMENT, "table_reservation", "manage override", ("override",)),
         # Lot V-L9 : décider des conflits au retour du réseau (9.3).
         *declare(POS, ESTABLISHMENT, "sync_conflict", "resolve", ("resolve",)),
+        # Lot V-L10 : recettes, coût matière et marge (EF-POS-06 et EF-INV-12).
+        *declare(POS, ESTABLISHMENT, "recipe", "view edit"),
     ),
     menus=(
         Menu("menu.pos.floor", "/salle", "order.view", 10),
@@ -82,6 +85,7 @@ MANIFEST = Manifest(
         Menu("menu.pos.preparation", "/preparation", "preparation.execute", 15),
         Menu("menu.pos.menu", "/carte", "menu_item.view", 20),
         Menu("menu.pos.availability", "/articles-epuises", "menu_item.set_availability", 21),
+        Menu("menu.pos.recipes", "/recettes", "recipe.view", 22),
         Menu("menu.pos.outlets", "/points-de-vente", "pos_config.manage", 50),
         Menu("menu.pos.terminals", "/terminaux", "pos_config.manage", 51),
         Menu("menu.pos.sync", "/synchronisation", "sync_conflict.resolve", 31),
@@ -140,6 +144,11 @@ MANIFEST = Manifest(
             minimum=1,
             maximum=72,
         ),
+    ),
+    # Le stock sort après coup : une vente ne dépend jamais de lui (décision V9).
+    subscriptions=tuple(
+        Subscription(event, "pos.stock", "apps.pos.services.recipes:follow")
+        for event in ("order.closed", "order_line.cancelled", "bill.refunded")
     ),
     initialise=initialise,
     discard=discard,

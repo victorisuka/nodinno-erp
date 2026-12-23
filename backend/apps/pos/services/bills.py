@@ -797,6 +797,7 @@ def refund(
                 "items": [
                     {
                         "menu_item_id": str(numbers[positions[row.original_line_id]].line.item_id),
+                        "order_line_id": str(numbers[positions[row.original_line_id]].line_id),
                         "quantity": str(row.quantity),
                         "total_ht": str(row.total_ht),
                     }
