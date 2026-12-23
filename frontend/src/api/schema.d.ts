@@ -964,6 +964,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inventory/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["inventory_reports_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/reports/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["inventory_reports_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/inventory/warehouses": {
         parameters: {
             query?: never;
@@ -13207,6 +13257,11 @@ export interface components {
             reason: string;
             by: string;
         };
+        ReportWarehouse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         /**
          * @description * `a_nettoyer` - Clean
          *     * `ne_pas_deranger` - Do Not Disturb
@@ -14138,6 +14193,44 @@ export interface components {
          * @enum {string}
          */
         StockCountStatusEnum: "ouvert" | "a_valider" | "valide" | "annule";
+        StockDetail: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            day: string;
+            name: string;
+            unit: components["schemas"]["StockUnitEnum"];
+            warehouse: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            value: string | null;
+            reason: string;
+            by: string;
+        };
+        /** @description Une sortie est négative : début + mouvements + autres = fin. */
+        StockFamily: {
+            /** Format: decimal */
+            opening_value: string;
+            /** Format: decimal */
+            entries_value: string;
+            /** Format: decimal */
+            consumption_value: string;
+            /** Format: decimal */
+            losses_value: string;
+            /** Format: decimal */
+            gaps_value: string;
+            /** Format: decimal */
+            transfers_value: string;
+            /** Format: decimal */
+            closing_value: string;
+            /** Format: decimal */
+            rotation: string | null;
+            /** Format: decimal */
+            other_value: string;
+            without_cost: number;
+            name: string;
+        };
         StockItem: {
             /** Format: uuid */
             readonly id: string;
@@ -14234,6 +14327,89 @@ export interface components {
          * @enum {string}
          */
         StockMovementKindEnum: "entree" | "sortie" | "perte" | "transfert" | "vente" | "retour" | "inventaire";
+        StockReport: {
+            establishment: string;
+            currency: string;
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            warehouse: string;
+            days: number;
+            warehouses: components["schemas"]["ReportWarehouse"][];
+            totals: components["schemas"]["StockTotals"];
+            families: components["schemas"]["StockFamily"][];
+            items: components["schemas"]["StockReportItem"][];
+            losses: components["schemas"]["StockDetail"][];
+            gaps: components["schemas"]["StockDetail"][];
+        };
+        /** @description Une sortie est négative : début + mouvements + autres = fin. */
+        StockReportItem: {
+            /** Format: decimal */
+            opening_value: string;
+            /** Format: decimal */
+            entries_value: string;
+            /** Format: decimal */
+            consumption_value: string;
+            /** Format: decimal */
+            losses_value: string;
+            /** Format: decimal */
+            gaps_value: string;
+            /** Format: decimal */
+            transfers_value: string;
+            /** Format: decimal */
+            closing_value: string;
+            /** Format: decimal */
+            rotation: string | null;
+            /** Format: uuid */
+            item_id: string;
+            code: string;
+            name: string;
+            family: string;
+            unit: components["schemas"]["StockUnitEnum"];
+            /** Format: decimal */
+            opening: string;
+            /** Format: decimal */
+            entries: string;
+            /** Format: decimal */
+            consumption: string;
+            /** Format: decimal */
+            losses: string;
+            /** Format: decimal */
+            gaps: string;
+            /** Format: decimal */
+            transfers: string;
+            /** Format: decimal */
+            closing: string;
+            /** Format: decimal */
+            average_cost: string | null;
+            coverage: number | null;
+            idle: boolean;
+            /** Format: decimal */
+            missing: string;
+        };
+        /** @description Une sortie est négative : début + mouvements + autres = fin. */
+        StockTotals: {
+            /** Format: decimal */
+            opening_value: string;
+            /** Format: decimal */
+            entries_value: string;
+            /** Format: decimal */
+            consumption_value: string;
+            /** Format: decimal */
+            losses_value: string;
+            /** Format: decimal */
+            gaps_value: string;
+            /** Format: decimal */
+            transfers_value: string;
+            /** Format: decimal */
+            closing_value: string;
+            /** Format: decimal */
+            rotation: string | null;
+            /** Format: decimal */
+            other_value: string;
+            without_cost: number;
+        };
         /**
          * @description * `kg` - Kilogram
          *     * `g` - Gram
@@ -16135,6 +16311,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StockMovement"][];
+                };
+            };
+        };
+    };
+    inventory_reports_retrieve: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                warehouse?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockReport"];
+                };
+            };
+        };
+    };
+    inventory_reports_export_retrieve: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                warehouse?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
         };

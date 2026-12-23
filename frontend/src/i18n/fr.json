@@ -236,7 +236,8 @@
       "items": "Articles en stock",
       "movements": "Mouvements",
       "warehouses": "Dépôts",
-      "counts": "Inventaires"
+      "counts": "Inventaires",
+      "reports": "Rapports de stock"
     }
   },
   "context": {
@@ -2974,6 +2975,53 @@
       "cancel": "Annuler l’inventaire",
       "cancelHelp": "Le stock reste tel qu’il était.",
       "confirmCancel": "Confirmer l’annulation"
+    },
+    "report": {
+      "help": "Ce que vaut le stock, ce qui a été consommé, ce qui a été perdu.",
+      "allWarehouses": "Tous les dépôts",
+      "period": "Du {{from}} au {{to}}",
+      "nothing": "Aucun stock ni mouvement sur cette période.",
+      "summary": "Du début à la fin",
+      "openingOn": "Stock au début du {{date}}",
+      "closingOn": "Stock à la fin du {{date}}",
+      "opening": "Début",
+      "closing": "Fin",
+      "entries": "Entrées",
+      "consumption": "Consommation",
+      "losses": "Pertes",
+      "gaps": "Écarts d’inventaire",
+      "transfers": "Transferts",
+      "other": "Autres variations",
+      "otherHelp": "Arrondis, et stock qui a reçu ou changé de valeur à un achat.",
+      "consumed": "Consommation et rotation",
+      "rotationHelp": "Ventes et sorties, retours déduits. Rotation : combien de fois le stock moyen a été consommé. Reste pour : le temps que tiendrait le stock à ce rythme.",
+      "noConsumption": "Rien n’a été consommé sur cette période.",
+      "rotation": "Rotation",
+      "almostNone": "moins de 0,1",
+      "coverage": "Reste pour",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours",
+      "families": "Par famille",
+      "family": "Famille",
+      "noFamily": "Sans famille",
+      "stocked": "Stock valorisé au {{date}}",
+      "noStock": "Aucun article en stock.",
+      "averageCost": "Coût moyen",
+      "idle": "En stock, sans consommation",
+      "idleHelp": "Rien n’en est sorti sur la période : trop commandé, ou oublié ?",
+      "noIdle": "Tous les articles en stock ont servi.",
+      "noLoss": "Aucune perte.",
+      "noGap": "Aucun écart d’inventaire.",
+      "missing": "Vendu sans stock",
+      "missingHelp": "Ces quantités ont été vendues alors que le stock n’en avait plus : une entrée a sans doute été oubliée. Elles ne comptent pas dans la consommation.",
+      "withoutCost_one": "{{count}} article en stock n’a pas de coût connu : il n’entre pas dans ces montants.",
+      "withoutCost_other": "{{count}} articles en stock n’ont pas de coût connu : ils n’entrent pas dans ces montants.",
+      "date": "Date",
+      "item": "Article",
+      "by": "Par",
+      "quantity": "Quantité",
+      "value": "Valeur",
+      "showAll": "Tout montrer ({{count}})"
     }
   }
 }

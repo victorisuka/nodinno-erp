@@ -28,4 +28,4 @@ l'honnêteté du comptage, pas un secret.
 
 ## Laissé aux prochains lots
 
-Péremption, rapports (EF-INV-11), transfert entre établissements, code-barres.
+Péremption, rapports (EF-INV-11 ; livrés, décision 0058), transfert entre établissements, code-barres.

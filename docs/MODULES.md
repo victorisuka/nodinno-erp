@@ -221,19 +221,20 @@ la caisse reste sous `cash.use` et `cash.validate` (C6). Paramètres : `pos.pric
 Écrans : `/salle`, `/salle/:id`, `/a-emporter`, `/reservations-tables`, `/additions`, `/rapports-de-vente`, `/rapports-de-vente/caisse/:id`, `/preparation`, `/carte`, `/articles-epuises`, `/recettes`, `/points-de-vente`,
 `/points-de-vente/:id/plan`, `/terminaux`, `/cet-appareil`, `/codes-pin`, `/synchronisation`.
 
-## Stock (`apps/inventory`) — en cours (articles, dépôts, mouvements : lot V-L10 ; inventaire physique)
+## Stock (`apps/inventory`) — en cours (articles, dépôts, mouvements : lot V-L10 ; inventaire physique ; rapports)
 
 Module « Stock », proposé aux hôtels, restaurants et bars ; il ne facture pas. Routes sous `/api/v1/inventory/`.
-Il n'importe ni le point de vente ni le PMS : ils s'abonnent à lui (décisions 0056 et 0057).
+Il n'importe ni le point de vente ni le PMS : ils s'abonnent à lui (décisions 0056 à 0058).
 
 Services : `services/items.py` (`create`, `update`, `set_archived`, `known`, `rows`, `USES`),
 `services/warehouses.py` (`defaults`, `serving`, `create`, `update`, `set_archived`, `USES`),
 `services/movements.py` (`record`, `reverse`, `settle` : amène ce qu'une source a sorti à une quantité voulue),
 `services/units.py` (`convert`, `compatible`),
-`services/counts.py` (`open_count`, `save_lines`, `submit`, `reopen`, `validate`, `cancel`).
+`services/counts.py` (`open_count`, `save_lines`, `submit`, `reopen`, `validate`, `cancel`),
+`services/reports.py` (`of_period`, `workbook`).
 En direct : `stock.changed`. Notifications : `stock.low`, `stock.missing`, `stock.count_ready`.
-Permissions : `stock_item.view/edit`, `stock_movement.create`, `warehouse.manage`, `stock_count.validate`. Paramètre : `inventory.allow_negative` (non par défaut). Écrans : `/stock`, `/mouvements-stock`, `/inventaires`, `/inventaires/:id`, `/depots`.
-Reste à faire : péremption, rapports, transfert entre établissements, code-barres.
+Permissions : `stock_item.view/edit`, `stock_movement.create`, `warehouse.manage`, `stock_count.validate`, `stock_report.view`. Paramètre : `inventory.allow_negative` (non par défaut). Écrans : `/stock`, `/mouvements-stock`, `/inventaires`, `/inventaires/:id`, `/rapports-de-stock`, `/depots`.
+Reste à faire : péremption, transfert entre établissements, code-barres.
 
 ## Modules métier déclarés (pas encore développés)
 

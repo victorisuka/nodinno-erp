@@ -1,18 +1,17 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router'
 import type { components } from '@/api/schema'
+import { ReportBlock as Block, type Cell } from '@/components/ReportBlock'
 import { Badge, Button, ErrorMessage, Field, Loading } from '@/components/ui'
 import { useHereQuery, useOrganisation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { amount, openPdf } from '@/features/socle/billing'
 import { ExportButton } from '@/features/socle/ExportPanel'
-import { cn } from '@/lib/utils'
 import { quantity } from './bills'
 
 type Report = components['schemas']['PosReport']
 type Index = components['schemas']['ReportIndex']
-type Cell = ReactNode
 
 // L'heure du rapport est déjà celle de l'hôtel : on la lit sans la convertir.
 const day = (value: string) => value.slice(0, 10).split('-').reverse().join('/')
@@ -105,39 +104,6 @@ export function ShiftReportPage() {
         </>
       )}
     </AdminPage>
-  )
-}
-
-function Block({ title, heads, rows, empty, figures = 0, strong = [] }: {
-  title: string
-  heads: string[]
-  rows: Cell[][]
-  /** Sans texte, un bloc vide ne s'affiche pas. */
-  empty?: string
-  /** Les dernières colonnes, alignées à droite. */
-  figures?: number
-  strong?: number[]
-}) {
-  if (rows.length === 0 && !empty) return null
-  const right = (i: number) => i >= heads.length - figures && 'text-right tabular-nums'
-  return (
-    <section className="card min-w-0" aria-label={title}>
-      <h2 className="mb-3 text-base font-semibold">{title}</h2>
-      {rows.length === 0 ? <p>{empty}</p> : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            {heads.some(Boolean) && <thead><tr className="text-left text-neutral-600">{heads.map((h, i) => <th key={i} className={cn('px-2 py-1.5 font-medium first:pl-0 last:pr-0', right(i))}>{h}</th>)}</tr></thead>}
-            <tbody>
-              {rows.map((row, r) => (
-                <tr key={r} className={cn('border-t border-neutral-200', strong.includes(r) && 'font-semibold')}>
-                  {row.map((cell, i) => <td key={i} className={cn('px-2 py-1.5 align-top first:pl-0 last:pr-0', right(i))}>{cell}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
   )
 }
 

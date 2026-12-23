@@ -67,6 +67,7 @@ class Book:
             quantity=quantity,
             unit_cost=cost,
             balance=level.quantity,
+            average_cost=item.average_cost,
             **{**self.values, **extra},
         )
 

@@ -1831,6 +1831,103 @@ paths:
                 items:
                   $ref: '#/components/schemas/StockMovement'
           description: ''
+  /api/v1/inventory/reports:
+    get:
+      operationId: inventory_reports_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: warehouse
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - inventory
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockReport'
+          description: ''
+  /api/v1/inventory/reports/export:
+    get:
+      operationId: inventory_reports_export_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: warehouse
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - inventory
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/inventory/warehouses:
     get:
       operationId: inventory_warehouses_list
@@ -30231,6 +30328,17 @@ components:
       - invoice
       - order
       - reason
+    ReportWarehouse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
     RequestEnum:
       enum:
       - a_nettoyer
@@ -32636,6 +32744,101 @@ components:
         * `a_valider` - Submitted
         * `valide` - Validated
         * `annule` - Cancelled
+    StockDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        name:
+          type: string
+        unit:
+          $ref: '#/components/schemas/StockUnitEnum'
+        warehouse:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          nullable: true
+        reason:
+          type: string
+        by:
+          type: string
+      required:
+      - by
+      - day
+      - id
+      - name
+      - quantity
+      - reason
+      - unit
+      - value
+      - warehouse
+    StockFamily:
+      type: object
+      description: 'Une sortie est négative : début + mouvements + autres = fin.'
+      properties:
+        opening_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        entries_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        consumption_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        losses_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        gaps_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        transfers_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        closing_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        rotation:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,1})?$
+          nullable: true
+        other_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        without_cost:
+          type: integer
+        name:
+          type: string
+      required:
+      - closing_value
+      - consumption_value
+      - entries_value
+      - gaps_value
+      - losses_value
+      - name
+      - opening_value
+      - other_value
+      - rotation
+      - transfers_value
+      - without_cost
     StockItem:
       type: object
       properties:
@@ -32878,6 +33081,227 @@ components:
         * `vente` - Sale
         * `retour` - Return
         * `inventaire` - Count
+    StockReport:
+      type: object
+      properties:
+        establishment:
+          type: string
+        currency:
+          type: string
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        warehouse:
+          type: string
+        days:
+          type: integer
+        warehouses:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportWarehouse'
+        totals:
+          $ref: '#/components/schemas/StockTotals'
+        families:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockFamily'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockReportItem'
+        losses:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockDetail'
+        gaps:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockDetail'
+      required:
+      - currency
+      - days
+      - end
+      - establishment
+      - families
+      - gaps
+      - items
+      - losses
+      - start
+      - totals
+      - warehouse
+      - warehouses
+    StockReportItem:
+      type: object
+      description: 'Une sortie est négative : début + mouvements + autres = fin.'
+      properties:
+        opening_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        entries_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        consumption_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        losses_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        gaps_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        transfers_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        closing_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        rotation:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,1})?$
+          nullable: true
+        item_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        family:
+          type: string
+        unit:
+          $ref: '#/components/schemas/StockUnitEnum'
+        opening:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        entries:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        consumption:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        losses:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        gaps:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        transfers:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        closing:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        average_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        coverage:
+          type: integer
+          nullable: true
+        idle:
+          type: boolean
+        missing:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+      required:
+      - average_cost
+      - closing
+      - closing_value
+      - code
+      - consumption
+      - consumption_value
+      - coverage
+      - entries
+      - entries_value
+      - family
+      - gaps
+      - gaps_value
+      - idle
+      - item_id
+      - losses
+      - losses_value
+      - missing
+      - name
+      - opening
+      - opening_value
+      - rotation
+      - transfers
+      - transfers_value
+      - unit
+    StockTotals:
+      type: object
+      description: 'Une sortie est négative : début + mouvements + autres = fin.'
+      properties:
+        opening_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        entries_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        consumption_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        losses_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        gaps_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        transfers_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        closing_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        rotation:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,1})?$
+          nullable: true
+        other_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        without_cost:
+          type: integer
+      required:
+      - closing_value
+      - consumption_value
+      - entries_value
+      - gaps_value
+      - losses_value
+      - opening_value
+      - other_value
+      - rotation
+      - transfers_value
+      - without_cost
     StockUnitEnum:
       enum:
       - kg

@@ -141,6 +141,8 @@ class StockMovement(TenantModel):
     # Coût à ce moment, par unité de stock ; vide : l'article n'a encore aucun coût.
     unit_cost = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
     balance = models.DecimalField(max_digits=18, decimal_places=6)  # Du dépôt, après.
+    # Coût moyen de l'article, après : il date la valeur du stock (EF-INV-11).
+    average_cost = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
     reason = models.CharField(max_length=300, blank=True)
     reference = models.CharField(max_length=60, blank=True)  # Bon de livraison…
     business_date = models.DateField()
@@ -173,6 +175,7 @@ class StockMovement(TenantModel):
         indexes = [
             models.Index(fields=["organisation", "establishment", "-created_at"]),
             models.Index(fields=["organisation", "source_type", "source_id"]),
+            models.Index(fields=["organisation", "establishment", "business_date"]),
         ]
 
     def __str__(self):

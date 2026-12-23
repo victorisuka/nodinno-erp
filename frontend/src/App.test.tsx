@@ -1749,3 +1749,31 @@ test('un responsable voit les écarts et leur valeur avant de valider', async ()
   await vi.waitFor(() => expect(sentTo('/validate')).toHaveLength(1))
   expect(JSON.parse(String(sentTo('/validate')[0][1]?.body))).toEqual({ version: 2 })
 })
+
+const noValue = { opening_value: '0.00', entries_value: '0.00', consumption_value: '0.00', losses_value: '0.00', gaps_value: '0.00', transfers_value: '0.00', closing_value: '0.00', rotation: null }
+const stockItem = {
+  ...noValue, item_id: 's1', code: 'RIZ', name: 'Riz', family: 'Épicerie', unit: 'kg', opening: '10.000000', entries: '0.000000', consumption: '-6.000000', losses: '-1.000000', gaps: '0.000000', transfers: '0.000000',
+  closing: '3.000000', opening_value: '20.00', consumption_value: '-12.00', losses_value: '-2.00', closing_value: '6.00', average_cost: '2.000000', rotation: '0.9', coverage: 5, idle: false, missing: '0.000000',
+}
+const stockReport = {
+  establishment: 'Hôtel', currency: 'USD', start: '2026-12-01', end: '2026-12-10', warehouse: '', days: 10, warehouses: [{ id: 'w1', name: 'Cuisine' }],
+  totals: { ...stockItem, closing_value: '11.00', other_value: '0.00', without_cost: 1 }, families: [{ ...stockItem, name: '', other_value: '0.00', without_cost: 0 }],
+  items: [stockItem, { ...stockItem, ...noValue, item_id: 's2', name: 'Sel', consumption: '0.000000', closing: '5.000000', closing_value: '5.00', coverage: null, idle: true, missing: '2.000000' }],
+  losses: [{ id: 'm1', day: '2026-12-04', name: 'Riz', unit: 'kg', warehouse: 'Réserve', quantity: '-1.000000', value: '-2.00', reason: 'Sac percé', by: 'Joël Mutombo' }], gaps: [],
+}
+
+test('le rapport de stock montre la consommation, les pertes et ce qui dort', async () => {
+  pointOfSale('/rapports-de-stock', ['stock_report.view'], {
+    'GET /api/v1/inventory/reports @e1': [200, stockReport],
+    'GET /api/v1/inventory/reports?warehouse=w1 @e1': [200, { ...stockReport, warehouse: 'Cuisine', items: [] }],
+  })
+  const used = within(await screen.findByRole('region', { name: 'Consommation et rotation' }))
+  expect(used.getAllByRole('row')[1].textContent).toBe('Riz6 kg12,00 USD0,95 jours')
+  expect(within(screen.getByRole('region', { name: 'En stock, sans consommation' })).getByText('Sel')).toBeTruthy()
+  expect(within(screen.getByRole('region', { name: 'Pertes' })).getByText('Réserve · Sac percé')).toBeTruthy()
+  expect(within(screen.getByRole('region', { name: 'Vendu sans stock' })).getByText('2 kg')).toBeTruthy()
+  expect(screen.getByText(/1 article en stock n’a pas de coût connu/)).toBeTruthy()
+  expect(screen.getByLabelText<HTMLInputElement>('Du').value).toBe('2026-12-01')
+  fireEvent.change(screen.getByLabelText('Dépôt'), { target: { value: 'w1' } })
+  expect(await screen.findByText('Aucun stock ni mouvement sur cette période.')).toBeTruthy()
+})

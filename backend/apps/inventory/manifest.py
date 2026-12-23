@@ -43,11 +43,13 @@ MANIFEST = Manifest(
         *declare(INVENTORY, ESTABLISHMENT, "stock_count", "validate"),
         *declare(INVENTORY, ESTABLISHMENT, "stock_item", "view edit"),
         *declare(INVENTORY, ESTABLISHMENT, "warehouse", "manage"),
+        *declare(INVENTORY, ESTABLISHMENT, "stock_report", "view"),
     ),
     menus=(
         Menu("menu.inventory.items", "/stock", "stock_item.view", 10),
         Menu("menu.inventory.movements", "/mouvements-stock", "stock_item.view", 11),
         Menu("menu.inventory.counts", "/inventaires", "stock_item.view", 12),
+        Menu("menu.inventory.reports", "/rapports-de-stock", "stock_report.view", 13),
         Menu("menu.inventory.warehouses", "/depots", "warehouse.manage", 50),
     ),
     settings=(

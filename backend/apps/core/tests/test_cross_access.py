@@ -769,6 +769,8 @@ CLIENT_ROUTES = {
     "inventory-warehouse-reactivate": (_stock("warehouse"), {"post": {}}),
     "inventory-movement-list": (None, {"get": None, "post": None}),
     "inventory-movement-reverse": (_stock("movement"), {"post": {"reason": "x"}}),
+    "inventory-report": (None, {"get": None}),
+    "inventory-report-export": (None, {"get": None}),
     "inventory-count-list": (None, {"get": None, "post": None}),
     "inventory-count": (_stock("count"), {"get": None}),
     "inventory-count-lines": (_stock("count"), {"put": {"lines": []}}),

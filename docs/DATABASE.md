@@ -304,7 +304,7 @@ prix et quantité restante jamais négatifs.
 | `inventory_warehouse` | Dépôt ; un seul par défaut par établissement | → establishment |
 | `inventory_stockitem` | Article : code, unité, unité d'achat et son contenu, seuil d'alerte, coût moyen | → establishment |
 | `inventory_stocklevel` | Quantité d'un article dans un dépôt | → stockitem, → warehouse |
-| `inventory_stockmovement` | Mouvement figé (déclencheur) : sorte, quantité signée, coût, reste, manque, motif, source, inverse | → establishment, → stockitem, → warehouse, → stockmovement |
+| `inventory_stockmovement` | Mouvement figé (déclencheur) : sorte, quantité signée, coût, coût moyen après, reste, manque, motif, source, inverse | → establishment, → stockitem, → warehouse, → stockmovement |
 | `inventory_stockcount` | Inventaire physique d'un dépôt : numéro, état, qui et quand ; un seul en cours par dépôt, figé une fois clos | → establishment, → warehouse, → core_user |
 | `inventory_stockcountline` | Article compté : attendu, trouvé, remarque, coût à la validation | → stockcount, → stockitem, → core_user |
 | `inventory_pendingsettlement` | Vente qui attend la fin d'un inventaire, une par source | → establishment |
