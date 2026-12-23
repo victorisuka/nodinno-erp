@@ -7,6 +7,7 @@ Le hors-taxe d'un prix taxe incluse se retrouve en divisant, jamais en soustraya
 from dataclasses import dataclass, field
 from datetime import timedelta
 from decimal import Decimal
+from types import SimpleNamespace
 
 from django.db import IntegrityError, transaction
 from django.db.models import Q
@@ -33,6 +34,25 @@ class Line:
     discount_amount: Decimal = Decimal(0)
     label: str = ""
     extra: dict = field(default_factory=dict)
+    # Taxes copiées par un module à la saisie ; None : celles en vigueur à la date du calcul.
+    taxes: list | None = None
+
+
+def _copied(rows):
+    """Taxe et taux tels que copiés : un changement de taux ne touche pas une vente en cours."""
+    return [
+        (
+            SimpleNamespace(
+                code=row["code"],
+                name=row["name"],
+                kind=row["kind"],
+                mode=row["mode"],
+                compound=row.get("compound", False),
+            ),
+            SimpleNamespace(value=Decimal(row["rate"]), currency=row.get("currency", "")),
+        )
+        for row in rows
+    ]
 
 
 # Gestion.
@@ -282,8 +302,20 @@ def _amounts(base, quantity, pairs, currency, on_date, preset=None):
     return amounts
 
 
-def calculate(lines, *, establishment_id, currency, on_date=None, customer_id=None) -> dict:
-    """Détail d'un panier : hors-taxe, taxe par ligne puis totaux par taux (RG-TAX-03)."""
+def calculate(
+    lines,
+    *,
+    establishment_id,
+    currency,
+    on_date=None,
+    customer_id=None,
+    prices_include_tax=False,
+) -> dict:
+    """Détail d'un panier : hors-taxe, taxe par ligne puis totaux par taux (RG-TAX-03).
+
+    `prices_include_tax` : le prix affiché contient toutes ses taxes, même celles que le pays
+    ajoute d'habitude au hors-taxe (carte d'un restaurant).
+    """
     on_date = on_date or timezone.localdate()
     currency = money.currency(currency).code
     result_lines, totals = [], {}
@@ -296,13 +328,19 @@ def calculate(lines, *, establishment_id, currency, on_date=None, customer_id=No
         if discount < 0 or discount > gross:
             raise Refused("La remise dépasse le montant de la ligne.", code="REMISE_INVALIDE")
         net = gross - discount
-        pairs = applicable(
-            establishment_id=establishment_id,
-            family=line.family,
-            on_date=on_date,
-            customer_id=customer_id,
+        pairs = (
+            _copied(line.taxes)
+            if line.taxes is not None
+            else applicable(
+                establishment_id=establishment_id,
+                family=line.family,
+                on_date=on_date,
+                customer_id=customer_id,
+            )
         )
-        included = [i for i, (tax, _) in enumerate(pairs) if tax.mode == Mode.INCLUDED]
+        included = [
+            i for i, (tax, _) in enumerate(pairs) if prices_include_tax or tax.mode == Mode.INCLUDED
+        ]
         # Le prix contient ses taxes incluses : total(h) = F*h + C, d'où le hors-taxe exact.
         if included:
             subset = [pairs[i] for i in included]
@@ -347,7 +385,9 @@ def calculate(lines, *, establishment_id, currency, on_date=None, customer_id=No
             )
             entry["base"] += ht
             entry["amount"] += amount
-        added = sum((t["amount"] for t in line_taxes if t["mode"] == Mode.ADDED), Decimal(0))
+        added = sum(
+            (t["amount"] for i, t in enumerate(line_taxes) if i not in rounded_included), Decimal(0)
+        )
         included_total = sum(rounded_included.values(), Decimal(0))
         result_lines.append(
             {

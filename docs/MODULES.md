@@ -52,7 +52,7 @@ Fin de souscription : 30 jours de lecture seule, puis inactif (calculé à la le
 | Fichiers | Stockage chiffré, empreinte SHA-256 | `files` |
 | E-mails | Envoi par Celery | `mail` |
 
-Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 22`) : Administrateur Organisation
+Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 23`) : Administrateur Organisation
 (tout le catalogue, verrouillé), Directeur, Réceptionniste, Comptable, Magasinier, Serveur,
 Technicien, Gouvernante, Femme de chambre. `manage.py mettre_a_jour_roles_modeles` met à jour
 les rôles non modifiés et crée les rôles modèles ajoutés au catalogue.
@@ -178,7 +178,7 @@ venir (`blockers`). Le module fictif `demo` a été retiré (décision 0019). Pa
 `/groupes`, `/groupes/nouveau`, `/groupes/:id`, `/liste-attente`, `/vigilance`,
 `/objets-trouves`, `/pre-enregistrement/:token` (publique), `/disponibilite`, `/planning`, `/reservations`, `/reservations/nouvelle`, `/reservations/:id`.
 
-## Point de vente (`apps/pos`) — en cours (lots V-L1 à V-L3 livrés, sans l'impression)
+## Point de vente (`apps/pos`) — en cours (lots V-L1 à V-L4 livrés, sans l'impression)
 
 Module « Point de vente », proposé aux restaurants, bars et centres événementiels ; il facture, donc
 active le Socle. Routes sous `/api/v1/pos/`. Spécifications et adaptations C1 à C9 : décision 0046.
@@ -189,7 +189,7 @@ active le Socle. Routes sous `/api/v1/pos/`. Spécifications et adaptations C1 �
 | V-L2 | Plan de salle, commandes, saisie sur tablette (décision 0048) | Livré |
 | V-L3 | Envoi, écran de préparation, annulations, code PIN (décision 0049) | Livré |
 | V-L3 bis | Agent d'impression (C1, C2) | Attend les modèles d'imprimantes du restaurant pilote |
-| V-L4 | Addition, partage, encaissement, ticket, remboursement | À faire |
+| V-L4 | Addition, partage, encaissement, ticket, remboursement (décision 0050) | Livré |
 | V-L5 | Fin de service, transfert à une autre session, rapports (C3) | À faire |
 | V-L6 | Imputation sur chambre, prestations incluses | À faire |
 | V-L7 | Remises, offerts, menus, prix par période, tables et fusion | À faire |
@@ -204,14 +204,16 @@ Services : `services/outlets.py`, `services/stations.py`, `services/terminals.py
 `services/common.py` (version, unicité, archivage), `services/floor.py` (`plan`, `save`),
 `services/orders.py` (`open_order`, `add_line`, `update_line`, `remove_line`, `cancel`, `summary`,
 `sale_menu`), `services/preparation.py` (`send`, `board`, `start`, `ready`, `serve`, `acknowledge`,
-`cancel_line`), `services/pins.py` (`define`, `remove`, `login`, `approve`, `acting`).
-Événements `menu_item.sold_out`, `order.opened`, `order_line.cancelled` ; en direct : `menu.changed`, `order.changed`.
+`cancel_line`), `services/pins.py` (`define`, `remove`, `login`, `approve`, `acting`),
+`services/bills.py` (`create`, `collection`, `settle`, `reissue`, `refund`, `note`, `ticket`, `send_invoice`).
+Événements `menu_item.sold_out`, `order.opened`, `order_line.cancelled`,
+`bill.settled`, `bill.refunded`, `order.closed` ; en direct : `menu.changed`, `order.changed`.
 Une commande ouverte empêche de désactiver le module.
 Permissions : `menu_item.view/edit/set_availability`, `pos_config.manage`, `order.view/create/cancel`,
-`order.view_all`, `order.set_price`, `preparation.execute` ;
+`order.view_all`, `order.set_price`, `preparation.execute`, `bill.view/create/settle/refund` ;
 la caisse reste sous `cash.use` et `cash.validate` (C6). Paramètres : `pos.prices_include_tax`,
-`pos.terminal_lock_seconds`. Rôles modèles propres : Chef de salle, Cuisine.
-Écrans : `/salle`, `/salle/:id`, `/preparation`, `/carte`, `/articles-epuises`, `/points-de-vente`,
+`pos.terminal_lock_seconds`. Rôles modèles propres : Chef de salle, Cuisine, Caissier.
+Écrans : `/salle`, `/salle/:id`, `/additions`, `/preparation`, `/carte`, `/articles-epuises`, `/points-de-vente`,
 `/points-de-vente/:id/plan`, `/terminaux`, `/cet-appareil`, `/codes-pin`.
 
 ## Modules métier déclarés (pas encore développés)

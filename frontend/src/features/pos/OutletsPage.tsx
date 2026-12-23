@@ -63,13 +63,14 @@ function OutletForm({ outlet, onDone }: { outlet?: Outlet; onDone: () => void })
   const setup = useSetup()
   const [services, setServices] = useState(outlet?.services ?? [])
   const [registers, setRegisters] = useState<string[]>(outlet?.register_ids ?? [])
+  const [payFirst, setPayFirst] = useState(outlet?.pay_first ?? false)
   const save = useOrgMutation<Outlet, Record<string, string>>((v) => ({
     path: outlet ? `pos/outlets/${outlet.id}` : 'pos/outlets',
     method: outlet ? 'PATCH' : 'POST',
     here: true,
     body: {
       ...(outlet ? { version: outlet.version } : { code: v.code }),
-      name: v.name, kind: v.kind, services, register_ids: registers,
+      name: v.name, kind: v.kind, services, register_ids: registers, pay_first: payFirst,
     },
   }), onDone)
   const change = (index: number, field: 'name' | 'start' | 'end', value: string) =>
@@ -84,6 +85,9 @@ function OutletForm({ outlet, onDone }: { outlet?: Outlet; onDone: () => void })
       {setup.data?.registers.length
         ? <CheckList legend={t('pos.registers')} options={setup.data.registers} value={registers} onChange={setRegisters} />
         : <p className="text-sm text-neutral-600">{t('pos.createRegister')}</p>}
+      <label className="flex gap-2 text-sm">
+        <input type="checkbox" checked={payFirst} onChange={(e) => setPayFirst(e.target.checked)} /> {t('pos.payFirst')}
+      </label>
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium text-neutral-700">{t('pos.services')}</legend>
         <p className="text-sm text-neutral-600">{t('pos.servicesHelp')}</p>

@@ -3,7 +3,7 @@
 from django.db import models
 
 from apps.core.models import Establishment, Membership, StoredFile, TenantModel
-from apps.socle.models import CashRegister, CashSession
+from apps.socle.models import CashRegister, CashSession, Customer, Invoice
 
 
 class RecordStatus(models.TextChoices):
@@ -56,6 +56,8 @@ class Outlet(TenantModel):
     kind = models.CharField(max_length=20, choices=Kind)
     # [{"name": "Midi", "start": "11:00", "end": "15:00"}] : découpage des rapports.
     services = models.JSONField(default=list, blank=True)
+    # Au comptoir, la commande part en préparation une fois payée (6.4).
+    pay_first = models.BooleanField(default=False)
     status = models.CharField(max_length=20, choices=RecordStatus, default=RecordStatus.ACTIVE)
     version = models.PositiveIntegerField(default=1)
 
@@ -404,6 +406,7 @@ class Order(TenantModel):
 
     class Status(models.TextChoices):
         OPEN = "ouverte"
+        CLOSED = "cloturee"  # Toutes les parts sont réglées ; elle ne se rouvre pas.
         CANCELLED = "annulee"
 
     establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
@@ -612,3 +615,151 @@ class OrderOperation(TenantModel):
 
     def __str__(self):
         return str(self.operation_id)
+
+
+# Additions et règlements (section 6 ; lot V-L4).
+
+
+class Bill(TenantModel):
+    """Part de la commande à payer (décision V2). Réglée, elle est figée (RG-ADD-01)."""
+
+    class Status(models.TextChoices):
+        OPEN = "ouverte"  # Note demandée ; modifier la commande l'annule.
+        SETTLED = "reglee"
+        CANCELLED = "annulee"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="bills")
+    part = models.PositiveSmallIntegerField()  # Dans la commande.
+    guest = models.PositiveSmallIntegerField(null=True, blank=True)  # Partage par convive.
+    currency = models.CharField(max_length=3)
+    total_ht = models.DecimalField(max_digits=18, decimal_places=4)
+    total = models.DecimalField(max_digits=18, decimal_places=4)
+    status = models.CharField(max_length=20, choices=Status, default=Status.OPEN)
+    created_by = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    # Une seule facture vivante ; refaite au nom d'un client, elle remplace la première (6.5).
+    invoice = models.ForeignKey(
+        Invoice, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    customer = models.ForeignKey(
+        Customer, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    session = models.ForeignKey(
+        CashSession, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    business_date = models.DateField(null=True, blank=True)  # Du règlement (14.3).
+    settled_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    settled_at = models.DateTimeField(null=True, blank=True)
+    # Parti sans tout payer : la facture reste due (6.6 et 14.3). Ou addition à zéro.
+    left_due = models.BooleanField(default=False)
+    reason = models.CharField(max_length=300, blank=True)
+    idempotency_key = models.CharField(max_length=80, blank=True)
+    ticket_printed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("bill"),
+            models.UniqueConstraint(fields=["organisation", "order", "part"], name="pos_bill_part"),
+            models.UniqueConstraint(
+                fields=["organisation", "idempotency_key"],
+                condition=~models.Q(idempotency_key=""),
+                name="pos_bill_idempotency",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "invoice"],
+                condition=models.Q(invoice__isnull=False),
+                name="pos_bill_invoice",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(status="reglee")
+                | models.Q(
+                    settled_at__isnull=False, settled_by__isnull=False, session__isnull=False
+                )
+                & (models.Q(invoice__isnull=False) | models.Q(total=0) & ~models.Q(reason="")),
+                name="pos_bill_settled",
+            ),
+        ]
+        indexes = [models.Index(fields=["organisation", "establishment", "business_date"])]
+
+    def __str__(self):
+        return str(self.part)
+
+
+class BillLine(TenantModel):
+    """Quantité d'une ligne portée par une part, avec ses montants et ses taxes, figés."""
+
+    bill = models.ForeignKey(Bill, on_delete=models.PROTECT, related_name="lines")
+    line = models.ForeignKey(OrderLine, on_delete=models.PROTECT, related_name="bill_lines")
+    position = models.PositiveSmallIntegerField()
+    label = models.CharField(max_length=300)
+    quantity = models.DecimalField(max_digits=12, decimal_places=4)  # 0,3333 : partagée à trois.
+    unit_ht = models.DecimalField(max_digits=18, decimal_places=4)
+    total_ht = models.DecimalField(max_digits=18, decimal_places=4)
+    total = models.DecimalField(max_digits=18, decimal_places=4)
+    # [{"code", "name", "kind", "mode", "rate", "amount"}], comme sur la facture.
+    taxes = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("billline"),
+            models.UniqueConstraint(
+                fields=["organisation", "bill", "position"], name="pos_bill_line_position"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0, total__gte=0), name="pos_bill_line_amounts"
+            ),
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class BillRefund(TenantModel):
+    """Remboursement d'une part réglée : l'avoir et l'argent rendu sont au Socle (6.7)."""
+
+    bill = models.ForeignKey(Bill, on_delete=models.PROTECT, related_name="refunds")
+    credit_note = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="+")
+    reason = models.CharField(max_length=300)
+    # Vrai : rendu par le moyen d'origine ; faux : crédit laissé au client.
+    given_back = models.BooleanField()
+    restock = models.BooleanField(default=False)
+    created_by = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    idempotency_key = models.CharField(max_length=80)
+
+    class Meta:
+        constraints = [
+            org_id("billrefund"),
+            models.UniqueConstraint(
+                fields=["organisation", "idempotency_key"], name="pos_bill_refund_idempotency"
+            ),
+        ]
+
+    def __str__(self):
+        return self.reason
+
+
+class BillSending(TenantModel):
+    """Facture envoyée par e-mail au client, avec le suivi de l'envoi (6.5)."""
+
+    class Status(models.TextChoices):
+        PENDING = "en_attente"
+        SENT = "envoye"
+        FAILED = "echec"
+
+    bill = models.ForeignKey(Bill, on_delete=models.PROTECT, related_name="sendings")
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="+")
+    email = models.EmailField()
+    status = models.CharField(max_length=20, choices=Status)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [org_id("billsending")]
+
+    def __str__(self):
+        return self.email

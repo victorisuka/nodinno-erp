@@ -443,7 +443,7 @@ def _checks(invoice, *, held, issue_date, backdate_reason, may_backdate):
     if entity.status != LegalEntity.Status.ACTIVE:
         raise Refused("L'entité juridique de l'établissement est archivée.")
     needed = required_discount(invoice)
-    cap = discount_cap(held, invoice.establishment_id)
+    cap = discount_cap(held, invoice.establishment_id) if needed else None
     if cap is not None and needed > cap and _approved(invoice, needed) is None:
         raise Refused(
             f"Remise de {needed} % au-delà de votre plafond : demandez une approbation.",
@@ -813,6 +813,74 @@ def credit(invoice_id, *, reason, lines=None) -> Invoice:
         published.credit_note_issued(note, max(excess, Decimal(0)))
         _after_issue(note)
     return note
+
+
+def reissue(invoice_id, *, customer_id, reason) -> Invoice:
+    """Vente au client de passage refaite au nom du vrai client (POS, 6.5).
+
+    Avoir total, facture identique à l'autre nom, et les mêmes encaissements réaffectés : aucun
+    argent ne bouge. L'origine passe à la nouvelle facture, l'ancienne étant annulée.
+    """
+    from . import payments
+
+    with transaction.atomic():
+        original = _locked(invoice_id)
+        customer = _customer(customer_id)
+        if not original.customer.walk_in_establishment_id:
+            raise Refused("Cette facture porte déjà le nom d'un client.", code="FACTURE_NOMINATIVE")
+        if customer.walk_in_establishment_id:
+            raise Refused("Choisissez le client à facturer.", code="CLIENT_OBLIGATOIRE")
+        if payments.credited(original) > 0:
+            raise Refused(
+                "Cette facture porte déjà un avoir : elle ne se refait plus.",
+                code="FACTURE_DEJA_CREDITEE",
+            )
+        rows = original.allocations.filter(release_of__isnull=True).order_by("created_at")
+        used = list(dict.fromkeys(row.payment_id for row in rows if row.invoice_amount > 0))
+        credit(original.pk, reason=reason)
+        lines = [
+            {
+                "label": line.label,
+                "quantity": line.quantity,
+                "unit_price": line.unit_price,
+                "family": line.family,
+                "total_ht": line.total_ht,
+                "total": line.total,
+                "taxes": [
+                    {
+                        "code": tax.tax_code,
+                        "name": tax.tax_name,
+                        "kind": tax.kind,
+                        "mode": tax.mode,
+                        "rate": tax.rate,
+                        "amount": tax.amount,
+                    }
+                    for tax in line.taxes.all()
+                ],
+            }
+            for line in original.lines.order_by("position").prefetch_related("taxes")
+        ]
+        invoice = create_from_lines(
+            establishment_id=original.establishment_id,
+            customer_id=customer.pk,
+            currency=original.currency,
+            lines=lines,
+            origin_type=original.origin_type,
+            origin_id=original.origin_id,
+        )
+        invoice = issue(invoice.pk, held=None)
+        for payment_id in used:
+            payments.allocate(
+                payment_id, [{"invoice_id": invoice.pk, "amount": None}], any_customer=True
+            )
+        invoice.refresh_from_db()
+        audit.record(
+            "invoice.reissue",
+            invoice,
+            before={"number": original.number},
+            after={"number": invoice.number, "customer": customer.number},
+        )
+    return invoice
 
 
 # Facture partagée entre payeurs (section 5.5, RG-FAC-11, écran E47).

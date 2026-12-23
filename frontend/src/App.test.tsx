@@ -909,12 +909,12 @@ const tables = [
 const outletRow = { id: 'o1', code: 'REST', name: 'Restaurant', kind: 'salle', services: [], register_ids: ['r1'], status: 'actif', version: 1 }
 const serviceState = {
   outlet_id: 'o1', columns: 24, areas: [{ id: 'z1', name: 'Salle', tables }], sessions: [{ id: 's1', register_name: 'Caisse 1', mine: false }],
-  orders: [{ id: 'c9', number: 9, table_id: 't2', covers: 2, server_name: 'Léa Kanza', opened_at: new Date().toISOString(), accessible: false, ready: true, unsent: false }],
+  orders: [{ id: 'c9', number: 9, table_id: 't2', covers: 2, server_name: 'Léa Kanza', opened_at: new Date().toISOString(), accessible: false, ready: true, unsent: false, billed: false }],
 }
 const orderRow = {
   id: 'c1', number: 1, business_date: '2026-12-23', outlet_id: 'o1', outlet_name: 'Restaurant', table_number: '1', register_name: 'Caisse 1',
   server_name: 'Jean Martin', mode: 'sur_place', covers: 2, currency: 'USD', prices_include_tax: true, status: 'ouverte', cancel_reason: '',
-  opened_at: new Date().toISOString(), lines: [], tickets: [], subtotal: null, tax: null, total: '0.00', version: 1,
+  opened_at: new Date().toISOString(), lines: [], tickets: [], subtotal: null, tax: null, total: '0.00', bills: [], pay_first: false, version: 1,
 }
 const cooking = { id: 'g1', name: 'Cuisson', kind: 'choix', minimum: 1, maximum: 1, status: 'actif', version: 1, options: [{ id: 'p1', name: 'Saignant', price: '0' }, { id: 'p2', name: 'À point', price: '0' }] }
 const taking = {
@@ -1070,4 +1070,100 @@ test('l\'écran de préparation montre l\'allergie, l\'annulation, et avance l\'
   await vi.waitFor(() => expect(done.disabled).toBe(false))
   fireEvent.click(done)
   await vi.waitFor(() => expect(sentTo('/ready')).toHaveLength(1))
+})
+
+const eaten = {
+  id: 'l1', item_id: 'i1', name: 'Poulet', quantity: 2, cancelled_quantity: 0, status: 'servie', ticket_id: null, cancellations: [], unit_price: '12.50',
+  amount: '25.00', options: [], guest: null, course: '', note: '', allergy: '', created_by_name: '',
+}
+const fed = { ...orderRow, lines: [eaten], total: '25.00', version: 3 }
+const openPart = { id: 'b1', rank: 1, guest: null, currency: 'USD', total: '25.0000', status: 'ouverte', invoice_number: null, left_due: false, lines: [{ id: 'x1', line_id: 'l1', label: 'Poulet', quantity: '2.0000', total: '25.0000' }] }
+const cashier = ['order.view', 'order.create', 'bill.view', 'bill.create', 'bill.settle']
+const collecting = {
+  register_name: 'Caisse 1', change_currencies: ['USD', 'CDF'],
+  methods: [
+    { id: 'm1', name: 'Espèces', kind: 'especes', currency: 'USD', rate: '1', due: '25.00', decimals: 2, needs_reference: false, needs_comment: false },
+    { id: 'm2', name: 'Visa', kind: 'carte', currency: 'USD', rate: '1', due: '25.00', decimals: 2, needs_reference: true, needs_comment: false },
+  ],
+}
+const settledBill = {
+  id: 'b1', order_id: 'c1', order_number: 1, outlet_name: 'Restaurant', table_number: '1', currency: 'USD', total: '25.0000', status: 'reglee', invoice_number: 'FAC-1',
+  customer_name: '', business_date: '2026-12-23', settled_at: '2026-12-23T12:00:00Z', left_due: false, reason: '', refunds: [],
+  lines: [{ id: 'x1', label: 'Poulet', quantity: '2.0000', total: '25.0000', credited: '0' }],
+  payments: [{ method_name: 'Espèces', kind: 'especes', amount: '15.00', currency: 'USD', reference: '', tendered: '20.00', change: '5.00', change_currency: 'USD' }],
+}
+
+test('une addition se règle en deux moyens, et la monnaie reste affichée une fois la table libre', async () => {
+  const replies: Record<string, Reply> = {
+    ...taking, 'GET /api/v1/pos/orders/c1 @e1': [200, fed],
+    'POST /api/v1/pos/orders/c1/bills @e1': [200, { ...fed, bills: [openPart], version: 4 }],
+    'GET /api/v1/pos/bills/b1/collection @e1': [200, collecting],
+    'POST /api/v1/pos/bills/b1/settle @e1': [200, settledBill],
+  }
+  pointOfSale('/salle/c1', cashier, replies)
+  fireEvent.click(await screen.findByRole('button', { name: 'Encaisser' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Visa (USD)' }))
+  expect((screen.getByLabelText('Montant (USD)') as HTMLInputElement).value).toBe('25,00')
+  fireEvent.change(screen.getByLabelText('Montant (USD)'), { target: { value: '10' } })
+  fireEvent.change(screen.getByLabelText('Référence du paiement'), { target: { value: 'A-77' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter ce paiement' }))
+  expect((screen.getByLabelText('Montant (USD)') as HTMLInputElement).value).toBe('15,00')
+  fireEvent.change(screen.getByLabelText('Le client donne (USD)'), { target: { value: '20' } })
+  replies['GET /api/v1/pos/orders/c1 @e1'] = [200, { ...fed, status: 'cloturee', bills: [{ ...openPart, status: 'reglee', invoice_number: 'FAC-1' }], version: 5 }]
+  fireEvent.click(screen.getByRole('button', { name: /^Encaisser 15/ }))
+  expect(await screen.findByText(/^Rendez 5/)).toBeTruthy()
+  const init = sentTo('/settle')[0][1]
+  expect(JSON.parse(String(init?.body))).toEqual({
+    customer_id: null,
+    payments: [
+      { method_id: 'm2', reference: 'A-77', comment: '', amount: '10' },
+      { method_id: 'm1', reference: '', comment: '', tendered: '20', change_currency: 'USD' },
+    ],
+  })
+  expect((init!.headers as Record<string, string>)['Idempotency-Key']).toBeTruthy()
+})
+
+test('un partage par article coupe une quantité, et le serveur qui n\'encaisse pas ne voit que la note', async () => {
+  pointOfSale('/salle/c1', ['order.view', 'order.create', 'bill.view', 'bill.create'], {
+    ...taking, 'GET /api/v1/pos/orders/c1 @e1': [200, fed],
+    'POST /api/v1/pos/orders/c1/bills @e1': [200, { ...fed, bills: [openPart], version: 4 }],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Partager' }))
+  expect(screen.queryByRole('button', { name: 'Encaisser' })).toBeNull()
+  fireEvent.click(await screen.findByRole('button', { name: 'Par article' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Mettre un Poulet dans cette part' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Mettre un demi Poulet dans cette part' }))
+  fireEvent.click(screen.getByRole('button', { name: "Partager l'addition" }))
+  expect(await screen.findByRole('button', { name: 'Imprimer la note de la part 1' })).toBeTruthy()
+  expect(JSON.parse(String(sentTo('/bills')[0][1]?.body))).toEqual({ version: 3, mode: 'article', parts: [[{ line_id: 'l1', quantity: '1.5000' }]] })
+})
+
+test('un responsable rembourse un plat, sans retour en stock par défaut', async () => {
+  const row = { id: 'b1', order_number: 1, outlet_name: 'Restaurant', currency: 'USD', total: '25.00', invoice_number: 'FAC-1', customer_name: '', business_date: '2026-12-23', settled_at: '2026-12-23T12:00:00Z', left_due: false, refunded: false }
+  pointOfSale('/additions', ['bill.view', 'bill.refund'], {
+    'GET /api/v1/pos/bills?q= @e1': [200, [row]],
+    'GET /api/v1/pos/bills/b1 @e1': [200, settledBill],
+    'POST /api/v1/pos/bills/b1/refund @e1': [200, { bill: settledBill, pending_approval: true }],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: /^FAC-1/ }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Rembourser' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Un Poulet de moins' }))
+  fireEvent.change(screen.getByLabelText('Motif'), { target: { value: 'Plat froid' } })
+  fireEvent.click(screen.getByRole('button', { name: "Émettre l'avoir" }))
+  expect(await screen.findByText(/attend l'accord d'un autre responsable/)).toBeTruthy()
+  expect(JSON.parse(String(sentTo('/refund')[0][1]?.body))).toEqual({ reason: 'Plat froid', give_back: true, restock: false, lines: [{ line_id: 'x1', quantity: '1.0000' }] })
+})
+
+test('une part à zéro demande un motif, puis l\'accord d\'un responsable', async () => {
+  const free = { ...openPart, total: '0.0000' }
+  pointOfSale('/salle/c1', cashier, {
+    ...taking, 'GET /api/v1/pos/orders/c1 @e1': [200, { ...fed, bills: [free] }],
+    'GET /api/v1/pos/bills/b1/collection @e1': [200, collecting],
+    'POST /api/v1/pos/bills/b1/settle @e1': [409, { code: 'ACCORD_REQUIS', message: 'Accord requis.' }],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Encaisser la part 1' }))
+  fireEvent.change(await screen.findByLabelText('Motif'), { target: { value: 'Repas du personnel' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Clore cette part' }))
+  expect(await screen.findByText(/L'accord d'un responsable est nécessaire/)).toBeTruthy()
+  expect(JSON.parse(String(sentTo('/settle')[0][1]?.body))).toEqual({ reason: 'Repas du personnel', customer_id: null, payments: [] })
 })

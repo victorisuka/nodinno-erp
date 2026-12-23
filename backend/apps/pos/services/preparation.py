@@ -11,7 +11,7 @@ from apps.core.services import audit, domain_events, events
 from apps.core.services.legal_entities import VersionConflict
 
 from ..models import Cancellation, Order, OrderLine, OrderOperation, PreparationTicket
-from . import menu, orders
+from . import bills, menu, orders
 
 Line, Ticket = OrderLine.Status, PreparationTicket.Status
 # Un envoi prêt quitte l'écran du poste après ce délai, même si personne ne le marque servi.
@@ -42,38 +42,52 @@ def send(order_id, *, actor, operation_id, expected_version, courses=None) -> Or
             return orders.orders().get(pk=order.pk)
         if order.version != expected_version:
             raise VersionConflict
+        if bills.pays_first(order):
+            raise Refused(
+                "Ici, la commande part en préparation une fois payée.", code="A_PAYER_AVANT"
+            )
         lines = order.lines.filter(status=Line.ENTERED)
         if courses is not None:
             lines = lines.filter(course__in=courses)
-        lines = list(
-            lines.select_related("item__station", "item__category__station").order_by(
-                "created_at", "id"
-            )
-        )
-        if not lines:
+        if not _dispatch(order, lines, actor):
             raise Refused("Rien de nouveau à envoyer.", code="RIEN_A_ENVOYER")
-        wanted, stations = {}, {}
-        for line in lines:
-            wanted[line.item_id] = wanted.get(line.item_id, 0) + line.quantity
-            stations.setdefault(_station(line.item), []).append(line)
-        menu.take(wanted)
-        now = timezone.now()
-        direct = stations.pop(None, [])
-        _mark(direct, status=Line.SERVED, sent_at=now)  # RG-PRE-02.
-        number = order.tickets.aggregate(n=Max("number"))["n"] or 0
-        for station in sorted(stations, key=lambda s: s.name):
-            number += 1
-            ticket = PreparationTicket.objects.create(
-                establishment_id=order.establishment_id,
-                order=order,
-                station=station,
-                number=number,
-                sent_by_id=actor.user_id,
-                sent_at=now,
-            )
-            _mark(stations[station], status=Line.SENT, sent_at=now, ticket=ticket)
         OrderOperation.objects.create(order=order, operation_id=operation_id)
         return orders.changed(order)
+
+
+def send_paid(order, actor) -> None:
+    """Comptoir qui fait payer avant : tout part, dans la transaction du paiement (6.4)."""
+    _dispatch(order, order.lines.filter(status=Line.ENTERED), actor)
+
+
+def _dispatch(order, lines, actor) -> bool:
+    """Un envoi par poste ; faux s'il n'y a rien à envoyer."""
+    lines = list(
+        lines.select_related("item__station", "item__category__station").order_by(
+            "created_at", "id"
+        )
+    )
+    wanted, stations = {}, {}
+    for line in lines:
+        wanted[line.item_id] = wanted.get(line.item_id, 0) + line.quantity
+        stations.setdefault(_station(line.item), []).append(line)
+    menu.take(wanted)
+    now = timezone.now()
+    direct = stations.pop(None, [])
+    _mark(direct, status=Line.SERVED, sent_at=now)  # RG-PRE-02.
+    number = order.tickets.aggregate(n=Max("number"))["n"] or 0
+    for station in sorted(stations, key=lambda s: s.name):
+        number += 1
+        ticket = PreparationTicket.objects.create(
+            establishment_id=order.establishment_id,
+            order=order,
+            station=station,
+            number=number,
+            sent_by_id=actor.user_id,
+            sent_at=now,
+        )
+        _mark(stations[station], status=Line.SENT, sent_at=now, ticket=ticket)
+    return bool(lines)
 
 
 def _mark(lines, **values) -> None:
@@ -201,10 +215,18 @@ def cancel_line(
             raise Refused(
                 f"Il ne reste que {line.active_quantity} à annuler.", code="QUANTITE_INVALIDE"
             )
+        settled = orders.settled_quantities(order).get(line.pk, 0)
+        if quantity > line.active_quantity - settled:
+            raise Refused(
+                "Cette ligne est déjà réglée, au moins en partie : passez par un remboursement.",
+                code="LIGNE_REGLEE",
+            )
         _cancel(order, line, quantity, reason, prepared, actor, approver_id)
         if not order.lines.exclude(status=Line.CANCELLED).exists():
             orders.close_cancelled(order, reason)  # Section 2 : tout est annulé.
-        return orders.changed(order)
+        else:
+            bills.close_if_settled(order)  # Le reste annulé, tout est payé.
+        return orders.amended(order)
 
 
 def cancel_sent(order, *, actor, reason, prepared, approver_id) -> None:

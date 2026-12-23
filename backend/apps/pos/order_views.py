@@ -7,8 +7,8 @@ from rest_framework.response import Response
 from apps.core.errors import NotFound
 from apps.core.errors_identity import PermissionRefused
 
-from .models import Order, OrderLine, Outlet, Pin, PreparationTicket, Station, Table
-from .services import floor, orders, pins, preparation, terminals
+from .models import Bill, BillLine, Order, OrderLine, Outlet, Pin, PreparationTicket, Station, Table
+from .services import bills, floor, orders, pins, preparation, terminals
 from .views import (
     TERMINAL_HEADER,
     CategorySerializer,
@@ -36,6 +36,7 @@ class OrderAccess(PosView):
             sees_all=has("order.view_all"),
             may_price=has("order.set_price"),
             may_cancel=pins.cancels_alone(self.rights, self.establishment_id),
+            may_refund=has("bill.refund"),
         )
 
     def approver(self, approval):
@@ -127,6 +128,8 @@ class OpenOrderSerializer(serializers.ModelSerializer):
     # Un plat attend d'être servi ; une saisie n'est pas envoyée.
     ready = serializers.BooleanField()
     unsent = serializers.BooleanField()
+    # L'addition est demandée.
+    billed = serializers.BooleanField()
 
     class Meta:
         model = Order
@@ -140,6 +143,7 @@ class OpenOrderSerializer(serializers.ModelSerializer):
             "accessible",
             "ready",
             "unsent",
+            "billed",
         ]
 
     def get_server_name(self, order) -> str:
@@ -269,6 +273,39 @@ class PosOrderLineSerializer(serializers.Serializer):
         return self.context["names"].get(row["by"], "")
 
 
+class OrderBillLineSerializer(serializers.ModelSerializer):
+    line_id = serializers.UUIDField()
+
+    class Meta:
+        model = BillLine
+        fields = ["id", "line_id", "label", "quantity", "total"]
+
+
+class OrderBillSerializer(serializers.ModelSerializer):
+    """Part de la commande, pour la salle."""
+
+    rank = serializers.IntegerField()
+    invoice_number = serializers.SerializerMethodField()
+    lines = OrderBillLineSerializer(many=True)
+
+    class Meta:
+        model = Bill
+        fields = [
+            "id",
+            "rank",
+            "guest",
+            "currency",
+            "total",
+            "status",
+            "invoice_number",
+            "left_due",
+            "lines",
+        ]
+
+    def get_invoice_number(self, bill) -> str | None:
+        return bill.invoice.number if bill.invoice_id else None
+
+
 class PosOrderSerializer(serializers.ModelSerializer):
     outlet_name = serializers.CharField(source="outlet.name")
     table_number = serializers.SerializerMethodField()
@@ -280,6 +317,10 @@ class PosOrderSerializer(serializers.ModelSerializer):
     subtotal = serializers.SerializerMethodField()
     tax = serializers.SerializerMethodField()
     total = serializers.SerializerMethodField()
+    # Parts en vigueur ; vide tant que l'addition n'est pas demandée.
+    bills = serializers.SerializerMethodField()
+    # Au comptoir : le paiement avant la préparation.
+    pay_first = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -304,6 +345,8 @@ class PosOrderSerializer(serializers.ModelSerializer):
             "subtotal",
             "tax",
             "total",
+            "bills",
+            "pay_first",
             "version",
         ]
 
@@ -329,6 +372,13 @@ class PosOrderSerializer(serializers.ModelSerializer):
     def get_tickets(self, order):
         rows = order.tickets.select_related("station").order_by("number")
         return OrderTicketSerializer(rows, many=True).data
+
+    @extend_schema_field(OrderBillSerializer(many=True))
+    def get_bills(self, order):
+        return OrderBillSerializer(bills.of(order), many=True).data
+
+    def get_pay_first(self, order) -> bool:
+        return bills.pays_first(order)
 
     def get_subtotal(self, order) -> str | None:
         return self._amount("subtotal")

@@ -1,0 +1,807 @@
+"""Additions : partage, encaissement, facture au nom du client, remboursement (section 6).
+
+Le module répartit et vérifie ; la facture, le paiement et l'avoir sont ceux du Socle (V4). Une
+part se règle dans une seule transaction : facture, encaissements et affectation, ou rien.
+"""
+
+from decimal import ROUND_DOWN, Decimal
+
+from django.db import transaction
+from django.db.models import Max, Q
+from django.utils import timezone
+
+from apps.core.context import current
+from apps.core.errors_identity import PermissionRefused, Refused
+from apps.core.services import audit, domain_events, events, files, outgoing
+from apps.core.services.legal_entities import VersionConflict
+from apps.socle.models import ApprovalRequest, Customer, Invoice, Payment, PaymentMethod
+from apps.socle.services import cash, credit, customers, invoices, languages, money, payments
+
+from ..models import Bill, BillLine, BillRefund, BillSending, Order, OrderLine
+from . import orders
+from .clock import today
+
+ORIGIN = "pos_bill"
+STEP = Decimal("0.0001")
+ZERO = Decimal(0)
+MAX_PARTS = 50
+Status, Kind = Bill.Status, PaymentMethod.Kind
+# Le paiement s'est fait sur l'appareil de la banque ou de l'opérateur (6.4).
+WITH_REFERENCE = {Kind.CARD, Kind.MOBILE_MONEY}
+
+
+def bills():
+    return Bill.objects.select_related(
+        "order__outlet", "order__table", "invoice__customer", "customer", "session__register"
+    )
+
+
+def of(order) -> list[Bill]:
+    """Parts en vigueur de la commande, numérotées dans l'ordre."""
+    rows = list(
+        bills()
+        .filter(order=order)
+        .exclude(status=Status.CANCELLED)
+        .prefetch_related("lines")
+        .order_by("part")
+    )
+    for rank, bill in enumerate(rows, start=1):
+        bill.rank = rank
+    return rows
+
+
+def pays_first(order) -> bool:
+    return order.mode == Order.Mode.COUNTER and order.outlet.pay_first
+
+
+def _unsent(order) -> None:
+    waiting = order.lines.filter(status=OrderLine.Status.ENTERED).exists()
+    if waiting and not pays_first(order):
+        raise Refused(  # RG-ADD-04.
+            "Des lignes ne sont pas envoyées : envoyez-les ou retirez-les.",
+            code="LIGNES_NON_ENVOYEES",
+        )
+
+
+# Partage (6.2).
+
+
+def _rest(order) -> list[dict]:
+    """Ce qui n'est pas encore réglé de chaque ligne : quantité, montant et taxes."""
+    done = {}
+    rows = BillLine.objects.filter(bill__order=order, bill__status=Status.SETTLED)
+    for row in rows:
+        seen = done.setdefault(row.line_id, {"quantity": ZERO, "total": ZERO, "taxes": {}})
+        seen["quantity"] += row.quantity
+        seen["total"] += row.total
+        for tax in row.taxes:
+            seen["taxes"][tax["code"]] = seen["taxes"].get(tax["code"], ZERO) + Decimal(
+                tax["amount"]
+            )
+    result = []
+    for row in orders.priced(order):
+        line = row["line"]
+        past = done.get(line.pk, {"quantity": ZERO, "total": ZERO, "taxes": {}})
+        quantity = line.active_quantity - past["quantity"]
+        if quantity <= 0:
+            continue
+        names = ", ".join(option.name for option in row["options"])
+        result.append(
+            {
+                "line": line,
+                "label": f"{line.name} ({names})" if names else line.name,
+                "quantity": quantity,
+                "total": max(row["total"] - past["total"], ZERO),
+                "unit_ht": (row["total_ht"] / line.active_quantity).quantize(STEP),
+                "taxes": [
+                    {**tax, "amount": max(tax["amount"] - past["taxes"].get(tax["code"], 0), ZERO)}
+                    for tax in row["taxes"]
+                ],
+            }
+        )
+    return result
+
+
+def _equally(quantity, count) -> list[Decimal]:
+    share = (quantity / count).quantize(STEP, rounding=ROUND_DOWN)
+    return [*[share] * (count - 1), quantity - share * (count - 1)]
+
+
+def _by_guest(order, rest):
+    """Chacun paie ses lignes ; les lignes communes se répartissent à parts égales."""
+    own = {row["line"].guest for row in rest if row["line"].guest}
+    paid = set(
+        order.bills.filter(status=Status.SETTLED, guest__isnull=False).values_list(
+            "guest", flat=True
+        )
+    )
+    everyone = set(range(1, (order.covers or 0) + 1)) | own
+    guests = sorted((everyone - paid) | own) or sorted(everyone)
+    if not guests:
+        raise Refused(
+            "Indiquez les convives sur les lignes, ou partagez autrement.", code="CONVIVE_INCONNU"
+        )
+    parts = {guest: {} for guest in guests}
+    for row in rest:
+        if row["line"].guest:
+            parts[row["line"].guest][row["line"].pk] = row["quantity"]
+        else:
+            shares = _equally(row["quantity"], len(guests))
+            for guest, share in zip(guests, shares, strict=True):
+                parts[guest][row["line"].pk] = share
+    return [(guest, part) for guest, part in parts.items() if part]
+
+
+def _by_item(rest, chosen):
+    """Parts composées à l'écran ; ce que personne n'a pris forme la dernière."""
+    left = {str(row["line"].pk): row for row in rest}
+    remaining = {pk: row["quantity"] for pk, row in left.items()}
+    parts = []
+    for items in chosen:
+        part = {}
+        for item in items:
+            pk, quantity = str(item["line_id"]), Decimal(item["quantity"])
+            if pk not in left:
+                raise Refused("Ligne inconnue ou déjà réglée.", code="LIGNE_REGLEE")
+            if quantity <= 0 or quantity > remaining[pk]:
+                raise Refused(  # RG-ADD-03.
+                    f"« {left[pk]['label']} » : il ne reste que "
+                    f"{remaining[pk].normalize():f} à partager.",
+                    code="QUANTITE_INVALIDE",
+                )
+            remaining[pk] -= quantity
+            part[left[pk]["line"].pk] = part.get(left[pk]["line"].pk, ZERO) + quantity
+        if part:
+            parts.append((None, part))
+    others = {left[pk]["line"].pk: quantity for pk, quantity in remaining.items() if quantity > 0}
+    return [*parts, (None, others)] if others else parts
+
+
+def _plan(order, rest, mode, count, parts):
+    if mode == "convive":
+        return _by_guest(order, rest)
+    if mode == "article":
+        return _by_item(rest, parts or [])
+    count = 1 if mode == "complete" else (count or 0)
+    if not 1 <= count <= MAX_PARTS:
+        raise Refused(f"De 1 à {MAX_PARTS} parts.", code="PARTAGE_INVALIDE")
+    shares = {row["line"].pk: _equally(row["quantity"], count) for row in rest}
+    return [(None, {pk: found[i] for pk, found in shares.items()}) for i in range(count)]
+
+
+def _spread(row, wanted, carries, currency) -> list[dict | None]:
+    """Répartit une ligne entre les parts : la somme est exacte, au centime près.
+
+    L'arrondi d'une part se reporte sur sa ligne suivante : son total ne s'écarte pas du partage
+    exact, et l'écart final va à la dernière part (RG-ADD-02).
+    """
+    result, takers = [None] * len(wanted), [i for i, q in enumerate(wanted) if q]
+    left, given = row["total"], ZERO
+    for i in takers:
+        exact = row["total"] * wanted[i] / row["quantity"] + carries[i]
+        amount = left if i == takers[-1] else min(max(money.quantize(exact, currency), ZERO), left)
+        carries[i] = exact - amount
+        before, given, left = given, given + amount, left - amount
+
+        def until(tax, reached):
+            if not row["total"]:
+                return ZERO
+            return money.quantize(tax["amount"] * reached / row["total"], currency)
+
+        shares = [until(tax, given) - until(tax, before) for tax in row["taxes"]]
+        result[i] = {
+            "quantity": wanted[i],
+            "total": amount,
+            "total_ht": amount - sum(shares, ZERO),
+            "taxes": [
+                {**tax, "rate": str(tax["rate"]), "amount": str(share)}
+                for tax, share in zip(row["taxes"], shares, strict=True)
+            ],
+        }
+    return result
+
+
+def create(order_id, *, actor, expected_version, mode, count=None, parts=None) -> Order:
+    """Demande l'addition, entière ou partagée. Un nouveau partage remplace celui en attente."""
+    with transaction.atomic():
+        order = orders.locked(order_id, actor, expected_version)
+        _unsent(order)
+        rest = _rest(order)
+        if not rest:
+            raise Refused("Rien à payer sur cette commande.", code="RIEN_A_PAYER")
+        plan = _plan(order, rest, mode, count, parts)
+        if len(plan) > MAX_PARTS:
+            raise Refused(f"De 1 à {MAX_PARTS} parts.", code="PARTAGE_INVALIDE")
+        order.bills.filter(status=Status.OPEN).update(status=Status.CANCELLED)
+        number = order.bills.aggregate(n=Max("part"))["n"] or 0
+        carries = [ZERO] * len(plan)
+        shares = [
+            _spread(row, [part.get(row["line"].pk) for _, part in plan], carries, order.currency)
+            for row in rest
+        ]
+        for i, (guest, _) in enumerate(plan):
+            mine = [(row, share[i]) for row, share in zip(rest, shares, strict=True) if share[i]]
+            bill = Bill.objects.create(
+                establishment_id=order.establishment_id,
+                order=order,
+                part=number + i + 1,
+                guest=guest,
+                currency=order.currency,
+                total_ht=sum((share["total_ht"] for _, share in mine), ZERO),
+                total=sum((share["total"] for _, share in mine), ZERO),
+                created_by_id=actor.user_id,
+            )
+            for position, (row, share) in enumerate(mine, start=1):
+                BillLine.objects.create(
+                    bill=bill,
+                    line=row["line"],
+                    position=position,
+                    label=row["label"],
+                    unit_ht=row["unit_ht"],
+                    **share,
+                )
+        return orders.changed(order)
+
+
+# Encaissement (6.4).
+
+
+def _own_session(order, user_id):
+    """La recette appartient à qui encaisse : sa session, sur une caisse du lieu (RG-SRV-01)."""
+    session = cash.current(order.establishment_id, user_id)
+    attached = order.outlet.register_links.values_list("register_id", flat=True)
+    if session is None or session.register_id not in attached:
+        raise Refused(
+            f"Ouvrez votre caisse pour {order.outlet.name}, ou demandez à la personne qui "
+            "encaisse.",
+            code="CAISSE_FERMEE",
+        )
+    return session
+
+
+def _locked_bill(bill_id, actor) -> Bill:
+    """La commande d'abord, comme partout ; elle peut être fermée."""
+    order_id = Bill.objects.values_list("order_id", flat=True).get(pk=bill_id)
+    order = Order.objects.select_for_update().get(pk=order_id)
+    orders._allow(order, actor)
+    bill = Bill.objects.select_for_update().get(pk=bill_id)
+    bill.order = order
+    return bill
+
+
+def methods(order) -> list[dict]:
+    """Moyens utilisables ici, avec le taux vers la devise de la commande."""
+    rows = PaymentMethod.objects.filter(
+        establishment_id=order.establishment_id, active=True, needs_validation=False
+    ).order_by("kind", "name")
+    result = []
+    for method in rows:
+        try:
+            rate = money.rate(method.currency, order.currency)
+        except Refused:
+            continue  # Aucun taux saisi : ce moyen ne sert pas encore.
+        result.append({"method": method, "rate": rate})
+    return result
+
+
+def collection(bill_id, actor) -> dict:
+    """De quoi encaisser : moyens, dû dans chaque devise, caisse de la personne."""
+    bill = bills().get(pk=bill_id)
+    orders._allow(bill.order, actor)
+    try:
+        session = _own_session(bill.order, actor.user_id)
+    except Refused:
+        session = None
+    return {
+        "methods": [
+            {
+                "id": row["method"].pk,
+                "name": row["method"].name,
+                "kind": row["method"].kind,
+                "currency": row["method"].currency,
+                "rate": row["rate"],
+                "due": money.quantize(bill.total / row["rate"], row["method"].currency),
+                "decimals": money.currency(row["method"].currency).decimals,
+                "needs_reference": row["method"].kind in WITH_REFERENCE,
+                "needs_comment": row["method"].comment_required,
+            }
+            for row in methods(bill.order)
+        ],
+        "register_name": session.register.name if session else None,
+        "change_currencies": session.register.currencies if session else [],
+    }
+
+
+def find_customers(query) -> list[dict]:
+    """Client à facturer. Le client de passage n'est le nom de personne."""
+    rows = customers.search(query).filter(walk_in_establishment=None)
+    return [
+        {
+            "id": customer.pk,
+            "name": customer.display_name,
+            "number": customer.number,
+            "on_account": customers.credit_limit(customer) is not None,
+        }
+        for customer in rows.order_by("search_text")[:20]
+    ]
+
+
+def _pay(bill, invoice, customer_id, position, row) -> None:
+    method = PaymentMethod.objects.filter(
+        pk=row["method_id"], establishment_id=bill.establishment_id, active=True
+    ).first()
+    if method is None:
+        raise Refused("Moyen de paiement inconnu ou inactif.", code="MOYEN_INCONNU")
+    reference = (row.get("reference") or "").strip()
+    if method.kind in WITH_REFERENCE and not reference:
+        raise Refused(
+            f"{method.name} : saisissez la référence du paiement.", code="REFERENCE_OBLIGATOIRE"
+        )
+    if payments.balance_due(invoice) <= 0:
+        raise Refused("Cette part est déjà couverte.", code="MONTANT_TROP_ELEVE")
+    amount = row.get("amount")
+    if amount is None:  # Tout ce qui reste, arrondi dans la devise du moyen.
+        amount = payments.to_settle(invoice, method.currency)
+    payment, _ = payments.record(
+        establishment_id=bill.establishment_id,
+        customer_id=customer_id,
+        method_id=method.pk,
+        amount=amount,
+        idempotency_key=f"{ORIGIN}:{bill.pk}:{position}",
+        reference=reference,
+        details=row.get("details"),
+        comment=row.get("comment") or "",
+        origin_type=ORIGIN,
+        origin_id=bill.pk,
+        allocations=[{"invoice_id": invoice.pk, "amount": None}],
+        tendered=row.get("tendered"),
+        change_currency=row.get("change_currency") or None,
+    )
+    if payments.available(payment) > 0:
+        raise Refused(
+            f"{method.name} : le montant dépasse ce qui reste à payer.", code="MONTANT_TROP_ELEVE"
+        )
+    invoice.refresh_from_db()
+
+
+def _leave_due(bill, customer, rest, reason, actor) -> None:
+    """Le reste n'est pas payé : compte société dans son plafond, ou décision d'un responsable."""
+    if reason:
+        if not actor.may_refund:
+            raise PermissionRefused("Seul un responsable clôt une addition non payée.")
+        return
+    # Verrouillée : deux additions au même moment ne dépassent pas ensemble le plafond.
+    customer = Customer.objects.select_for_update().get(pk=customer.pk)
+    state = credit.situation(customer)
+    if state is None:
+        raise Refused("Ce client n'a pas de compte à crédit.", code="COMPTE_CREDIT_ABSENT")
+    # La facture vient d'être émise : son reste à payer est déjà dans l'encours.
+    if state["exceeded"]:
+        raise Refused(
+            f"Plafond de crédit atteint pour {customer.display_name} : il reste "
+            f"{max(state['available'] + _in(state['currency'], rest, bill), ZERO)} "
+            f"{state['currency']}.",
+            code="PLAFOND_ATTEINT",
+        )
+
+
+def _in(currency, amount, bill) -> Decimal:
+    if currency == bill.currency:
+        return money.quantize(amount, currency)
+    return money.convert(amount, bill.currency, currency)["amount"]
+
+
+def _invoice(bill, customer) -> Invoice:
+    draft = invoices.create_from_lines(
+        establishment_id=bill.establishment_id,
+        customer_id=customer.pk,
+        currency=bill.currency,
+        lines=[
+            {
+                "label": line.label[:200],
+                "quantity": line.quantity,
+                "unit_price": line.unit_ht,
+                "family": line.line.sales_family,
+                "total_ht": line.total_ht,
+                "total": line.total,
+                "taxes": line.taxes,
+            }
+            for line in bill.lines.select_related("line").order_by("position")
+        ],
+        origin_type=ORIGIN,
+        origin_id=bill.pk,
+    )
+    return invoices.issue(draft.pk, held=None)
+
+
+def settle(
+    bill_id,
+    *,
+    actor,
+    key,
+    payments_=(),
+    customer_id=None,
+    on_account=False,
+    reason="",
+    approver_id=None,
+) -> Bill:
+    """Règle une part. Le même envoi reçu deux fois ne règle qu'une fois (RG-ADD-07)."""
+    from . import preparation
+
+    if not key:
+        raise Refused("En-tête Idempotency-Key obligatoire.", code="CLE_OBLIGATOIRE")
+    reason = (reason or "").strip()
+    with transaction.atomic():
+        bill = _locked_bill(bill_id, actor)
+        order = bill.order
+        if bill.status == Status.SETTLED:
+            if bill.idempotency_key == key:
+                return bills().get(pk=bill.pk)
+            raise Refused("Cette part est déjà réglée.", code="ADDITION_DEJA_REGLEE")
+        if bill.status == Status.CANCELLED:
+            raise VersionConflict  # La commande a changé : l'écran relit la nouvelle addition.
+        _unsent(order)
+        session = _own_session(order, actor.user_id)
+        invoice = customer = None
+        rest = ZERO
+        if bill.total == 0:
+            # Rien à facturer : un motif et l'accord d'un responsable (14.3).
+            if payments_:
+                raise Refused("Cette part est à zéro.", code="MONTANT_TROP_ELEVE")
+            if not reason:
+                raise Refused("Indiquez pourquoi rien n'est à payer.", code="MOTIF_OBLIGATOIRE")
+            if not actor.may_cancel and approver_id is None:
+                raise preparation.ApprovalRequired(
+                    "L'accord d'un responsable est nécessaire pour une addition à zéro."
+                )
+        else:
+            walk_in = customers.walk_in(bill.establishment_id)
+            customer = customers.resolve(customer_id) if customer_id else walk_in
+            invoice = _invoice(bill, customer)
+            for position, row in enumerate(payments_, start=1):
+                _pay(bill, invoice, customer.pk, position, row)
+            rest = payments.balance_due(invoice)
+            if rest > 0:
+                if not on_account and not reason:
+                    raise Refused(f"Il reste {rest} {bill.currency} à payer.", code="RESTE_A_PAYER")
+                _leave_due(bill, customer, rest, reason, actor)
+        bill.status = Status.SETTLED
+        bill.invoice = invoice
+        bill.customer = customer
+        bill.session = session
+        bill.business_date = today(bill.establishment_id)
+        bill.settled_by_id = actor.user_id
+        bill.settled_at = timezone.now()
+        bill.left_due = rest > 0
+        bill.reason = reason if rest > 0 or bill.total == 0 else ""
+        bill.idempotency_key = key
+        bill.save()
+        audit.record(
+            "bill.settle",
+            bill,
+            after={
+                "order": order.number,
+                "total": str(bill.total),
+                "currency": bill.currency,
+                "invoice": invoice.number if invoice else None,
+                "left_due": str(rest),
+                "reason": bill.reason,
+                "approved_by": str(approver_id) if approver_id else None,
+            },
+        )
+        domain_events.publish("bill.settled", _payload(bill), producer="pos")
+        if not _rest(order):
+            if pays_first(order):
+                preparation.send_paid(order, actor)
+            close_if_settled(order)
+        orders.changed(order)
+        return bills().get(pk=bill.pk)
+
+
+def _payload(bill) -> dict:
+    return {
+        "bill_id": str(bill.pk),
+        "order_id": str(bill.order_id),
+        "invoice_id": str(bill.invoice_id) if bill.invoice_id else None,
+        "establishment_id": str(bill.establishment_id),
+        "currency": bill.currency,
+        "total": str(bill.total),
+        "items": [
+            {
+                "menu_item_id": str(row.line.item_id),
+                "order_line_id": str(row.line_id),
+                "quantity": str(row.quantity),
+                "total_ht": str(row.total_ht),
+            }
+            for row in bill.lines.select_related("line").order_by("position")
+        ],
+    }
+
+
+def close_if_settled(order) -> None:
+    """Toutes les parts réglées : la commande se clôt et la table se libère. À enregistrer après."""
+    if _rest(order) or not order.bills.filter(status=Status.SETTLED).exists():
+        return
+    order.status, order.closed_at = Order.Status.CLOSED, timezone.now()
+    audit.record("order.close", order, after={"number": order.number})
+    domain_events.publish(
+        "order.closed",
+        {"order_id": str(order.pk), "establishment_id": str(order.establishment_id)},
+        producer="pos",
+    )
+
+
+# Après l'encaissement (6.5 et 6.7).
+
+
+def _settled(bill_id, actor) -> Bill:
+    bill = _locked_bill(bill_id, actor)
+    if bill.status != Status.SETTLED or bill.invoice_id is None:
+        raise Refused("Cette addition n'a pas de facture.", code="ADDITION_NON_REGLEE")
+    return bill
+
+
+def reissue(bill_id, *, actor, customer_id) -> Bill:
+    """Facture demandée après coup : avoir total, puis facture au nom du client (6.5)."""
+    with transaction.atomic():
+        bill = _settled(bill_id, actor)
+        customer = customers.resolve(customer_id)
+        before = bill.invoice.number
+        bill.invoice = invoices.reissue(
+            bill.invoice_id,
+            customer_id=customer.pk,
+            reason=f"Facture établie au nom de {customer.display_name}",
+        )
+        bill.customer, bill.ticket_printed_at = customer, None
+        bill.save(update_fields=["invoice", "customer", "ticket_printed_at"])
+        audit.record(
+            "bill.reissue_invoice",
+            bill,
+            before={"invoice": before},
+            after={"invoice": bill.invoice.number, "customer": customer.number},
+        )
+        events.emit("order.changed")
+        return bills().get(pk=bill.pk)
+
+
+def refund(
+    bill_id, *, actor, key, reason, lines=None, give_back=True, restock=False
+) -> tuple[BillRefund, bool]:
+    """Avoir sur les lignes choisies, puis argent rendu par le moyen d'origine (RG-ADD-08).
+
+    `lines` : [{"line_id": ligne d'addition, "quantity"}] ; sans liste, tout ce qui reste.
+    Renvoie aussi si un second responsable doit encore approuver la sortie d'argent.
+    """
+    if not key:
+        raise Refused("En-tête Idempotency-Key obligatoire.", code="CLE_OBLIGATOIRE")
+    with transaction.atomic():
+        bill = _settled(bill_id, actor)
+        existing = BillRefund.objects.filter(idempotency_key=key).first()
+        if existing:
+            if existing.bill_id != bill.pk:
+                raise Refused("Demande déjà reçue pour une autre addition.", code="DOUBLON")
+            return existing, _awaiting(existing)
+        chosen = None
+        if lines is not None:
+            billed = {str(row.pk): row for row in bill.lines.all()}
+            invoiced = dict(bill.invoice.lines.values_list("position", "pk"))
+            chosen = []
+            for row in lines:
+                source = billed.get(str(row["line_id"]))
+                if source is None:
+                    raise Refused("Ligne inconnue sur cette addition.", code="LIGNE_INCONNUE")
+                chosen.append(
+                    {"line_id": invoiced[source.position], "quantity": row.get("quantity")}
+                )
+        note = invoices.credit(bill.invoice_id, reason=reason, lines=chosen)
+        released = payments.released_by(note)
+        if released and not give_back:
+            owner = bill.invoice.customer
+            if owner.walk_in_establishment_id or any(
+                row.payment.customer_id != owner.pk for row in released
+            ):
+                raise Refused(
+                    "Un crédit se garde seulement pour un client nommé avant le paiement : "
+                    "rendez l'argent.",
+                    code="CREDIT_IMPOSSIBLE",
+                )
+        done = BillRefund.objects.create(
+            bill=bill,
+            credit_note=note,
+            reason=note.reason,
+            given_back=give_back and bool(released),
+            restock=restock,
+            created_by_id=actor.user_id,
+            idempotency_key=key,
+        )
+        if give_back:
+            for row in released:
+                payments.refund(
+                    row.payment_id,
+                    amount=-row.amount,
+                    reason=note.reason,
+                    idempotency_key=f"{done.pk}:{row.pk}",
+                    user_id=actor.user_id,
+                )
+        audit.record(
+            "bill.refund",
+            bill,
+            after={
+                "credit_note": note.number,
+                "total": str(note.total),
+                "reason": note.reason,
+                "given_back": done.given_back,
+                "restock": restock,
+            },
+        )
+        numbers = {row.position: row for row in bill.lines.select_related("line")}
+        positions = {row.pk: row.position for row in bill.invoice.lines.all()}
+        domain_events.publish(
+            "bill.refunded",
+            {
+                "bill_id": str(bill.pk),
+                "credit_note_id": str(note.pk),
+                "establishment_id": str(bill.establishment_id),
+                "restock": restock,
+                "items": [
+                    {
+                        "menu_item_id": str(numbers[positions[row.original_line_id]].line.item_id),
+                        "quantity": str(row.quantity),
+                        "total_ht": str(row.total_ht),
+                    }
+                    for row in note.lines.order_by("position")
+                ],
+            },
+            producer="pos",
+        )
+        events.emit("order.changed")
+        return done, _awaiting(done)
+
+
+def _awaiting(done) -> bool:
+    keys = [f"{done.pk}:{row.pk}" for row in payments.released_by(done.credit_note)]
+    return ApprovalRequest.objects.filter(
+        details__idempotency_key__in=keys, status=ApprovalRequest.Status.PENDING
+    ).exists()
+
+
+# Lecture et documents.
+
+
+def search(establishment_id, actor, *, query="", day=None):
+    """E100 : additions réglées, les plus récentes d'abord."""
+    rows = bills().filter(establishment_id=establishment_id, status=Status.SETTLED)
+    if not actor.sees_all:
+        rows = rows.filter(Q(order__server_id=actor.user_id) | Q(settled_by_id=actor.user_id))
+    query = (query or "").strip()
+    if query:
+        found = Q(invoice__number__icontains=query)
+        found |= Q(customer__in=customers.search(query, include_archived=True))
+        if query.isdigit():
+            found |= Q(order__number=int(query))
+        rows = rows.filter(found)
+    if day:
+        rows = rows.filter(business_date=day)
+    return rows.prefetch_related("lines", "refunds__credit_note").order_by("-settled_at")[:100]
+
+
+def readable(bill_id, actor) -> Bill:
+    bill = bills().prefetch_related("lines", "refunds__credit_note").get(pk=bill_id)
+    if bill.settled_by_id != actor.user_id:
+        orders._allow(bill.order, actor)
+    return bill
+
+
+def money_in(bill) -> list[dict]:
+    """Paiements de la facture en vigueur, avec la monnaie rendue."""
+    if bill.invoice_id is None:
+        return []
+    rows = {}
+    for row in bill.invoice.allocations.select_related("payment__method").order_by("created_at"):
+        if row.release_of_id is None:
+            rows.setdefault(row.payment_id, row.payment)
+    return [_paid(payment) for payment in rows.values()]
+
+
+def _paid(payment: Payment) -> dict:
+    change = payment.details.get("change")
+    return {
+        "method_name": payment.method.name,
+        "kind": payment.method.kind,
+        "amount": payment.amount,
+        "currency": payment.currency,
+        "reference": payment.reference,
+        "tendered": payment.details.get("tendered"),
+        "change": change if change and Decimal(change) else None,
+        "change_currency": payment.details.get("change_currency") or "",
+    }
+
+
+def credited(bill) -> dict:
+    """Quantité déjà créditée de chaque ligne de l'addition, par position."""
+    if bill.invoice_id is None:
+        return {}
+    result = {}
+    for refund_ in bill.refunds.all():
+        if refund_.credit_note.original_invoice_id != bill.invoice_id:
+            continue
+        for row in refund_.credit_note.lines.select_related("original_line"):
+            position = row.original_line.position
+            result[position] = result.get(position, ZERO) + row.quantity
+    return result
+
+
+def note(bill_id, actor) -> tuple[bytes, str]:
+    """Document provisoire, sans numéro officiel (6.1)."""
+    from .. import pdf
+
+    bill = readable(bill_id, actor)
+    if bill.status != Status.OPEN:
+        raise VersionConflict
+    parts = of(bill.order)
+    rank = next(row.rank for row in parts if row.pk == bill.pk)
+    return pdf.render_note(bill, rank, len(parts)), f"Note-{bill.order.number}.pdf"
+
+
+def ticket(bill_id, actor) -> tuple[bytes, str]:
+    """Présentation courte de la facture ; à partir de la deuxième, DUPLICATA (6.5)."""
+    from .. import pdf
+
+    readable(bill_id, actor)
+    with transaction.atomic():
+        bill = Bill.objects.select_for_update().get(pk=bill_id)
+        if bill.status != Status.SETTLED or bill.invoice_id is None:
+            raise Refused("Cette addition n'a pas de facture.", code="ADDITION_NON_REGLEE")
+        copy = bill.ticket_printed_at is not None
+        if copy:
+            audit.record("bill.duplicate", bill, after={"invoice": bill.invoice.number})
+        else:
+            bill.ticket_printed_at = timezone.now()
+            bill.save(update_fields=["ticket_printed_at"])
+        content = pdf.render_ticket(bill, money_in(bill), duplicate=copy)
+        return content, f"{bill.invoice.number}-ticket.pdf"
+
+
+def send_invoice(bill_id, *, actor, email="") -> BillSending:
+    """Facture du Socle par e-mail, suivie et rejouée en cas de panne."""
+    readable(bill_id, actor)
+    with transaction.atomic():
+        bill = _settled(bill_id, orders.Actor(user_id=actor.user_id, sees_all=True))
+        recipient = (email or "").strip() or customers.email_of(bill.customer)
+        if not recipient:
+            raise Refused("Saisissez l'adresse e-mail du client.", code="EMAIL_OBLIGATOIRE")
+        sending = BillSending(bill=bill, invoice=bill.invoice)
+        outgoing.queue(sending, recipient)
+        sending.save()
+        audit.record("bill.send", sending, after={"invoice": bill.invoice.number})
+        organisation_id = str(current().organisation_id)
+
+        def later():
+            from ..tasks import deliver_invoices
+
+            deliver_invoices.delay(organisation_id=organisation_id)
+
+        transaction.on_commit(later)
+    return sending
+
+
+def _compose(sending):
+    invoice = invoices.render_pdf(sending.invoice_id)
+    lang, name = invoice.language, invoice.establishment.name
+    subject = languages.say(lang, f"{name} : facture", f"{name}: invoice")
+    body = languages.say(
+        lang,
+        f"Bonjour,\n\nVeuillez trouver ci-joint votre facture {invoice.number}.\n\n{name}\n",
+        f"Dear customer,\n\nPlease find attached your invoice {invoice.number}.\n\n{name}\n",
+    )
+    attachment = (f"{invoice.number}.pdf", files.read(invoice.pdf), "application/pdf")
+    return f"{subject} {invoice.number}", body, [attachment]
+
+
+def _delivered(sending) -> None:
+    audit.record("bill.send_result", sending, after={"status": sending.status})
+    events.emit("order.changed")
+
+
+def deliver() -> int:
+    return outgoing.deliver(BillSending, _compose, _delivered)

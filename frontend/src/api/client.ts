@@ -32,6 +32,11 @@ type Extension = {
 const extensions: Extension[] = []
 export const extendRequests = (extension: Extension) => { extensions.push(extension) }
 
+/** En-têtes ajoutés par les modules à cette route. */
+export function moduleHeaders(path: string, organisationId: string, establishmentId: string): Record<string, string> {
+  return Object.assign({}, ...extensions.filter((e) => path.startsWith(e.prefix)).map((e) => e.headers(organisationId, establishmentId)))
+}
+
 const csrfToken = () => /(?:^|; )csrftoken=([^;]+)/.exec(document.cookie)?.[1] ?? ''
 
 export async function request<T>(
@@ -54,7 +59,7 @@ export async function request<T>(
   const extended = extensions.filter((e) => path.startsWith(e.prefix))
   const headers: Record<string, string> = {}
   // Lus avant toute attente : la requête part au nom de qui l'a demandée.
-  if (organisationId && establishmentId) extended.forEach((e) => Object.assign(headers, e.headers(organisationId, establishmentId)))
+  if (organisationId && establishmentId) Object.assign(headers, moduleHeaders(path, organisationId, establishmentId))
   Object.assign(headers, extraHeaders)
   if (organisationId) headers['X-Organisation-Id'] = organisationId
   if (establishmentId) headers['X-Establishment-Id'] = establishmentId

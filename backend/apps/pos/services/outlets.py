@@ -10,7 +10,7 @@ from ..models import Order, Outlet, OutletRegister, Terminal
 from . import common
 from .clock import minutes
 
-FIELDS = {"name", "kind", "services"}
+FIELDS = {"name", "kind", "services", "pay_first"}
 DAY = 24 * 60
 
 
@@ -60,7 +60,9 @@ def _duplicate(code):
     return f"Le point de vente {code} existe déjà."
 
 
-def create(*, establishment_id, code, name, kind, services=None, register_ids=()) -> Outlet:
+def create(
+    *, establishment_id, code, name, kind, services=None, register_ids=(), pay_first=False
+) -> Outlet:
     with transaction.atomic():
         outlet = Outlet(
             establishment_id=establishment_id,
@@ -68,6 +70,7 @@ def create(*, establishment_id, code, name, kind, services=None, register_ids=()
             name=name.strip(),
             kind=kind,
             services=_services(services),
+            pay_first=pay_first,
         )
         common.save(outlet, _duplicate(outlet.code))
         _set_registers(outlet, register_ids)

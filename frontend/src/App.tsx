@@ -30,6 +30,7 @@ import { RoomPage, RoomsPage } from '@/features/pms/RoomsPages'
 import { TariffsPage } from '@/features/pms/TariffsPage'
 import { RoomTypesPage } from '@/features/pms/RoomTypesPage'
 import { AvailabilityPage as SoldOutPage } from '@/features/pos/AvailabilityPage'
+import { BillsPage } from '@/features/pos/BillsPage'
 import { FloorPage } from '@/features/pos/FloorPage'
 import { MenuPage } from '@/features/pos/MenuPage'
 import { OrderPage } from '@/features/pos/OrderPage'
@@ -137,6 +138,7 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/chambres/:id', RoomPage],
   ['/salle', FloorPage],
   ['/salle/:id', OrderPage],
+  ['/additions', BillsPage],
   ['/preparation', PreparationPage],
   ['/carte', MenuPage],
   ['/articles-epuises', SoldOutPage],

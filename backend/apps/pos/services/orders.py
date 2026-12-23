@@ -16,6 +16,8 @@ from apps.socle.models import CashSession
 from apps.socle.services import money, taxes
 
 from ..models import (
+    Bill,
+    BillLine,
     Option,
     OptionGroup,
     Order,
@@ -34,6 +36,7 @@ Status, Mode = Order.Status, Order.Mode
 MAX_QUANTITY = 999
 POPULAR_DAYS = 30
 POPULAR_COUNT = 12
+ZERO = Decimal(0)
 REASONS = {
     "archive": "n'est plus à la carte",
     "sans_prix": "n'a pas de prix",
@@ -50,6 +53,7 @@ class Actor:
     sees_all: bool = False
     may_price: bool = False
     may_cancel: bool = False  # Une ligne envoyée, sans l'accord d'un autre.
+    may_refund: bool = False  # Un responsable : rembourser, laisser partir sans payer (6.6).
 
 
 def orders():
@@ -94,6 +98,18 @@ def changed(order) -> Order:
     order.save()
     events.emit("order.changed")
     return orders().get(pk=order.pk)
+
+
+def amended(order) -> Order:
+    """Ce qui est à payer a changé : la note déjà demandée ne vaut plus rien (6.1)."""
+    order.bills.filter(status=Bill.Status.OPEN).update(status=Bill.Status.CANCELLED)
+    return changed(order)
+
+
+def settled_quantities(order) -> dict:
+    """Quantité de chaque ligne déjà réglée : elle ne se corrige ni ne s'annule plus (RG-ADD-01)."""
+    rows = BillLine.objects.filter(bill__order=order, bill__status=Bill.Status.SETTLED)
+    return dict(rows.values_list("line_id").annotate(n=Sum("quantity")))
 
 
 # Caisse du point de vente (RG-CMD-01, décision C8).
@@ -298,6 +314,7 @@ def _taxes(order, family) -> list[dict]:
             "mode": tax.mode,
             "rate": str(rate.value),
             "currency": rate.currency,
+            "compound": tax.compound,
         }
         for tax, rate in found
     ]
@@ -414,7 +431,7 @@ def add_line(
                 after={"item": item.name, "price": str(values["unit_price"])},
             )
         OrderOperation.objects.create(order=order, operation_id=operation_id)
-        return changed(order)
+        return amended(order)
 
 
 LINE_FIELDS = {"quantity", "guest", "course", "note", "allergy"}
@@ -432,6 +449,8 @@ def _entered(line_id, actor, expected_version):
             "Cette ligne est déjà envoyée : annulez-la et ajoutez-en une autre.",
             code="LIGNE_DEJA_ENVOYEE",
         )
+    if line.pk in settled_quantities(order):
+        raise Refused("Cette ligne est déjà réglée.", code="LIGNE_REGLEE")
     return order, line
 
 
@@ -455,15 +474,20 @@ def update_line(line_id, *, actor, expected_version, option_ids=None, **changes)
         line.save()
         if option_ids is not None:
             _set_options(line, _chosen(item, option_ids))
-        return changed(order)
+        return amended(order)
 
 
 def remove_line(line_id, *, actor, expected_version) -> Order:
     """Avant l'envoi, la ligne disparaît sans trace en cuisine (4.5)."""
     with transaction.atomic():
         order, line = _entered(line_id, actor, expected_version)
-        line.delete()
-        return changed(order)
+        if line.bill_lines.exists():
+            # Une ancienne note la cite : la ligne reste, annulée et sans montant.
+            line.cancelled_quantity, line.status = line.quantity, OrderLine.Status.CANCELLED
+            line.save(update_fields=["cancelled_quantity", "status"])
+        else:
+            line.delete()
+        return amended(order)
 
 
 def close_cancelled(order, reason) -> None:
@@ -485,6 +509,11 @@ def cancel(
 
     with transaction.atomic():
         order = locked(order_id, actor, expected_version)
+        if order.bills.filter(status=Bill.Status.SETTLED).exists():
+            raise Refused(  # RG-CMD-04.
+                "Une part de cette commande est déjà réglée : passez par un remboursement.",
+                code="COMMANDE_PARTIELLEMENT_REGLEE",
+            )
         reason = reason.strip()
         if not reason and order.lines.exists():
             raise Refused("Indiquez pourquoi cette commande est annulée.", code="MOTIF_OBLIGATOIRE")
@@ -492,51 +521,60 @@ def cancel(
             order, actor=actor, reason=reason, prepared=prepared, approver_id=approver_id
         )
         close_cancelled(order, reason)
-        return changed(order)
+        return amended(order)
 
 
 # Lecture.
 
 
-def summary(order) -> dict:
-    """Lignes et total à payer. Prix hors taxes : la taxe s'ajoute, calculée par le Socle."""
-    rows, lines = [], order.lines.prefetch_related("options")
-    for line in lines.prefetch_related("cancellations").order_by("created_at", "id"):
+def priced(order) -> list[dict]:
+    """Lignes de la commande avec leurs montants, calculés par le Socle.
+
+    Chacun garde les taxes et les taux copiés à la saisie. Prix taxes comprises : elles en sont
+    extraites, même celles que le pays ajoute d'habitude au hors-taxe (décision 0046).
+    """
+    result = []
+    lines = order.lines.prefetch_related("options", "cancellations")
+    for line in lines.order_by("created_at", "id"):
         options = sorted(line.options.all(), key=lambda o: o.position)
-        unit = line.unit_price + sum((o.price for o in options), Decimal(0))
-        rows.append((line, options, unit))
+        unit = line.unit_price + sum((o.price for o in options), ZERO)
+        row = {"line": line, "options": options, "unit": unit, "taxes": []}
+        row |= {"total_ht": ZERO, "total": ZERO}
+        if line.active_quantity and unit:
+            detail = taxes.calculate(
+                [taxes.Line(line.active_quantity, unit, line.sales_family, taxes=line.taxes)],
+                establishment_id=order.establishment_id,
+                currency=order.currency,
+                on_date=order.business_date,
+                prices_include_tax=order.prices_include_tax,
+            )["lines"][0]
+            row |= {key: detail[key] for key in ("total_ht", "total", "taxes")}
+        result.append(row)
+    return result
+
+
+def summary(order) -> dict:
+    """Lignes et total à payer. Prix hors taxes : la taxe s'ajoute au sous-total."""
+    rows = priced(order)
+    zero = money.quantize(0, order.currency)
+    total = sum((row["total"] for row in rows), zero)
     totals = {"subtotal": None, "tax": None}
-    amounts = [money.quantize(u * line.active_quantity, order.currency) for line, _, u in rows]
-    total = money.quantize(sum(amounts, Decimal(0)), order.currency)
     if not order.prices_include_tax:
-        detail = taxes.calculate(
-            [
-                taxes.Line(quantity=line.active_quantity, unit_price=unit, family=line.sales_family)
-                for line, _, unit in rows
-                if line.active_quantity
-            ],
-            establishment_id=order.establishment_id,
-            currency=order.currency,
-            on_date=order.business_date,
-        )
-        zero = money.quantize(0, order.currency)
-        totals = {"subtotal": detail["total_ht"] or zero, "tax": detail["total_tax"] or zero}
-        total = detail["total"] or zero
+        subtotal = sum((row["total_ht"] for row in rows), zero)
+        totals = {"subtotal": subtotal, "tax": total - subtotal}
     people = [order.server_id]
-    for line, _, _ in rows:
-        people.append(line.created_by_id)
-        for row in line.cancellations.all():
-            people += [row.requested_by_id, row.approved_by_id]
+    for row in rows:
+        people.append(row["line"].created_by_id)
+        for cancelled in row["line"].cancellations.all():
+            people += [cancelled.requested_by_id, cancelled.approved_by_id]
     return {
         "lines": [
             {
-                "line": line,
-                "by": line.created_by_id,
-                "options": options,
-                "unit": unit,
-                "amount": amount,
+                **row,
+                "by": row["line"].created_by_id,
+                "amount": money.quantize(row["unit"] * row["line"].active_quantity, order.currency),
             }
-            for (line, options, unit), amount in zip(rows, amounts, strict=True)
+            for row in rows
         ],
         "names": names(people),
         "total": total,
@@ -590,10 +628,11 @@ def open_in(outlet):
         order=OuterRef("pk"), status=PreparationTicket.Status.READY
     )
     unsent = OrderLine.objects.filter(order=OuterRef("pk"), status=OrderLine.Status.ENTERED)
+    asked = Bill.objects.filter(order=OuterRef("pk"), status=Bill.Status.OPEN)
     return (
         orders()
         .filter(outlet=outlet, status=Status.OPEN)
-        .annotate(ready=Exists(ready), unsent=Exists(unsent))
+        .annotate(ready=Exists(ready), unsent=Exists(unsent), billed=Exists(asked))
         .order_by("opened_at")
     )
 

@@ -1,4 +1,4 @@
-import { ApiError, request } from '@/api/client'
+import { ApiError, moduleHeaders, request } from '@/api/client'
 
 type Context = { organisationId: string; establishmentId: string | null }
 
@@ -7,7 +7,10 @@ async function fetchFile(path: string, context: Context, body?: unknown) {
   const csrf = /(?:^|; )csrftoken=([^;]+)/.exec(document.cookie)?.[1] ?? ''
   if (body !== undefined && !csrf) await request('auth/csrf')
   const headers: Record<string, string> = { 'X-Organisation-Id': context.organisationId }
-  if (context.establishmentId) headers['X-Establishment-Id'] = context.establishmentId
+  if (context.establishmentId) {
+    headers['X-Establishment-Id'] = context.establishmentId
+    Object.assign(headers, moduleHeaders(path, context.organisationId, context.establishmentId))
+  }
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json'
     headers['X-CSRFToken'] = /(?:^|; )csrftoken=([^;]+)/.exec(document.cookie)?.[1] ?? ''

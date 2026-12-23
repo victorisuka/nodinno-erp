@@ -57,9 +57,12 @@ MANIFEST = Manifest(
         *declare(POS, ESTABLISHMENT, "order", "view_all set_price", ("set_price",)),
         # Lot V-L3 : écran de préparation.
         *declare(POS, ESTABLISHMENT, "preparation", "execute"),
+        # Lot V-L4 : additions, encaissement et remboursement (section 6).
+        *declare(POS, ESTABLISHMENT, "bill", "view create settle refund", ("refund",)),
     ),
     menus=(
         Menu("menu.pos.floor", "/salle", "order.view", 10),
+        Menu("menu.pos.bills", "/additions", "bill.view", 12),
         Menu("menu.pos.preparation", "/preparation", "preparation.execute", 15),
         Menu("menu.pos.menu", "/carte", "menu_item.view", 20),
         Menu("menu.pos.availability", "/articles-epuises", "menu_item.set_availability", 21),

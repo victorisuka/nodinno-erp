@@ -2,10 +2,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/api/client'
 import { Button, Field } from '@/components/ui'
-import { Select } from '@/features/admin/shared'
 import { useOrderAction, type Line, type Order } from './orders'
-import { PinPad } from './PinPad'
-import { useServer, useServers } from './server'
+import { Approval } from './Approval'
+import { useServer } from './server'
 import { ErrorMessage } from './shared'
 import { Sheet } from './Sheet'
 
@@ -18,7 +17,6 @@ const REASONS = ['mistake', 'changed', 'late', 'missing']
 export function CancelSheet({ order, line, onClose, onDone }: { order: Order; line?: Line; onClose: () => void; onDone: () => void }) {
   const { t } = useTranslation()
   const server = useServer((state) => state.server)
-  const servers = useServers()
   const left = line ? line.quantity - line.cancelled_quantity : 0
   const concerned = line ? [line] : order.lines.filter((l) => !['saisie', 'annulee'].includes(l.status))
   const sent = concerned.length > 0
@@ -27,21 +25,19 @@ export function CancelSheet({ order, line, onClose, onDone }: { order: Order; li
   const [quantity, setQuantity] = useState(left)
   const [reason, setReason] = useState('')
   const [prepared, setPrepared] = useState(false)
-  const [approver, setApprover] = useState('')
-  const cancel = useOrderAction<string | undefined>((pin) => ({
+  const cancel = useOrderAction<{ pin_id: string; pin: string } | undefined>((approval) => ({
     path: line ? `pos/order-lines/${line.id}/cancel` : `pos/orders/${order.id}/cancel`,
     body: {
       version: order.version, reason, prepared,
       ...(line ? { quantity } : {}),
-      ...(pin ? { approval: { pin_id: approver, pin } } : {}),
+      ...(approval ? { approval } : {}),
     },
   }), onDone)
   const [refused, setRefused] = useState(false)
-  const run = (pin?: string) => cancel.mutate(pin, {
+  const run = (approval?: { pin_id: string; pin: string }) => cancel.mutate(approval, {
     onError: (error) => { if (error instanceof ApiError && error.code === 'ACCORD_REQUIS') setRefused(true) },
   })
   const needsApproval = sent && (refused || (!!server && !server.cancels_alone))
-  const people = (servers.data?.servers ?? []).filter((p) => p.approves)
   const ready = !order.lines.length || !!reason.trim()
   const shownError = refused && cancel.error instanceof ApiError && cancel.error.code === 'ACCORD_REQUIS' ? null : cancel.error
   return (
@@ -76,19 +72,7 @@ export function CancelSheet({ order, line, onClose, onDone }: { order: Order; li
         <ErrorMessage error={shownError} />
         {!needsApproval && <Button type="submit" variant="danger" className="min-h-12 w-full" disabled={cancel.isPending || !ready}>{t(line ? 'pos.voiding.confirm' : 'pos.order.cancel')}</Button>}
       </form>
-      {needsApproval && (
-        <section aria-label={t('pos.voiding.approval')} className="space-y-3 border-t border-neutral-200 pt-4">
-          <p>{t(people.length ? 'pos.voiding.approval' : 'pos.voiding.noApprover')}</p>
-          {people.length > 0 && (
-            <Select label={t('pos.voiding.approver')} value={approver} onChange={(e) => setApprover(e.target.value)}>
-              <option value="" disabled>{t('pos.chooseFamily')}</option>
-              {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </Select>
-          )}
-          {approver && ready && <PinPad label={t('pos.pin.codeOf', { name: people.find((p) => p.id === approver)?.name })} submit={t('pos.voiding.agree')} pending={cancel.isPending} onSubmit={run} />}
-          {approver && !ready && <p>{t('pos.voiding.reasonFirst')}</p>}
-        </section>
-      )}
+      {needsApproval && <Approval ready={ready} pending={cancel.isPending} onAgree={run} />}
     </Sheet>
   )
 }

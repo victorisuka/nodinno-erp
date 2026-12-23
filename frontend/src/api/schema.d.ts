@@ -3710,6 +3710,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/bills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        get: operations["pos_bills_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/bills/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        get: operations["pos_bills_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/bills/{id}/collection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Moyens de paiement et caisse de la personne, pour l'écran d'encaissement (E98). */
+        get: operations["pos_bills_collection_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/bills/{id}/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_bills_note_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/bills/{id}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_bills_refund_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/bills/{id}/reissue-invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Facture au nom du client demandée après le paiement (6.5). */
+        post: operations["pos_bills_reissue_invoice_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/bills/{id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_bills_send_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/bills/{id}/settle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_bills_settle_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/bills/{id}/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST et non GET : à partir de la deuxième impression, le ticket porte DUPLICATA. */
+        post: operations["pos_bills_ticket_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/categories": {
         parameters: {
             query?: never;
@@ -3782,6 +3935,23 @@ export interface paths {
         put?: never;
         /** @description Archivage ou réactivation, selon la route. */
         post: operations["pos_categories_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Clients à facturer, sans leur fiche : le terminal ne montre que le nom et le numéro. */
+        get: operations["pos_customers_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4066,6 +4236,23 @@ export interface paths {
         head?: never;
         /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
         patch: operations["pos_orders_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/pos/orders/{id}/bills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Demande l'addition, entière ou partagée (6.1 et 6.2). */
+        post: operations["pos_orders_bills_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/pos/orders/{id}/cancel": {
@@ -7684,6 +7871,148 @@ export interface components {
             count: number;
             size: string;
         };
+        Bill: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly order_id: string;
+            order_number: number;
+            outlet_name: string;
+            readonly table_number: string | null;
+            currency: string;
+            /** Format: decimal */
+            total: string;
+            status?: components["schemas"]["BillStatusEnum"];
+            readonly invoice_number: string | null;
+            readonly customer_name: string;
+            /** Format: date */
+            business_date?: string | null;
+            /** Format: date-time */
+            settled_at?: string | null;
+            left_due?: boolean;
+            reason?: string;
+            readonly lines: components["schemas"]["BillLine"][];
+            readonly payments: components["schemas"]["BillPayment"][];
+            refunds: components["schemas"]["BillRefund"][];
+        };
+        BillLine: {
+            /** Format: uuid */
+            readonly id: string;
+            label: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            total: string;
+            readonly credited: string;
+        };
+        BillPayment: {
+            method_name: string;
+            kind: components["schemas"]["PaymentMethodKindEnum"];
+            /** Format: decimal */
+            amount: string;
+            currency: string;
+            reference: string;
+            /** Format: decimal */
+            tendered: string | null;
+            /** Format: decimal */
+            change: string | null;
+            change_currency: string;
+        };
+        BillPaymentInput: {
+            /** Format: uuid */
+            method_id: string;
+            /** Format: decimal */
+            amount?: string | null;
+            reference?: string;
+            comment?: string;
+            details?: {
+                [key: string]: string;
+            };
+            /** Format: decimal */
+            tendered?: string | null;
+            change_currency?: string;
+        };
+        BillRefund: {
+            /** Format: uuid */
+            readonly id: string;
+            number: string;
+            /** Format: decimal */
+            total: string;
+            reason: string;
+            given_back: boolean;
+            restock?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        BillRefundInput: {
+            reason: string;
+            lines?: components["schemas"]["BillRefundLineInput"][];
+            /** @default true */
+            give_back: boolean;
+            /** @default false */
+            restock: boolean;
+        };
+        BillRefundLineInput: {
+            /**
+             * Format: uuid
+             * @description Ligne de l'addition
+             */
+            line_id: string;
+            /** Format: decimal */
+            quantity?: string | null;
+        };
+        BillRefundResult: {
+            bill: components["schemas"]["Bill"];
+            pending_approval: boolean;
+        };
+        BillReissueInput: {
+            /** Format: uuid */
+            customer_id: string;
+        };
+        BillRow: {
+            /** Format: uuid */
+            readonly id: string;
+            order_number: number;
+            outlet_name: string;
+            currency: string;
+            /** Format: decimal */
+            total: string;
+            readonly invoice_number: string | null;
+            readonly customer_name: string;
+            /** Format: date */
+            business_date?: string | null;
+            /** Format: date-time */
+            settled_at?: string | null;
+            left_due?: boolean;
+            readonly refunded: boolean;
+        };
+        BillSendInput: {
+            email?: string;
+        };
+        BillSending: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: email */
+            email: string;
+            status: components["schemas"]["StatementSendingStatusEnum"];
+        };
+        BillSettleInput: {
+            payments?: components["schemas"]["BillPaymentInput"][];
+            /** Format: uuid */
+            customer_id?: string | null;
+            /** @default false */
+            on_account: boolean;
+            /** @default  */
+            reason: string;
+            approval?: components["schemas"]["PinApprovalInput"] | null;
+        };
+        /**
+         * @description * `ouverte` - Open
+         *     * `reglee` - Settled
+         *     * `annulee` - Cancelled
+         * @enum {string}
+         */
+        BillStatusEnum: "ouverte" | "reglee" | "annulee";
         /**
          * @description * `responsable` - Leader
          *     * `occupant` - Occupant
@@ -7706,6 +8035,21 @@ export interface components {
          * @enum {string}
          */
         BillingGroupModeEnum: "lignes" | "pourcentage";
+        BillsInput: {
+            /** @description Version de la commande */
+            version: number;
+            mode: components["schemas"]["BillsInputModeEnum"];
+            count?: number;
+            parts?: components["schemas"]["SplitItemInput"][][];
+        };
+        /**
+         * @description * `complete` - complete
+         *     * `convive` - convive
+         *     * `article` - article
+         *     * `egale` - egale
+         * @enum {string}
+         */
+        BillsInputModeEnum: "complete" | "convive" | "article" | "egale";
         /** @enum {unknown} */
         BlankEnum: "";
         Block: {
@@ -8114,6 +8458,25 @@ export interface components {
         };
         Code: {
             code: string;
+        };
+        Collection: {
+            methods: components["schemas"]["CollectionMethod"][];
+            register_name: string | null;
+            change_currencies: string[];
+        };
+        CollectionMethod: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            kind: components["schemas"]["PaymentMethodKindEnum"];
+            currency: string;
+            /** Format: decimal */
+            rate: string;
+            /** Format: decimal */
+            due: string;
+            decimals: number;
+            needs_reference: boolean;
+            needs_comment: boolean;
         };
         Commission: {
             /** Format: uuid */
@@ -9432,6 +9795,7 @@ export interface components {
             readonly accessible: boolean;
             ready: boolean;
             unsent: boolean;
+            billed: boolean;
         };
         Operation: {
             kind: string;
@@ -9481,6 +9845,31 @@ export interface components {
              * @default 0.0000
              */
             price: string;
+        };
+        /** @description Part de la commande, pour la salle. */
+        OrderBill: {
+            /** Format: uuid */
+            readonly id: string;
+            rank: number;
+            guest?: number | null;
+            currency: string;
+            /** Format: decimal */
+            total: string;
+            status?: components["schemas"]["BillStatusEnum"];
+            readonly invoice_number: string | null;
+            left_due?: boolean;
+            lines: components["schemas"]["OrderBillLine"][];
+        };
+        OrderBillLine: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            line_id: string;
+            label: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            total: string;
         };
         OrderCancelInput: {
             version: number;
@@ -9575,6 +9964,7 @@ export interface components {
             kind: components["schemas"]["OutletKindEnum"];
             services: components["schemas"]["ServicePeriod"][];
             readonly register_ids: string[];
+            pay_first?: boolean;
             status?: components["schemas"]["RecordStatusEnum"];
             version?: number;
         };
@@ -9584,6 +9974,7 @@ export interface components {
             kind: components["schemas"]["OutletKindEnum"];
             services?: components["schemas"]["ServicePeriod"][];
             register_ids?: string[];
+            pay_first?: boolean;
         };
         /**
          * @description * `salle` - Room
@@ -9770,6 +10161,7 @@ export interface components {
             kind?: components["schemas"]["OutletKindEnum"];
             services?: components["schemas"]["ServicePeriod"][];
             register_ids?: string[];
+            pay_first?: boolean;
         };
         PatchedPaymentMethodEdit: {
             name?: string;
@@ -10267,6 +10659,13 @@ export interface components {
          * @enum {string}
          */
         PosCourseEnum: "entree" | "plat" | "dessert";
+        PosCustomer: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            number: string;
+            on_account: boolean;
+        };
         PosItem: {
             /** Format: uuid */
             readonly id: string;
@@ -10386,6 +10785,8 @@ export interface components {
             readonly subtotal: string | null;
             readonly tax: string | null;
             readonly total: string;
+            readonly bills: components["schemas"]["OrderBill"][];
+            readonly pay_first: boolean;
             version?: number;
         };
         PosOrderLine: {
@@ -10419,10 +10820,11 @@ export interface components {
         PosOrderModeEnum: "sur_place" | "comptoir";
         /**
          * @description * `ouverte` - Open
+         *     * `cloturee` - Closed
          *     * `annulee` - Cancelled
          * @enum {string}
          */
-        PosOrderStatusEnum: "ouverte" | "annulee";
+        PosOrderStatusEnum: "ouverte" | "cloturee" | "annulee";
         PosSetup: {
             currency: string;
             prices_include_tax: boolean;
@@ -11381,6 +11783,12 @@ export interface components {
             /** Format: date */
             issue_date?: string;
             backdate_reason?: string;
+        };
+        SplitItemInput: {
+            /** Format: uuid */
+            line_id: string;
+            /** Format: decimal */
+            quantity: string;
         };
         SplitPartInput: {
             /** Format: uuid */
@@ -17406,6 +17814,249 @@ export interface operations {
             };
         };
     };
+    pos_bills_list: {
+        parameters: {
+            query?: {
+                day?: string;
+                q?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillRow"][];
+                };
+            };
+        };
+    };
+    pos_bills_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"];
+                };
+            };
+        };
+    };
+    pos_bills_collection_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collection"];
+                };
+            };
+        };
+    };
+    pos_bills_note_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    pos_bills_refund_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillRefundInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["BillRefundInput"];
+                "multipart/form-data": components["schemas"]["BillRefundInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillRefundResult"];
+                };
+            };
+        };
+    };
+    pos_bills_reissue_invoice_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillReissueInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["BillReissueInput"];
+                "multipart/form-data": components["schemas"]["BillReissueInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"];
+                };
+            };
+        };
+    };
+    pos_bills_send_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["BillSendInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["BillSendInput"];
+                "multipart/form-data": components["schemas"]["BillSendInput"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillSending"];
+                };
+            };
+        };
+    };
+    pos_bills_settle_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["BillSettleInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["BillSettleInput"];
+                "multipart/form-data": components["schemas"]["BillSettleInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"];
+                };
+            };
+        };
+    };
+    pos_bills_ticket_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
     pos_categories_list: {
         parameters: {
             query?: {
@@ -17532,6 +18183,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Category"];
+                };
+            };
+        };
+    };
+    pos_customers_list: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosCustomer"][];
                 };
             };
         };
@@ -18063,6 +18738,36 @@ export interface operations {
                 "application/json": components["schemas"]["PatchedCoversInput"];
                 "application/x-www-form-urlencoded": components["schemas"]["PatchedCoversInput"];
                 "multipart/form-data": components["schemas"]["PatchedCoversInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_orders_bills_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillsInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["BillsInput"];
+                "multipart/form-data": components["schemas"]["BillsInput"];
             };
         };
         responses: {

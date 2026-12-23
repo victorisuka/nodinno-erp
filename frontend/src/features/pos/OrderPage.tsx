@@ -8,7 +8,10 @@ import { amount } from '@/features/socle/billing'
 import { cn } from '@/lib/utils'
 import type { Item, OptionGroup } from './model'
 import { COURSES, REFRESH, useOrderAction, useTaps, type Details, type Line, type Order, type SaleMenu, type Service } from './orders'
+import { Bills } from './OrderBills'
+import type { Part } from './bills'
 import { CancelSheet } from './CancelSheet'
+import { PaymentSheet } from './PaymentSheet'
 import { Sending, Tickets } from './Sending'
 import { useAllowed } from './server'
 import { CurrentServer, ServerGate } from './ServerGate'
@@ -25,7 +28,11 @@ export function OrderPage() {
 function OrderScreen() {
   const { t } = useTranslation()
   const { id = '' } = useParams()
+  const navigate = useNavigate()
   const order = useHereQuery<Order>(`pos/orders/${id}`, true, REFRESH)
+  // Ici et non dans la saisie : la commande se clôt au dernier paiement, la monnaie reste affichée.
+  const [paying, setPaying] = useState<Part | null>(null)
+  const allowed = useAllowed()
   const title = order.data
     ? `${order.data.table_number ? t('pos.floor.table', { number: order.data.table_number }) : t('pos.order.counter')} · ${t('pos.order.number', { number: order.data.number })}`
     : t('pos.order.title')
@@ -33,20 +40,29 @@ function OrderScreen() {
     <AdminPage wide back="/salle" actions={<CurrentServer />} title={title} loading={order.isPending} error={order.error}
       subtitle={order.data && `${order.data.outlet_name} · ${order.data.server_name} · ${order.data.register_name}`}>
       {order.data && (order.data.status === 'ouverte'
-        ? <Taking key={order.data.id} order={order.data} />
+        ? <Taking key={order.data.id} order={order.data} onPay={setPaying} />
         : (
           <section className="space-y-3">
-            <p><Badge tone="critical">{t('pos.order.cancelled')}</Badge> {order.data.cancel_reason}</p>
+            <p>{order.data.status === 'cloturee' ? <Badge tone="good">{t('pos.order.closed')}</Badge>
+              : <><Badge tone="critical">{t('pos.order.cancelled')}</Badge> {order.data.cancel_reason}</>}</p>
             <Lines order={order.data} />
+            <Totals order={order.data} />
+            <Bills order={order.data} busy={false} onPay={setPaying} />
+            <Tickets order={order.data} serves={allowed('order.create')} />
           </section>
         ))}
+      {paying && <PaymentSheet part={paying} onClose={() => {
+        setPaying(null)
+        // Tout est réglé : la table est libre, retour au plan. Sinon, les autres parts attendent ici.
+        if (order.data?.status === 'cloturee') void navigate('/salle')
+      }} />}
     </AdminPage>
   )
 }
 
 type Editing = { item?: Item; line?: Line }
 
-function Taking({ order }: { order: Order }) {
+function Taking({ order, onPay }: { order: Order; onPay: (part: Part) => void }) {
   const { t } = useTranslation()
   const allowed = useAllowed()
   const navigate = useNavigate()
@@ -133,7 +149,8 @@ function Taking({ order }: { order: Order }) {
             </ul>
           )}
           <Totals order={order} />
-          {sells && <Sending order={order} busy={busy} />}
+          {sells && !order.pay_first && <Sending order={order} busy={busy} />}
+          <Bills order={order} busy={busy} onPay={onPay} />
           <Tickets order={order} serves={sells} />
           {sells && (
             <div className="flex flex-wrap gap-2">

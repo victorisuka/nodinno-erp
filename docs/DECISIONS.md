@@ -60,6 +60,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0047](decisions/0047-pos-carte.md) | Point de vente : carte et terminaux | Appareil associé par un code à usage unique ; « épuisé » expire avec la journée ; article sans prix invendable, sans taxe averti |
 | [0048](decisions/0048-pos-commandes.md) | Point de vente : salle et commandes | Ajout idempotent sans version, correction avec version ; saisie gardée pendant une coupure ; prix et taxes copiés |
 | [0049](decisions/0049-pos-preparation-pin.md) | Point de vente : envoi, préparation, annulations, code PIN | Un bon par poste, ligne envoyée figée, annulation écrite à côté avec motif et accord, code PIN limité à un terminal déclaré |
+| [0050](decisions/0050-pos-additions.md) | Point de vente : addition, partage, encaissement, remboursement | Une part se règle d'un bloc par le Socle, ticket = facture en 80 mm, facture nominative par avoir et réémission, remboursement par le moyen d'origine |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

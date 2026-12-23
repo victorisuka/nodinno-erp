@@ -103,6 +103,10 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": 86400.0,
     },
     "pms-expire-options": {"task": "apps.pms.tasks.expire_options", "schedule": 60.0},
+    "pos-redispatch-invoices": {
+        "task": "apps.pos.tasks.redispatch_invoices",
+        "schedule": 60.0,
+    },
     "pms-redispatch-confirmations": {
         "task": "apps.pms.tasks.redispatch_confirmations",
         "schedule": 60.0,
@@ -229,6 +233,7 @@ SPECTACULAR_SETTINGS = {
         "InvoiceKindEnum": "apps.socle.models.Invoice.Kind",
         "InvoiceStatusEnum": "apps.socle.models.Invoice.Status",
         "ApprovalStatusEnum": "apps.socle.models.ApprovalRequest.Status",
+        "BillStatusEnum": "apps.pos.models.Bill.Status",
         "PaymentMethodKindEnum": "apps.socle.models.PaymentMethod.Kind",
         "PaymentStatusEnum": "apps.socle.models.Payment.Status",
         "CashSessionStatusEnum": "apps.socle.models.CashSession.Status",

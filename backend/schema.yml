@@ -7768,6 +7768,365 @@ paths:
               schema:
                 $ref: '#/components/schemas/WatchEntry'
           description: ''
+  /api/v1/pos/bills:
+    get:
+      operationId: pos_bills_list
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: day
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BillRow'
+          description: ''
+  /api/v1/pos/bills/{id}:
+    get:
+      operationId: pos_bills_retrieve
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bill'
+          description: ''
+  /api/v1/pos/bills/{id}/collection:
+    get:
+      operationId: pos_bills_collection_retrieve
+      description: Moyens de paiement et caisse de la personne, pour l'écran d'encaissement
+        (E98).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Collection'
+          description: ''
+  /api/v1/pos/bills/{id}/note:
+    post:
+      operationId: pos_bills_note_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/pos/bills/{id}/refund:
+    post:
+      operationId: pos_bills_refund_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BillRefundInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BillRefundInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BillRefundInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BillRefundResult'
+          description: ''
+  /api/v1/pos/bills/{id}/reissue-invoice:
+    post:
+      operationId: pos_bills_reissue_invoice_create
+      description: Facture au nom du client demandée après le paiement (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BillReissueInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BillReissueInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BillReissueInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bill'
+          description: ''
+  /api/v1/pos/bills/{id}/send:
+    post:
+      operationId: pos_bills_send_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BillSendInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BillSendInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BillSendInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BillSending'
+          description: ''
+  /api/v1/pos/bills/{id}/settle:
+    post:
+      operationId: pos_bills_settle_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BillSettleInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BillSettleInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BillSettleInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bill'
+          description: ''
+  /api/v1/pos/bills/{id}/ticket:
+    post:
+      operationId: pos_bills_ticket_create
+      description: 'POST et non GET : à partir de la deuxième impression, le ticket
+        porte DUPLICATA.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/pos/categories:
     get:
       operationId: pos_categories_list
@@ -7949,6 +8308,40 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/pos/customers:
+    get:
+      operationId: pos_customers_list
+      description: 'Clients à facturer, sans leur fiche : le terminal ne montre que
+        le nom et le numéro.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PosCustomer'
           description: ''
   /api/v1/pos/menu-items:
     get:
@@ -8702,6 +9095,50 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/PatchedCoversInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/orders/{id}/bills:
+    post:
+      operationId: pos_orders_bills_create
+      description: Demande l'addition, entière ou partagée (6.1 et 6.2).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BillsInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BillsInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BillsInput'
+        required: true
       security:
       - cookieAuth: []
       responses:
@@ -16551,6 +16988,359 @@ components:
       required:
       - count
       - size
+    Bill:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_number:
+          type: integer
+        outlet_name:
+          type: string
+        table_number:
+          type: string
+          nullable: true
+          readOnly: true
+        currency:
+          type: string
+          maxLength: 3
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        status:
+          $ref: '#/components/schemas/BillStatusEnum'
+        invoice_number:
+          type: string
+          nullable: true
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        business_date:
+          type: string
+          format: date
+          nullable: true
+        settled_at:
+          type: string
+          format: date-time
+          nullable: true
+        left_due:
+          type: boolean
+        reason:
+          type: string
+          maxLength: 300
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/BillLine'
+          readOnly: true
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/BillPayment'
+          readOnly: true
+        refunds:
+          type: array
+          items:
+            $ref: '#/components/schemas/BillRefund'
+      required:
+      - currency
+      - customer_name
+      - id
+      - invoice_number
+      - lines
+      - order_id
+      - order_number
+      - outlet_name
+      - payments
+      - refunds
+      - table_number
+      - total
+    BillLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        label:
+          type: string
+          maxLength: 300
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        credited:
+          type: string
+          readOnly: true
+      required:
+      - credited
+      - id
+      - label
+      - quantity
+      - total
+    BillPayment:
+      type: object
+      properties:
+        method_name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/PaymentMethodKindEnum'
+        amount:
+          type: string
+          format: decimal
+        currency:
+          type: string
+        reference:
+          type: string
+        tendered:
+          type: string
+          format: decimal
+          nullable: true
+        change:
+          type: string
+          format: decimal
+          nullable: true
+        change_currency:
+          type: string
+      required:
+      - amount
+      - change
+      - change_currency
+      - currency
+      - kind
+      - method_name
+      - reference
+      - tendered
+    BillPaymentInput:
+      type: object
+      properties:
+        method_id:
+          type: string
+          format: uuid
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        reference:
+          type: string
+          maxLength: 100
+        comment:
+          type: string
+          maxLength: 300
+        details:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        tendered:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        change_currency:
+          type: string
+          maxLength: 3
+      required:
+      - method_id
+    BillRefund:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: string
+        total:
+          type: string
+          format: decimal
+        reason:
+          type: string
+          maxLength: 300
+        given_back:
+          type: boolean
+        restock:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - given_back
+      - id
+      - number
+      - reason
+      - total
+    BillRefundInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/BillRefundLineInput'
+        give_back:
+          type: boolean
+          default: true
+        restock:
+          type: boolean
+          default: false
+      required:
+      - reason
+    BillRefundLineInput:
+      type: object
+      properties:
+        line_id:
+          type: string
+          format: uuid
+          description: Ligne de l'addition
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+          nullable: true
+      required:
+      - line_id
+    BillRefundResult:
+      type: object
+      properties:
+        bill:
+          $ref: '#/components/schemas/Bill'
+        pending_approval:
+          type: boolean
+      required:
+      - bill
+      - pending_approval
+    BillReissueInput:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          format: uuid
+      required:
+      - customer_id
+    BillRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_number:
+          type: integer
+        outlet_name:
+          type: string
+        currency:
+          type: string
+          maxLength: 3
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        invoice_number:
+          type: string
+          nullable: true
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        business_date:
+          type: string
+          format: date
+          nullable: true
+        settled_at:
+          type: string
+          format: date-time
+          nullable: true
+        left_due:
+          type: boolean
+        refunded:
+          type: boolean
+          readOnly: true
+      required:
+      - currency
+      - customer_name
+      - id
+      - invoice_number
+      - order_number
+      - outlet_name
+      - refunded
+      - total
+    BillSendInput:
+      type: object
+      properties:
+        email:
+          oneOf:
+          - type: string
+            format: email
+            default: ''
+          - type: string
+            maxLength: 0
+    BillSending:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        status:
+          $ref: '#/components/schemas/StatementSendingStatusEnum'
+      required:
+      - email
+      - id
+      - status
+    BillSettleInput:
+      type: object
+      properties:
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/BillPaymentInput'
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+        on_account:
+          type: boolean
+          default: false
+        reason:
+          type: string
+          default: ''
+          maxLength: 300
+        approval:
+          allOf:
+          - $ref: '#/components/schemas/PinApprovalInput'
+          nullable: true
+    BillStatusEnum:
+      enum:
+      - ouverte
+      - reglee
+      - annulee
+      type: string
+      description: |-
+        * `ouverte` - Open
+        * `reglee` - Settled
+        * `annulee` - Cancelled
     BillingEnum:
       enum:
       - responsable
@@ -16596,6 +17386,40 @@ components:
       description: |-
         * `lignes` - Lines
         * `pourcentage` - Percent
+    BillsInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          description: Version de la commande
+        mode:
+          $ref: '#/components/schemas/BillsInputModeEnum'
+        count:
+          type: integer
+          maximum: 50
+          minimum: 1
+        parts:
+          type: array
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/SplitItemInput'
+          maxItems: 50
+      required:
+      - mode
+      - version
+    BillsInputModeEnum:
+      enum:
+      - complete
+      - convive
+      - article
+      - egale
+      type: string
+      description: |-
+        * `complete` - complete
+        * `convive` - convive
+        * `article` - article
+        * `egale` - egale
     BlankEnum:
       enum:
       - ''
@@ -17604,6 +18428,58 @@ components:
           maxLength: 32
       required:
       - code
+    Collection:
+      type: object
+      properties:
+        methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/CollectionMethod'
+        register_name:
+          type: string
+          nullable: true
+        change_currencies:
+          type: array
+          items:
+            type: string
+      required:
+      - change_currencies
+      - methods
+      - register_name
+    CollectionMethod:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/PaymentMethodKindEnum'
+        currency:
+          type: string
+        rate:
+          type: string
+          format: decimal
+        due:
+          type: string
+          format: decimal
+        decimals:
+          type: integer
+        needs_reference:
+          type: boolean
+        needs_comment:
+          type: boolean
+      required:
+      - currency
+      - decimals
+      - due
+      - id
+      - kind
+      - name
+      - needs_comment
+      - needs_reference
+      - rate
     Commission:
       type: object
       properties:
@@ -20926,8 +21802,11 @@ components:
           type: boolean
         unsent:
           type: boolean
+        billed:
+          type: boolean
       required:
       - accessible
+      - billed
       - id
       - number
       - opened_at
@@ -21056,6 +21935,74 @@ components:
           default: '0.0000'
       required:
       - name
+    OrderBill:
+      type: object
+      description: Part de la commande, pour la salle.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        rank:
+          type: integer
+        guest:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        currency:
+          type: string
+          maxLength: 3
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        status:
+          $ref: '#/components/schemas/BillStatusEnum'
+        invoice_number:
+          type: string
+          nullable: true
+          readOnly: true
+        left_due:
+          type: boolean
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderBillLine'
+      required:
+      - currency
+      - id
+      - invoice_number
+      - lines
+      - rank
+      - total
+    OrderBillLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        line_id:
+          type: string
+          format: uuid
+        label:
+          type: string
+          maxLength: 300
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+      required:
+      - id
+      - label
+      - line_id
+      - quantity
+      - total
     OrderCancelInput:
       type: object
       properties:
@@ -21308,6 +22255,8 @@ components:
             type: string
             format: uuid
           readOnly: true
+        pay_first:
+          type: boolean
         status:
           $ref: '#/components/schemas/RecordStatusEnum'
         version:
@@ -21341,6 +22290,8 @@ components:
           items:
             type: string
             format: uuid
+        pay_first:
+          type: boolean
       required:
       - code
       - kind
@@ -21805,6 +22756,8 @@ components:
           items:
             type: string
             format: uuid
+        pay_first:
+          type: boolean
     PatchedPaymentMethodEdit:
       type: object
       properties:
@@ -23029,6 +23982,23 @@ components:
         * `entree` - Starter
         * `plat` - Main
         * `dessert` - Dessert
+    PosCustomer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        number:
+          type: string
+        on_account:
+          type: boolean
+      required:
+      - id
+      - name
+      - number
+      - on_account
     PosItem:
       type: object
       properties:
@@ -23357,11 +24327,20 @@ components:
         total:
           type: string
           readOnly: true
+        bills:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderBill'
+          readOnly: true
+        pay_first:
+          type: boolean
+          readOnly: true
         version:
           type: integer
           maximum: 2147483647
           minimum: 0
       required:
+      - bills
       - business_date
       - currency
       - id
@@ -23371,6 +24350,7 @@ components:
       - opened_at
       - outlet_id
       - outlet_name
+      - pay_first
       - prices_include_tax
       - register_name
       - server_name
@@ -23456,10 +24436,12 @@ components:
     PosOrderStatusEnum:
       enum:
       - ouverte
+      - cloturee
       - annulee
       type: string
       description: |-
         * `ouverte` - Open
+        * `cloturee` - Closed
         * `annulee` - Cancelled
     PosSetup:
       type: object
@@ -25963,6 +26945,19 @@ components:
       required:
       - mode
       - parts
+    SplitItemInput:
+      type: object
+      properties:
+        line_id:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+      required:
+      - line_id
+      - quantity
     SplitPartInput:
       type: object
       properties:

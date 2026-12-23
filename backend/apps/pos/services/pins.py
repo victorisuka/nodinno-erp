@@ -32,6 +32,10 @@ ALLOWED = {
     "order.view_all",
     "order.set_price",
     "preparation.execute",
+    "bill.view",
+    "bill.create",
+    "bill.settle",
+    "bill.refund",
     "menu_item.view",
     "menu_item.set_availability",
 }

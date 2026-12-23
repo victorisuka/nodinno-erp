@@ -110,10 +110,10 @@ def _pos(kind):
                 pin = Pin(membership=tenant.membership, pin_hash="x", set_at=timezone.now())
                 pin.save()
                 return [pin.pk]
-            if kind in ("order", "line", "ticket"):
+            if kind in ("order", "line", "ticket", "bill"):
                 import uuid
 
-                from apps.pos.services import orders, preparation
+                from apps.pos.services import bills, orders, preparation
                 from apps.socle.services import cash
 
                 drawer = cash.add_register(code="POS", name="Bar", currency="USD", **here)
@@ -138,6 +138,9 @@ def _pos(kind):
                 preparation.send(
                     order.pk, actor=actor, operation_id=uuid.uuid4(), expected_version=2
                 )
+                if kind == "bill":
+                    bills.create(order.pk, actor=actor, expected_version=3, mode="complete")
+                    return [order.bills.get().pk]
                 return [order.tickets.get().pk]
             if kind == "group":
                 return [menu.create_group(name="Cuisson", options=[{"name": "Bleu"}], **here).pk]
@@ -664,6 +667,17 @@ CLIENT_ROUTES = {
     ),
     "pos-ticket-serve": (_pos("ticket"), {"post": {}}),
     "pos-preparation-stations": (None, {"get": None}),
+    "pos-order-bills": (_pos("order"), {"post": {"version": 1, "mode": "complete"}}),
+    "pos-bill-list": (None, {"get": None}),
+    "pos-bill": (_pos("bill"), {"get": None}),
+    "pos-bill-collection": (_pos("bill"), {"get": None}),
+    "pos-bill-settle": (_pos("bill"), {"post": {}}),
+    "pos-bill-refund": (_pos("bill"), {"post": {"reason": "x"}}),
+    "pos-bill-reissue": (_pos("bill"), {"post": {"customer_id": str(uuid4())}}),
+    "pos-bill-note": (_pos("bill"), {"post": {}}),
+    "pos-bill-ticket": (_pos("bill"), {"post": {}}),
+    "pos-bill-send": (_pos("bill"), {"post": {}}),
+    "pos-customer-list": (None, {"get": None}),
     "pos-pin-list": (None, {"get": None}),
     "pos-pin-mine": (None, {"get": None, "put": None}),
     "pos-pin": (_pos("pin"), {"delete": {}}),

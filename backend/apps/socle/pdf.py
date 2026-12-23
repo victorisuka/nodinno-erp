@@ -93,7 +93,7 @@ def masthead(blocks: list, logo: bytes | None) -> list:
 
 
 def _quantity(value) -> str:
-    return f"{Decimal(value).normalize():f}"
+    return f"{Decimal(value).normalize():f}".replace(".", ",")
 
 
 def _sample(invoice):

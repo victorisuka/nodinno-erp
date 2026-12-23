@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import order_views, views
+from . import bill_views, order_views, views
 
 
 def element(prefix, name, resource):
@@ -80,6 +80,25 @@ urlpatterns = [
         order_views.PreparationStationsView.as_view(),
         name="pos-preparation-stations",
     ),
+    path("orders/<uuid:pk>/bills", bill_views.OrderBillsView.as_view(), name="pos-order-bills"),
+    path("bills", bill_views.BillListView.as_view(), name="pos-bill-list"),
+    path("bills/<uuid:pk>", bill_views.BillDetailView.as_view(), name="pos-bill"),
+    path(
+        "bills/<uuid:pk>/collection",
+        bill_views.BillCollectionView.as_view(),
+        name="pos-bill-collection",
+    ),
+    path("bills/<uuid:pk>/settle", bill_views.BillSettleView.as_view(), name="pos-bill-settle"),
+    path("bills/<uuid:pk>/refund", bill_views.BillRefundView.as_view(), name="pos-bill-refund"),
+    path(
+        "bills/<uuid:pk>/reissue-invoice",
+        bill_views.BillReissueView.as_view(),
+        name="pos-bill-reissue",
+    ),
+    path("bills/<uuid:pk>/note", bill_views.BillNoteView.as_view(), name="pos-bill-note"),
+    path("bills/<uuid:pk>/ticket", bill_views.BillTicketView.as_view(), name="pos-bill-ticket"),
+    path("bills/<uuid:pk>/send", bill_views.BillSendView.as_view(), name="pos-bill-send"),
+    path("customers", bill_views.BillCustomersView.as_view(), name="pos-customer-list"),
     path("pins", order_views.PinListView.as_view(), name="pos-pin-list"),
     path("pins/mine", order_views.MyPinView.as_view(), name="pos-pin-mine"),
     path("pins/<uuid:pk>", order_views.PinDetailView.as_view(), name="pos-pin"),

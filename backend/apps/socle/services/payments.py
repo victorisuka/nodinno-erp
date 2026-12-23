@@ -382,7 +382,7 @@ def _create(
     details = _details(method, details)
     if method.kind == Kind.GIFT_CARD and not details.get("code"):
         raise Refused("Saisissez le code du bon cadeau.", code="BON_INCONNU")
-    change = _change(method, amount, tendered, change_currency, session)
+    change = cash_change(method, amount, tendered, change_currency, session)
     if change:
         details.update({k: str(v) for k, v in change.items()})
     establishment = Establishment.objects.get(pk=establishment_id)
@@ -448,7 +448,7 @@ def _create(
     return payment
 
 
-def _change(method, amount, tendered, change_currency, session) -> dict | None:
+def cash_change(method, amount, tendered, change_currency, session) -> dict | None:
     """Monnaie rendue, éventuellement dans une autre devise, au taux du jour (RG-PAI-04)."""
     if tendered is None or method.kind != Kind.CASH:
         return None
@@ -506,11 +506,12 @@ def validate(payment_id, *, user_id) -> Payment:
 # Affectation.
 
 
-def _eligible(payment):
+def _eligible(payment, any_customer=False):
     """Factures que ce client peut régler : les siennes, ou celles des personnes de sa société."""
-    return Invoice.objects.filter(
+    due = Invoice.objects.filter(
         establishment_id=payment.establishment_id, status__in=DUE, kind=Invoice.Kind.INVOICE
-    ).filter(customer_id__in=_payers(payment.customer_id))
+    )
+    return due if any_customer else due.filter(customer_id__in=_payers(payment.customer_id))
 
 
 def _payers(customer_id):
@@ -520,13 +521,22 @@ def _payers(customer_id):
     ]
 
 
+def _full(due, rate, currency) -> Decimal:
+    """Ce qu'il faut dans cette devise pour solder `due` ; au moins sa plus petite unité."""
+    full = money.quantize(due / rate, currency)
+    return full or Decimal(1).scaleb(-money.currency(currency).decimals)
+
+
+def to_settle(invoice, currency) -> Decimal:
+    """Reste à payer d'une facture, dans la devise d'un moyen de paiement, au taux du moment."""
+    return _full(balance_due(invoice), money.rate(currency, invoice.currency), currency)
+
+
 def _share(payment, invoice, free, wanted):
     """Montant pris sur l'encaissement et montant porté sur la facture, au taux du paiement."""
     rate = money.rate(payment.currency, invoice.currency, payment.received_at)
     due = balance_due(invoice)
-    full = money.quantize(due / rate, payment.currency)  # Ce qu'il faut pour solder.
-    if full == 0:
-        full = Decimal(1).scaleb(-money.currency(payment.currency).decimals)
+    full = _full(due, rate, payment.currency)
     if wanted is not None and Decimal(wanted) > full:
         raise Refused(
             f"Montant supérieur au restant dû ({full} {payment.currency}).",
@@ -541,12 +551,15 @@ def _share(payment, invoice, free, wanted):
     return amount, covered, rate
 
 
-def allocate(payment_id, items, *, oldest_first=False) -> list[PaymentAllocation]:
+def allocate(
+    payment_id, items, *, oldest_first=False, any_customer=False
+) -> list[PaymentAllocation]:
     """Impute une part de l'encaissement sur une ou plusieurs factures (section 6.4).
 
     `items` : [{"invoice_id", "amount"}], montants dans la devise de l'encaissement ;
     sans montant, le dû de la facture ou ce qui reste. `oldest_first` règle les plus
-    anciennes factures dues du client avec ce qui reste.
+    anciennes factures dues du client avec ce qui reste. `any_customer` : réservé à une vente du
+    client de passage refaite au nom du vrai client.
     """
     with transaction.atomic():
         payment = Payment.objects.select_for_update().get(pk=payment_id)
@@ -557,7 +570,7 @@ def allocate(payment_id, items, *, oldest_first=False) -> list[PaymentAllocation
                 if payment.status == Status.RECORDED
                 else "AFFECTATION_EXCESSIVE",
             )
-        eligible = _eligible(payment)
+        eligible = _eligible(payment, any_customer)
         if oldest_first:
             ordered = eligible.order_by("issue_date", "number_value").values_list("pk", flat=True)
             items = [{"invoice_id": pk, "amount": None} for pk in ordered]
@@ -724,6 +737,12 @@ def release(invoice, amount, *, credit_note=None, operation=None) -> Decimal:
         payment.refresh_from_db()
         refresh_payment(payment)
     return Decimal(amount) - left
+
+
+def released_by(credit_note) -> list[PaymentAllocation]:
+    """Montants (négatifs) rendus à leurs encaissements par un avoir (interface des modules)."""
+    rows = PaymentAllocation.objects.filter(credit_note=credit_note).select_related("payment")
+    return list(rows.order_by("created_at", "id"))
 
 
 def _operation_key(key):

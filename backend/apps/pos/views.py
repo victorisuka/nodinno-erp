@@ -176,7 +176,17 @@ class OutletSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Outlet
-        fields = ["id", "code", "name", "kind", "services", "register_ids", "status", "version"]
+        fields = [
+            "id",
+            "code",
+            "name",
+            "kind",
+            "services",
+            "register_ids",
+            "pay_first",
+            "status",
+            "version",
+        ]
 
     @extend_schema_field(serializers.ListField(child=serializers.UUIDField()))
     def get_register_ids(self, outlet):
@@ -189,6 +199,8 @@ class OutletInput(serializers.Serializer):
     kind = serializers.ChoiceField(choices=Outlet.Kind.choices)
     services = ServicePeriod(many=True, required=False)
     register_ids = serializers.ListField(child=serializers.UUIDField(), required=False)
+    # Au comptoir : le paiement avant la préparation.
+    pay_first = serializers.BooleanField(required=False)
 
 
 class OutletEdit(serializers.Serializer):
@@ -197,6 +209,8 @@ class OutletEdit(serializers.Serializer):
     kind = serializers.ChoiceField(choices=Outlet.Kind.choices, required=False)
     services = ServicePeriod(many=True, required=False)
     register_ids = serializers.ListField(child=serializers.UUIDField(), required=False)
+    # Au comptoir : le paiement avant la préparation.
+    pay_first = serializers.BooleanField(required=False)
 
 
 @headers

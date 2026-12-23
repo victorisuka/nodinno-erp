@@ -6,10 +6,12 @@ class PmsConfig(AppConfig):
     label = "pms"
 
     def ready(self):
+        from apps.socle.services import credit as accounts
         from apps.socle.services import customers
 
-        from .services import guests, reservations, rooms, tariffs, waitlist
+        from .services import credit, guests, reservations, rooms, tariffs, waitlist
 
+        accounts.add_source(credit.open_folios)
         # Les réservations bloquent une mise hors service, un archivage, et sont listées quand
         # la grille change (RG-PAR-05, RG-PAR-03, RG-TAR-02).
         for hooks, check in (

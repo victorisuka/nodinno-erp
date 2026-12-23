@@ -25,6 +25,7 @@ const LOOK: Record<string, [IconName, string?]> = {
   '/types-chambres': ['grid', 'setup'],
   '/tarifs': ['percent', 'setup'],
   '/salle': ['grid', 'service'],
+  '/additions': ['document', 'service'],
   '/preparation': ['checklist', 'service'],
   '/carte': ['invoice', 'service'],
   '/articles-epuises': ['hourglass', 'service'],

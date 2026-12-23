@@ -5,28 +5,24 @@ est refusée tant qu'un responsable ne l'accepte pas, avec un motif journalisé.
 d'un séjour déjà commencé ne sont jamais bloquées.
 """
 
-from decimal import Decimal
-
 from apps.core.errors_identity import Refused
 from apps.core.services import audit
-from apps.socle.services import customers, money, payments
+from apps.socle.services.credit import situation
 
 from ..models import BookingSource, Folio, ReservationGroup
 
 
-def exposure(customer, currency) -> Decimal:
-    """Encours : factures dues, plus les folios ouverts à son nom."""
+def open_folios(customer_id) -> list:
+    """Encours propre au PMS : les folios ouverts au nom du client, en plus des factures dues."""
     from . import folios
 
-    total = payments.outstanding(customer.pk, currency)
-    for folio in Folio.objects.filter(
-        payer_id=customer.pk, status=Folio.Status.OPEN
-    ).select_related("stay__reservation"):
+    rows = Folio.objects.filter(payer_id=customer_id, status=Folio.Status.OPEN)
+    found = []
+    for folio in rows.select_related("stay__reservation"):
         due = folios.balance(folio)
         if due > 0:
-            code = folio.stay.reservation.currency
-            total += due if code == currency else money.convert(due, code, currency)["amount"]
-    return total
+            found.append((due, folio.stay.reservation.currency))
+    return found
 
 
 def debtor(reservation):
@@ -37,26 +33,6 @@ def debtor(reservation):
     if reservation.source.category == BookingSource.Category.COMPANY and reservation.agent_id:
         return reservation.agent
     return reservation.customer
-
-
-def situation(customer, extra=Decimal(0), currency=None) -> dict | None:
-    """Plafond, encours et dépassement ; None quand le client n'a pas de compte à crédit."""
-    found = customers.credit_limit(customer)
-    if found is None:
-        return None
-    limit, code = found
-    extra = Decimal(extra)
-    if extra and currency and currency != code:
-        extra = money.convert(extra, currency, code)["amount"]
-    used = exposure(customer, code)
-    return {
-        "currency": code,
-        "limit": limit,
-        "exposure": used,
-        "projected": used + extra,
-        "available": limit - used,
-        "exceeded": used + extra > limit,
-    }
 
 
 def covers(customer) -> bool:

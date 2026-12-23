@@ -102,7 +102,7 @@ function Floor({ outlet }: { outlet: Outlet }) {
               <li key={o.id}>
                 <Button className="min-h-11" disabled={!o.accessible} onClick={() => void navigate(`/salle/${o.id}`)}>
                   {t('pos.order.number', { number: o.number })} · {o.server_name} · {t('pos.floor.minutes', { count: minutesSince(o.opened_at, now) })}
-                  {o.ready ? ` · ${t('pos.floor.ready')}` : o.unsent ? ` · ${t('pos.floor.unsent')}` : ''}
+                  {o.ready ? ` · ${t('pos.floor.ready')}` : o.billed ? ` · ${t('pos.floor.billed')}` : o.unsent ? ` · ${t('pos.floor.unsent')}` : ''}
                 </Button>
               </li>
             ))}
@@ -134,12 +134,14 @@ function Plan({ tables, orders, now, onTouch }: {
               className={cn('flex size-full flex-col items-center justify-center border-2 text-center text-xs leading-tight transition-colors',
                 table.shape === 'ronde' ? 'rounded-full px-2' : 'rounded-lg px-1',
                 here.some((o) => o.ready) ? 'border-emerald-700 bg-emerald-100 text-emerald-900 hover:bg-emerald-200'
+                  : here.some((o) => o.billed) ? 'border-amber-600 bg-amber-100 text-amber-900 hover:bg-amber-200'
                   : here.length ? 'border-brand-700 bg-brand-100 text-brand-900 hover:bg-brand-200' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500')}>
               <span className="sr-only">{t('pos.floor.table', { number: table.number })}</span>
               <strong aria-hidden="true" className="text-lg">{table.number}</strong>
               {here.length ? (
                 <>
                   {here.some((o) => o.ready) ? <strong>{t('pos.floor.ready')}</strong>
+                    : here.some((o) => o.billed) ? <strong>{t('pos.floor.billed')}</strong>
                     : <span>{t(here.some((o) => o.unsent) ? 'pos.floor.unsent' : 'pos.floor.busy')} · {t('pos.floor.covers', { count: covers })}</span>}
                   <span className="max-w-full truncate">{here.map((o) => o.server_name.split(' ')[0]).join(', ')}</span>
                   <span>{t('pos.floor.minutes', { count: minutesSince(here[0].opened_at, now) })}</span>
