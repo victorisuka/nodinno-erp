@@ -1,0 +1,205 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useNavigate, useParams } from 'react-router'
+import { Badge, Button, CardTitle, ErrorMessage, Field, Form, LinkButton } from '@/components/ui'
+import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
+import { AdminPage, Select } from '@/features/admin/shared'
+import { quantity } from '@/features/inventory/model'
+import { amount, openPdf } from '@/features/socle/billing'
+import { showDates } from '@/lib/dates'
+import { OrderEditor } from './OrderEditor'
+import { OrderAnswers, OrderSheet } from './OrderSheet'
+import { CHANNELS, ORDER_TONES, figure, type Order } from './model'
+
+type Panel = 'send' | 'confirm' | 'details' | 'close' | 'cancel'
+
+/** E138 : une commande, ses versions, son circuit et ses envois (Achats, section 5). */
+export function OrderPage() {
+  const { t } = useTranslation()
+  const { id = '' } = useParams()
+  const { establishmentId } = useOrganisation()
+  const found = useHereQuery<Order>(`purchasing/orders/${id}`)
+  const order = found.data
+  const title = t('menu.purchasing.orders')
+  if (!establishmentId) return <AdminPage title={title} back="/commandes-achat"><p>{t('context.chooseEstablishment')}</p></AdminPage>
+  return (
+    <AdminPage title={order ? order.number || t('purchasing.orders.draft') : title} back="/commandes-achat" loading={found.isPending} error={found.error}
+      subtitle={order && <><Link className="underline" to={`/fournisseurs/${order.supplier_id}`}>{order.supplier_name}</Link> · <Badge tone={ORDER_TONES[order.status]}>{t(`purchasing.orders.statuses.${order.status}`)}</Badge></>}>
+      {order && <Content key={order.id} order={order} />}
+    </AdminPage>
+  )
+}
+
+function Content({ order }: { order: Order }) {
+  const { t } = useTranslation()
+  const { canHere } = useOrganisation()
+  const [shown, setShown] = useState<number | null>(null)
+  const submit = useOrgMutation<Order, number>((version) => ({ path: `purchasing/orders/${order.id}/submit`, body: { version }, here: true }))
+  const open = order.versions.find((v) => v.status === 'brouillon' || v.status === 'en_approbation')
+  const main = open ?? order.versions.find((v) => v.status === 'en_vigueur') ?? order.versions[0]
+  const version = order.versions.find((v) => v.number === shown) ?? main
+  const editable = version.status === 'brouillon' && canHere('purchase_order.edit') && order.priced
+  // Rouverte après un refus ou un renvoi : la raison se lit avant de corriger.
+  const reply = open?.status === 'brouillon' ? order.answers.find((a) => a.version === open.number && a.comment) : undefined
+  return (
+    <>
+      <Actions order={order} />
+      {reply && <p role="status" className="rounded border border-amber-400 bg-amber-50 p-3">{t(`purchasing.orders.reply.${reply.outcome}`, { name: reply.person, comment: reply.comment })}</p>}
+      {open && order.versions.some((v) => v.status === 'en_vigueur') && <p role="status">{t(open.status === 'brouillon' ? 'purchasing.orders.preparing' : 'purchasing.orders.waiting', { number: open.number })}</p>}
+      <Notes order={order} />
+      {order.versions.length > 1 && (
+        <div className="flex flex-wrap gap-2">
+          {order.versions.map((v) => (
+            <Button key={v.number} aria-pressed={v === version} variant={v === version ? 'primary' : 'secondary'} onClick={() => setShown(v.number)}>
+              {t('purchasing.orders.version', { number: v.number })} · {t(`purchasing.orders.versionStatuses.${v.status}`)}
+            </Button>
+          ))}
+        </div>
+      )}
+      {editable
+        ? <OrderEditor key={order.version} order={order} version={version} submitting={submit.isPending} submitError={submit.error} onSubmit={canHere('purchase_order.create') ? submit.mutate : undefined} />
+        : <OrderSheet order={order} version={version} />}
+      <OrderAnswers order={order} />
+    </>
+  )
+}
+
+/** Alertes et différences : elles informent l'acheteur et l'approbateur, sans bloquer. */
+function Notes({ order }: { order: Order }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      {order.alerts.length > 0 && (
+        <section className="space-y-2">
+          <CardTitle>{t('purchasing.orders.alerts')}</CardTitle>
+          <ul className="space-y-1">
+            {order.alerts.map((a, i) => (
+              <li key={i}>{t(`purchasing.orders.alertKinds.${a.code}`, {
+                name: a.label, count: a.count,
+                value: a.currency ? amount(a.value, a.currency) : a.code === 'prix_convenu' ? `${figure(a.value)} ${order.currency}` : quantity(a.value),
+              })}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {order.changes.length > 0 && (
+        <section className="space-y-2">
+          <CardTitle>{t('purchasing.orders.changes')}</CardTitle>
+          <ul className="space-y-1">
+            {order.changes.map((c, i) => {
+              const side = (count?: string | null, price?: string | null) => [count && quantity(count), price && `${figure(price)} ${order.currency}`].filter(Boolean).join(' × ')
+              const details = (c.details ?? []).map((d) => t(`purchasing.orders.changeDetails.${d}`)).join(', ')
+              const text = c.kind === 'modifiee' && !c.quantity_after
+                ? t('purchasing.orders.changedDetails', { name: c.label, details })
+                : t(`purchasing.orders.changeKinds.${c.kind}`, { name: c.label, before: side(c.quantity_before, c.price_before), after: side(c.quantity_after, c.price_after) })
+                  + (details && ` ${t('purchasing.orders.alsoChanged', { details })}`)
+              return <li key={i}>{text}</li>
+            })}
+          </ul>
+        </section>
+      )}
+    </>
+  )
+}
+
+function Actions({ order }: { order: Order }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { canHere, organisationId, establishmentId } = useOrganisation()
+  const [panel, setPanel] = useState<Panel | null>(null)
+  const [pdfError, setPdfError] = useState<unknown>(null)
+  const path = `purchasing/orders/${order.id}`
+  const act = useOrgMutation<Order, { name: string; body?: Record<string, unknown> }>(
+    ({ name, body }) => ({ path: `${path}/${name}`, here: true, body: { version: order.version, ...body } }), () => setPanel(null),
+  )
+  const drop = useOrgMutation(() => ({ path: `${path}/revise`, method: 'DELETE', here: true }))
+  const erase = useOrgMutation(() => ({ path, method: 'DELETE', here: true }), () => navigate('/commandes-achat'))
+  const live = order.status === 'approuvee' || order.status === 'envoyee'
+  const open = order.versions.find((v) => v.status === 'brouillon' || v.status === 'en_approbation')
+  const ended = order.status === 'soldee' || order.status === 'annulee'
+  const busy = act.isPending || drop.isPending || erase.isPending
+  const buttons: [Panel, boolean][] = [
+    ['send', canHere('purchase_order.send') && (live || order.notice_due)],
+    ['confirm', canHere('purchase_order.edit') && live],
+    ['details', canHere('purchase_order.edit') && !ended],
+    ['close', canHere('purchase_order.close') && order.status === 'envoyee' && !open],
+    ['cancel', canHere('purchase_order.cancel') && !ended && order.number !== ''],
+  ]
+  const label = (name: Panel) => t(name === 'send' && order.notice_due ? 'purchasing.orders.sendNotice' : `purchasing.orders.actions.${name}`)
+  const contact = [order.contact_name, order.contact_phone, order.contact_email].filter(Boolean).join(' · ')
+  return (
+    <section className="space-y-4">
+      <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+        {[
+          [t('purchasing.orders.buyer'), order.buyer],
+          [t('purchasing.orders.contact'), contact],
+          [t('purchasing.orders.promisedOn'), order.promised_on && [showDates(order.promised_on), order.first_promised_on !== order.promised_on && t('purchasing.orders.firstPromise', { date: order.first_promised_on })].filter(Boolean).join(' ')],
+          [t('purchasing.orders.supplierReference'), order.supplier_reference],
+          [t('purchasing.orders.internalNote'), order.internal_note],
+          [t('purchasing.orders.reason'), order.closing_reason],
+        ].filter(([, value]) => value).map(([name, value]) => <div key={String(name)}><dt className="text-sm text-neutral-600">{name}</dt><dd>{value}</dd></div>)}
+      </dl>
+      {order.notice_due && <p role="status">{t('purchasing.orders.noticeDue')}</p>}
+      <div className="flex flex-wrap gap-2">
+        {order.can_answer && <LinkButton variant="primary" to="/a-approuver">{t('purchasing.orders.answer')}</LinkButton>}
+        {order.priced && <Button onClick={() => { setPdfError(null); openPdf(`${path}/pdf`, { organisationId, establishmentId }).catch(setPdfError) }}>{t('purchasing.orders.pdf')}</Button>}
+        {buttons.filter(([, allowed]) => allowed).map(([name]) => (
+          <Button key={name} variant={name === 'send' && (order.status === 'approuvee' || order.notice_due) ? 'primary' : 'secondary'} aria-expanded={panel === name} onClick={() => { act.reset(); setPanel(panel === name ? null : name) }}>{label(name)}</Button>
+        ))}
+        {live && !open && order.priced && canHere('purchase_order.edit') && <Button disabled={busy} onClick={() => act.mutate({ name: 'revise' })}>{t('purchasing.orders.revise')}</Button>}
+        {live && open && canHere('purchase_order.edit') && <Button disabled={busy} onClick={() => window.confirm(t('purchasing.orders.confirmDrop')) && drop.mutate(undefined)}>{t('purchasing.orders.drop')}</Button>}
+        {order.status === 'brouillon' && !order.number && canHere('purchase_order.edit') && (
+          <Button variant="danger" disabled={busy} onClick={() => window.confirm(t('purchasing.orders.confirmDelete')) && erase.mutate(undefined)}>{t('purchasing.orders.delete')}</Button>
+        )}
+      </div>
+      <ErrorMessage error={pdfError ?? drop.error ?? erase.error ?? (panel ? null : act.error)} />
+      {panel && <ActionForm key={panel} order={order} panel={panel} submit={label(panel)} pending={act.isPending} error={act.error} onSubmit={(body) => act.mutate({ name: panel, body })} />}
+    </section>
+  )
+}
+
+function ActionForm({ order, panel, submit, pending, error, onSubmit }: {
+  order: Order; panel: Panel; submit: string; pending: boolean; error: unknown; onSubmit: (body: Record<string, unknown>) => void
+}) {
+  const { t } = useTranslation()
+  const [channel, setChannel] = useState<string>('email')
+  if (panel === 'send') {
+    return (
+      <Form pending={pending} error={error} submit={submit} onSubmit={(v) => onSubmit({ channel, ...(channel === 'email' ? { email: v.email, message: v.message } : { sent_on: v.sent_on || null }) })}>
+        <Select label={t('purchasing.orders.channel')} value={channel} onChange={(e) => setChannel(e.target.value)}>
+          {CHANNELS.map((c) => <option key={c} value={c}>{t(`purchasing.orders.channels.${c}`)}</option>)}
+        </Select>
+        {channel === 'email' ? (
+          <>
+            <Field name="email" type="email" label={t('purchasing.email')} defaultValue={order.contact_email} required />
+            <Field name="message" label={t('purchasing.orders.message')} maxLength={1000} />
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-neutral-600">{t('purchasing.orders.otherChannel')}</p>
+            <Field name="sent_on" type="date" label={t('purchasing.orders.sentOn')} />
+          </>
+        )}
+      </Form>
+    )
+  }
+  return (
+    <Form pending={pending} error={error} submit={panel === 'details' || panel === 'confirm' ? t('purchasing.save') : submit} onSubmit={onSubmit}>
+      {panel === 'confirm' && (
+        <>
+          <Field name="promised_on" type="date" label={t('purchasing.orders.promisedOn')} defaultValue={order.promised_on ?? ''} required />
+          <Field name="supplier_reference" label={t('purchasing.orders.supplierReference')} defaultValue={order.supplier_reference} maxLength={60} />
+        </>
+      )}
+      {panel === 'details' && (
+        <>
+          <Field name="contact_name" label={t('purchasing.contactName')} defaultValue={order.contact_name} maxLength={100} />
+          <Field name="contact_phone" type="tel" label={t('purchasing.phone')} defaultValue={order.contact_phone} maxLength={30} />
+          <Field name="contact_email" type="email" label={t('purchasing.email')} defaultValue={order.contact_email} />
+          <Field name="internal_note" label={t('purchasing.orders.internalNoteHelp')} defaultValue={order.internal_note} maxLength={1000} />
+        </>
+      )}
+      {(panel === 'close' || panel === 'cancel') && <Field name="reason" label={t(`purchasing.orders.reasons.${panel}`)} maxLength={300} required autoFocus />}
+    </Form>
+  )
+}

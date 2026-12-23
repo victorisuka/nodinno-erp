@@ -171,15 +171,21 @@ def _buying(kind):
     """Argument d'une route des achats : liste, fournisseur, document, banque, article ou prix."""
 
     def build(tenant):
-        from apps.purchasing.models import PaymentTerm, SupplierCategory
-        from apps.purchasing.services import bank, papers, suppliers, supplies
+        from apps.purchasing.models import PaymentTerm, PurchaseTax, SupplierCategory
+        from apps.purchasing.services import bank, lists, orders, papers, suppliers, supplies
 
         with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
             if kind in ("category", "term"):
                 model = SupplierCategory if kind == "category" else PaymentTerm
                 return [model.objects.first().pk]
             here = {"establishment_id": tenant.establishment.pk}
+            if kind == "tax":
+                return [lists.create(PurchaseTax, name="Taxe", rate=1, recoverable=True).pk]
+            if kind == "department":
+                return [lists.departments(tenant.establishment.pk)[0].pk]
             seller = suppliers.create(name="Bralima", **here)
+            if kind == "order":
+                return [orders.create(supplier_id=seller.pk, **here).pk]
             if kind == "supplier":
                 return [seller.pk]
             if kind == "document":
@@ -893,6 +899,27 @@ CLIENT_ROUTES = {
         {"post": {"price": 1, "currency": "USD", "starts_on": "2030-01-01"}},
     ),
     "purchasing-price-end": (_buying("price"), {"post": {"ends_on": "2030-01-01"}}),
+    "purchasing-tax-list": (None, {"post": None}),
+    "purchasing-tax": (_buying("tax"), {"patch": {"version": 1, "name": "x"}}),
+    "purchasing-department-list": (None, {"post": None}),
+    "purchasing-department": (_buying("department"), {"patch": {"version": 1, "name": "x"}}),
+    "purchasing-order-setup": (None, {"get": None}),
+    "purchasing-order-list": (None, {"get": None, "post": None}),
+    "purchasing-order": (
+        _buying("order"),
+        {"get": None, "patch": {"version": 1, "note": "x"}, "delete": {}},
+    ),
+    "purchasing-order-submit": (_buying("order"), {"post": {"version": 1}}),
+    "purchasing-order-revise": (_buying("order"), {"post": {"version": 1}, "delete": {}}),
+    "purchasing-order-details": (_buying("order"), {"post": {"version": 1}}),
+    "purchasing-order-confirm": (
+        _buying("order"),
+        {"post": {"version": 1, "promised_on": "2030-01-01"}},
+    ),
+    "purchasing-order-send": (_buying("order"), {"post": {"version": 1, "channel": "email"}}),
+    "purchasing-order-close": (_buying("order"), {"post": {"version": 1, "reason": "x"}}),
+    "purchasing-order-cancel": (_buying("order"), {"post": {"version": 1, "reason": "x"}}),
+    "purchasing-order-pdf": (_buying("order"), {"get": None}),
     "pos-recipe-list": (None, {"get": None}),
     "pos-item-recipe": (_pos("item"), {"put": {"version": 1, "lines": []}}),
     "pos-option-recipe": (_pos("option"), {"put": {"version": 1, "lines": []}}),

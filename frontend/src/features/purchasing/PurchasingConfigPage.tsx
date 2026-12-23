@@ -2,44 +2,57 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, CardTitle, ErrorMessage, Field, Form } from '@/components/ui'
 import { useOrganisation, useOrgMutation } from '@/features/admin/api'
-import { AdminPage } from '@/features/admin/shared'
-import { useSetup, type Category, type Term } from './model'
+import { AdminPage, Select } from '@/features/admin/shared'
+import { NUMBER, decimal, plain, quantity } from '@/features/inventory/model'
+import { useOrderSetup, useSetup, type Category, type PurchaseTax, type Term } from './model'
 
-type Row = Category & Partial<Term>
+type Row = Category & Partial<Term> & Partial<PurchaseTax>
 
-/** Listes de l'organisation : catégories de fournisseurs et conditions de paiement (Achats, 3.1). */
+/** Listes de l'organisation (catégories, conditions, taxes) et services de l'établissement (Achats, 3.1 et 5.1). */
 export function PurchasingConfigPage() {
   const { t } = useTranslation()
-  const { establishmentId } = useOrganisation()
+  const { establishmentId, canHere } = useOrganisation()
   const setup = useSetup()
+  const orders = useOrderSetup(canHere('purchase_order.view'))
   const title = t('menu.purchasing.config')
   if (!establishmentId) return <AdminPage title={title}><p>{t('context.chooseEstablishment')}</p></AdminPage>
   return (
-    <AdminPage title={title} subtitle={t('purchasing.configHelp')} loading={setup.isPending} error={setup.error}>
+    <AdminPage title={title} subtitle={t('purchasing.configHelp')} loading={setup.isPending} error={setup.error ?? orders.error}>
       <List title={t('purchasing.categories')} path="categories" rows={setup.data?.categories ?? []} />
       <List title={t('purchasing.terms')} path="payment-terms" rows={setup.data?.terms ?? []} dated />
+      {orders.data && <List title={t('purchasing.taxes')} help={t('purchasing.taxesHelp')} path="taxes" rows={orders.data.taxes} taxed />}
+      {orders.data && <List title={t('purchasing.departments')} help={t('purchasing.departmentsHelp')} path="departments" rows={orders.data.departments} />}
     </AdminPage>
   )
 }
 
-function List({ title, path, rows, dated = false }: { title: string; path: string; rows: Row[]; dated?: boolean }) {
+function List({ title, help, path, rows, dated = false, taxed = false }: { title: string; help?: string; path: string; rows: Row[]; dated?: boolean; taxed?: boolean }) {
   const { t } = useTranslation()
   const [editing, setEditing] = useState<string | null>(null)
   const [added, setAdded] = useState(0)
   const save = useOrgMutation<Row, { row?: Row; body: Record<string, unknown> }>(({ row, body }) => ({
     path: `purchasing/${path}${row ? `/${row.id}` : ''}`, method: row ? 'PATCH' : 'POST', here: true, body: row ? { version: row.version, ...body } : body,
   }), () => { setEditing(null); setAdded(added + 1) })
-  const read = (v: Record<string, string>) => ({ name: v.name, ...(dated ? { days: Number(v.days), end_of_month: v.end_of_month === 'on' } : {}) })
+  const read = (v: Record<string, string>) => ({ name: v.name, ...(dated ? { days: Number(v.days), end_of_month: v.end_of_month === 'on' } : {}), ...(taxed ? { rate: decimal(v.rate), recoverable: v.recoverable === 'oui' } : {}) })
   const fields = (row?: Row) => (
     <>
       <Field name="name" label={t('purchasing.label')} defaultValue={row?.name} maxLength={60} required />
       {dated && <Field name="days" type="number" min={0} max={365} label={t('purchasing.days')} defaultValue={row?.days ?? 0} required />}
       {dated && <label className="flex gap-2 text-sm"><input type="checkbox" name="end_of_month" defaultChecked={row?.end_of_month} /> {t('purchasing.endOfMonth')}</label>}
+      {taxed && <Field name="rate" inputMode="decimal" pattern={NUMBER} label={t('purchasing.taxRate')} defaultValue={plain(row?.rate)} required />}
+      {taxed && (
+        <Select name="recoverable" label={t('purchasing.taxRecoverable')} defaultValue={row ? (row.recoverable ? 'oui' : 'non') : ''} required>
+          <option value="" disabled>{t('purchasing.choose')}</option>
+          <option value="oui">{t('purchasing.yes')}</option>
+          <option value="non">{t('purchasing.no')}</option>
+        </Select>
+      )}
     </>
   )
   return (
     <section className="space-y-4">
       <CardTitle>{title}</CardTitle>
+      {help && <p className="text-sm text-neutral-600">{help}</p>}
       <ul className="divide-y">
         {rows.map((row) => (
           <li key={row.id} className="space-y-3">
@@ -47,6 +60,7 @@ function List({ title, path, rows, dated = false }: { title: string; path: strin
               <p className="flex flex-wrap items-center gap-2">
                 <strong>{row.name}</strong>
                 {dated && <span className="text-sm text-neutral-600">{t('purchasing.termDetail', { count: row.days })} {row.end_of_month && t('purchasing.thenEndOfMonth')}</span>}
+                {taxed && <span className="text-sm text-neutral-600">{quantity(row.rate ?? 0)} % · {t(row.recoverable ? 'purchasing.recovered' : 'purchasing.notRecovered')}</span>}
                 {row.status === 'archive' && <Badge>{t('purchasing.archived')}</Badge>}
               </p>
               <div className="flex gap-2">

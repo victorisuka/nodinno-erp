@@ -109,6 +109,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.purchasing.tasks.remind_documents",
         "schedule": 86400.0,
     },
+    "purchasing-redispatch-orders": {
+        "task": "apps.purchasing.tasks.redispatch_orders",
+        "schedule": 60.0,
+    },
     "pms-expire-options": {"task": "apps.pms.tasks.expire_options", "schedule": 60.0},
     "pos-redispatch-invoices": {
         "task": "apps.pos.tasks.redispatch_invoices",
@@ -279,6 +283,11 @@ SPECTACULAR_SETTINGS = {
         "SupplierStatusEnum": "apps.purchasing.models.Supplier.Status",
         "SupplierBankStatusEnum": "apps.purchasing.models.SupplierBankAccount.Status",
         "SupplierAddressKindEnum": "apps.purchasing.models.SupplierAddress.Kind",
+        "PurchaseOrderStatusEnum": "apps.purchasing.models.PurchaseOrder.Status",
+        "PurchaseVersionStatusEnum": "apps.purchasing.models.PurchaseOrderVersion.Status",
+        "PurchaseFeeKindEnum": "apps.purchasing.models.PurchaseOrderFee.Kind",
+        "PurchaseSendingKindEnum": "apps.purchasing.models.PurchaseOrderSending.Kind",
+        "PurchaseChannelEnum": "apps.purchasing.models.PurchaseOrderSending.Channel",
         "StockUnitEnum": "apps.inventory.models.Unit",
         "StockCountStatusEnum": "apps.inventory.models.StockCount.Status",
         "StockMovementKindEnum": "apps.inventory.models.StockMovement.Kind",

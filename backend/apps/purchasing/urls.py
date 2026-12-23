@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import order_views, views
 
 urlpatterns = [
     path("setup", views.SetupView.as_view(), name="purchasing-setup"),
@@ -97,5 +97,56 @@ urlpatterns = [
         "supplier-prices/<uuid:pk>/end",
         views.SupplierPriceEndView.as_view(),
         name="purchasing-price-end",
+    ),
+    path("taxes", order_views.PurchaseTaxListView.as_view(), name="purchasing-tax-list"),
+    path("taxes/<uuid:pk>", order_views.PurchaseTaxView.as_view(), name="purchasing-tax"),
+    path(
+        "departments", order_views.DepartmentListView.as_view(), name="purchasing-department-list"
+    ),
+    path(
+        "departments/<uuid:pk>", order_views.DepartmentView.as_view(), name="purchasing-department"
+    ),
+    path("orders/setup", order_views.OrderSetupView.as_view(), name="purchasing-order-setup"),
+    path("orders", order_views.OrderListView.as_view(), name="purchasing-order-list"),
+    path("orders/<uuid:pk>", order_views.OrderDetailView.as_view(), name="purchasing-order"),
+    path(
+        "orders/<uuid:pk>/submit",
+        order_views.OrderSubmitView.as_view(),
+        name="purchasing-order-submit",
+    ),
+    path(
+        "orders/<uuid:pk>/revise",
+        order_views.OrderReviseView.as_view(),
+        name="purchasing-order-revise",
+    ),
+    path(
+        "orders/<uuid:pk>/details",
+        order_views.OrderDetailsView.as_view(),
+        name="purchasing-order-details",
+    ),
+    path(
+        "orders/<uuid:pk>/confirm",
+        order_views.OrderConfirmView.as_view(),
+        name="purchasing-order-confirm",
+    ),
+    path(
+        "orders/<uuid:pk>/send",
+        order_views.OrderSendView.as_view(),
+        name="purchasing-order-send",
+    ),
+    path(
+        "orders/<uuid:pk>/close",
+        order_views.OrderCloseView.as_view(),
+        name="purchasing-order-close",
+    ),
+    path(
+        "orders/<uuid:pk>/cancel",
+        order_views.OrderCancelView.as_view(),
+        name="purchasing-order-cancel",
+    ),
+    path(
+        "orders/<uuid:pk>/pdf",
+        order_views.OrderPdfView.as_view(),
+        name="purchasing-order-pdf",
     ),
 ]

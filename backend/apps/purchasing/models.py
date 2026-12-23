@@ -1,4 +1,4 @@
-"""Tables des achats : fournisseurs, articles fournis et prix convenus (spécifications, 15)."""
+"""Tables des achats : fournisseurs, prix convenus et commandes (spécifications, section 15)."""
 
 from django.db import models
 
@@ -298,3 +298,302 @@ class SupplierPrice(TenantModel):
 
     def __str__(self):
         return f"{self.price} {self.currency}"
+
+
+# Commandes (spécifications, section 5 ; lot A-L3).
+
+
+class PurchaseTax(TenantModel):
+    """Taxe facturée par un fournisseur ; aucune n'est fournie d'avance (adaptation D5)."""
+
+    name = models.CharField(max_length=60)
+    rate = models.DecimalField(max_digits=7, decimal_places=4)
+    # Faux : elle entrera dans le coût de l'article reçu.
+    recoverable = models.BooleanField()
+    status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("tax"),
+            models.UniqueConstraint(fields=["organisation", "name"], name="purchasing_tax"),
+            models.CheckConstraint(
+                condition=models.Q(rate__gte=0, rate__lte=100), name="purchasing_tax_rate"
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class Department(TenantModel):
+    """Service de l'établissement pour qui l'on achète : cuisine, bar, étages… (adaptation D6)."""
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    name = models.CharField(max_length=60)
+    status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("department"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "name"], name="purchasing_department_name"
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class PurchaseOrder(TenantModel):
+    """Commande à un fournisseur ; ce qui engage de l'argent est dans ses versions (5.1, 5.2)."""
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillon"
+        PENDING = "en_approbation"
+        APPROVED = "approuvee"
+        SENT = "envoyee"
+        CLOSED = "soldee"
+        CANCELLED = "annulee"
+
+    LIVE = (Status.APPROVED, Status.SENT)
+    ONGOING = (Status.PENDING, *LIVE)
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    # Donné à la première soumission (RG-BCO-02).
+    number = models.CharField(max_length=40, blank=True)
+    supplier = models.ForeignKey(Supplier, on_delete=models.PROTECT, related_name="orders")
+    currency = models.CharField(max_length=3)
+    status = models.CharField(max_length=20, choices=Status, default=Status.DRAFT)
+    buyer = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    # Se changent sans nouvelle version : ils n'engagent aucun montant (5.4).
+    contact_name = models.CharField(max_length=100, blank=True)
+    contact_email = models.EmailField(blank=True)
+    contact_phone = models.CharField(max_length=30, blank=True)
+    internal_note = models.CharField(max_length=1000, blank=True)
+    promised_on = models.DateField(null=True, blank=True)
+    first_promised_on = models.DateField(null=True, blank=True)
+    supplier_reference = models.CharField(max_length=60, blank=True)
+    closing_reason = models.CharField(max_length=300, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("order"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "number"],
+                condition=~models.Q(number=""),
+                name="purchasing_order_number",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status="brouillon") | ~models.Q(number=""),
+                name="purchasing_order_numbered",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "establishment", "status", "-created_at"],
+                name="purchasing_order_status",
+            )
+        ]
+
+    def __str__(self):
+        return self.number or f"Brouillon {self.pk}"
+
+
+class PurchaseOrderVersion(TenantModel):
+    """Contenu d'une commande. Il ne se modifie qu'en brouillon, dans la base aussi (15.2)."""
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillon"
+        PENDING = "en_approbation"
+        CURRENT = "en_vigueur"
+        REPLACED = "remplacee"
+        DROPPED = "abandonnee"
+
+    OPEN = (Status.DRAFT, Status.PENDING)
+
+    order = models.ForeignKey(PurchaseOrder, on_delete=models.PROTECT, related_name="versions")
+    number = models.PositiveIntegerField(default=1)
+    status = models.CharField(max_length=20, choices=Status, default=Status.DRAFT)
+    # Qui l'a créée ou modifiée : aucune de ces personnes ne l'approuve (RG-PUR-01).
+    authors = models.JSONField(default=list)
+    warehouse = models.ForeignKey(
+        "inventory.Warehouse", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    payment_term = models.ForeignKey(
+        PaymentTerm, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    expected_on = models.DateField(null=True, blank=True)
+    note = models.CharField(max_length=1000, blank=True)  # Imprimée pour le fournisseur.
+    total_ht = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    total_tax = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    total = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    # Copiés à la soumission (RG-BCO-06).
+    exchange_rate = models.DecimalField(max_digits=24, decimal_places=10, null=True, blank=True)
+    base_currency = models.CharField(max_length=3, blank=True)
+    base_total = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+    # Bon de commande, produit une fois à l'accord et conservé (RG-BCO-07).
+    document = models.ForeignKey(
+        StoredFile, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    class Meta:
+        constraints = [
+            org_id("orderversion"),
+            models.UniqueConstraint(
+                fields=["organisation", "order", "number"], name="purchasing_version_number"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "order"],
+                condition=models.Q(status="en_vigueur"),
+                name="purchasing_version_one_current",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "order"],
+                condition=models.Q(status__in=["brouillon", "en_approbation"]),
+                name="purchasing_version_one_open",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.order_id} v{self.number}"
+
+
+class TaxedAmount(TenantModel):
+    """Ce qu'une ligne et des frais ont en commun : une taxe copiée et des montants."""
+
+    tax = models.ForeignKey(
+        PurchaseTax, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    tax_name = models.CharField(max_length=60, blank=True)
+    tax_rate = models.DecimalField(max_digits=7, decimal_places=4, default=0)
+    tax_recoverable = models.BooleanField(default=False)
+    total_ht = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+    total_tax = models.DecimalField(max_digits=18, decimal_places=4, default=0)
+
+    class Meta:
+        abstract = True
+
+
+class PurchaseOrderLine(TaxedAmount):
+    """Article du stock, ou ligne libre pour une prestation (5.1)."""
+
+    version = models.ForeignKey(
+        PurchaseOrderVersion, on_delete=models.PROTECT, related_name="lines"
+    )
+    # Le même d'une version à l'autre : une réception restera reliée à sa ligne (15.2).
+    line_key = models.UUIDField()
+    position = models.PositiveSmallIntegerField()
+    stock_item = models.ForeignKey(
+        StockItem, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    department = models.ForeignKey(
+        Department, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    label = models.CharField(max_length=200)
+    reference = models.CharField(max_length=60, blank=True)
+    quantity = models.DecimalField(max_digits=18, decimal_places=6)
+    unit = models.CharField(max_length=30, blank=True)
+    # Unités de stock dans une unité d'achat, copiées de l'article fourni (RG-FOU-06).
+    factor = models.DecimalField(max_digits=18, decimal_places=6, default=1)
+    unit_price = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    # Prix convenu ce jour-là, pour montrer l'écart (3.4).
+    agreed_price = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    discount_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    expected_on = models.DateField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("orderline"),
+            models.UniqueConstraint(
+                fields=["organisation", "version", "line_key"], name="purchasing_line_key"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0, factor__gt=0)
+                & (models.Q(unit_price__isnull=True) | models.Q(unit_price__gte=0))
+                & models.Q(discount_percent__gte=0, discount_percent__lte=100),
+                name="purchasing_line_figures",
+            ),
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class PurchaseOrderFee(TaxedAmount):
+    """Transport, manutention, douane : répartis plus tard sur le coût d'entrée (5.1)."""
+
+    class Kind(models.TextChoices):
+        TRANSPORT = "transport"
+        HANDLING = "manutention"
+        CUSTOMS = "douane"
+        OTHER = "autre"
+
+    version = models.ForeignKey(PurchaseOrderVersion, on_delete=models.PROTECT, related_name="fees")
+    position = models.PositiveSmallIntegerField()
+    kind = models.CharField(max_length=20, choices=Kind)
+    amount = models.DecimalField(max_digits=18, decimal_places=4)
+
+    class Meta:
+        constraints = [
+            org_id("orderfee"),
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name="purchasing_fee_amount"),
+        ]
+
+    def __str__(self):
+        return self.kind
+
+
+class PurchaseOrderSending(TenantModel):
+    """Transmission au fournisseur : e-mail suivi, ou autre moyen déclaré par l'acheteur (5.3)."""
+
+    class Kind(models.TextChoices):
+        ORDER = "commande"
+        CANCELLATION = "annulation"
+
+    class Channel(models.TextChoices):
+        EMAIL = "email"
+        PHONE = "telephone"
+        MESSAGING = "messagerie"
+        HAND = "main_propre"
+
+    class Status(models.TextChoices):
+        PENDING = "en_attente"
+        SENT = "envoye"
+        FAILED = "echec"
+
+    order_version = models.ForeignKey(
+        PurchaseOrderVersion, on_delete=models.PROTECT, related_name="sendings"
+    )
+    kind = models.CharField(max_length=20, choices=Kind, default=Kind.ORDER)
+    channel = models.CharField(max_length=20, choices=Channel)
+    sent_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    email = models.EmailField(blank=True)
+    message = models.CharField(max_length=1000, blank=True)
+    status = models.CharField(max_length=20, choices=Status)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    # Jour déclaré par l'acheteur pour un autre moyen que l'e-mail.
+    sent_on = models.DateField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("ordersending"),
+            models.CheckConstraint(
+                condition=~models.Q(channel="email") | ~models.Q(email=""),
+                name="purchasing_sending_email",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "status", "next_attempt_at"], name="purchasing_sending_due"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.order_version_id} {self.channel}"

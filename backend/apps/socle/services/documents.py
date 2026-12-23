@@ -11,6 +11,7 @@ REMINDER = "relance"
 REGISTRATION = "fiche_enregistrement"
 STATEMENT = "releve"
 GIFT_CARD = "bon_cadeau"
+PURCHASE_ORDER = "bon_commande"
 CASH_REPORT = "rapport_caisse"  # Document interne : pas de modèle, seulement la couleur.
 MODULE_TYPES = [
     (CONFIRMATION, "Confirmation de réservation"),
@@ -18,6 +19,7 @@ MODULE_TYPES = [
     (REGISTRATION, "Fiche d'enregistrement"),
     (STATEMENT, "Relevé de compte"),
     (GIFT_CARD, "Bon cadeau"),
+    (PURCHASE_ORDER, "Bon de commande"),
 ]
 
 

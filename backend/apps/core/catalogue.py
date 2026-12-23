@@ -400,6 +400,10 @@ _DIRECTOR = [
     "stock_count.validate",
     "stock_report.view",
     "purchase_order.create",
+    "purchase_order.edit",
+    "purchase_order.cancel",
+    "purchase_order.send",
+    "purchase_order.close",
     ("purchase_order.approve", NEEDS_APPROVAL),
     "supplier.create",
     "supplier.edit",
@@ -435,8 +439,9 @@ _DIRECTOR = [
 # 29 : stock (Directeur, Magasinier) et recettes (Directeur) ;
 # 30 : validation des inventaires (Directeur) ;
 # 31 : rapports de stock (Directeur, Magasinier, Comptable) ;
-# 32 : fournisseurs et prix convenus (Directeur, Comptable, Magasinier), rôle Acheteur.
-TEMPLATE_VERSION = 32
+# 32 : fournisseurs et prix convenus (Directeur, Comptable, Magasinier), rôle Acheteur ;
+# 33 : commandes d'achat (Directeur, Acheteur, Magasinier ; lecture pour le Comptable).
+TEMPLATE_VERSION = 33
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -491,6 +496,7 @@ TEMPLATES = {
             "supplier.view_bank",
             "supplier.edit_bank",
             "supplier_price.edit",
+            "purchase_order.view",
             "agency.manage",
             "reminder.send",
             "invoice.create",
@@ -517,6 +523,8 @@ TEMPLATES = {
             "stock_movement.create",
             "stock_report.view",
             "purchase_order.create",
+            "purchase_order.edit",
+            "purchase_order.cancel",
             "supplier.view",
             "supplier_price.view",
             "work_order.create",
@@ -527,6 +535,10 @@ TEMPLATES = {
         [
             "stock_item.view",
             "purchase_order.create",
+            "purchase_order.edit",
+            "purchase_order.cancel",
+            "purchase_order.send",
+            "purchase_order.close",
             "supplier.create",
             "supplier.edit",
             "supplier_price.edit",

@@ -30,3 +30,19 @@ export const figure = (value: string) => Number(value).toLocaleString('fr-FR', {
 /** Quantité facultative d'un formulaire : vide veut dire « aucune ». */
 export const optional = (value: string | undefined) => (value?.trim() ? value.trim().replace(',', '.') : null)
 export const days = (value: string | undefined) => (value?.trim() ? Number(value) : null)
+
+// Commandes.
+export type Order = Schemas['PurchaseOrder']
+export type OrderPage = Schemas['OrderPage']
+export type OrderVersion = Schemas['OrderVersion']
+export type OrderLine = Schemas['OrderLine']
+export type OrderFee = Schemas['OrderFee']
+export type OrderSetup = Schemas['OrderSetup']
+export type PurchaseTax = Schemas['PurchaseTax']
+
+export const ORDER_STATUSES = ['brouillon', 'en_approbation', 'approuvee', 'envoyee', 'soldee', 'annulee'] as const
+export const ORDER_TONES: Record<string, Tone> = { en_approbation: 'warning', approuvee: 'good', envoyee: 'info', annulee: 'critical', en_vigueur: 'good' }
+export const FEES = ['transport', 'manutention', 'douane', 'autre'] as const
+export const CHANNELS = ['email', 'telephone', 'messagerie', 'main_propre'] as const
+
+export const useOrderSetup = (enabled = true) => useHereQuery<OrderSetup>('purchasing/orders/setup', enabled)

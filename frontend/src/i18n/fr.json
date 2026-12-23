@@ -240,6 +240,7 @@
       "reports": "Rapports de stock"
     },
     "purchasing": {
+      "orders": "Commandes d’achat",
       "suppliers": "Fournisseurs",
       "items": "Articles et prix",
       "config": "Réglages des achats"
@@ -392,7 +393,9 @@
     "posOfflineCash": "Point de vente : encaisser en espèces sans connexion (à confirmer avec votre comptable)",
     "posOfflineMaxHours": "Point de vente : durée maximale de travail sans connexion (heures)",
     "inventoryAllowNegative": "Stock : autoriser une quantité négative",
-    "approvalReminder": "Délai avant de rappeler une approbation sans réponse (heures)"
+    "approvalReminder": "Délai avant de rappeler une approbation sans réponse (heures)",
+    "priceAlertPercent": "Achats : hausse de prix signalée (pourcentage sur le dernier achat)",
+    "splitWindowDays": "Achats : jours où les commandes au même fournisseur se regardent ensemble (0 : jamais)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -406,7 +409,8 @@
     "payment": "Encaissements",
     "creditNote": "Avoirs",
     "reservation": "Réservations",
-    "reservationGroup": "Groupes"
+    "reservationGroup": "Groupes",
+    "purchaseOrder": "Commandes d’achat"
   },
   "notifications": {
     "title": "Notifications",
@@ -790,7 +794,8 @@
       "relance": "Lettre de relance",
       "releve": "Relevé de compte",
       "fiche_enregistrement": "Fiche d'enregistrement",
-      "bon_cadeau": "Bon cadeau"
+      "bon_cadeau": "Bon cadeau",
+      "bon_commande": "Bon de commande"
     }
   },
   "payments": {
@@ -3256,7 +3261,7 @@
     "lastDay": "Dernier jour",
     "categories": "Catégories de fournisseurs",
     "terms": "Conditions de paiement",
-    "configHelp": "Ces listes servent à tous les établissements de l’organisation.",
+    "configHelp": "Les catégories, conditions et taxes servent à tous les établissements ; les services sont ceux de cet établissement.",
     "label": "Nom",
     "days": "Jours",
     "endOfMonth": "Puis fin du mois",
@@ -3264,7 +3269,185 @@
     "termDetail_one": "{{count}} jour",
     "termDetail_other": "{{count}} jours",
     "thenEndOfMonth": "puis fin du mois",
-    "add": "Ajouter"
+    "add": "Ajouter",
+    "taxes": "Taxes d’achat",
+    "taxesHelp": "Aucune taxe n’est fournie d’avance : saisissez celles que votre comptable confirme. Un taux changé ne touche pas les commandes déjà soumises.",
+    "taxRate": "Taux (%)",
+    "taxRecoverable": "Récupérable ?",
+    "recovered": "récupérable",
+    "notRecovered": "non récupérable : entre dans le coût",
+    "departments": "Services",
+    "departmentsHelp": "Pour qui l’on achète une prestation ou un article non stocké.",
+    "orders": {
+      "new": "Nouvelle commande",
+      "start": "Préparer la commande",
+      "search": "Chercher un numéro ou un fournisseur",
+      "status": "État",
+      "allStatuses": "Tous les états",
+      "onlyLate": "Seulement les retards",
+      "none": "Aucune commande. Préparez la première.",
+      "noMatch": "Aucune commande ne correspond.",
+      "noSupplier": "Cet établissement n’a pas encore de fournisseur. Créez-en un dans",
+      "draft": "Commande en brouillon",
+      "draftOf": "Brouillon du {{date}}",
+      "revising": "Nouvelle version en cours",
+      "late": "En retard",
+      "promisedFor": "promise pour le {{date}}",
+      "expectedFor": "pour le {{date}}",
+      "statuses": {
+        "brouillon": "Brouillon",
+        "en_approbation": "En approbation",
+        "approuvee": "Approuvée, à envoyer",
+        "envoyee": "Envoyée",
+        "soldee": "Soldée",
+        "annulee": "Annulée"
+      },
+      "versionStatuses": {
+        "brouillon": "En préparation",
+        "en_approbation": "Attend un accord",
+        "en_vigueur": "Approuvée",
+        "remplacee": "Remplacée",
+        "abandonnee": "Abandonnée"
+      },
+      "version": "Version {{number}}",
+      "terms": "Livraison et conditions",
+      "warehouse": "Dépôt de livraison",
+      "noWarehouse": "Aucun",
+      "expectedOn": "Livraison souhaitée",
+      "currency": "Devise de la commande",
+      "note": "Note imprimée pour le fournisseur",
+      "lines": "Lignes",
+      "noLine": "Aucune ligne. Ajoutez un article ou une ligne libre.",
+      "freeLine": "Ligne libre",
+      "label": "Libellé",
+      "department": "Service bénéficiaire",
+      "unit": "Unité",
+      "quantity": "Quantité",
+      "unitPrice": "Prix unitaire hors taxe ({{currency}})",
+      "discount": "Remise (%)",
+      "tax": "Taxe",
+      "noTax": "Aucune",
+      "taxRate": "{{name}} ({{rate}} %)",
+      "lineDate": "Date propre à la ligne (facultatif)",
+      "priceHelp": "Un prix laissé vide prend le prix convenu, sinon le dernier prix de ce fournisseur.",
+      "addItem": "Ajouter un article",
+      "soldBy": "Vendus par {{name}}",
+      "otherItems": "Autres articles du stock",
+      "addFree": "Ajouter une ligne libre",
+      "fees": "Frais",
+      "noFee": "Aucun frais.",
+      "addFee": "Ajouter des frais",
+      "feeKind": "Type",
+      "feeAmount": "Montant hors taxe ({{currency}})",
+      "feeKinds": {
+        "transport": "Transport",
+        "manutention": "Manutention",
+        "douane": "Douane",
+        "autre": "Autres frais"
+      },
+      "totalHt": "Total hors taxe",
+      "total": "Total",
+      "baseTotal": "Contre-valeur",
+      "totalsHelp": "Totaux du dernier enregistrement.",
+      "saveDraft": "Enregistrer",
+      "saveSubmit": "Enregistrer et soumettre",
+      "marks": "en stock : {{stock}} {{unit}}, déjà commandé : {{incoming}} {{unit}}",
+      "sinceLast": "{{percent}} % depuis le dernier achat ({{supplier}})",
+      "lineDetail": "{{quantity}} × {{price}} {{currency}}",
+      "discounted": "remise {{percent}} %",
+      "pricesHidden": "Vous n’avez pas le droit de voir les prix.",
+      "buyer": "Acheteur",
+      "contact": "Contact",
+      "promisedOn": "Date promise par le fournisseur",
+      "firstPromise": "(d’abord le {{date}})",
+      "supplierReference": "Référence du fournisseur",
+      "internalNote": "Note interne",
+      "internalNoteHelp": "Note interne, jamais imprimée",
+      "reason": "Motif",
+      "actions": {
+        "send": "Envoyer au fournisseur",
+        "confirm": "Saisir sa confirmation",
+        "details": "Contact et note interne",
+        "close": "Solder",
+        "cancel": "Annuler la commande"
+      },
+      "reasons": {
+        "close": "Pourquoi plus rien n’est attendu ?",
+        "cancel": "Motif de l’annulation"
+      },
+      "sendNotice": "Envoyer l’avis d’annulation",
+      "noticeDue": "Le fournisseur a reçu cette commande : prévenez-le de l’annulation.",
+      "channel": "Moyen",
+      "channels": {
+        "email": "E-mail",
+        "telephone": "Téléphone",
+        "messagerie": "Messagerie",
+        "main_propre": "Main propre"
+      },
+      "message": "Message (facultatif)",
+      "otherChannel": "Rien ne part d’ici : ouvrez le PDF, transmettez-le, puis indiquez le jour.",
+      "sentOn": "Transmise le (vide : aujourd’hui)",
+      "sendings": {
+        "commande": "Commande transmise : {{channel}}, {{name}}, {{date}}",
+        "annulation": "Avis d’annulation : {{channel}}, {{name}}, {{date}}"
+      },
+      "sendingStatuses": {
+        "en_attente": "Envoi en cours",
+        "envoye": "Parti",
+        "echec": "Échec"
+      },
+      "pdf": "Ouvrir le PDF",
+      "revise": "Préparer une nouvelle version",
+      "drop": "Abandonner la nouvelle version",
+      "confirmDrop": "Abandonner la nouvelle version ? La commande continue telle qu’approuvée.",
+      "delete": "Supprimer le brouillon",
+      "confirmDelete": "Supprimer définitivement ce brouillon ?",
+      "answer": "Répondre à la demande",
+      "preparing": "La version {{number}} est en préparation. L’ancienne reste valable jusqu’à son accord.",
+      "waiting": "La version {{number}} attend un accord. L’ancienne reste valable d’ici là.",
+      "reply": {
+        "refuse": "Refusée par {{name}} : {{comment}}",
+        "renvoye": "Renvoyée par {{name}} : {{comment}}",
+        "approuve": "{{name}} : {{comment}}"
+      },
+      "circuit": "Approbation",
+      "outcomes": {
+        "approuve": "approuvée",
+        "refuse": "refusée",
+        "renvoye": "renvoyée pour correction",
+        "en_attente": "en attente",
+        "sans_suite": "sans suite"
+      },
+      "alerts": "À regarder",
+      "alertKinds": {
+        "prix_convenu": "{{name}} : plus cher que le prix convenu ({{value}}).",
+        "hausse": "{{name}} : {{value}} % de plus que le dernier achat.",
+        "minimum": "{{name}} : le fournisseur demande au moins {{value}}.",
+        "multiple": "{{name}} : se vend par multiples de {{value}}.",
+        "minimum_commande": "Le fournisseur demande une commande d’au moins {{value}}.",
+        "fractionnement": "{{count}} commandes rapprochées chez ce fournisseur, pour {{value}} : ensemble, elles demanderaient d’autres accords."
+      },
+      "changes": "Ce que change la nouvelle version",
+      "changeKinds": {
+        "ajoutee": "Ajouté : {{name}} ({{after}})",
+        "retiree": "Retiré : {{name}} ({{before}})",
+        "modifiee": "{{name}} : {{before}} devient {{after}}",
+        "frais": "Les frais changent.",
+        "entete": "La livraison, les conditions ou la note changent."
+      },
+      "changedDetails": "{{name}}, ce qui change : {{details}}",
+      "alsoChanged": "(change aussi : {{details}})",
+      "changeDetails": {
+        "libelle": "libellé",
+        "service": "service",
+        "unite": "conditionnement",
+        "remise": "remise",
+        "taxe": "taxe",
+        "date": "date"
+      }
+    },
+    "yes": "Oui",
+    "no": "Non"
   },
   "circuits": {
     "inboxHelp": "Les demandes de tous vos établissements qui passent par un circuit d’approbation.",

@@ -301,3 +301,9 @@ def set_archived(line_id, archived: bool) -> SupplierItem:
 def per_stock_unit(line, price) -> Decimal:
     """Prix ramené à l'unité de stock : la seule comparaison juste entre deux fournisseurs."""
     return (price.price / line.factor).quantize(PRECISION)
+
+
+def plain(value) -> str:
+    """1.500000 → 1.5 : le même nombre, sans zéros inutiles."""
+    text = f"{Decimal(value):f}"
+    return text.rstrip("0").rstrip(".") if "." in text else text

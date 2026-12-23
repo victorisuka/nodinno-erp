@@ -321,7 +321,7 @@ def set_archived(supplier_id, archived: bool) -> Supplier:
     return supplier
 
 
-# Autres pièces (commandes, factures) : fonctions (gardé, fusionné) ajoutées par les lots suivants.
+# Pièces qui suivent la fiche gardée (commandes, factures) : fonctions (gardé, fusionné).
 MERGE_HANDLERS = []
 
 

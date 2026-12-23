@@ -6,9 +6,15 @@ class PurchasingConfig(AppConfig):
     label = "purchasing"
 
     def ready(self):
-        from apps.inventory.services import items
+        from apps.inventory.services import items, warehouses
 
-        from .services import supplies
+        from .services import orders, suppliers, supplies
 
-        if supplies.unit_uses not in items.UNIT_USES:
-            items.UNIT_USES.append(supplies.unit_uses)
+        for hooks, handler in (
+            (items.UNIT_USES, supplies.unit_uses),
+            (items.UNIT_USES, orders.unit_uses),
+            (warehouses.USES, orders.place_uses),
+            (suppliers.MERGE_HANDLERS, orders.merged),
+        ):
+            if handler not in hooks:
+                hooks.append(handler)

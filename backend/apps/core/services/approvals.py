@@ -536,6 +536,14 @@ def for_object(kind_code, object_id):
     )
 
 
+def answerable(approval, membership_id) -> bool:
+    """Cette personne peut-elle répondre maintenant à cette demande ?"""
+    step = open_step(approval)
+    if step is None or membership_id is None:
+        return False
+    return isinstance(standing(approval, step, membership_id, People.load()), Power)
+
+
 def late(step) -> bool:
     return step.reminded_at is not None
 

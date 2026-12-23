@@ -34,8 +34,11 @@ D = Decimal
 
 
 @pytest.fixture
-def alpha(tenants):
+def alpha(tenants, monkeypatch):
     tenant = tenants[0]
+    # Ces pièces n'existent pas dans leur module : la réponse n'a personne à prévenir.
+    alone = dataclasses.replace(catalogue.APPROVALS[KIND], decided=None)
+    monkeypatch.setitem(catalogue.APPROVALS, KIND, alone)
     with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
         for code in ("inventory", "purchasing"):
             modules.subscribe(code, starts_on=date(2020, 1, 1))

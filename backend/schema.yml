@@ -13825,6 +13825,749 @@ paths:
               schema:
                 $ref: '#/components/schemas/SupplierCategory'
           description: ''
+  /api/v1/purchasing/departments:
+    post:
+      operationId: purchasing_departments_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierCategoryInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupplierCategoryInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupplierCategoryInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Department'
+          description: ''
+  /api/v1/purchasing/departments/{id}:
+    patch:
+      operationId: purchasing_departments_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierCategoryEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierCategoryEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSupplierCategoryEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Department'
+          description: ''
+  /api/v1/purchasing/orders:
+    get:
+      operationId: purchasing_orders_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: late
+        schema:
+          type: boolean
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - annulee
+          - approuvee
+          - brouillon
+          - en_approbation
+          - envoyee
+          - soldee
+      - in: query
+        name: supplier
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderPage'
+          description: ''
+    post:
+      operationId: purchasing_orders_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+  /api/v1/purchasing/orders/{id}:
+    get:
+      operationId: purchasing_orders_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+    patch:
+      operationId: purchasing_orders_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPurchaseOrderEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPurchaseOrderEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPurchaseOrderEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+    delete:
+      operationId: purchasing_orders_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/purchasing/orders/{id}/cancel:
+    post:
+      operationId: purchasing_orders_cancel_create
+      description: 'Une action d''état : la version lue par l''écran, et ce que l''action
+        demande.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+  /api/v1/purchasing/orders/{id}/close:
+    post:
+      operationId: purchasing_orders_close_create
+      description: 'Une action d''état : la version lue par l''écran, et ce que l''action
+        demande.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+  /api/v1/purchasing/orders/{id}/confirm:
+    post:
+      operationId: purchasing_orders_confirm_create
+      description: 'Une action d''état : la version lue par l''écran, et ce que l''action
+        demande.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderConfirmInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderConfirmInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderConfirmInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+  /api/v1/purchasing/orders/{id}/details:
+    post:
+      operationId: purchasing_orders_details_create
+      description: 'Une action d''état : la version lue par l''écran, et ce que l''action
+        demande.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderDetailsInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderDetailsInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderDetailsInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+  /api/v1/purchasing/orders/{id}/pdf:
+    get:
+      operationId: purchasing_orders_pdf_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: number
+        schema:
+          type: integer
+        description: Version ; la dernière sinon
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/purchasing/orders/{id}/revise:
+    post:
+      operationId: purchasing_orders_revise_create
+      description: POST prépare la version suivante ; DELETE l'abandonne, la commande
+        continue.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PurchaseVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PurchaseVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+    delete:
+      operationId: purchasing_orders_revise_destroy
+      description: POST prépare la version suivante ; DELETE l'abandonne, la commande
+        continue.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/purchasing/orders/{id}/send:
+    post:
+      operationId: purchasing_orders_send_create
+      description: 'Une action d''état : la version lue par l''écran, et ce que l''action
+        demande.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderSendInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderSendInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderSendInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+  /api/v1/purchasing/orders/{id}/submit:
+    post:
+      operationId: purchasing_orders_submit_create
+      description: 'Une action d''état : la version lue par l''écran, et ce que l''action
+        demande.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PurchaseVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PurchaseVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+  /api/v1/purchasing/orders/setup:
+    get:
+      operationId: purchasing_orders_setup_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderSetup'
+          description: ''
   /api/v1/purchasing/payment-terms:
     post:
       operationId: purchasing_payment_terms_create
@@ -14993,6 +15736,95 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/SupplierImportRow'
+          description: ''
+  /api/v1/purchasing/taxes:
+    post:
+      operationId: purchasing_taxes_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseTaxInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PurchaseTaxInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PurchaseTaxInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseTax'
+          description: ''
+  /api/v1/purchasing/taxes/{id}:
+    patch:
+      operationId: purchasing_taxes_partial_update
+      description: 'Un taux changé ne touche aucune commande déjà soumise : elle garde
+        sa copie.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPurchaseTaxEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPurchaseTaxEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPurchaseTaxEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseTax'
           description: ''
   /api/v1/role-assignments/{id}:
     delete:
@@ -23070,14 +23902,6 @@ components:
       required:
       - effective_from
       - room_type_id
-    ChannelEnum:
-      enum:
-      - telephone
-      - email
-      type: string
-      description: |-
-        * `telephone` - Phone
-        * `email` - Email
     Charge:
       type: object
       properties:
@@ -23390,6 +24214,22 @@ components:
           maxLength: 32
       required:
       - code
+    CodeEnum:
+      enum:
+      - prix_convenu
+      - hausse
+      - minimum
+      - multiple
+      - minimum_commande
+      - fractionnement
+      type: string
+      description: |-
+        * `prix_convenu` - prix_convenu
+        * `hausse` - hausse
+        * `minimum` - minimum
+        * `multiple` - multiple
+        * `minimum_commande` - minimum_commande
+        * `fractionnement` - fractionnement
     Collection:
       type: object
       properties:
@@ -23759,7 +24599,7 @@ components:
       type: object
       properties:
         channel:
-          $ref: '#/components/schemas/ChannelEnum'
+          $ref: '#/components/schemas/ContactChannelEnum'
         value:
           type: string
           maxLength: 254
@@ -23769,6 +24609,14 @@ components:
       required:
       - channel
       - value
+    ContactChannelEnum:
+      enum:
+      - telephone
+      - email
+      type: string
+      description: |-
+        * `telephone` - Phone
+        * `email` - Email
     Context:
       type: object
       properties:
@@ -24689,6 +25537,39 @@ components:
       - last_error
       - next_attempt_at
       - reader
+    DeliveryPlace:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        is_default:
+          type: boolean
+      required:
+      - id
+      - is_default
+      - name
+    Department:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - id
+      - name
     Deposit:
       type: object
       properties:
@@ -24732,6 +25613,22 @@ components:
             format: uuid
       required:
       - reservation_ids
+    DetailsEnum:
+      enum:
+      - libelle
+      - service
+      - unite
+      - remise
+      - taxe
+      - date
+      type: string
+      description: |-
+        * `libelle` - libelle
+        * `service` - service
+        * `unite` - unite
+        * `remise` - remise
+        * `taxe` - taxe
+        * `date` - date
     DiscardInput:
       type: object
       properties:
@@ -24823,6 +25720,7 @@ components:
       - fiche_enregistrement
       - releve
       - bon_cadeau
+      - bon_commande
       type: string
       description: |-
         * `facture` - Invoice
@@ -24832,6 +25730,7 @@ components:
         * `fiche_enregistrement` - Fiche d'enregistrement
         * `releve` - Relevé de compte
         * `bon_cadeau` - Bon cadeau
+        * `bon_commande` - Bon de commande
     Document:
       type: object
       properties:
@@ -27472,6 +28371,9 @@ components:
       - previous
       - results
       - unread
+    NullEnum:
+      enum:
+      - null
     Occupant:
       type: object
       properties:
@@ -27867,6 +28769,58 @@ components:
       - name
       - removal
       - version
+    OrderAlert:
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/CodeEnum'
+        line_key:
+          type: string
+          format: uuid
+          nullable: true
+        label:
+          type: string
+        value:
+          type: string
+        currency:
+          type: string
+          default: ''
+        count:
+          type: integer
+          default: 0
+      required:
+      - code
+      - label
+      - line_key
+      - value
+    OrderAnswer:
+      type: object
+      description: Une étape du circuit d'une version, avec sa réponse.
+      properties:
+        version:
+          type: integer
+        position:
+          type: integer
+        role:
+          type: string
+        outcome:
+          type: string
+        person:
+          type: string
+        comment:
+          type: string
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - comment
+      - decided_at
+      - outcome
+      - person
+      - position
+      - role
+      - version
     OrderBill:
       type: object
       description: Part de la commande, pour la salle.
@@ -27970,6 +28924,141 @@ components:
           nullable: true
       required:
       - version
+    OrderChange:
+      type: object
+      description: Une ligne ajoutée, retirée ou changée par la nouvelle version.
+      properties:
+        kind:
+          $ref: '#/components/schemas/OrderChangeKindEnum'
+        label:
+          type: string
+        quantity_before:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        quantity_after:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        price_before:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        price_after:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetailsEnum'
+      required:
+      - kind
+      - label
+    OrderChangeKindEnum:
+      enum:
+      - ajoutee
+      - retiree
+      - modifiee
+      - frais
+      - entete
+      type: string
+      description: |-
+        * `ajoutee` - ajoutee
+        * `retiree` - retiree
+        * `modifiee` - modifiee
+        * `frais` - frais
+        * `entete` - entete
+    OrderConfirmInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          description: Version de la fiche lue par l'écran
+        promised_on:
+          type: string
+          format: date
+        supplier_reference:
+          type: string
+          maxLength: 60
+      required:
+      - promised_on
+      - version
+    OrderDetailsInput:
+      type: object
+      properties:
+        contact_name:
+          type: string
+          maxLength: 100
+        contact_email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        contact_phone:
+          type: string
+          maxLength: 30
+        internal_note:
+          type: string
+          maxLength: 1000
+        version:
+          type: integer
+          description: Version de la fiche lue par l'écran
+      required:
+      - version
+    OrderFee:
+      type: object
+      description: '`context["priced"]` : la personne voit les prix ; `priced` : les
+        champs à cacher sinon.'
+      properties:
+        kind:
+          $ref: '#/components/schemas/PurchaseFeeKindEnum'
+        amount:
+          type: string
+          nullable: true
+          readOnly: true
+        tax_id:
+          type: string
+          format: uuid
+          nullable: true
+        tax_name:
+          type: string
+        tax_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+        total_tax:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - amount
+      - kind
+      - tax_id
+      - tax_name
+      - tax_rate
+      - total_tax
+    OrderFeeInput:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/PurchaseFeeKindEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        tax_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - amount
+      - kind
     OrderInput:
       type: object
       description: 'À emporter : un nom et une heure ; en chambre : un numéro et une
@@ -28011,6 +29100,159 @@ components:
           default: false
       required:
       - outlet_id
+    OrderLine:
+      type: object
+      description: '`context["priced"]` : la personne voit les prix ; `priced` : les
+        champs à cacher sinon.'
+      properties:
+        line_key:
+          type: string
+          format: uuid
+        stock_item_id:
+          type: string
+          format: uuid
+          nullable: true
+        department_id:
+          type: string
+          format: uuid
+          nullable: true
+        label:
+          type: string
+        reference:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        unit:
+          type: string
+        factor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        stock_unit:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/StockUnitEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        agreed_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+        discount_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        tax_id:
+          type: string
+          format: uuid
+          nullable: true
+        tax_name:
+          type: string
+        tax_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+        expected_on:
+          type: string
+          format: date
+          nullable: true
+        total_ht:
+          type: string
+          nullable: true
+          readOnly: true
+        total_tax:
+          type: string
+          nullable: true
+          readOnly: true
+        stock:
+          type: string
+          nullable: true
+          readOnly: true
+        incoming:
+          type: string
+          nullable: true
+          readOnly: true
+        increase:
+          type: string
+          nullable: true
+          readOnly: true
+        last_supplier:
+          type: string
+          readOnly: true
+      required:
+      - agreed_price
+      - department_id
+      - discount_percent
+      - expected_on
+      - factor
+      - incoming
+      - increase
+      - label
+      - last_supplier
+      - line_key
+      - quantity
+      - reference
+      - stock
+      - stock_item_id
+      - tax_id
+      - tax_name
+      - tax_rate
+      - total_ht
+      - total_tax
+      - unit
+      - unit_price
+    OrderLineInput:
+      type: object
+      properties:
+        line_key:
+          type: string
+          format: uuid
+          nullable: true
+        stock_item_id:
+          type: string
+          format: uuid
+          nullable: true
+        department_id:
+          type: string
+          format: uuid
+          nullable: true
+        label:
+          type: string
+          maxLength: 200
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        unit:
+          type: string
+          maxLength: 30
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          nullable: true
+          description: 'Vide : le prix convenu, sinon le dernier prix de ce fournisseur'
+        discount_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        tax_id:
+          type: string
+          format: uuid
+          nullable: true
+        expected_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - quantity
     OrderMenuInput:
       type: object
       properties:
@@ -28051,6 +29293,148 @@ components:
       required:
       - target_id
       - version
+    OrderPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderRow'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    OrderReasonInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          description: Version de la fiche lue par l'écran
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
+      - version
+    OrderRow:
+      type: object
+      description: '`context["priced"]` : la personne voit les prix ; `priced` : les
+        champs à cacher sinon.'
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        supplier_id:
+          type: string
+          format: uuid
+        supplier_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/PurchaseOrderStatusEnum'
+        currency:
+          type: string
+        total:
+          type: string
+          nullable: true
+          readOnly: true
+        expected_on:
+          type: string
+          nullable: true
+          readOnly: true
+        promised_on:
+          type: string
+          format: date
+          nullable: true
+        revising:
+          type: boolean
+          readOnly: true
+        late:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - currency
+      - expected_on
+      - id
+      - late
+      - number
+      - promised_on
+      - revising
+      - status
+      - supplier_id
+      - supplier_name
+      - total
+    OrderSendInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          description: Version de la fiche lue par l'écran
+        channel:
+          $ref: '#/components/schemas/PurchaseChannelEnum'
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        message:
+          type: string
+          maxLength: 1000
+        sent_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - channel
+      - version
+    OrderSending:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/PurchaseSendingKindEnum'
+        channel:
+          $ref: '#/components/schemas/PurchaseChannelEnum'
+        email:
+          type: string
+        status:
+          $ref: '#/components/schemas/StatementSendingStatusEnum'
+        sent_by:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+        sent_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - channel
+      - created_at
+      - email
+      - id
+      - kind
+      - sent_by
+      - sent_on
+      - status
     OrderServer:
       type: object
       properties:
@@ -28062,6 +29446,26 @@ components:
       required:
       - id
       - name
+    OrderSetup:
+      type: object
+      description: Ce que l'écran d'une commande propose de choisir.
+      properties:
+        taxes:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseTax'
+        departments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Department'
+        warehouses:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryPlace'
+      required:
+      - departments
+      - taxes
+      - warehouses
     OrderTicket:
       type: object
       properties:
@@ -28101,6 +29505,99 @@ components:
       required:
       - session_id
       - version
+    OrderVersion:
+      type: object
+      description: '`context["priced"]` : la personne voit les prix ; `priced` : les
+        champs à cacher sinon.'
+      properties:
+        number:
+          type: integer
+        status:
+          $ref: '#/components/schemas/PurchaseVersionStatusEnum'
+        warehouse_id:
+          type: string
+          format: uuid
+          nullable: true
+        warehouse_name:
+          type: string
+          default: ''
+        payment_term_id:
+          type: string
+          format: uuid
+          nullable: true
+        payment_term_name:
+          type: string
+          default: ''
+        expected_on:
+          type: string
+          format: date
+          nullable: true
+        note:
+          type: string
+        total_ht:
+          type: string
+          nullable: true
+          readOnly: true
+        total_tax:
+          type: string
+          nullable: true
+          readOnly: true
+        total:
+          type: string
+          nullable: true
+          readOnly: true
+        base_total:
+          type: string
+          nullable: true
+          readOnly: true
+        base_currency:
+          type: string
+        exchange_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,10})?$
+          nullable: true
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        approved_at:
+          type: string
+          format: date-time
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLine'
+          readOnly: true
+        fees:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderFee'
+          readOnly: true
+        sendings:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderSending'
+          readOnly: true
+      required:
+      - approved_at
+      - base_currency
+      - base_total
+      - exchange_rate
+      - expected_on
+      - fees
+      - lines
+      - note
+      - number
+      - payment_term_id
+      - sendings
+      - status
+      - submitted_at
+      - total
+      - total_ht
+      - total_tax
+      - warehouse_id
     OrderVersionInput:
       type: object
       properties:
@@ -29021,6 +30518,71 @@ components:
           type: integer
           maximum: 999
           minimum: 1
+    PatchedPurchaseOrderEdit:
+      type: object
+      properties:
+        contact_name:
+          type: string
+          maxLength: 100
+        contact_email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        contact_phone:
+          type: string
+          maxLength: 30
+        internal_note:
+          type: string
+          maxLength: 1000
+        currency:
+          type: string
+          maxLength: 3
+        warehouse_id:
+          type: string
+          format: uuid
+          nullable: true
+        payment_term_id:
+          type: string
+          format: uuid
+          nullable: true
+        expected_on:
+          type: string
+          format: date
+          nullable: true
+        note:
+          type: string
+          maxLength: 1000
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLineInput'
+        fees:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderFeeInput'
+        version:
+          type: integer
+        supplier_id:
+          type: string
+          format: uuid
+    PatchedPurchaseTaxEdit:
+      type: object
+      properties:
+        version:
+          type: integer
+        name:
+          type: string
+          maxLength: 60
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+        recoverable:
+          type: boolean
     PatchedRatePlanInput:
       type: object
       properties:
@@ -31382,6 +32944,264 @@ components:
       - hotel
       - room_type
       - submitted
+    PurchaseChannelEnum:
+      enum:
+      - email
+      - telephone
+      - messagerie
+      - main_propre
+      type: string
+      description: |-
+        * `email` - Email
+        * `telephone` - Phone
+        * `messagerie` - Messaging
+        * `main_propre` - Hand
+    PurchaseFeeKindEnum:
+      enum:
+      - transport
+      - manutention
+      - douane
+      - autre
+      type: string
+      description: |-
+        * `transport` - Transport
+        * `manutention` - Handling
+        * `douane` - Customs
+        * `autre` - Other
+    PurchaseOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/PurchaseOrderStatusEnum'
+        supplier_id:
+          type: string
+          format: uuid
+        supplier_name:
+          type: string
+        currency:
+          type: string
+        buyer:
+          type: string
+          readOnly: true
+        contact_name:
+          type: string
+        contact_email:
+          type: string
+        contact_phone:
+          type: string
+        internal_note:
+          type: string
+        promised_on:
+          type: string
+          format: date
+          nullable: true
+        first_promised_on:
+          type: string
+          format: date
+          nullable: true
+        supplier_reference:
+          type: string
+        closing_reason:
+          type: string
+        version:
+          type: integer
+        priced:
+          type: boolean
+          readOnly: true
+        notice_due:
+          type: boolean
+          readOnly: true
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderVersion'
+          readOnly: true
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderAlert'
+          readOnly: true
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderChange'
+          readOnly: true
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderAnswer'
+          readOnly: true
+        can_answer:
+          type: boolean
+          readOnly: true
+      required:
+      - alerts
+      - answers
+      - buyer
+      - can_answer
+      - changes
+      - closing_reason
+      - contact_email
+      - contact_name
+      - contact_phone
+      - currency
+      - first_promised_on
+      - id
+      - internal_note
+      - notice_due
+      - number
+      - priced
+      - promised_on
+      - status
+      - supplier_id
+      - supplier_name
+      - supplier_reference
+      - version
+      - versions
+    PurchaseOrderInput:
+      type: object
+      properties:
+        contact_name:
+          type: string
+          maxLength: 100
+        contact_email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        contact_phone:
+          type: string
+          maxLength: 30
+        internal_note:
+          type: string
+          maxLength: 1000
+        currency:
+          type: string
+          maxLength: 3
+        warehouse_id:
+          type: string
+          format: uuid
+          nullable: true
+        payment_term_id:
+          type: string
+          format: uuid
+          nullable: true
+        expected_on:
+          type: string
+          format: date
+          nullable: true
+        note:
+          type: string
+          maxLength: 1000
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLineInput'
+        fees:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderFeeInput'
+        supplier_id:
+          type: string
+          format: uuid
+      required:
+      - supplier_id
+    PurchaseOrderStatusEnum:
+      enum:
+      - brouillon
+      - en_approbation
+      - approuvee
+      - envoyee
+      - soldee
+      - annulee
+      type: string
+      description: |-
+        * `brouillon` - Draft
+        * `en_approbation` - Pending
+        * `approuvee` - Approved
+        * `envoyee` - Sent
+        * `soldee` - Closed
+        * `annulee` - Cancelled
+    PurchaseSendingKindEnum:
+      enum:
+      - commande
+      - annulation
+      type: string
+      description: |-
+        * `commande` - Order
+        * `annulation` - Cancellation
+    PurchaseTax:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+        recoverable:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - id
+      - name
+      - rate
+      - recoverable
+    PurchaseTaxInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+        recoverable:
+          type: boolean
+          description: 'Faux : la taxe entre dans le coût de l''article'
+      required:
+      - name
+      - rate
+      - recoverable
+    PurchaseVersionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          description: Version de la fiche lue par l'écran
+      required:
+      - version
+    PurchaseVersionStatusEnum:
+      enum:
+      - brouillon
+      - en_approbation
+      - en_vigueur
+      - remplacee
+      - abandonnee
+      type: string
+      description: |-
+        * `brouillon` - Draft
+        * `en_approbation` - Pending
+        * `en_vigueur` - Current
+        * `remplacee` - Replaced
+        * `abandonnee` - Dropped
     PurchasingSetup:
       type: object
       description: Ce que les écrans proposent de choisir.

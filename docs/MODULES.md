@@ -236,16 +236,16 @@ En direct : `stock.changed`. Notifications : `stock.low`, `stock.missing`, `stoc
 Permissions : `stock_item.view/edit`, `stock_movement.create`, `warehouse.manage`, `stock_count.validate`, `stock_report.view`. Paramètre : `inventory.allow_negative` (non par défaut). Écrans : `/stock`, `/mouvements-stock`, `/inventaires`, `/inventaires/:id`, `/rapports-de-stock`, `/depots`.
 Reste à faire : péremption, transfert entre établissements, code-barres.
 
-## Achats (`apps/purchasing`) — en cours (A-L1 et A-L2 livrés)
+## Achats (`apps/purchasing`) — en cours (A-L1 à A-L3 livrés)
 
 Module « Achats », suggéré aux restaurants ; exige le Stock et active le Socle, dont il lit les devises. Routes sous
-`/api/v1/purchasing/` (décisions 0059 et 0060).
+`/api/v1/purchasing/` (décisions 0059 à 0062).
 
 | Lot | Contenu | État |
 |---|---|---|
 | A-L1 | Fournisseurs, articles fournis, prix convenus, import | Livré |
 | A-L2 | Approbation (composant du CORE, décision 0061) | Livré |
-| A-L3 | Commandes, versions, PDF, envoi | À faire |
+| A-L3 | Commandes, versions, taxes d'achat, PDF, envoi | Livré |
 | Stock | Péremption | À faire |
 | A-L4 | Réceptions | À faire |
 | A-L9 | Achat direct | À faire |
@@ -257,14 +257,19 @@ Module « Achats », suggéré aux restaurants ; exige le Stock et active le Soc
 Services : `services/suppliers.py` (`create`, `update`, `set_open`, `available`, `block`, `merge`, `resolve`, `MERGE_HANDLERS`),
 `services/bank.py` (`propose`, `decide`, `reveal`), `services/papers.py` (`add`, `remove`, `remind`),
 `services/supplies.py` (`create`, `update`, `add_price`, `end_price`, `best`), `services/imports.py` (`run`), `services/lists.py`.
+Commandes : `services/orders.py` (`create`, `update`, `submit`, `decided`, `revise`, `drop_revision`, `confirm`, `close`, `cancel`,
+`differences`), `services/order_facts.py` (repères et alertes de l'approbateur), `services/order_documents.py` (bon de commande,
+`send`, `deliver`), `pdf.py`. Tâches : `deliver_orders`, `redispatch_orders` (chaque minute). Numérotation : `purchase_order`
+(`BC-{ETB}-{YYYY}-{N}`, non fiscale). Paramètres : `purchasing.price_alert_percent` (10), `purchasing.split_window_days` (7).
+Événements : `purchasing.order_submitted/approved/sent/closed/cancelled`. Une commande en approbation ou pas soldée empêche de
+désactiver le module.
 Tâche quotidienne : `remind_documents`. En direct : `purchasing.changed`. Notifications : `supplier.bank_pending`, `supplier.document_expiring`.
 Permissions : `supplier.view/create/edit/block/archive/merge/view_bank/edit_bank/approve_bank`, `supplier_price.view/edit`,
-`purchase_config.manage`, `purchase_order.view/create/approve` (sans effet avant A-L3, sauf `approve` dans la boîte des
-approbations). Rôle modèle propre : Acheteur.
+`purchase_config.manage`, `purchase_order.view/create/edit/cancel/send/close/approve`. Rôle modèle propre : Acheteur.
 Approbations : `core/services/approvals.py` (`submit`, `decide`, `cancel`, `for_object`, `set_policy`, `delegate`,
 `remind`), type `purchase_order`, routes `/api/v1/approvals`, `/approval-policies` et `/approval-delegations`, événement
 `approval.changed`, tâche `remind_approvals` (toutes les 15 minutes), écrans `/a-approuver` et `/circuits-approbation`.
-Écrans : `/fournisseurs`, `/fournisseurs/:id`, `/prix-fournisseurs`, `/reglages-achats`.
+Écrans : `/commandes-achat`, `/commandes-achat/:id`, `/fournisseurs`, `/fournisseurs/:id`, `/prix-fournisseurs`, `/reglages-achats`.
 
 ## Modules métier déclarés (pas encore développés)
 

@@ -1896,3 +1896,69 @@ test('un circuit se règle par tranches et signale un plafond trop bas', async (
     establishment_id: null, version: 0, tiers: [{ up_to: '500', steps: ['r1'] }, { up_to: null, steps: ['r1', 'r2'] }],
   })
 })
+
+const orderVersion = {
+  number: 1, status: 'brouillon', warehouse_id: 'w1', warehouse_name: 'Réserve', payment_term_id: null, payment_term_name: '', expected_on: null, note: '',
+  total_ht: '20.00', total_tax: '0.00', total: '20.00', base_total: null, base_currency: '', exchange_rate: null, submitted_at: null, approved_at: null, fees: [], sendings: [],
+  lines: [{
+    line_key: 'k1', stock_item_id: 's1', department_id: null, label: 'Riz', reference: '', quantity: '2.000000', unit: 'Sac', factor: '25.000000', stock_unit: 'kg', unit_price: '10.000000', agreed_price: '9.000000',
+    discount_percent: '0.00', tax_id: null, tax_name: '', tax_rate: '0.0000', expected_on: null, total_ht: '20.00', total_tax: '0.00', stock: '7.000000', incoming: '100.000000', increase: '12.0', last_supplier: 'Marsavco',
+  }],
+}
+const purchase = {
+  id: 'o1', number: '', status: 'brouillon', supplier_id: 'f1', supplier_name: 'Bralima', currency: 'USD', buyer: 'Awa T', contact_name: '', contact_email: 'awa@bralima.test', contact_phone: '', internal_note: '',
+  promised_on: null, first_promised_on: null, supplier_reference: '', closing_reason: '', version: 3, priced: true, notice_due: false, versions: [orderVersion],
+  can_answer: false, alerts: [{ code: 'prix_convenu', line_key: 'k1', label: 'Riz', value: '9', currency: '', count: 0 }], changes: [], answers: [],
+}
+const orderScreen = {
+  'GET /api/v1/purchasing/setup @e1': [200, buyingSetup],
+  'GET /api/v1/purchasing/orders/setup @e1': [200, { taxes: [], departments: [{ id: 'd1', name: 'Cuisine', status: 'actif', version: 1 }], warehouses: [{ id: 'w1', name: 'Réserve', is_default: true }] }],
+  'GET /api/v1/inventory/items @e1': [200, { currency: 'USD', items: [], warehouses: [] }],
+  'GET /api/v1/purchasing/supplier-items?supplier=f1 @e1': [200, []],
+} satisfies Record<string, Reply>
+
+test('une commande s’enregistre puis se soumet, et un refus garde la saisie', async () => {
+  const replies = pointOfSale('/commandes-achat/o1', ['purchase_order.view', 'purchase_order.create', 'purchase_order.edit'], {
+    ...orderScreen,
+    'GET /api/v1/purchasing/orders/o1 @e1': [200, purchase],
+    'PATCH /api/v1/purchasing/orders/o1 @e1': [200, { ...purchase, version: 4 }],
+    'POST /api/v1/purchasing/orders/o1/submit @e1': [409, { code: 'COMMANDE_INCOMPLETE', message: 'Commande incomplète : indiquez le service.' }],
+  })
+  expect(await screen.findByText('Riz : plus cher que le prix convenu (9,00 USD).')).toBeTruthy()
+  expect(await screen.findByText('en stock : 7 kg, déjà commandé : 100 kg')).toBeTruthy()
+  // Aucune taxe réglée : l'écran n'en propose pas.
+  expect(screen.queryByLabelText('Taxe')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter une ligne libre' }))
+  fireEvent.change(screen.getByLabelText('Libellé'), { target: { value: 'Affûtage' } })
+  fireEvent.change(screen.getAllByLabelText('Prix unitaire hors taxe (USD)')[1], { target: { value: '12,5' } })
+  replies['GET /api/v1/purchasing/orders/o1 @e1'] = [200, { ...purchase, version: 4 }]
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer et soumettre' }))
+  expect(await screen.findByText('Commande incomplète : indiquez le service.')).toBeTruthy()
+  const saved = JSON.parse(String(vi.mocked(fetch).mock.calls.find(([, init]) => init?.method === 'PATCH')![1]?.body))
+  expect(saved).toMatchObject({ version: 3, lines: [{ line_key: 'k1', quantity: '2', unit_price: '10' }, { line_key: null, label: 'Affûtage', unit_price: '12.5', department_id: null }] })
+  expect(JSON.parse(String(sentTo('/submit')[0][1]?.body))).toEqual({ version: 4 })
+})
+
+test('une nouvelle version montre ce qui change et laisse l’ancienne valable', async () => {
+  const valid = { ...orderVersion, status: 'en_vigueur', lines: [{ ...orderVersion.lines[0], stock: null, incoming: null, increase: null }] }
+  pointOfSale('/commandes-achat/o1', ['purchase_order.view', 'purchase_order.approve', 'purchase_order.send'], {
+    ...orderScreen,
+    'GET /api/v1/purchasing/orders/o1 @e1': [200, {
+      ...purchase, number: 'BC-1', status: 'envoyee', can_answer: true, alerts: [], versions: [{ ...orderVersion, number: 2, status: 'en_approbation' }, valid],
+      changes: [{ kind: 'modifiee', label: 'Riz', quantity_before: '2.000000', quantity_after: '5.000000', price_before: '10.000000', price_after: '10.000000', details: ['taxe'] }, { kind: 'modifiee', label: 'Sel', quantity_before: null, quantity_after: null, price_before: null, price_after: null, details: ['remise', 'date'] }],
+      answers: [{ version: 2, position: 1, role: 'Direction', outcome: 'en_attente', person: '', comment: '', decided_at: null }],
+    }],
+    'POST /api/v1/purchasing/orders/o1/send @e1': [200, purchase],
+  })
+  expect(await screen.findByText('Riz : 2 × 10,00 USD devient 5 × 10,00 USD (change aussi : taxe)')).toBeTruthy()
+  expect(screen.getByText('Sel, ce qui change : remise, date')).toBeTruthy()
+  expect(screen.getByText(/La version 2 attend un accord/)).toBeTruthy()
+  expect(screen.getByText(/\+12 % depuis le dernier achat \(Marsavco\)/)).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Répondre à la demande' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Enregistrer' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Envoyer au fournisseur' }))
+  fireEvent.change(screen.getByLabelText('Moyen'), { target: { value: 'telephone' } })
+  fireEvent.click(screen.getAllByRole('button', { name: 'Envoyer au fournisseur' })[1])
+  await vi.waitFor(() => expect(sentTo('/send')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/send')[0][1]?.body))).toEqual({ version: 3, channel: 'telephone', sent_on: null })
+})

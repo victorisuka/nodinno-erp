@@ -1,6 +1,7 @@
 """Envoi, préparation, annulations et codes PIN (sections 4.5, 5, 8.5 et 14.5 ; lot V-L3)."""
 
 import datetime
+import re
 import uuid
 from types import SimpleNamespace
 
@@ -307,8 +308,9 @@ def test_a_pin_needs_the_password_and_some_care(tablet):
         password="faux",
         code="2468",
     )
-    assert "2580" not in str(Pin.objects.values())
-    assert "2580" not in str(AuditLog.objects.values())
+    # Mot entier : ces quatre chiffres peuvent tomber dans un identifiant ou une empreinte.
+    for rows in (Pin.objects.values(), AuditLog.objects.values()):
+        assert not re.search(r"\b2580\b", str(list(rows)))
 
 
 def test_five_failures_block_the_pin_on_that_terminal(tablet):
