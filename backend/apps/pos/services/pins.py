@@ -41,6 +41,8 @@ ALLOWED = {
     "bill.charge_to_room",
     "bill.discount",
     "bill.offer",
+    "table_reservation.manage",
+    "table_reservation.override",
     "menu_item.view",
     "menu_item.set_availability",
 }

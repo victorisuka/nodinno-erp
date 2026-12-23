@@ -68,9 +68,13 @@ MANIFEST = Manifest(
         *declare(
             POS, ESTABLISHMENT, "bill", "discount offer", ("discount", "offer"), ("discount",)
         ),
+        # Lot V-L8 : réservations de tables ; passer outre une table prise ou trop petite (4.2).
+        *declare(POS, ESTABLISHMENT, "table_reservation", "manage override", ("override",)),
     ),
     menus=(
         Menu("menu.pos.floor", "/salle", "order.view", 10),
+        Menu("menu.pos.scheduled", "/a-emporter", "order.view", 11),
+        Menu("menu.pos.tableReservations", "/reservations-tables", "table_reservation.manage", 13),
         Menu("menu.pos.bills", "/additions", "bill.view", 12),
         Menu("menu.pos.reports", "/rapports-de-vente", "pos_report.view", 30),
         Menu("menu.pos.preparation", "/preparation", "preparation.execute", 15),
@@ -101,6 +105,17 @@ MANIFEST = Manifest(
             (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
             minimum=15,
             maximum=3600,
+        ),
+        # 4.2 : rappel par e-mail avant l'heure réservée ; zéro : aucun.
+        Setting(
+            "pos.reservation_reminder_hours",
+            POS,
+            "settings.posReservationReminder",
+            "integer",
+            3,
+            (ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+            minimum=0,
+            maximum=72,
         ),
     ),
     initialise=initialise,

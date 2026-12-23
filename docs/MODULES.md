@@ -179,7 +179,7 @@ venir (`blockers`). Le module fictif `demo` a été retiré (décision 0019). Pa
 `/groupes`, `/groupes/nouveau`, `/groupes/:id`, `/liste-attente`, `/vigilance`,
 `/objets-trouves`, `/pre-enregistrement/:token` (publique), `/disponibilite`, `/planning`, `/reservations`, `/reservations/nouvelle`, `/reservations/:id`.
 
-## Point de vente (`apps/pos`) — en cours (lots V-L1 à V-L7 livrés, sans l'impression)
+## Point de vente (`apps/pos`) — en cours (lots V-L1 à V-L8 livrés, sans l'impression)
 
 Module « Point de vente », proposé aux restaurants, bars et centres événementiels ; il facture, donc
 active le Socle. Routes sous `/api/v1/pos/`. Spécifications et adaptations C1 à C9 : décision 0046.
@@ -194,30 +194,31 @@ active le Socle. Routes sous `/api/v1/pos/`. Spécifications et adaptations C1 �
 | V-L5 | Fin de service, transfert à une autre caisse, pourboires, rapports (décision 0051) | Livré |
 | V-L6 | Imputation sur chambre, repas compris dans un séjour (décision 0052) | Livré |
 | V-L7 | Remises, offerts, menus, prix par période, tables et fusion (décision 0053) | Livré |
-| V-L8 | À emporter, service en chambre, réservations de tables | À faire |
+| V-L8 | À emporter, service en chambre, réservations de tables (décision 0054) | Livré |
 | V-L9 | Mode hors ligne | À faire |
 | V-L10 | Recettes et stock | À faire |
 
-Services : `services/discounts.py` (`discount_line`, `discount_bill`, `offer`, `withdraw`), `services/set_menus.py`
+Services : `services/reservations.py` (`of_day`, `calendar`, `announced`, `create`, `update`, `seat`, `cancel`, `no_show`, `remind`), `services/discounts.py` (`discount_line`, `discount_bill`, `offer`, `withdraw`), `services/set_menus.py`
 (`add`, `remove`), `services/moves.py` (`change_table`, `merge`, `move_lines`, `change_server`),
 `services/rooms.py` (`hotel`, `find`, `charge`, `reverse`, `include`, `withdraw`), `services/shifts.py` (`check_closing`, `pending`, `transfer`, `transfer_all`), `services/reports.py`
 (`of_days`, `of_session`, `freeze`, `document`, `workbook`), `services/outlets.py`, `services/stations.py`, `services/terminals.py` (`create`,
 `renew_code`, `pair`, `identify`, `revoke`), `services/menu.py` (familles, groupes d'options, articles,
 `set_photo`, `set_availability`, `SaleState` : ce qui empêche de vendre un article maintenant),
-`services/clock.py` (`today` : date du PMS s'il est actif, sinon heure de bascule du lieu),
+`services/clock.py` (`today` : date du PMS s'il est actif, sinon heure de bascule du lieu ; `moment`, `upcoming` : heures du lieu),
 `services/common.py` (version, unicité, archivage), `services/floor.py` (`plan`, `save`),
-`services/orders.py` (`open_order`, `add_line`, `update_line`, `remove_line`, `cancel`, `summary`,
-`sale_menu`), `services/preparation.py` (`send`, `board`, `start`, `ready`, `serve`, `acknowledge`,
+`services/orders.py` (`open_order`, `add_line`, `update_line`, `remove_line`, `update`, `cancel`, `summary`,
+`sale_menu`, `scheduled`, `place`), `services/preparation.py` (`send`, `board`, `start`, `ready`, `serve`, `hand_over`, `acknowledge`,
 `cancel_line`), `services/pins.py` (`define`, `remove`, `login`, `approve`, `acting`),
 `services/bills.py` (`create`, `collection`, `settle`, `finish`, `reissue`, `refund`, `note`, `ticket`, `send_invoice`).
 Événements `menu_item.sold_out`, `order.opened`, `order_line.cancelled`,
 `bill.settled`, `bill.refunded`, `order.closed` ; en direct : `menu.changed`, `order.changed`.
-Une commande ouverte empêche de désactiver le module.
+Une commande ouverte empêche de désactiver le module. Tâche : `remind_table_reservations` (toutes les 5 minutes).
 Permissions : `menu_item.view/edit/set_availability`, `pos_config.manage`, `order.view/create/cancel`,
-`order.view_all`, `order.set_price`, `preparation.execute`, `bill.view/create/settle/refund/discount/offer`, `order.transfer` ;
+`order.view_all`, `order.set_price`, `preparation.execute`, `bill.view/create/settle/refund/discount/offer`, `order.transfer`,
+`table_reservation.manage/override` ;
 la caisse reste sous `cash.use` et `cash.validate` (C6). Paramètres : `pos.prices_include_tax`,
-`pos.terminal_lock_seconds`. Rôles modèles propres : Chef de salle, Cuisine, Caissier.
-Écrans : `/salle`, `/salle/:id`, `/additions`, `/rapports-de-vente`, `/rapports-de-vente/caisse/:id`, `/preparation`, `/carte`, `/articles-epuises`, `/points-de-vente`,
+`pos.terminal_lock_seconds`, `pos.reservation_reminder_hours`. Rôles modèles propres : Chef de salle, Cuisine, Caissier.
+Écrans : `/salle`, `/salle/:id`, `/a-emporter`, `/reservations-tables`, `/additions`, `/rapports-de-vente`, `/rapports-de-vente/caisse/:id`, `/preparation`, `/carte`, `/articles-epuises`, `/points-de-vente`,
 `/points-de-vente/:id/plan`, `/terminaux`, `/cet-appareil`, `/codes-pin`.
 
 ## Modules métier déclarés (pas encore développés)

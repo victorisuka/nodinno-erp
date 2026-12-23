@@ -912,11 +912,12 @@ const tables = [
 const outletRow = { id: 'o1', code: 'REST', name: 'Restaurant', kind: 'salle', services: [], register_ids: ['r1'], status: 'actif', version: 1 }
 const serviceState = {
   outlet_id: 'o1', columns: 24, areas: [{ id: 'z1', name: 'Salle', tables }], sessions: [{ id: 's1', register_name: 'Caisse 1', mine: false }],
-  orders: [{ id: 'c9', number: 9, table_id: 't2', covers: 2, server_name: 'Léa Kanza', opened_at: new Date().toISOString(), accessible: false, ready: true, unsent: false, billed: false }],
+  orders: [{ id: 'c9', number: 9, table_id: 't2', covers: 2, server_name: 'Léa Kanza', opened_at: new Date().toISOString(), accessible: false, ready: true, unsent: false, billed: false, mode: 'sur_place', room: '', contact_name: '' }],
+  reservations: [], room_service: false, now: '12:00',
 }
 const orderRow = {
   id: 'c1', number: 1, business_date: '2026-12-23', outlet_id: 'o1', outlet_name: 'Restaurant', table_number: '1', session_id: 's1', register_name: 'Caisse 1',
-  server_name: 'Jean Martin', mode: 'sur_place', covers: 2, currency: 'USD', prices_include_tax: true, status: 'ouverte', cancel_reason: '', merged_into_id: null, merged_into_number: null,
+  server_name: 'Jean Martin', mode: 'sur_place', contact_name: '', contact_phone: '', room: '', due_day: null, due_time: null, covers: 2, currency: 'USD', prices_include_tax: true, status: 'ouverte', cancel_reason: '', merged_into_id: null, merged_into_number: null,
   opened_at: new Date().toISOString(), lines: [], tickets: [], subtotal: null, tax: null, total: '0.00', bills: [], pay_first: false, hotel_name: null, version: 1,
 }
 const cooking = { id: 'g1', name: 'Cuisson', kind: 'choix', minimum: 1, maximum: 1, status: 'actif', version: 1, options: [{ id: 'p1', name: 'Saignant', price: '0' }, { id: 'p2', name: 'À point', price: '0' }] }
@@ -941,6 +942,94 @@ test('toucher une table libre et ses couverts ouvre une commande', async () => {
   const init = sentTo('/pos/orders')[0][1]
   expect(JSON.parse(String(init?.body))).toEqual({ outlet_id: 'o1', table_id: 't1', covers: 2, session_id: 's1', share: false })
   expect((init!.headers as Record<string, string>)['Idempotency-Key']).toBeTruthy()
+})
+
+test('une commande à emporter demande un nom et une heure', async () => {
+  const away = { ...orderRow, table_number: null, mode: 'a_emporter', covers: null, contact_name: 'Awa', due_day: '2026-12-23', due_time: '12:30' }
+  pointOfSale('/salle', ['order.view', 'order.create'], { ...taking, 'GET /api/v1/pos/orders/c1 @e1': [200, away], 'POST /api/v1/pos/orders @e1': [201, away] })
+  fireEvent.click(await screen.findByRole('button', { name: 'À emporter' }))
+  // Sans hôtel, pas de service en chambre.
+  expect(screen.queryByRole('button', { name: 'En chambre' })).toBeNull()
+  fireEvent.change(screen.getByLabelText('Nom du client'), { target: { value: 'Awa ' } })
+  // L'heure rapide part de l'horloge du lieu, pas de celle de l'appareil.
+  fireEvent.click(screen.getByRole('button', { name: 'Dans 30 min' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Commencer la commande' }))
+  expect(await screen.findByRole('heading', { name: 'À emporter · Awa · n° 1' })).toBeTruthy()
+  expect(JSON.parse(String(sentTo('/pos/orders')[0][1]?.body))).toMatchObject({ mode: 'a_emporter', table_id: null, covers: null, contact_name: 'Awa', due_time: '12:30' })
+  expect(await screen.findByText('À remettre à 12:30')).toBeTruthy()
+})
+
+test('une table réservée se voit sur le plan et ses clients s\'installent d\'un geste', async () => {
+  const expected = { id: 'v1', table_id: 't1', name: 'Awa', covers: 3, note: 'Fenêtre', time: '19:30', version: 4 }
+  pointOfSale('/salle', ['order.view', 'order.create'], {
+    ...taking, 'GET /api/v1/pos/outlets/o1/service @e1': [200, { ...serviceState, reservations: [expected] }],
+    'POST /api/v1/pos/table-reservations/v1/seat @e1': [200, { order_id: 'c1' }],
+  })
+  const table = await screen.findByRole('button', { name: /Table 1/ })
+  expect(table.textContent).toContain('Réservée 19:30')
+  fireEvent.click(table)
+  fireEvent.click(await screen.findByRole('button', { name: 'Installer Awa' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Installer' }))
+  expect(await screen.findByRole('heading', { name: 'Table 1 · n° 1' })).toBeTruthy()
+  expect(JSON.parse(String(sentTo('/seat')[0][1]?.body))).toEqual({ version: 4, table_id: 't1', covers: 3, session_id: 's1', server_id: null })
+})
+
+const agenda = {
+  today: '2026-12-23', may_override: true, may_serve: false, servers: [{ id: 'u2', name: 'Léa Kanza' }],
+  outlets: [{ id: 'o1', name: 'Restaurant', tables, sessions: [{ id: 's1', register_name: 'Caisse 1' }] }],
+}
+const booked = {
+  id: 'v1', outlet_id: 'o1', outlet_name: 'Restaurant', table_id: 't1', table_number: '1', day: '2026-12-23', time: '19:30', end_time: '21:30', duration: 120, covers: 2,
+  customer_id: null, name: 'Awa', phone: '', email: '', note: '', status: 'a_venir', late: false, forced: false, cancel_reason: '', order_id: null, order_number: null, reminder: '', version: 1,
+}
+const booking = {
+  'GET /api/v1/pos/table-reservations/setup @e1': [200, agenda],
+  'GET /api/v1/pos/table-reservations?day=2026-12-23 @e1': [200, [booked]],
+  'GET /api/v1/pos/table-reservations/calendar?from=2026-12-21&to=2026-12-27 @e1': [200, [{ day: '2026-12-23', count: 1, covers: 2 }]],
+} satisfies Record<string, Reply>
+
+test('une table déjà réservée ne se redonne que sur confirmation d\'un responsable', async () => {
+  const taken = 'La table 1 est réservée de 19:30 à 21:30 (Awa).'
+  const replies = pointOfSale('/reservations-tables', ['table_reservation.manage'], { ...booking, 'POST /api/v1/pos/table-reservations @e1': [409, { code: 'TABLE_RESERVEE', message: taken }] })
+  expect((await screen.findByRole('button', { name: /1 réservation/ })).textContent).toContain('23')
+  fireEvent.click(screen.getByRole('button', { name: 'Nouvelle réservation' }))
+  fireEvent.change(screen.getByLabelText('Heure'), { target: { value: '20:00' } })
+  fireEvent.change(screen.getByLabelText('Table'), { target: { value: 't1' } })
+  fireEvent.change(screen.getByLabelText('Nom du client'), { target: { value: 'Max' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Réserver' }))
+  expect(await screen.findByText(taken)).toBeTruthy()
+  replies['POST /api/v1/pos/table-reservations @e1'] = [201, { ...booked, id: 'v2' }]
+  fireEvent.click(screen.getByRole('button', { name: 'Réserver quand même' }))
+  await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  const [first, second] = sentTo('/table-reservations').map(([, init]) => JSON.parse(String(init?.body)))
+  expect(first).toMatchObject({ outlet_id: 'o1', day: '2026-12-23', time: '20:00', table_id: 't1', name: 'Max', force: false })
+  expect(second.force).toBe(true)
+})
+
+test('l\'accueil qui ne sert pas choisit le serveur de la table', async () => {
+  pointOfSale('/reservations-tables', ['table_reservation.manage'], { ...booking, 'POST /api/v1/pos/table-reservations/v1/seat @e1': [200, booked] })
+  fireEvent.click(await screen.findByRole('button', { name: 'Installer Awa' }))
+  const server = screen.getByLabelText('Serveur') as HTMLSelectElement
+  expect(server.required).toBe(true)
+  fireEvent.change(server, { target: { value: 'u2' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Installer' }))
+  await vi.waitFor(() => expect(sentTo('/seat')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/seat')[0][1]?.body)).server_id).toBe('u2')
+})
+
+test('une commande prête à emporter se remet depuis la liste, pas celle d\'un autre', async () => {
+  const row = {
+    id: 'c1', number: 1, outlet_id: 'o1', outlet_name: 'Restaurant', mode: 'a_emporter', contact_name: 'Awa', contact_phone: '+243 81', room: '', due_at: '2099-12-23T11:30:00Z',
+    due_day: '2026-12-23', due_time: '12:30', server_name: 'Jean', progress: 'prete', paid: true, accessible: true,
+  }
+  pointOfSale('/a-emporter', ['order.view', 'order.create'], {
+    'GET /api/v1/pos/scheduled-orders @e1': [200, { today: '2026-12-23', orders: [row, { ...row, id: 'c2', number: 2, mode: 'en_chambre', room: '12', contact_name: '', contact_phone: '', accessible: false }] }],
+    'POST /api/v1/pos/orders/c1/hand-over @e1': [200, orderRow],
+  })
+  expect(await screen.findByText('Chambre 12')).toBeTruthy()
+  expect(screen.queryByRole('link', { name: 'Chambre 12' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Remettre au client : À emporter · Awa' }))
+  await vi.waitFor(() => expect(sentTo('/hand-over')).toHaveLength(1))
 })
 
 test('une saisie faite pendant une coupure reste sur l\'appareil, puis part une seule fois', async () => {

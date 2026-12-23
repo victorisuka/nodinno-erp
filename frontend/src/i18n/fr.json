@@ -226,7 +226,9 @@
       "device": "Cet appareil",
       "pins": "Codes PIN",
       "bills": "Additions",
-      "reports": "Rapports de vente"
+      "reports": "Rapports de vente",
+      "scheduled": "À emporter et en chambre",
+      "tableReservations": "Réservations de tables"
     }
   },
   "context": {
@@ -367,7 +369,8 @@
     "reminderFirstDays": "Première relance : jours après l'échéance",
     "reminderIntervalDays": "Délai entre deux relances (jours)",
     "posPricesIncludeTax": "Point de vente : prix de la carte taxes comprises",
-    "posTerminalLock": "Point de vente : verrouillage d'un terminal sans activité (secondes)"
+    "posTerminalLock": "Point de vente : verrouillage d'un terminal sans activité (secondes)",
+    "posReservationReminder": "Point de vente : rappel d'une réservation de table (heures avant, 0 : aucun)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -2131,7 +2134,7 @@
       "noRegister": "Aucune caisse n'est rattachée à ce point de vente. Un responsable la choisit dans « Points de vente ».",
       "openRegister": "Ouvrir une caisse",
       "counterSale": "Vente au comptoir",
-      "counterOrders": "Commandes au comptoir",
+      "counterOrders": "Commandes sans table",
       "startCounter": "Commencer la commande",
       "noPlan": "Ce point de vente n'a pas encore de plan de salle.",
       "emptyArea": "Aucune table dans cette zone.",
@@ -2611,6 +2614,94 @@
         "server": "Confier la commande"
       },
       "mergedInto": "Fusionnée avec la commande n° {{number}}"
+    },
+    "scheduled": {
+      "takeaway": "À emporter",
+      "takeawayOf": "À emporter · {{name}}",
+      "inRoom": "En chambre",
+      "room": "Numéro de chambre",
+      "name": "Nom du client",
+      "guestName": "Nom du client (facultatif)",
+      "phone": "Téléphone (facultatif)",
+      "pickupTime": "Heure de retrait",
+      "deliveryTime": "Heure de livraison",
+      "pickupAt": "À remettre à {{time}}",
+      "deliverAt": "À livrer à {{time}}",
+      "soon": "Heure rapide",
+      "in": "Dans {{count}} min",
+      "edit": "Modifier l'heure et le contact",
+      "new": "Nouvelle commande",
+      "none": "Aucune commande à emporter ni en chambre pour le moment.",
+      "late": "En retard",
+      "paid": "Payée",
+      "progress": {
+        "a_envoyer": "À envoyer",
+        "en_preparation": "En préparation",
+        "prete": "Prête",
+        "remise": "Remise"
+      },
+      "handOver": "Remettre au client",
+      "handOverOf": "Remettre au client : {{name}}",
+      "tray": "Supplément ajouté aux commandes en chambre",
+      "noTray": "Aucun"
+    },
+    "reservations": {
+      "new": "Nouvelle réservation",
+      "edit": "Modifier la réservation",
+      "book": "Réserver",
+      "force": "Réserver quand même",
+      "askManager": "Un responsable peut réserver malgré tout.",
+      "everywhere": "Tous",
+      "previous": "Semaine précédente",
+      "next": "Semaine suivante",
+      "today": "Aujourd'hui",
+      "week": "Jours de la semaine",
+      "day": "Jour",
+      "time": "Heure",
+      "duration": "Durée prévue",
+      "table": "Table",
+      "later": "À choisir plus tard",
+      "tableOf": "Table {{number}} ({{seats}})",
+      "known": "Chercher un client connu",
+      "fromCustomer": "Le téléphone et l'adresse de sa fiche sont repris s'ils sont vides.",
+      "name": "Nom du client",
+      "email": "E-mail pour le rappel (facultatif)",
+      "count_one": "{{count}} réservation",
+      "count_other": "{{count}} réservations",
+      "none": "Aucune réservation ce jour-là.",
+      "denied": "Vous n'avez pas le droit de gérer les réservations de tables.",
+      "until": "jusqu'à {{time}}",
+      "at": "Réservée pour {{time}}",
+      "reservedAt": "Réservée {{time}}",
+      "noTable": "Table à choisir",
+      "unplaced": "Réservations attendues, sans table",
+      "states": {
+        "a_venir": "À venir",
+        "installee": "Installée",
+        "annulee": "Annulée",
+        "non_venue": "Non venue"
+      },
+      "late": "En retard",
+      "forced": "Table déjà prise ou trop petite",
+      "reminders": {
+        "en_attente": "Rappel en cours d'envoi",
+        "envoye": "Rappel envoyé",
+        "echec": "Rappel non parti"
+      },
+      "orderOf": "Commande n° {{number}}",
+      "seat": "Installer",
+      "seatOf": "Installer {{name}}",
+      "seatTitle": "Installer {{name}}",
+      "server": "Serveur",
+      "myself": "Moi-même",
+      "others": "D'autres clients s'installent : combien de couverts ?",
+      "cancel": "Annuler",
+      "cancelOf": "Annuler la réservation de {{name}}",
+      "reason": "Motif (facultatif)",
+      "confirmCancel": "Annuler la réservation",
+      "noShow": "Non venue",
+      "note": "Note : occasion, emplacement…",
+      "notice": "Annoncer une réservation sur le plan (minutes avant)"
     }
   }
 }

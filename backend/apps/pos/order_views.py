@@ -22,8 +22,20 @@ from .models import (
     Station,
     Table,
 )
-from .services import bills, floor, orders, pins, preparation, rooms, set_menus, terminals
+from .services import (
+    bills,
+    floor,
+    orders,
+    pins,
+    preparation,
+    reservations,
+    rooms,
+    set_menus,
+    terminals,
+)
+from .services.clock import local_now, zone
 from .views import (
+    HOUR,
     TERMINAL_HEADER,
     CategorySerializer,
     OptionGroupSerializer,
@@ -149,6 +161,9 @@ class OpenOrderSerializer(serializers.ModelSerializer):
             "id",
             "number",
             "table_id",
+            "mode",
+            "room",
+            "contact_name",
             "covers",
             "server_name",
             "opened_at",
@@ -174,12 +189,32 @@ class ServiceSessionSerializer(serializers.Serializer):
         return session.opened_by_id == self.context["actor"].user_id
 
 
+class AnnouncedReservationSerializer(serializers.Serializer):
+    """Table réservée dont l'heure approche (4.1)."""
+
+    id = serializers.UUIDField()
+    table_id = serializers.UUIDField(allow_null=True)
+    name = serializers.CharField()
+    covers = serializers.IntegerField()
+    note = serializers.CharField()
+    time = serializers.SerializerMethodField()
+    version = serializers.IntegerField()
+
+    def get_time(self, row) -> str:
+        return f"{row.starts_at.astimezone(zone(row.establishment_id)):%H:%M}"
+
+
 class ServiceSerializer(serializers.Serializer):
     outlet_id = serializers.UUIDField()
     columns = serializers.IntegerField()
     areas = PlanAreaSerializer(many=True)
     orders = OpenOrderSerializer(many=True)
     sessions = ServiceSessionSerializer(many=True)
+    reservations = AnnouncedReservationSerializer(many=True)
+    # Commandes en chambre possibles ici.
+    room_service = serializers.BooleanField()
+    # Heure du lieu, celle des commandes à heure prévue ; l'appareil peut en avoir une autre.
+    now = serializers.CharField()
 
 
 @headers
@@ -197,6 +232,9 @@ class ServiceView(OrderAccess):
             "areas": floor.plan(outlet),
             "orders": opened,
             "sessions": orders.sessions(outlet),
+            "reservations": reservations.announced(outlet),
+            "room_service": bool(orders.serves_rooms(outlet)),
+            "now": f"{local_now(outlet.establishment_id):%H:%M}",
         }
         context = {
             "actor": self.actor(request),
@@ -388,6 +426,9 @@ class PosOrderSerializer(serializers.ModelSerializer):
     bills = serializers.SerializerMethodField()
     # Au comptoir : le paiement avant la préparation.
     pay_first = serializers.SerializerMethodField()
+    # À emporter ou en chambre : jour et heure attendus, à l'horloge du lieu.
+    due_day = serializers.SerializerMethodField()
+    due_time = serializers.SerializerMethodField()
     # Hôtel dont les clients peuvent mettre l'addition sur leur chambre ; vide : aucun.
     hotel_name = serializers.SerializerMethodField()
 
@@ -405,6 +446,11 @@ class PosOrderSerializer(serializers.ModelSerializer):
             "server_name",
             "mode",
             "covers",
+            "contact_name",
+            "contact_phone",
+            "room",
+            "due_day",
+            "due_time",
             "currency",
             "prices_include_tax",
             "status",
@@ -456,6 +502,14 @@ class PosOrderSerializer(serializers.ModelSerializer):
     def get_pay_first(self, order) -> bool:
         return bills.pays_first(order)
 
+    def get_due_day(self, order) -> str | None:
+        if not order.due_at:
+            return None
+        return f"{order.due_at.astimezone(zone(order.establishment_id)):%Y-%m-%d}"
+
+    def get_due_time(self, order) -> str | None:
+        return orders.local_time(order)
+
     def get_hotel_name(self, order) -> str | None:
         found = rooms.hotel(order.establishment_id)
         return found.name if found else None
@@ -470,8 +524,19 @@ class PosOrderSerializer(serializers.ModelSerializer):
         return str(self._summary["total"])
 
 
-class OrderInput(serializers.Serializer):
+class ContactInput(serializers.Serializer):
+    """À emporter : un nom et une heure ; en chambre : un numéro et une heure (4.7)."""
+
+    contact_name = serializers.CharField(max_length=100, required=False, allow_blank=True)
+    contact_phone = serializers.CharField(max_length=30, required=False, allow_blank=True)
+    room = serializers.CharField(max_length=20, required=False, allow_blank=True)
+    due_time = serializers.RegexField(HOUR, required=False, help_text="Heure du lieu, HH:MM")
+
+
+class OrderInput(ContactInput):
     outlet_id = serializers.UUIDField()
+    # Absent : sur place avec une table, au comptoir sans table.
+    mode = serializers.ChoiceField(choices=Order.Mode.choices, required=False)
     # Sans table : vente au comptoir.
     table_id = serializers.UUIDField(required=False, allow_null=True)
     covers = serializers.IntegerField(min_value=1, max_value=999, required=False, allow_null=True)
@@ -479,9 +544,9 @@ class OrderInput(serializers.Serializer):
     share = serializers.BooleanField(required=False, default=False)
 
 
-class CoversInput(serializers.Serializer):
+class OrderEdit(ContactInput):
     version = serializers.IntegerField()
-    covers = serializers.IntegerField(min_value=1, max_value=999)
+    covers = serializers.IntegerField(min_value=1, max_value=999, required=False)
 
 
 class PinApprovalInput(serializers.Serializer):
@@ -571,16 +636,13 @@ class OrderDetailView(OrderView):
         self.here().get(pk=pk)
         return self.shown(orders.get(pk, self.actor(request)))
 
-    @extend_schema(request=CoversInput, responses=PosOrderSerializer)
+    @extend_schema(request=OrderEdit, responses=PosOrderSerializer)
     def patch(self, request, pk):
         self.here().get(pk=pk)
-        data = valid(CoversInput, request)
+        data = valid(OrderEdit, request)
         return self.shown(
-            orders.set_covers(
-                pk,
-                actor=self.actor(request),
-                expected_version=data["version"],
-                covers=data["covers"],
+            orders.update(
+                pk, actor=self.actor(request), expected_version=data.pop("version"), **data
             )
         )
 
@@ -779,6 +841,9 @@ class PreparationTicketSerializer(serializers.ModelSerializer):
     order_number = serializers.IntegerField(source="order.number")
     outlet_name = serializers.CharField(source="order.outlet.name")
     mode = serializers.ChoiceField(source="order.mode", choices=Order.Mode.choices)
+    room = serializers.CharField(source="order.room")
+    contact_name = serializers.CharField(source="order.contact_name")
+    due_time = serializers.SerializerMethodField()
     table_number = serializers.SerializerMethodField()
     covers = serializers.IntegerField(source="order.covers", allow_null=True)
     server_name = serializers.SerializerMethodField()
@@ -796,6 +861,9 @@ class PreparationTicketSerializer(serializers.ModelSerializer):
             "order_number",
             "outlet_name",
             "mode",
+            "room",
+            "contact_name",
+            "due_time",
             "table_number",
             "covers",
             "server_name",
@@ -808,6 +876,9 @@ class PreparationTicketSerializer(serializers.ModelSerializer):
 
     def get_table_number(self, ticket) -> str | None:
         return ticket.order.table.number if ticket.order.table_id else None
+
+    def get_due_time(self, ticket) -> str | None:
+        return orders.local_time(ticket.order)
 
     def get_server_name(self, ticket) -> str:
         return self.context["names"].get(ticket.sent_by_id, "")

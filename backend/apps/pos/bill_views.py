@@ -16,7 +16,7 @@ from .order_views import (
     PinApprovalInput,
     PosOrderSerializer,
 )
-from .services import bills
+from .services import bills, orders
 from .views import headers, valid
 
 MODES = ["complete", "convive", "article", "egale"]
@@ -65,6 +65,8 @@ class BillSerializer(serializers.ModelSerializer):
     order_number = serializers.IntegerField(source="order.number")
     outlet_name = serializers.CharField(source="order.outlet.name")
     table_number = serializers.SerializerMethodField()
+    # « Chambre 102 », « À emporter 5 » ; vide pour une table ou le comptoir.
+    place = serializers.SerializerMethodField()
     invoice_number = serializers.SerializerMethodField()
     # Vide : client de passage.
     customer_name = serializers.SerializerMethodField()
@@ -82,6 +84,7 @@ class BillSerializer(serializers.ModelSerializer):
             "order_number",
             "outlet_name",
             "table_number",
+            "place",
             "currency",
             "total",
             "status",
@@ -104,6 +107,9 @@ class BillSerializer(serializers.ModelSerializer):
 
     def get_table_number(self, bill) -> str | None:
         return bill.order.table.number if bill.order.table_id else None
+
+    def get_place(self, bill) -> str:
+        return orders.place(bill.order) if bill.order.due_at else ""
 
     def get_invoice_number(self, bill) -> str | None:
         return bill.invoice.number if bill.invoice_id else None

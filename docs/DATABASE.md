@@ -251,7 +251,7 @@ numéro et clé d'idempotence uniques.
 
 | Table | Rôle | Relations |
 |---|---|---|
-| `pos_outlet` / `pos_outletregister` | Point de vente, type, horaires des services ; caisses utilisées | → establishment ; → outlet, → socle_cashregister |
+| `pos_outlet` / `pos_outletregister` | Point de vente, type, horaires des services, préavis de réservation, supplément de plateau ; caisses utilisées | → establishment, → menuitem ; → outlet, → socle_cashregister |
 | `pos_station` | Poste de préparation | → establishment |
 | `pos_terminal` | Appareil déclaré : empreintes du code et de la clé, échéance, dernière connexion ; serveur identifié par PIN | → establishment, → outlet, → socle_cashregister |
 | `pos_category` | Famille de la carte : couleur, famille de vente, poste | → establishment, → station |
@@ -262,10 +262,12 @@ numéro et clé d'idempotence uniques.
 | `pos_pricerule` | Prix d'un article pour un lieu, une période, ou les deux | → menuitem, → outlet |
 | `pos_menustep` / `pos_menustepitem` | Étape d'un menu composé ; article proposé et supplément | → menuitem ; → menustep, → menuitem |
 | `pos_area` / `pos_table` | Zone du plan ; table : numéro, places, forme, case sur la grille | → outlet ; → outlet, → area |
-| `pos_order` | Commande : numéro du jour, mode, couverts, serveur, état, clé d'idempotence | → establishment, → outlet, → table, → socle_cashsession, → core_user |
+| `pos_order` | Commande : numéro du jour, mode, couverts, serveur, état, clé d'idempotence ; hors table : contact, chambre, heure prévue | → establishment, → outlet, → table, → socle_cashsession, → core_user |
 | `pos_orderline` / `pos_orderlineoption` | Ligne : nom, prix et taxes copiés, quantité, convive, étape, note, allergie ; choix copiés | → order, → menuitem ; → orderline, → option |
 | `pos_ordermenu` | Menu vendu : nom, prix et quantité copiés ; ses plats sont des lignes | → order, → menuitem, → core_user |
 | `pos_linediscount` | Remise ou offert d'une ligne : quantité, %, montant, motif, demandeur, accord, retrait | → orderline, → socle_cashsession, → core_user |
+| `pos_tablereservation` | Réservation d'une table : début, fin, couverts, client ou nom, contact, état, table prise malgré l'avertissement | → establishment, → outlet, → table, → socle_customer, → order |
+| `pos_tablereminder` | Rappel envoyé, un par heure annoncée | → tablereservation |
 | `pos_orderoperation` | Saisie déjà reçue d'un appareil | → order |
 | `pos_preparationticket` | Envoi à un poste : numéro dans la commande, état, heures, par qui | → order, → station, → core_user |
 | `pos_cancellation` | Annulation d'une ligne envoyée : quantité, motif, perte, demandeur, accord, vue par le poste | → orderline, → socle_cashsession, → core_user |

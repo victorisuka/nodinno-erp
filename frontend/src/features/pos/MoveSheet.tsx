@@ -7,6 +7,7 @@ import { useHereQuery } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
 import { useOrderAction, type Order, type Service } from './orders'
 import { Choice } from './Options'
+import { usePlaceName } from './place'
 import { ErrorMessage } from './shared'
 import { Sheet } from './Sheet'
 
@@ -17,6 +18,7 @@ const MODES = ['table', 'merge', 'lines', 'server'] as const
 export function MoveSheet({ order, service, onClose }: { order: Order; service: Service; onClose: () => void }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const placeName = usePlaceName()
   const [mode, setMode] = useState<(typeof MODES)[number]>(order.table_number ? 'table' : 'merge')
   const [target, setTarget] = useState('')
   const [lines, setLines] = useState<string[]>([])
@@ -24,12 +26,14 @@ export function MoveSheet({ order, service, onClose }: { order: Order; service: 
   const move = useOrderAction<{ action: string; body: object }>(({ action, body }) => ({
     path: `pos/orders/${order.id}/${action}`, body: { version: order.version, ...body },
   }), (now) => { onClose(); if (now.id !== order.id) void navigate(`/salle/${now.id}`) })
-  const others = service.orders.filter((o) => o.id !== order.id && o.accessible)
+  const others = service.orders.filter((o) => o.id !== order.id && o.accessible
+    // Taxes différentes : une vente à emporter ne se mêle pas aux autres (4.7).
+    && (o.mode === 'a_emporter') === (order.mode === 'a_emporter'))
   const taken = new Set(service.orders.map((o) => o.table_id))
   const free = service.areas.map((a) => ({ ...a, tables: a.tables.filter((row) => !taken.has(row.id)) })).filter((a) => a.tables.length)
   const numbers = new Map(service.areas.flatMap((a) => a.tables).map((row) => [row.id, row.number]))
   const nameOf = (o: (typeof others)[number]) =>
-    `${o.table_id ? t('pos.floor.table', { number: numbers.get(o.table_id) }) : t('pos.order.counter')} · ${t('pos.order.number', { number: o.number })} · ${o.server_name}`
+    `${placeName({ ...o, table_number: o.table_id && numbers.get(o.table_id) })} · ${t('pos.order.number', { number: o.number })} · ${o.server_name}`
   const movable = order.lines.filter((l) => l.status !== 'annulee')
   // Un menu se déplace entier : ses lignes se cochent ensemble.
   const toggle = (id: string) => {

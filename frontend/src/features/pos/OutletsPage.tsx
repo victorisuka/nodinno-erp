@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Badge, Button, CardTitle, Field, Form, LinkButton } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
-import { listPath, useSetup, type Outlet, type Station } from './model'
+import { listPath, useSetup, type Item, type Outlet, type Station } from './model'
 import { ArchivedToggle, CheckList, RowActions } from './shared'
 
 const KINDS = ['salle', 'terrasse', 'bar', 'comptoir', 'service_en_chambre'] as const
@@ -64,6 +64,10 @@ function OutletForm({ outlet, onDone }: { outlet?: Outlet; onDone: () => void })
   const [services, setServices] = useState(outlet?.services ?? [])
   const [registers, setRegisters] = useState<string[]>(outlet?.register_ids ?? [])
   const [payFirst, setPayFirst] = useState(outlet?.pay_first ?? false)
+  const { canHere } = useOrganisation()
+  const items = useHereQuery<Item[]>('pos/menu-items', !!outlet && canHere('menu_item.view'))
+  // Un supplément s'ajoute tout seul : ni choix à faire, ni prix à saisir.
+  const trays = items.data?.filter((i) => !i.is_menu && !i.open_price && !i.group_ids.length) ?? []
   const save = useOrgMutation<Outlet, Record<string, string>>((v) => ({
     path: outlet ? `pos/outlets/${outlet.id}` : 'pos/outlets',
     method: outlet ? 'PATCH' : 'POST',
@@ -71,6 +75,7 @@ function OutletForm({ outlet, onDone }: { outlet?: Outlet; onDone: () => void })
     body: {
       ...(outlet ? { version: outlet.version } : { code: v.code }),
       name: v.name, kind: v.kind, services, register_ids: registers, pay_first: payFirst,
+      ...(outlet ? { reservation_notice: Number(v.reservation_notice), ...(items.data ? { tray_item_id: v.tray_item_id || null } : {}) } : {}),
     },
   }), onDone)
   const change = (index: number, field: 'name' | 'start' | 'end', value: string) =>
@@ -88,6 +93,17 @@ function OutletForm({ outlet, onDone }: { outlet?: Outlet; onDone: () => void })
       <label className="flex gap-2 text-sm">
         <input type="checkbox" checked={payFirst} onChange={(e) => setPayFirst(e.target.checked)} /> {t('pos.payFirst')}
       </label>
+      {outlet && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field name="reservation_notice" label={t('pos.reservations.notice')} type="number" min="0" max="720" required defaultValue={outlet.reservation_notice} />
+          {items.data && (
+            <Select name="tray_item_id" label={t('pos.scheduled.tray')} defaultValue={outlet.tray_item_id ?? ''}>
+              <option value="">{t('pos.scheduled.noTray')}</option>
+              {trays.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
+            </Select>
+          )}
+        </div>
+      )}
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium text-neutral-700">{t('pos.services')}</legend>
         <p className="text-sm text-neutral-600">{t('pos.servicesHelp')}</p>

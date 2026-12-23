@@ -1,11 +1,13 @@
 """Commandes (4.3 à 4.5) : ouverture, saisie des lignes, annulation, lecture."""
 
 import datetime
+import logging
+import uuid
 from dataclasses import dataclass
 from decimal import Decimal
 
 from django.db import transaction
-from django.db.models import Exists, F, Max, OuterRef, Sum
+from django.db.models import Exists, F, Max, OuterRef, Q, Sum
 from django.utils import timezone
 
 from apps.core.errors_identity import PermissionRefused, Refused
@@ -30,10 +32,12 @@ from ..models import (
     PreparationTicket,
     RecordStatus,
     Table,
+    TableReservation,
 )
 from . import menu
-from .clock import local_now, today
+from .clock import local_now, today, upcoming, zone
 
+logger = logging.getLogger(__name__)
 Status, Mode = Order.Status, Order.Mode
 ZERO = Decimal(0)
 MAX_QUANTITY = 999
@@ -224,8 +228,14 @@ def open_order(
     covers=None,
     session_id=None,
     share=False,
+    mode=None,
+    contact_name="",
+    contact_phone="",
+    room="",
+    due_time=None,
 ) -> Order:
-    """`share` : un second groupe s'installe à une table déjà occupée."""
+    """`share` : un second groupe s'installe à une table déjà occupée. `due_time` : heure du lieu
+    (« 19:30 ») où la commande à emporter ou en chambre est attendue."""
     if not key:
         raise Refused("En-tête Idempotency-Key obligatoire.", code="CLE_OBLIGATOIRE")
     with transaction.atomic():
@@ -247,6 +257,12 @@ def open_order(
         table = _table(outlet, table_id, share) if table_id else None
         if table and not covers:
             raise Refused("Indiquez le nombre de couverts.", code="COUVERTS_OBLIGATOIRES")
+        mode = mode or (Mode.TABLE if table else Mode.COUNTER)
+        if (mode == Mode.TABLE) != bool(table):
+            raise Refused("Une commande sur place a une table.", code="TABLE_INCONNUE")
+        contact = _contact(
+            outlet, mode, name=contact_name, phone=contact_phone, room=room, due_time=due_time
+        )
         day = today(establishment_id)
         last = Order.objects.filter(outlet=outlet, business_date=day).aggregate(n=Max("number"))
         order = Order.objects.create(
@@ -257,8 +273,9 @@ def open_order(
             server_id=actor.user_id,
             business_date=day,
             number=(last["n"] or 0) + 1,
-            mode=Mode.TABLE if table else Mode.COUNTER,
+            mode=mode,
             covers=covers,
+            **contact,
             currency=Establishment.objects.get(pk=establishment_id).main_currency,
             prices_include_tax=parameters.get("pos.prices_include_tax", establishment_id),
             opened_at=timezone.now(),
@@ -272,8 +289,11 @@ def open_order(
                 "outlet": outlet.code,
                 "table": table.number if table else None,
                 "covers": covers,
+                "mode": mode,
             },
         )
+        if mode == Mode.ROOM and outlet.tray_item_id:
+            _add_tray(order, actor)
         domain_events.publish(
             "order.opened",
             {"order_id": str(order.pk), "establishment_id": str(establishment_id)},
@@ -283,11 +303,101 @@ def open_order(
     return orders().get(pk=order.pk)
 
 
-def set_covers(order_id, *, actor, expected_version, covers) -> Order:
+# À emporter et en chambre (4.7).
+
+
+def serves_rooms(outlet) -> bool:
+    """Un lieu de service en chambre, ou un restaurant relié à un hôtel."""
+    from . import rooms
+
+    return outlet.kind == Outlet.Kind.ROOM_SERVICE or rooms.hotel(outlet.establishment_id)
+
+
+def _contact(outlet, mode, *, name, phone, room, due_time) -> dict:
+    """Ce que le mode exige : un nom et une heure, ou une chambre et une heure."""
+    from . import rooms
+
+    name, phone, room = (name or "").strip(), (phone or "").strip(), (room or "").strip()
+    if mode not in (Mode.TAKEAWAY, Mode.ROOM):
+        if name or phone or room or due_time:
+            raise Refused(
+                "Le nom, la chambre et l'heure vont avec une commande à emporter ou en chambre.",
+                code="MODE_INVALIDE",
+            )
+        return {}
+    if not due_time:
+        raise Refused("Indiquez l'heure souhaitée.", code="HEURE_OBLIGATOIRE")
+    if mode == Mode.TAKEAWAY:
+        if not name:
+            raise Refused("Indiquez le nom du client.", code="NOM_OBLIGATOIRE")
+        room = ""
+    else:
+        if not serves_rooms(outlet):
+            raise Refused(
+                "Aucun hôtel n'est relié à ce point de vente.", code="SERVICE_EN_CHAMBRE_ABSENT"
+            )
+        if not room:
+            raise Refused("Indiquez le numéro de chambre.", code="CHAMBRE_OBLIGATOIRE")
+        room = rooms.known_room(outlet.establishment_id, room)
+    return {
+        "contact_name": name,
+        "contact_phone": phone,
+        "room": room,
+        "due_at": upcoming(outlet.establishment_id, due_time),
+    }
+
+
+def _add_tray(order, actor) -> None:
+    """Épuisé, archivé ou hors horaire, le supplément ne bloque pas la commande."""
+    try:
+        with transaction.atomic():
+            add_line(
+                order.pk, actor=actor, operation_id=uuid.uuid4(), item_id=order.outlet.tray_item_id
+            )
+    except Refused:
+        logger.warning("Supplément de plateau non ajouté à la commande %s", order.pk)
+
+
+CONTACT = {"contact_name": "name", "contact_phone": "phone", "room": "room"}
+
+
+def update(order_id, *, actor, expected_version, covers=None, due_time=None, **contact) -> Order:
+    """Couverts, ou coordonnées et heure d'une commande à emporter ou en chambre."""
+    unknown = set(contact) - set(CONTACT)
+    if unknown:
+        raise Refused(f"Champ non modifiable : {', '.join(sorted(unknown))}.")
     with transaction.atomic():
         order = locked(order_id, actor, expected_version)
-        order.covers = covers
+        if covers is not None:
+            order.covers = covers
+        if contact or due_time:
+            given = {CONTACT[field]: getattr(order, field) for field in CONTACT}
+            given |= {CONTACT[field]: value for field, value in contact.items()}
+            kept = local_time(order)
+            values = _contact(order.outlet, order.mode, due_time=due_time or kept, **given)
+            if (due_time or kept) == kept:
+                values.pop("due_at", None)  # La même heure reste celle du même jour.
+            for field, value in values.items():
+                setattr(order, field, value)
         return changed(order)
+
+
+def local_time(order) -> str | None:
+    """Heure attendue, à l'horloge du lieu."""
+    if not order.due_at:
+        return None
+    return f"{order.due_at.astimezone(zone(order.establishment_id)):%H:%M}"
+
+
+def place(order) -> str:
+    """« Table 4 », « Chambre 102 » : la commande telle qu'on la nomme en salle."""
+    if order.table_id:
+        return f"Table {order.table.number}"
+    if order.mode == Mode.ROOM:
+        return f"Chambre {order.room}"
+    if order.mode == Mode.TAKEAWAY:
+        return f"À emporter {order.number}"
+    return f"Commande {order.number}"
 
 
 # Lignes (4.4).
@@ -351,6 +461,12 @@ def _price(item, unit_price, order, actor) -> Decimal:
     if amount < 0 or money.quantize(amount, order.currency) != amount:
         raise Refused("Prix invalide pour cette devise.", code="PRIX_INVALIDE")
     return amount
+
+
+def sales_family(order, item) -> str:
+    """À emporter, la famille de vente peut différer, donc la taxe (décision C5)."""
+    own = item.category.sales_family
+    return (item.takeaway_family or own) if order.mode == Mode.TAKEAWAY else own
 
 
 def _taxes(order, family) -> list[dict]:
@@ -456,7 +572,7 @@ def add_line(
             raise Refused(f"Composez {item.name}, étape par étape.", code="MENU_A_COMPOSER")
         _guest(order, guest)
         chosen = _chosen(item, option_ids)
-        family = item.category.sales_family
+        family = sales_family(order, item)
         values = {
             "name": item.name,
             "unit_price": _price(item, unit_price, order, actor),
@@ -571,7 +687,17 @@ def remove_line(line_id, *, actor, expected_version) -> Order:
         return amended(order)
 
 
+def _give_back(order) -> None:
+    """Ouverte par erreur depuis une réservation : les clients sont encore attendus."""
+    for row in TableReservation.objects.select_for_update().filter(order=order):
+        row.order, row.status = None, TableReservation.Status.UPCOMING
+        row.version += 1
+        row.save()
+
+
 def close_cancelled(order, reason) -> None:
+    if not order.lines.exists():
+        _give_back(order)
     order.status, order.closed_at = Status.CANCELLED, timezone.now()
     order.cancel_reason = reason
     audit.record(
@@ -738,6 +864,35 @@ def open_in(outlet):
         .annotate(ready=Exists(ready), unsent=Exists(unsent), billed=Exists(asked))
         .order_by("opened_at")
     )
+
+
+def _progress(order) -> str:
+    """Où en est une commande à emporter ou en chambre."""
+    states = {ticket.status for ticket in order.tickets.all()}
+    lines = {line.status for line in order.lines.all()} - {OrderLine.Status.CANCELLED}
+    if not lines or OrderLine.Status.ENTERED in lines:
+        return "a_envoyer"
+    if states & {PreparationTicket.Status.SENT, PreparationTicket.Status.STARTED}:
+        return "en_preparation"
+    return "prete" if PreparationTicket.Status.READY in states else "remise"
+
+
+def scheduled(establishment_id) -> list:
+    """À emporter et en chambre, par heure (E95) : tout ce qui n'est pas à la fois payé et remis."""
+    waiting = PreparationTicket.objects.filter(order=OuterRef("pk")).exclude(
+        status__in=[PreparationTicket.Status.SERVED, PreparationTicket.Status.CANCELLED]
+    )
+    rows = (
+        orders()
+        .filter(establishment_id=establishment_id, mode__in=[Mode.TAKEAWAY, Mode.ROOM])
+        .filter(Q(status=Status.OPEN) | Q(status=Status.CLOSED) & Exists(waiting))
+        .prefetch_related("tickets", "lines")
+        .order_by("due_at", "number")
+    )
+    found = list(rows)
+    for order in found:
+        order.progress = _progress(order)
+    return found
 
 
 def pending(establishment_id) -> list[str]:

@@ -7,6 +7,7 @@ import { AdminPage } from '@/features/admin/shared'
 import { cn } from '@/lib/utils'
 import type { Station } from './model'
 import { minutesSince, useMinute } from './orders'
+import { usePlaceName } from './place'
 
 type Ticket = components['schemas']['PreparationTicket']
 const REFRESH = 10_000
@@ -58,6 +59,7 @@ function Cards({ label, rows, now, stationShown }: { label: string; rows: Ticket
 
 function Card({ ticket, now, stationShown }: { ticket: Ticket; now: number; stationShown: boolean }) {
   const { t } = useTranslation()
+  const placeName = usePlaceName()
   const act = useOrgMutation<null, { action: string; body?: unknown }>(({ action, body }) => ({ path: `pos/preparation-tickets/${ticket.id}/${action}`, here: true, body }))
   const unread = ticket.lines.flatMap((l) => l.unread.map((c) => ({ ...c, name: l.name })))
   const lines = ticket.lines.filter((l) => l.quantity > 0)
@@ -67,9 +69,10 @@ function Card({ ticket, now, stationShown }: { ticket: Ticket; now: number; stat
     <article className={cn('space-y-3 rounded-xl border-2 bg-white p-4 shadow-card', status === 'commence' ? 'border-amber-500' : status === 'pret' ? 'border-emerald-600' : 'border-neutral-300')}>
       <header className="space-y-1">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="text-2xl font-bold">{ticket.table_number ? t('pos.floor.table', { number: ticket.table_number }) : t('pos.order.counter')}</h3>
+          <h3 className="text-2xl font-bold">{placeName(ticket)}</h3>
           <span className="text-xl font-semibold tabular-nums">{t('pos.floor.minutes', { count: minutesSince(ticket.sent_at, now) })}</span>
         </div>
+        {ticket.due_time && <p className="text-lg font-semibold">{t(ticket.mode === 'en_chambre' ? 'pos.scheduled.deliverAt' : 'pos.scheduled.pickupAt', { time: ticket.due_time })}</p>}
         <p className="text-sm text-neutral-600">
           {[stationShown && ticket.station_name, t('pos.board.order', { order: ticket.order_number, number: ticket.number }), ticket.server_name, ticket.outlet_name].filter(Boolean).join(' · ')}
         </p>

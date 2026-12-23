@@ -25,10 +25,6 @@ Status, Ticket = Order.Status, PreparationTicket.Status
 DONE = [Ticket.SERVED, Ticket.CANCELLED]
 
 
-def place(order) -> str:
-    return f"Table {order.table.number}" if order.table_id else f"Commande {order.number}"
-
-
 def change_table(order_id, *, actor, expected_version, table_id) -> Order:
     """La commande entière passe à une table libre du même point de vente."""
     with transaction.atomic():
@@ -51,11 +47,14 @@ def change_table(order_id, *, actor, expected_version, table_id) -> Order:
                 "choisissez une table libre.",
                 code="TABLE_OCCUPEE",
             )
-        before = place(order)
+        before = orders.place(order)
         order.tickets.exclude(status__in=DONE).update(moved_from=before)
         order.table = table
         audit.record(
-            "order.change_table", order, before={"table": before}, after={"table": place(order)}
+            "order.change_table",
+            order,
+            before={"table": before},
+            after={"table": orders.place(order)},
         )
         return orders.changed(order)
 
@@ -77,6 +76,11 @@ def _both(order_id, target_id, actor, expected_version):
             "Les deux commandes ne sont pas du même point de vente, ou pas aux mêmes prix.",
             code="COMMANDES_DIFFERENTES",
         )
+    if (source.mode == Order.Mode.TAKEAWAY) != (target.mode == Order.Mode.TAKEAWAY):
+        raise Refused(  # Leurs taxes peuvent différer (décision C5).
+            "Une commande à emporter ne se mélange pas avec une autre.",
+            code="COMMANDES_DIFFERENTES",
+        )
     return source, target
 
 
@@ -90,7 +94,7 @@ def _carry(lines, source, target) -> None:
     concerned = PreparationTicket.objects.filter(lines__in=ids).distinct()
     for ticket in concerned.order_by("number"):
         number += 1
-        moved_from = "" if ticket.status in DONE else place(source)
+        moved_from = "" if ticket.status in DONE else orders.place(source)
         if ticket.lines.exclude(pk__in=ids).exists():
             # Une partie reste : le poste voit deux envois, dans le même état.
             new = PreparationTicket.objects.create(
@@ -190,8 +194,8 @@ def merge(order_id, *, actor, expected_version, target_id) -> Order:
         audit.record(
             "order.merge",
             source,
-            before={"place": place(source), "covers": source.covers},
-            after={"into": target.number, "place": place(target), "covers": target.covers},
+            before={"place": orders.place(source), "covers": source.covers},
+            after={"into": target.number, "place": orders.place(target), "covers": target.covers},
         )
         orders.amended(source)
         return orders.amended(target)
@@ -200,13 +204,25 @@ def merge(order_id, *, actor, expected_version, target_id) -> Order:
 # Serveur responsable (RG-CMD-02).
 
 
-def servers(order) -> list[dict]:
-    """Personnes qui prennent des commandes ici, sauf la responsable actuelle."""
-    people = {m.user_id for m in notifications.holders("order.create", order.establishment_id)} - {
-        order.server_id
-    }
+def waiters(establishment_id) -> list[dict]:
+    """Personnes qui prennent des commandes ici."""
+    people = {m.user_id for m in notifications.holders("order.create", establishment_id)}
     found = [{"id": pk, "name": name} for pk, name in orders.names(people).items()]
     return sorted(found, key=lambda row: row["name"].lower())
+
+
+def servers(order) -> list[dict]:
+    """Les mêmes, sauf la responsable actuelle."""
+    return [row for row in waiters(order.establishment_id) if row["id"] != order.server_id]
+
+
+def entrust(order, server_id, actor) -> None:
+    """Prévient la personne à qui un autre confie la commande."""
+    if server_id != actor.user_id:
+        member = Membership.objects.get(user_id=server_id)
+        notifications.notify(
+            member.pk, "order.received", number=order.number, place=orders.place(order)
+        )
 
 
 def change_server(order_id, *, actor, expected_version, server_id) -> Order:
@@ -222,9 +238,5 @@ def change_server(order_id, *, actor, expected_version, server_id) -> Order:
             before={"server_id": str(before)},
             after={"server_id": str(server_id)},
         )
-        if server_id != actor.user_id:
-            member = Membership.objects.get(user_id=server_id)
-            notifications.notify(
-                member.pk, "order.received", number=order.number, place=place(order)
-            )
+        entrust(order, server_id, actor)
         return orders.changed(order)

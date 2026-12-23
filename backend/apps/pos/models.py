@@ -58,6 +58,12 @@ class Outlet(TenantModel):
     services = models.JSONField(default=list, blank=True)
     # Au comptoir, la commande part en préparation une fois payée (6.4).
     pay_first = models.BooleanField(default=False)
+    # Minutes avant l'heure où une table réservée se montre comme telle sur le plan (14.2).
+    reservation_notice = models.PositiveSmallIntegerField(default=30)
+    # Article ajouté seul à une commande en chambre (4.7) ; vide : aucun supplément.
+    tray_item = models.ForeignKey(
+        "MenuItem", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
     status = models.CharField(max_length=20, choices=RecordStatus, default=RecordStatus.ACTIVE)
     version = models.PositiveIntegerField(default=1)
 
@@ -481,6 +487,8 @@ class Order(TenantModel):
     class Mode(models.TextChoices):
         TABLE = "sur_place"
         COUNTER = "comptoir"
+        TAKEAWAY = "a_emporter"
+        ROOM = "en_chambre"
 
     class Status(models.TextChoices):
         OPEN = "ouverte"
@@ -502,6 +510,11 @@ class Order(TenantModel):
     number = models.PositiveIntegerField()
     mode = models.CharField(max_length=20, choices=Mode)
     covers = models.PositiveSmallIntegerField(null=True, blank=True)
+    # À emporter et en chambre (4.7) : qui vient la prendre, ou quelle chambre, et pour quand.
+    contact_name = models.CharField(max_length=100, blank=True)
+    contact_phone = models.CharField(max_length=30, blank=True)
+    room = models.CharField(max_length=20, blank=True)
+    due_at = models.DateTimeField(null=True, blank=True)
     currency = models.CharField(max_length=3)
     # Copié à l'ouverture : changer le réglage ne change pas une commande en cours (V4).
     prices_include_tax = models.BooleanField()
@@ -527,7 +540,11 @@ class Order(TenantModel):
             ),
             models.CheckConstraint(
                 condition=models.Q(mode="sur_place", table__isnull=False, covers__gte=1)
-                | models.Q(mode="comptoir", table__isnull=True),
+                | models.Q(mode="comptoir", table__isnull=True)
+                | models.Q(mode="a_emporter", table__isnull=True, due_at__isnull=False)
+                & ~models.Q(contact_name="")
+                | models.Q(mode="en_chambre", table__isnull=True, due_at__isnull=False)
+                & ~models.Q(room=""),
                 name="pos_order_place",
             ),
             models.CheckConstraint(
@@ -540,6 +557,95 @@ class Order(TenantModel):
 
     def __str__(self):
         return str(self.number)
+
+
+class TableReservation(TenantModel):
+    """Table promise à un client (EF-POS-17)."""
+
+    class Status(models.TextChoices):
+        UPCOMING = "a_venir"
+        SEATED = "installee"
+        CANCELLED = "annulee"
+        NO_SHOW = "non_venue"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    outlet = models.ForeignKey(Outlet, on_delete=models.PROTECT, related_name="reservations")
+    # Facultative : elle se choisit au plus tard quand les clients s'installent.
+    table = models.ForeignKey(
+        Table, null=True, blank=True, on_delete=models.PROTECT, related_name="reservations"
+    )
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()  # Début et durée prévue.
+    covers = models.PositiveSmallIntegerField()
+    # Nom et coordonnées copiés, avec ou sans fiche client.
+    customer = models.ForeignKey(
+        Customer, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    name = models.CharField(max_length=100)
+    phone = models.CharField(max_length=30, blank=True)
+    email = models.EmailField(blank=True)
+    note = models.CharField(max_length=300, blank=True)
+    status = models.CharField(max_length=20, choices=Status, default=Status.UPCOMING)
+    # Table trop petite ou déjà prise, acceptée par un responsable.
+    forced = models.BooleanField(default=False)
+    cancel_reason = models.CharField(max_length=300, blank=True)
+    # Commande ouverte à l'arrivée des clients.
+    order = models.OneToOneField(
+        Order, null=True, blank=True, on_delete=models.PROTECT, related_name="reservation"
+    )
+    idempotency_key = models.CharField(max_length=100)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("tablereservation"),
+            models.UniqueConstraint(
+                fields=["organisation", "idempotency_key"], name="pos_reservation_idempotency"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(ends_at__gt=models.F("starts_at"), covers__gte=1),
+                name="pos_reservation_slot",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status="installee", order__isnull=False)
+                | ~models.Q(status="installee") & models.Q(order__isnull=True),
+                name="pos_reservation_seated",
+            ),
+        ]
+        indexes = [models.Index(fields=["organisation", "outlet", "starts_at"])]
+
+    def __str__(self):
+        return self.name
+
+
+class TableReminder(TenantModel):
+    """Rappel par e-mail avant l'heure ; un seul par horaire annoncé (4.2)."""
+
+    class Status(models.TextChoices):
+        PENDING = "en_attente"
+        SENT = "envoye"
+        FAILED = "echec"
+
+    reservation = models.ForeignKey(
+        TableReservation, on_delete=models.PROTECT, related_name="reminders"
+    )
+    starts_at = models.DateTimeField()
+    email = models.EmailField(blank=True)
+    status = models.CharField(max_length=20, choices=Status)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("tablereminder"),
+            models.UniqueConstraint(
+                fields=["organisation", "reservation", "starts_at"], name="pos_reminder_once"
+            ),
+        ]
+
+    def __str__(self):
+        return self.email
 
 
 class PreparationTicket(TenantModel):

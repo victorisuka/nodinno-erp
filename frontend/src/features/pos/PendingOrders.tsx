@@ -44,7 +44,7 @@ export function PendingOrders({ sessionId }: { sessionId: string }) {
           <li key={o.id}>
             <Link to={`/salle/${o.id}`} className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 py-2 hover:bg-neutral-50">
               <span>
-                <strong>{o.table_number ? t('pos.floor.table', { number: o.table_number }) : t('pos.order.counter')}</strong>
+                <strong>{o.place ? o.place : o.table_number ? t('pos.floor.table', { number: o.table_number }) : t('pos.order.counter')}</strong>
                 {' · '}{t('pos.order.number', { number: o.number })}
                 <span className="block text-sm text-neutral-600">{o.outlet_name} · {o.server_name}</span>
               </span>

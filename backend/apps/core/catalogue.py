@@ -392,6 +392,8 @@ _DIRECTOR = [
     "bill.charge_to_room",
     "bill.discount",
     "bill.offer",
+    "table_reservation.manage",
+    "table_reservation.override",
     "preparation.execute",
     "menu_item.edit",
     "menu_item.set_availability",
@@ -418,8 +420,9 @@ _DIRECTOR = [
 # 17 : vigilance et objets trouvés ; 18 : relances ;
 # 19 : consignes de santé (Directeur, Réceptionniste) ; 20 : carte du point de vente ;
 # 21 : commandes (Chef de salle) ; 22 : préparation (Cuisine) ; 23 : additions (Caissier) ;
-# 24 : fin de service (transfert de commandes, rapports de vente).
-TEMPLATE_VERSION = 26
+# 24 : fin de service (transfert de commandes, rapports de vente) ;
+# 25 : chambre du client ; 26 : remises et offerts ; 27 : réservations de tables.
+TEMPLATE_VERSION = 27
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -453,6 +456,8 @@ TEMPLATES = {
             "customer.sensitive",
             "health_note.view",
             "health_note.manage",
+            # Prend aussi les réservations du restaurant.
+            "table_reservation.manage",
         ],
     ),
     "comptable": (
@@ -513,6 +518,8 @@ TEMPLATES = {
             # Zéro : chaque organisation fixe son plafond sur le rôle (14.2 du POS).
             ("bill.discount", NEEDS_APPROVAL),
             "bill.offer",
+            "table_reservation.manage",
+            "table_reservation.override",
             "menu_item.view",
             "menu_item.set_availability",
             "payment.create",

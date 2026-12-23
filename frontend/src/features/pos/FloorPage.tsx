@@ -8,10 +8,15 @@ import { cn } from '@/lib/utils'
 import type { Outlet } from './model'
 import { minutesSince, useMinute, useOutletChoice, REFRESH, waiting, type OpenOrder, type Order, type Service } from './orders'
 import { CELL, extent, place, type PlanTable } from './plan'
+import { usePlaceName } from './place'
+import { ScheduledForm, type Contact } from './ScheduledFields'
+import { SeatSheet } from './SeatSheet'
 import { useAllowed } from './server'
 import { CurrentServer, ServerGate } from './ServerGate'
 import { Sheet } from './Sheet'
 import { useCurrentTerminal } from './terminal'
+
+type Announced = Service['reservations'][number]
 
 /** E91 Plan de salle : l'état de chaque table, et l'ouverture d'une commande (4.1 et 4.3). */
 export function FloorPage() {
@@ -42,8 +47,8 @@ function FloorScreen() {
   )
 }
 
-/** Table à ouvrir ; `null` : vente au comptoir. */
-type Target = { table: PlanTable | null; share: boolean }
+/** Table à ouvrir ; `null` : au comptoir, à emporter ou en chambre. */
+type Target = { table: PlanTable | null; share: boolean; mode?: 'a_emporter' | 'en_chambre' }
 
 function Floor({ outlet }: { outlet: Outlet }) {
   const { t } = useTranslation()
@@ -54,9 +59,11 @@ function Floor({ outlet }: { outlet: Outlet }) {
   const service = useHereQuery<Service>(`pos/outlets/${outlet.id}/service`, true, REFRESH)
   const [areaId, setAreaId] = useState<string | null>(null)
   const [opened, setTarget] = useState<Target | null>(null)
+  const [seating, setSeating] = useState<Announced | null>(null)
+  const placeName = usePlaceName()
   const now = useMinute()
   if (!service.data) return service.error ? <ErrorMessage error={service.error} /> : <p role="status">{t('common.loading')}</p>
-  const { areas, orders, sessions } = service.data
+  const { areas, orders, sessions, reservations } = service.data
   const area = areas.find((a) => a.id === areaId) ?? areas[0]
   const counter = orders.filter((o) => !o.table_id)
   const sells = allowed('order.create') && sessions.length > 0
@@ -85,14 +92,36 @@ function Floor({ outlet }: { outlet: Outlet }) {
             ))}
           </div>
         ) : <span />}
-        {allowed('order.create') && <Button variant="primary" className="min-h-11" disabled={!sells} onClick={() => setTarget({ table: null, share: false })}>{t('pos.floor.counterSale')}</Button>}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Identifiée par son code, une personne peut avoir un droit que le menu du compte ne montre pas. */}
+          {allowed('table_reservation.manage') && !canHere('table_reservation.manage') && <Link to="/reservations-tables" className="flex min-h-11 items-center px-1 text-sm underline">{t('menu.pos.tableReservations')}</Link>}
+          {allowed('order.create') && (
+            <>
+              <Button className="min-h-11" disabled={!sells} onClick={() => setTarget({ table: null, share: false, mode: 'a_emporter' })}>{t('pos.scheduled.takeaway')}</Button>
+              {service.data.room_service && <Button className="min-h-11" disabled={!sells} onClick={() => setTarget({ table: null, share: false, mode: 'en_chambre' })}>{t('pos.scheduled.inRoom')}</Button>}
+              <Button variant="primary" className="min-h-11" disabled={!sells} onClick={() => setTarget({ table: null, share: false })}>{t('pos.floor.counterSale')}</Button>
+            </>
+          )}
+        </div>
       </div>
       {area ? (
-        <section aria-label={area.name} className="overflow-x-auto">
-          <Plan tables={area.tables} orders={orders} now={now} onTouch={touch} />
+        <section aria-label={area.name} className="relative overflow-x-auto">
+          <Plan tables={area.tables} orders={orders} reservations={reservations} now={now} onTouch={touch} />
         </section>
       ) : (
         <p>{t('pos.floor.noPlan')} {canHere('pos_config.manage') && <Link to={`/points-de-vente/${outlet.id}/plan`} className="underline">{t('pos.plan.draw')}</Link>}</p>
+      )}
+      {reservations.some((r) => !r.table_id) && (
+        <section className="space-y-3">
+          <h2 className="text-base font-semibold">{t('pos.reservations.unplaced')}</h2>
+          <ul className="flex flex-wrap gap-2">
+            {reservations.filter((r) => !r.table_id).map((r) => (
+              <li key={r.id}>
+                <Button className="min-h-11" disabled={!sells} onClick={() => setSeating(r)}>{r.time} · {r.name} · {t('pos.floor.covers', { count: r.covers })}</Button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {counter.length > 0 && (
         <section className="space-y-3">
@@ -101,7 +130,7 @@ function Floor({ outlet }: { outlet: Outlet }) {
             {counter.map((o) => (
               <li key={o.id}>
                 <Button className="min-h-11" disabled={!o.accessible} onClick={() => void navigate(`/salle/${o.id}`)}>
-                  {t('pos.order.number', { number: o.number })} · {o.server_name} · {t('pos.floor.minutes', { count: minutesSince(o.opened_at, now) })}
+                  {o.mode !== 'comptoir' && `${placeName(o)} · `}{t('pos.order.number', { number: o.number })} · {o.server_name} · {t('pos.floor.minutes', { count: minutesSince(o.opened_at, now) })}
                   {o.ready ? ` · ${t('pos.floor.ready')}` : o.billed ? ` · ${t('pos.floor.billed')}` : o.unsent ? ` · ${t('pos.floor.unsent')}` : ''}
                 </Button>
               </li>
@@ -109,13 +138,19 @@ function Floor({ outlet }: { outlet: Outlet }) {
           </ul>
         </section>
       )}
-      {target && <Opening outlet={outlet} target={target} sessions={sessions} busy={orders.filter((o) => o.table_id === target.table?.id && target.table)} onClose={close} />}
+      {seating && (
+        <SeatSheet reservation={seating} tables={areas.flatMap((a) => a.tables)} sessions={sessions}
+          onClose={() => setSeating(null)} onDone={(done) => void navigate(`/salle/${done.order_id}`)} />
+      )}
+      {target && <Opening outlet={outlet} target={target} sessions={sessions} now={service.data.now} expected={reservations.filter((r) => r.table_id && r.table_id === target.table?.id)}
+        onSeat={(r) => { close(); setSeating(r) }} busy={orders.filter((o) => o.table_id === target.table?.id && target.table)} onClose={close} />}
     </>
   )
 }
 
-function Plan({ tables, orders, now, onTouch }: {
+function Plan({ tables, orders, reservations, now, onTouch }: {
   tables: PlanTable[]
+  reservations: Announced[]
   orders: OpenOrder[]
   now: number
   onTouch: (table: PlanTable, here: OpenOrder[]) => void
@@ -127,6 +162,7 @@ function Plan({ tables, orders, now, onTouch }: {
     <ul className="grid" style={{ gridTemplateColumns: `repeat(${columns}, ${CELL}px)`, gridTemplateRows: `repeat(${rows}, ${CELL}px)` }}>
       {tables.map((table) => {
         const here = orders.filter((o) => o.table_id === table.id)
+        const expected = reservations.find((r) => r.table_id === table.id)
         const covers = here.reduce((sum, o) => sum + (o.covers ?? 0), 0)
         return (
           <li key={table.id} style={place(table)} className="p-1">
@@ -135,7 +171,8 @@ function Plan({ tables, orders, now, onTouch }: {
                 table.shape === 'ronde' ? 'rounded-full px-2' : 'rounded-lg px-1',
                 here.some((o) => o.ready) ? 'border-emerald-700 bg-emerald-100 text-emerald-900 hover:bg-emerald-200'
                   : here.some((o) => o.billed) ? 'border-amber-600 bg-amber-100 text-amber-900 hover:bg-amber-200'
-                  : here.length ? 'border-brand-700 bg-brand-100 text-brand-900 hover:bg-brand-200' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500')}>
+                  : here.length ? 'border-brand-700 bg-brand-100 text-brand-900 hover:bg-brand-200'
+                  : expected ? 'border-violet-700 bg-violet-100 text-violet-900 hover:bg-violet-200' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500')}>
               <span className="sr-only">{t('pos.floor.table', { number: table.number })}</span>
               <strong aria-hidden="true" className="text-lg">{table.number}</strong>
               {here.length ? (
@@ -147,6 +184,12 @@ function Plan({ tables, orders, now, onTouch }: {
                   <span>{t('pos.floor.minutes', { count: minutesSince(here[0].opened_at, now) })}</span>
                   {here.some((o) => waiting(o.id).length > 0) && <strong>{t('pos.floor.unsaved')}</strong>}
                 </>
+              ) : expected ? (
+                <>
+                  <strong>{t('pos.reservations.reservedAt', { time: expected.time })}</strong>
+                  <span className="max-w-full truncate">{expected.name}</span>
+                  <span>{t('pos.floor.covers', { count: expected.covers })}</span>
+                </>
               ) : <span>{t('pos.floor.free')} · {t('pos.floor.seats', { count: table.seats })}</span>}
             </button>
           </li>
@@ -156,10 +199,14 @@ function Plan({ tables, orders, now, onTouch }: {
   )
 }
 
-function Opening({ outlet, target: { table, share }, sessions, busy, onClose }: {
+function Opening({ outlet, target: { table, share, mode }, sessions, now, expected, busy, onSeat, onClose }: {
   outlet: Outlet
   target: Target
   sessions: Service['sessions']
+  now: string
+  /** Réservations attendues à cette table. */
+  expected: Announced[]
+  onSeat: (reservation: Announced) => void
   busy: OpenOrder[]
   onClose: () => void
 }) {
@@ -170,19 +217,25 @@ function Opening({ outlet, target: { table, share }, sessions, busy, onClose }: 
   const [many, setMany] = useState('')
   // Une seule clé par panneau : un double geste n'ouvre pas deux commandes.
   const [key] = useState(() => crypto.randomUUID())
-  const open = useOrgMutation<Order, number | null>((covers) => ({
+  const open = useOrgMutation<Order, { covers: number | null } & Partial<Contact>>(({ covers, ...contact }) => ({
     path: 'pos/orders', here: true, headers: { 'Idempotency-Key': key },
-    body: { outlet_id: outlet.id, table_id: table?.id ?? null, covers, session_id: sessionId || null, share },
+    body: { outlet_id: outlet.id, table_id: table?.id ?? null, covers, session_id: sessionId || null, share, ...(mode ? { mode, ...contact } : {}) },
   }), (order) => void navigate(`/salle/${order.id}`))
   const blocked = open.isPending || !sessionId
   return (
-    <Sheet title={table ? t('pos.floor.openTable', { number: table.number }) : t('pos.floor.counterSale')} onClose={onClose}>
+    <Sheet title={table ? t('pos.floor.openTable', { number: table.number }) : t(mode === 'a_emporter' ? 'pos.scheduled.takeaway' : mode ? 'pos.scheduled.inRoom' : 'pos.floor.counterSale')} onClose={onClose}>
       {busy.length > 0 && (
         <p className="flex flex-wrap items-center gap-2">
           <Badge tone="warning">{t('pos.floor.busy')}</Badge>
           {t('pos.floor.alreadyOpen', { names: busy.map((o) => `${t('pos.order.number', { number: o.number })} (${o.server_name})`).join(', ') })}
         </p>
       )}
+      {expected.map((r) => (
+        <div key={r.id} className="space-y-2 rounded-lg border-2 border-violet-700 bg-violet-50 p-3 text-violet-900">
+          <p><strong>{t('pos.reservations.reservedAt', { time: r.time })}</strong> · {r.name} · {t('pos.floor.covers', { count: r.covers })}{r.note && <span className="block">{r.note}</span>}</p>
+          <Button variant="primary" className="min-h-12 w-full" onClick={() => onSeat(r)}>{t('pos.reservations.seatOf', { name: r.name })}</Button>
+        </div>
+      ))}
       {sessions.length > 1 && !own && (
         <Select label={t('pos.floor.register')} value={sessionId} onChange={(e) => setSessionId(e.target.value)}>
           <option value="" disabled>{t('pos.chooseFamily')}</option>
@@ -190,11 +243,11 @@ function Opening({ outlet, target: { table, share }, sessions, busy, onClose }: 
         </Select>
       )}
       {table ? (
-        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (many) open.mutate(Number(many)) }}>
-          <p className="font-medium">{t(share ? 'pos.floor.howManyShare' : 'pos.floor.howMany')}</p>
+        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (many) open.mutate({ covers: Number(many) }) }}>
+          <p className="font-medium">{t(share ? 'pos.floor.howManyShare' : expected.length ? 'pos.reservations.others' : 'pos.floor.howMany')}</p>
           <div className="grid grid-cols-4 gap-2">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-              <Button key={n} className="min-h-14 text-lg" disabled={blocked} aria-label={t('pos.floor.covers', { count: n })} onClick={() => open.mutate(n)}>{n}</Button>
+              <Button key={n} className="min-h-14 text-lg" disabled={blocked} aria-label={t('pos.floor.covers', { count: n })} onClick={() => open.mutate({ covers: n })}>{n}</Button>
             ))}
           </div>
           <div className="flex items-end gap-3">
@@ -202,7 +255,9 @@ function Opening({ outlet, target: { table, share }, sessions, busy, onClose }: 
             <Button type="submit" className="min-h-11" disabled={blocked || !many}>{t('pos.floor.open')}</Button>
           </div>
         </form>
-      ) : <Button variant="primary" className="min-h-14 w-full" disabled={blocked} onClick={() => open.mutate(null)}>{t('pos.floor.startCounter')}</Button>}
+      ) : mode ? (
+        <ScheduledForm mode={mode} now={now} pending={blocked} submit={t('pos.floor.startCounter')} onSubmit={(contact) => open.mutate({ covers: null, ...contact })} />
+      ) : <Button variant="primary" className="min-h-14 w-full" disabled={blocked} onClick={() => open.mutate({ covers: null })}>{t('pos.floor.startCounter')}</Button>}
       <ErrorMessage error={open.error} />
     </Sheet>
   )

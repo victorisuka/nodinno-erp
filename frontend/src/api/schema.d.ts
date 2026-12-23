@@ -4511,6 +4511,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/orders/{id}/hand-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_orders_hand_over_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/orders/{id}/inclusions": {
         parameters: {
             query?: never;
@@ -5071,6 +5088,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/scheduled-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        get: operations["pos_scheduled_orders_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/setup": {
         parameters: {
             query?: never;
@@ -5175,6 +5209,126 @@ export interface paths {
         };
         /** @description Clients installés à l'hôtel, par numéro de chambre ou par nom. */
         get: operations["pos_stays_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/table-reservations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        get: operations["pos_table_reservations_list"];
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_table_reservations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/table-reservations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        patch: operations["pos_table_reservations_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/pos/table-reservations/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_table_reservations_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/table-reservations/{id}/no-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_table_reservations_no_show_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/table-reservations/{id}/seat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description L'accueil installe les clients et choisit leur serveur ; un serveur les prend lui-même. */
+        post: operations["pos_table_reservations_seat_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/table-reservations/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        get: operations["pos_table_reservations_calendar_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/table-reservations/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        get: operations["pos_table_reservations_setup_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8124,6 +8278,18 @@ export interface components {
             code: string;
             name: string;
         };
+        /** @description Table réservée dont l'heure approche (4.1). */
+        AnnouncedReservation: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            table_id: string | null;
+            name: string;
+            covers: number;
+            note: string;
+            readonly time: string;
+            version: number;
+        };
         Approval: {
             /** Format: uuid */
             readonly id: string;
@@ -8358,6 +8524,7 @@ export interface components {
             order_number: number;
             outlet_name: string;
             readonly table_number: string | null;
+            readonly place: string;
             currency: string;
             /** Format: decimal */
             total: string;
@@ -10426,6 +10593,9 @@ export interface components {
             number: number;
             /** Format: uuid */
             readonly table_id: string | null;
+            mode: components["schemas"]["PosOrderModeEnum"];
+            room?: string;
+            contact_name?: string;
             covers?: number | null;
             readonly server_name: string;
             /** Format: date-time */
@@ -10523,9 +10693,16 @@ export interface components {
             prepared: boolean;
             approval?: components["schemas"]["PinApprovalInput"] | null;
         };
+        /** @description À emporter : un nom et une heure ; en chambre : un numéro et une heure (4.7). */
         OrderInput: {
+            contact_name?: string;
+            contact_phone?: string;
+            room?: string;
+            /** @description Heure du lieu, HH:MM */
+            due_time?: string;
             /** Format: uuid */
             outlet_id: string;
+            mode?: components["schemas"]["PosOrderModeEnum"];
             /** Format: uuid */
             table_id?: string | null;
             covers?: number | null;
@@ -10646,6 +10823,9 @@ export interface components {
             services: components["schemas"]["ServicePeriod"][];
             readonly register_ids: string[];
             pay_first?: boolean;
+            reservation_notice?: number;
+            /** Format: uuid */
+            readonly tray_item_id: string | null;
             status?: components["schemas"]["RecordStatusEnum"];
             version?: number;
         };
@@ -10735,10 +10915,6 @@ export interface components {
             display_order?: number;
             version?: number;
         };
-        PatchedCoversInput: {
-            version?: number;
-            covers?: number;
-        };
         PatchedCurrencyEdit: {
             name?: string;
             symbol?: string;
@@ -10827,6 +11003,16 @@ export interface components {
             options?: components["schemas"]["OptionInput"][];
             version?: number;
         };
+        /** @description À emporter : un nom et une heure ; en chambre : un numéro et une heure (4.7). */
+        PatchedOrderEdit: {
+            contact_name?: string;
+            contact_phone?: string;
+            room?: string;
+            /** @description Heure du lieu, HH:MM */
+            due_time?: string;
+            version?: number;
+            covers?: number;
+        };
         PatchedOrganisationEdit: {
             name?: string;
             language?: string;
@@ -10838,6 +11024,9 @@ export interface components {
         };
         PatchedOutletEdit: {
             version?: number;
+            reservation_notice?: number;
+            /** Format: uuid */
+            tray_item_id?: string | null;
             name?: string;
             kind?: components["schemas"]["OutletKindEnum"];
             services?: components["schemas"]["ServicePeriod"][];
@@ -11008,6 +11197,25 @@ export interface components {
         };
         PatchedStationEdit: {
             name?: string;
+            version?: number;
+        };
+        PatchedTableReservationPatch: {
+            /** Format: date */
+            day?: string;
+            time?: string;
+            /** @description En minutes */
+            duration?: number;
+            covers?: number;
+            /** Format: uuid */
+            table_id?: string | null;
+            /** Format: uuid */
+            customer_id?: string | null;
+            name?: string;
+            phone?: string;
+            email?: string;
+            note?: string;
+            /** @default false */
+            force: boolean;
             version?: number;
         };
         PatchedTaxEdit: {
@@ -11184,6 +11392,7 @@ export interface components {
             number: number;
             outlet_name: string;
             readonly table_number: string | null;
+            readonly place: string;
             readonly server_name: string;
             /** Format: date-time */
             opened_at: string;
@@ -11493,6 +11702,11 @@ export interface components {
             readonly server_name: string;
             mode: components["schemas"]["PosOrderModeEnum"];
             covers?: number | null;
+            contact_name?: string;
+            contact_phone?: string;
+            room?: string;
+            readonly due_day: string | null;
+            readonly due_time: string | null;
             currency: string;
             prices_include_tax: boolean;
             status?: components["schemas"]["PosOrderStatusEnum"];
@@ -11546,9 +11760,11 @@ export interface components {
         /**
          * @description * `sur_place` - Table
          *     * `comptoir` - Counter
+         *     * `a_emporter` - Takeaway
+         *     * `en_chambre` - Room
          * @enum {string}
          */
-        PosOrderModeEnum: "sur_place" | "comptoir";
+        PosOrderModeEnum: "sur_place" | "comptoir" | "a_emporter" | "en_chambre";
         /**
          * @description * `ouverte` - Open
          *     * `cloturee` - Closed
@@ -11644,6 +11860,9 @@ export interface components {
             order_number: number;
             outlet_name: string;
             mode: components["schemas"]["PosOrderModeEnum"];
+            room: string;
+            contact_name: string;
+            readonly due_time: string | null;
             readonly table_number: string | null;
             covers: number | null;
             readonly server_name: string;
@@ -11669,6 +11888,14 @@ export interface components {
             families: string[];
             taxes: string[];
         };
+        /**
+         * @description * `a_envoyer` - a_envoyer
+         *     * `en_preparation` - en_preparation
+         *     * `prete` - prete
+         *     * `remise` - remise
+         * @enum {string}
+         */
+        ProgressEnum: "a_envoyer" | "en_preparation" | "prete" | "remise";
         ProposeInput: {
             /** Format: date */
             date?: string;
@@ -11857,6 +12084,14 @@ export interface components {
             readonly totals: string[];
             readonly invoices: string[];
         };
+        /**
+         * @description * `` -
+         *     * `en_attente` - en_attente
+         *     * `envoye` - envoye
+         *     * `echec` - echec
+         * @enum {string}
+         */
+        ReminderEnum: "en_attente" | "envoye" | "echec";
         ReminderInput: {
             /** Format: uuid */
             customer_id: string;
@@ -12588,6 +12823,31 @@ export interface components {
             groups: components["schemas"]["OptionGroup"][];
             popular: string[];
         };
+        ScheduledList: {
+            /** Format: date */
+            today: string;
+            orders: components["schemas"]["ScheduledOrder"][];
+        };
+        ScheduledOrder: {
+            /** Format: uuid */
+            readonly id: string;
+            number: number;
+            /** Format: uuid */
+            readonly outlet_id: string;
+            outlet_name: string;
+            mode: components["schemas"]["PosOrderModeEnum"];
+            contact_name?: string;
+            readonly contact_phone: string;
+            room?: string;
+            /** Format: date-time */
+            due_at?: string | null;
+            readonly due_day: string;
+            readonly due_time: string;
+            readonly server_name: string;
+            progress: components["schemas"]["ProgressEnum"];
+            readonly paid: boolean;
+            readonly accessible: boolean;
+        };
         /**
          * @description * `organisation` - organisation
          *     * `etablissements` - etablissements
@@ -12660,6 +12920,9 @@ export interface components {
             areas: components["schemas"]["PlanArea"][];
             orders: components["schemas"]["OpenOrder"][];
             sessions: components["schemas"]["ServiceSession"][];
+            reservations: components["schemas"]["AnnouncedReservation"][];
+            room_service: boolean;
+            now: string;
         };
         ServiceInput: {
             label: string;
@@ -13066,6 +13329,110 @@ export interface components {
          * @enum {string}
          */
         SupportRequestInputLevelEnum: "lecture" | "ecriture";
+        TableReservation: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly outlet_id: string;
+            outlet_name: string;
+            /** Format: uuid */
+            readonly table_id: string | null;
+            readonly table_number: string | null;
+            readonly day: string;
+            readonly time: string;
+            readonly end_time: string;
+            readonly duration: number;
+            covers: number;
+            /** Format: uuid */
+            readonly customer_id: string | null;
+            name: string;
+            phone?: string;
+            email?: string;
+            note?: string;
+            status?: components["schemas"]["TableReservationStatusEnum"];
+            readonly late: boolean;
+            forced?: boolean;
+            cancel_reason?: string;
+            /** Format: uuid */
+            readonly order_id: string | null;
+            readonly order_number: number | null;
+            readonly reminder: components["schemas"]["ReminderEnum"] | components["schemas"]["BlankEnum"];
+            version?: number;
+        };
+        TableReservationCancelInput: {
+            version: number;
+            /** @default  */
+            reason: string;
+        };
+        TableReservationDay: {
+            /** Format: date */
+            day: string;
+            count: number;
+            covers: number;
+        };
+        TableReservationInput: {
+            /** Format: date */
+            day: string;
+            time: string;
+            /** @description En minutes */
+            duration?: number;
+            covers: number;
+            /** Format: uuid */
+            table_id?: string | null;
+            /** Format: uuid */
+            customer_id?: string | null;
+            name?: string;
+            phone?: string;
+            email?: string;
+            note?: string;
+            /** @default false */
+            force: boolean;
+            /** Format: uuid */
+            outlet_id: string;
+        };
+        TableReservationOutlet: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            tables: components["schemas"]["PlanTable"][];
+            sessions: components["schemas"]["TableReservationRegister"][];
+        };
+        /** @description Caisse ouverte, à choisir s'il y en a plusieurs. */
+        TableReservationRegister: {
+            /** Format: uuid */
+            id: string;
+            register_name: string;
+        };
+        TableReservationSeatInput: {
+            version: number;
+            /** Format: uuid */
+            table_id?: string | null;
+            covers?: number | null;
+            /** Format: uuid */
+            session_id?: string | null;
+            /** Format: uuid */
+            server_id?: string | null;
+        };
+        /** @description Lieux et tables, sans le droit de voir la carte. */
+        TableReservationSetup: {
+            /** Format: date */
+            today: string;
+            outlets: components["schemas"]["TableReservationOutlet"][];
+            may_override: boolean;
+            may_serve: boolean;
+            servers: components["schemas"]["OrderServer"][];
+        };
+        /**
+         * @description * `a_venir` - Upcoming
+         *     * `installee` - Seated
+         *     * `annulee` - Cancelled
+         *     * `non_venue` - No Show
+         * @enum {string}
+         */
+        TableReservationStatusEnum: "a_venir" | "installee" | "annulee" | "non_venue";
+        TableReservationVersionInput: {
+            version: number;
+        };
         TargetSession: {
             /** Format: uuid */
             id: string;
@@ -20089,9 +20456,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedCoversInput"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedCoversInput"];
-                "multipart/form-data": components["schemas"]["PatchedCoversInput"];
+                "application/json": components["schemas"]["PatchedOrderEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedOrderEdit"];
+                "multipart/form-data": components["schemas"]["PatchedOrderEdit"];
             };
         };
         responses: {
@@ -20244,6 +20611,30 @@ export interface operations {
                 "multipart/form-data": components["schemas"]["OrderVersionInput"];
             };
         };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_orders_hand_over_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
@@ -21137,6 +21528,28 @@ export interface operations {
             };
         };
     };
+    pos_scheduled_orders_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduledList"];
+                };
+            };
+        };
+    };
     pos_setup_retrieve: {
         parameters: {
             query?: never;
@@ -21309,6 +21722,230 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PosStay"][];
+                };
+            };
+        };
+    };
+    pos_table_reservations_list: {
+        parameters: {
+            query?: {
+                day?: string;
+                /** @description Un seul point de vente */
+                outlet?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableReservation"][];
+                };
+            };
+        };
+    };
+    pos_table_reservations_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TableReservationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TableReservationInput"];
+                "multipart/form-data": components["schemas"]["TableReservationInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableReservation"];
+                };
+            };
+        };
+    };
+    pos_table_reservations_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTableReservationPatch"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTableReservationPatch"];
+                "multipart/form-data": components["schemas"]["PatchedTableReservationPatch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableReservation"];
+                };
+            };
+        };
+    };
+    pos_table_reservations_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TableReservationCancelInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TableReservationCancelInput"];
+                "multipart/form-data": components["schemas"]["TableReservationCancelInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableReservation"];
+                };
+            };
+        };
+    };
+    pos_table_reservations_no_show_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TableReservationVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TableReservationVersionInput"];
+                "multipart/form-data": components["schemas"]["TableReservationVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableReservation"];
+                };
+            };
+        };
+    };
+    pos_table_reservations_seat_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TableReservationSeatInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TableReservationSeatInput"];
+                "multipart/form-data": components["schemas"]["TableReservationSeatInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableReservation"];
+                };
+            };
+        };
+    };
+    pos_table_reservations_calendar_list: {
+        parameters: {
+            query: {
+                from: string;
+                /** @description Un seul point de vente */
+                outlet?: string;
+                to: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableReservationDay"][];
+                };
+            };
+        };
+    };
+    pos_table_reservations_setup_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableReservationSetup"];
                 };
             };
         };

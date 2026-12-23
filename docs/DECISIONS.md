@@ -64,6 +64,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0051](decisions/0051-pos-fin-de-service.md) | Point de vente : fin de service, pourboires, rapports | Pas de clôture avec une commande ouverte, transfert entre caisses ; pourboire à part du montant ; rapport copié à la validation |
 | [0052](decisions/0052-pos-chambre.md) | Point de vente : chambre du client et repas compris | Charge au folio sans facture ni encaissement ; annulation tant que le folio n'est pas facturé ; un repas compris par personne et par jour |
 | [0053](decisions/0053-pos-remises-menus-tables.md) | Point de vente : remises, offerts, menus, prix et tables | Plafond de remise par rôle, accord par PIN au-delà ; un menu vendu devient une ligne par étape ; fusion et déplacement avec avis en cuisine |
+| [0054](decisions/0054-pos-emporter-chambre-reservations.md) | Point de vente : à emporter, en chambre, réservations de tables | Heures lues à l'horloge du lieu ; à emporter jamais mêlée aux autres ; table déjà prise = avertissement levé par un responsable ; installer ouvre la commande |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
@@ -111,5 +112,6 @@ Les décisions S1 à S9 des spécifications du Socle sont reprises telles quelle
 | Règlement de factures de plusieurs établissements par un seul encaissement | 0011 |
 | Sort du solde des bons cadeaux expirés (produit ou dette) | 0013, comptable |
 | Taxe sur un article offert | 0053, comptable |
+| Taxe propre à la vente à emporter | 0054, comptable |
 | Part de la restauration dans une chambre avec repas compris ; imputation entre deux sociétés | 0052, comptable |
 | Adaptateur réel de facture normalisée en RDC (certification) | 0014, comptable |

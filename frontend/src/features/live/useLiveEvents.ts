@@ -7,7 +7,7 @@ const ACCESS_LOST = [4403, 4404]
 
 // Ce que chaque événement du point de vente rend périmé.
 const POINT_OF_SALE: Record<string, RegExp> = {
-  'order.changed': /^pos\/(orders\/|outlets\/[^/]+\/service|preparation-tickets)/,
+  'order.changed': /^pos\/(orders\/|outlets\/[^/]+\/service|preparation-tickets|scheduled-orders|table-reservations)/,
   'menu.changed': /^pos\//,
 }
 

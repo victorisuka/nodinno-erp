@@ -6,7 +6,7 @@ from apps.core.errors_identity import Refused
 from apps.core.services import audit, events
 
 from ..models import Area, Order, Outlet, RecordStatus, Table
-from . import common
+from . import common, reservations
 
 ACTIVE, ARCHIVED = RecordStatus.ACTIVE, RecordStatus.ARCHIVED
 # Cases occupées par une table (largeur, hauteur) et taille de la grille d'une zone.
@@ -74,6 +74,11 @@ def save(outlet_id, *, expected_version, areas) -> Outlet:
             raise Refused(
                 f"Une commande est ouverte sur : {common.names(busy.distinct())}.",
                 code="TABLE_OCCUPEE",
+            )
+        expected = reservations.expected_tables(outlet, kept)
+        if expected:
+            raise Refused(
+                f"Une réservation attend la table : {', '.join(expected)}.", code="TABLE_RESERVEE"
             )
         # Tout est archivé puis remis : deux tables peuvent ainsi échanger leur numéro.
         outlet.areas.filter(status=ACTIVE).update(status=ARCHIVED)

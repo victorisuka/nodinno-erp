@@ -99,6 +99,24 @@ def _pos(kind):
                 return [stations.create(name="Pâtisserie", **here).pk]
             if kind == "outlet":
                 return [outlets.create(code="BAR", name="Bar", kind="bar", **here).pk]
+            if kind == "reservation":
+                from datetime import timedelta
+
+                from apps.pos.services import reservations
+                from apps.pos.services.clock import local_now
+
+                outlet = outlets.create(code="BAR", name="Bar", kind="bar", **here)
+                tomorrow = local_now(tenant.establishment.pk).date() + timedelta(days=1)
+                row = reservations.create(
+                    outlet_id=outlet.pk,
+                    key="r",
+                    day=tomorrow,
+                    time="19:30",
+                    covers=2,
+                    name="X",
+                    **here,
+                )
+                return [row.pk]
             if kind == "terminal":
                 outlet = outlets.create(code="BAR", name="Bar", kind="bar", **here)
                 return [terminals.create(outlet_id=outlet.pk, name="Tablette", **here)[0].pk]
@@ -701,6 +719,15 @@ CLIENT_ROUTES = {
     "pos-sale-menu": (_pos("outlet"), {"get": None}),
     "pos-order-list": (None, {"post": None}),
     "pos-order": (_pos("order"), {"get": None, "patch": {"version": 1, "covers": 2}}),
+    "pos-order-hand-over": (_pos("order"), {"post": {}}),
+    "pos-scheduled-orders": (None, {"get": None}),
+    "pos-reservation-list": (None, {"get": None, "post": None}),
+    "pos-reservation-calendar": (None, {"get": None}),
+    "pos-reservation-setup": (None, {"get": None}),
+    "pos-reservation": (_pos("reservation"), {"patch": {"version": 1}}),
+    "pos-reservation-seat": (_pos("reservation"), {"post": {"version": 1}}),
+    "pos-reservation-cancel": (_pos("reservation"), {"post": {"version": 1}}),
+    "pos-reservation-no-show": (_pos("reservation"), {"post": {"version": 1}}),
     "pos-order-cancel": (_pos("order"), {"post": {"version": 1}}),
     "pos-order-transfer": (
         _pos("order"),

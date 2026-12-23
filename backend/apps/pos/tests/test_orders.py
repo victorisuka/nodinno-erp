@@ -304,7 +304,7 @@ def test_cancelling_needs_a_reason_once_something_is_entered(alpha):
     refused("MOTIF_OBLIGATOIRE", orders.cancel, order.pk, actor=me, expected_version=2)
     order = orders.cancel(order.pk, actor=me, expected_version=2, reason="Clients partis")
     assert (order.status, order.cancel_reason) == ("annulee", "Clients partis")
-    refused("COMMANDE_FERMEE", orders.set_covers, order.pk, actor=me, expected_version=3, covers=3)
+    refused("COMMANDE_FERMEE", orders.update, order.pk, actor=me, expected_version=3, covers=3)
     begin(alpha)  # La table est libre de nouveau.
 
 

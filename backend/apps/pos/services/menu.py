@@ -516,10 +516,14 @@ def _check_menu(item) -> None:
         raise Refused("Le repas compris se règle sur les articles du menu.", code="MENU_INVALIDE")
 
 
-def _in_menus(item):
+def _in_use(item):
     menus = MenuItem.objects.filter(steps__choices__item=item, status=ACTIVE).distinct()
     menus = menus.order_by("name")
-    return [f"proposé dans {common.names(menus)}"] if menus else []
+    found = [f"proposé dans {common.names(menus)}"] if menus else []
+    trays = Outlet.objects.filter(tray_item=item, status=ACTIVE).order_by("name")
+    if trays:
+        found.append(f"supplément de plateau de {common.names(trays)}")
+    return found
 
 
 def _item_duplicate(name):
@@ -629,7 +633,7 @@ def set_item_archived(item_id, archived: bool) -> MenuItem:
             archived,
             resource="menu_item",
             duplicate=_item_duplicate(name),
-            blockers=_in_menus,
+            blockers=_in_use,
             needs=_item_needs,
         )
         events.emit("menu.changed")

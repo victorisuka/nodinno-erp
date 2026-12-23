@@ -17,6 +17,9 @@ import { MoveSheet } from './MoveSheet'
 import { Options } from './Options'
 import { Lines } from './OrderLines'
 import { Stepper } from './Reason'
+import { dayName } from './days'
+import { usePlaceName } from './place'
+import { ScheduledSheet } from './ScheduledFields'
 import { PaymentSheet } from './PaymentSheet'
 import { RoomChargeSheet } from './RoomSheets'
 import { Sending, Tickets } from './Sending'
@@ -44,10 +47,11 @@ function OrderScreen() {
   const [paying, setPaying] = useState<Part | null>(null)
   const [toRoom, setToRoom] = useState<Part | null>(null)
   const allowed = useAllowed()
+  const placeName = usePlaceName()
   // Tout est réglé : la table est libre, retour au plan. Sinon, les autres parts attendent ici.
   const leave = () => { if (order.data?.status === 'cloturee') void navigate('/salle') }
   const title = order.data
-    ? `${order.data.table_number ? t('pos.floor.table', { number: order.data.table_number }) : t('pos.order.counter')} · ${t('pos.order.number', { number: order.data.number })}`
+    ? `${placeName(order.data)} · ${t('pos.order.number', { number: order.data.number })}`
     : t('pos.order.title')
   return (
     <AdminPage wide back="/salle" actions={<CurrentServer />} title={title} loading={order.isPending} error={order.error}
@@ -67,7 +71,7 @@ function OrderScreen() {
           </section>
         ))}
       {paying && <PaymentSheet part={paying} onClose={() => { setPaying(null); leave() }} />}
-      {toRoom && <RoomChargeSheet part={toRoom} hotel={order.data?.hotel_name ?? null} onClose={() => { setToRoom(null); leave() }} />}
+      {toRoom && <RoomChargeSheet part={toRoom} hotel={order.data?.hotel_name ?? null} room={order.data?.room} onClose={() => { setToRoom(null); leave() }} />}
     </AdminPage>
   )
 }
@@ -86,7 +90,7 @@ function Taking({ order, onPay, onRoom }: { order: Order; onPay: (part: Part) =>
   const [guest, setGuest] = useState<number | null>(null)
   const [course, setCourse] = useState('')
   const [editing, setEditing] = useState<Editing | null>(null)
-  const [asking, setAsking] = useState<'covers' | 'cancel' | 'transfer' | 'move' | null>(null)
+  const [asking, setAsking] = useState<'covers' | 'scheduled' | 'cancel' | 'transfer' | 'move' | null>(null)
   const [cancelling, setCancelling] = useState<Line | null>(null)
   const [reducing, setReducing] = useState<Line | null>(null)
   const change = useOrderAction<{ line: Line; values: Partial<Details> }>(({ line, values }) => (values.quantity === 0
@@ -163,6 +167,16 @@ function Taking({ order, onPay, onRoom }: { order: Order; onPay: (part: Part) =>
               ? <Button className="min-h-11" onClick={() => setAsking('covers')}>{t('pos.floor.covers', { count: order.covers })}</Button>
               : <span>{t('pos.floor.covers', { count: order.covers })}</span>)}
           </div>
+          {order.due_time && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-neutral-100 px-3 py-2">
+              <p>
+                <strong className="text-lg">{t(order.mode === 'en_chambre' ? 'pos.scheduled.deliverAt' : 'pos.scheduled.pickupAt', { time: order.due_time })}</strong>
+                {order.due_day !== order.business_date && order.due_day && <span className="block">{dayName(order.due_day, { weekday: 'long', day: 'numeric', month: 'long' })}</span>}
+                <span className="block text-sm text-neutral-600">{[order.contact_name, order.contact_phone].filter(Boolean).join(' · ')}</span>
+              </p>
+              {sells && <Button className="min-h-11" aria-label={t('pos.scheduled.edit')} onClick={() => setAsking('scheduled')}>{t('pos.edit')}</Button>}
+            </div>
+          )}
           <Lines order={order} busy={busy} onEdit={sells ? (line) => setEditing({ line, item: items.find((i) => i.id === line.item_id) }) : undefined}
             onQuantity={sells ? (line, quantity) => change.mutate({ line, values: { quantity } }) : undefined}
             onCancel={sells ? setCancelling : undefined} onWithdraw={allowed('bill.charge_to_room') ? withdraw.mutate : undefined}
@@ -210,6 +224,7 @@ function Taking({ order, onPay, onRoom }: { order: Order; onPay: (part: Part) =>
           onRemove={editing.line && !editing.line.menu_id ? () => change.mutate({ line: editing.line!, values: { quantity: 0 } }) : undefined} />
       )}
       {asking === 'covers' && <Covers order={order} onClose={() => setAsking(null)} />}
+      {asking === 'scheduled' && <ScheduledSheet order={order} onClose={() => setAsking(null)} />}
       {asking === 'cancel' && <CancelSheet order={order} onClose={() => setAsking(null)} onDone={() => void navigate('/salle')} />}
       {asking === 'transfer' && <TransferSheet order={order} targets={others} onClose={() => setAsking(null)} />}
       {asking === 'move' && service.data && <MoveSheet order={order} service={service.data} onClose={() => setAsking(null)} />}

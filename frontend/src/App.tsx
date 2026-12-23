@@ -39,6 +39,8 @@ import { OutletsPage } from '@/features/pos/OutletsPage'
 import { PinsPage } from '@/features/pos/PinsPage'
 import { PlanPage } from '@/features/pos/PlanPage'
 import { PreparationPage } from '@/features/pos/PreparationPage'
+import { TableReservationsPage } from '@/features/pos/TableReservationsPage'
+import { ScheduledPage } from '@/features/pos/ScheduledPage'
 import { DevicePage, TerminalsPage } from '@/features/pos/TerminalsPages'
 import { CashPage, CashValidationPage } from '@/features/socle/CashPages'
 import { CurrenciesPage } from '@/features/socle/CurrenciesPage'
@@ -142,6 +144,8 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/additions', BillsPage],
   ['/rapports-de-vente', SalesReportPage],
   ['/rapports-de-vente/caisse/:id', ShiftReportPage],
+  ['/a-emporter', ScheduledPage],
+  ['/reservations-tables', TableReservationsPage],
   ['/preparation', PreparationPage],
   ['/carte', MenuPage],
   ['/articles-epuises', SoldOutPage],

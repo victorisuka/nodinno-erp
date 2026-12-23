@@ -27,6 +27,8 @@ PDF = {(200, "application/pdf"): OpenApiTypes.BINARY}
 class PendingOrderSerializer(serializers.ModelSerializer):
     outlet_name = serializers.CharField(source="outlet.name")
     table_number = serializers.SerializerMethodField()
+    # « Chambre 102 », « À emporter 5 » ; vide pour une table ou le comptoir.
+    place = serializers.SerializerMethodField()
     server_name = serializers.SerializerMethodField()
     total = serializers.SerializerMethodField()
 
@@ -37,6 +39,7 @@ class PendingOrderSerializer(serializers.ModelSerializer):
             "number",
             "outlet_name",
             "table_number",
+            "place",
             "server_name",
             "opened_at",
             "currency",
@@ -45,6 +48,9 @@ class PendingOrderSerializer(serializers.ModelSerializer):
 
     def get_table_number(self, order) -> str | None:
         return order.table.number if order.table_id else None
+
+    def get_place(self, order) -> str:
+        return orders.place(order) if order.due_at else ""
 
     def get_server_name(self, order) -> str:
         return self.context["names"].get(order.server_id, "")

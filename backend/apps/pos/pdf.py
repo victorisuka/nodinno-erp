@@ -25,6 +25,8 @@ from reportlab.platypus import (
 
 from apps.socle.pdf import _amount, _bilingual, _plain, _rows, masthead
 
+from .models import Order
+
 WIDTH, MARGIN = 80 * mm, 4 * mm
 INNER = WIDTH - 2 * MARGIN
 TEXT = ParagraphStyle("text", fontName="Helvetica", fontSize=8, leading=10)
@@ -94,6 +96,10 @@ def _place(order) -> str:
     where = _plain(order.outlet.name)
     if order.table_id:
         where += f" · Table {_plain(order.table.number)}"
+    elif order.mode == Order.Mode.ROOM:
+        where += f" · Chambre {_plain(order.room)}"
+    elif order.mode == Order.Mode.TAKEAWAY:
+        where += f" · À emporter, {_plain(order.contact_name)}"
     return f"{where} · Commande n° {order.number}"
 
 

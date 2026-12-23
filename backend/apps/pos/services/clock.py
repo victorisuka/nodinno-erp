@@ -32,3 +32,21 @@ def local_now(establishment_id) -> datetime.datetime:
 def minutes(text: str) -> int:
     hour, minute = text.split(":")
     return int(hour) * 60 + int(minute)
+
+
+def moment(establishment_id, day: datetime.date, time: str) -> datetime.datetime:
+    """Jour et heure lus à l'horloge du lieu, quel que soit le fuseau de l'appareil."""
+    hour, minute = divmod(minutes(time), 60)
+    return datetime.datetime.combine(
+        day, datetime.time(hour, minute), tzinfo=zone(establishment_id)
+    )
+
+
+def upcoming(establishment_id, time: str) -> datetime.datetime:
+    """Prochaine fois qu'il sera cette heure au lieu. Une heure à peine passée reste du jour :
+    la commande se saisit parfois après coup."""
+    now = local_now(establishment_id)
+    found = moment(establishment_id, now.date(), time)
+    if found < now - datetime.timedelta(hours=1):
+        found = moment(establishment_id, now.date() + datetime.timedelta(days=1), time)
+    return found

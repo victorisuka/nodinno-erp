@@ -75,7 +75,7 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
   return (
     <Sheet title={data.invoice_number ?? (room ? t('pos.room.room', { number: room.room }) : t('pos.bills.noInvoice'))} onClose={onClose}>
       <p>
-        {t('pos.bills.orderOf', { number: data.order_number, outlet: data.outlet_name })}{data.table_number && ` · ${t('pos.bills.table', { number: data.table_number })}`}
+        {t('pos.bills.orderOf', { number: data.order_number, outlet: data.outlet_name })}{data.place ? ` · ${data.place}` : data.table_number && ` · ${t('pos.bills.table', { number: data.table_number })}`}
         <span className="block text-neutral-600">{when(data.settled_at)} · {data.customer_name || room?.guest || t('pos.bills.walkIn')}</span>
         {data.reason && <span className="block">{data.reason}</span>}
         {room && <span className="block">{room.reversed_at ? t('pos.room.reversedOn', { date: when(room.reversed_at), reason: room.reversal_reason }) : t('pos.room.onFolio')}</span>}

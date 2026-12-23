@@ -6,11 +6,11 @@ from apps.core.errors_identity import Refused
 from apps.core.services import audit
 from apps.socle.models import CashRegister
 
-from ..models import Order, Outlet, OutletRegister, Terminal
-from . import common
+from ..models import MenuItem, Order, Outlet, OutletRegister, RecordStatus, Terminal
+from . import common, reservations
 from .clock import minutes
 
-FIELDS = {"name", "kind", "services", "pay_first"}
+FIELDS = {"name", "kind", "services", "pay_first", "reservation_notice", "tray_item_id"}
 DAY = 24 * 60
 
 
@@ -56,6 +56,28 @@ def _set_registers(outlet, ids) -> None:
         OutletRegister.objects.create(outlet=outlet, register_id=pk)
 
 
+def _check_tray(outlet, item_id) -> None:
+    """Le supplément s'ajoute sans question : ni choix obligatoire, ni prix à saisir."""
+    if not item_id:
+        return
+    item = MenuItem.objects.filter(pk=item_id, establishment_id=outlet.establishment_id).first()
+    if item is None or item.status != RecordStatus.ACTIVE:
+        raise Refused("Article inconnu.", code="ARTICLE_INCONNU")
+    sold_in = {link.outlet_id for link in item.outlet_links.all()}
+    if (
+        item.is_menu
+        or item.open_price
+        or item.price is None
+        or item.group_links.filter(group__minimum__gt=0).exists()
+        or (sold_in and outlet.pk not in sold_in)
+    ):
+        raise Refused(
+            f"{item.name} ne convient pas : il faut un article à prix fixe, vendu ici, sans "
+            "choix obligatoire.",
+            code="SUPPLEMENT_INVALIDE",
+        )
+
+
 def _duplicate(code):
     return f"Le point de vente {code} existe déjà."
 
@@ -91,6 +113,7 @@ def update(outlet_id, *, expected_version, register_ids=None, **changes) -> Outl
             changes["services"] = _services(changes["services"])
         if "name" in changes:
             changes["name"] = changes["name"].strip()
+        _check_tray(outlet, changes.get("tray_item_id"))
         if register_ids is not None:
             _set_registers(outlet, register_ids)
         common.apply(outlet, changes, action="outlet.edit", duplicate=_duplicate(outlet.code))
@@ -102,6 +125,8 @@ def _in_use(outlet):
     found = [f"terminaux à déplacer ou à révoquer : {common.names(used)}"] if used else []
     if outlet.orders.filter(status=Order.Status.OPEN).exists():
         found.append("des commandes y sont ouvertes")
+    if reservations.expected_in(outlet):
+        found.append("des tables y sont réservées")
     return found
 
 

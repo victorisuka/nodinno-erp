@@ -52,6 +52,18 @@ def _hotel(establishment_id) -> Establishment:
     return found
 
 
+def known_room(establishment_id, number) -> str:
+    """Numéro tel que l'hôtel l'écrit ; une faute de frappe enverrait le plateau ailleurs. Sans
+    hôtel relié, le numéro est libre."""
+    place = hotel(establishment_id)
+    if place is None:
+        return number
+    found = _dining().room_number(place.pk, number)
+    if found is None:
+        raise Refused(f"La chambre {number} n'existe pas.", code="CHAMBRE_INCONNUE")
+    return found
+
+
 def find(establishment_id, query) -> list[dict]:
     return _dining().find(_hotel(establishment_id).pk, query)
 

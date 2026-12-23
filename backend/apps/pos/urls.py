@@ -2,7 +2,16 @@
 
 from django.urls import path
 
-from . import bill_views, discount_views, move_views, order_views, report_views, room_views, views
+from . import (
+    bill_views,
+    discount_views,
+    move_views,
+    order_views,
+    report_views,
+    reservation_views,
+    room_views,
+    views,
+)
 
 
 def element(prefix, name, resource):
@@ -45,6 +54,51 @@ urlpatterns = [
     path("outlets/<uuid:pk>/sale-menu", order_views.SaleMenuView.as_view(), name="pos-sale-menu"),
     path("orders", order_views.OrderListView.as_view(), name="pos-order-list"),
     path("orders/<uuid:pk>", order_views.OrderDetailView.as_view(), name="pos-order"),
+    path(
+        "orders/<uuid:pk>/hand-over",
+        reservation_views.OrderHandOverView.as_view(),
+        name="pos-order-hand-over",
+    ),
+    path(
+        "scheduled-orders",
+        reservation_views.ScheduledOrdersView.as_view(),
+        name="pos-scheduled-orders",
+    ),
+    path(
+        "table-reservations",
+        reservation_views.ReservationListView.as_view(),
+        name="pos-reservation-list",
+    ),
+    path(
+        "table-reservations/calendar",
+        reservation_views.ReservationCalendarView.as_view(),
+        name="pos-reservation-calendar",
+    ),
+    path(
+        "table-reservations/setup",
+        reservation_views.ReservationSetupView.as_view(),
+        name="pos-reservation-setup",
+    ),
+    path(
+        "table-reservations/<uuid:pk>",
+        reservation_views.ReservationDetailView.as_view(),
+        name="pos-reservation",
+    ),
+    path(
+        "table-reservations/<uuid:pk>/seat",
+        reservation_views.ReservationSeatView.as_view(),
+        name="pos-reservation-seat",
+    ),
+    path(
+        "table-reservations/<uuid:pk>/cancel",
+        reservation_views.ReservationCancelView.as_view(),
+        name="pos-reservation-cancel",
+    ),
+    path(
+        "table-reservations/<uuid:pk>/no-show",
+        reservation_views.ReservationNoShowView.as_view(),
+        name="pos-reservation-no-show",
+    ),
     path("orders/<uuid:pk>/cancel", order_views.OrderCancelView.as_view(), name="pos-order-cancel"),
     path(
         "orders/<uuid:pk>/transfer",

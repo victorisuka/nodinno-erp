@@ -9593,13 +9593,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedCoversInput'
+              $ref: '#/components/schemas/PatchedOrderEdit'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PatchedCoversInput'
+              $ref: '#/components/schemas/PatchedOrderEdit'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PatchedCoversInput'
+              $ref: '#/components/schemas/PatchedOrderEdit'
       security:
       - cookieAuth: []
       responses:
@@ -9823,6 +9823,39 @@ paths:
             schema:
               $ref: '#/components/schemas/OrderVersionInput'
         required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/orders/{id}/hand-over:
+    post:
+      operationId: pos_orders_hand_over_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
       security:
       - cookieAuth: []
       responses:
@@ -11090,6 +11123,33 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/v1/pos/scheduled-orders:
+    get:
+      operationId: pos_scheduled_orders_retrieve
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduledList'
+          description: ''
   /api/v1/pos/setup:
     get:
       operationId: pos_setup_retrieve
@@ -11331,6 +11391,340 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/PosStay'
+          description: ''
+  /api/v1/pos/table-reservations:
+    get:
+      operationId: pos_table_reservations_list
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: day
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: outlet
+        schema:
+          type: string
+        description: Un seul point de vente
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TableReservation'
+          description: ''
+    post:
+      operationId: pos_table_reservations_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TableReservationInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TableReservationInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TableReservationInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableReservation'
+          description: ''
+  /api/v1/pos/table-reservations/{id}:
+    patch:
+      operationId: pos_table_reservations_partial_update
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTableReservationPatch'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTableReservationPatch'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTableReservationPatch'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableReservation'
+          description: ''
+  /api/v1/pos/table-reservations/{id}/cancel:
+    post:
+      operationId: pos_table_reservations_cancel_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TableReservationCancelInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TableReservationCancelInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TableReservationCancelInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableReservation'
+          description: ''
+  /api/v1/pos/table-reservations/{id}/no-show:
+    post:
+      operationId: pos_table_reservations_no_show_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TableReservationVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TableReservationVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TableReservationVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableReservation'
+          description: ''
+  /api/v1/pos/table-reservations/{id}/seat:
+    post:
+      operationId: pos_table_reservations_seat_create
+      description: L'accueil installe les clients et choisit leur serveur ; un serveur
+        les prend lui-même.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TableReservationSeatInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TableReservationSeatInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TableReservationSeatInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableReservation'
+          description: ''
+  /api/v1/pos/table-reservations/calendar:
+    get:
+      operationId: pos_table_reservations_calendar_list
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: outlet
+        schema:
+          type: string
+        description: Un seul point de vente
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TableReservationDay'
+          description: ''
+  /api/v1/pos/table-reservations/setup:
+    get:
+      operationId: pos_table_reservations_setup_retrieve
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableReservationSetup'
           description: ''
   /api/v1/pos/terminals:
     get:
@@ -17631,6 +18025,36 @@ components:
       required:
       - code
       - name
+    AnnouncedReservation:
+      type: object
+      description: Table réservée dont l'heure approche (4.1).
+      properties:
+        id:
+          type: string
+          format: uuid
+        table_id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+        covers:
+          type: integer
+        note:
+          type: string
+        time:
+          type: string
+          readOnly: true
+        version:
+          type: integer
+      required:
+      - covers
+      - id
+      - name
+      - note
+      - table_id
+      - time
+      - version
     Approval:
       type: object
       properties:
@@ -18201,6 +18625,9 @@ components:
           type: string
           nullable: true
           readOnly: true
+        place:
+          type: string
+          readOnly: true
         currency:
           type: string
           maxLength: 3
@@ -18259,6 +18686,7 @@ components:
       - order_number
       - outlet_name
       - payments
+      - place
       - refunds
       - room_charge
       - table_number
@@ -23350,6 +23778,14 @@ components:
           format: uuid
           nullable: true
           readOnly: true
+        mode:
+          $ref: '#/components/schemas/PosOrderModeEnum'
+        room:
+          type: string
+          maxLength: 20
+        contact_name:
+          type: string
+          maxLength: 100
         covers:
           type: integer
           maximum: 32767
@@ -23374,6 +23810,7 @@ components:
       - accessible
       - billed
       - id
+      - mode
       - number
       - opened_at
       - ready
@@ -23606,10 +24043,27 @@ components:
       - version
     OrderInput:
       type: object
+      description: 'À emporter : un nom et une heure ; en chambre : un numéro et une
+        heure (4.7).'
       properties:
+        contact_name:
+          type: string
+          maxLength: 100
+        contact_phone:
+          type: string
+          maxLength: 30
+        room:
+          type: string
+          maxLength: 20
+        due_time:
+          type: string
+          description: Heure du lieu, HH:MM
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
         outlet_id:
           type: string
           format: uuid
+        mode:
+          $ref: '#/components/schemas/PosOrderModeEnum'
         table_id:
           type: string
           format: uuid
@@ -23910,6 +24364,15 @@ components:
           readOnly: true
         pay_first:
           type: boolean
+        reservation_notice:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        tray_item_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
         status:
           $ref: '#/components/schemas/RecordStatusEnum'
         version:
@@ -23923,6 +24386,7 @@ components:
       - name
       - register_ids
       - services
+      - tray_item_id
     OutletInput:
       type: object
       properties:
@@ -24131,15 +24595,6 @@ components:
           minimum: 0
         version:
           type: integer
-    PatchedCoversInput:
-      type: object
-      properties:
-        version:
-          type: integer
-        covers:
-          type: integer
-          maximum: 999
-          minimum: 1
     PatchedCurrencyEdit:
       type: object
       properties:
@@ -24369,6 +24824,30 @@ components:
             $ref: '#/components/schemas/OptionInput'
         version:
           type: integer
+    PatchedOrderEdit:
+      type: object
+      description: 'À emporter : un nom et une heure ; en chambre : un numéro et une
+        heure (4.7).'
+      properties:
+        contact_name:
+          type: string
+          maxLength: 100
+        contact_phone:
+          type: string
+          maxLength: 30
+        room:
+          type: string
+          maxLength: 20
+        due_time:
+          type: string
+          description: Heure du lieu, HH:MM
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+        version:
+          type: integer
+        covers:
+          type: integer
+          maximum: 999
+          minimum: 1
     PatchedOrganisationEdit:
       type: object
       properties:
@@ -24395,6 +24874,14 @@ components:
       properties:
         version:
           type: integer
+        reservation_notice:
+          type: integer
+          maximum: 720
+          minimum: 0
+        tray_item_id:
+          type: string
+          format: uuid
+          nullable: true
         name:
           type: string
           maxLength: 100
@@ -24811,6 +25298,52 @@ components:
         name:
           type: string
           maxLength: 60
+        version:
+          type: integer
+    PatchedTableReservationPatch:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        time:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+        duration:
+          type: integer
+          maximum: 720
+          minimum: 15
+          description: En minutes
+        covers:
+          type: integer
+          maximum: 999
+          minimum: 1
+        table_id:
+          type: string
+          format: uuid
+          nullable: true
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          maxLength: 100
+        phone:
+          type: string
+          maxLength: 30
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        note:
+          type: string
+          maxLength: 300
+        force:
+          type: boolean
+          default: false
         version:
           type: integer
     PatchedTaxEdit:
@@ -25243,6 +25776,9 @@ components:
           type: string
           nullable: true
           readOnly: true
+        place:
+          type: string
+          readOnly: true
         server_name:
           type: string
           readOnly: true
@@ -25261,6 +25797,7 @@ components:
       - number
       - opened_at
       - outlet_name
+      - place
       - server_name
       - table_number
       - total
@@ -26075,6 +26612,23 @@ components:
           maximum: 32767
           minimum: 0
           nullable: true
+        contact_name:
+          type: string
+          maxLength: 100
+        contact_phone:
+          type: string
+          maxLength: 30
+        room:
+          type: string
+          maxLength: 20
+        due_day:
+          type: string
+          nullable: true
+          readOnly: true
+        due_time:
+          type: string
+          nullable: true
+          readOnly: true
         currency:
           type: string
           maxLength: 3
@@ -26138,6 +26692,8 @@ components:
       - bills
       - business_date
       - currency
+      - due_day
+      - due_time
       - hotel_name
       - id
       - lines
@@ -26256,10 +26812,14 @@ components:
       enum:
       - sur_place
       - comptoir
+      - a_emporter
+      - en_chambre
       type: string
       description: |-
         * `sur_place` - Table
         * `comptoir` - Counter
+        * `a_emporter` - Takeaway
+        * `en_chambre` - Room
     PosOrderStatusEnum:
       enum:
       - ouverte
@@ -26522,6 +27082,14 @@ components:
           type: string
         mode:
           $ref: '#/components/schemas/PosOrderModeEnum'
+        room:
+          type: string
+        contact_name:
+          type: string
+        due_time:
+          type: string
+          nullable: true
+          readOnly: true
         table_number:
           type: string
           nullable: true
@@ -26548,13 +27116,16 @@ components:
             $ref: '#/components/schemas/TicketLine'
           readOnly: true
       required:
+      - contact_name
       - covers
+      - due_time
       - id
       - lines
       - mode
       - number
       - order_number
       - outlet_name
+      - room
       - sent_at
       - server_name
       - station_id
@@ -26614,6 +27185,18 @@ components:
       - currencies
       - families
       - taxes
+    ProgressEnum:
+      enum:
+      - a_envoyer
+      - en_preparation
+      - prete
+      - remise
+      type: string
+      description: |-
+        * `a_envoyer` - a_envoyer
+        * `en_preparation` - en_preparation
+        * `prete` - prete
+        * `remise` - remise
     ProposeInput:
       type: object
       properties:
@@ -27080,6 +27663,14 @@ components:
       - level
       - status
       - totals
+    ReminderEnum:
+      enum:
+      - en_attente
+      - envoye
+      - echec
+      type: string
+      description: "* `` - \n* `en_attente` - en_attente\n* `envoye` - envoye\n* `echec`
+        - echec"
     ReminderInput:
       type: object
       properties:
@@ -28955,6 +29546,81 @@ components:
       - groups
       - items
       - popular
+    ScheduledList:
+      type: object
+      properties:
+        today:
+          type: string
+          format: date
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScheduledOrder'
+      required:
+      - orders
+      - today
+    ScheduledOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        outlet_id:
+          type: string
+          format: uuid
+          readOnly: true
+        outlet_name:
+          type: string
+        mode:
+          $ref: '#/components/schemas/PosOrderModeEnum'
+        contact_name:
+          type: string
+          maxLength: 100
+        contact_phone:
+          type: string
+          readOnly: true
+        room:
+          type: string
+          maxLength: 20
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+        due_day:
+          type: string
+          readOnly: true
+        due_time:
+          type: string
+          readOnly: true
+        server_name:
+          type: string
+          readOnly: true
+        progress:
+          $ref: '#/components/schemas/ProgressEnum'
+        paid:
+          type: boolean
+          readOnly: true
+        accessible:
+          type: boolean
+          readOnly: true
+      required:
+      - accessible
+      - contact_phone
+      - due_day
+      - due_time
+      - id
+      - mode
+      - number
+      - outlet_id
+      - outlet_name
+      - paid
+      - progress
+      - server_name
     ScopeEnum:
       enum:
       - organisation
@@ -29151,11 +29817,22 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ServiceSession'
+        reservations:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnnouncedReservation'
+        room_service:
+          type: boolean
+        now:
+          type: string
       required:
       - areas
       - columns
+      - now
       - orders
       - outlet_id
+      - reservations
+      - room_service
       - sessions
     ServiceInput:
       type: object
@@ -30135,6 +30812,288 @@ components:
       description: |-
         * `lecture` - lecture
         * `ecriture` - ecriture
+    TableReservation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        outlet_id:
+          type: string
+          format: uuid
+          readOnly: true
+        outlet_name:
+          type: string
+        table_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        table_number:
+          type: string
+          nullable: true
+          readOnly: true
+        day:
+          type: string
+          readOnly: true
+        time:
+          type: string
+          readOnly: true
+        end_time:
+          type: string
+          readOnly: true
+        duration:
+          type: integer
+          readOnly: true
+        covers:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        phone:
+          type: string
+          maxLength: 30
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        note:
+          type: string
+          maxLength: 300
+        status:
+          $ref: '#/components/schemas/TableReservationStatusEnum'
+        late:
+          type: boolean
+          readOnly: true
+        forced:
+          type: boolean
+        cancel_reason:
+          type: string
+          maxLength: 300
+        order_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        order_number:
+          type: integer
+          nullable: true
+          readOnly: true
+        reminder:
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/ReminderEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - covers
+      - customer_id
+      - day
+      - duration
+      - end_time
+      - id
+      - late
+      - name
+      - order_id
+      - order_number
+      - outlet_id
+      - outlet_name
+      - reminder
+      - table_id
+      - table_number
+      - time
+    TableReservationCancelInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        reason:
+          type: string
+          default: ''
+          maxLength: 300
+      required:
+      - version
+    TableReservationDay:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        count:
+          type: integer
+        covers:
+          type: integer
+      required:
+      - count
+      - covers
+      - day
+    TableReservationInput:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        time:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+        duration:
+          type: integer
+          maximum: 720
+          minimum: 15
+          description: En minutes
+        covers:
+          type: integer
+          maximum: 999
+          minimum: 1
+        table_id:
+          type: string
+          format: uuid
+          nullable: true
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          maxLength: 100
+        phone:
+          type: string
+          maxLength: 30
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        note:
+          type: string
+          maxLength: 300
+        force:
+          type: boolean
+          default: false
+        outlet_id:
+          type: string
+          format: uuid
+      required:
+      - covers
+      - day
+      - outlet_id
+      - time
+    TableReservationOutlet:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        tables:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanTable'
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/TableReservationRegister'
+      required:
+      - id
+      - name
+      - sessions
+      - tables
+    TableReservationRegister:
+      type: object
+      description: Caisse ouverte, à choisir s'il y en a plusieurs.
+      properties:
+        id:
+          type: string
+          format: uuid
+        register_name:
+          type: string
+      required:
+      - id
+      - register_name
+    TableReservationSeatInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        table_id:
+          type: string
+          format: uuid
+          nullable: true
+        covers:
+          type: integer
+          maximum: 999
+          minimum: 1
+          nullable: true
+        session_id:
+          type: string
+          format: uuid
+          nullable: true
+        server_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - version
+    TableReservationSetup:
+      type: object
+      description: Lieux et tables, sans le droit de voir la carte.
+      properties:
+        today:
+          type: string
+          format: date
+        outlets:
+          type: array
+          items:
+            $ref: '#/components/schemas/TableReservationOutlet'
+        may_override:
+          type: boolean
+        may_serve:
+          type: boolean
+        servers:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderServer'
+      required:
+      - may_override
+      - may_serve
+      - outlets
+      - servers
+      - today
+    TableReservationStatusEnum:
+      enum:
+      - a_venir
+      - installee
+      - annulee
+      - non_venue
+      type: string
+      description: |-
+        * `a_venir` - Upcoming
+        * `installee` - Seated
+        * `annulee` - Cancelled
+        * `non_venue` - No Show
+    TableReservationVersionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+      required:
+      - version
     TargetSession:
       type: object
       properties:

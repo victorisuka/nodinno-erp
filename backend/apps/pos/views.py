@@ -71,7 +71,11 @@ class PosView(TenantAPIView):
         token = self.request.headers.get(SERVER_HEADER)
         if token:
             membership = self.become_server(token)
-        super().enter_establishment(membership, code)
+        super().enter_establishment(membership, self.needed(code))
+
+    def needed(self, code):
+        """Permission exigée, une fois connue la personne qui agit."""
+        return code
 
     def become_server(self, token):
         try:
@@ -194,6 +198,8 @@ class OutletSerializer(serializers.ModelSerializer):
             "services",
             "register_ids",
             "pay_first",
+            "reservation_notice",
+            "tray_item_id",
             "status",
             "version",
         ]
@@ -215,6 +221,10 @@ class OutletInput(serializers.Serializer):
 
 class OutletEdit(serializers.Serializer):
     version = serializers.IntegerField()
+    # Minutes avant l'heure où une table réservée se montre sur le plan.
+    reservation_notice = serializers.IntegerField(min_value=0, max_value=720, required=False)
+    # Article ajouté seul à une commande en chambre ; vide : aucun.
+    tray_item_id = serializers.UUIDField(required=False, allow_null=True)
     name = serializers.CharField(max_length=100, required=False)
     kind = serializers.ChoiceField(choices=Outlet.Kind.choices, required=False)
     services = ServicePeriod(many=True, required=False)

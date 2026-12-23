@@ -17,7 +17,7 @@ from apps.socle.models import Customer
 from apps.socle.services import customers, money
 from apps.socle.services.credit import situation
 
-from ..models import Charge, Folio, MealUse, RatePlan, Reservation, Stay
+from ..models import Charge, Folio, MealUse, RatePlan, Reservation, Room, Stay
 from . import credit, folios, rooms
 
 Charging = Stay.RoomCharges
@@ -62,6 +62,14 @@ def set_charging(reservation_id, mode, *, reason="", may_exceed=False) -> Stay:
 
 
 # Recherche.
+
+
+def room_number(hotel_id, number) -> str | None:
+    """Chambre en service, quelle que soit la casse saisie."""
+    rows = Room.objects.filter(
+        establishment_id=hotel_id, status=Room.Status.ACTIVE, number__iexact=number
+    )
+    return rows.values_list("number", flat=True).first()
 
 
 def _present(hotel_id):

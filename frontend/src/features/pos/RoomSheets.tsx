@@ -14,9 +14,10 @@ type Stay = components['schemas']['PosStay']
 const day = (value: string) => value.split('-').reverse().join('/')
 
 /** Client installé à l'hôtel. Le terminal ne montre ni pièce, ni solde, ni plafond (7.1). */
-function StayPicker({ hotel, onPick }: { hotel: string | null; onPick: (stay: Stay) => void }) {
+function StayPicker({ hotel, room = '', onPick }: { hotel: string | null; room?: string; onPick: (stay: Stay) => void }) {
   const { t } = useTranslation()
-  const [search, setSearch] = useState('')
+  // Servie en chambre : son numéro est déjà connu, la personne se vérifie toujours.
+  const [search, setSearch] = useState(room)
   const query = search.trim()
   const found = useHereQuery<Stay[]>(`pos/stays?q=${encodeURIComponent(query)}`, query.length > 0)
   return (
@@ -51,7 +52,7 @@ function Chosen({ stay, onBack }: { stay: Stay; onBack: () => void }) {
 }
 
 /** Mettre une part sur la chambre : ni paiement, ni facture ici ; la facture viendra au départ. */
-export function RoomChargeSheet({ part, hotel, onClose }: { part: Part; hotel: string | null; onClose: () => void }) {
+export function RoomChargeSheet({ part, hotel, room, onClose }: { part: Part; hotel: string | null; room?: string; onClose: () => void }) {
   const { t } = useTranslation()
   const print = usePrint()
   const [key] = useState(() => crypto.randomUUID())
@@ -77,7 +78,7 @@ export function RoomChargeSheet({ part, hotel, onClose }: { part: Part; hotel: s
   }
   return (
     <Sheet title={t('pos.room.title')} onClose={onClose}>
-      {!stay && <StayPicker hotel={hotel} onPick={(picked) => { charge.reset(); setStay(picked) }} />}
+      {!stay && <StayPicker hotel={hotel} room={room} onPick={(picked) => { charge.reset(); setStay(picked) }} />}
       {stay && (
         <>
           <Chosen stay={stay} onBack={() => setStay(null)} />
@@ -109,7 +110,7 @@ export function InclusionSheet({ order, onClose }: { order: Order; onClose: () =
   const total = Object.values(taken).reduce((sum, n) => sum + n, 0)
   return (
     <Sheet title={t('pos.included.title')} onClose={onClose}>
-      {!stay && <StayPicker hotel={order.hotel_name} onPick={pick} />}
+      {!stay && <StayPicker hotel={order.hotel_name} room={order.room} onPick={pick} />}
       {stay && (
         <>
           <Chosen stay={stay} onBack={() => pick(null)} />

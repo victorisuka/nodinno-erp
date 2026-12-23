@@ -177,6 +177,21 @@ def serve(ticket_id, *, actor) -> Order:
         return order
 
 
+def hand_over(order_id, *, actor) -> Order:
+    """À emporter ou en chambre : tout est remis au client d'un seul geste."""
+    with transaction.atomic():
+        order = Order.objects.select_for_update().get(pk=order_id)
+        orders._allow(order, actor)
+        rows = order.tickets.exclude(status__in=[Ticket.SERVED, Ticket.CANCELLED])
+        if order.lines.filter(status=Line.ENTERED).exists() or not rows:
+            raise Refused("Rien n'est prêt à remettre.", code="RIEN_A_REMETTRE")
+        if rows.exclude(status=Ticket.READY).exists():
+            raise Refused("Une partie est encore en préparation.", code="PREPARATION_EN_COURS")
+        for ticket in rows:
+            _move(ticket, Ticket.SERVED, Line.SERVED, served_at=timezone.now())
+        return orders.get(order_id, actor)
+
+
 def acknowledge(ticket_id, cancellation_ids, moved_from="") -> None:
     """Seulement ce que l'écran montrait : un autre avis a pu arriver entre-temps."""
     if moved_from:

@@ -107,6 +107,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.pos.tasks.redispatch_invoices",
         "schedule": 60.0,
     },
+    "pos-remind-table-reservations": {
+        "task": "apps.pos.tasks.remind_table_reservations",
+        "schedule": 300.0,
+    },
     "pms-redispatch-confirmations": {
         "task": "apps.pms.tasks.redispatch_confirmations",
         "schedule": 60.0,

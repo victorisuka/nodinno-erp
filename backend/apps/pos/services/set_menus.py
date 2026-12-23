@@ -96,7 +96,7 @@ def add(order_id, *, actor, operation_id, item_id, choices, quantity=1, guest=No
             dish = menu.items().get(pk=choice.item_id)
             _check_dish(dish, order, state, quantity)
             chosen = orders._chosen(dish, row.get("option_ids") or ())
-            family = dish.category.sales_family
+            family = orders.sales_family(order, dish)
             line = OrderLine.objects.create(
                 order=order,
                 menu=sold,
