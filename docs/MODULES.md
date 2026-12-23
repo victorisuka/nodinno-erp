@@ -52,7 +52,7 @@ Fin de souscription : 30 jours de lecture seule, puis inactif (calculé à la le
 | Fichiers | Stockage chiffré, empreinte SHA-256 | `files` |
 | E-mails | Envoi par Celery | `mail` |
 
-Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 35`) : Administrateur Organisation
+Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 36`) : Administrateur Organisation
 (tout le catalogue, verrouillé), Directeur, Réceptionniste, Comptable, Magasinier, Serveur,
 Technicien, Gouvernante, Femme de chambre. `manage.py mettre_a_jour_roles_modeles` met à jour
 les rôles non modifiés et crée les rôles modèles ajoutés au catalogue.
@@ -237,10 +237,10 @@ En direct : `stock.changed`. Notifications : `stock.low`, `stock.missing`, `stoc
 Permissions : `stock_item.view/edit`, `stock_movement.create`, `warehouse.manage`, `stock_count.validate`, `stock_report.view`. Paramètres : `inventory.allow_negative` (non par défaut), `inventory.expiry_alert_days` (7). Écrans : `/stock`, `/mouvements-stock`, `/peremptions`, `/inventaires`, `/inventaires/:id`, `/rapports-de-stock`, `/depots`.
 Reste à faire : transfert entre établissements, code-barres, inventaire lot par lot.
 
-## Achats (`apps/purchasing`) — en cours (A-L1 à A-L4 et A-L9 livrés)
+## Achats (`apps/purchasing`) — en cours (A-L1 à A-L5 et A-L9 livrés)
 
 Module « Achats », suggéré aux restaurants ; exige le Stock et active le Socle, dont il lit les devises. Routes sous
-`/api/v1/purchasing/` (décisions 0059 à 0062, 0064 et 0065).
+`/api/v1/purchasing/` (décisions 0059 à 0062 et 0064 à 0066).
 
 | Lot | Contenu | État |
 |---|---|---|
@@ -250,7 +250,7 @@ Module « Achats », suggéré aux restaurants ; exige le Stock et active le Soc
 | Stock | Péremption (décision 0063) | Livré |
 | A-L4 | Réceptions, entrée en stock, contrepassation (décision 0064) | Livré |
 | A-L9 | Achat direct, avec sortie de caisse (décision 0065) | Livré |
-| A-L5 | Suivi et rapports | À faire |
+| A-L5 | Suivi, relances, historique des prix et rapports (décision 0066) | Livré |
 | A-L6 | Demandes d'achat | À faire |
 | A-L7 | Factures fournisseurs, rapprochement | À faire |
 | A-L8 | Retours et avoirs | À faire |
@@ -272,13 +272,16 @@ Réceptions : `services/receipts.py` (`create`, `update`, `validate`, `ask`, `re
 `purchasing.receipt_reversed`. Permissions : `goods_receipt.view/create/reverse/exceed`, `purchase_order.buy_direct`. Achat direct : plafond
 `purchasing.direct_purchase_limit` (zéro : fermé), écran `/commandes-achat/direct`. Notifications : `receipt.validated`,
 `receipt.refused`, `receipt.excess`.
+Suivi et rapports : `services/follow.py` (`board`, `overdue`, `warn_late`), `services/reports.py` (`of_period`, `price_history`,
+`workbook`), `order_documents.chase`. Routes `/board`, `/reports`, `/reports/export`, `/price-history` et `/orders/{id}/chase`.
+Permission : `purchase_report.view`. Tâche horaire : `warn_late_orders`. Notification : `order.late`.
 Tâche quotidienne : `remind_documents`. En direct : `purchasing.changed`. Notifications : `supplier.bank_pending`, `supplier.document_expiring`.
 Permissions : `supplier.view/create/edit/block/archive/merge/view_bank/edit_bank/approve_bank`, `supplier_price.view/edit`,
 `purchase_config.manage`, `purchase_order.view/create/edit/cancel/send/close/approve`. Rôle modèle propre : Acheteur.
 Approbations : `core/services/approvals.py` (`submit`, `decide`, `cancel`, `for_object`, `set_policy`, `delegate`,
 `remind`), type `purchase_order`, routes `/api/v1/approvals`, `/approval-policies` et `/approval-delegations`, événement
 `approval.changed`, tâche `remind_approvals` (toutes les 15 minutes), écrans `/a-approuver` et `/circuits-approbation`.
-Écrans : `/commandes-achat`, `/commandes-achat/:id`, `/receptions`, `/receptions/:id`, `/fournisseurs`, `/fournisseurs/:id`, `/prix-fournisseurs`, `/reglages-achats`.
+Écrans : `/suivi-achats`, `/rapports-achats`, `/historique-prix`, `/commandes-achat`, `/commandes-achat/:id`, `/receptions`, `/receptions/:id`, `/fournisseurs`, `/fournisseurs/:id`, `/prix-fournisseurs`, `/reglages-achats`.
 
 ## Modules métier déclarés (pas encore développés)
 

@@ -137,7 +137,7 @@ def _line_alerts(line, supply, increase, threshold) -> list[dict]:
     return found
 
 
-def _split(order, version) -> dict | None:
+def split(order, version) -> dict | None:
     """Plusieurs commandes rapprochées dont la somme demanderait d'autres accords (RG-APP-05)."""
     days = parameters.get("purchasing.split_window_days", order.establishment_id)
     if not days or not version.total:
@@ -216,5 +216,5 @@ def of(order, version) -> dict:
                     "currency": order.currency,
                 }
             )
-    split = _split(order, version)
-    return {"marks": marks, "alerts": [*alerts, *([split] if split else [])]}
+    close = split(order, version)
+    return {"marks": marks, "alerts": [*alerts, *([close] if close else [])]}

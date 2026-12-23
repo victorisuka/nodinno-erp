@@ -406,6 +406,7 @@ _DIRECTOR = [
     "purchase_order.send",
     "purchase_order.close",
     "purchase_order.buy_direct",
+    "purchase_report.view",
     ("purchase_order.approve", NEEDS_APPROVAL),
     "goods_receipt.create",
     "goods_receipt.reverse",
@@ -447,8 +448,8 @@ _DIRECTOR = [
 # 32 : fournisseurs et prix convenus (Directeur, Comptable, Magasinier), rôle Acheteur ;
 # 33 : commandes d'achat (Directeur, Acheteur, Magasinier ; lecture pour le Comptable) ;
 # 34 : réceptions (Directeur, Magasinier ; lecture pour l'Acheteur et le Comptable) ;
-# 35 : achat direct (Directeur, Acheteur).
-TEMPLATE_VERSION = 35
+# 35 : achat direct (Directeur, Acheteur) ; 36 : rapports d'achat (Directeur, Comptable).
+TEMPLATE_VERSION = 36
 
 # code : (nom, permissions). L'Administrateur reçoit tout le catalogue et reste verrouillé.
 TEMPLATES = {
@@ -504,6 +505,7 @@ TEMPLATES = {
             "supplier.edit_bank",
             "supplier_price.edit",
             "purchase_order.view",
+            "purchase_report.view",
             "goods_receipt.view",
             "agency.manage",
             "reminder.send",

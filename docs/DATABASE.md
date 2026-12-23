@@ -336,10 +336,10 @@ prix et quantité restante jamais négatifs.
 | `purchasing_supplierprice` | Prix daté par palier ; sans chevauchement (contrainte d'exclusion) | → supplieritem |
 | `purchasing_purchasetax` | Taxe d'achat : taux, récupérable ou non ; aucune au départ | — |
 | `purchasing_department` | Services de l'établissement, pour les lignes libres | → establishment |
-| `purchasing_purchaseorder` | Commande, ou achat direct (`direct`) : numéro à la première soumission, état, contact, date promise ; devise figée après soumission (déclencheur) | → establishment, → supplier, → core_user |
+| `purchasing_purchaseorder` | Commande, ou achat direct (`direct`) : numéro à la première soumission, état, contact, date promise, retard déjà signalé (`late_notified_for`) ; devise figée après soumission (déclencheur) | → establishment, → supplier, → core_user |
 | `purchasing_purchaseorderversion` | Contenu daté : dépôt, conditions, totaux, taux de change copié, PDF ; une en vigueur et une en cours au plus ; figée hors brouillon (déclencheur) | → purchaseorder, → inventory_warehouse, → paymentterm, → core_storedfile |
 | `purchasing_purchaseorderline`, `purchasing_purchaseorderfee` | Lignes (clé stable d'une version à l'autre, conversion et taxe copiées) et frais ; figés avec leur version (déclencheur) | → purchaseorderversion, → inventory_stockitem, → department, → purchasetax |
-| `purchasing_purchaseordersending` | Envoi au fournisseur ou avis d'annulation : moyen, adresse, essais | → purchaseorderversion, → core_user |
+| `purchasing_purchaseordersending` | Envoi au fournisseur, relance ou avis d'annulation : moyen, adresse, essais | → purchaseorderversion, → core_user |
 | `purchasing_purchasereceipt` | Réception : numéro à la validation, bon de livraison, photo, surplus accepté, taux copié ; clé d'envoi unique ; figée une fois validée (déclencheur) | → establishment, → purchaseorder, → purchaseorderversion, → core_storedfile, → core_user |
 | `purchasing_purchasereceiptline` | Livré = accepté + refusé, motif, lot, date, température, coût d'entrée ; figée avec sa réception (déclencheur) | → purchasereceipt, → inventory_stockitem, → inventory_warehouse, → inventory_stockmovement |
 

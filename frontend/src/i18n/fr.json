@@ -241,11 +241,13 @@
       "expiries": "Péremptions"
     },
     "purchasing": {
+      "board": "Suivi des achats",
       "orders": "Commandes d’achat",
       "receipts": "Réceptions",
       "suppliers": "Fournisseurs",
       "items": "Articles et prix",
-      "config": "Réglages des achats"
+      "config": "Réglages des achats",
+      "reports": "Rapports d’achat"
     },
     "approvals": {
       "inbox": "À approuver",
@@ -459,7 +461,8 @@
       "stock.expired": "Périmé ({{place}}) : {{items}}. À retirer du stock.",
       "receipt.validated": "{{number}} ({{supplier}}) : une livraison est entrée en stock, bon {{receipt}}.",
       "receipt.refused": "{{number}} ({{supplier}}) : une livraison est reçue avec des refus, bon {{receipt}}.",
-      "receipt.excess": "{{number}} ({{supplier}}) : la livraison dépasse la commande. Acceptez le surplus, ou faites-le refuser."
+      "receipt.excess": "{{number}} ({{supplier}}) : la livraison dépasse la commande. Acceptez le surplus, ou faites-le refuser.",
+      "order.late": "{{number}} ({{supplier}}) est en retard : attendue le {{date}}. Relancez le fournisseur."
     }
   },
   "organisationStatus": {
@@ -3418,7 +3421,8 @@
         "confirm": "Saisir sa confirmation",
         "details": "Contact et note interne",
         "close": "Solder",
-        "cancel": "Annuler la commande"
+        "cancel": "Annuler la commande",
+        "chase": "Relancer le fournisseur"
       },
       "reasons": {
         "close": "Pourquoi plus rien n’est attendu ?",
@@ -3439,7 +3443,8 @@
       "sentOn": "Transmise le (vide : aujourd’hui)",
       "sendings": {
         "commande": "Commande transmise : {{channel}}, {{name}}, {{date}}",
-        "annulation": "Avis d’annulation : {{channel}}, {{name}}, {{date}}"
+        "annulation": "Avis d’annulation : {{channel}}, {{name}}, {{date}}",
+        "relance": "Relance : {{channel}}, {{name}}, {{date}}"
       },
       "sendingStatuses": {
         "en_attente": "Envoi en cours",
@@ -3494,7 +3499,8 @@
         "remise": "remise",
         "taxe": "taxe",
         "date": "date"
-      }
+      },
+      "chaseHelp": "Un e-mail prêt à partir rappelle la commande {{number}} et sa date, demande quand elle arrive et joint le bon de commande."
     },
     "yes": "Oui",
     "no": "Non",
@@ -3631,6 +3637,115 @@
       "reverseHelp": "Le stock ressort au même coût et la commande attend de nouveau la livraison. Le bon d’origine reste visible.",
       "reverseReason": "Motif de la contrepassation",
       "reverseAction": "Contrepasser la réception"
+    },
+    "board": {
+      "late": "En retard",
+      "today": "Attendues aujourd’hui",
+      "to_approve": "En attente d’un accord",
+      "to_send": "Approuvées, à envoyer",
+      "undated": "Sans date de livraison",
+      "undatedHelp": "Sans date, un retard ne se voit pas : notez la réponse du fournisseur.",
+      "days_one": "{{count}} jour de retard",
+      "days_other": "{{count}} jours de retard",
+      "due": "attendue le {{date}}",
+      "reminded": "relancée le {{date}}",
+      "asked": "demandé à {{role}} le {{date}}",
+      "lateAnswer": "Réponse en retard",
+      "none": {
+        "late": "Aucun retard.",
+        "today": "Aucune livraison attendue aujourd’hui.",
+        "to_approve": "Aucune demande en attente.",
+        "to_send": "Tout est envoyé."
+      }
+    },
+    "history": {
+      "title": "Historique des prix",
+      "help": "Prix hors taxe réellement payés, ramenés à l’unité de stock et convertis au taux du jour de chaque achat.",
+      "none": "Aucun article reçu : l’historique se remplit à chaque réception validée.",
+      "curve": "Courbe des prix",
+      "curveOf": "Prix en {{currency}}, par unité de stock : {{unit}}",
+      "chartTitle": "Prix du {{from}} au {{to}}, une ligne par fournisseur",
+      "others": "Autres fournisseurs",
+      "compared": "Fournisseurs comparés",
+      "lastOn": "Dernier achat",
+      "purchases": "Achats",
+      "average": "Prix moyen",
+      "last": "Dernier prix",
+      "all": "Tous les achats",
+      "paid": "Prix payé",
+      "inMain": "En {{currency}}"
+    },
+    "report": {
+      "help": "Tout se lit dans les réceptions validées.",
+      "period": "Du {{from}} au {{to}}",
+      "total": "Achats reçus : {{value}}",
+      "suppliers": "Achats par fournisseur",
+      "families": "Achats par famille",
+      "departments": "Prestations par service",
+      "items": "Achats par article",
+      "valueHelp": "Frais et taxes non récupérables compris.",
+      "noPurchase": "Rien de reçu sur cette période.",
+      "supplier": "Fournisseur",
+      "family": "Famille",
+      "department": "Service",
+      "item": "Article",
+      "order": "Commande",
+      "value": "Valeur",
+      "share": "Part",
+      "quantity": "Quantité",
+      "date": "Date",
+      "amount": "Montant",
+      "left": "Reste",
+      "noFamily": "Sans famille",
+      "noDepartment": "Sans service",
+      "open": "Reste à recevoir au {{date}}",
+      "openHelp": "{{value}} hors taxe, quelle que soit la période choisie.",
+      "noOpen": "Aucune commande n’attend de livraison.",
+      "gaps": "Écarts de réception",
+      "gap": "Écart",
+      "noGap": "Aucun écart.",
+      "kinds": {
+        "refuse": "Refusé",
+        "manquant": "Manquant",
+        "surplus": "En trop"
+      },
+      "prices": "Évolution des prix",
+      "pricesHelp": "En {{currency}} par unité de stock : le dernier prix, comparé à celui d’avant la période.",
+      "noChange": "Aucun article acheté deux fois : rien à comparer.",
+      "before": "Avant",
+      "last": "Dernier",
+      "change": "Évolution",
+      "performance": "Ponctualité et conformité des fournisseurs",
+      "performanceHelp": "Ponctualité : commandes entières à la première date annoncée. Conformité : part acceptée de ce qui est livré, en valeur.",
+      "noDelivery": "Aucune livraison ni échéance.",
+      "deliveries": "Livraisons",
+      "punctuality": "Ponctualité",
+      "conformity": "Conformité",
+      "onTime": "{{count}} sur {{total}}",
+      "approvals": "Approbations",
+      "noApproval": "Aucune demande d’accord.",
+      "askedBy": "Demandée par",
+      "answer": "Réponse",
+      "delay": "Délai",
+      "hours": "{{hours}} h",
+      "average": "délai moyen {{hours}} h",
+      "asked_one": "{{count}} demande",
+      "asked_other": "{{count}} demandes",
+      "refused_one": "{{count}} refusée ou renvoyée",
+      "refused_other": "{{count}} refusées ou renvoyées",
+      "delegated_one": "{{count}} par délégation",
+      "delegated_other": "{{count}} par délégation",
+      "split_one": "{{count}} fractionnement signalé",
+      "split_other": "{{count}} fractionnements signalés",
+      "splitOne": "fractionnement signalé",
+      "delegatedOne": "par délégation",
+      "answers": {
+        "en_attente": "En attente",
+        "approuvee": "Approuvée",
+        "refusee": "Refusée",
+        "renvoyee": "Renvoyée",
+        "annulee": "Annulée"
+      }
     }
   },
   "circuits": {

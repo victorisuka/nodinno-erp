@@ -46,6 +46,9 @@ import { MovementsPage } from '@/features/inventory/MovementsPage'
 import { StockReportPage } from '@/features/inventory/StockReportPage'
 import { StockPage } from '@/features/inventory/StockPage'
 import { WarehousesPage } from '@/features/inventory/WarehousesPage'
+import { BoardPage as PurchaseBoardPage } from '@/features/purchasing/BoardPage'
+import { PriceHistoryPage } from '@/features/purchasing/PriceHistoryPage'
+import { PurchaseReportPage } from '@/features/purchasing/PurchaseReportPage'
 import { DirectPurchasePage } from '@/features/purchasing/DirectPurchasePage'
 import { OrderPage as PurchaseOrderPage } from '@/features/purchasing/OrderPage'
 import { OrdersPage as PurchaseOrdersPage } from '@/features/purchasing/OrdersPage'
@@ -181,6 +184,9 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/depots', WarehousesPage],
   ['/a-approuver', InboxPage],
   ['/circuits-approbation', CircuitsPage],
+  ['/suivi-achats', PurchaseBoardPage],
+  ['/rapports-achats', PurchaseReportPage],
+  ['/historique-prix', PriceHistoryPage],
   ['/commandes-achat', PurchaseOrdersPage],
   ['/commandes-achat/direct', DirectPurchasePage],
   ['/commandes-achat/:id', PurchaseOrderPage],

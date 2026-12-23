@@ -6389,6 +6389,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/purchasing/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Ce qu'on attend aujourd'hui, ce qui est en retard, ce qui bloque (E130). */
+        get: operations["purchasing_board_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/purchasing/categories": {
         parameters: {
             query?: never;
@@ -6667,6 +6684,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/purchasing/orders/{id}/chase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Relance d'une livraison en retard. */
+        post: operations["purchasing_orders_chase_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/purchasing/orders/{id}/close": {
         parameters: {
             query?: never;
@@ -6868,6 +6902,31 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         patch: operations["purchasing_payment_terms_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/purchasing/price-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["purchasing_price_history_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/purchasing/receipts": {
@@ -7084,6 +7143,56 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["purchasing_receipts_validate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["purchasing_reports_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/reports/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["purchasing_reports_export_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10509,6 +10618,39 @@ export interface components {
             steps: components["schemas"]["ApprovalStep"][];
             decisions: components["schemas"]["ApprovalDecision"][];
         };
+        ApprovalReport: {
+            asked: number;
+            approved: number;
+            refused: number;
+            returned: number;
+            pending: number;
+            delegated: number;
+            split: number;
+            /** Format: decimal */
+            average_hours: string | null;
+            rows: components["schemas"]["ApprovalRow"][];
+        };
+        ApprovalRow: {
+            /** Format: uuid */
+            order_id: string;
+            number: string;
+            title: string;
+            /** Format: decimal */
+            amount: string;
+            currency: string;
+            asked_by: string;
+            /** Format: date-time */
+            asked_at: string;
+            /** Format: date-time */
+            closed_at: string | null;
+            status: components["schemas"]["ApprovalCircuitStatusEnum"];
+            /** Format: decimal */
+            hours: string | null;
+            answered_by: string[];
+            delegated: boolean;
+            comment: string;
+            split: boolean;
+        };
         /**
          * @description * `en_attente` - Pending
          *     * `approuvee` - Approved
@@ -12267,6 +12409,20 @@ export interface components {
             previous: string | null;
             results: components["schemas"]["ExpectedDelivery"][];
         };
+        ExpectedOrder: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            supplier: string;
+            /** Format: date */
+            due: string | null;
+            /** @description Jours de retard ; zéro si elle n'est pas en retard */
+            days: number;
+            received: components["schemas"]["PurchaseProgressEnum"];
+            sending: components["schemas"]["StatementSendingStatusEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: date-time */
+            reminded_at: string | null;
+        };
         /**
          * @description * `perime` - perime
          *     * `proche` - proche
@@ -13211,6 +13367,20 @@ export interface components {
             payer_id: string;
             routes?: components["schemas"]["ChargeKindEnum"][];
         };
+        OpenLine: {
+            /** Format: uuid */
+            order_id: string;
+            number: string;
+            supplier: string;
+            /** Format: date */
+            due: string | null;
+            label: string;
+            unit: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            value: string;
+        };
         OpenOrder: {
             /** Format: uuid */
             readonly id: string;
@@ -13803,6 +13973,25 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["LegalEntity"][];
+        };
+        PaidPrice: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            receipt_id: string;
+            /** Format: date */
+            day: string;
+            number: string;
+            /** Format: uuid */
+            supplier_id: string;
+            supplier: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            price: string;
+            currency: string;
+            /** Format: decimal */
+            main_price: string;
         };
         PairInput: {
             code: string;
@@ -14909,12 +15098,37 @@ export interface components {
             moved_from?: string;
             readonly lines: components["schemas"]["TicketLine"][];
         };
+        /** @description Prix d'une unité de stock, dans la devise de l'établissement. */
+        PriceChange: {
+            /** Format: uuid */
+            item_id: string;
+            code: string;
+            name: string;
+            unit: components["schemas"]["StockUnitEnum"];
+            /** Format: decimal */
+            from_price: string;
+            /** Format: decimal */
+            to_price: string;
+            /** Format: decimal */
+            lowest: string;
+            /** Format: decimal */
+            highest: string;
+            /** Format: decimal */
+            change: string | null;
+            purchases: number;
+        };
         PriceEndInput: {
             /**
              * Format: date
              * @description Dernier jour où ce prix s'applique
              */
             ends_on: string;
+        };
+        PriceHistory: {
+            currency: string;
+            items: components["schemas"]["PricedItem"][];
+            prices: components["schemas"]["PaidPrice"][];
+            suppliers: components["schemas"]["SupplierPriceSummary"][];
         };
         /** @description Prix pour un lieu, une période, ou les deux (3.5) ; vide : partout, ou tout le temps. */
         PriceRule: {
@@ -14925,6 +15139,12 @@ export interface components {
             end?: string;
             /** Format: decimal */
             price: string;
+        };
+        PricedItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            unit: components["schemas"]["StockUnitEnum"];
         };
         Profile: {
             currencies: string[];
@@ -14952,6 +15172,15 @@ export interface components {
             departure: string;
             room_type: string;
             submitted: boolean;
+        };
+        PurchaseBoard: {
+            /** Format: date */
+            day: string;
+            today: components["schemas"]["ExpectedOrder"][];
+            late: components["schemas"]["ExpectedOrder"][];
+            to_approve: components["schemas"]["WaitingApproval"][];
+            to_send: components["schemas"]["ExpectedOrder"][];
+            undated: components["schemas"]["ExpectedOrder"][];
         };
         /**
          * @description * `email` - Email
@@ -15004,6 +15233,7 @@ export interface components {
             version: number;
             readonly priced: boolean;
             readonly notice_due: boolean;
+            readonly chasable: boolean;
             readonly received: components["schemas"]["PurchaseProgressEnum"];
             readonly receipts: components["schemas"]["OrderReceipt"][];
             readonly versions: components["schemas"]["OrderVersion"][];
@@ -15118,12 +15348,32 @@ export interface components {
          * @enum {string}
          */
         PurchaseRefusalEnum: "casse" | "perime" | "temperature" | "qualite" | "erreur_article" | "surplus";
+        PurchaseReport: {
+            establishment: string;
+            currency: string;
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            /**
+             * Format: date
+             * @description Jour des commandes ouvertes, hors période
+             */
+            day: string;
+            purchases: components["schemas"]["Spent"];
+            open: components["schemas"]["OpenLine"][];
+            gaps: components["schemas"]["ReceptionGap"][];
+            prices: components["schemas"]["PriceChange"][];
+            suppliers: components["schemas"]["SupplierPerformance"][];
+            approvals: components["schemas"]["ApprovalReport"];
+        };
         /**
          * @description * `commande` - Order
          *     * `annulation` - Cancellation
+         *     * `relance` - Reminder
          * @enum {string}
          */
-        PurchaseSendingKindEnum: "commande" | "annulation";
+        PurchaseSendingKindEnum: "commande" | "annulation" | "relance";
         PurchaseTax: {
             /** Format: uuid */
             readonly id: string;
@@ -15261,14 +15511,6 @@ export interface components {
         ReadInput: {
             ids?: string[];
         };
-        /**
-         * @description * `depart` - Departure
-         *     * `recouche` - Occupied
-         *     * `arrivee` - Arrival
-         *     * `libre_sale` - Vacant
-         * @enum {string}
-         */
-        ReasonEnum: "depart" | "recouche" | "arrivee" | "libre_sale";
         ReasonInput: {
             reason?: string;
         };
@@ -15393,6 +15635,32 @@ export interface components {
             /** Format: uuid */
             warehouse_id: string | null;
         };
+        ReceptionGap: {
+            /** Format: uuid */
+            receipt_id: string;
+            /** Format: uuid */
+            order_id: string;
+            /** Format: date */
+            day: string;
+            number: string;
+            supplier: string;
+            label: string;
+            kind: components["schemas"]["ReceptionGapKindEnum"];
+            reason: components["schemas"]["PurchaseRefusalEnum"] | components["schemas"]["BlankEnum"];
+            note: string;
+            unit: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            value: string;
+        };
+        /**
+         * @description * `refuse` - refuse
+         *     * `manquant` - manquant
+         *     * `surplus` - surplus
+         * @enum {string}
+         */
+        ReceptionGapKindEnum: "refuse" | "manquant" | "surplus";
         RecipeBook: {
             active: boolean;
             currency: string;
@@ -16458,6 +16726,36 @@ export interface components {
             code: string;
             revenue: string;
         };
+        /** @description Valeur entrée : frais et taxes non récupérables compris. */
+        Spent: {
+            /** Format: decimal */
+            total: string;
+            suppliers: components["schemas"]["SpentGroup"][];
+            families: components["schemas"]["SpentGroup"][];
+            departments: components["schemas"]["SpentGroup"][];
+            items: components["schemas"]["SpentItem"][];
+        };
+        SpentGroup: {
+            /** Format: uuid */
+            id: string | null;
+            name: string;
+            /** Format: decimal */
+            value: string;
+            /** Format: decimal */
+            share: string | null;
+        };
+        SpentItem: {
+            /** Format: uuid */
+            item_id: string;
+            code: string;
+            name: string;
+            family: string;
+            unit: components["schemas"]["StockUnitEnum"];
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            value: string;
+        };
         SplitInput: {
             mode: components["schemas"]["BillingGroupModeEnum"];
             parts: components["schemas"]["SplitPartInput"][];
@@ -17193,6 +17491,18 @@ export interface components {
             previous: string | null;
             results: components["schemas"]["SupplierRow"][];
         };
+        SupplierPerformance: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            deliveries: number;
+            due: number;
+            on_time: number;
+            /** Format: decimal */
+            punctuality: string | null;
+            /** Format: decimal */
+            conformity: string | null;
+        };
         SupplierPrice: {
             /** Format: uuid */
             readonly id: string;
@@ -17229,6 +17539,18 @@ export interface components {
          * @enum {string}
          */
         SupplierPriceStateEnum: "en_cours" | "a_venir" | "passe";
+        SupplierPriceSummary: {
+            /** Format: uuid */
+            supplier_id: string;
+            supplier: string;
+            purchases: number;
+            /** Format: date */
+            last_day: string;
+            /** Format: decimal */
+            last_price: string;
+            /** Format: decimal */
+            average_price: string;
+        };
         SupplierRow: {
             /** Format: uuid */
             readonly id: string;
@@ -17436,7 +17758,7 @@ export interface components {
             floor: string;
             room_type_code: string;
             cleanliness: string;
-            reason: components["schemas"]["ReasonEnum"];
+            reason: components["schemas"]["TaskReasonEnum"];
             priority?: number;
             status?: components["schemas"]["TaskStatusEnum"];
             /** Format: uuid */
@@ -17449,6 +17771,14 @@ export interface components {
             readonly requests: string;
             readonly service_request: string | null;
         };
+        /**
+         * @description * `depart` - Departure
+         *     * `recouche` - Occupied
+         *     * `arrivee` - Arrival
+         *     * `libre_sale` - Vacant
+         * @enum {string}
+         */
+        TaskReasonEnum: "depart" | "recouche" | "arrivee" | "libre_sale";
         /**
          * @description * `a_faire` - Todo
          *     * `en_cours` - Started
@@ -17729,6 +18059,19 @@ export interface components {
         UserStatusEnum: "invitee" | "active" | "suspendue" | "revoquee";
         Version: {
             version: number;
+        };
+        WaitingApproval: {
+            /**
+             * Format: uuid
+             * @description Commande à approuver
+             */
+            id: string;
+            number: string;
+            title: string;
+            role: string;
+            /** Format: date-time */
+            asked_at: string;
+            late: boolean;
         };
         Waitlist: {
             /** Format: uuid */
@@ -27348,6 +27691,28 @@ export interface operations {
             };
         };
     };
+    purchasing_board_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseBoard"];
+                };
+            };
+        };
+    };
     purchasing_categories_create: {
         parameters: {
             query?: never;
@@ -27732,6 +28097,36 @@ export interface operations {
             };
         };
     };
+    purchasing_orders_chase_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderSendInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderSendInput"];
+                "multipart/form-data": components["schemas"]["OrderSendInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrder"];
+                };
+            };
+        };
+    };
     purchasing_orders_close_create: {
         parameters: {
             query?: never;
@@ -28038,6 +28433,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentTerm"];
+                };
+            };
+        };
+    };
+    purchasing_price_history_retrieve: {
+        parameters: {
+            query?: {
+                item?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceHistory"];
                 };
             };
         };
@@ -28361,6 +28780,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PurchaseReceipt"];
+                };
+            };
+        };
+    };
+    purchasing_reports_retrieve: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseReport"];
+                };
+            };
+        };
+    };
+    purchasing_reports_export_retrieve: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
         };

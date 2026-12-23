@@ -55,6 +55,14 @@ export type ReceiptList = Schemas['ReceiptPage']
 export type ReceivableLine = Schemas['ReceivableLine']
 export type Deliveries = Schemas['ExpectedDeliveryPage']
 
+// Suivi et rapports.
+export type Board = Schemas['PurchaseBoard']
+export type ExpectedOrder = Schemas['ExpectedOrder']
+export type Report = Schemas['PurchaseReport']
+export type PriceHistory = Schemas['PriceHistory']
+/** Taux déjà en pour cent : « 12,5 % ». */
+export const percent = (value: string | null) => (value === null ? '' : `${Number(value).toLocaleString('fr-FR')} %`)
+
 export const RECEIPT_STATUSES = ['en_controle', 'validee', 'contrepassee'] as const
 export const RECEIPT_TONES: Record<string, Tone> = { en_controle: 'info', validee: 'good', contrepassee: 'critical' }
 export const PROGRESS_TONES: Record<string, Tone> = { partielle: 'warning', complete: 'good' }

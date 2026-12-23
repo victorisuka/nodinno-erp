@@ -1958,7 +1958,7 @@ const orderVersion = {
 }
 const purchase = {
   id: 'o1', number: '', direct: false, cash: null, status: 'brouillon', supplier_id: 'f1', supplier_name: 'Bralima', currency: 'USD', buyer: 'Awa T', contact_name: '', contact_email: 'awa@bralima.test', contact_phone: '', internal_note: '',
-  promised_on: null, first_promised_on: null, supplier_reference: '', closing_reason: '', version: 3, priced: true, notice_due: false, versions: [orderVersion],
+  promised_on: null, first_promised_on: null, supplier_reference: '', closing_reason: '', version: 3, priced: true, notice_due: false, chasable: false, versions: [orderVersion],
   can_answer: false, alerts: [{ code: 'prix_convenu', line_key: 'k1', label: 'Riz', value: '9', currency: '', count: 0 }], changes: [], answers: [], received: 'aucune', receipts: [],
 }
 const orderScreen = {
@@ -2025,6 +2025,62 @@ const receipt = {
   order_lines: [{ line_key: 'k1', label: 'Riz', unit: 'Sac', factor: '25.000000', stock_unit: 'kg', ordered: '4.000000', remaining: '2.000000', is_weighed: false, needs_temperature: false, tracks_expiry: false, warehouse_id: 'w1' }],
 }
 const bodiesOf = (method: string, end: string) => vi.mocked(fetch).mock.calls.filter(([url, init]) => String(url).endsWith(end) && init?.method === method).map(([, init]) => JSON.parse(String(init?.body)))
+
+test('le suivi montre les retards, et une relance part de la commande', async () => {
+  const late = { id: 'o1', number: 'BC-1', supplier: 'Bralima', due: '2026-12-20', days: 3, received: 'partielle', sending: 'envoye', reminded_at: null }
+  pointOfSale('/suivi-achats', ['purchase_order.view', 'purchase_order.send'], {
+    ...orderScreen,
+    'GET /api/v1/purchasing/board @e1': [200, {
+      day: '2026-12-23', today: [], late: [late], to_send: [{ ...late, id: 'o2', number: 'BC-2', days: 0, received: 'aucune', sending: 'echec' }], undated: [],
+      to_approve: [{ id: 'o3', number: 'BC-3', title: 'Marsavco', role: 'Direction', asked_at: '2026-12-21T09:00:00Z', late: true }],
+    }],
+    'GET /api/v1/purchasing/orders/o1 @e1': [200, { ...purchase, number: 'BC-1', status: 'envoyee', chasable: true, alerts: [], versions: [{ ...orderVersion, status: 'en_vigueur' }] }],
+    'POST /api/v1/purchasing/orders/o1/chase @e1': [200, purchase],
+  })
+  expect(await screen.findByText('3 jours de retard')).toBeTruthy()
+  expect(screen.getByText('Aucune livraison attendue aujourd’hui.')).toBeTruthy()
+  expect(screen.getByText('Échec')).toBeTruthy()
+  expect(screen.getByText('Réponse en retard')).toBeTruthy()
+  fireEvent.click(screen.getByRole('link', { name: 'BC-1' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Relancer le fournisseur' }))
+  expect((screen.getByLabelText('E-mail') as HTMLInputElement).value).toBe('awa@bralima.test')
+  fireEvent.click(screen.getAllByRole('button', { name: 'Relancer le fournisseur' })[1])
+  await vi.waitFor(() => expect(sentTo('/chase')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/chase')[0][1]?.body))).toEqual({ version: 3, channel: 'email', email: 'awa@bralima.test', message: '' })
+})
+
+test('les rapports d’achat mènent à l’historique d’un article', async () => {
+  const group = { id: null, name: 'Bralima', value: '102.00', share: '100.0' }
+  const paid = { id: 'l1', receipt_id: 'rc1', day: '2026-12-01', number: 'BR-1', supplier_id: 'f1', supplier: 'Bralima', quantity: '25.000000', price: '4.000000', currency: 'USD', main_price: '4.000000' }
+  const items = [{ id: 's1', name: 'Riz', unit: 'kg' }]
+  pointOfSale('/rapports-achats', ['purchase_report.view', 'purchase_order.view'], {
+    'GET /api/v1/purchasing/reports @e1': [200, {
+      establishment: 'Hôtel A', currency: 'USD', start: '2026-12-01', end: '2026-12-23', day: '2026-12-23',
+      purchases: { total: '102.00', suppliers: [group], families: [], departments: [], items: [] },
+      open: [{ order_id: 'o1', number: 'BC-1', supplier: 'Bralima', due: null, label: 'Riz', unit: 'Sac', quantity: '3.000000', value: '15.00' }],
+      gaps: [{ receipt_id: 'rc1', order_id: 'o1', day: '2026-12-02', number: 'BR-1', supplier: 'Bralima', label: 'Riz', kind: 'refuse', reason: 'casse', note: '', unit: 'Sac', quantity: '1.000000', value: '10.00' }],
+      prices: [{ item_id: 's1', code: 'RIZ', name: 'Riz', unit: 'kg', from_price: '4.000000', to_price: '5.000000', lowest: '4.000000', highest: '5.000000', change: '25.0', purchases: 2 }],
+      suppliers: [{ id: 'f1', name: 'Bralima', deliveries: 2, due: 2, on_time: 1, punctuality: '50.0', conformity: null }],
+      approvals: { asked: 1, approved: 0, refused: 1, returned: 0, pending: 0, delegated: 0, split: 0, average_hours: '2.5', rows: [{ order_id: 'o1', number: 'BC-1', title: 'Bralima', amount: '20.00', currency: 'USD', asked_by: 'Awa T', asked_at: '2026-12-02T09:00:00Z', closed_at: null, status: 'refusee', hours: '2.5', answered_by: ['Marie T'], delegated: false, comment: 'Trop cher', split: false }] },
+    }],
+    'GET /api/v1/purchasing/price-history?item=s1 @e1': [200, {
+      currency: 'USD', items, prices: [paid, { ...paid, id: 'l2', day: '2026-12-05', supplier_id: 'f2', supplier: 'Marsavco', main_price: '5.000000', price: '10000.000000', currency: 'CDF' }],
+      suppliers: [{ supplier_id: 'f1', supplier: 'Bralima', purchases: 1, last_day: '2026-12-01', last_price: '4.000000', average_price: '4.000000' }, { supplier_id: 'f2', supplier: 'Marsavco', purchases: 1, last_day: '2026-12-05', last_price: '5.000000', average_price: '5.000000' }],
+    }],
+  })
+  expect(await screen.findByText('Achats reçus : 102,00 USD')).toBeTruthy()
+  expect(screen.getByText('3 Sac')).toBeTruthy()
+  expect(screen.getByText('cassé')).toBeTruthy()
+  expect(screen.getByText('+25 %')).toBeTruthy()
+  expect(screen.getByText('1 sur 2')).toBeTruthy()
+  expect(screen.getByText(/1 refusée ou renvoyée/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('link', { name: 'Riz' }))
+  const chart = await screen.findByRole('img', { name: /Prix du 01\/12\/2026 au 05\/12\/2026/ })
+  expect(chart.querySelectorAll('circle')).toHaveLength(2)
+  fireEvent.keyDown(chart, { key: 'ArrowRight' })
+  expect(screen.getByRole('status').textContent).toContain('5,00 USD')
+  expect(screen.getByText(/10.000,00 CDF/)).toBeTruthy()
+})
 
 test('un achat direct part en un envoi, avec le reçu et la caisse', async () => {
   const bought = { ...purchase, id: 'o5', number: 'BC-5', direct: true, status: 'en_approbation', alerts: [], cash: { register: 'Caisse A', returned: false }, versions: [{ ...orderVersion, status: 'en_approbation' }] }

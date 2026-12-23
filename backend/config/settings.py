@@ -113,6 +113,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.purchasing.tasks.remind_documents",
         "schedule": 86400.0,
     },
+    "purchasing-warn-late-orders": {
+        "task": "apps.purchasing.tasks.warn_late_orders",
+        "schedule": 3600.0,
+    },
     "purchasing-redispatch-orders": {
         "task": "apps.purchasing.tasks.redispatch_orders",
         "schedule": 60.0,

@@ -379,6 +379,8 @@ class PurchaseOrder(TenantModel):
     closing_reason = models.CharField(max_length=300, blank=True)
     # Achat au marché : déjà payé et en stock quand l'accord se demande (5.6).
     direct = models.BooleanField(default=False)
+    # Date attendue dont le retard a déjà été signalé à l'acheteur (10.1).
+    late_notified_for = models.DateField(null=True, blank=True)
     version = models.PositiveIntegerField(default=1)
 
     class Meta:
@@ -557,6 +559,7 @@ class PurchaseOrderSending(TenantModel):
     class Kind(models.TextChoices):
         ORDER = "commande"
         CANCELLATION = "annulation"
+        REMINDER = "relance"  # La livraison est en retard (10.1).
 
     class Channel(models.TextChoices):
         EMAIL = "email"

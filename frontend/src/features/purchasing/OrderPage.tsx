@@ -12,7 +12,7 @@ import { DirectActions } from './DirectActions'
 import { OrderAnswers, OrderSheet, OrderStatus } from './OrderSheet'
 import { CHANNELS, PROGRESS_TONES, RECEIPT_TONES, figure, useReceive, type Order } from './model'
 
-type Panel = 'send' | 'confirm' | 'details' | 'close' | 'cancel'
+type Panel = 'send' | 'chase' | 'confirm' | 'details' | 'close' | 'cancel'
 
 /** E138 : une commande, ses versions, son circuit et ses envois (Achats, section 5). */
 export function OrderPage() {
@@ -147,6 +147,7 @@ function Actions({ order }: { order: Order }) {
   const busy = receive.isPending || act.isPending || drop.isPending || erase.isPending
   const buttons: [Panel, boolean][] = [
     ['send', canHere('purchase_order.send') && (live || order.notice_due)],
+    ['chase', canHere('purchase_order.send') && order.chasable],
     ['confirm', canHere('purchase_order.edit') && live],
     ['details', canHere('purchase_order.edit') && !ended],
     ['close', canHere('purchase_order.close') && (order.status === 'envoyee' || (order.status === 'approuvee' && order.received !== 'aucune')) && !open],
@@ -193,7 +194,7 @@ function ActionForm({ order, panel, submit, pending, error, onSubmit }: {
 }) {
   const { t } = useTranslation()
   const [channel, setChannel] = useState<string>('email')
-  if (panel === 'send') {
+  if (panel === 'send' || panel === 'chase') {
     return (
       <Form pending={pending} error={error} submit={submit} onSubmit={(v) => onSubmit({ channel, ...(channel === 'email' ? { email: v.email, message: v.message } : { sent_on: v.sent_on || null }) })}>
         <Select label={t('purchasing.orders.channel')} value={channel} onChange={(e) => setChannel(e.target.value)}>
@@ -201,6 +202,7 @@ function ActionForm({ order, panel, submit, pending, error, onSubmit }: {
         </Select>
         {channel === 'email' ? (
           <>
+            {panel === 'chase' && <p className="text-sm text-neutral-600">{t('purchasing.orders.chaseHelp', { number: order.number })}</p>}
             <Field name="email" type="email" label={t('purchasing.email')} defaultValue={order.contact_email} required />
             <Field name="message" label={t('purchasing.orders.message')} maxLength={1000} />
           </>

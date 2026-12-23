@@ -26,6 +26,14 @@ def remind_documents() -> int:
     return _each_organisation(papers.remind)
 
 
+@shared_task
+def warn_late_orders() -> int:
+    """Chaque heure : prévient l'acheteur le jour même où une commande passe en retard."""
+    from .services import follow
+
+    return _each_organisation(follow.warn_late)
+
+
 @shared_task(base=TenantTask)
 def deliver_orders() -> int:
     """Envoie les commandes et les avis d'annulation demandés dans l'organisation."""

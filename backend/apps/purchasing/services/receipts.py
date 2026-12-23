@@ -60,8 +60,8 @@ def expected(establishment_id):
     return orders.of_place(establishment_id).filter(status__in=PurchaseOrder.LIVE)
 
 
-def by_due_date(rows):
-    """La date promise remplace la date prévue ; sans date, à la fin."""
+def with_due(rows):
+    """`due` : la date promise, qui remplace la date prévue."""
     due = Coalesce(
         "promised_on",
         Subquery(
@@ -70,7 +70,12 @@ def by_due_date(rows):
             ).values("expected_on")[:1]
         ),
     )
-    return rows.annotate(due=due).order_by(F("due").asc(nulls_last=True), "created_at", "pk")
+    return rows.annotate(due=due)
+
+
+def by_due_date(rows):
+    """La plus attendue d'abord ; sans date, à la fin."""
+    return with_due(rows).order_by(F("due").asc(nulls_last=True), "created_at", "pk")
 
 
 def receivable_lines(receipt, *, blind) -> list[dict]:

@@ -12,7 +12,7 @@ from apps.socle.services import documents, languages
 
 from .. import pdf
 from ..models import PurchaseOrder, PurchaseOrderSending, PurchaseOrderVersion
-from . import common, orders, suppliers
+from . import common, follow, orders, suppliers
 
 Status, Channel, Kind = (
     PurchaseOrder.Status,
@@ -142,38 +142,56 @@ def send(
             )
         else:
             suppliers.available(order.establishment_id, order.supplier_id)
-        version = orders.current_of(order)
-        sending = PurchaseOrderSending(
-            order_version=version,
-            kind=Kind.CANCELLATION if notice else Kind.ORDER,
-            channel=channel,
-            sent_by_id=current().user_id,
-            message=message.strip(),
-        )
-        after = {"version": version.number, "kind": sending.kind, "channel": channel}
-        if channel == Channel.EMAIL:
-            recipient = email.strip() or order.contact_email
-            if not recipient:
-                raise Refused(
-                    "Ce fournisseur n'a pas d'e-mail : saisissez-en un.", code="EMAIL_OBLIGATOIRE"
-                )
-            outgoing.queue(sending, recipient)
-            # Une autre adresse que celles de la fiche est tracée (16.5) ; l'envoi la garde.
-            known = {c.email.casefold() for c in order.supplier.contacts.all() if c.email}
-            after["other_address"] = recipient.casefold() not in known
-        else:
-            today = movements.day_of(order.establishment_id)
-            if sent_on and sent_on > today:
-                raise Refused("L'envoi ne peut pas être à venir.", code="DATE_INVALIDE")
-            sending.status = outgoing.SENT
-            sending.sent_at, sending.sent_on = timezone.now(), sent_on or today
-        sending.save()
-        audit.record("purchase_order.send", order, after=after)
-        if sending.status == outgoing.SENT:
-            _transmitted(order, version, sending)
-        else:
-            _deliver_soon()
-        orders._touch(order)
+        kind = Kind.CANCELLATION if notice else Kind.ORDER
+        _transmit(order, kind, channel, email, message, sent_on)
+    return order
+
+
+def _transmit(order, kind, channel, email, message, sent_on) -> None:
+    """Note l'envoi, et le confie à la messagerie si c'est un e-mail."""
+    version = orders.current_of(order)
+    sending = PurchaseOrderSending(
+        order_version=version,
+        kind=kind,
+        channel=channel,
+        sent_by_id=current().user_id,
+        message=message.strip(),
+    )
+    after = {"version": version.number, "kind": sending.kind, "channel": channel}
+    if channel == Channel.EMAIL:
+        recipient = email.strip() or order.contact_email
+        if not recipient:
+            raise Refused(
+                "Ce fournisseur n'a pas d'e-mail : saisissez-en un.", code="EMAIL_OBLIGATOIRE"
+            )
+        outgoing.queue(sending, recipient)
+        # Une autre adresse que celles de la fiche est tracée (16.5) ; l'envoi la garde.
+        known = {c.email.casefold() for c in order.supplier.contacts.all() if c.email}
+        after["other_address"] = recipient.casefold() not in known
+    else:
+        today = movements.day_of(order.establishment_id)
+        if sent_on and sent_on > today:
+            raise Refused("L'envoi ne peut pas être à venir.", code="DATE_INVALIDE")
+        sending.status = outgoing.SENT
+        sending.sent_at, sending.sent_on = timezone.now(), sent_on or today
+    sending.save()
+    audit.record("purchase_order.send", order, after=after)
+    if sending.status == outgoing.SENT:
+        _transmitted(order, version, sending)
+    else:
+        _deliver_soon()
+    orders._touch(order)
+
+
+def chase(order_id, *, expected_version, channel, email="", message="", sent_on=None):
+    """Relance d'une livraison en retard : e-mail prérempli, ou autre moyen déclaré (10.1)."""
+    with transaction.atomic():
+        order = common.locked(PurchaseOrder, order_id, expected_version)
+        if order.status != Status.SENT or not follow.overdue(order):
+            raise Refused(
+                "Seule une commande envoyée et en retard se relance.", code="COMMANDE_PAS_EN_RETARD"
+            )
+        _transmit(order, Kind.REMINDER, channel, email, message, sent_on)
     return order
 
 
@@ -198,10 +216,12 @@ def _deliver_soon() -> None:
 def _compose(sending):
     version = sending.order_version
     order = version.order
-    notice = sending.kind == Kind.CANCELLATION
+    notice, reminder = sending.kind == Kind.CANCELLATION, sending.kind == Kind.REMINDER
     # Annulée ou remplacée pendant une panne de réseau : le message n'a plus lieu d'être.
     if not notice and (order.status not in PurchaseOrder.LIVE or version.status != Content.CURRENT):
         return None
+    if reminder and not follow.overdue(order):
+        return None  # Livrée, ou promise pour plus tard, depuis la demande.
     say, lang = languages.say, languages.code(order.supplier.language)
     hotel, number = order.establishment, order.number
     if notice:
@@ -214,6 +234,17 @@ def _compose(sending):
             f"We are cancelling our order {number}. Please do not deliver it.",
         )
         attached = render(order, version, mention=pdf.CANCELLED)
+    elif reminder:
+        day = languages.day(follow.due(order), lang)
+        subject = say(lang, f"livraison de la commande {number}", f"delivery of order {number}")
+        text = say(
+            lang,
+            f"Notre commande {number}, attendue le {day}, ne nous est pas encore entièrement "
+            "parvenue. Merci de nous indiquer la date de livraison.",
+            f"Our order {number}, expected on {day}, has not been fully delivered yet. "
+            "Please let us know the delivery date.",
+        )
+        attached = files.read(version.document)
     else:
         subject = say(lang, f"commande {number}", f"purchase order {number}")
         text = say(

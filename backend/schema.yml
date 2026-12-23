@@ -13857,6 +13857,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/BankDetails'
           description: ''
+  /api/v1/purchasing/board:
+    get:
+      operationId: purchasing_board_retrieve
+      description: Ce qu'on attend aujourd'hui, ce qui est en retard, ce qui bloque
+        (E130).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseBoard'
+          description: ''
   /api/v1/purchasing/categories:
     post:
       operationId: purchasing_categories_create
@@ -14476,6 +14503,50 @@ paths:
               schema:
                 $ref: '#/components/schemas/PurchaseOrder'
           description: ''
+  /api/v1/purchasing/orders/{id}/chase:
+    post:
+      operationId: purchasing_orders_chase_create
+      description: Relance d'une livraison en retard.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - purchasing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderSendInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderSendInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderSendInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
   /api/v1/purchasing/orders/{id}/close:
     post:
       operationId: purchasing_orders_close_create
@@ -14946,6 +15017,44 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaymentTerm'
+          description: ''
+  /api/v1/purchasing/price-history:
+    get:
+      operationId: purchasing_price_history_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: item
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceHistory'
           description: ''
   /api/v1/purchasing/receipts:
     get:
@@ -15482,6 +15591,93 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PurchaseReceipt'
+          description: ''
+  /api/v1/purchasing/reports:
+    get:
+      operationId: purchasing_reports_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseReport'
+          description: ''
+  /api/v1/purchasing/reports/export:
+    get:
+      operationId: purchasing_reports_export_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - purchasing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/v1/purchasing/setup:
     get:
@@ -22790,6 +22986,99 @@ components:
       - status
       - steps
       - title
+    ApprovalReport:
+      type: object
+      properties:
+        asked:
+          type: integer
+        approved:
+          type: integer
+        refused:
+          type: integer
+        returned:
+          type: integer
+        pending:
+          type: integer
+        delegated:
+          type: integer
+        split:
+          type: integer
+        average_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,1})?$
+          nullable: true
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApprovalRow'
+      required:
+      - approved
+      - asked
+      - average_hours
+      - delegated
+      - pending
+      - refused
+      - returned
+      - rows
+      - split
+    ApprovalRow:
+      type: object
+      properties:
+        order_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        title:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        currency:
+          type: string
+        asked_by:
+          type: string
+        asked_at:
+          type: string
+          format: date-time
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          $ref: '#/components/schemas/ApprovalCircuitStatusEnum'
+        hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,1})?$
+          nullable: true
+        answered_by:
+          type: array
+          items:
+            type: string
+        delegated:
+          type: boolean
+        comment:
+          type: string
+        split:
+          type: boolean
+      required:
+      - amount
+      - answered_by
+      - asked_at
+      - asked_by
+      - closed_at
+      - comment
+      - currency
+      - delegated
+      - hours
+      - number
+      - order_id
+      - split
+      - status
+      - title
     ApprovalStatusEnum:
       enum:
       - en_attente
@@ -27162,6 +27451,42 @@ components:
       - next
       - previous
       - results
+    ExpectedOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        supplier:
+          type: string
+        due:
+          type: string
+          format: date
+          nullable: true
+        days:
+          type: integer
+          description: Jours de retard ; zéro si elle n'est pas en retard
+        received:
+          $ref: '#/components/schemas/PurchaseProgressEnum'
+        sending:
+          oneOf:
+          - $ref: '#/components/schemas/StatementSendingStatusEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        reminded_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - days
+      - due
+      - id
+      - number
+      - received
+      - reminded_at
+      - sending
+      - supplier
     ExpiryStateEnum:
       enum:
       - perime
@@ -29516,6 +29841,41 @@ components:
             $ref: '#/components/schemas/ChargeKindEnum'
       required:
       - payer_id
+    OpenLine:
+      type: object
+      properties:
+        order_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        supplier:
+          type: string
+        due:
+          type: string
+          format: date
+          nullable: true
+        label:
+          type: string
+        unit:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+      required:
+      - due
+      - label
+      - number
+      - order_id
+      - quantity
+      - supplier
+      - unit
+      - value
     OpenOrder:
       type: object
       properties:
@@ -31051,6 +31411,50 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/LegalEntity'
+    PaidPrice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        receipt_id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        number:
+          type: string
+        supplier_id:
+          type: string
+          format: uuid
+        supplier:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        currency:
+          type: string
+        main_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+      required:
+      - currency
+      - day
+      - id
+      - main_price
+      - number
+      - price
+      - quantity
+      - receipt_id
+      - supplier
+      - supplier_id
     PairInput:
       type: object
       properties:
@@ -33946,6 +34350,53 @@ components:
       - station_id
       - station_name
       - table_number
+    PriceChange:
+      type: object
+      description: Prix d'une unité de stock, dans la devise de l'établissement.
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        unit:
+          $ref: '#/components/schemas/StockUnitEnum'
+        from_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        to_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        lowest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        highest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        change:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,1})?$
+          nullable: true
+        purchases:
+          type: integer
+      required:
+      - change
+      - code
+      - from_price
+      - highest
+      - item_id
+      - lowest
+      - name
+      - purchases
+      - to_price
+      - unit
     PriceEndInput:
       type: object
       properties:
@@ -33955,6 +34406,28 @@ components:
           description: Dernier jour où ce prix s'applique
       required:
       - ends_on
+    PriceHistory:
+      type: object
+      properties:
+        currency:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PricedItem'
+        prices:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaidPrice'
+        suppliers:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierPriceSummary'
+      required:
+      - currency
+      - items
+      - prices
+      - suppliers
     PriceRule:
       type: object
       description: 'Prix pour un lieu, une période, ou les deux (3.5) ; vide : partout,
@@ -33990,6 +34463,20 @@ components:
           pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
       required:
       - price
+    PricedItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        unit:
+          $ref: '#/components/schemas/StockUnitEnum'
+      required:
+      - id
+      - name
+      - unit
     Profile:
       type: object
       properties:
@@ -34055,6 +34542,39 @@ components:
       - hotel
       - room_type
       - submitted
+    PurchaseBoard:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        today:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpectedOrder'
+        late:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpectedOrder'
+        to_approve:
+          type: array
+          items:
+            $ref: '#/components/schemas/WaitingApproval'
+        to_send:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpectedOrder'
+        undated:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpectedOrder'
+      required:
+      - day
+      - late
+      - to_approve
+      - to_send
+      - today
+      - undated
     PurchaseChannelEnum:
       enum:
       - email
@@ -34149,6 +34669,9 @@ components:
         notice_due:
           type: boolean
           readOnly: true
+        chasable:
+          type: boolean
+          readOnly: true
         received:
           allOf:
           - $ref: '#/components/schemas/PurchaseProgressEnum'
@@ -34188,6 +34711,7 @@ components:
       - can_answer
       - cash
       - changes
+      - chasable
       - closing_reason
       - contact_email
       - contact_name
@@ -34450,14 +34974,65 @@ components:
         * `qualite` - Quality
         * `erreur_article` - Wrong Item
         * `surplus` - Excess
+    PurchaseReport:
+      type: object
+      properties:
+        establishment:
+          type: string
+        currency:
+          type: string
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        day:
+          type: string
+          format: date
+          description: Jour des commandes ouvertes, hors période
+        purchases:
+          $ref: '#/components/schemas/Spent'
+        open:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpenLine'
+        gaps:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceptionGap'
+        prices:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceChange'
+        suppliers:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierPerformance'
+        approvals:
+          $ref: '#/components/schemas/ApprovalReport'
+      required:
+      - approvals
+      - currency
+      - day
+      - end
+      - establishment
+      - gaps
+      - open
+      - prices
+      - purchases
+      - start
+      - suppliers
     PurchaseSendingKindEnum:
       enum:
       - commande
       - annulation
+      - relance
       type: string
       description: |-
         * `commande` - Order
         * `annulation` - Cancellation
+        * `relance` - Reminder
     PurchaseTax:
       type: object
       properties:
@@ -34810,18 +35385,6 @@ components:
           items:
             type: string
             format: uuid
-    ReasonEnum:
-      enum:
-      - depart
-      - recouche
-      - arrivee
-      - libre_sale
-      type: string
-      description: |-
-        * `depart` - Departure
-        * `recouche` - Occupied
-        * `arrivee` - Arrival
-        * `libre_sale` - Vacant
     ReasonInput:
       type: object
       properties:
@@ -35123,6 +35686,65 @@ components:
       - tracks_expiry
       - unit
       - warehouse_id
+    ReceptionGap:
+      type: object
+      properties:
+        receipt_id:
+          type: string
+          format: uuid
+        order_id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        number:
+          type: string
+        supplier:
+          type: string
+        label:
+          type: string
+        kind:
+          $ref: '#/components/schemas/ReceptionGapKindEnum'
+        reason:
+          oneOf:
+          - $ref: '#/components/schemas/PurchaseRefusalEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        note:
+          type: string
+        unit:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+      required:
+      - day
+      - kind
+      - label
+      - note
+      - number
+      - order_id
+      - quantity
+      - reason
+      - receipt_id
+      - supplier
+      - unit
+      - value
+    ReceptionGapKindEnum:
+      enum:
+      - refuse
+      - manquant
+      - surplus
+      type: string
+      description: |-
+        * `refuse` - refuse
+        * `manquant` - manquant
+        * `surplus` - surplus
     RecipeBook:
       type: object
       properties:
@@ -37865,6 +38487,89 @@ components:
       required:
       - code
       - revenue
+    Spent:
+      type: object
+      description: 'Valeur entrée : frais et taxes non récupérables compris.'
+      properties:
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        suppliers:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpentGroup'
+        families:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpentGroup'
+        departments:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpentGroup'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpentItem'
+      required:
+      - departments
+      - families
+      - items
+      - suppliers
+      - total
+    SpentGroup:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        share:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,1})?$
+          nullable: true
+      required:
+      - id
+      - name
+      - share
+      - value
+    SpentItem:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        family:
+          type: string
+        unit:
+          $ref: '#/components/schemas/StockUnitEnum'
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+      required:
+      - code
+      - family
+      - item_id
+      - name
+      - quantity
+      - unit
+      - value
     SplitInput:
       type: object
       properties:
@@ -39690,6 +40395,38 @@ components:
       - next
       - previous
       - results
+    SupplierPerformance:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        deliveries:
+          type: integer
+        due:
+          type: integer
+        on_time:
+          type: integer
+        punctuality:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,1})?$
+          nullable: true
+        conformity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,1})?$
+          nullable: true
+      required:
+      - conformity
+      - deliveries
+      - due
+      - id
+      - name
+      - on_time
+      - punctuality
     SupplierPrice:
       type: object
       properties:
@@ -39769,6 +40506,34 @@ components:
         * `en_cours` - en_cours
         * `a_venir` - a_venir
         * `passe` - passe
+    SupplierPriceSummary:
+      type: object
+      properties:
+        supplier_id:
+          type: string
+          format: uuid
+        supplier:
+          type: string
+        purchases:
+          type: integer
+        last_day:
+          type: string
+          format: date
+        last_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        average_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+      required:
+      - average_price
+      - last_day
+      - last_price
+      - purchases
+      - supplier
+      - supplier_id
     SupplierRow:
       type: object
       properties:
@@ -40258,7 +41023,7 @@ components:
         cleanliness:
           type: string
         reason:
-          $ref: '#/components/schemas/ReasonEnum'
+          $ref: '#/components/schemas/TaskReasonEnum'
         priority:
           type: integer
           maximum: 32767
@@ -40300,6 +41065,18 @@ components:
       - room_number
       - room_type_code
       - service_request
+    TaskReasonEnum:
+      enum:
+      - depart
+      - recouche
+      - arrivee
+      - libre_sale
+      type: string
+      description: |-
+        * `depart` - Departure
+        * `recouche` - Occupied
+        * `arrivee` - Arrival
+        * `libre_sale` - Vacant
     TaskStatusEnum:
       enum:
       - a_faire
@@ -41007,6 +41784,31 @@ components:
           type: integer
       required:
       - version
+    WaitingApproval:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Commande à approuver
+        number:
+          type: string
+        title:
+          type: string
+        role:
+          type: string
+        asked_at:
+          type: string
+          format: date-time
+        late:
+          type: boolean
+      required:
+      - asked_at
+      - id
+      - late
+      - number
+      - role
+      - title
     Waitlist:
       type: object
       properties:

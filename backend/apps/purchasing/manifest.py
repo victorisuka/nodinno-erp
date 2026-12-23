@@ -84,6 +84,8 @@ MANIFEST = Manifest(
             "view create reverse exceed",
             ("reverse", "exceed"),
         ),
+        # Lot A-L5 : montants, prix et fournisseurs comparés.
+        *declare(PURCHASING, ESTABLISHMENT, "purchase_report", "view"),
     ),
     settings=(
         # Hausse par rapport au dernier achat qui se signale à l'acheteur et à l'approbateur.
@@ -177,11 +179,13 @@ MANIFEST = Manifest(
         ),
     ),
     menus=(
+        Menu("menu.purchasing.board", "/suivi-achats", "purchase_order.view", 8),
         Menu("menu.purchasing.orders", "/commandes-achat", "purchase_order.view", 9),
         Menu("menu.purchasing.receipts", "/receptions", "goods_receipt.view", 10),
         Menu("menu.purchasing.suppliers", "/fournisseurs", "supplier.view", 10),
         Menu("menu.purchasing.items", "/prix-fournisseurs", "supplier_price.view", 11),
         Menu("menu.approvals.inbox", "/a-approuver", "purchase_order.approve", 12),
+        Menu("menu.purchasing.reports", "/rapports-achats", "purchase_report.view", 13),
         Menu("menu.approvals.circuits", "/circuits-approbation", "purchase_config.manage", 49),
         Menu("menu.purchasing.config", "/reglages-achats", "purchase_config.manage", 50),
     ),

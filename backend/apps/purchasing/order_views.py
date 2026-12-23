@@ -28,7 +28,16 @@ from .models import (
     PurchaseReceipt,
     PurchaseTax,
 )
-from .services import direct, lists, order_documents, order_facts, orders, progress, receipts
+from .services import (
+    direct,
+    follow,
+    lists,
+    order_documents,
+    order_facts,
+    orders,
+    progress,
+    receipts,
+)
 from .views import (
     MONEY,
     FigureField,
@@ -450,6 +459,8 @@ class PurchaseOrderSerializer(serializers.Serializer):
     # Faux : les montants sont cachés à cette personne.
     priced = serializers.SerializerMethodField()
     notice_due = serializers.SerializerMethodField()
+    # Envoyée, en retard et pas entièrement reçue : le fournisseur peut être relancé.
+    chasable = serializers.SerializerMethodField()
     received = serializers.SerializerMethodField()
     receipts = serializers.SerializerMethodField()
     versions = serializers.SerializerMethodField()
@@ -478,6 +489,9 @@ class PurchaseOrderSerializer(serializers.Serializer):
     def get_receipts(self, order):
         rows = order.receipts.order_by("received_on", "created_at")
         return OrderReceiptSerializer(rows, many=True).data
+
+    def get_chasable(self, order) -> bool:
+        return order.status == PurchaseOrder.Status.SENT and follow.overdue(order)
 
     def get_notice_due(self, order) -> bool:
         return orders.notice_due(order)
@@ -811,6 +825,16 @@ class OrderSendView(OrderActionView):
     required = {"POST": "purchase_order.send"}
     input = OrderSendInput
     act = order_documents.send
+
+
+@headers
+@extend_schema(request=OrderSendInput, responses=PurchaseOrderSerializer)
+class OrderChaseView(OrderActionView):
+    """Relance d'une livraison en retard."""
+
+    required = {"POST": "purchase_order.send"}
+    input = OrderSendInput
+    act = order_documents.chase
 
 
 @headers

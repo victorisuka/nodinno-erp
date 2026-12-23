@@ -794,7 +794,8 @@ def notice_due(order) -> bool:
         status=PurchaseOrderSending.Status.FAILED
     )
     kinds = set(rows.values_list("kind", flat=True))
-    return kinds == {PurchaseOrderSending.Kind.ORDER}
+    kind = PurchaseOrderSending.Kind
+    return kind.ORDER in kinds and kind.CANCELLATION not in kinds
 
 
 # Comparaison de deux versions.
