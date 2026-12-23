@@ -4,6 +4,109 @@
  */
 
 export interface paths {
+    "/api/v1/approval-delegations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Les droits dépendent du type de pièce : l'adhésion ouvre la route, le service filtre. */
+        get: operations["approval_delegations_retrieve"];
+        put?: never;
+        /** @description Les droits dépendent du type de pièce : l'adhésion ouvre la route, le service filtre. */
+        post: operations["approval_delegations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/approval-delegations/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Les droits dépendent du type de pièce : l'adhésion ouvre la route, le service filtre. */
+        post: operations["approval_delegations_revoke_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/approval-policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Circuits des types de pièces que la personne règle quelque part. */
+        get: operations["approval_policies_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/approval-policies/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Les droits dépendent du type de pièce : l'adhésion ouvre la route, le service filtre. */
+        put: operations["approval_policies_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description À décider par moi, en attente, ou les 100 dernières closes. */
+        get: operations["approvals_inbox"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/approvals/{id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Les droits dépendent du type de pièce : l'adhésion ouvre la route, le service filtre. */
+        post: operations["approvals_decide_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audit-logs": {
         parameters: {
             query?: never;
@@ -9652,8 +9755,57 @@ export interface components {
             readonly created_at: string;
             readonly invoice: string;
         };
+        ApprovalAnswerInput: {
+            outcome: components["schemas"]["OutcomeEnum"];
+            /** @default  */
+            comment: string;
+        };
+        /**
+         * @description * `en_attente` - Pending
+         *     * `approuvee` - Approved
+         *     * `refusee` - Refused
+         *     * `renvoyee` - Returned
+         *     * `annulee` - Cancelled
+         * @enum {string}
+         */
+        ApprovalCircuitStatusEnum: "en_attente" | "approuvee" | "refusee" | "renvoyee" | "annulee";
+        ApprovalDecision: {
+            position: number;
+            outcome: components["schemas"]["OutcomeEnum"];
+            user_name: string;
+            behalf_name: string;
+            comment: string;
+            /** Format: date-time */
+            decided_at: string;
+        };
         ApprovalInput: {
             reason?: string;
+        };
+        ApprovalItem: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            label: string;
+            route: string;
+            /** Format: uuid */
+            object_id: string;
+            object_version: number;
+            reference: string;
+            title: string;
+            amount: string;
+            currency: string;
+            establishment_name: string;
+            requested_by_name: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            closed_at: string | null;
+            status: components["schemas"]["ApprovalCircuitStatusEnum"];
+            late: boolean;
+            can_decide: boolean;
+            behalf_name: string;
+            steps: components["schemas"]["ApprovalStep"][];
+            decisions: components["schemas"]["ApprovalDecision"][];
         };
         /**
          * @description * `en_attente` - Pending
@@ -9662,6 +9814,13 @@ export interface components {
          * @enum {string}
          */
         ApprovalStatusEnum: "en_attente" | "approuvee" | "refusee";
+        ApprovalStep: {
+            position: number;
+            role_name: string;
+            /** Format: date-time */
+            asked_at: string | null;
+            late: boolean;
+        };
         ApproveInput: {
             /** @default false */
             force: boolean;
@@ -10490,6 +10649,42 @@ export interface components {
             allow_unpaid: boolean;
             reason?: string;
         };
+        Circuit: {
+            /** Format: uuid */
+            establishment_id: string | null;
+            establishment_name: string;
+            currency: string;
+            editable: boolean;
+            version: number;
+            tiers: components["schemas"]["CircuitTier"][];
+        };
+        CircuitInput: {
+            /** Format: uuid */
+            establishment_id: string | null;
+            version: number;
+            tiers: components["schemas"]["CircuitTierInput"][];
+        };
+        CircuitKind: {
+            kind: string;
+            label: string;
+            roles: components["schemas"]["CircuitRole"][];
+            circuits: components["schemas"]["Circuit"][];
+        };
+        CircuitRole: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            limit: string | null;
+        };
+        CircuitTier: {
+            up_to: string | null;
+            steps: string[];
+        };
+        CircuitTierInput: {
+            /** Format: decimal */
+            up_to: string | null;
+            steps: string[];
+        };
         CleanlinessInput: {
             state: components["schemas"]["RoomCleanlinessEnum"];
             reason?: string;
@@ -10978,6 +11173,39 @@ export interface components {
         };
         DecisionNote: {
             note?: string;
+        };
+        Delegate: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        Delegation: {
+            /** Format: uuid */
+            id: string;
+            delegator_name: string;
+            delegate_name: string;
+            mine: boolean;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            reason: string;
+        };
+        DelegationInput: {
+            /** Format: uuid */
+            delegate_id: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            /** @default  */
+            reason: string;
+        };
+        Delegations: {
+            /** Format: date */
+            today: string;
+            delegations: components["schemas"]["Delegation"][];
+            candidates: components["schemas"]["Delegate"][];
         };
         Delivery: {
             reader: string;
@@ -12415,6 +12643,13 @@ export interface components {
          * @enum {string}
          */
         OrganisationStatusEnum: "en_preparation" | "active" | "suspendue" | "resiliee";
+        /**
+         * @description * `approuve` - Approved
+         *     * `refuse` - Refused
+         *     * `renvoye` - Returned
+         * @enum {string}
+         */
+        OutcomeEnum: "approuve" | "refuse" | "renvoye";
         Outlet: {
             /** Format: uuid */
             readonly id: string;
@@ -16092,6 +16327,179 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    approval_delegations_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Delegations"];
+                };
+            };
+        };
+    };
+    approval_delegations_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DelegationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DelegationInput"];
+                "multipart/form-data": components["schemas"]["DelegationInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Delegations"];
+                };
+            };
+        };
+    };
+    approval_delegations_revoke_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    approval_policies_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CircuitKind"][];
+                };
+            };
+        };
+    };
+    approval_policies_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CircuitInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CircuitInput"];
+                "multipart/form-data": components["schemas"]["CircuitInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CircuitKind"][];
+                };
+            };
+        };
+    };
+    approvals_inbox: {
+        parameters: {
+            query?: {
+                /** @description todo par défaut */
+                view?: "closed" | "pending" | "todo";
+            };
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalItem"][];
+                };
+            };
+        };
+    };
+    approvals_decide_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApprovalAnswerInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApprovalAnswerInput"];
+                "multipart/form-data": components["schemas"]["ApprovalAnswerInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalItem"];
+                };
+            };
+        };
+    };
     audit_logs_list: {
         parameters: {
             query?: {

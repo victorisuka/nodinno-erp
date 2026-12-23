@@ -92,6 +92,7 @@ CELERY_BROKER_URL = f"{REDIS_URL}/2"
 # celery -A config beat : relance chaque minute les événements restés en attente.
 CELERY_BEAT_SCHEDULE = {
     "redispatch-pending": {"task": "apps.core.tasks.redispatch_pending", "schedule": 60.0},
+    "approvals-remind": {"task": "apps.core.tasks.remind_approvals", "schedule": 900.0},
     "socle-redispatch-reminders": {
         "task": "apps.socle.tasks.redispatch_reminders",
         "schedule": 60.0,
@@ -243,6 +244,7 @@ SPECTACULAR_SETTINGS = {
         "InvoiceKindEnum": "apps.socle.models.Invoice.Kind",
         "InvoiceStatusEnum": "apps.socle.models.Invoice.Status",
         "ApprovalStatusEnum": "apps.socle.models.ApprovalRequest.Status",
+        "ApprovalCircuitStatusEnum": "apps.core.models.Approval.Status",
         "BillStatusEnum": "apps.pos.models.Bill.Status",
         "PaymentMethodKindEnum": "apps.socle.models.PaymentMethod.Kind",
         "PaymentStatusEnum": "apps.socle.models.Payment.Status",

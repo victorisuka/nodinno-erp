@@ -4,7 +4,14 @@
 (RG-PER-03) ; les commandes elles-mêmes arrivent avec le lot A-L3.
 """
 
-from apps.core.manifest import ESTABLISHMENT, RESTAURANT, Manifest, Menu, declare
+from apps.core.manifest import (
+    ESTABLISHMENT,
+    RESTAURANT,
+    ApprovalKind,
+    Manifest,
+    Menu,
+    declare,
+)
 
 PURCHASING = "purchasing"
 BANK = ("view_bank", "edit_bank", "approve_bank")
@@ -42,7 +49,19 @@ MANIFEST = Manifest(
     menus=(
         Menu("menu.purchasing.suppliers", "/fournisseurs", "supplier.view", 10),
         Menu("menu.purchasing.items", "/prix-fournisseurs", "supplier_price.view", 11),
+        Menu("menu.approvals.inbox", "/a-approuver", "purchase_order.approve", 12),
+        Menu("menu.approvals.circuits", "/circuits-approbation", "purchase_config.manage", 49),
         Menu("menu.purchasing.config", "/reglages-achats", "purchase_config.manage", 50),
+    ),
+    # `route` et `decided` arrivent avec les commandes (A-L3).
+    approvals=(
+        ApprovalKind(
+            "purchase_order",
+            PURCHASING,
+            "approvals.kinds.purchase_order",
+            "purchase_order.approve",
+            "purchase_config.manage",
+        ),
     ),
     initialise=initialise,
 )

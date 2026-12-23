@@ -11,6 +11,7 @@ const NARROW: Record<string, RegExp> = {
   'menu.changed': /^pos\//,
   'stock.changed': /^(inventory\/|pos\/(recipes|setup))/,
   'purchasing.changed': /^purchasing\//,
+  'approval.changed': /^(approval|purchasing\/)/,
 }
 
 /**

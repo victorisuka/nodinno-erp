@@ -109,6 +109,16 @@ _CORE_SETTINGS = [
         maximum=120,
         stricter="higher",
     ),
+    Setting(
+        "approval.reminder_hours",
+        CORE,
+        "settings.approvalReminder",
+        "integer",
+        24,
+        (PLA, ORG, EST),
+        minimum=1,
+        maximum=720,
+    ),
 ]
 
 # Menus du CORE : des écrans d'organisation, sans contrôle de module.
@@ -233,6 +243,7 @@ def _build():
     owners = [*modules.values(), *shared]
     for manifest in owners:
         items = (*manifest.permissions, *manifest.settings, *manifest.sequences)
+        items += manifest.approvals
         if any(i.module != manifest.code for i in items):
             raise RuntimeError(f"{manifest.code} déclare un élément d'un autre module")
     permissions = [*_CORE, *(p for m in owners for p in m.permissions)]
@@ -241,10 +252,15 @@ def _build():
     )
     sequences = _keyed([s for m in owners for s in m.sequences], "Numérotation", modules)
     by_code = _index(permissions, {**modules, **{m.code: m for m in shared}})
-    return modules, (shared[0] if shared else None), by_code, settings_, sequences
+    approvals = _keyed([a for m in owners for a in m.approvals], "Approbation", modules)
+    for kind in approvals.values():
+        own = [by_code.get(code) for code in (kind.permission, kind.manage)]
+        if any(p is None or p.module != kind.module for p in own) or not own[0].accepts_limit:
+            raise RuntimeError(f"Approbation {kind.code} : permission absente ou sans plafond")
+    return modules, (shared[0] if shared else None), by_code, settings_, sequences, approvals
 
 
-MODULES, SHARED_MANIFEST, PERMISSIONS, SETTINGS, SEQUENCES = _build()
+MODULES, SHARED_MANIFEST, PERMISSIONS, SETTINGS, SEQUENCES, APPROVALS = _build()
 
 
 def subscriptions(kind: str) -> list:

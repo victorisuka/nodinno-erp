@@ -77,7 +77,7 @@ def remind(today=None) -> int:
                         "supplier.document_expiring",
                         name=row.supplier.name,
                         document=row.name,
-                        date=f"{row.expires_on:%d/%m/%Y}",
+                        date=row.expires_on.isoformat(),
                     )
         row.reminded_on = today
         row.save()

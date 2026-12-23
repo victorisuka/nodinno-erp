@@ -309,6 +309,17 @@ prix et quantité restante jamais négatifs.
 | `inventory_stockcountline` | Article compté : attendu, trouvé, remarque, coût à la validation | → stockcount, → stockitem, → core_user |
 | `inventory_pendingsettlement` | Vente qui attend la fin d'un inventaire, une par source | → establishment |
 
+## Approbations (CORE)
+
+| Table | Contenu | Liens |
+|---|---|---|
+| `core_approvalpolicy` | Circuit d'un type de pièce, pour l'organisation ou un établissement ; devise | → establishment |
+| `core_approvalpolicystep` | Étape : montant maximal (vide : au-delà), position, rôle | → approvalpolicy, → role |
+| `core_approval` | Demande sur une version de pièce ; une seule en attente par pièce ; montant et auteurs figés | → establishment |
+| `core_approvalstep` | Étape copiée du circuit : sollicitée le, rappelée le | → approval, → role |
+| `core_approvaldecision` | Réponse, au nom de qui ; ni modifiable ni supprimable (déclencheur) | → approval, → approvalstep |
+| `core_approvaldelegation` | Pouvoir prêté pour une période | → membership (deux fois) |
+
 ## Achats (`apps/purchasing`)
 
 | Table | Contenu | Liens |

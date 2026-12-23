@@ -1841,3 +1841,58 @@ test('le prix convenu se compare à l’unité de stock', async () => {
   await vi.waitFor(() => expect(sentTo('/prices')).toHaveLength(1))
   expect(JSON.parse(String(sentTo('/prices')[0][1]?.body))).toEqual({ price: '38.5', currency: 'USD', from_quantity: '0', starts_on: '2026-12-23', ends_on: null, everywhere: false })
 })
+
+const request = {
+  id: 'd1', kind: 'purchase_order', label: 'approvals.kinds.purchase_order', route: '', object_id: 'o1', object_version: 2, reference: 'BC-7', title: 'Bralima', amount: '1200.0000', currency: 'USD',
+  establishment_name: 'Hôtel', requested_by_name: 'Awa T', created_at: '2026-12-22T10:00:00Z', closed_at: null, status: 'en_attente', late: true, can_decide: true, behalf_name: 'Léa D',
+  steps: [{ position: 1, role_name: 'Contrôle', asked_at: '2026-12-22T10:00:00Z', late: true }, { position: 2, role_name: 'Direction', asked_at: null, late: false }], decisions: [],
+}
+
+test('un refus demande un motif, une délégation se voit avant de répondre', async () => {
+  pointOfSale('/a-approuver', [], {
+    'GET /api/v1/approvals?view=todo': [200, [request]],
+    'GET /api/v1/approval-delegations': [200, { today: '2026-12-23', candidates: [], delegations: [] }],
+    'POST /api/v1/approvals/d1/decide': [200, request],
+  })
+  expect(await screen.findByText('Commande BC-7')).toBeTruthy()
+  expect(screen.getByText('version 2')).toBeTruthy()
+  expect(screen.getByText('En retard')).toBeTruthy()
+  expect(screen.getByText('Vous répondrez avec le pouvoir délégué par Léa D.')).toBeTruthy()
+  expect(screen.getByText(/Étape 2, Direction/).textContent).toMatch(/après l’étape précédente/)
+  fireEvent.click(screen.getByRole('button', { name: 'Refuser : Commande BC-7' }))
+  expect(screen.getByLabelText<HTMLInputElement>('Motif').required).toBe(true)
+  fireEvent.change(screen.getByLabelText('Motif'), { target: { value: 'Trop cher' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmer le refus' }))
+  await vi.waitFor(() => expect(sentTo('/decide')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/decide')[0][1]?.body))).toEqual({ outcome: 'refuse', comment: 'Trop cher' })
+})
+
+test('un circuit se règle par tranches et signale un plafond trop bas', async () => {
+  const circuit = (id: string | null, name: string) => ({ establishment_id: id, establishment_name: name, currency: 'USD', editable: true, version: 0, tiers: [] })
+  const kind = {
+    kind: 'purchase_order', label: 'approvals.kinds.purchase_order', circuits: [circuit(null, ''), circuit('e1', 'Hôtel')],
+    roles: [{ id: 'r1', name: 'Direction', limit: '500.0000' }, { id: 'r2', name: 'Groupe', limit: null }],
+  }
+  pointOfSale('/circuits-approbation', [], {
+    'GET /api/v1/approval-policies': [200, [kind]],
+    'PUT /api/v1/approval-policies/purchase_order': [200, [kind]],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Régler le circuit : Toute l’organisation' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter une tranche' }))
+  const first = within(screen.getByRole('group', { name: 'Tranche 1' }))
+  fireEvent.change(first.getByLabelText('Jusqu’à (USD, compris)'), { target: { value: '1 000,5' } })
+  fireEvent.change(first.getByLabelText('Étape 1'), { target: { value: 'r1' } })
+  expect(first.getByText(/Le plafond du rôle « Direction »/)).toBeTruthy()
+  fireEvent.change(first.getByLabelText('Jusqu’à (USD, compris)'), { target: { value: '500' } })
+  expect(first.queryByText(/Le plafond du rôle/)).toBeNull()
+  const last = within(screen.getByRole('group', { name: 'Au-delà' }))
+  fireEvent.change(last.getByLabelText('Étape 1'), { target: { value: 'r1' } })
+  fireEvent.click(last.getByRole('button', { name: 'Ajouter une étape' }))
+  fireEvent.change(last.getByLabelText('Étape 2'), { target: { value: 'r2' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le circuit' }))
+  const sent = () => vi.mocked(fetch).mock.calls.filter(([, init]) => init?.method === 'PUT')
+  await vi.waitFor(() => expect(sent()).toHaveLength(1))
+  expect(JSON.parse(String(sent()[0][1]?.body))).toEqual({
+    establishment_id: null, version: 0, tiers: [{ up_to: '500', steps: ['r1'] }, { up_to: null, steps: ['r1', 'r2'] }],
+  })
+})

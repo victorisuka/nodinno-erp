@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import admin_views as admin
+from . import approval_views as accords
 from . import audit_views as journal
 from . import auth_views as auth
 from . import establishment_views as places
@@ -151,6 +152,26 @@ urlpatterns = [
         "establishments/<uuid:pk>/sequences",
         config.SequencesView.as_view(),
         name="establishment-sequences",
+    ),
+    path("approvals", accords.ApprovalInboxView.as_view(), name="approval-list"),
+    path(
+        "approvals/<uuid:pk>/decide", accords.ApprovalDecideView.as_view(), name="approval-decide"
+    ),
+    path("approval-policies", accords.ApprovalPolicyListView.as_view(), name="approval-policies"),
+    path(
+        "approval-policies/<slug:kind>",
+        accords.ApprovalPolicyView.as_view(),
+        name="approval-policy",
+    ),
+    path(
+        "approval-delegations",
+        accords.ApprovalDelegationListView.as_view(),
+        name="approval-delegations",
+    ),
+    path(
+        "approval-delegations/<uuid:pk>/revoke",
+        accords.ApprovalDelegationRevokeView.as_view(),
+        name="approval-delegation-revoke",
     ),
     path("audit-logs", journal.AuditListView.as_view(), name="audit-list"),
     path("audit-logs/exports", journal.AuditExportView.as_view(), name="audit-export"),

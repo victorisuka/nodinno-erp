@@ -243,6 +243,10 @@
       "suppliers": "Fournisseurs",
       "items": "Articles et prix",
       "config": "Réglages des achats"
+    },
+    "approvals": {
+      "inbox": "À approuver",
+      "circuits": "Circuits d’approbation"
     }
   },
   "context": {
@@ -387,7 +391,8 @@
     "posReservationReminder": "Point de vente : rappel d'une réservation de table (heures avant, 0 : aucun)",
     "posOfflineCash": "Point de vente : encaisser en espèces sans connexion (à confirmer avec votre comptable)",
     "posOfflineMaxHours": "Point de vente : durée maximale de travail sans connexion (heures)",
-    "inventoryAllowNegative": "Stock : autoriser une quantité négative"
+    "inventoryAllowNegative": "Stock : autoriser une quantité négative",
+    "approvalReminder": "Délai avant de rappeler une approbation sans réponse (heures)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -425,7 +430,17 @@
       "stock.missing": "{{item}} : il n’y en a plus en stock.",
       "stock.count_ready": "Inventaire n° {{number}} ({{warehouse}}) : le comptage est fini, à valider.",
       "supplier.bank_pending": "{{name}} : de nouvelles coordonnées bancaires attendent votre accord.",
-      "supplier.document_expiring": "{{name}} : le document « {{document}} » expire le {{date}}."
+      "supplier.document_expiring": "{{name}} : le document « {{document}} » expire le {{date}}.",
+      "approval.asked": "{{reference}} ({{title}}) attend votre accord.",
+      "approval.reminder": "Rappel : {{reference}} ({{title}}) attend toujours votre accord.",
+      "approval.approved": "{{reference}} ({{title}}) est approuvée.",
+      "approval.refused": "{{reference}} ({{title}}) est refusée.",
+      "approval.returned": "{{reference}} ({{title}}) est renvoyée : elle est à corriger.",
+      "approval.delegated": "{{name}} vous délègue son pouvoir d’approbation du {{start}} au {{end}}.",
+      "approval.blocked_role": "{{reference}} ({{title}}) : personne ne porte le rôle « {{role}} » avec le droit d’approuver. Donnez-le à quelqu’un.",
+      "approval.blocked_author": "{{reference}} ({{title}}) : la seule personne du rôle « {{role}} » a préparé la pièce. Désignez une autre personne.",
+      "approval.blocked_twice": "{{reference}} ({{title}}) : la seule personne du rôle « {{role}} » a déjà approuvé une autre étape. Désignez une autre personne.",
+      "approval.blocked_limit": "{{reference}} ({{title}}) : le plafond du rôle « {{role}} » ne couvre pas ce montant."
     }
   },
   "organisationStatus": {
@@ -741,7 +756,10 @@
     "discount": "Remise de {{value}} %",
     "open": "ouvrir la facture",
     "approve": "Approuver",
-    "refuse": "Refuser"
+    "refuse": "Refuser",
+    "kinds": {
+      "purchase_order": "Commande"
+    }
   },
   "languages": {
     "fr": "Français",
@@ -3247,5 +3265,93 @@
     "termDetail_other": "{{count}} jours",
     "thenEndOfMonth": "puis fin du mois",
     "add": "Ajouter"
+  },
+  "circuits": {
+    "inboxHelp": "Les demandes de tous vos établissements qui passent par un circuit d’approbation.",
+    "views": {
+      "todo": "À décider",
+      "pending": "Toutes en attente",
+      "closed": "Terminées"
+    },
+    "empty": {
+      "todo": "Rien n’attend votre réponse.",
+      "pending": "Aucune demande en attente.",
+      "closed": "Aucune demande terminée."
+    },
+    "statuses": {
+      "en_attente": "En attente",
+      "approuvee": "Approuvée",
+      "refusee": "Refusée",
+      "renvoyee": "Renvoyée",
+      "annulee": "Annulée"
+    },
+    "late": "En retard",
+    "version": "version {{version}}",
+    "askedBy": "demandée par {{name}} le {{date}}",
+    "step": "Étape {{position}}, {{role}}",
+    "outcomes": {
+      "approuve": "accord de {{name}} le {{date}}",
+      "refuse": "refus de {{name}} le {{date}}",
+      "renvoye": "renvoi par {{name}} le {{date}}"
+    },
+    "onBehalf": "au nom de {{name}}",
+    "notAsked": "non sollicitée",
+    "waiting": "en attente d’une réponse",
+    "next": "après l’étape précédente",
+    "approve": "Approuver",
+    "return": "Renvoyer",
+    "refuse": "Refuser",
+    "approveNamed": "Approuver : {{name}}",
+    "returnNamed": "Renvoyer : {{name}}",
+    "refuseNamed": "Refuser : {{name}}",
+    "willActFor": "Vous répondrez avec le pouvoir délégué par {{name}}.",
+    "confirm": {
+      "approuve": "Confirmer l’accord",
+      "refuse": "Confirmer le refus",
+      "renvoye": "Renvoyer pour correction"
+    },
+    "comment": "Commentaire (facultatif)",
+    "reason": "Motif",
+    "choose": "Choisir…",
+    "delegation": {
+      "title": "Délégations",
+      "add": "Déléguer mon pouvoir",
+      "help": "Pendant une absence, une autre personne répond avec votre rôle et votre plafond. Seules les personnes qui ont déjà le droit d’approuver sont proposées.",
+      "nobody": "Aucune autre personne n’a le droit d’approuver dans vos établissements : vous ne pouvez pas déléguer.",
+      "to": "À qui",
+      "from": "Du",
+      "until": "Au (compris)",
+      "reason": "Raison (facultatif)",
+      "submit": "Déléguer",
+      "row": "{{from}} délègue à {{to}}",
+      "period": "du {{start}} au {{end}}",
+      "stop": "Arrêter",
+      "stopNamed": "Arrêter la délégation à {{name}}"
+    },
+    "help": "Qui doit donner son accord, selon le montant. Un changement vaut pour les prochaines demandes seulement.",
+    "noKind": "Aucun circuit à régler dans vos établissements.",
+    "everywhere": "Toute l’organisation",
+    "edit": "Modifier",
+    "set": "Régler un circuit",
+    "editNamed": "Régler le circuit : {{name}}",
+    "useGeneral": "Reprendre celui de l’organisation",
+    "inherits": "Utilise le circuit de l’organisation.",
+    "none": "Aucun circuit : rien ne peut être soumis à approbation.",
+    "upTo": "Jusqu’à {{amount}}",
+    "beyond": "Au-delà",
+    "any": "Tout montant",
+    "lostRole": "rôle sans droit d’approuver",
+    "shortLimit": "Le plafond du rôle « {{role}} » ({{limit}}) ne couvre pas toute cette tranche : au-dessus, personne ne pourra donner le dernier accord. Relevez-le dans Rôles.",
+    "noRole": "Aucun rôle n’a le droit d’approuver : donnez-le d’abord dans Rôles.",
+    "tier": "Tranche {{number}}",
+    "upToField": "Jusqu’à ({{currency}}, compris)",
+    "stepField": "Étape {{position}}",
+    "unlimited": "sans plafond",
+    "limit": "plafond {{limit}}",
+    "removeStep": "Retirer l’étape {{position}}",
+    "addStep": "Ajouter une étape",
+    "removeTier": "Retirer la tranche",
+    "addTier": "Ajouter une tranche",
+    "save": "Enregistrer le circuit"
   }
 }

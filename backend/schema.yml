@@ -3,6 +3,221 @@ info:
   title: Nodinno ERP API
   version: 1.0.0
 paths:
+  /api/v1/approval-delegations:
+    get:
+      operationId: approval_delegations_retrieve
+      description: 'Les droits dépendent du type de pièce : l''adhésion ouvre la route,
+        le service filtre.'
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - approval-delegations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delegations'
+          description: ''
+    post:
+      operationId: approval_delegations_create
+      description: 'Les droits dépendent du type de pièce : l''adhésion ouvre la route,
+        le service filtre.'
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - approval-delegations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DelegationInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DelegationInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DelegationInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delegations'
+          description: ''
+  /api/v1/approval-delegations/{id}/revoke:
+    post:
+      operationId: approval_delegations_revoke_create
+      description: 'Les droits dépendent du type de pièce : l''adhésion ouvre la route,
+        le service filtre.'
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - approval-delegations
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/approval-policies:
+    get:
+      operationId: approval_policies_list
+      description: Circuits des types de pièces que la personne règle quelque part.
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - approval-policies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CircuitKind'
+          description: ''
+  /api/v1/approval-policies/{kind}:
+    put:
+      operationId: approval_policies_update
+      description: 'Les droits dépendent du type de pièce : l''adhésion ouvre la route,
+        le service filtre.'
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - approval-policies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CircuitInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CircuitInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CircuitInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CircuitKind'
+          description: ''
+  /api/v1/approvals:
+    get:
+      operationId: approvals_inbox
+      description: À décider par moi, en attente, ou les 100 dernières closes.
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: view
+        schema:
+          type: string
+          enum:
+          - closed
+          - pending
+          - todo
+        description: todo par défaut
+      tags:
+      - approvals
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ApprovalItem'
+          description: ''
+  /api/v1/approvals/{id}/decide:
+    post:
+      operationId: approvals_decide_create
+      description: 'Les droits dépendent du type de pièce : l''adhésion ouvre la route,
+        le service filtre.'
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - approvals
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalAnswerInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApprovalAnswerInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApprovalAnswerInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalItem'
+          description: ''
   /api/v1/audit-logs:
     get:
       operationId: audit_logs_list
@@ -20796,12 +21011,133 @@ components:
       - kind
       - object_id
       - value
+    ApprovalAnswerInput:
+      type: object
+      properties:
+        outcome:
+          $ref: '#/components/schemas/OutcomeEnum'
+        comment:
+          type: string
+          default: ''
+          maxLength: 500
+      required:
+      - outcome
+    ApprovalCircuitStatusEnum:
+      enum:
+      - en_attente
+      - approuvee
+      - refusee
+      - renvoyee
+      - annulee
+      type: string
+      description: |-
+        * `en_attente` - Pending
+        * `approuvee` - Approved
+        * `refusee` - Refused
+        * `renvoyee` - Returned
+        * `annulee` - Cancelled
+    ApprovalDecision:
+      type: object
+      properties:
+        position:
+          type: integer
+        outcome:
+          $ref: '#/components/schemas/OutcomeEnum'
+        user_name:
+          type: string
+        behalf_name:
+          type: string
+        comment:
+          type: string
+        decided_at:
+          type: string
+          format: date-time
+      required:
+      - behalf_name
+      - comment
+      - decided_at
+      - outcome
+      - position
+      - user_name
     ApprovalInput:
       type: object
       properties:
         reason:
           type: string
           maxLength: 300
+    ApprovalItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        label:
+          type: string
+        route:
+          type: string
+        object_id:
+          type: string
+          format: uuid
+        object_version:
+          type: integer
+        reference:
+          type: string
+        title:
+          type: string
+        amount:
+          type: string
+        currency:
+          type: string
+        establishment_name:
+          type: string
+        requested_by_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          $ref: '#/components/schemas/ApprovalCircuitStatusEnum'
+        late:
+          type: boolean
+        can_decide:
+          type: boolean
+        behalf_name:
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApprovalStep'
+        decisions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApprovalDecision'
+      required:
+      - amount
+      - behalf_name
+      - can_decide
+      - closed_at
+      - created_at
+      - currency
+      - decisions
+      - establishment_name
+      - id
+      - kind
+      - label
+      - late
+      - object_id
+      - object_version
+      - reference
+      - requested_by_name
+      - route
+      - status
+      - steps
+      - title
     ApprovalStatusEnum:
       enum:
       - en_attente
@@ -20812,6 +21148,24 @@ components:
         * `en_attente` - Pending
         * `approuvee` - Approved
         * `refusee` - Refused
+    ApprovalStep:
+      type: object
+      properties:
+        position:
+          type: integer
+        role_name:
+          type: string
+        asked_at:
+          type: string
+          format: date-time
+          nullable: true
+        late:
+          type: boolean
+      required:
+      - asked_at
+      - late
+      - position
+      - role_name
     ApproveInput:
       type: object
       properties:
@@ -22851,6 +23205,115 @@ components:
         reason:
           type: string
           maxLength: 200
+    Circuit:
+      type: object
+      properties:
+        establishment_id:
+          type: string
+          format: uuid
+          nullable: true
+        establishment_name:
+          type: string
+        currency:
+          type: string
+        editable:
+          type: boolean
+        version:
+          type: integer
+        tiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/CircuitTier'
+      required:
+      - currency
+      - editable
+      - establishment_id
+      - establishment_name
+      - tiers
+      - version
+    CircuitInput:
+      type: object
+      properties:
+        establishment_id:
+          type: string
+          format: uuid
+          nullable: true
+        version:
+          type: integer
+          minimum: 0
+        tiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/CircuitTierInput'
+      required:
+      - establishment_id
+      - tiers
+      - version
+    CircuitKind:
+      type: object
+      properties:
+        kind:
+          type: string
+        label:
+          type: string
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/CircuitRole'
+        circuits:
+          type: array
+          items:
+            $ref: '#/components/schemas/Circuit'
+      required:
+      - circuits
+      - kind
+      - label
+      - roles
+    CircuitRole:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        limit:
+          type: string
+          nullable: true
+      required:
+      - id
+      - limit
+      - name
+    CircuitTier:
+      type: object
+      properties:
+        up_to:
+          type: string
+          nullable: true
+        steps:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - steps
+      - up_to
+    CircuitTierInput:
+      type: object
+      properties:
+        up_to:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        steps:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - steps
+      - up_to
     CleanlinessInput:
       type: object
       properties:
@@ -24127,6 +24590,83 @@ components:
         note:
           type: string
           maxLength: 300
+    Delegate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    Delegation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        delegator_name:
+          type: string
+        delegate_name:
+          type: string
+        mine:
+          type: boolean
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        reason:
+          type: string
+      required:
+      - delegate_name
+      - delegator_name
+      - ends_on
+      - id
+      - mine
+      - reason
+      - starts_on
+    DelegationInput:
+      type: object
+      properties:
+        delegate_id:
+          type: string
+          format: uuid
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        reason:
+          type: string
+          default: ''
+          maxLength: 200
+      required:
+      - delegate_id
+      - ends_on
+      - starts_on
+    Delegations:
+      type: object
+      properties:
+        today:
+          type: string
+          format: date
+        delegations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Delegation'
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/Delegate'
+      required:
+      - candidates
+      - delegations
+      - today
     Delivery:
       type: object
       properties:
@@ -27726,6 +28266,16 @@ components:
         * `active` - Active
         * `suspendue` - Suspended
         * `resiliee` - Terminated
+    OutcomeEnum:
+      enum:
+      - approuve
+      - refuse
+      - renvoye
+      type: string
+      description: |-
+        * `approuve` - Approved
+        * `refuse` - Refused
+        * `renvoye` - Returned
     Outlet:
       type: object
       properties:

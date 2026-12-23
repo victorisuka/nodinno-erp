@@ -708,3 +708,177 @@ class EventDelivery(TenantModel):
 
     def __str__(self):
         return f"{self.reader} {self.event_id}"
+
+
+class ApprovalPolicy(TenantModel):
+    """Circuit d'approbation d'un type de pièce : étapes par tranche de montant (Achats, 6.1).
+
+    Sans établissement, il vaut pour toute l'organisation ; celui d'un établissement passe avant.
+    """
+
+    kind = models.CharField(max_length=40)
+    establishment = models.ForeignKey(
+        Establishment, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Devise des tranches : un montant dans une autre devise ne s'y compare pas.
+    currency = models.CharField(max_length=3)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            _org_id_unique("approval_policy"),
+            models.UniqueConstraint(
+                fields=["organisation", "kind", "establishment"],
+                nulls_distinct=False,
+                name="approval_policy_place",
+            ),
+        ]
+
+    def __str__(self):
+        return self.kind
+
+
+class ApprovalPolicyStep(TenantModel):
+    """Un accord demandé à un rôle, jusqu'au montant `up_to` compris (vide : au-delà de tout)."""
+
+    policy = models.ForeignKey(ApprovalPolicy, on_delete=models.CASCADE, related_name="steps")
+    up_to = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    position = models.PositiveSmallIntegerField()
+    role = models.ForeignKey(Role, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["policy", "up_to", "position"],
+                nulls_distinct=False,
+                name="approval_policy_step_position",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(up_to=None) | models.Q(up_to__gt=0),
+                name="approval_policy_step_amount",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.up_to} {self.position}"
+
+
+class Approval(TenantModel):
+    """Demande d'accord sur une version d'une pièce ; le CORE ignore la table de la pièce."""
+
+    class Status(models.TextChoices):
+        PENDING = "en_attente"
+        APPROVED = "approuvee"
+        REFUSED = "refusee"
+        RETURNED = "renvoyee"
+        CANCELLED = "annulee"
+
+    kind = models.CharField(max_length=40)
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    object_id = models.UUIDField()
+    object_version = models.PositiveIntegerField(default=1)
+    reference = models.CharField(max_length=60)
+    title = models.CharField(max_length=200, blank=True)
+    amount = models.DecimalField(max_digits=18, decimal_places=4)
+    currency = models.CharField(max_length=3)
+    requested_by = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
+    # Qui a créé ou modifié cette version : aucune de ces personnes ne peut l'approuver.
+    authors = models.JSONField(default=list)
+    status = models.CharField(max_length=20, choices=Status, default=Status.PENDING)
+    closed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            _org_id_unique("approval"),
+            models.UniqueConstraint(
+                fields=["organisation", "kind", "object_id"],
+                condition=models.Q(status="en_attente"),
+                name="approval_one_pending",
+            ),
+            models.CheckConstraint(condition=models.Q(amount__gte=0), name="approval_amount"),
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "status", "-created_at"], name="approval_status")
+        ]
+
+    def __str__(self):
+        return self.reference
+
+
+class ApprovalStep(TenantModel):
+    """Étape copiée du circuit à la soumission : un réglage changé ensuite n'y touche pas."""
+
+    approval = models.ForeignKey(Approval, on_delete=models.PROTECT, related_name="steps")
+    position = models.PositiveSmallIntegerField()
+    role = models.ForeignKey(Role, on_delete=models.PROTECT, related_name="+")
+    role_name = models.CharField(max_length=150)
+    # Vide tant que l'étape précédente n'a pas donné son accord.
+    asked_at = models.DateTimeField(null=True, blank=True)
+    reminded_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            _org_id_unique("approval_step"),
+            models.UniqueConstraint(fields=["approval", "position"], name="approval_step_position"),
+        ]
+
+    def __str__(self):
+        return f"{self.position} {self.role_name}"
+
+
+class ApprovalDecision(TenantModel):
+    """Réponse d'une personne à une étape ; ni modifiée ni supprimée, même en base."""
+
+    class Outcome(models.TextChoices):
+        APPROVED = "approuve"
+        REFUSED = "refuse"
+        RETURNED = "renvoye"
+
+    approval = models.ForeignKey(Approval, on_delete=models.PROTECT, related_name="decisions")
+    step = models.ForeignKey(ApprovalStep, on_delete=models.PROTECT, related_name="+")
+    outcome = models.CharField(max_length=20, choices=Outcome)
+    user = models.ForeignKey("core.User", on_delete=models.PROTECT, related_name="+")
+    # Personne dont le pouvoir a servi, si elle l'avait délégué.
+    on_behalf_of = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    amount = models.DecimalField(max_digits=18, decimal_places=4)
+    object_version = models.PositiveIntegerField()
+    comment = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["step"], name="approval_decision_step"),
+            models.UniqueConstraint(fields=["approval", "user"], name="approval_decision_user"),
+        ]
+
+    def __str__(self):
+        return self.outcome
+
+
+class ApprovalDelegation(TenantModel):
+    """Pouvoir d'approuver prêté pour une période, dernier jour compris (EF-TRA-51)."""
+
+    delegator = models.ForeignKey(Membership, on_delete=models.PROTECT, related_name="+")
+    delegate = models.ForeignKey(Membership, on_delete=models.PROTECT, related_name="+")
+    starts_on = models.DateField()
+    ends_on = models.DateField()
+    reason = models.CharField(max_length=200, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(ends_on__gte=models.F("starts_on")),
+                name="approval_delegation_period",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(delegate=models.F("delegator")),
+                name="approval_delegation_other",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.starts_on} {self.ends_on}"

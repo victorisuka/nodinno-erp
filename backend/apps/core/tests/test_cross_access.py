@@ -11,8 +11,15 @@ from django.utils import timezone
 
 from apps.core.catalogue import MODULES, PERMISSIONS
 from apps.core.context import current, tenant_context
-from apps.core.models import AuditLog, Membership, Organisation, SupportAccess, User
-from apps.core.services import modules
+from apps.core.models import (
+    ApprovalDelegation,
+    AuditLog,
+    Membership,
+    Organisation,
+    SupportAccess,
+    User,
+)
+from apps.core.services import accounts, modules
 from apps.core.tenant import TenantAPIView
 
 
@@ -115,6 +122,45 @@ def _stock(kind):
                 warehouse_id=place.pk,
                 lines=[{"item_id": item.pk, "quantity": 2, "unit_price": 1}],
                 **here,
+            )
+            return [row.pk]
+
+    return build
+
+
+def _agreement(kind):
+    """Argument d'une route des approbations : une demande ou une délégation."""
+
+    def build(tenant):
+        from apps.core.services import approvals, rights
+
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            if kind == "approval":
+                approvals.set_policy(
+                    "purchase_order",
+                    None,
+                    [{"up_to": None, "steps": [tenant.role.pk]}],
+                    version=0,
+                    actor=rights.for_membership(tenant.membership.pk),
+                )
+                made = approvals.submit(
+                    "purchase_order",
+                    establishment_id=tenant.establishment.pk,
+                    object_id=uuid4(),
+                    reference="X",
+                    amount=1,
+                    currency="USD",
+                    authors=[],
+                )
+                return [made.pk]
+            other, _ = accounts.create_local_account(
+                username="delegue", first_name="D", last_name="D"
+            )
+            row = ApprovalDelegation.objects.create(
+                delegator=tenant.membership,
+                delegate=other,
+                starts_on=date(2030, 1, 1),
+                ends_on=date(2030, 1, 1),
             )
             return [row.pk]
 
@@ -1222,6 +1268,15 @@ CLIENT_ROUTES = {
     "user-sessions-revoke": ("membership", {"post": {}}),
     "user-assignments": ("membership", {"get": None, "post": ASSIGNMENT_BODY}),
     "assignment-detail": ("assignment", {"delete": {}}),
+    "approval-list": (None, {"get": None}),
+    "approval-decide": (_agreement("approval"), {"post": {"outcome": "approuve"}}),
+    "approval-policies": (None, {"get": None}),
+    "approval-policy": (
+        lambda tenant: ["inconnu"],
+        {"put": {"establishment_id": None, "version": 0, "tiers": []}},
+    ),
+    "approval-delegations": (None, {"get": None, "post": None}),
+    "approval-delegation-revoke": (_agreement("delegation"), {"post": {}}),
     "role-list": (None, {"get": None, "post": None}),
     "role-assignable": (None, {"get": None}),
     "role-detail": ("role", {"get": None, "patch": ROLE_BODY}),

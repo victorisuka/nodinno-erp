@@ -71,6 +71,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0058](decisions/0058-rapports-de-stock.md) | Stock : rapports | Lus dans les mouvements ; le coût moyen noté sur chacun garde aux jours passés leur valeur d'alors |
 | [0059](decisions/0059-achats-specifications.md) | Achats : spécifications | Document du porteur repris ; adaptations D1 à D9 et ordre des lots validés |
 | [0060](decisions/0060-fournisseurs-et-prix.md) | Achats : fournisseurs et prix | Fiche de l'organisation, ouverte par établissement ; compte bancaire validé par une autre personne ; prix datés sans chevauchement ; import simulé d'abord |
+| [0061](decisions/0061-approbations-communes.md) | Approbations communes | Circuits du CORE par montant et par rôle ; jamais l'auteur ; déléguer prête un rôle et un plafond, pas la permission |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

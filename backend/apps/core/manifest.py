@@ -78,6 +78,24 @@ class SequenceType:
 
 
 @dataclass(frozen=True)
+class ApprovalKind:
+    """Type de pièce soumis à un circuit d'approbation du CORE (services/approvals.py).
+
+    `permission` donne le droit d'approuver et son plafond ; `manage` celui de régler le circuit.
+    `route` est l'écran de la pièce, suivi de son identifiant (vide : pas de lien). `decided`
+    reçoit la demande une fois close, dans la même transaction.
+    """
+
+    code: str
+    module: str
+    label: str
+    permission: str
+    manage: str
+    route: str = ""
+    decided: Callable | None = field(default=None, compare=False)
+
+
+@dataclass(frozen=True)
 class Manifest:
     code: str
     name: str
@@ -94,6 +112,7 @@ class Manifest:
     menus: tuple = ()
     settings: tuple = ()
     sequences: tuple = ()
+    approvals: tuple = ()
     # Lecteurs d'événements métier : Subscription(événement, lecteur, fonction).
     subscriptions: tuple = ()
     # Prépare les données par défaut d'un établissement ; doit pouvoir être rejoué.

@@ -54,3 +54,19 @@ def redispatch_pending() -> int:
         # Et les événements métier dont la livraison est due (rejeu jusqu'à accusé).
         deliver_events.delay(organisation_id=str(organisation_id))
     return len(organisation_ids)
+
+
+# Tâche plateforme : rappelle les approbations sans réponse, organisation par organisation.
+@shared_task
+def remind_approvals() -> int:
+    from .context import platform_context, tenant_context
+    from .models import Organisation
+    from .services import approvals
+
+    with platform_context(None):
+        organisation_ids = list(Organisation.objects.values_list("id", flat=True))
+    count = 0
+    for organisation_id in organisation_ids:
+        with tenant_context(organisation_id=organisation_id):
+            count += approvals.remind()
+    return count

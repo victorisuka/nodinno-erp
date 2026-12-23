@@ -15,7 +15,7 @@ from ..models import (
     RoleAssignment,
     RoleAssignmentEstablishment,
 )
-from . import audit, modules, rights, sequences
+from . import approvals, audit, modules, rights, sequences
 from .legal_entities import VersionConflict
 
 Status = Establishment.Status
@@ -263,6 +263,7 @@ def delete(establishment_id) -> None:
             if manifest and manifest.discard:
                 manifest.discard(establishment.pk)
         rows.delete()
+        approvals.discard(establishment.pk)
         establishment.delete()
         rights.invalidate()
 

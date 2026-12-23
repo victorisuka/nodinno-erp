@@ -14,6 +14,7 @@ from .. import catalogue
 from ..context import current
 from ..errors_identity import Refused
 from ..models import (
+    ApprovalPolicyStep,
     Establishment,
     Membership,
     Organisation,
@@ -234,6 +235,11 @@ def archive_role(role_id, *, actor) -> None:
         role = _editable(role_id, actor)
         if RoleAssignment.objects.filter(role=role, revoked_at=None).exists():  # RG-ROL-04
             raise Refused("Retirez d'abord ce rôle aux personnes qui l'ont.")
+        if ApprovalPolicyStep.objects.filter(role=role).exists():
+            raise Refused(
+                "Ce rôle donne un accord dans un circuit d'approbation : retirez-l'en d'abord.",
+                code="ROLE_DANS_CIRCUIT",
+            )
         before = {"status": role.status}
         role.status = Role.Status.ARCHIVED
         role.save()
