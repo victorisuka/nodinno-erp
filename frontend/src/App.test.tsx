@@ -2683,6 +2683,55 @@ test('la balance montre le brouillard à part', async () => {
   expect(screen.queryByRole('button', { name: 'Télécharger' })).toBeNull()
 })
 
+// États financiers et clôture informatique (lot C-L6).
+
+const figureRow = { code: 'BS', label: 'Banques', kind: 'poste', gross: '1300.00', depreciation: '0.00', amount: '1300.00', previous: null, accounts: [{ account_id: 'a1', number: '521', label: 'Banque', amount: '1300.00' }] }
+const financials = {
+  currency: 'USD', start: '2026-01-01', end: '2026-03-10', final: false, table_number: 2, drafts: 1, problems: [],
+  assets: [figureRow, { ...figureRow, code: 'BB', label: 'Stocks', gross: '0.00', amount: '0.00', accounts: [] }], liabilities: [], income: [],
+}
+const FINANCIALS = 'GET /api/v1/accounting/reports/statements?start=2026-01-01&end=2026-03-10 @e1'
+
+test('un poste du bilan s’ouvre sur ses comptes', async () => {
+  pointOfSale('/etats-financiers', ['accounting_report.view'], { ...writing, [FINANCIALS]: [200, financials] })
+  expect(await screen.findByText('Provisoire')).toBeTruthy()
+  expect(screen.getByText('1 écriture en brouillard n’est pas comptée.')).toBeTruthy()
+  expect(screen.queryByText('BB Stocks')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'BS Banques' }))
+  expect(screen.getByRole('link', { name: '521' }).getAttribute('href')).toBe('/grand-livre/a1?start=2026-01-01&end=2026-03-10')
+  fireEvent.click(screen.getByRole('button', { name: 'Afficher les postes vides' }))
+  expect(screen.getByText('BB Stocks')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Télécharger les états en PDF' })).toBeNull()
+})
+
+test('qui prépare la table de correspondance ne la publie pas', async () => {
+  const draft = { id: 't1', number: 1, status: 'brouillon', source: 'proposition', items: [], prepared_by: 'Ada', prepared_by_me: true, published_at: null, published_by: '', uncovered: ['21'], version: 1 }
+  pointOfSale('/etats-financiers?view=table', ['accounting_report.view', 'posting_rule.edit', 'posting_rule.publish'], {
+    ...writing, 'GET /api/v1/accounting/statement-tables @e1': [200, { published: null, draft }],
+  })
+  expect(await screen.findByText('Une autre personne doit la publier.')).toBeTruthy()
+  expect(screen.getByText('Comptes sans poste')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Publier' })).toBeNull()
+})
+
+test('clôturer définitivement demande de taper la période', async () => {
+  const pending = { id: 's1', through: '01/2026', through_id: 'p1', status: 'demandee', requested_at: '2026-02-04T10:00:00Z', requested_by: 'Ada', requested_by_me: false, sealed_at: null, sealed_by: '', hash: '', entries: 0, books: [], version: 1 }
+  const situation = { deadline: { period: '01/2026', due_on: '2026-06-30', soon: true, late: false }, pending, seals: [] }
+  pointOfSale('/exercices', ['period.view', 'period.seal'], {
+    'GET /api/v1/accounting/ledger @e1': [200, inService],
+    'GET /api/v1/accounting/fiscal-years @e1': [200, [{ ...bookYear, periods: [{ ...bookPeriod, status: 'fermee' }] }]],
+    'GET /api/v1/accounting/seals @e1': [200, situation],
+    'POST /api/v1/accounting/seals/s1/confirm @e1': [200, { ...situation, pending: null }],
+  })
+  const confirm = await screen.findByRole('button', { name: 'Clôturer définitivement' }) as HTMLButtonElement
+  expect(confirm.disabled).toBe(true)
+  fireEvent.change(screen.getByLabelText('Tapez 01/2026 pour confirmer'), { target: { value: '01/2026' } })
+  expect(confirm.disabled).toBe(false)
+  fireEvent.click(confirm)
+  await waitFor(() => expect(sentTo('/seals/s1/confirm').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/seals/s1/confirm')[0][1]?.body))).toEqual({ version: 1 })
+})
+
 // Lettrage, balance âgée et reprise des soldes (lot C-L4).
 
 const openLine = {

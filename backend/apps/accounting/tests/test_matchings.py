@@ -3,6 +3,7 @@
 import datetime
 import uuid
 from decimal import Decimal
+from types import SimpleNamespace
 
 import pytest
 from django.db import DatabaseError, connection, transaction
@@ -32,7 +33,7 @@ from apps.accounting.services.integration import Party
 from apps.core.services import parameters, sequences
 from apps.socle.services import customers, invoices, payments
 
-from .conftest import load
+from .conftest import load, sealed
 from .test_documents import alpha, balances, bare, books, deliver, method, passer, pay, sale
 from .test_documents import publish_all as publish
 from .test_entries import colleague, with_mfa
@@ -395,8 +396,10 @@ def test_a_sealed_month_keeps_its_matchings(books, alpha, client_x):
     written(books, alpha, ("411", 100, 0, client_x), ("411", 0, 100, client_x))
     group = matchings.match(books.pk, [r.pk for r in lines_of(client_x)])
     day = periods.today()
+    paul = colleague(alpha, "chef_comptable")
+    seal = sealed(books, alpha.user, SimpleNamespace(pk=paul.user_id))
     Period.objects.filter(kind="mois", starts_on__lte=day, ends_on__gte=day).update(
-        status="cloturee", closed_at=timezone.now()
+        status="cloturee", closed_at=timezone.now(), seal=seal
     )
     refused("PERIODE_SCELLEE", matchings.undo, books.pk, group.pk, reason="x")
 

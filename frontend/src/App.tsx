@@ -75,6 +75,7 @@ import { SyncPage } from '@/features/pos/offline/SyncPage'
 import { AccountsPage } from '@/features/accounting/AccountsPage'
 import { AgingPage } from '@/features/accounting/AgingPage'
 import { AccountLedgerPage, BalancePage } from '@/features/accounting/BalancePage'
+import { FinancialStatementsPage } from '@/features/accounting/FinancialStatementsPage'
 import { ExpenseDetailPage, NewExpensePage } from '@/features/accounting/ExpensePage'
 import { ExpensesPage } from '@/features/accounting/ExpensesPage'
 import { SettlementPage } from '@/features/accounting/SettlementPage'
@@ -247,6 +248,7 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/ecritures/nouvelle', NewEntryPage],
   ['/ecritures/:id', EntryDetailPage],
   ['/balance', BalancePage],
+  ['/etats-financiers', FinancialStatementsPage],
   ['/grand-livre/:id', AccountLedgerPage],
   ['/balance-agee', AgingPage],
   ['/lettrage', MatchingPage],

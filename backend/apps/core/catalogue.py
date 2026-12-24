@@ -521,8 +521,9 @@ _ACCOUNTANT = [
 # 41 : écritures, tiers et états comptables (Comptable ; validation, correction et export par le
 # Chef comptable ; lecture et export pour l'Expert-comptable externe) ;
 # 44 : factures de frais et règlements (Comptable ; accord et approbation par le Directeur et le
-# Chef comptable, dans leur plafond).
-TEMPLATE_VERSION = 44
+# Chef comptable, dans leur plafond) ;
+# 45 : clôture informatique (Chef comptable).
+TEMPLATE_VERSION = 45
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -572,6 +573,7 @@ TEMPLATES = {
             "journal.manage",
             "period.close",
             "period.reopen",
+            "period.seal",
             "journal_entry.validate",
             "journal_entry.correct",
             "posting_rule.publish",

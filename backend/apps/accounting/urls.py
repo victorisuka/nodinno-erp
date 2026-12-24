@@ -1,6 +1,14 @@
 from django.urls import path
 
-from . import document_views, entry_views, matching_views, payable_views, report_views, views
+from . import (
+    document_views,
+    entry_views,
+    matching_views,
+    payable_views,
+    report_views,
+    statement_views,
+    views,
+)
 
 urlpatterns = [
     path("ledger", views.LedgerView.as_view(), name="accounting-ledger"),
@@ -267,5 +275,57 @@ urlpatterns = [
         name="accounting-account-ledger",
     ),
     path("reports/chain", report_views.ChainView.as_view(), name="accounting-chain"),
+    path(
+        "reports/statements",
+        statement_views.StatementsView.as_view(),
+        name="accounting-statements",
+    ),
+    path("exports/pdf", statement_views.BookPdfView.as_view(), name="accounting-export-pdf"),
+    path(
+        "statement-tables",
+        statement_views.StatementTableListView.as_view(),
+        name="accounting-table-list",
+    ),
+    path(
+        "statement-tables/import",
+        statement_views.StatementTableImportView.as_view(),
+        name="accounting-table-import",
+    ),
+    path(
+        "statement-tables/<uuid:pk>",
+        statement_views.StatementTableView.as_view(),
+        name="accounting-table",
+    ),
+    path(
+        "statement-tables/<uuid:pk>/publish",
+        statement_views.StatementTablePublishView.as_view(),
+        name="accounting-table-publish",
+    ),
+    path(
+        "statement-tables/<uuid:pk>/file",
+        statement_views.StatementTableFileView.as_view(),
+        name="accounting-table-file",
+    ),
+    path("seals", statement_views.SealListView.as_view(), name="accounting-seal-list"),
+    path(
+        "periods/<uuid:pk>/seal-checks",
+        statement_views.SealChecksView.as_view(),
+        name="accounting-seal-checks",
+    ),
+    path(
+        "seals/<uuid:pk>/confirm",
+        statement_views.SealConfirmView.as_view(),
+        name="accounting-seal-confirm",
+    ),
+    path(
+        "seals/<uuid:pk>/cancel",
+        statement_views.SealCancelView.as_view(),
+        name="accounting-seal-cancel",
+    ),
+    path(
+        "seals/<uuid:pk>/books/<str:kind>",
+        statement_views.SealedBookView.as_view(),
+        name="accounting-seal-book",
+    ),
     path("exports", report_views.ExportView.as_view(), name="accounting-export"),
 ]

@@ -57,3 +57,11 @@ def verify_chains() -> int:
     from .services import entries
 
     return _each_organisation(entries.verify_chains)
+
+
+@shared_task
+def remind_seals() -> int:
+    """Chaque jour : rappelle la clôture informatique trente jours avant sa date limite."""
+    from .services import seals
+
+    return _each_organisation(seals.remind)

@@ -4,7 +4,9 @@ import datetime
 from types import SimpleNamespace
 
 import pytest
+from django.utils import timezone
 
+from apps.accounting.models import BookSeal, StatementTable
 from apps.accounting.services import chart_import, ledgers, periods
 from apps.core.context import tenant_context
 from apps.core.services import modules
@@ -70,3 +72,23 @@ def euro(alpha):
     with tenant_context(organisation_id=alpha.organisation.pk):
         if not Currency.objects.filter(code="EUR").exists():
             money.add_currency(code="EUR", name="Euro")
+
+
+def sealed(ledger, author, colleague):
+    """Une clôture déjà prononcée, posée telle quelle ; le vrai parcours est testé à part."""
+    now = timezone.now()
+    table = StatementTable.objects.create(
+        ledger=ledger, number=1, source="fichier", items=[], prepared_by_id=author.pk,
+        status="publiee", published_by_id=colleague.pk, published_at=now,
+    )  # fmt: skip
+    return BookSeal.objects.create(
+        ledger=ledger,
+        through=ledger.years.first().periods.first(),
+        status="scellee",
+        requested_at=now,
+        requested_by_id=author.pk,
+        sealed_at=now,
+        sealed_by_id=colleague.pk,
+        table=table,
+        hash="0" * 64,
+    )

@@ -273,7 +273,8 @@
       "departments": "Services",
       "rules": "Règles d’imputation",
       "expenses": "Factures de frais",
-      "payments": "Règlements"
+      "payments": "Règlements",
+      "statements": "États financiers"
     }
   },
   "context": {
@@ -519,7 +520,9 @@
       "source_document.late": "{{count}} pièce(s) en anomalie depuis plus de deux jours : corrigez la cause, puis rejouez-les.",
       "expense_invoice.to_approve": "La facture de frais {{number}} de {{name}} attend votre accord.",
       "expense_invoice.approved": "La facture de frais {{number}} de {{name}} est acceptée : elle est à payer.",
-      "expense_invoice.refused": "La facture de frais {{number}} de {{name}} est refusée."
+      "expense_invoice.refused": "La facture de frais {{number}} de {{name}} est refusée.",
+      "accounting_period.sealing": "Votre accord est attendu pour clôturer définitivement jusqu’à {{period}}.",
+      "accounting_period.seal_due": "Les livres de {{period}} doivent être clôturés définitivement au plus tard le {{due_on}}."
     }
   },
   "organisationStatus": {
@@ -4361,7 +4364,13 @@
       "JOURNEE_NON_CLOTUREE": "Journées hôtelières encore à clôturer : {{detail}}.",
       "CAISSE_NON_VALIDEE": "Sessions de caisse à fermer et à valider : {{detail}}.",
       "ECART_FOLIOS": "Les charges non facturées des folios ne correspondent pas à leur compte : écart de {{detail}}.",
-      "ECART_STOCK": "La valeur du stock ne correspond pas aux comptes de la classe 3. Écart : {{detail}}."
+      "ECART_STOCK": "La valeur du stock ne correspond pas aux comptes de la classe 3. Écart : {{detail}}.",
+      "COMPTE_SANS_POSTE": "Comptes mouvementés sans poste dans la table de correspondance : {{detail}}.",
+      "BILAN_DESEQUILIBRE": "L’actif et le passif diffèrent de {{detail}} : vérifiez la table de correspondance.",
+      "TABLE_ABSENTE": "Aucune table de correspondance publiée : préparez-la dans « États financiers ».",
+      "PERIODE_NON_FERMEE": "Mois à fermer ou à recontrôler d’abord : {{detail}}.",
+      "REOUVERTURE_DEMANDEE": "Une réouverture est demandée : {{detail}}. Accordez-la ou refusez-la d’abord.",
+      "EXERCICE_PRECEDENT": "Clôturez d’abord les mois de l’exercice précédent : {{detail}}."
     },
     "classes": {
       "1": "Ressources durables",
@@ -4704,7 +4713,8 @@
         "balance-auxiliaire": "Balance par tiers",
         "balance-agee-clients": "Balance âgée des clients",
         "balance-agee-fournisseurs": "Balance âgée des fournisseurs"
-      }
+      },
+      "pdf": "Télécharger en PDF"
     },
     "chain": {
       "title": "Intégrité des écritures",
@@ -5153,6 +5163,105 @@
       "fileOnce": "Le fichier contient les coordonnées bancaires en clair. Il ne se télécharge qu’une fois.",
       "takeFile": "Télécharger le fichier",
       "fileTaken": "Téléchargé le {{date}}. Empreinte : {{hash}}"
+    },
+    "statement": {
+      "help": "Les états se calculent d’après les écritures validées et la table de correspondance publiée. Aucun montant ne s’y saisit.",
+      "views": {
+        "bilan": "Bilan",
+        "resultat": "Compte de résultat",
+        "table": "Table de correspondance"
+      },
+      "final": "Définitif",
+      "provisional": "Provisoire",
+      "balanceFacts": "Arrêté au {{end}}, en {{currency}}, table n° {{table}}.",
+      "incomeFacts": "Du {{start}} au {{end}}, en {{currency}}, table n° {{table}}.",
+      "drafts_one": "{{count}} écriture en brouillard n’est pas comptée.",
+      "drafts_other": "{{count}} écritures en brouillard ne sont pas comptées.",
+      "wholeOnly": "Le bilan se lit pour toute la société. Choisissez « Toute la société », ou ouvrez le compte de résultat de l’établissement.",
+      "assets": "Actif",
+      "liabilities": "Passif",
+      "item": "Poste",
+      "columns": {
+        "gross": "Brut",
+        "depreciation": "Amort. et dépréc.",
+        "net": "Net",
+        "amount": "Montant",
+        "previous": "Exercice précédent"
+      },
+      "showEmpty": "Afficher les postes vides",
+      "hideEmpty": "Masquer les postes vides",
+      "pdf": "Télécharger les états en PDF"
+    },
+    "table": {
+      "help": "Elle range chaque compte dans un poste. « 41D » ne prend le compte 41 que s’il est débiteur, « 41C » que s’il est créditeur ; le numéro le plus long l’emporte.",
+      "none": "Aucune table : les états ne peuvent pas encore se calculer.",
+      "prepare": "Préparer une table",
+      "proposeHelp": "La table proposée suit les postes SYSCOHADA, mais elle n’est pas officielle : faites-la contrôler par votre comptable avant de la publier.",
+      "propose": "Partir de la table proposée",
+      "replaceConfirm": "Remplacer le brouillon actuel ?",
+      "published": "Publiée",
+      "draft": "Brouillon",
+      "numbered": "Table n° {{number}}",
+      "publishedBy": "Préparée par {{author}}, publiée par {{name}} le {{date}}.",
+      "sources": {
+        "proposition": "Table proposée par Nodinno, préparée par {{name}}.",
+        "fichier": "Importée par {{name}}."
+      },
+      "waitOther": "Une autre personne doit la publier.",
+      "publish": "Publier",
+      "publishConfirm": "Publier cette table ? Elle servira à tous les nouveaux états ; les périodes déjà clôturées gardent la leur.",
+      "discard": "Supprimer le brouillon",
+      "discardConfirm": "Supprimer ce brouillon ?",
+      "uncovered": "Comptes sans poste",
+      "show": "Voir la table",
+      "hide": "Masquer la table",
+      "download": "Télécharger en CSV",
+      "columns": {
+        "statement": "État",
+        "item": "Poste",
+        "accounts": "Comptes"
+      },
+      "statements": {
+        "actif": "Actif",
+        "passif": "Passif",
+        "resultat": "Résultat"
+      },
+      "sum": "Somme de {{items}}",
+      "depreciation": "Amortissements : {{accounts}}",
+      "import": "Importer une table corrigée (CSV)",
+      "imported": "Le brouillon est enregistré.",
+      "notImported": "Rien n’a été enregistré. À corriger :"
+    },
+    "seal": {
+      "title": "Clôture définitive",
+      "help": "Elle fige les mois fermés et conserve leurs livres. Elle demande deux personnes et ne se défait jamais.",
+      "deadline": "{{period}} est à clôturer au plus tard le {{date}}.",
+      "late": "En retard",
+      "soon": "Bientôt",
+      "prepare": "Préparer une clôture",
+      "through": "Clôturer jusqu’à la fin de",
+      "ready": "Tous les contrôles sont levés.",
+      "ask": "Demander la clôture",
+      "askedBy": "{{name}} demande la clôture jusqu’à {{period}}, le {{date}}.",
+      "waitOther": "Une autre personne doit la prononcer.",
+      "withdraw": "Retirer ma demande",
+      "deny": "Refuser",
+      "warning": "Cette clôture est définitive : personne ne pourra rouvrir ces mois.",
+      "type": "Tapez {{period}} pour confirmer",
+      "confirm": "Clôturer définitivement",
+      "sealing": "Clôture en cours…",
+      "sealed": "Livres clôturés jusqu’à {{period}}",
+      "facts_zero": "Aucune écriture. Demandée par {{asked}}, prononcée par {{name}} le {{date}}.",
+      "facts_one": "{{count}} écriture. Demandée par {{asked}}, prononcée par {{name}} le {{date}}.",
+      "facts_other": "{{count}} écritures. Demandée par {{asked}}, prononcée par {{name}} le {{date}}.",
+      "hash": "Empreinte : {{hash}}",
+      "books": {
+        "journal": "Livre-journal",
+        "grand-livre": "Grand livre",
+        "balance": "Balance",
+        "etats": "États",
+        "attestation": "Attestation"
+      }
     }
   }
 }

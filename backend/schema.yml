@@ -1605,6 +1605,61 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/v1/accounting/exports/pdf:
+    get:
+      operationId: accounting_exports_pdf_retrieve
+      description: 'Un livre ou les états en PDF, marqués « provisoire » : la clôture
+        garde les définitifs.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        description: Aujourd'hui par défaut
+      - in: query
+        name: establishment
+        schema:
+          type: string
+          format: uuid
+        description: Un seul établissement ; sinon toute la société
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - balance
+          - etats
+          - grand-livre
+          - journal
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        description: Le 1er janvier par défaut
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/accounting/fiscal-years:
     get:
       operationId: accounting_fiscal_years_list
@@ -2932,6 +2987,47 @@ paths:
                 items:
                   $ref: '#/components/schemas/FiscalYear'
           description: ''
+  /api/v1/accounting/periods/{id}/seal-checks:
+    get:
+      operationId: accounting_periods_seal_checks_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LedgerCheck'
+          description: ''
   /api/v1/accounting/posting-rules:
     get:
       operationId: accounting_posting_rules_list
@@ -3516,6 +3612,274 @@ paths:
               schema:
                 $ref: '#/components/schemas/Chain'
           description: ''
+  /api/v1/accounting/reports/statements:
+    get:
+      operationId: accounting_reports_statements_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        description: Aujourd'hui par défaut
+      - in: query
+        name: establishment
+        schema:
+          type: string
+          format: uuid
+        description: Un seul établissement ; sinon toute la société
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        description: Le 1er janvier par défaut
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Statements'
+          description: ''
+  /api/v1/accounting/seals:
+    get:
+      operationId: accounting_seals_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seals'
+          description: ''
+    post:
+      operationId: accounting_seals_create
+      description: Demande la clôture des mois fermés jusqu'à celui-ci ; une autre
+        personne la prononce.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SealInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SealInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SealInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seals'
+          description: ''
+  /api/v1/accounting/seals/{id}/books/{kind}:
+    get:
+      operationId: accounting_seals_books_retrieve
+      description: Un livre conservé, tel qu'à la clôture. Il couvre toute la société.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+          enum:
+          - attestation
+          - balance
+          - etats
+          - grand-livre
+          - journal
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/accounting/seals/{id}/cancel:
+    post:
+      operationId: accounting_seals_cancel_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seals'
+          description: ''
+  /api/v1/accounting/seals/{id}/confirm:
+    post:
+      operationId: accounting_seals_confirm_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seals'
+          description: ''
   /api/v1/accounting/source-documents:
     get:
       operationId: accounting_source_documents_list
@@ -3797,6 +4161,221 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DocumentSummary'
+          description: ''
+  /api/v1/accounting/statement-tables:
+    get:
+      operationId: accounting_statement_tables_retrieve
+      description: Préparer une table la garde en brouillon ; une autre personne la
+        publie.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatementTables'
+          description: ''
+    post:
+      operationId: accounting_statement_tables_create
+      description: Nouveau brouillon, d'après la table proposée par Nodinno.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatementTables'
+          description: ''
+  /api/v1/accounting/statement-tables/{id}:
+    delete:
+      operationId: accounting_statement_tables_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: version
+        schema:
+          type: integer
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/accounting/statement-tables/{id}/file:
+    get:
+      operationId: accounting_statement_tables_file_retrieve
+      description: La table en CSV, à corriger puis à réimporter.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/accounting/statement-tables/{id}/publish:
+    post:
+      operationId: accounting_statement_tables_publish_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatementTables'
+          description: ''
+  /api/v1/accounting/statement-tables/import:
+    post:
+      operationId: accounting_statement_tables_import_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TableImportInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableImport'
           description: ''
   /api/v1/accounting/stock-families:
     get:
@@ -30979,6 +31558,74 @@ components:
       - room_type_code
       - service_request
       - task
+    BookSeal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        through:
+          type: string
+          readOnly: true
+          description: Dernier mois, « 03/2026 »
+        through_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/BookSealStatusEnum'
+        requested_at:
+          type: string
+          format: date-time
+        requested_by:
+          type: string
+          readOnly: true
+        requested_by_me:
+          type: boolean
+          readOnly: true
+        sealed_at:
+          type: string
+          format: date-time
+          nullable: true
+        sealed_by:
+          type: string
+          readOnly: true
+        hash:
+          type: string
+          maxLength: 64
+        entries:
+          type: integer
+          readOnly: true
+          description: Écritures figées
+        books:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - books
+      - entries
+      - id
+      - requested_at
+      - requested_by
+      - requested_by_me
+      - sealed_by
+      - through
+      - through_id
+    BookSealStatusEnum:
+      enum:
+      - demandee
+      - scellee
+      - abandonnee
+      type: string
+      description: |-
+        * `demandee` - Requested
+        * `scellee` - Sealed
+        * `abandonnee` - Cancelled
     BookingSourceCategoryEnum:
       enum:
       - direct
@@ -49350,6 +49997,51 @@ components:
       description: |-
         * `organisation` - organisation
         * `etablissements` - etablissements
+    SealDeadline:
+      type: object
+      properties:
+        period:
+          type: string
+        due_on:
+          type: string
+          format: date
+        soon:
+          type: boolean
+          description: Moins de trente jours
+        late:
+          type: boolean
+      required:
+      - due_on
+      - late
+      - period
+      - soon
+    SealInput:
+      type: object
+      properties:
+        period_id:
+          type: string
+          format: uuid
+      required:
+      - period_id
+    Seals:
+      type: object
+      properties:
+        deadline:
+          allOf:
+          - $ref: '#/components/schemas/SealDeadline'
+          nullable: true
+        pending:
+          allOf:
+          - $ref: '#/components/schemas/BookSeal'
+          nullable: true
+        seals:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookSeal'
+      required:
+      - deadline
+      - pending
+      - seals
     Season:
       type: object
       properties:
@@ -50195,6 +50887,27 @@ components:
       - debit
       - lines
       - opening
+    StatementAccount:
+      type: object
+      properties:
+        account_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Vide : résultat à reporter'
+        number:
+          type: string
+        label:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+      required:
+      - account_id
+      - amount
+      - label
+      - number
     StatementBatchInput:
       type: object
       properties:
@@ -50249,6 +50962,57 @@ components:
       - customer_id
       - done
       - message
+    StatementEnum:
+      enum:
+      - actif
+      - passif
+      - resultat
+      type: string
+      description: |-
+        * `actif` - actif
+        * `passif` - passif
+        * `resultat` - resultat
+    StatementItem:
+      type: object
+      properties:
+        statement:
+          $ref: '#/components/schemas/StatementEnum'
+        code:
+          type: string
+        label:
+          type: string
+        kind:
+          $ref: '#/components/schemas/StatementItemKindEnum'
+        accounts:
+          type: array
+          items:
+            type: string
+        depreciation:
+          type: array
+          items:
+            type: string
+        sum:
+          type: array
+          items:
+            type: string
+      required:
+      - accounts
+      - code
+      - depreciation
+      - kind
+      - label
+      - statement
+      - sum
+    StatementItemKindEnum:
+      enum:
+      - poste
+      - total
+      - total_general
+      type: string
+      description: |-
+        * `poste` - poste
+        * `total` - total
+        * `total_general` - total_general
     StatementLine:
       type: object
       properties:
@@ -50312,6 +51076,56 @@ components:
       - language
       - last
       - sent
+    StatementProblem:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+      required:
+      - code
+      - detail
+    StatementRow:
+      type: object
+      properties:
+        code:
+          type: string
+        label:
+          type: string
+        kind:
+          $ref: '#/components/schemas/StatementItemKindEnum'
+        gross:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        depreciation:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        previous:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          nullable: true
+          description: 'Vide : aucun exercice précédent tenu ici'
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatementAccount'
+      required:
+      - accounts
+      - amount
+      - code
+      - depreciation
+      - gross
+      - kind
+      - label
+      - previous
     StatementSending:
       type: object
       properties:
@@ -50430,6 +51244,139 @@ components:
         * `en_attente` - Pending
         * `envoye` - Sent
         * `echec` - Failed
+    StatementTable:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/StatementTableStatusEnum'
+        source:
+          $ref: '#/components/schemas/StatementTableSourceEnum'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatementItem'
+        prepared_by:
+          type: string
+          readOnly: true
+        prepared_by_me:
+          type: boolean
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        published_by:
+          type: string
+          readOnly: true
+        uncovered:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: Comptes du plan sans poste
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - id
+      - items
+      - number
+      - prepared_by
+      - prepared_by_me
+      - published_by
+      - source
+      - uncovered
+    StatementTableSourceEnum:
+      enum:
+      - proposition
+      - fichier
+      type: string
+      description: |-
+        * `proposition` - Proposed
+        * `fichier` - File
+    StatementTableStatusEnum:
+      enum:
+      - brouillon
+      - publiee
+      - remplacee
+      type: string
+      description: |-
+        * `brouillon` - Draft
+        * `publiee` - Published
+        * `remplacee` - Replaced
+    StatementTables:
+      type: object
+      properties:
+        published:
+          allOf:
+          - $ref: '#/components/schemas/StatementTable'
+          nullable: true
+        draft:
+          allOf:
+          - $ref: '#/components/schemas/StatementTable'
+          nullable: true
+      required:
+      - draft
+      - published
+    Statements:
+      type: object
+      properties:
+        currency:
+          type: string
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        final:
+          type: boolean
+          description: Arrêté par une clôture ; sinon provisoire
+        table_number:
+          type: integer
+        drafts:
+          type: integer
+          description: Écritures en brouillard, non comptées
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatementProblem'
+          description: L'état n'est pas publiable
+        assets:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatementRow'
+          nullable: true
+          description: Société entière seulement
+        liabilities:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatementRow'
+          nullable: true
+        income:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatementRow'
+      required:
+      - assets
+      - currency
+      - drafts
+      - end
+      - final
+      - income
+      - liabilities
+      - problems
+      - start
+      - table_number
     Station:
       type: object
       properties:
@@ -52950,6 +53897,35 @@ components:
         * `appliquee` - Applied
         * `bloquee` - Blocked
         * `ecartee` - Discarded
+    TableImport:
+      type: object
+      properties:
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/TableImportError'
+          description: 'Vide : le brouillon est enregistré'
+      required:
+      - errors
+    TableImportError:
+      type: object
+      properties:
+        line:
+          type: integer
+          description: '0 : la table entière'
+        message:
+          type: string
+      required:
+      - line
+      - message
+    TableImportInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+      required:
+      - file
     TableReservation:
       type: object
       properties:

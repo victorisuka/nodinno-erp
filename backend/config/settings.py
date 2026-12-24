@@ -138,6 +138,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.accounting.tasks.verify_chains",
         "schedule": 86400.0,
     },
+    "accounting-remind-seals": {
+        "task": "apps.accounting.tasks.remind_seals",
+        "schedule": 86400.0,
+    },
     "pms-expire-options": {"task": "apps.pms.tasks.expire_options", "schedule": 60.0},
     "pos-redispatch-invoices": {
         "task": "apps.pos.tasks.redispatch_invoices",
@@ -327,6 +331,11 @@ SPECTACULAR_SETTINGS = {
         "PaymentOrderStatusEnum": "apps.accounting.models.PaymentOrder.Status",
         "PaymentOrderMethodEnum": "apps.accounting.models.PaymentOrder.Method",
         "PaymentLineKindEnum": "apps.accounting.models.PaymentLine.Kind",
+        "StatementTableStatusEnum": "apps.accounting.models.StatementTable.Status",
+        "StatementTableSourceEnum": "apps.accounting.models.StatementTable.Source",
+        "StatementItemKindEnum": "apps.accounting.services.statement_tables.KIND_CHOICES",
+        "BookSealStatusEnum": "apps.accounting.models.BookSeal.Status",
+        "SealedBookKindEnum": "apps.accounting.models.SealedBook.Kind",
         "SupplierStatusEnum": "apps.purchasing.models.Supplier.Status",
         "SupplierBankStatusEnum": "apps.purchasing.models.SupplierBankAccount.Status",
         "SupplierAddressKindEnum": "apps.purchasing.models.SupplierAddress.Kind",

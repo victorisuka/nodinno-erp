@@ -862,13 +862,16 @@ def reverse_due(ledger, period) -> int:
 
 def verify_chains() -> int:
     """Chaque nuit : une chaîne rompue prévient les responsables du dossier."""
+    from . import seals
+
     count = 0
     for ledger in Ledger.objects.filter(status=Ledger.Status.ACTIVE):
-        broken = chain.broken(Entry.objects.filter(ledger=ledger))
+        broken = [chain.name(entry) for entry in chain.broken(Entry.objects.filter(ledger=ledger))]
+        broken += seals.broken(ledger)
         if not broken:
             continue
         count += len(broken)
-        logger.error("Chaîne comptable rompue : dossier %s, %s écritures", ledger.pk, len(broken))
+        logger.error("Chaîne comptable rompue : dossier %s, %s anomalies", ledger.pk, len(broken))
         people = {
             member.pk
             for place in ledgers.places(ledger.legal_entity_id)
@@ -878,7 +881,7 @@ def verify_chains() -> int:
             notifications.notify(
                 pk,
                 "accounting.chain_broken",
-                references=", ".join(chain.name(entry) for entry in broken[:5]),
+                references=", ".join(broken[:5]),
                 count=len(broken),
             )
     return count

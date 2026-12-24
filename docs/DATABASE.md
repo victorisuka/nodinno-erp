@@ -379,6 +379,9 @@ prix et quantité restante jamais négatifs.
 | `accounting_expenseline` | Ligne : compte, service, montant et taxe ; figée avec sa facture | → expenseinvoice, → account, → department |
 | `accounting_paymentorder` | Ordre de règlement : moyen, état, empreinte du fichier, référence ; figé hors brouillon (déclencheur) | → ledger, → core_establishment, → journal, → entry, → core_user |
 | `accounting_paymentline` | Pièce réglée, avance ou avoir déduit ; une pièce n'est que dans un ordre en cours (index unique partiel) | → paymentorder, → thirdparty |
+| `accounting_statementtable` | Table de correspondance : numéro, état, postes en JSON ; un brouillon et une publiée au plus, deux personnes ; figée une fois publiée (déclencheur) | → ledger, → core_user |
+| `accounting_bookseal` | Clôture informatique : dernier mois, contenu, états gardés, empreinte enchaînée ; une demande à la fois, deux personnes ; figée une fois prononcée (déclencheur) | → ledger, → period, → statementtable, → core_user |
+| `accounting_sealedbook` | Livre conservé, un par sorte et par clôture ; figé (déclencheur) | → bookseal, → core_storedfile |
 
 ## Migrations
 

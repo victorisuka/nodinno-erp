@@ -202,7 +202,7 @@ def checks(ledger, period) -> list[dict]:
     return found
 
 
-def _publish(kind, ledger, period) -> None:
+def publish(kind, ledger, period) -> None:
     domain_events.publish(
         f"accounting.{kind}",
         {
@@ -265,7 +265,7 @@ def close(ledger_id, period_id, *, expected_version, justifications=None) -> Per
             after={"period": name(period), "justifications": period.justifications},
         )
         _deposit(ledger)
-        _publish("period_closed", ledger, period)
+        publish("period_closed", ledger, period)
         common.changed()
     return period
 
@@ -363,6 +363,6 @@ def confirm_reopening(ledger_id, period_id, *, expected_version) -> Period:
             after={"period": name(period), "reason": reason, "requested_by": author},
         )
         _deposit(ledger)
-        _publish("period_reopened", ledger, period)
+        publish("period_reopened", ledger, period)
         common.changed()
     return period

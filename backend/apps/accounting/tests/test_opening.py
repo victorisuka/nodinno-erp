@@ -183,3 +183,19 @@ def test_api_controls_then_imports(client, alpha, ready):
     made = send(confirm="true").json()
     after = client.get(url, headers=options).json()
     assert after["entry_id"] == made["entry_id"] and after["status"] == "brouillard"
+
+
+def test_the_ledger_book_counts_the_opening_once(alpha, ready):
+    """L'à-nouveau du premier jour est le solde d'ouverture : ses lignes ne s'y ajoutent pas."""
+    parameters.set_platform("accounting.self_validation_limit", 100_000)
+    made = run(ready, alpha, confirm=True)
+    entry = Entry.objects.get(pk=made["entry_id"])
+    entries.validate(ready.pk, entry.pk, expected_version=entry.version)
+    start, end = ready.years.first().starts_on, datetime.date(2026, 3, 1)
+    places = {alpha.establishment.pk}
+    printed = reports.ledger_rows(ready, start, end, places, D("0.01"))
+    closing = {row[0]: row[-1] for row in printed}
+    rows = reports.balance(ready, start=start, end=end, sites=places)["rows"]
+    assert closing and closing == {
+        r["number"]: r["closing_debit"] - r["closing_credit"] for r in rows
+    }

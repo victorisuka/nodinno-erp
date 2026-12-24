@@ -1,6 +1,7 @@
 """Dossier, plan de comptes, journaux, exercices et périodes (Comptabilité, lot C-L1)."""
 
 import datetime
+from types import SimpleNamespace
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -28,7 +29,7 @@ from apps.core.services import books, rights, roles
 from apps.core.services.legal_entities import VersionConflict, update_legal_entity
 from apps.socle.services import invoices
 
-from .conftest import PLAN, load
+from .conftest import PLAN, load, sealed
 
 pytestmark = pytest.mark.django_db
 D = datetime.date
@@ -467,9 +468,11 @@ def test_a_reopening_can_be_dropped(active):
     assert row.status == "fermee" and row.reopen_requested_at is None
 
 
-def test_a_sealed_period_never_changes(active):
+def test_a_sealed_period_never_changes(active, alpha):
     row = close(active, 1)
-    Period.objects.filter(pk=row.pk).update(status="cloturee")
+    paul = colleague(alpha, "chef_comptable")
+    seal = sealed(active, alpha.user, SimpleNamespace(pk=paul.user_id))
+    Period.objects.filter(pk=row.pk).update(status="cloturee", seal=seal)
     refused(
         "PERIODE_SCELLEE",
         periods.request_reopening,

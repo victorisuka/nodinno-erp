@@ -1,4 +1,4 @@
-"""Balance, grand livre et exports, calculés depuis les lignes (EF-ACC-13 et 14, section 13).
+"""Balance, grand livre et exports, calculés depuis les lignes (EF-ACC-11 et 14, section 13).
 
 Un état légal ne lit que les écritures validées ; le brouillard se montre à part. Les comptes de
 bilan cumulent les exercices précédents ; charges et produits repartent de zéro chaque année.
@@ -13,7 +13,7 @@ from django.db.models.functions import Coalesce
 from apps.core.errors_identity import Refused
 from apps.core.services import audit, csv_files
 
-from ..models import Account, Entry, EntryLine, FiscalYear, Journal
+from ..models import Account, Entry, EntryLine, FiscalYear, Journal, Period
 from . import chain, ledgers
 
 ZERO = Decimal(0)
@@ -56,8 +56,15 @@ def _sum(field, condition):
     return Coalesce(Sum(field, filter=condition), Value(ZERO), output_field=MONEY)
 
 
-def _lines(ledger, sites):
-    return EntryLine.objects.filter(entry__ledger=ledger, establishment_id__in=sites)
+def lines(ledger, sites, before_inventory=None):
+    """Les lignes du périmètre. `before_inventory` : sans les travaux d'inventaire passés à cette
+    date, qu'une clôture de décembre ne fige pas encore."""
+    rows = EntryLine.objects.filter(entry__ledger=ledger, establishment_id__in=sites)
+    if before_inventory:
+        rows = rows.exclude(
+            entry__period__kind=Period.Kind.INVENTORY, entry__entry_date=before_inventory
+        )
+    return rows
 
 
 def _opening(start):
@@ -82,7 +89,7 @@ def _sides(amount) -> tuple[Decimal, Decimal]:
     return (amount, ZERO) if amount > 0 else (ZERO, -amount)
 
 
-def balance(ledger, *, start, end, sites, auxiliary=False) -> dict:
+def balance(ledger, *, start, end, sites, auxiliary=False, before_inventory=None) -> dict:
     """Une ligne par compte, ou par tiers ; `prior_result` : résultat antérieur non reporté."""
     year = year_of(ledger, start, end)
     before, during = _before(year, start), _during(start, end)
@@ -94,11 +101,11 @@ def balance(ledger, *, start, end, sites, auxiliary=False) -> dict:
             keys[key] = Coalesce(f"third_party__merged_into__{field}", f"third_party__{field}")
     else:
         keys["name"] = F("account__label")
-    lines = _lines(ledger, sites)
+    rows_of = lines(ledger, sites, before_inventory)
     if auxiliary:
-        lines = lines.filter(third_party__isnull=False)
+        rows_of = rows_of.filter(third_party__isnull=False)
     found = (
-        lines.filter(entry__entry_date__lte=end)
+        rows_of.filter(entry__entry_date__lte=end)
         .values(**keys)
         .annotate(
             opening=_sum("debit", before) - _sum("credit", before),
@@ -143,17 +150,17 @@ def balance(ledger, *, start, end, sites, auxiliary=False) -> dict:
         )
         for column in COLUMNS:
             totals[column] += amounts[column]
-    prior = lines.filter(BOOKED & RESULT, entry__entry_date__lt=year.starts_on)
+    prior = rows_of.filter(BOOKED & RESULT, entry__entry_date__lt=year.starts_on)
     gap = prior.aggregate(total=_sum("credit", Q()) - _sum("debit", Q()))["total"]
     return {"rows": rows, "totals": totals, "prior_result": gap}
 
 
 def _account_lines(ledger, account, sites, third_party_id):
     """Les lignes du compte et de ses sous-comptes."""
-    lines = _lines(ledger, sites).filter(account__number__startswith=account.number)
+    rows = lines(ledger, sites).filter(account__number__startswith=account.number)
     if not third_party_id:
-        return lines
-    return lines.filter(
+        return rows
+    return rows.filter(
         Q(third_party_id=third_party_id) | Q(third_party__merged_into_id=third_party_id)
     )
 
@@ -167,8 +174,8 @@ ORDER = (
 )
 
 
-def _running(lines):
-    return lines.annotate(
+def _running(rows):
+    return rows.annotate(
         running=Window(Sum(F("debit") - F("credit"), output_field=MONEY), order_by=ORDER)
     ).order_by(*ORDER)
 
@@ -179,10 +186,10 @@ def ledger_lines(ledger, account, *, start, end, sites, third_party_id=None):
     `running` part de zéro : le solde d'ouverture s'y ajoute à l'affichage.
     """
     year = year_of(ledger, start, end)
-    lines = _account_lines(ledger, account, sites, third_party_id)
+    found = _account_lines(ledger, account, sites, third_party_id)
     during, inside = _during(start, end), Q(entry__entry_date__range=(start, end))
     before = _before(year, start)
-    totals = lines.aggregate(
+    totals = found.aggregate(
         opening=_sum("debit", before) - _sum("credit", before),
         moved_debit=_sum("debit", BOOKED & during),
         moved_credit=_sum("credit", BOOKED & during),
@@ -191,7 +198,7 @@ def ledger_lines(ledger, account, *, start, end, sites, third_party_id=None):
     )
     totals["debit"], totals["credit"] = totals.pop("moved_debit"), totals.pop("moved_credit")
     totals["closing"] = totals["opening"] + totals["debit"] - totals["credit"]
-    rows = _running(lines.filter(BOOKED & during)).select_related(
+    rows = _running(found.filter(BOOKED & during)).select_related(
         "entry__journal", "entry__year", "account", "third_party", "department", "establishment"
     )
     return totals, rows
@@ -253,9 +260,9 @@ def _party(line) -> tuple[str, str]:
     return (line.third_party.code, line.third_party.name) if line.third_party else ("", "")
 
 
-def _journal_rows(ledger, start, end, sites, unit):
+def journal_rows(ledger, start, end, sites, unit, before_inventory=None):
     rows = _checked(
-        _lines(ledger, sites)
+        lines(ledger, sites, before_inventory)
         .filter(BOOKED, entry__entry_date__range=(start, end))
         .select_related(
             "entry__journal", "entry__year", "account", "third_party", "department", "establishment"
@@ -275,13 +282,13 @@ def _journal_rows(ledger, start, end, sites, unit):
         )  # fmt: skip
 
 
-def _ledger_rows(ledger, start, end, sites, unit):
-    opening = {
-        row["account_id"]: row for row in balance(ledger, start=start, end=end, sites=sites)["rows"]
-    }
+def ledger_rows(ledger, start, end, sites, unit, before_inventory=None):
+    """Les à-nouveaux du premier jour sont le solde d'ouverture : ils n'y reviennent pas."""
+    found = balance(ledger, start=start, end=end, sites=sites, before_inventory=before_inventory)
+    opening = {row["account_id"]: row for row in found["rows"]}
     rows = _checked(
-        _lines(ledger, sites)
-        .filter(BOOKED, entry__entry_date__range=(start, end))
+        lines(ledger, sites, before_inventory)
+        .filter(BOOKED & _during(start, end))
         .select_related(
             "entry__journal", "entry__year", "account", "third_party", "department", "establishment"
         )
@@ -309,8 +316,16 @@ def _ledger_rows(ledger, start, end, sites, unit):
             )  # fmt: skip
 
 
-def _balance_rows(ledger, start, end, sites, unit, auxiliary):
-    for row in balance(ledger, start=start, end=end, sites=sites, auxiliary=auxiliary)["rows"]:
+def balance_rows(ledger, start, end, sites, unit, auxiliary=False, before_inventory=None):
+    found = balance(
+        ledger,
+        start=start,
+        end=end,
+        sites=sites,
+        auxiliary=auxiliary,
+        before_inventory=before_inventory,
+    )
+    for row in found["rows"]:
         amounts = [row[column].quantize(unit) for column in COLUMNS[:6]]
         if any(amounts):
             yield (row["number"], *((row["code"],) if auxiliary else ()), row["label"], *amounts)
@@ -330,13 +345,13 @@ def export(ledger, kind, *, start, end, sites, decimals) -> tuple[bytes, str]:
     year_of(ledger, start, end)
     unit = Decimal(1).scaleb(-decimals)
     if kind == "journal":
-        rows = _journal_rows(ledger, start, end, sites, unit)
+        rows = journal_rows(ledger, start, end, sites, unit)
     elif kind == "grand-livre":
-        rows = _ledger_rows(ledger, start, end, sites, unit)
+        rows = ledger_rows(ledger, start, end, sites, unit)
     elif kind.startswith("balance-agee-"):  # À la date de fin.
         rows = _aging_rows(ledger, kind.removeprefix("balance-agee-"), end, sites, unit)
     else:
-        rows = _balance_rows(ledger, start, end, sites, unit, kind == "balance-auxiliaire")
+        rows = balance_rows(ledger, start, end, sites, unit, kind == "balance-auxiliaire")
     content = csv_files.build(HEAD[kind], rows)
     fingerprint = hashlib.sha256(content).hexdigest()
     audit.record(

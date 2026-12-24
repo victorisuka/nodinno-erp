@@ -138,7 +138,14 @@ def _books(kind):
     """Argument d'une route de la comptabilité : un compte, une période, une écriture…"""
 
     def build(tenant):
-        from apps.accounting.models import Account, Department, Journal, Period
+        from apps.accounting.models import (
+            Account,
+            BookSeal,
+            Department,
+            Journal,
+            Period,
+            SealedBook,
+        )
         from apps.accounting.services import (
             chart_import,
             documents,
@@ -150,9 +157,10 @@ def _books(kind):
             payments,
             periods,
             rules,
+            statement_tables,
             third_parties,
         )
-        from apps.core.services import domain_events
+        from apps.core.services import domain_events, files
 
         with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
             ledger = ledgers.open_ledger(tenant.establishment.pk)
@@ -175,6 +183,20 @@ def _books(kind):
             if kind == "rule":
                 made = rules.create(ledger.pk, kind="folio_invoice", lines=[])
                 return [made.pk]
+            if kind == "table":
+                return [statement_tables.propose(ledger.pk).pk]
+            if kind in ("seal", "book"):
+                made = BookSeal.objects.create(
+                    ledger=ledger,
+                    through=Period.objects.first(),
+                    requested_at=timezone.now(),
+                    requested_by_id=tenant.user.pk,
+                )
+                if kind == "seal":
+                    return [made.pk]
+                stored = files.store(b"%PDF", name="x.pdf", content_type="application/pdf")
+                SealedBook.objects.create(seal=made, kind="journal", file=stored)
+                return [made.pk, "journal"]
             place, service = tenant.establishment.pk, Department.objects.first().pk
             day = periods.today()
             if kind == "matching":
@@ -1166,6 +1188,18 @@ CLIENT_ROUTES = {
     "accounting-account-ledger": (_books("account"), {"get": None}),
     "accounting-chain": (None, {"get": None}),
     "accounting-export": (None, {"get": None}),
+    "accounting-statements": (None, {"get": None}),
+    "accounting-export-pdf": (None, {"get": None}),
+    "accounting-table-list": (None, {"get": None, "post": None}),
+    "accounting-table-import": (None, {"post": None}),
+    "accounting-table": (_books("table"), {"delete": None}),
+    "accounting-table-publish": (_books("table"), {"post": {"version": 1}}),
+    "accounting-table-file": (_books("table"), {"get": None}),
+    "accounting-seal-list": (None, {"get": None, "post": None}),
+    "accounting-seal-checks": (_books("period"), {"get": None}),
+    "accounting-seal-confirm": (_books("seal"), {"post": {"version": 1}}),
+    "accounting-seal-cancel": (_books("seal"), {"post": {"version": 1}}),
+    "accounting-seal-book": (_books("book"), {"get": None}),
     "purchasing-supplier-list": (None, {"get": None, "post": None}),
     "purchasing-supplier-import": (None, {"post": None}),
     "purchasing-supplier": (_buying("supplier"), {"get": None, "patch": {"version": 1}}),

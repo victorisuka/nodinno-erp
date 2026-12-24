@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router'
 import type { components } from '@/api/schema'
 import type { Tone } from '@/components/ui'
 import { useHereQuery } from '@/features/admin/api'
@@ -96,3 +97,31 @@ export const EXPENSE_TONES: Record<string, Tone> = { brouillon: 'neutral', a_app
 export const ORDER_TONES: Record<string, Tone> = { brouillon: 'neutral', a_approuver: 'warning', approuve: 'info', execute: 'info', confirme: 'good', annule: 'neutral' }
 /** Un avoir ou une avance déjà versée diminue ce qui sort. */
 export const isTaken = (kind: string) => kind === 'avoir' || kind === 'deduction'
+
+// États financiers et clôture informatique (lot C-L6).
+export type Statements = Schemas['Statements']
+export type StatementRow = Schemas['StatementRow']
+export type StatementTable = Schemas['StatementTable']
+export type StatementTables = Schemas['StatementTables']
+export type TableImport = Schemas['TableImport']
+export type BookSeal = Schemas['BookSeal']
+export type Seals = Schemas['Seals']
+
+/** Période et établissement, gardés dans l'adresse ; du 1er janvier à aujourd'hui par défaut. */
+export function useRange(today: string) {
+  const [params, setParams] = useSearchParams()
+  const end = params.get('end') || today
+  const start = params.get('start') || `${end.slice(0, 4)}-01-01`
+  const query = new URLSearchParams({ start, end })
+  const place = params.get('establishment') ?? ''
+  if (place) query.set('establishment', place)
+  const change = (name: string, value: string) => {
+    const next = new URLSearchParams(params)
+    if (value) next.set(name, value)
+    else next.delete(name)
+    if (name !== 'page') next.delete('page')
+    setParams(next, { replace: true })
+  }
+  return { params, start, end, place, query, change }
+}
+export type Range = ReturnType<typeof useRange>

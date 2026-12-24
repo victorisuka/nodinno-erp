@@ -4,6 +4,7 @@ import { Icon } from '@/components/Icon'
 import { Button } from '@/components/ui'
 import { useOrgMutation } from '@/features/admin/api'
 import { AdminPage } from '@/features/admin/shared'
+import { showDates } from '@/lib/dates'
 import { useNotifications } from './useNotifications'
 
 export function NotificationsBell() {
@@ -34,7 +35,7 @@ export function NotificationsPage() {
       <ul className="divide-y">
         {page.data?.results.map((note) => (
           <li key={note.id} className={note.read_at ? 'py-2 text-neutral-600' : 'py-2 font-medium'}>
-            {t(`notifications.kinds.${note.kind}`, note.params as Record<string, string>)}
+            {showDates(t(`notifications.kinds.${note.kind}`, note.params as Record<string, string>))}
             <span className="block text-sm font-normal text-neutral-600">
               {new Date(note.created_at).toLocaleString()}
             </span>

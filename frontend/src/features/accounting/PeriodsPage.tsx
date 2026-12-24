@@ -4,6 +4,7 @@ import { Badge, Button, CardTitle, ErrorMessage, Field, Form, Loading } from '@/
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { showDates } from '@/lib/dates'
 import { PERIOD_TONES, useYears, type Check, type Period, type Year } from './model'
+import { Seals } from './Seals'
 import { LedgerFrame } from './shared'
 
 /** E154 : exercices et périodes, contrôles, fermeture et réouverture à deux (Comptabilité, section 5). */
@@ -27,6 +28,7 @@ export function PeriodsPage() {
           {canHere('ledger.manage') && situation.ledger!.status === 'actif' && open < 2 && next && (
             <Button disabled={add.isPending} onClick={() => { if (window.confirm(t('accounting.period.addYearConfirm', { year: next }))) add.mutate(undefined) }}>{t('accounting.period.addYear', { year: next })}</Button>
           )}
+          {situation.ledger!.status === 'actif' && years.data && <Seals periods={years.data.flatMap((y) => y.periods).sort((a, b) => b.starts_on.localeCompare(a.starts_on))} />}
           {years.data?.map((year) => (
             <section key={year.id}>
               <CardTitle action={<Badge tone={year.status === 'ouvert' ? 'info' : 'good'}>{t(`accounting.period.yearStatus.${year.status}`)}</Badge>}>

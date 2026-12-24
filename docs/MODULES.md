@@ -302,10 +302,10 @@ Approbations : `core/services/approvals.py` (`submit`, `decide`, `cancel`, `for_
 `approval.changed`, tâche `remind_approvals` (toutes les 15 minutes), écrans `/a-approuver` et `/circuits-approbation`.
 Écrans : `/suivi-achats`, `/rapports-achats`, `/historique-prix`, `/demandes-achat`, `/demandes-achat/:id`, `/demandes-a-commander`, `/commandes-achat`, `/commandes-achat/:id`, `/receptions`, `/receptions/:id`, `/factures-fournisseurs`, `/factures-fournisseurs/:id`, `/retours-fournisseurs`, `/retours-fournisseurs/:id`, `/retours-fournisseurs/avoirs/:id`, `/fournisseurs`, `/fournisseurs/:id`, `/prix-fournisseurs`, `/reglages-achats`.
 
-## Comptabilité (`apps/accounting`) — C-L1 à C-L5 livrés
+## Comptabilité (`apps/accounting`) — C-L1 à C-L6 livrés
 
 Module `accounting`, sans dépendance obligatoire. Un dossier par entité juridique, désigné par l'établissement actif.
-Routes sous `/api/v1/accounting/` (décisions 0070 à 0074).
+Routes sous `/api/v1/accounting/` (décisions 0070 à 0075).
 
 | Lot | Contenu | État |
 |---|---|---|
@@ -314,7 +314,8 @@ Routes sous `/api/v1/accounting/` (décisions 0070 à 0074).
 | C-L3 | Pièces reçues du Socle et du PMS, règles d'imputation testées et publiées à deux, anomalies, regroupement, contrôles de fermeture | Livré |
 | C-L4 | Lettrage automatique et manuel, écarts de change et de règlement, balance âgée, reprise des soldes, tiers fusionnés | Livré |
 | C-L5 | Schémas des achats et du stock, nature des familles d'articles, factures de frais, règlements des fournisseurs, écart de stock à la clôture | Livré |
-| C-L6 à C-L10 | États, puis la suite (spécifications, 19.4) | À venir |
+| C-L6 | Bilan, compte de résultat, table de correspondance, livres en PDF, clôture informatique à deux, rappel de la date limite | Livré |
+| C-L7 à C-L10 | Banque et taxes, puis la suite (spécifications, 19.4) | À venir |
 
 Services : `ledgers` (`open_ledger`, `checks`, `activate`), `accounts` (`create`, `update`, `set_status`, `check_postable`),
 `chart_import`, `journals`, `periods` (`set_first_year`, `add_next_year`, `open_due`, `checks`, `close`,
@@ -324,8 +325,9 @@ Services : `ledgers` (`open_ledger`, `checks`, `activate`), `accounts` (`create`
 `rules` (`propose`, `create`, `save`, `test`, `publish`), `posting` (calcule l'écriture), `documents` (`receive`, `replay`, `discard`,
 `group_due`, `catch_up`, `control`), `closing_checks`, `matchings` (`match`, `run`, `undo`, `proposals`, `waiting`, `aging`),
 `opening` (`run`, `situation`), `families` (natures), `expenses` (`create`, `submit`, `approve`, `refuse`, `cancel`),
-`payments` (`payables`, `create`, `submit`, `execute`, `take_file`, `confirm`, `reverse`). Achats : `booked` et `settlement`. CORE : `services/books.py` garde la date de fermeture, lue par le Socle.
-Permissions : `ledger.manage`, `account.view/create/edit/archive`, `journal.manage`, `period.view/close/reopen`,
+`payments` (`payables`, `create`, `submit`, `execute`, `take_file`, `confirm`, `reverse`),
+`statement_tables` (`propose`, `load`, `publish`, `uncovered`), `statements` (`compute`, `show`), `editions` (PDF), `seals` (`checks`, `request`, `confirm`, `cancel`, `deadline`, `remind`, `broken`). Achats : `booked` et `settlement`. CORE : `services/books.py` garde la date de fermeture, lue par le Socle.
+Permissions : `ledger.manage`, `account.view/create/edit/archive`, `journal.manage`, `period.view/close/reopen/seal`,
 `journal_entry.view/create/edit/validate/correct`, `third_party.view/manage/match/unmatch`, `accounting_report.view/export`,
 `posting_rule.view/edit/publish`, `source_document.replay/discard`, `expense_invoice.view/create/approve`,
 `payment_order.view/create/approve/execute`. Approbation : type `payment_order`. Numérotation : `payment_order`.

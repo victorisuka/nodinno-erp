@@ -1,5 +1,6 @@
 """Tables de la comptabilité (spécifications, section 17) : dossier, plan, journaux, exercices,
-services, tiers, écritures, règles, pièces reçues des modules, frais et règlements."""
+services, tiers, écritures, règles, pièces reçues des modules, frais, règlements, postes des
+états et clôtures."""
 
 from django.db import models
 from django.db.models import F, Q
@@ -40,6 +41,8 @@ class Ledger(TenantModel):
     )
     # Dernier numéro provisoire donné à une écriture en brouillard.
     last_draft = models.PositiveIntegerField(default=0)
+    # Échéance de clôture informatique déjà rappelée (RG-PRD-04) : un seul rappel par échéance.
+    seal_reminded = models.DateField(null=True, blank=True)
     version = models.PositiveIntegerField(default=1)
 
     class Meta:
@@ -236,6 +239,10 @@ class Period(TenantModel):
     reopen_requested_by = models.ForeignKey(
         User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
+    # Clôture informatique qui l'a figée (5.2).
+    seal = models.ForeignKey(
+        "BookSeal", null=True, blank=True, on_delete=models.PROTECT, related_name="periods"
+    )
     version = models.PositiveIntegerField(default=1)
 
     class Meta:
@@ -254,6 +261,11 @@ class Period(TenantModel):
                 condition=Q(reopen_requested_at__isnull=True)
                 | (Q(status="fermee") & Q(reopen_requested_by__isnull=False)),
                 name="accounting_period_reopening",
+            ),
+            models.CheckConstraint(
+                condition=Q(status="cloturee", seal__isnull=False)
+                | (~Q(status="cloturee") & Q(seal__isnull=True)),
+                name="accounting_period_seal",
             ),
         ]
 
@@ -1073,3 +1085,139 @@ class PaymentLine(TenantModel):
 
     def __str__(self):
         return f"{self.order_id} {self.position}"
+
+
+class StatementTable(TenantModel):
+    """Table de correspondance des comptes et des postes du bilan et du résultat (décision C12).
+
+    Une version publiée ne change plus. `items` : [{statement, code, label, kind, accounts,
+    depreciation, sum}], dans l'ordre d'affichage.
+    """
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillon"
+        PUBLISHED = "publiee"
+        REPLACED = "remplacee"
+
+    class Source(models.TextChoices):
+        PROPOSED = "proposition"
+        FILE = "fichier"
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="statement_tables")
+    number = models.PositiveIntegerField()
+    status = models.CharField(max_length=20, choices=Status, default=Status.DRAFT)
+    source = models.CharField(max_length=20, choices=Source)
+    items = models.JSONField()
+    prepared_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    published_at = models.DateTimeField(null=True, blank=True)
+    published_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("statement_table"),
+            models.UniqueConstraint(
+                fields=["organisation", "ledger", "number"], name="accounting_table_number"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "ledger", "status"],
+                condition=Q(status__in=["brouillon", "publiee"]),
+                name="accounting_table_current",
+            ),
+            # Une personne prépare, une autre publie.
+            models.CheckConstraint(
+                condition=Q(status="brouillon", published_by__isnull=True)
+                | (
+                    Q(status__in=["publiee", "remplacee"], published_by__isnull=False)
+                    & ~Q(published_by=F("prepared_by"))
+                ),
+                name="accounting_table_two_people",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.number} ({self.status})"
+
+
+class BookSeal(TenantModel):
+    """Clôture informatique d'un ou plusieurs mois fermés : définitive (5.2, article 22)."""
+
+    class Status(models.TextChoices):
+        REQUESTED = "demandee"
+        SEALED = "scellee"
+        CANCELLED = "abandonnee"
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="seals")
+    # Dernier mois figé ; les mois fermés d'avant le sont avec lui.
+    through = models.ForeignKey(Period, on_delete=models.PROTECT, related_name="+")
+    status = models.CharField(max_length=20, choices=Status, default=Status.REQUESTED)
+    requested_at = models.DateTimeField()
+    requested_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    sealed_at = models.DateTimeField(null=True, blank=True)
+    sealed_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    table = models.ForeignKey(
+        StatementTable, null=True, blank=True, on_delete=models.PROTECT, related_name="seals"
+    )
+    # Ce que couvre l'empreinte : écritures, livres, clôture précédente, personnes et dates.
+    content = models.JSONField(default=dict, blank=True)
+    hash = models.CharField(max_length=64, blank=True)
+    # Bilan et résultat tels qu'arrêtés : ils se relisent à l'identique (RG-ETA-03).
+    statements = models.JSONField(default=dict, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("book_seal"),
+            models.UniqueConstraint(
+                fields=["organisation", "ledger"],
+                condition=Q(status="demandee"),
+                name="accounting_seal_pending",
+            ),
+            models.CheckConstraint(
+                condition=(~Q(status="scellee") & Q(sealed_by__isnull=True, hash=""))
+                | (
+                    Q(
+                        status="scellee",
+                        sealed_at__isnull=False,
+                        sealed_by__isnull=False,
+                        table__isnull=False,
+                    )
+                    & ~Q(hash="")
+                    & ~Q(sealed_by=F("requested_by"))
+                ),
+                name="accounting_seal_two_people",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.through_id} ({self.status})"
+
+
+class SealedBook(TenantModel):
+    """Livre ou état conservé en PDF à la clôture (article 67)."""
+
+    class Kind(models.TextChoices):
+        JOURNAL = "journal"
+        LEDGER = "grand-livre"
+        BALANCE = "balance"
+        STATEMENTS = "etats"
+        CERTIFICATE = "attestation"
+
+    seal = models.ForeignKey(BookSeal, on_delete=models.PROTECT, related_name="books")
+    kind = models.CharField(max_length=20, choices=Kind)
+    file = models.ForeignKey(StoredFile, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        constraints = [
+            org_id("sealed_book"),
+            models.UniqueConstraint(
+                fields=["organisation", "seal", "kind"], name="accounting_sealed_book_kind"
+            ),
+        ]
+
+    def __str__(self):
+        return self.kind

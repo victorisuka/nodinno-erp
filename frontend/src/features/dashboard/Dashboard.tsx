@@ -7,6 +7,7 @@ import { Badge, CardTitle, ErrorMessage, LinkButton, Loading, Page } from '@/com
 import { useActiveEstablishment } from '@/features/account/store'
 import { useHereQuery, useOrganisation, useOrgQuery, type Setup } from '@/features/admin/api'
 import type { Me } from '@/features/auth/api'
+import { showDates } from '@/lib/dates'
 import { useNotifications } from '@/features/settings/useNotifications'
 import { amount } from '@/features/socle/billing'
 import { cn } from '@/lib/utils'
@@ -313,7 +314,7 @@ function News() {
         {notes.map((note) => (
           <li key={note.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2 text-sm">
             <span className={note.read_at ? 'text-neutral-600' : 'font-medium text-neutral-900'}>
-              {t(`notifications.kinds.${note.kind}`, note.params as Record<string, string>)}
+              {showDates(t(`notifications.kinds.${note.kind}`, note.params as Record<string, string>))}
             </span>
             <span className="text-neutral-500">{new Date(note.created_at).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}</span>
           </li>

@@ -1,52 +1,18 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams, useSearchParams } from 'react-router'
-import { Badge, Button, CardTitle, ErrorMessage, Field, Loading } from '@/components/ui'
+import { Link, useParams } from 'react-router'
+import { Badge, Button, CardTitle, ErrorMessage, Loading } from '@/components/ui'
 import { useHereQuery, useOrganisation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
 import { amount, download } from '@/features/socle/billing'
 import { showDates } from '@/lib/dates'
-import { decimalsOf, figure, type LedgerPage, type Situation, type TrialBalance } from './model'
-import { LedgerFrame } from './shared'
+import { decimalsOf, figure, useRange, type LedgerPage, type Range, type Situation, type TrialBalance } from './model'
+import { DownloadButton, LedgerFrame, RangeFields } from './shared'
 
 const COLUMNS = ['opening_debit', 'opening_credit', 'debit', 'credit', 'closing_debit', 'closing_credit'] as const
 const DRAFTS = ['draft_debit', 'draft_credit'] as const
 const EXPORTS = ['journal', 'grand-livre', 'balance', 'balance-auxiliaire'] as const
-
-/** Période et établissement, gardés dans l'adresse ; du 1er janvier à aujourd'hui par défaut. */
-function useRange(today: string) {
-  const [params, setParams] = useSearchParams()
-  const end = params.get('end') || today
-  const start = params.get('start') || `${end.slice(0, 4)}-01-01`
-  const query = new URLSearchParams({ start, end })
-  const place = params.get('establishment') ?? ''
-  if (place) query.set('establishment', place)
-  const change = (name: string, value: string) => {
-    const next = new URLSearchParams(params)
-    if (value) next.set(name, value)
-    else next.delete(name)
-    if (name !== 'page') next.delete('page')
-    setParams(next, { replace: true })
-  }
-  return { params, start, end, place, query, change }
-}
-type Range = ReturnType<typeof useRange>
-
-function RangeFields({ range, situation }: { range: Range; situation: Situation }) {
-  const { t } = useTranslation()
-  return (
-    <>
-      <Field type="date" label={t('accounting.from')} value={range.start} onChange={(e) => e.target.value && range.change('start', e.target.value)} />
-      <Field type="date" label={t('accounting.to')} value={range.end} onChange={(e) => e.target.value && range.change('end', e.target.value)} />
-      {situation.places.length > 1 && (
-        <Select label={t('accounting.entry.place')} value={range.place} onChange={(e) => range.change('establishment', e.target.value)}>
-          <option value="">{t('accounting.balance.wholeCompany')}</option>
-          {situation.places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </Select>
-      )}
-    </>
-  )
-}
+const PRINTED = ['journal', 'grand-livre', 'balance']
 
 /** E160 : balance générale ou par tiers, exports et contrôle des empreintes (Comptabilité, 13.1). */
 export function BalancePage() {
@@ -138,6 +104,7 @@ function Exports({ range }: { range: Range }) {
           {EXPORTS.map((k) => <option key={k} value={k}>{t(`accounting.export.kinds.${k}`)}</option>)}
         </Select>
         <Button disabled={state.pending} onClick={run}>{t(state.pending ? 'export.pending' : 'accounting.export.download')}</Button>
+        {PRINTED.includes(kind) && <DownloadButton path={`accounting/exports/pdf?${range.query}&kind=${kind}`} label={t('accounting.export.pdf')} />}
       </div>
       <ErrorMessage error={state.error} />
     </section>
