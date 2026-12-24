@@ -25,6 +25,12 @@ from .assets import DEPRECIATED, TANGIBLE
 ZERO, Status = Decimal(0), Asset.Status
 
 
+def directory(establishment_id) -> list[dict]:
+    """Fiches citées par un autre module : code et nom, sans valeur."""
+    rows = Asset.objects.filter(establishment_id=establishment_id).exclude(status=Status.DISPOSED)
+    return [{"id": row.pk, "code": row.code, "label": row.label} for row in rows.order_by("label")]
+
+
 # Rapprochement avec les comptes.
 
 

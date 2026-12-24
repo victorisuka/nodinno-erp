@@ -57,8 +57,10 @@ order.cancel            oo...A.
 stock_movement.create   oo..o..
 purchase_order.create   oo..o..
 purchase_order.approve  oA.....
-work_order.create       ooo.ooo
-work_order.close        oo....o
+maintenance_request.create ooo.ooo
+work_order.create       oo.....
+work_order.execute      oo....o
+work_order.close        oo.....
 """
 CELLS = [
     (code, role, mark)
@@ -112,7 +114,7 @@ def director(alpha, name="dir"):
 
 
 def test_matrix_covers_every_cell():
-    assert len(CELLS) == 22 * 7
+    assert len(CELLS) == 24 * 7
 
 
 @pytest.mark.parametrize(("code", "template", "mark"), CELLS)
@@ -135,8 +137,8 @@ def test_rights_differ_per_establishment(alpha, second):
     held = of(membership)
     assert held.has("reservation.create", alpha.establishment.pk)
     assert not held.has("reservation.create", second.pk)
-    assert held.has("work_order.close", second.pk)
-    assert not held.has("work_order.close", alpha.establishment.pk)
+    assert held.has("work_order.execute", second.pk)
+    assert not held.has("work_order.execute", alpha.establishment.pk)
 
 
 def test_children_are_covered_only_when_asked(alpha, second):
@@ -145,7 +147,7 @@ def test_children_are_covered_only_when_asked(alpha, second):
     )
     membership = person()
     give(membership, "technicien", alpha.establishment)
-    assert not of(membership).has("work_order.close", child.pk)
+    assert not of(membership).has("work_order.execute", child.pk)
     give(membership, "serveur", alpha.establishment, include_children=True)
     assert of(membership).has("order.create", child.pk)
     assert not of(membership).has("order.create", second.pk)
@@ -161,9 +163,9 @@ def test_organisation_permission_needs_organisation_scope(alpha):
 def test_expired_assignment_stops_granting_even_from_cache(alpha):
     membership = person()
     give(membership, "technicien", valid_to=timezone.now() + timedelta(hours=1))
-    assert of(membership).has("work_order.close")
+    assert of(membership).has("work_order.execute")
     with patch("django.utils.timezone.now", return_value=timezone.now() + timedelta(hours=2)):
-        assert not of(membership).has("work_order.close")
+        assert not of(membership).has("work_order.execute")
 
 
 def test_highest_limit_wins(alpha):
@@ -179,11 +181,11 @@ def test_highest_limit_wins(alpha):
 
 def test_cache_is_invalidated_on_change(alpha):
     membership = person()
-    assert not of(membership).has("work_order.close")
+    assert not of(membership).has("work_order.execute")
     assignment = give(membership, "technicien")
-    assert of(membership).has("work_order.close")
+    assert of(membership).has("work_order.execute")
     roles.revoke_assignment(assignment.pk, actor=None)
-    assert not of(membership).has("work_order.close")
+    assert not of(membership).has("work_order.execute")
 
 
 def test_unavailable_cache_falls_back_to_database(alpha):
@@ -193,7 +195,7 @@ def test_unavailable_cache_falls_back_to_database(alpha):
         patch.object(rights.cache, "get", side_effect=ConnectionError),
         patch.object(rights.cache, "set", side_effect=ConnectionError),
     ):
-        assert of(membership).has("work_order.close")
+        assert of(membership).has("work_order.execute")
         assert not of(membership).has("room.create")
 
 
@@ -278,20 +280,22 @@ def test_impact_is_announced_and_change_audited(alpha):
         "people": 1,
         "gained": ["room.edit", "room.view"],
         "lost": [
+            "equipment.view",
+            "maintenance_request.create",
+            "maintenance_request.view",
             "purchase_request.cancel",
             "purchase_request.create",
             "purchase_request.view",
             "room_issue.resolve",
-            "work_order.close",
-            "work_order.create",
+            "work_order.execute",
             "work_order.view",
         ],
     }
     roles.update_role(target.pk, actor=of(alpha.membership), name="Tech", **change)
     assert of(membership).has("room.edit")
-    assert not of(membership).has("work_order.close")
+    assert not of(membership).has("work_order.execute")
     log = AuditLog.objects.get(action="role.edit")
-    assert "work_order.close" in log.before
+    assert "work_order.execute" in log.before
     assert "room.edit" in log.after
 
 

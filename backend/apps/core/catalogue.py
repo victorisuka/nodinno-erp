@@ -153,14 +153,6 @@ _BUILT_IN = [
         suggested_for=(HOTEL,),
         bills=True,
     ),
-    Manifest(
-        "maintenance",
-        "Maintenance",
-        "0.1.0",
-        optional=("pms", "inventory"),
-        suggested_for=(HOTEL, EVENTS),
-        permissions=declare("maintenance", E, "work_order", "view create close"),
-    ),
     Manifest("hr", "Ressources humaines", "0.1.0", optional=("accounting",)),
     Manifest("crm", "Relation client", "0.1.0", optional=("pms", "pos", "events")),
 ]
@@ -431,8 +423,13 @@ _DIRECTOR = [
     "supplier.view_bank",
     "supplier.approve_bank",
     "supplier_price.edit",
+    "maintenance_request.create",
     "work_order.create",
+    "work_order.plan",
+    "work_order.execute",
+    "work_order.check",
     "work_order.close",
+    "equipment.edit",
     "customer.create",
     "customer.edit",
     "customer.sensitive",
@@ -538,7 +535,9 @@ _ACCOUNTANT = [
 # (Comptable).
 # 49 : immobilisations et prévision de trésorerie (Comptable), budgets (Directeur, Chef comptable),
 # sorties et consolidation (Chef comptable) ; lecture pour l'Expert-comptable externe.
-TEMPLATE_VERSION = 49
+# 50 : maintenance. Le Technicien termine ses ordres sans les clôturer, le Responsable technique
+# (nouveau) planifie, contrôle et clôture, les autres employés signalent une panne.
+TEMPLATE_VERSION = 50
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -569,7 +568,7 @@ TEMPLATES = {
             "payment.create",
             "cash.use",
             "gift_card.manage",
-            "work_order.create",
+            "maintenance_request.create",
             "customer.create",
             "customer.edit",
             "customer.sensitive",
@@ -639,7 +638,7 @@ TEMPLATES = {
             "supplier_return.create",
             "supplier.view",
             "supplier_price.view",
-            "work_order.create",
+            "maintenance_request.create",
         ],
     ),
     "acheteur": (
@@ -672,7 +671,7 @@ TEMPLATES = {
             "bill.charge_to_room",
             "payment.create",
             "cash.use",
-            "work_order.create",
+            "maintenance_request.create",
             "customer.create",
         ],
     ),
@@ -700,7 +699,7 @@ TEMPLATES = {
             "cash.use",
             "purchase_request.create",
             "purchase_request.cancel",
-            "work_order.create",
+            "maintenance_request.create",
             "customer.create",
         ],
     ),
@@ -719,6 +718,7 @@ TEMPLATES = {
             "payment.create",
             "cash.use",
             "customer.create",
+            "maintenance_request.create",
         ],
     ),
     # Ni commande ni prix : ce qui est à préparer, et ce qui manque.
@@ -729,13 +729,33 @@ TEMPLATES = {
             "menu_item.view",
             "menu_item.set_availability",
             "purchase_request.create",
+            "maintenance_request.create",
         ],
     ),
     "technicien": (
         "Technicien",
         [
+            "maintenance_request.create",
+            # Il termine son ordre ; un autre le contrôle et le clôture.
+            "work_order.view",
+            "work_order.execute",
+            "equipment.view",
+            "room_issue.resolve",
+            "purchase_request.create",
+            "purchase_request.cancel",
+        ],
+    ),
+    "responsable_technique": (
+        "Responsable technique",
+        [
+            "maintenance_request.create",
             "work_order.create",
+            "work_order.plan",
+            "work_order.execute",
+            "work_order.check",
             "work_order.close",
+            "equipment.edit",
+            "maintenance_config.manage",
             "room_issue.resolve",
             "purchase_request.create",
             "purchase_request.cancel",

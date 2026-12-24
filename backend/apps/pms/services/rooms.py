@@ -223,6 +223,32 @@ def _active_type(type_id, establishment_id) -> RoomType:
     return room_type
 
 
+def directory(establishment_id, room_id=None) -> list[dict]:
+    """Chambres telles qu'un autre module les cite : ni séjour, ni client."""
+    rows = Room.objects.filter(establishment_id=establishment_id)
+    if room_id:
+        rows = rows.filter(pk=room_id)
+    return [
+        {
+            "id": str(room.pk),
+            "number": room.number,
+            "building": room.building,
+            "floor": room.floor,
+            "active": room.status == Room.Status.ACTIVE,
+        }
+        for room in rows.order_by("number")
+    ]
+
+
+def _saved(room) -> None:
+    """La maintenance range ses lieux d'après les chambres."""
+    domain_events.publish(
+        "room.saved",
+        {"room_id": str(room.pk), "establishment_id": str(room.establishment_id)},
+        producer="pms",
+    )
+
+
 def create_room(
     *,
     establishment_id,
@@ -256,6 +282,7 @@ def create_room(
             room=room, room_type=room_type, valid_from=today(establishment_id)
         )
         audit.record("room.create", room, after={"number": room.number, "type": room_type.code})
+        _saved(room)
     return room
 
 
@@ -285,6 +312,7 @@ def update_room(room_id, *, expected_version, **changes) -> Room:
                 code="NUMERO_EXISTANT",
             ) from None
         audit.record("room.edit", room, before=before, after=changes)
+        _saved(room)
     return room
 
 
@@ -370,6 +398,7 @@ def set_room_archived(room_id, archived: bool) -> Room:
             before={"status": before},
             after={"status": room.status},
         )
+        _saved(room)
     return room
 
 

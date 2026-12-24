@@ -35,6 +35,7 @@ nodinno-erp/
 │   │   ├── inventory/     Stock : articles, dépôts, mouvements, coût moyen, inventaire physique, rapports
 │   │   ├── purchasing/    Achats : fournisseurs, coordonnées bancaires, articles fournis, prix convenus, commandes, réceptions
 │   │   ├── accounting/    Comptabilité : dossier par société, plan de comptes, journaux, écritures, règles d'imputation, lettrage, frais et règlements, banque, taxes, analytique, états, exports et clôtures
+│   │   ├── maintenance/   Maintenance : lieux, équipements, demandes d'intervention, ordres de travail
 │   │   └── pos/           Point de vente : lieux, terminaux, carte, salle, commandes, préparation, PIN, additions, fin de service, rapports, chambre du client, remises, menus, à emporter, réservations de tables, hors ligne, recettes (V-L1 à V-L10)
 │   ├── conftest.py        Fixtures pytest (organisations de test « alpha » et « beta »)
 │   ├── schema.yml         Schéma OpenAPI versionné (généré)
@@ -43,7 +44,7 @@ nodinno-erp/
 │   └── src/
 │       ├── api/           client.ts (fetch + en-têtes + CSRF), schema.d.ts (généré)
 │       ├── components/    ui.tsx (composants de base)
-│       ├── features/      account, accounting, admin, auth, dashboard, live, platform, pms, pos, settings, shell, socle
+│       ├── features/      account, accounting, admin, auth, dashboard, live, maintenance, platform, pms, pos, settings, shell, socle
 │       ├── i18n/fr.json   Tous les textes de l'interface
 │       └── App.tsx        Routes
 ├── infra/
@@ -52,7 +53,7 @@ nodinno-erp/
 │   ├── backup/            verifier_sauvegarde.py (restauration sur base vierge)
 │   └── charge/            charge.py (mesure des temps de lecture)
 └── docs/
-    ├── specs/             Cahier des charges, spécifications CORE, Socle, PMS (.docx)
+    ├── specs/             Cahier des charges, spécifications des modules (.docx)
     └── decisions/         Décisions numérotées 0001 à 0010
 ```
 

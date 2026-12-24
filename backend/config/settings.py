@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "apps.purchasing",
     "apps.pos",
     "apps.accounting",
+    "apps.maintenance",
 ]
 
 MIDDLEWARE = [
@@ -121,6 +122,10 @@ CELERY_BEAT_SCHEDULE = {
     "purchasing-redispatch-orders": {
         "task": "apps.purchasing.tasks.redispatch_orders",
         "schedule": 60.0,
+    },
+    "maintenance-warn-late-requests": {
+        "task": "apps.maintenance.tasks.warn_late_requests",
+        "schedule": 300.0,
     },
     "accounting-open-months": {
         "task": "apps.accounting.tasks.open_months",
@@ -355,6 +360,18 @@ SPECTACULAR_SETTINGS = {
         "CashFrequencyEnum": "apps.accounting.models.CashSchedule.Frequency",
         "EliminationKindEnum": "apps.accounting.models.Elimination.Kind",
         "SealedBookKindEnum": "apps.accounting.models.SealedBook.Kind",
+        "MaintenanceLocationKindEnum": "apps.maintenance.models.Location.Kind",
+        "MaintenancePriorityEnum": "apps.maintenance.models.Priority",
+        "MaintenanceMomentEnum": "apps.maintenance.models.Photo.Moment",
+        "EquipmentStatusEnum": "apps.maintenance.models.Equipment.Status",
+        "EquipmentCriticalityEnum": "apps.maintenance.models.Equipment.Criticality",
+        "EquipmentMeterEnum": "apps.maintenance.models.Equipment.Meter",
+        "WorkOrderKindEnum": "apps.maintenance.models.WorkOrder.Kind",
+        "WorkOrderStatusEnum": "apps.maintenance.models.WorkOrder.Status",
+        "WorkOrderAssigneeEnum": "apps.maintenance.models.WorkOrder.Assignee",
+        "WorkOrderWaitEnum": "apps.maintenance.models.WorkOrder.Wait",
+        "WorkOrderTaskStateEnum": "apps.maintenance.models.WorkOrderTask.State",
+        "MaintenanceRequestStatusEnum": "apps.maintenance.models.Request.Status",
         "SupplierStatusEnum": "apps.purchasing.models.Supplier.Status",
         "SupplierBankStatusEnum": "apps.purchasing.models.SupplierBankAccount.Status",
         "SupplierAddressKindEnum": "apps.purchasing.models.SupplierAddress.Kind",

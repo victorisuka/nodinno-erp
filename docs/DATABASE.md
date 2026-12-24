@@ -417,6 +417,23 @@ prix et quantité restante jamais négatifs.
 | `accounting_groupparty` | Tiers qui désigne une autre société de l'organisation | → thirdparty, → ledger |
 | `accounting_elimination` | Opération réciproque confirmée : montant, écart et motif | → consolidation, → ledger |
 
+### Maintenance (`apps/maintenance`)
+
+| Table | Rôle | Relations |
+|---|---|---|
+| `maintenance_location` | Lieu de l'arbre ; `source_module` et `source_ref` désignent la chambre ou l'étage du PMS | → core_establishment, → location |
+| `maintenance_family` | Famille d'équipements et type de problème, unique par nom | → core_establishment |
+| `maintenance_team`, `maintenance_teammember` | Équipe technique et ses membres | → core_establishment, → core_user |
+| `maintenance_equipment` | Équipement : code unique, lieu ou équipement qui le contient, importance, garantie, état, compteur | → location, → family, → equipment, → core_storedfile |
+| `maintenance_equipmentmove` | Déplacement d'un équipement | → equipment, → location |
+| `maintenance_meterreading` | Relevé de compteur ; figé (déclencheur) | → equipment |
+| `maintenance_workorder` | Ordre de travail : nature, priorité, exécutant, date, état, contrôle ; figé une fois clos (déclencheur) | → location, → equipment, → team, → core_user, → workorder |
+| `maintenance_workordertask` | Point à vérifier ; figé avec l'ordre (déclencheur) | → workorder |
+| `maintenance_worktime` | Temps d'une personne, un seul ouvert à la fois ; figé avec l'ordre (déclencheur) | → workorder, → core_user |
+| `maintenance_request` | Demande d'intervention : lieu, type, priorité, délai, état | → location, → equipment, → family, → workorder, → core_user |
+| `maintenance_requestfollower` | Personne qui a signalé le même problème | → request, → core_user |
+| `maintenance_photo` | Photo d'une demande ou d'un ordre (avant, après) ; figée avec l'ordre (déclencheur) | → request, → workorder, → core_storedfile |
+
 ## Migrations
 
 - Ordre : migration générée (`00xx_<sujet>.py`), puis migration SQL d'isolation

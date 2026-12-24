@@ -36,6 +36,8 @@ def tenants(tenants):
             modules.activate(tenant.establishment.pk, "purchasing")
             modules.subscribe("accounting", starts_on=date(2020, 1, 1))
             modules.activate(tenant.establishment.pk, "accounting")
+            modules.subscribe("maintenance", starts_on=date(2020, 1, 1))
+            modules.activate(tenant.establishment.pk, "maintenance")
     return tenants
 
 
@@ -130,6 +132,50 @@ def _stock(kind):
                 **here,
             )
             return [item.batches.get().pk if kind == "batch" else row.pk]
+
+    return build
+
+
+def _upkeep(kind):
+    """Argument d'une route de la maintenance : lieu, équipement, demande, ordre…"""
+
+    def build(tenant):
+        from PIL import Image
+
+        from apps.maintenance.models import Family
+        from apps.maintenance.services import equipment, lists, locations, orders, requests
+
+        here = tenant.establishment.pk
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            family = Family.objects.filter(establishment_id=here).order_by("name").first()
+            if kind == "family":
+                return [family.pk]
+            if kind == "team":
+                return [lists.save_team(here, name="Jour", user_ids=[tenant.user.pk]).pk]
+            place = locations.create(here, name="Chaufferie", kind="local")
+            if kind == "location":
+                return [place.pk]
+            if kind == "equipment":
+                return [
+                    equipment.create(
+                        here, name="Chaudière", family_id=family.pk, location_id=place.pk
+                    ).pk
+                ]
+            if kind in ("request", "photo"):
+                row = requests.create(
+                    here, description="Fuite", family_id=family.pk, location_id=place.pk
+                )
+                if kind == "request":
+                    return [row.pk]
+                picture = io.BytesIO()
+                Image.new("RGB", (4, 4)).save(picture, "JPEG")
+                return [requests.add_photo(row.pk, picture.getvalue()).pk]
+            order = orders.create(here, title="Purger", location_id=place.pk, tasks=["Couper"])
+            if kind == "task":
+                return [order.pk, order.tasks.get().pk]
+            if kind == "time":
+                return [order.pk, uuid4()]
+            return [order.pk]
 
     return build
 
@@ -1179,6 +1225,84 @@ CLIENT_ROUTES = {
     "socle-unmatched-payments": (None, {"get": None}),
     "event-list": (None, {"get": None}),
     "event-detail": (DOMAIN_EVENT, {"get": None}),
+    "maintenance-board": (None, {"get": None}),
+    "maintenance-planning": (None, {"get": None}),
+    "maintenance-photo": (_upkeep("photo"), {"get": None}),
+    "maintenance-location-list": (None, {"get": None, "post": None}),
+    "maintenance-location-rooms": (None, {"post": None}),
+    "maintenance-location": (
+        _upkeep("location"),
+        {"put": {"version": 1, "name": "x", "kind": "local"}, "delete": {}},
+    ),
+    "maintenance-location-archive": (_upkeep("location"), {"post": {"version": 1}}),
+    "maintenance-location-reactivate": (_upkeep("location"), {"post": {"version": 1}}),
+    "maintenance-family-list": (None, {"get": None, "post": None}),
+    "maintenance-family": (_upkeep("family"), {"put": {"version": 1, "name": "x"}}),
+    "maintenance-team-list": (None, {"get": None, "post": None}),
+    "maintenance-team": (_upkeep("team"), {"put": {"version": 1, "name": "x", "user_ids": []}}),
+    "maintenance-equipment-list": (None, {"get": None, "post": None}),
+    "maintenance-equipment-options": (None, {"get": None}),
+    "maintenance-equipment": (
+        _upkeep("equipment"),
+        {
+            "get": None,
+            "put": {
+                "version": 1,
+                "name": "x",
+                "family_id": str(uuid4()),
+                "criticality": "ordinaire",
+            },
+            "delete": {},
+        },
+    ),
+    "maintenance-equipment-move": (_upkeep("equipment"), {"post": {"version": 1}}),
+    "maintenance-equipment-status": (
+        _upkeep("equipment"),
+        {"post": {"version": 1, "status": "en_panne"}},
+    ),
+    "maintenance-equipment-history": (_upkeep("equipment"), {"get": None}),
+    "maintenance-equipment-readings": (_upkeep("equipment"), {"post": {"value": "1"}}),
+    "maintenance-equipment-photo": (_upkeep("equipment"), {"get": None, "post": {}}),
+    "maintenance-equipment-manual": (_upkeep("equipment"), {"get": None, "post": {}}),
+    "maintenance-request-list": (None, {"get": None, "post": None}),
+    "maintenance-request-options": (None, {"get": None}),
+    "maintenance-request-similar": (None, {"get": None}),
+    "maintenance-request": (_upkeep("request"), {"get": None}),
+    "maintenance-request-join": (_upkeep("request"), {"post": {}}),
+    "maintenance-request-assign": (_upkeep("request"), {"post": {"version": 1}}),
+    "maintenance-request-priority": (
+        _upkeep("request"),
+        {"post": {"version": 1, "priority": "basse"}},
+    ),
+    "maintenance-request-reject": (
+        _upkeep("request"),
+        {"post": {"version": 1, "reason": "x"}},
+    ),
+    "maintenance-request-reopen": (_upkeep("request"), {"post": {"reason": "x"}}),
+    "maintenance-request-photos": (_upkeep("request"), {"post": {}}),
+    "maintenance-order-list": (None, {"get": None, "post": None}),
+    "maintenance-order-options": (None, {"get": None}),
+    "maintenance-order": (
+        _upkeep("order"),
+        {
+            "get": None,
+            "put": {"version": 1, "title": "x", "kind": "correctif", "priority": "basse"},
+        },
+    ),
+    "maintenance-order-plan": (_upkeep("order"), {"post": {"version": 1}}),
+    "maintenance-order-start": (_upkeep("order"), {"post": {}}),
+    "maintenance-order-pause": (_upkeep("order"), {"post": {"reason": "pause"}}),
+    "maintenance-order-finish": (_upkeep("order"), {"post": {}}),
+    "maintenance-order-check": (_upkeep("order"), {"post": {"version": 1, "accepted": True}}),
+    "maintenance-order-close": (_upkeep("order"), {"post": {"version": 1}}),
+    "maintenance-order-cancel": (_upkeep("order"), {"post": {"version": 1, "reason": "x"}}),
+    "maintenance-order-times": (
+        _upkeep("order"),
+        {"post": {"started_at": "2026-01-01T08:00:00Z", "ended_at": "2026-01-01T09:00:00Z"}},
+    ),
+    "maintenance-order-photos": (_upkeep("order"), {"post": {}}),
+    "maintenance-order-task": (_upkeep("task"), {"put": {"state": "faite"}}),
+    "maintenance-order-time": (_upkeep("time"), {"delete": {}}),
     "inventory-item-list": (None, {"get": None, "post": None}),
     "inventory-item": (_stock("item"), {"patch": {"version": 1, "name": "x"}}),
     "inventory-item-archive": (_stock("item"), {"post": {}}),
@@ -1932,6 +2056,11 @@ FILTERS = {
     "accounting-bank-statement-list": ("journal", _books("bank")),
     "accounting-budget-report": ("establishment", lambda tenant: [tenant.establishment.pk]),
 }
+# Filtres obligatoires sans objet propre à l'organisation.
+QUERIES = {
+    "maintenance-planning": {"start": "2026-01-05", "end": "2026-01-11"},
+    "maintenance-request-similar": {"location": str(uuid4()), "family": str(uuid4())},
+}
 READS = [name for name, (_, methods) in CLIENT_ROUTES.items() if "get" in methods]
 FOREIGN = [
     (name, method)
@@ -1968,7 +2097,7 @@ def url_for(name, tenant):
 
 def filters_for(name, tenant):
     if name not in FILTERS:
-        return {}
+        return QUERIES.get(name, {})
     key, build = FILTERS[name]
     return {key: str(build(tenant)[0])}
 

@@ -3429,3 +3429,156 @@ test('un écart entre sociétés s’explique avant de s’éliminer', async () 
   await waitFor(() => expect(sentTo('/eliminations').length).toBe(1))
   expect(JSON.parse(String(sentTo('/eliminations')[0][1]?.body))).toEqual({ kind: 'creances_dettes', creditor_id: 'lg1', debtor_id: 'lg2', reason: 'Change' })
 })
+
+const broken = {
+  id: 'r1', number: 'DI-1', location_id: 'l1', location: 'Étage 1 / 101', equipment: null, family: 'Climatisation', description: 'Fuite d’eau', priority: 'haute', is_blocking: true,
+  status: 'nouvelle', due_at: '2026-03-10T10:00:00Z', late: true, created_at: '2026-03-10T06:00:00Z', requested_by: 'Aline', followers: 0, order: null, version: 1,
+  mine: true, can_reopen: false, photos: [], rejection_reason: '', reopen_reason: '', solved_at: null, solution: '', previous_order: null,
+}
+const job = {
+  id: 'o1', number: 'OT-1', kind: 'correctif', priority: 'urgente', title: 'Réparer la fuite', location_id: 'l1', location: 'Étage 1 / 101', equipment: null, is_blocking: true,
+  assignee_kind: 'technicien', assignee_id: 'u1', team_id: null, provider_id: null, assignee: 'Jean', planned_on: '2026-03-10', resume_on: null, status: 'planifie', late: false, version: 3,
+  description: '', safety: 'Couper l’eau', warranty_until: null, warranty_contact: '', warranty_reason: '', created_at: '2026-03-10T06:00:00Z', started_at: null, finished_at: null, finished_by: '',
+  wait_reason: '', wait_note: '', cause: '', solution: '', return_reason: '', must_check: true, checked_at: null, checked_by: '', closed_at: null, closed_by: '', cancel_reason: '',
+  mine: true, working: false, minutes: 0, tasks: [{ id: 't1', label: 'Remettre l’eau', state: 'a_faire' }], times: [], photos: [], requests: [], previous: null, following: [],
+}
+const reporting = {
+  'GET /api/v1/maintenance/requests/options @e1': [200, {
+    locations: [{ id: 'l1', path: 'Étage 1 / 101' }, { id: 'l2', path: 'Cuisine' }], families: [{ id: 'f1', name: 'Climatisation' }],
+    equipment: [{ id: 'q1', name: 'Climatiseur', code: 'EQ-1', location_id: 'l1', family_id: 'f1' }],
+  }] as Reply,
+}
+
+test('signaler une panne propose d’abord la demande déjà ouverte', async () => {
+  pointOfSale('/signaler-une-panne', ['maintenance_request.create'], {
+    ...reporting,
+    'GET /api/v1/maintenance/requests/similar?location=l1&family=f1 @e1': [200, [broken]],
+    'POST /api/v1/maintenance/requests/r1/join @e1': [200, broken],
+    'POST /api/v1/maintenance/requests @e1': [201, { ...broken, id: 'r2', number: 'DI-2' }],
+  })
+  fireEvent.change(await screen.findByLabelText('Lieu'), { target: { value: '101' } })
+  fireEvent.blur(screen.getByLabelText('Lieu'))
+  fill('Type de problème', 'f1')
+  fireEvent.click(await screen.findByRole('button', { name: 'C’est le même problème' }))
+  expect(await screen.findByText(/vous serez prévenu/)).toBeTruthy()
+  fill('Que se passe-t-il ?', 'Bruit fort')
+  fireEvent.click(screen.getByLabelText('Il y a un danger pour les personnes'))
+  fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }))
+  expect(await screen.findByText('Demande DI-2 envoyée.')).toBeTruthy()
+  expect(JSON.parse(String(sentTo('/requests')[0][1]?.body))).toEqual({ location_id: 'l1', equipment_id: null, family_id: 'f1', description: 'Bruit fort', is_blocking: false, danger: true })
+})
+
+test('une photo refusée ne crée pas une seconde demande', async () => {
+  const replies = pointOfSale('/signaler-une-panne?code=eq-1', ['maintenance_request.create'], {
+    ...reporting,
+    'GET /api/v1/maintenance/requests/similar?location=l1&family=f1 @e1': [200, []],
+    'POST /api/v1/maintenance/requests @e1': [201, { ...broken, id: 'r2', number: 'DI-2' }],
+    'POST /api/v1/maintenance/requests/r2/photos @e1': [400, { error: { code: 'PHOTO', message: 'Image illisible.', fields: {} } }],
+  })
+  expect(((await screen.findByLabelText('Lieu')) as HTMLInputElement).value).toBe('Étage 1 / 101')
+  fill('Que se passe-t-il ?', 'Fuite')
+  fireEvent.change(screen.getByLabelText('Photo (facultative)'), { target: { files: [new File(['x'], 'p.png', { type: 'image/png' })] } })
+  fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }))
+  const again = await screen.findByRole('button', { name: 'Renvoyer la photo' })
+  replies['POST /api/v1/maintenance/requests/r2/photos @e1'] = [200, { ...broken, id: 'r2', number: 'DI-2' }]
+  fireEvent.click(again)
+  expect(await screen.findByText('Demande DI-2 envoyée.')).toBeTruthy()
+  expect(sentTo('/maintenance/requests').length).toBe(1)
+})
+
+test('le responsable technique trie une demande', async () => {
+  const replies = pointOfSale('/demandes-intervention/r1', ['maintenance_request.view', 'work_order.view', 'work_order.create', 'work_order.plan'], {
+    'GET /api/v1/maintenance/requests/r1 @e1': [200, broken],
+    'POST /api/v1/maintenance/requests/r1/assign @e1': [200, broken],
+  })
+  const make = await screen.findByRole('button', { name: 'Créer un ordre de travail' })
+  expect(screen.getByText('En retard')).toBeTruthy()
+  replies['GET /api/v1/maintenance/requests/r1 @e1'] = [200, { ...broken, status: 'prise_en_charge', late: false, version: 2, order: { id: 'o1', number: 'OT-1', status: 'a_planifier' } }]
+  fireEvent.click(make)
+  expect((await screen.findByRole('link', { name: 'OT-1' })).getAttribute('href')).toBe('/ordres-de-travail/o1')
+  expect(screen.queryByText('Traiter la demande')).toBeNull()
+  expect(JSON.parse(String(sentTo('/assign')[0][1]?.body))).toEqual({ version: 1 })
+})
+
+test('le technicien exécute l’ordre sans pouvoir le clôturer', async () => {
+  const replies = pointOfSale('/ordres-de-travail/o1', ['work_order.view', 'work_order.execute'], {
+    'GET /api/v1/maintenance/work-orders/o1 @e1': [200, job],
+    'POST /api/v1/maintenance/work-orders/o1/start @e1': [200, job],
+    'PUT /api/v1/maintenance/work-orders/o1/tasks/t1 @e1': [200, job],
+    'POST /api/v1/maintenance/work-orders/o1/finish @e1': [200, job],
+  })
+  const start = await screen.findByRole('button', { name: 'Commencer' })
+  expect(screen.getByText('Couper l’eau')).toBeTruthy()
+  expect((screen.getByLabelText('Remettre l’eau') as HTMLInputElement).disabled).toBe(true)
+  const running = { ...job, status: 'en_cours', working: true, started_at: '2026-03-10T08:00:00Z' }
+  replies['GET /api/v1/maintenance/work-orders/o1 @e1'] = [200, running]
+  fireEvent.click(start)
+  fireEvent.click(await screen.findByRole('button', { name: 'Terminer' }))
+  expect((screen.getByRole('button', { name: 'Terminer le travail' }) as HTMLButtonElement).disabled).toBe(true)
+  replies['GET /api/v1/maintenance/work-orders/o1 @e1'] = [200, { ...running, tasks: [{ ...job.tasks[0], state: 'faite' }] }]
+  fireEvent.click(screen.getByLabelText('Remettre l’eau'))
+  // Cocher un point referme le panneau : on rouvre le compte rendu.
+  await waitFor(() => expect((screen.getByLabelText('Remettre l’eau') as HTMLInputElement).checked).toBe(true))
+  if (!screen.queryByRole('button', { name: 'Terminer le travail' })) fireEvent.click(screen.getByRole('button', { name: 'Terminer' }))
+  fill('Ce qui a été fait (obligatoire : le lieu était indisponible)', 'Joint changé')
+  replies['GET /api/v1/maintenance/work-orders/o1 @e1'] = [200, { ...running, status: 'termine', working: false, solution: 'Joint changé' }]
+  fireEvent.click(screen.getByRole('button', { name: 'Terminer le travail' }))
+  expect(await screen.findByText(/contrôlé par une autre personne/)).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Clôturer' })).toBeNull()
+  expect(JSON.parse(String(sentTo('/finish')[0][1]?.body))).toEqual({ cause: '', solution: 'Joint changé' })
+})
+
+test('un ordre à contrôler ne se clôture qu’après le contrôle', async () => {
+  const done = { ...job, status: 'termine', mine: false }
+  const replies = pointOfSale('/ordres-de-travail/o1', ['work_order.view', 'work_order.check', 'work_order.close'], {
+    'GET /api/v1/maintenance/work-orders/o1 @e1': [200, done],
+    'POST /api/v1/maintenance/work-orders/o1/check @e1': [200, done],
+  })
+  const accept = await screen.findByRole('button', { name: 'Valider le travail' })
+  expect(screen.queryByRole('button', { name: 'Clôturer' })).toBeNull()
+  replies['GET /api/v1/maintenance/work-orders/o1 @e1'] = [200, { ...done, checked_at: '2026-03-10T12:00:00Z', checked_by: 'Paul', version: 4 }]
+  fireEvent.click(accept)
+  expect(await screen.findByRole('button', { name: 'Clôturer' })).toBeTruthy()
+  expect(JSON.parse(String(sentTo('/check')[0][1]?.body))).toEqual({ version: 3, accepted: true })
+})
+
+test('un prestataire sur un équipement garanti demande un motif', async () => {
+  const guarded = { ...job, status: 'a_planifier', assignee_kind: '', assignee_id: null, assignee: '', planned_on: null, warranty_until: '2027-01-31' }
+  vi.stubGlobal('fetch', vi.fn())
+  const week = { technicians: [{ id: 'u1', name: 'Jean' }], teams: [], suppliers: [{ id: 's1', name: 'Froid Service' }], planned: [], waiting: [] }
+  pointOfSale('/ordres-de-travail/o1', ['work_order.view', 'work_order.plan'], { 'GET /api/v1/maintenance/work-orders/o1 @e1': [200, guarded], 'POST /api/v1/maintenance/work-orders/o1/plan @e1': [200, guarded] })
+  const real = vi.mocked(fetch).getMockImplementation()!
+  vi.mocked(fetch).mockImplementation((url, init) => (String(url).includes('/maintenance/planning?') ? Promise.resolve(Response.json(week)) : real(url, init)))
+  fireEvent.click(await screen.findByRole('button', { name: 'Affecter et planifier' }))
+  expect(screen.getByText(/sous garantie jusqu’au 31\/01\/2027/)).toBeTruthy()
+  fireEvent.change(await screen.findByLabelText('Exécutant'), { target: { value: 'prestataire:s1' } })
+  fill('Pourquoi un prestataire malgré la garantie ?', 'Panne hors garantie')
+  fill('Date prévue', '2026-03-12')
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  await waitFor(() => expect(sentTo('/plan').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/plan')[0][1]?.body))).toEqual({ version: 3, assignee_kind: 'prestataire', user_id: null, team_id: null, provider_id: 's1', provider_name: '', planned_on: '2026-03-12', warranty_reason: 'Panne hors garantie' })
+})
+
+test('glisser un ordre sur le planning l’affecte à la personne et au jour', async () => {
+  pointOfSale('/planning-technique', ['work_order.view', 'work_order.plan'], { 'POST /api/v1/maintenance/work-orders/o1/plan @e1': [200, job] })
+  const waiting = { ...job, status: 'a_planifier', assignee_kind: '', assignee_id: null, assignee: '', planned_on: null }
+  const week = { technicians: [{ id: 'u1', name: 'Jean' }], teams: [], suppliers: [], planned: [], waiting: [waiting] }
+  const real = vi.mocked(fetch).getMockImplementation()!
+  vi.mocked(fetch).mockImplementation((url, init) => (String(url).includes('/maintenance/planning?') ? Promise.resolve(Response.json(week)) : real(url, init)))
+  const card = await screen.findByRole('link', { name: /Réparer la fuite/ })
+  const cells = within(screen.getByRole('row', { name: /Jean/ })).getAllByRole('cell')
+  expect(cells.length).toBe(7)
+  fireEvent.dragStart(card)
+  fireEvent.dragOver(cells[2])
+  fireEvent.drop(cells[2])
+  await waitFor(() => expect(sentTo('/plan').length).toBe(1))
+  const body = JSON.parse(String(sentTo('/plan')[0][1]?.body))
+  expect(body).toMatchObject({ version: 3, assignee_kind: 'technicien', user_id: 'u1' })
+  expect(new Date(`${body.planned_on}T12:00:00`).getDay()).toBe(3)
+})
+
+test('l’étiquette scannée mène au signalement sans droit sur les équipements', async () => {
+  pointOfSale('/equipements/scan?code=EQ-1', ['maintenance_request.create'], reporting)
+  expect(((await screen.findByLabelText('Lieu')) as HTMLInputElement).value).toBe('Étage 1 / 101')
+  expect((screen.getByLabelText('Équipement (facultatif)') as HTMLSelectElement).value).toBe('q1')
+})

@@ -348,6 +348,30 @@ réceptions, retours, factures et avoirs fournisseurs, mouvements de stock (vers
 `/plan-comptable`, `/journaux-comptables`, `/exercices`, `/cloture-annuelle`, `/etats-financiers`, `/rapprochement-bancaire`, `/rapprochement-bancaire/:id`, `/declarations-taxe`, `/declarations-taxe/:id`, `/resultat-hotel`, `/analytique`, `/exports-comptables`,
 `/immobilisations`, `/immobilisations/:id`, `/immobilisations/inventaire`, `/immobilisations/etiquettes`, `/budgets`, `/budgets/:id`, `/prevision-tresorerie`, `/consolidation`, `/consolidation/:id`.
 
+## Maintenance (`apps/maintenance`) — MT-L1 livré
+
+| Lot | Contenu | État |
+|---|---|---|
+| MT-L1 | Lieux, équipements et étiquettes, demandes d'intervention, ordres de travail, planning, tableau technique | Livré |
+| MT-L2 | Téléphone du technicien, hors ligne | À faire |
+| MT-L3 | Blocage des chambres, signalements de l'hébergement | À faire |
+| MT-L4 | Préventif, contrôles, contrats | À faire |
+| MT-L5 | Pièces, coûts, indicateurs | À faire |
+
+Dépendances facultatives : `pms` (chambres), `purchasing` (fournisseurs), `accounting` (immobilisations), `inventory`.
+Services : `lists` (familles, équipes, techniciens), `locations` (arbre, `follow_rooms`, `on_room`), `equipment` (fiche, déplacement,
+état, relevés, historique), `requests` (`create`, `similar`, `join`, `assign`, `reject`, `reopen`, `warn_late`), `orders` (`create`, `update`,
+`plan`, `start`, `pause`, `finish`, `check`, `close`, `cancel`, temps, points, photos).
+Permissions : `maintenance_request.view/create`, `work_order.view/create/plan/execute/check/close`, `equipment.view/edit`,
+`maintenance_config.manage`. Numérotations : `maintenance_request`, `work_order`, `equipment`.
+Paramètres : `maintenance.urgent_minutes`, `maintenance.high_hours`, `maintenance.normal_days`, `maintenance.check_before_close`,
+`maintenance.self_check`.
+Événements : `maintenance.request_created`, `maintenance.request_resolved`, `maintenance.work_order_closed`. Reçoit : `room.saved`
+(publié par le PMS). Notifications : `maintenance.request_*`, `maintenance.order_*`. Tâche : `warn_late_requests` (toutes les 5 minutes).
+Écrans : `/tableau-technique`, `/signaler-une-panne`, `/demandes-intervention`, `/demandes-intervention/:id`, `/ordres-de-travail`,
+`/ordres-de-travail/:id`, `/planning-technique`, `/equipements`, `/equipements/:id`, `/equipements/etiquettes`, `/equipements/scan`,
+`/reglages-maintenance`.
+
 ## Modules métier déclarés (pas encore développés)
 
 Déclarés dans `apps/core/catalogue.py` (permissions et dépendances), sans application Django :
@@ -356,7 +380,6 @@ Déclarés dans `apps/core/catalogue.py` (permissions et dépendances), sans app
 |---|---|---|---|---|
 | `events` | Événements | — | pms, pos | oui |
 | `laundry` | Blanchisserie | — | pms, inventory | oui |
-| `maintenance` | Maintenance | — | pms, inventory | non |
 | `hr` | Ressources humaines | — | accounting | non |
 | `crm` | Relation client | — | pms, pos, events | non |
 

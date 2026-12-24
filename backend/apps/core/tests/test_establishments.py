@@ -276,15 +276,15 @@ def technician(alpha, *places):
 def test_inactive_module_permission_is_ignored(alpha):
     hotel = alpha.establishment
     held = modules_rights(technician(alpha, hotel))
-    assert held.has("work_order.close", hotel.pk)
-    assert not modules.allows(held, "work_order.close", hotel.pk, modules.situation())
+    assert held.has("work_order.execute", hotel.pk)
+    assert not modules.allows(held, "work_order.execute", hotel.pk, modules.situation())
     modules.subscribe("maintenance", starts_on=TODAY)
     modules.activate(hotel.pk, "maintenance")
-    assert modules.allows(held, "work_order.close", hotel.pk, modules.situation())
+    assert modules.allows(held, "work_order.execute", hotel.pk, modules.situation())
     establishments.suspend(hotel.pk)
     now = modules.situation()
     assert modules.allows(held, "work_order.view", hotel.pk, now)
-    assert not modules.allows(held, "work_order.close", hotel.pk, now)
+    assert not modules.allows(held, "work_order.execute", hotel.pk, now)
 
 
 def test_shared_billing_follows_the_first_billing_module(alpha):

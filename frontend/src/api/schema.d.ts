@@ -5079,6 +5079,1039 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/maintenance/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["maintenance_board_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/equipment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["maintenance_equipment_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["maintenance_equipment_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/equipment/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["maintenance_equipment_retrieve"];
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["maintenance_equipment_update"];
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["maintenance_equipment_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/equipment/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["maintenance_equipment_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/equipment/{id}/manual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["maintenance_equipment_manual_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["maintenance_equipment_manual_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/equipment/{id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["maintenance_equipment_move_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/equipment/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["maintenance_equipment_photo_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["maintenance_equipment_photo_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/equipment/{id}/readings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un technicien relève le compteur devant la machine, sans pouvoir modifier la fiche. */
+        post: operations["maintenance_equipment_readings_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/equipment/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["maintenance_equipment_status_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/equipment/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["maintenance_equipment_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/families": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["maintenance_families_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["maintenance_families_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/families/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["maintenance_families_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Toute écriture rend l'arbre : un geste peut déplacer plusieurs lieux. */
+        get: operations["maintenance_locations_list"];
+        put?: never;
+        /** @description Toute écriture rend l'arbre : un geste peut déplacer plusieurs lieux. */
+        post: operations["maintenance_locations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/locations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Toute écriture rend l'arbre : un geste peut déplacer plusieurs lieux. */
+        put: operations["maintenance_locations_update"];
+        post?: never;
+        /** @description Toute écriture rend l'arbre : un geste peut déplacer plusieurs lieux. */
+        delete: operations["maintenance_locations_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/locations/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toute écriture rend l'arbre : un geste peut déplacer plusieurs lieux. */
+        post: operations["maintenance_locations_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/locations/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toute écriture rend l'arbre : un geste peut déplacer plusieurs lieux. */
+        post: operations["maintenance_locations_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/locations/rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Reprend les chambres de l'hébergement, par exemple activé après la maintenance. */
+        post: operations["maintenance_locations_rooms_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/photos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description L'accès suit l'objet : ses propres demandes, ou tous les ordres avec leur droit (16.5). */
+        get: operations["maintenance_photos_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/planning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["maintenance_planning_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["maintenance_requests_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["maintenance_requests_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["maintenance_requests_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/requests/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Geste sur une demande : elle est de cet établissement, sinon 404. */
+        post: operations["maintenance_requests_assign_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/requests/{id}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Geste sur une demande : elle est de cet établissement, sinon 404. */
+        post: operations["maintenance_requests_join_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/requests/{id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["maintenance_requests_photos_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/requests/{id}/priority": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Geste sur une demande : elle est de cet établissement, sinon 404. */
+        post: operations["maintenance_requests_priority_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/requests/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Geste sur une demande : elle est de cet établissement, sinon 404. */
+        post: operations["maintenance_requests_reject_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/requests/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Geste sur une demande : elle est de cet établissement, sinon 404. */
+        post: operations["maintenance_requests_reopen_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/requests/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Lieux, types de problème et équipements, pour qui signale une panne. */
+        get: operations["maintenance_requests_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/requests/similar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Demandes ouvertes au même endroit pour le même problème, quel qu'en soit l'auteur. */
+        get: operations["maintenance_requests_similar_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["maintenance_teams_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["maintenance_teams_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/teams/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["maintenance_teams_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["maintenance_work_orders_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["maintenance_work_orders_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["maintenance_work_orders_retrieve"];
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["maintenance_work_orders_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Geste sur un ordre de cet établissement ; `worked` : un geste de l'exécutant. */
+        post: operations["maintenance_work_orders_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Geste sur un ordre de cet établissement ; `worked` : un geste de l'exécutant. */
+        post: operations["maintenance_work_orders_check_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Geste sur un ordre de cet établissement ; `worked` : un geste de l'exécutant. */
+        post: operations["maintenance_work_orders_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Geste sur un ordre de cet établissement ; `worked` : un geste de l'exécutant. */
+        post: operations["maintenance_work_orders_finish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Geste sur un ordre de cet établissement ; `worked` : un geste de l'exécutant. */
+        post: operations["maintenance_work_orders_pause_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["maintenance_work_orders_photos_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Geste sur un ordre de cet établissement ; `worked` : un geste de l'exécutant. */
+        post: operations["maintenance_work_orders_plan_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Geste sur un ordre de cet établissement ; `worked` : un geste de l'exécutant. */
+        post: operations["maintenance_work_orders_start_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["maintenance_work_orders_tasks_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Geste sur un ordre de cet établissement ; `worked` : un geste de l'exécutant. */
+        post: operations["maintenance_work_orders_times_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/times/{time_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["maintenance_work_orders_times_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Les mêmes, pour qui crée un ordre. */
+        get: operations["maintenance_work_orders_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -15613,6 +16646,12 @@ export interface components {
              */
             amount: string;
         };
+        AssetChoice: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            label: string;
+        };
         AssetComponent: {
             /** Format: uuid */
             id: string;
@@ -17570,6 +18609,12 @@ export interface components {
          * @enum {string}
          */
         ContactChannelEnum: "telephone" | "email";
+        Contained: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+        };
         Context: {
             /** Format: uuid */
             membership_id: string | null;
@@ -18680,6 +19725,205 @@ export interface components {
          * @enum {string}
          */
         EntryStatusEnum: "brouillard" | "a_approuver" | "validee" | "corrigee";
+        Equipment: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /** Format: uuid */
+            family_id: string;
+            family: string;
+            /** Format: uuid */
+            location_id: string;
+            /** @description Chemin complet du lieu */
+            readonly location: string;
+            criticality: components["schemas"]["EquipmentCriticalityEnum"];
+            status: components["schemas"]["EquipmentStatusEnum"];
+            /** Format: date */
+            warranty_until: string | null;
+            readonly under_warranty: boolean;
+            version: number;
+            parent: components["schemas"]["Contained"] | null;
+            parts: components["schemas"]["Contained"][];
+            brand: string;
+            model: string;
+            serial_number: string;
+            readonly has_photo: boolean;
+            readonly has_manual: boolean;
+            /** Format: date */
+            purchased_on: string | null;
+            /** Format: date */
+            in_service_on: string | null;
+            /** Format: date */
+            warranty_from: string | null;
+            warranty_scope: string;
+            warranty_contact: string;
+            meter_unit: components["schemas"]["EquipmentMeterEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: decimal */
+            meter_value: string | null;
+            /** Format: uuid */
+            supplier_id: string | null;
+            supplier_name: string;
+            /** Format: uuid */
+            asset_id: string | null;
+            asset_code: string;
+            note: string;
+        };
+        EquipmentChoice: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /** Format: uuid */
+            location_id: string;
+            /** Format: uuid */
+            family_id: string;
+        };
+        /** @description Un lieu, ou un autre équipement qui le contient. */
+        EquipmentCreate: {
+            name: string;
+            /** Format: uuid */
+            family_id: string;
+            brand?: string;
+            model?: string;
+            serial_number?: string;
+            /** Format: date */
+            purchased_on?: string | null;
+            /** Format: date */
+            in_service_on?: string | null;
+            /** Format: date */
+            warranty_from?: string | null;
+            /** Format: date */
+            warranty_until?: string | null;
+            warranty_scope?: string;
+            warranty_contact?: string;
+            criticality: components["schemas"]["EquipmentCriticalityEnum"];
+            meter_unit?: components["schemas"]["EquipmentMeterEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: uuid */
+            supplier_id?: string | null;
+            supplier_name?: string;
+            /** Format: uuid */
+            asset_id?: string | null;
+            note?: string;
+            /** Format: uuid */
+            location_id?: string | null;
+            /** Format: uuid */
+            parent_id?: string | null;
+            /** @description Vide : numéro automatique */
+            code?: string;
+        };
+        /**
+         * @description * `vitale` - Vital
+         *     * `importante` - Important
+         *     * `ordinaire` - Ordinary
+         * @enum {string}
+         */
+        EquipmentCriticalityEnum: "vitale" | "importante" | "ordinaire";
+        EquipmentEdit: {
+            name: string;
+            /** Format: uuid */
+            family_id: string;
+            brand?: string;
+            model?: string;
+            serial_number?: string;
+            /** Format: date */
+            purchased_on?: string | null;
+            /** Format: date */
+            in_service_on?: string | null;
+            /** Format: date */
+            warranty_from?: string | null;
+            /** Format: date */
+            warranty_until?: string | null;
+            warranty_scope?: string;
+            warranty_contact?: string;
+            criticality: components["schemas"]["EquipmentCriticalityEnum"];
+            meter_unit?: components["schemas"]["EquipmentMeterEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: uuid */
+            supplier_id?: string | null;
+            supplier_name?: string;
+            /** Format: uuid */
+            asset_id?: string | null;
+            note?: string;
+            version: number;
+        };
+        EquipmentHistory: {
+            kind: components["schemas"]["EquipmentHistoryKindEnum"];
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            id: string | null;
+            label: string;
+            detail: string;
+            status: string;
+        };
+        /**
+         * @description * `ordre` - ordre
+         *     * `demande` - demande
+         *     * `deplacement` - deplacement
+         *     * `releve` - releve
+         *     * `remplacement` - remplacement
+         * @enum {string}
+         */
+        EquipmentHistoryKindEnum: "ordre" | "demande" | "deplacement" | "releve" | "remplacement";
+        /**
+         * @description * `heures` - Hours
+         *     * `cycles` - Cycles
+         * @enum {string}
+         */
+        EquipmentMeterEnum: "heures" | "cycles";
+        /** @description Un lieu, ou un autre équipement qui le contient. */
+        EquipmentMoveInput: {
+            /** Format: uuid */
+            location_id?: string | null;
+            /** Format: uuid */
+            parent_id?: string | null;
+            version: number;
+        };
+        EquipmentOptions: {
+            locations: components["schemas"]["PlaceChoice"][];
+            families: components["schemas"]["MaintenancePerson"][];
+            equipment: components["schemas"]["EquipmentChoice"][];
+            suppliers: components["schemas"]["MaintenancePerson"][];
+            assets: components["schemas"]["AssetChoice"][];
+        };
+        EquipmentPage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["EquipmentRow"][];
+        };
+        EquipmentRow: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /** Format: uuid */
+            family_id: string;
+            family: string;
+            /** Format: uuid */
+            location_id: string;
+            /** @description Chemin complet du lieu */
+            readonly location: string;
+            criticality: components["schemas"]["EquipmentCriticalityEnum"];
+            status: components["schemas"]["EquipmentStatusEnum"];
+            /** Format: date */
+            warranty_until: string | null;
+            readonly under_warranty: boolean;
+            version: number;
+        };
+        /**
+         * @description * `en_service` - In Service
+         *     * `en_panne` - Broken
+         *     * `en_reserve` - Spare
+         *     * `sorti` - Out
+         * @enum {string}
+         */
+        EquipmentStatusEnum: "en_service" | "en_panne" | "en_reserve" | "sorti";
+        EquipmentStatusInput: {
+            version: number;
+            status: components["schemas"]["EquipmentStatusEnum"];
+            reason?: string;
+        };
         Establishment: {
             /** Format: uuid */
             readonly id: string;
@@ -19958,6 +21202,9 @@ export interface components {
          * @enum {string}
          */
         IssueStatusEnum: "ouvert" | "resolu";
+        JoinInput: {
+            note?: string;
+        };
         Journal: {
             /** Format: uuid */
             readonly id: string;
@@ -20222,6 +21469,55 @@ export interface components {
             origin: components["schemas"]["EntryOriginEnum"];
             status: components["schemas"]["EntryStatusEnum"];
         };
+        LinkedEquipment: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+        };
+        LinkedOrder: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["WorkOrderStatusEnum"];
+        };
+        Location: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            parent_id: string | null;
+            kind: components["schemas"]["MaintenanceLocationKindEnum"];
+            name: string;
+            path: string;
+            depth: number;
+            /** @description Tenu par l'hébergement : non modifiable ici */
+            from_pms: boolean;
+            /** @description Équipements présents à cet endroit même */
+            equipment: number;
+            status: components["schemas"]["RecordStatusEnum"];
+            version: number;
+        };
+        LocationArchiveInput: {
+            version: number;
+            /**
+             * Format: uuid
+             * @description Où va ce que le lieu contient
+             */
+            move_to?: string | null;
+        };
+        LocationEdit: {
+            name: string;
+            kind: components["schemas"]["MaintenanceLocationKindEnum"];
+            /** Format: uuid */
+            parent_id?: string | null;
+            version: number;
+        };
+        LocationInput: {
+            name: string;
+            kind: components["schemas"]["MaintenanceLocationKindEnum"];
+            /** Format: uuid */
+            parent_id?: string | null;
+        };
         Login: {
             email?: string;
             organisation_code?: string;
@@ -20294,6 +21590,160 @@ export interface components {
             /** Format: uuid */
             id: string;
             supplier: string;
+        };
+        MaintenanceFamily: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            status?: components["schemas"]["RecordStatusEnum"];
+            version?: number;
+        };
+        MaintenanceFamilyEdit: {
+            name: string;
+            version: number;
+            /** @default false */
+            archived: boolean;
+        };
+        MaintenanceFamilyInput: {
+            name: string;
+        };
+        MaintenanceFileInput: {
+            /** Format: uri */
+            file: string;
+        };
+        /**
+         * @description * `batiment` - Building
+         *     * `etage` - Floor
+         *     * `chambre` - Room
+         *     * `local` - Premises
+         *     * `zone` - Zone
+         * @enum {string}
+         */
+        MaintenanceLocationKindEnum: "batiment" | "etage" | "chambre" | "local" | "zone";
+        /**
+         * @description * `signalement` - Report
+         *     * `avant` - Before
+         *     * `apres` - After
+         * @enum {string}
+         */
+        MaintenanceMomentEnum: "signalement" | "avant" | "apres";
+        MaintenanceOptions: {
+            locations: components["schemas"]["PlaceChoice"][];
+            families: components["schemas"]["MaintenancePerson"][];
+            equipment: components["schemas"]["EquipmentChoice"][];
+        };
+        MaintenancePerson: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        /**
+         * @description * `urgente` - Urgent
+         *     * `haute` - High
+         *     * `normale` - Normal
+         *     * `basse` - Low
+         * @enum {string}
+         */
+        MaintenancePriorityEnum: "urgente" | "haute" | "normale" | "basse";
+        MaintenanceRequest: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: uuid */
+            location_id: string;
+            readonly location: string;
+            equipment: components["schemas"]["LinkedEquipment"] | null;
+            family: string;
+            description: string;
+            priority: components["schemas"]["MaintenancePriorityEnum"];
+            is_blocking: boolean;
+            status: components["schemas"]["MaintenanceRequestStatusEnum"];
+            /** Format: date-time */
+            due_at: string | null;
+            /** @description Délai de prise en charge dépassé */
+            readonly late: boolean;
+            /** Format: date-time */
+            created_at: string;
+            readonly requested_by: string;
+            followers: number;
+            order: components["schemas"]["LinkedOrder"] | null;
+            version: number;
+            /** @description Signalée par la personne, ou rejointe */
+            readonly mine: boolean;
+            readonly can_reopen: boolean;
+            /** @description Identifiants des photos */
+            readonly photos: string[];
+            rejection_reason: string;
+            reopen_reason: string;
+            /** Format: date-time */
+            solved_at: string | null;
+            /** @default  */
+            solution: string;
+            previous_order: components["schemas"]["LinkedOrder"] | null;
+        };
+        MaintenanceRequestPage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["MaintenanceRequestRow"][];
+        };
+        MaintenanceRequestRow: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: uuid */
+            location_id: string;
+            readonly location: string;
+            equipment: components["schemas"]["LinkedEquipment"] | null;
+            family: string;
+            description: string;
+            priority: components["schemas"]["MaintenancePriorityEnum"];
+            is_blocking: boolean;
+            status: components["schemas"]["MaintenanceRequestStatusEnum"];
+            /** Format: date-time */
+            due_at: string | null;
+            /** @description Délai de prise en charge dépassé */
+            readonly late: boolean;
+            /** Format: date-time */
+            created_at: string;
+            readonly requested_by: string;
+            followers: number;
+            order: components["schemas"]["LinkedOrder"] | null;
+            version: number;
+        };
+        /**
+         * @description * `nouvelle` - New
+         *     * `prise_en_charge` - Taken
+         *     * `resolue` - Solved
+         *     * `refusee` - Rejected
+         * @enum {string}
+         */
+        MaintenanceRequestStatusEnum: "nouvelle" | "prise_en_charge" | "resolue" | "refusee";
+        MaintenanceTeam: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            members: components["schemas"]["MaintenancePerson"][];
+            status: components["schemas"]["RecordStatusEnum"];
+            version: number;
+        };
+        MaintenanceTeamEdit: {
+            name: string;
+            user_ids: string[];
+            version: number;
+            /** @default false */
+            archived: boolean;
+        };
+        MaintenanceTeamInput: {
+            name: string;
+            user_ids: string[];
+        };
+        MaintenanceTeams: {
+            teams: components["schemas"]["MaintenanceTeam"][];
+            technicians: components["schemas"]["MaintenancePerson"][];
+        };
+        MaintenanceVersionInput: {
+            version: number;
         };
         MatchInput: {
             line_ids: string[];
@@ -21286,6 +22736,11 @@ export interface components {
             previous: string | null;
             results: components["schemas"]["OrderRow"][];
         };
+        OrderPhoto: {
+            /** Format: uuid */
+            id: string;
+            moment: components["schemas"]["MaintenanceMomentEnum"];
+        };
         OrderReasonInput: {
             /** @description Version de la fiche lue par l'écran */
             version: number;
@@ -21298,6 +22753,14 @@ export interface components {
             status: components["schemas"]["PurchaseReceiptStatusEnum"];
             /** Format: date */
             received_on: string;
+        };
+        OrderRequest: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            description: string;
+            status: components["schemas"]["MaintenanceRequestStatusEnum"];
+            readonly photos: string[];
         };
         /** @description `context["priced"]` : la personne voit les prix ; `priced` : les champs à cacher sinon. */
         OrderRow: {
@@ -21358,6 +22821,12 @@ export interface components {
             cash_register: string | null;
             cash_currencies: string[];
         };
+        OrderTask: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            state: components["schemas"]["WorkOrderTaskStateEnum"];
+        };
         OrderTicket: {
             /** Format: uuid */
             readonly id: string;
@@ -21368,6 +22837,19 @@ export interface components {
             sent_at: string;
             /** Format: date-time */
             ready_at?: string | null;
+        };
+        OrderTime: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            user_id: string;
+            readonly name: string;
+            /** Format: date-time */
+            started_at: string;
+            /** Format: date-time */
+            ended_at: string | null;
+            entered_later: boolean;
+            note: string;
         };
         OrderTransferInput: {
             /**
@@ -22647,6 +24129,12 @@ export interface components {
             type: string;
             status: string;
         };
+        PlaceChoice: {
+            /** Format: uuid */
+            id: string;
+            path: string;
+            kind: components["schemas"]["MaintenanceLocationKindEnum"];
+        };
         PlanArea: {
             /** Format: uuid */
             id: string;
@@ -23172,6 +24660,10 @@ export interface components {
             name: string;
             unit: components["schemas"]["StockUnitEnum"];
         };
+        PriorityInput: {
+            version: number;
+            priority: components["schemas"]["MaintenancePriorityEnum"];
+        };
         /**
          * @description * `` -
          *     * `non_comptabilisee` - non_comptabilisee
@@ -23677,6 +25169,15 @@ export interface components {
         ReadInput: {
             ids?: string[];
         };
+        ReadingInput: {
+            /** Format: decimal */
+            value: string;
+            /** @default false */
+            replaced: boolean;
+            /** Format: date-time */
+            read_at?: string | null;
+            note?: string;
+        };
         ReasonCount: {
             code: string;
             reason: string;
@@ -24015,6 +25516,9 @@ export interface components {
          * @enum {string}
          */
         ReminderStatusEnum: "en_attente" | "envoye" | "echec" | "remise";
+        ReopenInput: {
+            reason: string;
+        };
         ReplayReport: {
             replayed: number;
             /** @description Comptées, écartées ou en attente du jour */
@@ -24220,6 +25724,17 @@ export interface components {
             /** @description Lignes réduites ; zéro retire la ligne */
             lines?: components["schemas"]["RequestGrantInput"][];
         };
+        RequestAssignInput: {
+            version: number;
+            /**
+             * Format: uuid
+             * @description Vide : un nouvel ordre est créé
+             */
+            work_order_id?: string | null;
+            title?: string;
+            priority?: components["schemas"]["MaintenancePriorityEnum"];
+            safety?: string;
+        };
         RequestConvertInput: {
             lines: components["schemas"]["RequestPickInput"][];
         };
@@ -24244,6 +25759,25 @@ export interface components {
             id: string;
             /** Format: decimal */
             quantity: string;
+        };
+        RequestInput: {
+            /**
+             * Format: uuid
+             * @description Vide : là où est l'équipement
+             */
+            location_id?: string | null;
+            /** Format: uuid */
+            equipment_id?: string | null;
+            /** Format: uuid */
+            family_id: string;
+            description: string;
+            /** @default false */
+            is_blocking: boolean;
+            /**
+             * @description Danger, fuite, client sans eau ou sans courant
+             * @default false
+             */
+            danger: boolean;
         };
         RequestItem: {
             /** Format: uuid */
@@ -24340,6 +25874,10 @@ export interface components {
              * @description En unité demandée ; vide : tout le reste
              */
             quantity?: string | null;
+        };
+        RequestReasonInput: {
+            version: number;
+            reason: string;
         };
         RequestRow: {
             /** Format: uuid */
@@ -27321,6 +28859,31 @@ export interface components {
             /** Format: decimal */
             amount: string;
         };
+        TechnicalBoard: {
+            new_requests: number;
+            late_requests: number;
+            late_orders: number;
+            blocked_places: number;
+            to_check: number;
+            broken_equipment: number;
+            /** @description À prendre en charge, urgentes d'abord */
+            requests: components["schemas"]["MaintenanceRequestRow"][];
+            /** @description En retard, bloquants ou urgents */
+            orders: components["schemas"]["WorkOrderRow"][];
+            /** @description Terminés, à contrôler ou à clôturer */
+            checks: components["schemas"]["WorkOrderRow"][];
+            /** @description Personnes au travail en ce moment */
+            working: string[];
+        };
+        TechnicalPlanning: {
+            technicians: components["schemas"]["MaintenancePerson"][];
+            teams: components["schemas"]["MaintenanceTeam"][];
+            suppliers: components["schemas"]["MaintenancePerson"][];
+            /** @description Ordres de la période */
+            planned: components["schemas"]["WorkOrderRow"][];
+            /** @description Ordres ouverts sans date ou sans exécutant */
+            waiting: components["schemas"]["WorkOrderRow"][];
+        };
         Template: {
             /** Format: uuid */
             readonly id: string;
@@ -27928,6 +29491,231 @@ export interface components {
             /** @default  */
             reason: string;
         };
+        WorkOrder: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            kind: components["schemas"]["WorkOrderKindEnum"];
+            priority: components["schemas"]["MaintenancePriorityEnum"];
+            title: string;
+            /** Format: uuid */
+            location_id: string;
+            readonly location: string;
+            equipment: components["schemas"]["LinkedEquipment"] | null;
+            is_blocking: boolean;
+            assignee_kind: components["schemas"]["WorkOrderAssigneeEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: uuid */
+            assignee_id: string | null;
+            /** Format: uuid */
+            team_id: string | null;
+            /** Format: uuid */
+            provider_id: string | null;
+            /** @description Technicien, équipe ou prestataire */
+            readonly assignee: string;
+            /** Format: date */
+            planned_on: string | null;
+            /** Format: date */
+            resume_on: string | null;
+            status: components["schemas"]["WorkOrderStatusEnum"];
+            readonly late: boolean;
+            version: number;
+            description: string;
+            safety: string;
+            /** @description Équipement encore sous garantie : avertir avant toute dépense */
+            readonly warranty_until: string | null;
+            /** @default  */
+            warranty_contact: string;
+            warranty_reason: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            started_at: string | null;
+            /** Format: date-time */
+            finished_at: string | null;
+            readonly finished_by: string;
+            wait_reason: components["schemas"]["WorkOrderWaitEnum"] | components["schemas"]["BlankEnum"];
+            wait_note: string;
+            cause: string;
+            solution: string;
+            return_reason: string;
+            /** @description Contrôle exigé avant la clôture */
+            readonly must_check: boolean;
+            /** Format: date-time */
+            checked_at: string | null;
+            readonly checked_by: string;
+            /** Format: date-time */
+            closed_at: string | null;
+            readonly closed_by: string;
+            cancel_reason: string;
+            /** @description Confié à la personne ou à son équipe */
+            readonly mine: boolean;
+            /** @description Son temps court en ce moment */
+            readonly working: boolean;
+            /** @description Temps passé, hors temps en cours */
+            readonly minutes: number;
+            tasks: components["schemas"]["OrderTask"][];
+            times: components["schemas"]["OrderTime"][];
+            photos: components["schemas"]["OrderPhoto"][];
+            requests: components["schemas"]["OrderRequest"][];
+            previous: components["schemas"]["LinkedOrder"] | null;
+            following: components["schemas"]["LinkedOrder"][];
+        };
+        /**
+         * @description * `technicien` - Person
+         *     * `equipe` - Team
+         *     * `prestataire` - Provider
+         * @enum {string}
+         */
+        WorkOrderAssigneeEnum: "technicien" | "equipe" | "prestataire";
+        WorkOrderCheckInput: {
+            version: number;
+            accepted: boolean;
+            reason?: string;
+        };
+        WorkOrderCreate: {
+            title: string;
+            kind: components["schemas"]["WorkOrderKindEnum"];
+            priority: components["schemas"]["MaintenancePriorityEnum"];
+            description?: string;
+            safety?: string;
+            /** @default false */
+            is_blocking: boolean;
+            tasks?: string[];
+            /**
+             * Format: uuid
+             * @description Vide : là où est l'équipement
+             */
+            location_id?: string | null;
+            /** Format: uuid */
+            equipment_id?: string | null;
+            /**
+             * Format: uuid
+             * @description Ordre clos que celui-ci reprend
+             */
+            previous_id?: string | null;
+        };
+        WorkOrderEdit: {
+            title: string;
+            kind: components["schemas"]["WorkOrderKindEnum"];
+            priority: components["schemas"]["MaintenancePriorityEnum"];
+            description?: string;
+            safety?: string;
+            /** @default false */
+            is_blocking: boolean;
+            tasks?: string[];
+            version: number;
+        };
+        WorkOrderFinishInput: {
+            cause?: string;
+            solution?: string;
+        };
+        /**
+         * @description * `correctif` - Corrective
+         *     * `preventif` - Preventive
+         *     * `amelioration` - Improvement
+         *     * `controle` - Inspection
+         * @enum {string}
+         */
+        WorkOrderKindEnum: "correctif" | "preventif" | "amelioration" | "controle";
+        WorkOrderPage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["WorkOrderRow"][];
+        };
+        WorkOrderPauseInput: {
+            reason: components["schemas"]["WorkOrderWaitEnum"];
+            note?: string;
+            /** Format: date */
+            resume_on?: string | null;
+        };
+        WorkOrderPlanInput: {
+            version: number;
+            assignee_kind?: components["schemas"]["WorkOrderAssigneeEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: uuid */
+            user_id?: string | null;
+            /** Format: uuid */
+            team_id?: string | null;
+            /**
+             * Format: uuid
+             * @description Fournisseur des Achats ; sinon un nom
+             */
+            provider_id?: string | null;
+            provider_name?: string;
+            /** Format: date */
+            planned_on?: string | null;
+            warranty_reason?: string;
+        };
+        WorkOrderRow: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            kind: components["schemas"]["WorkOrderKindEnum"];
+            priority: components["schemas"]["MaintenancePriorityEnum"];
+            title: string;
+            /** Format: uuid */
+            location_id: string;
+            readonly location: string;
+            equipment: components["schemas"]["LinkedEquipment"] | null;
+            is_blocking: boolean;
+            assignee_kind: components["schemas"]["WorkOrderAssigneeEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: uuid */
+            assignee_id: string | null;
+            /** Format: uuid */
+            team_id: string | null;
+            /** Format: uuid */
+            provider_id: string | null;
+            /** @description Technicien, équipe ou prestataire */
+            readonly assignee: string;
+            /** Format: date */
+            planned_on: string | null;
+            /** Format: date */
+            resume_on: string | null;
+            status: components["schemas"]["WorkOrderStatusEnum"];
+            readonly late: boolean;
+            version: number;
+        };
+        /**
+         * @description * `a_planifier` - To Plan
+         *     * `planifie` - Planned
+         *     * `en_cours` - Running
+         *     * `en_attente` - Waiting
+         *     * `termine` - Done
+         *     * `cloture` - Closed
+         *     * `annule` - Cancelled
+         * @enum {string}
+         */
+        WorkOrderStatusEnum: "a_planifier" | "planifie" | "en_cours" | "en_attente" | "termine" | "cloture" | "annule";
+        WorkOrderTaskInput: {
+            state: components["schemas"]["WorkOrderTaskStateEnum"];
+        };
+        /**
+         * @description * `a_faire` - To Do
+         *     * `faite` - Done
+         *     * `sans_objet` - Skipped
+         * @enum {string}
+         */
+        WorkOrderTaskStateEnum: "a_faire" | "faite" | "sans_objet";
+        /**
+         * @description * `pause` - Break
+         *     * `piece` - Part
+         *     * `prestataire` - Provider
+         *     * `acces` - Access
+         *     * `autre` - Other
+         * @enum {string}
+         */
+        WorkOrderWaitEnum: "pause" | "piece" | "prestataire" | "acces" | "autre";
+        WorkPhotoInput: {
+            /** Format: uri */
+            file: string;
+            moment: components["schemas"]["WorkPhotoInputMomentEnum"];
+        };
+        /**
+         * @description * `avant` - avant
+         *     * `apres` - apres
+         * @enum {string}
+         */
+        WorkPhotoInputMomentEnum: "avant" | "apres";
         WorkProposal: {
             code: string;
             label: string;
@@ -27967,6 +29755,18 @@ export interface components {
             starts_on?: string | null;
             /** Format: date */
             ends_on?: string | null;
+        };
+        WorkTimeInput: {
+            /** Format: date-time */
+            started_at: string;
+            /** Format: date-time */
+            ended_at: string;
+            /**
+             * Format: uuid
+             * @description Vide : la personne elle-même
+             */
+            user_id?: string | null;
+            note?: string;
         };
         YearAnnexes: {
             definitive: boolean;
@@ -35671,6 +37471,1590 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LegalEntity"];
+                };
+            };
+        };
+    };
+    maintenance_board_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TechnicalBoard"];
+                };
+            };
+        };
+    };
+    maintenance_equipment_list: {
+        parameters: {
+            query?: {
+                family?: string;
+                /** @description Avec tout ce que le lieu contient */
+                location?: string;
+                page?: number;
+                search?: string;
+                /**
+                 * @description * `en_service` - In Service
+                 *     * `en_panne` - Broken
+                 *     * `en_reserve` - Spare
+                 *     * `sorti` - Out
+                 */
+                status?: "en_service" | "en_panne" | "en_reserve" | "sorti";
+                /** @description Encore sous garantie */
+                warranty?: boolean;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentPage"];
+                };
+            };
+        };
+    };
+    maintenance_equipment_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EquipmentCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["EquipmentCreate"];
+                "multipart/form-data": components["schemas"]["EquipmentCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Equipment"];
+                };
+            };
+        };
+    };
+    maintenance_equipment_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Equipment"];
+                };
+            };
+        };
+    };
+    maintenance_equipment_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EquipmentEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["EquipmentEdit"];
+                "multipart/form-data": components["schemas"]["EquipmentEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Equipment"];
+                };
+            };
+        };
+    };
+    maintenance_equipment_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    maintenance_equipment_history_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentHistory"][];
+                };
+            };
+        };
+    };
+    maintenance_equipment_manual_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    maintenance_equipment_manual_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["MaintenanceFileInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Equipment"];
+                };
+            };
+        };
+    };
+    maintenance_equipment_move_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EquipmentMoveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EquipmentMoveInput"];
+                "multipart/form-data": components["schemas"]["EquipmentMoveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Equipment"];
+                };
+            };
+        };
+    };
+    maintenance_equipment_photo_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    maintenance_equipment_photo_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["MaintenanceFileInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Equipment"];
+                };
+            };
+        };
+    };
+    maintenance_equipment_readings_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadingInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReadingInput"];
+                "multipart/form-data": components["schemas"]["ReadingInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Equipment"];
+                };
+            };
+        };
+    };
+    maintenance_equipment_status_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EquipmentStatusInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EquipmentStatusInput"];
+                "multipart/form-data": components["schemas"]["EquipmentStatusInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Equipment"];
+                };
+            };
+        };
+    };
+    maintenance_equipment_options_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentOptions"];
+                };
+            };
+        };
+    };
+    maintenance_families_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceFamily"][];
+                };
+            };
+        };
+    };
+    maintenance_families_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceFamilyInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["MaintenanceFamilyInput"];
+                "multipart/form-data": components["schemas"]["MaintenanceFamilyInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceFamily"];
+                };
+            };
+        };
+    };
+    maintenance_families_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceFamilyEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["MaintenanceFamilyEdit"];
+                "multipart/form-data": components["schemas"]["MaintenanceFamilyEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceFamily"];
+                };
+            };
+        };
+    };
+    maintenance_locations_list: {
+        parameters: {
+            query?: {
+                archived?: boolean;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"][];
+                };
+            };
+        };
+    };
+    maintenance_locations_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LocationInput"];
+                "multipart/form-data": components["schemas"]["LocationInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"][];
+                };
+            };
+        };
+    };
+    maintenance_locations_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocationEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["LocationEdit"];
+                "multipart/form-data": components["schemas"]["LocationEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"][];
+                };
+            };
+        };
+    };
+    maintenance_locations_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    maintenance_locations_archive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocationArchiveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LocationArchiveInput"];
+                "multipart/form-data": components["schemas"]["LocationArchiveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"][];
+                };
+            };
+        };
+    };
+    maintenance_locations_reactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["MaintenanceVersionInput"];
+                "multipart/form-data": components["schemas"]["MaintenanceVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"][];
+                };
+            };
+        };
+    };
+    maintenance_locations_rooms_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"][];
+                };
+            };
+        };
+    };
+    maintenance_photos_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+        };
+    };
+    maintenance_planning_retrieve: {
+        parameters: {
+            query: {
+                end: string;
+                start: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TechnicalPlanning"];
+                };
+            };
+        };
+    };
+    maintenance_requests_list: {
+        parameters: {
+            query?: {
+                mine?: boolean;
+                page?: number;
+                search?: string;
+                /**
+                 * @description * `nouvelle` - New
+                 *     * `prise_en_charge` - Taken
+                 *     * `resolue` - Solved
+                 *     * `refusee` - Rejected
+                 *     * `ouvertes` - Nouvelles et prises en charge
+                 */
+                status?: "nouvelle" | "prise_en_charge" | "resolue" | "refusee" | "ouvertes";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceRequestPage"];
+                };
+            };
+        };
+    };
+    maintenance_requests_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RequestInput"];
+                "multipart/form-data": components["schemas"]["RequestInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceRequest"];
+                };
+            };
+        };
+    };
+    maintenance_requests_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceRequest"];
+                };
+            };
+        };
+    };
+    maintenance_requests_assign_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestAssignInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RequestAssignInput"];
+                "multipart/form-data": components["schemas"]["RequestAssignInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceRequest"];
+                };
+            };
+        };
+    };
+    maintenance_requests_join_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["JoinInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["JoinInput"];
+                "multipart/form-data": components["schemas"]["JoinInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceRequest"];
+                };
+            };
+        };
+    };
+    maintenance_requests_photos_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["MaintenanceFileInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceRequest"];
+                };
+            };
+        };
+    };
+    maintenance_requests_priority_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PriorityInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PriorityInput"];
+                "multipart/form-data": components["schemas"]["PriorityInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceRequest"];
+                };
+            };
+        };
+    };
+    maintenance_requests_reject_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RequestReasonInput"];
+                "multipart/form-data": components["schemas"]["RequestReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceRequest"];
+                };
+            };
+        };
+    };
+    maintenance_requests_reopen_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReopenInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReopenInput"];
+                "multipart/form-data": components["schemas"]["ReopenInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceRequest"];
+                };
+            };
+        };
+    };
+    maintenance_requests_options_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceOptions"];
+                };
+            };
+        };
+    };
+    maintenance_requests_similar_list: {
+        parameters: {
+            query: {
+                family: string;
+                location: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceRequestRow"][];
+                };
+            };
+        };
+    };
+    maintenance_teams_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceTeams"];
+                };
+            };
+        };
+    };
+    maintenance_teams_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceTeamInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["MaintenanceTeamInput"];
+                "multipart/form-data": components["schemas"]["MaintenanceTeamInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceTeams"];
+                };
+            };
+        };
+    };
+    maintenance_teams_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceTeamEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["MaintenanceTeamEdit"];
+                "multipart/form-data": components["schemas"]["MaintenanceTeamEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceTeams"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_list: {
+        parameters: {
+            query?: {
+                equipment?: string;
+                mine?: boolean;
+                page?: number;
+                search?: string;
+                /**
+                 * @description * `a_planifier` - To Plan
+                 *     * `planifie` - Planned
+                 *     * `en_cours` - Running
+                 *     * `en_attente` - Waiting
+                 *     * `termine` - Done
+                 *     * `cloture` - Closed
+                 *     * `annule` - Cancelled
+                 *     * `ouverts` - Ni clôturés ni annulés
+                 */
+                status?: "a_planifier" | "planifie" | "en_cours" | "en_attente" | "termine" | "cloture" | "annule" | "ouverts";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderPage"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["WorkOrderCreate"];
+                "multipart/form-data": components["schemas"]["WorkOrderCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["WorkOrderEdit"];
+                "multipart/form-data": components["schemas"]["WorkOrderEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RequestReasonInput"];
+                "multipart/form-data": components["schemas"]["RequestReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_check_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderCheckInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WorkOrderCheckInput"];
+                "multipart/form-data": components["schemas"]["WorkOrderCheckInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_close_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["MaintenanceVersionInput"];
+                "multipart/form-data": components["schemas"]["MaintenanceVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_finish_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderFinishInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WorkOrderFinishInput"];
+                "multipart/form-data": components["schemas"]["WorkOrderFinishInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_pause_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderPauseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WorkOrderPauseInput"];
+                "multipart/form-data": components["schemas"]["WorkOrderPauseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_photos_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["WorkPhotoInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_plan_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderPlanInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WorkOrderPlanInput"];
+                "multipart/form-data": components["schemas"]["WorkOrderPlanInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_start_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_tasks_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderTaskInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WorkOrderTaskInput"];
+                "multipart/form-data": components["schemas"]["WorkOrderTaskInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_times_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkTimeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WorkTimeInput"];
+                "multipart/form-data": components["schemas"]["WorkTimeInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_times_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+                time_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    maintenance_work_orders_options_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceOptions"];
                 };
             };
         };

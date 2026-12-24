@@ -72,6 +72,14 @@ import { PreparationPage } from '@/features/pos/PreparationPage'
 import { TableReservationsPage } from '@/features/pos/TableReservationsPage'
 import { OfflineLink } from '@/features/pos/offline/OfflineLink'
 import { SyncPage } from '@/features/pos/offline/SyncPage'
+import { BoardPage as TechnicalBoardPage } from '@/features/maintenance/BoardPage'
+import { MaintenanceConfigPage } from '@/features/maintenance/ConfigPage'
+import { EquipmentCardPage, EquipmentLabelsPage, EquipmentPage, NewEquipmentPage, ScannedEquipmentPage } from '@/features/maintenance/EquipmentPages'
+import { OrderPage as WorkOrderPage } from '@/features/maintenance/OrderPage'
+import { NewOrderPage as NewWorkOrderPage, OrdersPage as WorkOrdersPage } from '@/features/maintenance/OrdersPages'
+import { PlanningPage as TechnicalPlanningPage } from '@/features/maintenance/PlanningPage'
+import { ReportPage as ReportProblemPage } from '@/features/maintenance/ReportPage'
+import { RequestPage as InterventionPage, RequestsPage as InterventionsPage } from '@/features/maintenance/RequestsPages'
 import { AccountsPage } from '@/features/accounting/AccountsPage'
 import { AnalyticsPage } from '@/features/accounting/AnalyticsPage'
 import { ExportsPage } from '@/features/accounting/ExportsPage'
@@ -265,6 +273,20 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/immobilisations/inventaire', ScannedAssetPage],
   ['/immobilisations/inventaire/:id', AssetCountPage],
   ['/immobilisations/:id', AssetDetailPage],
+  ['/tableau-technique', TechnicalBoardPage],
+  ['/signaler-une-panne', ReportProblemPage],
+  ['/demandes-intervention', InterventionsPage],
+  ['/demandes-intervention/:id', InterventionPage],
+  ['/ordres-de-travail', WorkOrdersPage],
+  ['/ordres-de-travail/nouveau', NewWorkOrderPage],
+  ['/ordres-de-travail/:id', WorkOrderPage],
+  ['/planning-technique', TechnicalPlanningPage],
+  ['/equipements', EquipmentPage],
+  ['/equipements/nouveau', NewEquipmentPage],
+  ['/equipements/etiquettes', EquipmentLabelsPage],
+  ['/equipements/scan', ScannedEquipmentPage],
+  ['/equipements/:id', EquipmentCardPage],
+  ['/reglages-maintenance', MaintenanceConfigPage],
   ['/budgets', BudgetsPage],
   ['/budgets/:id', BudgetPage],
   ['/prevision-tresorerie', ForecastPage],
