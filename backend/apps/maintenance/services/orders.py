@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Case, F, IntegerField, Q, Value, When
+from django.db.models import Case, F, IntegerField, Max, Min, Q, Value, When
 from django.utils import timezone
 
 from apps.core.context import current
@@ -72,7 +72,7 @@ def workers(order) -> set:
     if order.assignee_id:
         return {order.assignee_id}
     if order.team_id:
-        return set(order.team.members.values_list("user_id", flat=True))
+        return {member.user_id for member in order.team.members.all()}
     return set()
 
 
@@ -303,15 +303,36 @@ def _worker(order, manager) -> bool:
     raise PermissionRefused
 
 
-def _stop(order, now) -> None:
+def _stop(order, at) -> None:
+    """Arrête les temps qui courent. `at` : heure d'un geste fait sans réseau."""
+    now = timezone.now()
     for time in order.times.filter(ended_at=None).select_for_update():
-        time.ended_at = now
+        # Un collègue a pu commencer après ce geste : son temps court jusqu'à maintenant.
+        from_device = at is not None and (
+            at >= time.started_at or time.user_id == current().user_id
+        )
+        time.ended_at = max(at if from_device else now, time.started_at)
+        time.offline = time.offline or from_device
+        # Un temps saisi entre-temps garde sa place : les deux ne se chevauchent pas.
+        after = WorkTime.objects.filter(
+            user_id=time.user_id, started_at__gt=time.started_at, started_at__lt=time.ended_at
+        ).aggregate(first=Min("started_at"))["first"]
+        time.ended_at = after or time.ended_at
         time.save()
 
 
-def start(order_id, *, manager=False) -> WorkOrder:
-    """Commence ou reprend. Dans une équipe, chacun démarre son propre temps."""
-    now, user_id = timezone.now(), current().user_id
+def _free_from(user_id, at):
+    """Cette heure, ou la fin du temps déjà compté à ce moment-là."""
+    over = WorkTime.objects.filter(user_id=user_id, started_at__lte=at, ended_at__gt=at)
+    return over.aggregate(end=Max("ended_at"))["end"] or at
+
+
+def start(order_id, *, at=None, manager=False) -> WorkOrder:
+    """Commence ou reprend. Dans une équipe, chacun démarre son propre temps.
+
+    `at` : heure d'un geste fait sans réseau et reçu plus tard ; vide, c'est maintenant.
+    """
+    now, user_id = at or timezone.now(), current().user_id
     with transaction.atomic():
         order = _open(order_id)
         if not order.assignee_kind:  # RG-ODT-01
@@ -342,12 +363,17 @@ def start(order_id, *, manager=False) -> WorkOrder:
                 action="work_order.start",
             )
         if counted:
-            WorkTime.objects.create(order=order, user_id=user_id, started_at=now)
+            WorkTime.objects.create(
+                order=order,
+                user_id=user_id,
+                started_at=_free_from(user_id, now),
+                offline=at is not None,
+            )
             common.changed()
     return order
 
 
-def pause(order_id, *, reason, note="", resume_on=None, manager=False) -> WorkOrder:
+def pause(order_id, *, reason, note="", resume_on=None, at=None, manager=False) -> WorkOrder:
     """Met en attente : motif et date de reprise, sauf pour une simple pause (4.5)."""
     with transaction.atomic():
         order = _open(order_id, within=(Status.RUNNING,))
@@ -355,11 +381,12 @@ def pause(order_id, *, reason, note="", resume_on=None, manager=False) -> WorkOr
         if reason != WorkOrder.Wait.BREAK:
             if resume_on is None:
                 raise Refused("Indiquez la date de reprise prévue.", code="DATE_OBLIGATOIRE")
-            if resume_on < common.today(order.establishment_id):
+            waited = timezone.now().date() - at.date() if at else timedelta()
+            if resume_on < common.today(order.establishment_id) - waited:
                 raise Refused("La date de reprise est passée.", code="DATES_INVALIDES")
         if reason == WorkOrder.Wait.OTHER:
             common.needed(note, "Précisez le motif.", "MOTIF_OBLIGATOIRE")
-        _stop(order, timezone.now())
+        _stop(order, at)
         common.apply(
             order,
             {
@@ -373,14 +400,14 @@ def pause(order_id, *, reason, note="", resume_on=None, manager=False) -> WorkOr
     return order
 
 
-def set_task(order_id, task_id, state, *, manager=False) -> WorkOrderTask:
+def set_task(order_id, task_id, state, *, at=None, manager=False) -> WorkOrderTask:
     with transaction.atomic():
         order = _open(order_id, within=(Status.RUNNING, Status.WAITING))
         _worker(order, manager)
         task = order.tasks.select_for_update().get(pk=task_id)
         settled = state != Task.TO_DO
         task.state = state
-        task.done_at = timezone.now() if settled else None
+        task.done_at = (at or timezone.now()) if settled else None
         task.done_by_id = current().user_id if settled else None
         task.save()
         common.changed()
@@ -395,17 +422,18 @@ def _reported(order, solution) -> None:
         )
 
 
-def must_be_checked(order) -> bool:
+def always_checked(establishment_id) -> bool:
+    return parameters.get("maintenance.check_before_close", establishment_id)
+
+
+def must_be_checked(order, always=None) -> bool:
     """Toujours pour un ordre urgent ou bloquant ; pour les autres, selon le réglage (4.5)."""
-    return (
-        order.priority == Priority.URGENT
-        or order.is_blocking
-        or parameters.get("maintenance.check_before_close", order.establishment_id)
-    )
+    if order.priority == Priority.URGENT or order.is_blocking:
+        return True
+    return always_checked(order.establishment_id) if always is None else always
 
 
-def finish(order_id, *, cause="", solution="", manager=False) -> WorkOrder:
-    now = timezone.now()
+def finish(order_id, *, cause="", solution="", at=None, manager=False) -> WorkOrder:
     with transaction.atomic():
         order = _open(order_id, within=(Status.RUNNING,))
         _worker(order, manager)
@@ -416,12 +444,12 @@ def finish(order_id, *, cause="", solution="", manager=False) -> WorkOrder:
             )
         solution = common.text(solution)
         _reported(order, solution)
-        _stop(order, now)
+        _stop(order, at)
         common.apply(
             order,
             {
                 "status": Status.DONE,
-                "finished_at": now,
+                "finished_at": at or timezone.now(),
                 "finished_by_id": current().user_id,
                 "cause": common.text(cause),
                 "solution": solution,

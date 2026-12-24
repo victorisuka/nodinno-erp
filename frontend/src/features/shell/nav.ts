@@ -55,6 +55,7 @@ const LOOK: Record<string, [IconName, string?]> = {
   '/a-approuver': ['check', 'buying'],
   '/rapports-achats': ['chart', 'buying'],
   '/tableau-technique': ['chart', 'upkeep'],
+  '/mes-ordres': ['checklist', 'upkeep'],
   '/signaler-une-panne': ['alert', 'upkeep'],
   '/demandes-intervention': ['bell', 'upkeep'],
   '/ordres-de-travail': ['wrench', 'upkeep'],

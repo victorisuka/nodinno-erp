@@ -429,7 +429,8 @@ prix et quantité restante jamais négatifs.
 | `maintenance_meterreading` | Relevé de compteur ; figé (déclencheur) | → equipment |
 | `maintenance_workorder` | Ordre de travail : nature, priorité, exécutant, date, état, contrôle ; figé une fois clos (déclencheur) | → location, → equipment, → team, → core_user, → workorder |
 | `maintenance_workordertask` | Point à vérifier ; figé avec l'ordre (déclencheur) | → workorder |
-| `maintenance_worktime` | Temps d'une personne, un seul ouvert à la fois ; figé avec l'ordre (déclencheur) | → workorder, → core_user |
+| `maintenance_worktime` | Temps d'une personne, un seul ouvert à la fois ; `offline` : heure du téléphone ; figé avec l'ordre (déclencheur) | → workorder, → core_user |
+| `maintenance_gesture` | Geste reçu du téléphone d'un technicien : identifiant unique par personne, heure du geste et heure de réception | → workorder, → core_user |
 | `maintenance_request` | Demande d'intervention : lieu, type, priorité, délai, état | → location, → equipment, → family, → workorder, → core_user |
 | `maintenance_requestfollower` | Personne qui a signalé le même problème | → request, → core_user |
 | `maintenance_photo` | Photo d'une demande ou d'un ordre (avant, après) ; figée avec l'ordre (déclencheur) | → request, → workorder, → core_storedfile |

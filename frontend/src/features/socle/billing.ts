@@ -59,6 +59,7 @@ export async function upload<T>(
   path: string,
   context: { organisationId: string; establishmentId: string | null },
   form: FormData,
+  signal?: AbortSignal,
 ): Promise<T> {
   if (!/(?:^|; )csrftoken=/.test(document.cookie)) await request('auth/csrf')
   const headers: Record<string, string> = {
@@ -66,7 +67,7 @@ export async function upload<T>(
     'X-CSRFToken': /(?:^|; )csrftoken=([^;]+)/.exec(document.cookie)?.[1] ?? '',
   }
   if (context.establishmentId) headers['X-Establishment-Id'] = context.establishmentId
-  const response = await fetch(`/api/v1/${path}`, { method: 'POST', headers, body: form })
+  const response = await fetch(`/api/v1/${path}`, { method: 'POST', headers, body: form, ...(signal ? { signal } : {}) })
   const data = await response.json().catch(() => ({}))
   if (!response.ok) throw new ApiError(response.status, data.code ?? 'ERREUR', data.message ?? '', data.fields, data)
   return data as T

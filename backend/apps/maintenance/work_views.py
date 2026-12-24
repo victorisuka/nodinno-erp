@@ -1,6 +1,8 @@
 """Demandes, ordres de travail, planning et tableau technique : /api/v1/maintenance/…"""
 
-from django.db.models import Count, Q
+from datetime import timedelta
+
+from django.db.models import Count, Prefetch, Q
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -10,8 +12,18 @@ from rest_framework.response import Response
 
 from apps.core.errors import NotFound
 
-from .models import Equipment, Photo, Priority, Request, Team, WorkOrder, WorkOrderTask, WorkTime
-from .services import common, equipment, orders, requests
+from .models import (
+    Equipment,
+    Gesture,
+    Photo,
+    Priority,
+    Request,
+    Team,
+    WorkOrder,
+    WorkOrderTask,
+    WorkTime,
+)
+from .services import common, equipment, gestures, orders, requests
 from .views import (
     MaintenanceFileInput,
     MaintenancePersonSerializer,
@@ -390,6 +402,7 @@ class OrderTimeSerializer(serializers.Serializer):
     started_at = serializers.DateTimeField()
     ended_at = serializers.DateTimeField(allow_null=True)
     entered_later = serializers.BooleanField()
+    offline = serializers.BooleanField(help_text="Heure de l'appareil, sans réseau")
     note = serializers.CharField()
 
     def get_name(self, row) -> str:
@@ -464,7 +477,7 @@ class WorkOrderSerializer(WorkOrderRowSerializer):
         return self._name(row.closed_by_id)
 
     def get_must_check(self, row) -> bool:
-        return orders.must_be_checked(row)
+        return orders.must_be_checked(row, self.context["always_checked"])
 
     def get_mine(self, row) -> bool:
         return self.context["user_id"] in orders.workers(row)
@@ -567,6 +580,47 @@ class WorkTimeInput(serializers.Serializer):
 
 class WorkPhotoInput(MaintenanceFileInput):
     moment = serializers.ChoiceField(choices=["avant", "apres"])
+    gesture_id = serializers.UUIDField(
+        required=False, help_text="Donné par l'appareil : renvoyée, la photo ne compte qu'une fois"
+    )
+    at = serializers.DateTimeField(required=False)
+    sent_at = serializers.DateTimeField(required=False)
+
+    def validate(self, data):
+        if len({name in data for name in ("gesture_id", "at", "sent_at")}) > 1:
+            raise serializers.ValidationError("Le geste est incomplet.")
+        return data
+
+
+class WorkGestureInput(serializers.Serializer):
+    gesture_id = serializers.UUIDField(help_text="Donné par l'appareil, le même à chaque envoi")
+    kind = serializers.ChoiceField(choices=[k for k in Gesture.Kind.choices if k[0] != "photo"])
+    at = serializers.DateTimeField(help_text="Heure du geste sur l'appareil")
+    sent_at = serializers.DateTimeField(help_text="Heure de cet envoi sur l'appareil")
+    pause = WorkOrderPauseInput(required=False)
+    finish = WorkOrderFinishInput(required=False)
+    task_id = serializers.UUIDField(required=False)
+    state = serializers.ChoiceField(choices=WorkOrderTask.State.choices, required=False)
+
+    def validate(self, data):
+        kind = data["kind"]
+        needed = {
+            Gesture.Kind.PAUSE: ["pause"],
+            Gesture.Kind.FINISH: ["finish"],
+            Gesture.Kind.TASK: ["task_id", "state"],
+        }.get(kind, [])
+        missing = {name: ["Ce champ est obligatoire."] for name in needed if name not in data}
+        if missing:
+            raise serializers.ValidationError(missing)
+        kept = {name: data[name] for name in ("gesture_id", "kind", "at", "sent_at")}
+        if kind == Gesture.Kind.TASK:
+            return {**kept, "task_id": data["task_id"], "state": data["state"]}
+        return {**kept, **(data[needed[0]] if needed else {})}
+
+
+class MyWorkSerializer(serializers.Serializer):
+    today = serializers.DateField()
+    orders = WorkOrderSerializer(many=True)
 
 
 class OrderBase(MaintenanceView):
@@ -589,27 +643,39 @@ class OrderBase(MaintenanceView):
     def loaded(self, rows):
         return rows.select_related("equipment", "team")
 
-    def shown(self, pk, status=200):
-        row = (
-            self.loaded(orders.of_place(self.establishment_id))
+    def sheets(self, rows) -> list:
+        """Fiches complètes, avec leurs points, temps, photos et demandes."""
+        rows = list(
+            self.loaded(rows)
             .select_related("previous")
-            .prefetch_related("requests__photos", "following")
-            .get(pk=pk)
+            .prefetch_related(
+                "requests__photos",
+                "following",
+                "team__members",
+                Prefetch("times", WorkTime.objects.order_by("started_at")),
+                Prefetch("tasks", WorkOrderTask.objects.order_by("position")),
+                Prefetch("photos", Photo.objects.order_by("created_at")),
+            )
         )
-        times = list(row.times.order_by("started_at"))
-        context = self.context(
-            [row],
-            row.finished_by_id,
-            row.checked_by_id,
-            row.closed_by_id,
-            *(time.user_id for time in times),
-        )
-        row._prefetched_objects_cache |= {
-            "times": times,
-            "tasks": row.tasks.order_by("position"),
-            "photos": row.photos.order_by("created_at"),
+        people = {
+            person
+            for row in rows
+            for person in (
+                row.finished_by_id,
+                row.checked_by_id,
+                row.closed_by_id,
+                *(time.user_id for time in row.times.all()),
+            )
         }
-        return Response(WorkOrderSerializer(row, context=context).data, status=status)
+        context = self.context(rows, *people)
+        context["always_checked"] = orders.always_checked(self.establishment_id)
+        return WorkOrderSerializer(rows, many=True, context=context).data
+
+    def shown(self, pk, status=200):
+        found = self.sheets(orders.of_place(self.establishment_id).filter(pk=pk))
+        if not found:
+            raise NotFound
+        return Response(found[0], status=status)
 
 
 @headers
@@ -782,10 +848,46 @@ class WorkOrderPhotoView(OrderBase):
     )
     def post(self, request, pk):
         self.here(WorkOrder, pk)
-        moment = valid(WorkPhotoInput, request)["moment"]
-        content = MaintenanceFileInput.content(request)
-        orders.add_photo(pk, moment, content, manager=self.manager())
+        data = valid(WorkPhotoInput, request)
+        del data["file"]
+        data |= {"content": MaintenanceFileInput.content(request), "manager": self.manager()}
+        if "gesture_id" in data:
+            gestures.receive(pk, kind=Gesture.Kind.PHOTO, **data)
+        else:
+            orders.add_photo(pk, **data)
         return self.shown(pk, 201)
+
+
+# Téléphone du technicien.
+
+
+@headers
+class WorkOrderGestureView(OrderAction):
+    """Un geste, avec l'heure de l'appareil ; renvoyé, il ne compte qu'une fois."""
+
+    required = {"POST": EXECUTE}
+
+    @extend_schema(request=WorkGestureInput, responses=WorkOrderSerializer)
+    def post(self, request, pk):
+        return self.done(pk, gestures.receive, WorkGestureInput, worked=True)
+
+
+@headers
+class MyWorkView(OrderBase):
+    """E182 : tout ce qu'il faut pour travailler sans réseau, en une lecture."""
+
+    required = {"GET": EXECUTE}
+
+    @extend_schema(responses=MyWorkSerializer)
+    def get(self, request):
+        place = self.establishment_id
+        rows = orders.of_place(place)
+        live = Q(pk__in=orders.mine(rows, request.user.pk).filter(status__in=WorkOrder.LIVE))
+        recent = Q(
+            finished_by=request.user.pk, finished_at__gte=timezone.now() - timedelta(hours=12)
+        )
+        found = orders.ordered(rows.filter(live | recent))
+        return Response({"today": common.today(place), "orders": self.sheets(found)})
 
 
 # Planning et tableau technique.

@@ -75,6 +75,8 @@ import { SyncPage } from '@/features/pos/offline/SyncPage'
 import { BoardPage as TechnicalBoardPage } from '@/features/maintenance/BoardPage'
 import { MaintenanceConfigPage } from '@/features/maintenance/ConfigPage'
 import { EquipmentCardPage, EquipmentLabelsPage, EquipmentPage, NewEquipmentPage, ScannedEquipmentPage } from '@/features/maintenance/EquipmentPages'
+import { MyOrderPage, MyOrdersPage } from '@/features/maintenance/field/MyOrdersPages'
+import { WorkLink } from '@/features/maintenance/field/WorkLink'
 import { OrderPage as WorkOrderPage } from '@/features/maintenance/OrderPage'
 import { NewOrderPage as NewWorkOrderPage, OrdersPage as WorkOrdersPage } from '@/features/maintenance/OrdersPages'
 import { PlanningPage as TechnicalPlanningPage } from '@/features/maintenance/PlanningPage'
@@ -286,6 +288,8 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/equipements/etiquettes', EquipmentLabelsPage],
   ['/equipements/scan', ScannedEquipmentPage],
   ['/equipements/:id', EquipmentCardPage],
+  ['/mes-ordres', MyOrdersPage],
+  ['/mes-ordres/:id', MyOrderPage],
   ['/reglages-maintenance', MaintenanceConfigPage],
   ['/budgets', BudgetsPage],
   ['/budgets/:id', BudgetPage],
@@ -369,6 +373,7 @@ export default function App() {
               render={(me) => (
                 <RequireOrganisation me={me}>
                   <OfflineLink />
+                  <WorkLink />
                   <Screen />
                 </RequireOrganisation>
               )}

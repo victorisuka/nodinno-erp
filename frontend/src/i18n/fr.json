@@ -288,6 +288,7 @@
     },
     "maintenance": {
       "board": "Tableau technique",
+      "mine": "Mes ordres",
       "report": "Signaler une panne",
       "requests": "Demandes d’intervention",
       "orders": "Ordres de travail",
@@ -6567,6 +6568,47 @@
     "noTeam": "Aucune équipe : les ordres vont à une personne.",
     "emptyTeam": "Personne",
     "teamName": "Nom de l’équipe",
-    "members": "Membres"
+    "members": "Membres",
+    "deviceHour": "heure du téléphone, sans réseau",
+    "field": {
+      "groups": {
+        "running": "En cours",
+        "today": "À faire aujourd’hui",
+        "waiting": "En attente",
+        "later": "À venir",
+        "done": "Terminés récemment"
+      },
+      "nothing": "Aucun ordre ne vous est confié pour le moment.",
+      "gone": "Cet ordre n’est plus dans votre liste : il a été clos, annulé ou confié à une autre personne.",
+      "working": "Votre temps est en cours",
+      "toSend": "à envoyer",
+      "refused": "Refusé",
+      "offline": "Hors ligne",
+      "waiting_one": "{{count}} geste gardé sur ce téléphone : il partira au retour du réseau.",
+      "waiting_other": "{{count}} gestes gardés sur ce téléphone : ils partiront au retour du réseau.",
+      "blocked_one": "{{count}} ordre a un geste refusé : vous devez décider.",
+      "blocked_other": "{{count}} ordres ont un geste refusé : vous devez décider.",
+      "see": "Voir",
+      "kept_one": "{{count}} geste gardé sur ce téléphone, pas encore envoyé.",
+      "kept_other": "{{count}} gestes gardés sur ce téléphone, pas encore envoyés.",
+      "copyOf": "Pas de connexion : voici vos ordres du {{at}}. Vous pouvez continuer à travailler.",
+      "busy": "Vous travaillez déjà sur :",
+      "startFirst": "Commencez l’ordre pour cocher les points.",
+      "fullSheet": "Fiche complète et correction des temps",
+      "photoLater": "Photo visible au retour du réseau.",
+      "photoLost": "Cette photo n’est plus sur le téléphone : reprenez-la.",
+      "photoNotKept": "Le téléphone n’a pas pu garder cette photo. Libérez de la place, puis reprenez-la.",
+      "refusedTitle": "Ce geste n’a pas été enregistré",
+      "retry": "Renvoyer",
+      "abandon": "Y renoncer",
+      "abandonConfirm": "Effacer de ce téléphone les gestes non enregistrés de cet ordre ?",
+      "did": {
+        "commencer": "Commencé",
+        "suspendre": "Mis en pause",
+        "point": "Point coché ou décoché",
+        "terminer": "Terminé",
+        "photo": "Photo"
+      }
+    }
   }
 }

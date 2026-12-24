@@ -5512,6 +5512,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/maintenance/my-work-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description E182 : tout ce qu'il faut pour travailler sans réseau, en une lecture. */
+        get: operations["maintenance_my_work_orders_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/maintenance/photos/{id}": {
         parameters: {
             query?: never;
@@ -5946,6 +5963,23 @@ export interface paths {
         put?: never;
         /** @description Geste sur un ordre de cet établissement ; `worked` : un geste de l'exécutant. */
         post: operations["maintenance_work_orders_finish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/gestures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un geste, avec l'heure de l'appareil ; renvoyé, il ne compte qu'une fois. */
+        post: operations["maintenance_work_orders_gestures_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -22093,6 +22127,11 @@ export interface components {
             password: string;
             pin: string;
         };
+        MyWork: {
+            /** Format: date */
+            today: string;
+            orders: components["schemas"]["WorkOrder"][];
+        };
         NamedCode: {
             code: string;
             name: string;
@@ -22849,6 +22888,8 @@ export interface components {
             /** Format: date-time */
             ended_at: string | null;
             entered_later: boolean;
+            /** @description Heure de l'appareil, sans réseau */
+            offline: boolean;
             note: string;
         };
         OrderTransferInput: {
@@ -29486,6 +29527,37 @@ export interface components {
             reverses?: boolean | null;
             rows: components["schemas"]["WorkRow"][];
         };
+        WorkGestureInput: {
+            /**
+             * Format: uuid
+             * @description Donné par l'appareil, le même à chaque envoi
+             */
+            gesture_id: string;
+            kind: components["schemas"]["WorkGestureKindEnum"];
+            /**
+             * Format: date-time
+             * @description Heure du geste sur l'appareil
+             */
+            at: string;
+            /**
+             * Format: date-time
+             * @description Heure de cet envoi sur l'appareil
+             */
+            sent_at: string;
+            pause?: components["schemas"]["WorkOrderPauseInput"];
+            finish?: components["schemas"]["WorkOrderFinishInput"];
+            /** Format: uuid */
+            task_id?: string;
+            state?: components["schemas"]["WorkOrderTaskStateEnum"];
+        };
+        /**
+         * @description * `commencer` - Start
+         *     * `suspendre` - Pause
+         *     * `point` - Task
+         *     * `terminer` - Finish
+         * @enum {string}
+         */
+        WorkGestureKindEnum: "commencer" | "suspendre" | "point" | "terminer";
         WorkMarkInput: {
             state: components["schemas"]["InventoryWorkStateEnum"] | components["schemas"]["BlankEnum"];
             /** @default  */
@@ -29709,6 +29781,15 @@ export interface components {
             /** Format: uri */
             file: string;
             moment: components["schemas"]["WorkPhotoInputMomentEnum"];
+            /**
+             * Format: uuid
+             * @description Donné par l'appareil : renvoyée, la photo ne compte qu'une fois
+             */
+            gesture_id?: string;
+            /** Format: date-time */
+            at?: string;
+            /** Format: date-time */
+            sent_at?: string;
         };
         /**
          * @description * `avant` - avant
@@ -38160,6 +38241,28 @@ export interface operations {
             };
         };
     };
+    maintenance_my_work_orders_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyWork"];
+                };
+            };
+        };
+    };
     maintenance_photos_retrieve: {
         parameters: {
             query?: never;
@@ -38827,6 +38930,36 @@ export interface operations {
                 "application/json": components["schemas"]["WorkOrderFinishInput"];
                 "application/x-www-form-urlencoded": components["schemas"]["WorkOrderFinishInput"];
                 "multipart/form-data": components["schemas"]["WorkOrderFinishInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_gestures_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkGestureInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WorkGestureInput"];
+                "multipart/form-data": components["schemas"]["WorkGestureInput"];
             };
         };
         responses: {

@@ -370,6 +370,12 @@ SPECTACULAR_SETTINGS = {
         "WorkOrderStatusEnum": "apps.maintenance.models.WorkOrder.Status",
         "WorkOrderAssigneeEnum": "apps.maintenance.models.WorkOrder.Assignee",
         "WorkOrderWaitEnum": "apps.maintenance.models.WorkOrder.Wait",
+        "WorkGestureKindEnum": [
+            ("commencer", "Start"),
+            ("suspendre", "Pause"),
+            ("point", "Task"),
+            ("terminer", "Finish"),
+        ],
         "WorkOrderTaskStateEnum": "apps.maintenance.models.WorkOrderTask.State",
         "MaintenanceRequestStatusEnum": "apps.maintenance.models.Request.Status",
         "SupplierStatusEnum": "apps.purchasing.models.Supplier.Status",

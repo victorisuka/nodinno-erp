@@ -402,6 +402,8 @@ class WorkTime(TenantModel):
     # Vide : la personne y travaille en ce moment.
     ended_at = models.DateTimeField(null=True, blank=True)
     entered_later = models.BooleanField(default=False)
+    # Début ou fin donnés par l'heure de l'appareil, sans réseau (16.3).
+    offline = models.BooleanField(default=False)
     note = models.CharField(max_length=200, blank=True)
 
     class Meta:
@@ -419,6 +421,34 @@ class WorkTime(TenantModel):
 
     def __str__(self):
         return f"{self.started_at:%d/%m/%Y %H:%M}"
+
+
+class Gesture(TenantModel):
+    """Geste du technicien reçu de son appareil : renvoyé, il ne compte qu'une fois."""
+
+    class Kind(models.TextChoices):
+        START = "commencer"
+        PAUSE = "suspendre"
+        TASK = "point"
+        FINISH = "terminer"
+        PHOTO = "photo"
+
+    order = models.ForeignKey(WorkOrder, on_delete=models.PROTECT, related_name="+")
+    user = person()
+    gesture_id = models.UUIDField()  # Donné par l'appareil.
+    kind = models.CharField(max_length=20, choices=Kind)
+    entered_at = models.DateTimeField()  # Corrigé de l'écart entre les deux horloges.
+    received_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "user", "gesture_id"], name="maintenance_gesture_once"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.kind} {self.entered_at:%d/%m/%Y %H:%M}"
 
 
 class Request(TenantModel):

@@ -90,6 +90,7 @@ urlpatterns = [
     ),
     # Ordres de travail.
     path("work-orders", work_views.WorkOrderListView.as_view(), name="maintenance-order-list"),
+    path("my-work-orders", work_views.MyWorkView.as_view(), name="maintenance-my-work"),
     path("work-orders/options", views.OrderOptionsView.as_view(), name="maintenance-order-options"),
     path("work-orders/<uuid:pk>", work_views.WorkOrderView.as_view(), name="maintenance-order"),
     *(
@@ -104,6 +105,7 @@ urlpatterns = [
             "cancel": work_views.WorkOrderCancelView,
             "times": work_views.WorkOrderTimeListView,
             "photos": work_views.WorkOrderPhotoView,
+            "gestures": work_views.WorkOrderGestureView,
         }.items()
     ),
     path(

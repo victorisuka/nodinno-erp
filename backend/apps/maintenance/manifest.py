@@ -62,6 +62,7 @@ MANIFEST = Manifest(
     menus=(
         Menu("menu.maintenance.board", "/tableau-technique", "work_order.view", 30),
         Menu("menu.maintenance.report", "/signaler-une-panne", "maintenance_request.create", 31),
+        Menu("menu.maintenance.mine", "/mes-ordres", "work_order.execute", 29),
         Menu("menu.maintenance.requests", "/demandes-intervention", "maintenance_request.view", 32),
         Menu("menu.maintenance.orders", "/ordres-de-travail", "work_order.view", 33),
         Menu("menu.maintenance.planning", "/planning-technique", "work_order.plan", 34),

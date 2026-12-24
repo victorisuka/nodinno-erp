@@ -128,7 +128,7 @@ function Sheet({ order }: { order: Order }) {
           <ul className="space-y-2">
             {order.times.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center justify-between gap-2">
-                <span>{x.name} · {moment(x.started_at)} → {x.ended_at ? moment(x.ended_at) : t('maintenance.now')}{x.entered_later && ` · ${t('maintenance.enteredLater')}`}{x.note && ` · ${x.note}`}</span>
+                <span>{x.name} · {moment(x.started_at)} → {x.ended_at ? moment(x.ended_at) : t('maintenance.now')}{x.entered_later && ` · ${t('maintenance.enteredLater')}`}{x.offline && ` · ${t('maintenance.deviceHour')}`}{x.note && ` · ${x.note}`}</span>
                 {works && x.ended_at && !['cloture', 'annule'].includes(order.status) && <Button aria-label={t('maintenance.removeTimeOf', { name: x.name, at: moment(x.started_at) })} disabled={act.isPending} onClick={() => { if (window.confirm(t('maintenance.removeTimeConfirm'))) act.mutate({ action: `/times/${x.id}`, method: 'DELETE' }) }}>{t('maintenance.remove')}</Button>}
               </li>
             ))}
@@ -171,7 +171,7 @@ function Trail({ order }: { order: Order }) {
   )
 }
 
-type Submit = { pending: boolean; onSubmit: (body: Record<string, unknown>) => void }
+type Submit<T = Record<string, unknown>> = { pending: boolean; onSubmit: (body: T) => void }
 
 /** Exécutant et date ; un équipement garanti demande un motif avant de payer un prestataire. */
 function Plan({ order, pending, onSubmit }: Submit & { order: Order }) {
@@ -208,19 +208,20 @@ function Plan({ order, pending, onSubmit }: Submit & { order: Order }) {
   )
 }
 
-function Pause({ pending, onSubmit }: Submit) {
+export function Pause({ pending, onSubmit }: Submit<{ reason: (typeof WAITS)[number]; note: string; resume_on: string | null }>) {
   const { t } = useTranslation()
-  const [reason, setReason] = useState<string>('pause')
+  const [reason, setReason] = useState<(typeof WAITS)[number]>('pause')
+  const [today] = useState(() => dayOf(new Date()))
   return (
     <Form pending={pending} error={null} submit={t('maintenance.pause')} onSubmit={(v) => onSubmit({ reason, note: v.note, resume_on: v.resume_on || null })}>
-      <Select label={t('maintenance.pauseReason')} value={reason} onChange={(e) => setReason(e.target.value)}>{WAITS.map((w) => <option key={w} value={w}>{t(`maintenance.waits.${w}`)}</option>)}</Select>
-      {reason !== 'pause' && <Field name="resume_on" type="date" label={t('maintenance.resumeDate')} required />}
+      <Select label={t('maintenance.pauseReason')} value={reason} onChange={(e) => setReason(e.target.value as typeof reason)}>{WAITS.map((w) => <option key={w} value={w}>{t(`maintenance.waits.${w}`)}</option>)}</Select>
+      {reason !== 'pause' && <Field name="resume_on" type="date" min={today} label={t('maintenance.resumeDate')} required />}
       <Field name="note" label={t('maintenance.note')} maxLength={300} required={reason === 'autre'} />
     </Form>
   )
 }
 
-function Finish({ order, pending, onSubmit }: Submit & { order: Order }) {
+export function Finish({ order, pending, onSubmit }: Submit<{ cause: string; solution: string }> & { order: Order }) {
   const { t } = useTranslation()
   const left = order.tasks.filter((x) => x.state === 'a_faire').length
   return (

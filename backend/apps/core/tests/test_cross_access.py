@@ -1300,6 +1300,18 @@ CLIENT_ROUTES = {
         _upkeep("order"),
         {"post": {"started_at": "2026-01-01T08:00:00Z", "ended_at": "2026-01-01T09:00:00Z"}},
     ),
+    "maintenance-my-work": (None, {"get": None}),
+    "maintenance-order-gestures": (
+        _upkeep("order"),
+        {
+            "post": {
+                "gesture_id": str(uuid4()),
+                "kind": "commencer",
+                "at": "2026-01-05T08:00:00Z",
+                "sent_at": "2026-01-05T08:00:00Z",
+            }
+        },
+    ),
     "maintenance-order-photos": (_upkeep("order"), {"post": {}}),
     "maintenance-order-task": (_upkeep("task"), {"put": {"state": "faite"}}),
     "maintenance-order-time": (_upkeep("time"), {"delete": {}}),

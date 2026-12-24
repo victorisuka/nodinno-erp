@@ -14,7 +14,7 @@ export function PriorityBadge({ priority }: { priority: Priority }) {
 }
 
 /** Image servie par l'API : elle demande la session, donc se charge à la main. */
-export function Picture({ path, alt, className }: { path: string; alt: string; className?: string }) {
+export function Picture({ path, alt, className, missing }: { path: string; alt: string; className?: string; /** Dit à la place d'une erreur, sans réseau. */ missing?: string }) {
   const { organisationId, establishmentId } = useOrganisation()
   const [url, setUrl] = useState('')
   const [error, setError] = useState<unknown>(null)
@@ -31,6 +31,7 @@ export function Picture({ path, alt, className }: { path: string; alt: string; c
       if (made) URL.revokeObjectURL(made)
     }
   }, [path, organisationId, establishmentId])
+  if (error && missing) return <p className="text-sm text-neutral-600">{missing}</p>
   if (error) return <ErrorMessage error={error} />
   return url ? <img src={url} alt={alt} className={className ?? 'max-h-56 rounded border border-neutral-200 object-cover'} /> : null
 }

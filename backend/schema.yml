@@ -12542,6 +12542,33 @@ paths:
                 items:
                   $ref: '#/components/schemas/Location'
           description: ''
+  /api/v1/maintenance/my-work-orders:
+    get:
+      operationId: maintenance_my_work_orders_retrieve
+      description: 'E182 : tout ce qu''il faut pour travailler sans réseau, en une
+        lecture.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyWork'
+          description: ''
   /api/v1/maintenance/photos/{id}:
     get:
       operationId: maintenance_photos_retrieve
@@ -13603,6 +13630,51 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/WorkOrderFinishInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkOrder'
+          description: ''
+  /api/v1/maintenance/work-orders/{id}/gestures:
+    post:
+      operationId: maintenance_work_orders_gestures_create
+      description: Un geste, avec l'heure de l'appareil ; renvoyé, il ne compte qu'une
+        fois.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkGestureInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WorkGestureInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WorkGestureInput'
+        required: true
       security:
       - cookieAuth: []
       responses:
@@ -50442,6 +50514,19 @@ components:
       required:
       - password
       - pin
+    MyWork:
+      type: object
+      properties:
+        today:
+          type: string
+          format: date
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkOrder'
+      required:
+      - orders
+      - today
     NamedCode:
       type: object
       properties:
@@ -52293,6 +52378,9 @@ components:
           nullable: true
         entered_later:
           type: boolean
+        offline:
+          type: boolean
+          description: Heure de l'appareil, sans réseau
         note:
           type: string
       required:
@@ -52301,6 +52389,7 @@ components:
       - id
       - name
       - note
+      - offline
       - started_at
       - user_id
     OrderTransferInput:
@@ -68633,6 +68722,49 @@ components:
             $ref: '#/components/schemas/WorkRow'
       required:
       - rows
+    WorkGestureInput:
+      type: object
+      properties:
+        gesture_id:
+          type: string
+          format: uuid
+          description: Donné par l'appareil, le même à chaque envoi
+        kind:
+          $ref: '#/components/schemas/WorkGestureKindEnum'
+        at:
+          type: string
+          format: date-time
+          description: Heure du geste sur l'appareil
+        sent_at:
+          type: string
+          format: date-time
+          description: Heure de cet envoi sur l'appareil
+        pause:
+          $ref: '#/components/schemas/WorkOrderPauseInput'
+        finish:
+          $ref: '#/components/schemas/WorkOrderFinishInput'
+        task_id:
+          type: string
+          format: uuid
+        state:
+          $ref: '#/components/schemas/WorkOrderTaskStateEnum'
+      required:
+      - at
+      - gesture_id
+      - kind
+      - sent_at
+    WorkGestureKindEnum:
+      enum:
+      - commencer
+      - suspendre
+      - point
+      - terminer
+      type: string
+      description: |-
+        * `commencer` - Start
+        * `suspendre` - Pause
+        * `point` - Task
+        * `terminer` - Finish
     WorkMarkInput:
       type: object
       properties:
@@ -69176,6 +69308,17 @@ components:
           format: uri
         moment:
           $ref: '#/components/schemas/WorkPhotoInputMomentEnum'
+        gesture_id:
+          type: string
+          format: uuid
+          description: 'Donné par l''appareil : renvoyée, la photo ne compte qu''une
+            fois'
+        at:
+          type: string
+          format: date-time
+        sent_at:
+          type: string
+          format: date-time
       required:
       - file
       - moment

@@ -91,6 +91,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0078](decisions/0078-inventaire-cloture-annuelle-flux-notes.md) | Comptabilité : inventaire, clôture annuelle, flux et notes | À-nouveaux figés sans écriture, car les soldes se cumulent ; onze travaux d'inventaire en brouillard ; clôture à deux, définitive ; flux tirés des écritures, notes numérotées par Nodinno |
 | [0079](decisions/0079-immobilisations-budgets-consolidation.md) | Comptabilité : immobilisations, budgets, prévision, consolidation | Amortissement linéaire au mois, fiches égales aux comptes pour clôturer ; budget approuvé à deux puis figé ; prévision sans écriture ; consolidation de gestion au taux moyen, éliminations confirmées |
 | [0080](decisions/0080-maintenance-lieux-equipements-ordres.md) | Maintenance : lieux, équipements, demandes et ordres | Signaler et créer un ordre sont deux droits ; le technicien termine, le responsable contrôle et clôture ; chambres reprises de l'hébergement ; code QR vers le site ; ordre clos figé |
+| [0081](decisions/0081-technicien-hors-ligne.md) | Maintenance : téléphone du technicien, hors ligne | Tout geste s'écrit d'abord sur le téléphone, puis part une seule fois ; heure du téléphone corrigée et marquée ; un refus garde la saisie |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

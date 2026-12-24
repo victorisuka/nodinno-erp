@@ -3500,6 +3500,54 @@ test('le responsable technique trie une demande', async () => {
   expect(JSON.parse(String(sentTo('/assign')[0][1]?.body))).toEqual({ version: 1 })
 })
 
+test('au téléphone, le technicien travaille sans réseau puis tout part', async () => {
+  localStorage.clear()
+  const mine = { ...job, times: [], started_at: null }
+  const replies = pointOfSale('/mes-ordres', ['work_order.view', 'work_order.execute'], {
+    'GET /api/v1/maintenance/my-work-orders @e1': [200, { today: '2026-03-10', orders: [mine] }],
+  })
+  fireEvent.click(await screen.findByRole('link', { name: /Réparer la fuite/ }))
+  const start = await screen.findByRole('button', { name: 'Commencer' })
+  expect((screen.getByLabelText('Remettre l’eau') as HTMLInputElement).disabled).toBe(true)
+  const online = vi.mocked(fetch).getMockImplementation()!
+  vi.mocked(fetch).mockImplementation(async () => { throw new TypeError('Failed to fetch') })
+  fireEvent.click(start)
+  fireEvent.click(await screen.findByRole('button', { name: 'Terminer' }))
+  expect(await screen.findByText('Hors ligne')).toBeTruthy()
+  expect((screen.getByRole('button', { name: 'Terminer le travail' }) as HTMLButtonElement).disabled).toBe(true)
+  fireEvent.click(screen.getByLabelText('Remettre l’eau'))
+  if (!screen.queryByRole('button', { name: 'Terminer le travail' })) fireEvent.click(screen.getByRole('button', { name: 'Terminer' }))
+  fill('Ce qui a été fait (obligatoire : le lieu était indisponible)', 'Joint changé')
+  fireEvent.click(screen.getByRole('button', { name: 'Terminer le travail' }))
+  expect(await screen.findByText('3 gestes gardés sur ce téléphone, pas encore envoyés.')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Terminer' })).toBeNull()
+
+  const done = { ...mine, status: 'termine', solution: 'Joint changé', tasks: [{ ...job.tasks[0], state: 'faite' }] }
+  replies['POST /api/v1/maintenance/work-orders/o1/gestures @e1'] = [200, done]
+  replies['GET /api/v1/maintenance/my-work-orders @e1'] = [200, { today: '2026-03-10', orders: [done] }]
+  vi.mocked(fetch).mockClear()
+  vi.mocked(fetch).mockImplementation(online)
+  window.dispatchEvent(new Event('online'))
+  await waitFor(() => expect(screen.queryByText('Hors ligne')).toBeNull())
+  const kinds = vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith('/gestures')).map(([, init]) => JSON.parse(String(init?.body)).kind)
+  expect(kinds).toEqual(['commencer', 'point', 'terminer'])
+})
+
+test('un geste refusé reste lisible et demande une décision', async () => {
+  localStorage.clear()
+  pointOfSale('/mes-ordres/o1', ['work_order.view', 'work_order.execute'], {
+    'GET /api/v1/maintenance/my-work-orders @e1': [200, { today: '2026-03-10', orders: [job] }],
+    'POST /api/v1/maintenance/work-orders/o1/gestures @e1': [409, { code: 'ORDRE_FERME', message: 'Cet ordre est clos.' }],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Commencer' }))
+  expect(await screen.findByText('Cet ordre est clos.')).toBeTruthy()
+  expect(screen.getByText('1 ordre a un geste refusé : vous devez décider.')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Terminer' })).toBeNull()
+  vi.stubGlobal('confirm', () => true)
+  fireEvent.click(screen.getByRole('button', { name: 'Y renoncer' }))
+  expect(await screen.findByRole('button', { name: 'Commencer' })).toBeTruthy()
+})
+
 test('le technicien exécute l’ordre sans pouvoir le clôturer', async () => {
   const replies = pointOfSale('/ordres-de-travail/o1', ['work_order.view', 'work_order.execute'], {
     'GET /api/v1/maintenance/work-orders/o1 @e1': [200, job],
