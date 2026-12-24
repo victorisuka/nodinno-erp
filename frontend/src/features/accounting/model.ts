@@ -168,7 +168,7 @@ export const KEY_BASES = ['pourcentage', 'surface', 'effectif', 'chambres_occupe
 /** Une clé calculée prend ses poids dans l'activité du mois ; les autres se saisissent. */
 export const isComputed = (basis: string) => basis === 'chambres_occupees' || basis === 'chiffre_affaires'
 export const ALLOCATION_TONES: Record<string, Tone> = { a_jour: 'good', a_refaire: 'warning', a_faire: 'info' }
-export const EXPORT_KINDS = ['journal', 'grand-livre', 'balance', 'balance-auxiliaire', 'balance-agee-clients', 'balance-agee-fournisseurs', 'resultat-hotel', 'ecritures', 'a-nouveaux', 'dossier-revision'] as const
+export const EXPORT_KINDS = ['journal', 'grand-livre', 'balance', 'balance-auxiliaire', 'balance-agee-clients', 'balance-agee-fournisseurs', 'resultat-hotel', 'ecritures', 'a-nouveaux', 'immobilisations', 'dossier-revision'] as const
 
 // Inventaire, clôture annuelle, flux et notes annexes (lot C-L9).
 export type YearClosing = Schemas['YearClosing']
@@ -177,3 +177,41 @@ export type WorkProposal = Schemas['WorkProposal']
 export type YearOpening = Schemas['YearOpening']
 export type Annexes = Schemas['YearAnnexes']
 export type YearNote = Schemas['YearNote']
+
+// Immobilisations, budgets, prévision et consolidation (lot C-L10).
+export type AssetFamily = Schemas['AssetFamily']
+export type Asset = Schemas['Asset']
+export type AssetPage = Schemas['AssetPage']
+export type AssetComponent = Schemas['AssetComponent']
+export type AssetControl = Schemas['AssetControl']
+export type AssetSetup = Schemas['AssetSetup']
+export type AssetCount = Schemas['AssetCount']
+export type AssetCountRow = Schemas['AssetCountRow']
+export type CountedAsset = Schemas['CountedAsset']
+export type AssetImportRow = Schemas['AssetImportRow']
+export type DepreciationMonth = Schemas['DepreciationMonth']
+export type ExitPreview = Schemas['ExitPreview']
+export type Budget = Schemas['Budget']
+export type BudgetList = Schemas['BudgetList']
+export type BudgetRow = Schemas['BudgetRow']
+export type Followup = Schemas['Followup']
+export type FollowupRow = Schemas['FollowupRow']
+export type ExpenseBudget = Schemas['ExpenseBudget']
+export type Forecast = Schemas['Forecast']
+export type CashTable = Schemas['CashTable']
+export type CashSchedule = Schemas['CashSchedule']
+export type Consolidation = Schemas['Consolidation']
+export type ConsolidationList = Schemas['ConsolidationList']
+export type ConsolidationRow = Schemas['ConsolidationRow']
+export type ConsolidatedLine = Schemas['ConsolidatedLine']
+
+export const ASSET_STATUSES = ['en_cours', 'en_service', 'sortie'] as const
+export const ASSET_TONES: Record<string, Tone> = { en_cours: 'warning', en_service: 'good', sortie: 'neutral' }
+export const SIGHTINGS = ['bon', 'abime', 'absent'] as const
+export const SIGHTING_TONES: Record<string, Tone> = { bon: 'good', abime: 'warning', absent: 'critical' }
+export const BUDGET_TONES: Record<string, Tone> = { brouillon: 'warning', approuve: 'good', remplace: 'neutral' }
+export const SCHEDULE_KINDS = ['paie', 'taxe', 'loyer', 'emprunt', 'autre'] as const
+export const FREQUENCIES = ['une_fois', 'semaine', 'mois', 'trimestre', 'annee'] as const
+
+/** « 03/2026 » à partir du premier jour du mois. */
+export const monthName = (day: string) => `${day.slice(5, 7)}/${day.slice(0, 4)}`

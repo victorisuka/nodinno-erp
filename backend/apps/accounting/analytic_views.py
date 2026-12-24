@@ -29,6 +29,7 @@ class ResultLine(serializers.Serializer):
     code = serializers.CharField(help_text="produits, achats, personnel, autres… ou hors service")
     amount = LegalAmount()
     previous = LegalAmount(allow_null=True)
+    budget = LegalAmount(allow_null=True, help_text="Mois entiers, budget approuvé partout")
     accounts = ResultAccount(many=True)
 
 
@@ -42,11 +43,13 @@ class ResultService(serializers.Serializer):
     lines = ResultLine(many=True)
     result = LegalAmount()
     previous = LegalAmount(allow_null=True)
+    budget = LegalAmount(allow_null=True, help_text="Mois entiers, budget approuvé partout")
 
 
 class ResultTotal(serializers.Serializer):
     amount = LegalAmount()
     previous = LegalAmount(allow_null=True)
+    budget = LegalAmount(allow_null=True, help_text="Mois entiers, budget approuvé partout")
 
 
 class ResultTotals(serializers.Serializer):

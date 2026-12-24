@@ -89,6 +89,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0076](decisions/0076-banque-et-taxes.md) | Comptabilité : banque et taxes | Relevés CSV aux colonnes choisies ; pointage toujours équilibré ; état arrêté à écart nul ; taux et base gardés par ligne de taxe ; déclarations préparatoires qui figent leurs lignes |
 | [0077](decisions/0077-analytique-resultat-et-exports.md) | Comptabilité : analytique, résultat de l'hôtel, exports | Analytique à part, total nul par compte ; répartitions par clé, refaites si la base change ; résultat par service aux titres neutres ; exports tracés, colonnes choisies pour l'autre logiciel |
 | [0078](decisions/0078-inventaire-cloture-annuelle-flux-notes.md) | Comptabilité : inventaire, clôture annuelle, flux et notes | À-nouveaux figés sans écriture, car les soldes se cumulent ; onze travaux d'inventaire en brouillard ; clôture à deux, définitive ; flux tirés des écritures, notes numérotées par Nodinno |
+| [0079](decisions/0079-immobilisations-budgets-consolidation.md) | Comptabilité : immobilisations, budgets, prévision, consolidation | Amortissement linéaire au mois, fiches égales aux comptes pour clôturer ; budget approuvé à deux puis figé ; prévision sans écriture ; consolidation de gestion au taux moyen, éliminations confirmées |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
@@ -147,6 +148,7 @@ Les décisions S1 à S9 des spécifications du Socle sont reprises telles quelle
 | Table de correspondance des états, proposée mais non officielle, à valider ; agrément éventuel du logiciel ; seuils du système minimal | 0070, 0075, comptable |
 | Place des services et comptes sous le résultat brut d'exploitation ; droits sur un référentiel hôtelier déposé ; colonnes attendues par le logiciel du cabinet | 0077, comptable |
 | À-nouveaux sans écriture ; comptes proposés pour l'inventaire ; classement des comptes dans les flux ; liste des notes annexes ; avances non réévaluées | 0078, comptable |
+| Amortissement au mois, mois de sortie, comptes et taxe des cessions ; pondération du taux moyen, capitaux propres sans taux historique en consolidation ; modes dégressif et par unités d'œuvre | 0079, comptable |
 | Formats des relevés et des virements ; comptes 631, 4441 et 4449 ; exigibilité à l'encaissement et formulaires de taxe de la RDC | 0076, banques, comptable |
 | Seuil d'écart de règlement (0 par défaut : aucun) ; comptes 656 et 756 des écarts de change | 0073, comptable |
 | Montants d'auto-validation et de justificatif (0 par défaut : toujours) ; comptes de liaison 18 et comptes réservés aux automatismes | 0071, comptable |

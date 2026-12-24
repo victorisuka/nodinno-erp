@@ -423,7 +423,7 @@ def test_last_year_stands_beside(hotel, alpha, today):
     moved(hotel, alpha, "605", 10, "ENT", day=datetime.date(2027, 3, 5))
     start = datetime.date(2027, 3, 1)
     found = result(hotel, alpha.establishment, start=start, end=today.day)
-    assert found["totals"]["income"] == {"amount": 130, "previous": 100}
+    assert found["totals"]["income"] == {"amount": 130, "previous": 100, "budget": None}
     assert [(s["code"], s["previous"]) for s in found["services"]] == [("HEB", 100), ("ENT", 0)]
 
 
@@ -589,7 +589,11 @@ def test_api_from_key_to_result(client, hotel, alpha, annex):
     assert call("get", "analytic-entry-list", {"live": "true"})["count"] == 1
     period = {"start": "2026-03-01", "end": "2026-03-10"}
     whole = call("get", "hotel-result", period)
-    assert whole["totals"]["net"] == {"amount": "-100.00", "previous": None}
+    assert whole["totals"]["net"] == {
+        "amount": "-100.00",
+        "previous": None,
+        "budget": None,
+    }
     mine = call("get", "hotel-result", {**period, "establishment": home})
     assert mine["totals"]["net"]["amount"] == "-60.00"
     assert mine["bridge"]["moves"][0]["amount"] == "40.00"

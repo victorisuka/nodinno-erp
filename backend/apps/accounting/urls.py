@@ -2,8 +2,11 @@ from django.urls import path
 
 from . import (
     analytic_views,
+    asset_views,
     bank_views,
+    budget_views,
     closing_views,
+    consolidation_views,
     document_views,
     entry_views,
     export_views,
@@ -500,4 +503,144 @@ urlpatterns = [
         name="accounting-export-template",
     ),
     path("exports", export_views.ExportView.as_view(), name="accounting-export"),
+    path(
+        "fixed-asset-families",
+        asset_views.AssetFamilyListView.as_view(),
+        name="accounting-asset-family-list",
+    ),
+    path(
+        "fixed-asset-families/<uuid:pk>",
+        asset_views.AssetFamilyView.as_view(),
+        name="accounting-asset-family",
+    ),
+    path("fixed-assets", asset_views.AssetListView.as_view(), name="accounting-asset-list"),
+    path("fixed-assets/setup", asset_views.AssetSetupView.as_view(), name="accounting-asset-setup"),
+    path(
+        "fixed-assets/import", asset_views.AssetImportView.as_view(), name="accounting-asset-import"
+    ),
+    path(
+        "fixed-assets/control",
+        asset_views.AssetControlView.as_view(),
+        name="accounting-asset-control",
+    ),
+    path("fixed-assets/<uuid:pk>", asset_views.AssetView.as_view(), name="accounting-asset"),
+    path(
+        "fixed-assets/<uuid:pk>/photo",
+        asset_views.AssetPhotoView.as_view(),
+        name="accounting-asset-photo",
+    ),
+    path(
+        "fixed-assets/<uuid:pk>/service",
+        asset_views.AssetServiceView.as_view(),
+        name="accounting-asset-service",
+    ),
+    path(
+        "fixed-assets/<uuid:pk>/plan",
+        asset_views.AssetPlanView.as_view(),
+        name="accounting-asset-plan",
+    ),
+    path(
+        "fixed-assets/<uuid:pk>/dispose",
+        asset_views.AssetDisposeView.as_view(),
+        name="accounting-asset-dispose",
+    ),
+    path(
+        "fixed-assets/<uuid:pk>/dispose/cancel",
+        asset_views.AssetDisposeCancelView.as_view(),
+        name="accounting-asset-dispose-cancel",
+    ),
+    path(
+        "depreciation-runs",
+        asset_views.DepreciationRunView.as_view(),
+        name="accounting-depreciation-run",
+    ),
+    path(
+        "depreciation-runs/<uuid:pk>/cancel",
+        asset_views.DepreciationCancelView.as_view(),
+        name="accounting-depreciation-cancel",
+    ),
+    path(
+        "asset-counts", asset_views.AssetCountListView.as_view(), name="accounting-asset-count-list"
+    ),
+    path(
+        "asset-counts/<uuid:pk>",
+        asset_views.AssetCountView.as_view(),
+        name="accounting-asset-count",
+    ),
+    path(
+        "asset-counts/<uuid:pk>/sightings",
+        asset_views.AssetSightingView.as_view(),
+        name="accounting-asset-count-sighting",
+    ),
+    path(
+        "asset-counts/<uuid:pk>/close",
+        asset_views.AssetCountCloseView.as_view(),
+        name="accounting-asset-count-close",
+    ),
+    path("budgets", budget_views.BudgetListView.as_view(), name="accounting-budget-list"),
+    path("budgets/<uuid:pk>", budget_views.BudgetView.as_view(), name="accounting-budget"),
+    path(
+        "budgets/<uuid:pk>/file",
+        budget_views.BudgetFileView.as_view(),
+        name="accounting-budget-file",
+    ),
+    path(
+        "budgets/<uuid:pk>/approve",
+        budget_views.BudgetApproveView.as_view(),
+        name="accounting-budget-approve",
+    ),
+    path(
+        "reports/budget", budget_views.BudgetReportView.as_view(), name="accounting-budget-report"
+    ),
+    path(
+        "expense-invoices/<uuid:pk>/budget",
+        budget_views.ExpenseBudgetView.as_view(),
+        name="accounting-expense-budget",
+    ),
+    path("cash-forecast", budget_views.CashForecastView.as_view(), name="accounting-cash-forecast"),
+    path(
+        "cash-schedules",
+        budget_views.CashScheduleListView.as_view(),
+        name="accounting-cash-schedule-list",
+    ),
+    path(
+        "cash-schedules/<uuid:pk>",
+        budget_views.CashScheduleView.as_view(),
+        name="accounting-cash-schedule",
+    ),
+    path(
+        "consolidations",
+        consolidation_views.ConsolidationListView.as_view(),
+        name="accounting-consolidation-list",
+    ),
+    path(
+        "consolidations/<uuid:pk>",
+        consolidation_views.ConsolidationView.as_view(),
+        name="accounting-consolidation",
+    ),
+    path(
+        "consolidations/<uuid:pk>/file",
+        consolidation_views.ConsolidationFileView.as_view(),
+        name="accounting-consolidation-file",
+    ),
+    path(
+        "consolidations/<uuid:pk>/eliminations",
+        consolidation_views.EliminationListView.as_view(),
+        name="accounting-elimination-list",
+    ),
+    path(
+        "consolidations/<uuid:pk>/eliminations/<uuid:elimination_id>",
+        consolidation_views.EliminationView.as_view(),
+        name="accounting-elimination",
+    ),
+    path(
+        "group-parties",
+        consolidation_views.GroupPartyListView.as_view(),
+        name="accounting-group-party-list",
+    ),
+    path(
+        "group-parties/<uuid:pk>",
+        consolidation_views.GroupPartyView.as_view(),
+        name="accounting-group-party",
+    ),
 ]

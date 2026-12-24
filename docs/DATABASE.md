@@ -401,6 +401,21 @@ prix et quantité restante jamais négatifs.
 | `accounting_inventorywork` | Travail d'inventaire d'un exercice : fait, ou sans objet avec un motif ; figé avec l'exercice (déclencheur) | → fiscalyear |
 | `accounting_yearnote` | Texte d'une note annexe ; figé avec l'exercice (déclencheur) | → fiscalyear |
 | `accounting_openingline` | À-nouveau : solde par compte, ou pièce ouverte d'un tiers ; figé (déclencheur) | → fiscalyear, → account, → thirdparty, → core_establishment, → entryline |
+| `accounting_assetfamily` | Famille d'immobilisations : comptes et durée proposés, unique par nom et dossier | → ledger, → account |
+| `accounting_asset` | Immobilisation : code unique par dossier, valeur, dates, état, sortie | → ledger, → assetfamily, → account, → core_establishment, → department, → core_storedfile, → entry |
+| `accounting_assetcost` | Coût d'un bien : achat ou frais, avec la ligne d'écriture qui l'a compté | → asset, → entryline |
+| `accounting_assetcomponent` | Composant : valeur, valeur résiduelle, durée et comptes ; point de départ du plan | → asset, → account |
+| `accounting_depreciation` | Dotation d'un composant pour un mois ; figée, inactive si son écriture est corrigée (déclencheur) | → assetcomponent, → period, → entry |
+| `accounting_assetcount` | Inventaire physique d'un établissement, un seul en cours | → ledger, → core_establishment, → core_user |
+| `accounting_assetsighting` | Bien vu, abîmé ou introuvable, une fois par inventaire | → assetcount, → asset |
+| `accounting_budget` | Version de budget : établissement, exercice, état, auteurs ; une en préparation et une approuvée au plus ; figée une fois approuvée (déclencheur) | → ledger, → fiscalyear, → core_establishment, → core_user |
+| `accounting_budgetline` | Montant d'un mois, par service et compte ou groupe ; figé avec sa version (déclencheur) | → budget, → department |
+| `accounting_budgetalert` | Dépassement déjà signalé, un par ligne | → budgetline |
+| `accounting_cashschedule` | Échéance répétée de la prévision de trésorerie | → ledger |
+| `accounting_consolidation` | Consolidation de gestion : période et monnaie | → ledger |
+| `accounting_consolidationmember` | Société réunie | → consolidation, → ledger |
+| `accounting_groupparty` | Tiers qui désigne une autre société de l'organisation | → thirdparty, → ledger |
+| `accounting_elimination` | Opération réciproque confirmée : montant, écart et motif | → consolidation, → ledger |
 
 ## Migrations
 

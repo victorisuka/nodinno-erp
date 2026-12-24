@@ -266,6 +266,107 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/accounting/asset-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Les vingt derniers, celui en cours d'abord. */
+        get: operations["accounting_asset_counts_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_asset_counts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/asset-counts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_asset_counts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/asset-counts/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_asset_counts_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/asset-counts/{id}/sightings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_asset_counts_sightings_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounting/bank-pointings/{id}/undo": {
         parameters: {
             query?: never;
@@ -404,6 +505,371 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/accounting/budgets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_budgets_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_budgets_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/budgets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_budgets_retrieve"];
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["accounting_budgets_update"];
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["accounting_budgets_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/budgets/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_budgets_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/budgets/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description La grille en CSV : à remplir dans un tableur, puis à réimporter. */
+        get: operations["accounting_budgets_file_retrieve"];
+        put?: never;
+        /** @description La grille en CSV : à remplir dans un tableur, puis à réimporter. */
+        post: operations["accounting_budgets_file_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/cash-forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_cash_forecast_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/cash-schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_cash_schedules_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_cash_schedules_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/cash-schedules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["accounting_cash_schedules_update"];
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["accounting_cash_schedules_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/consolidations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_consolidations_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_consolidations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/consolidations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_consolidations_retrieve"];
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["accounting_consolidations_update"];
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["accounting_consolidations_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/consolidations/{id}/eliminations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_consolidations_eliminations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/consolidations/{id}/eliminations/{elimination_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["accounting_consolidations_eliminations_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/consolidations/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_consolidations_file_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounting/creditors": {
         parameters: {
             query?: never;
@@ -491,6 +957,57 @@ export interface paths {
         put?: never;
         /** @description Ajoute les services habituels d'un hôtel qui manquent encore. */
         post: operations["accounting_departments_defaults_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/depreciation-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Le mois demandé, sinon le mois courant. */
+        get: operations["accounting_depreciation_runs_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_depreciation_runs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/depreciation-runs/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_depreciation_runs_cancel_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -840,6 +1357,23 @@ export interface paths {
         put?: never;
         /** @description L'objet doit être à l'établissement de l'en-tête. */
         post: operations["accounting_expense_invoices_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/expense-invoices/{id}/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Ce que la facture laisse au budget : une information pour l'approbateur (RG-ANA-05). */
+        get: operations["accounting_expense_invoices_budget_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1263,6 +1797,403 @@ export interface paths {
         /** @description L'écriture proposée, en brouillard : elle suit le circuit de toute saisie. */
         post: operations["accounting_fiscal_years_works_create"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fixed-asset-families": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_fixed_asset_families_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_fixed_asset_families_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fixed-asset-families/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["accounting_fixed_asset_families_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fixed-assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_fixed_assets_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_fixed_assets_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fixed-assets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_fixed_assets_retrieve"];
+        /** @description Toute la fiche, tant que rien n'est passé en comptabilité. */
+        put: operations["accounting_fixed_assets_update"];
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["accounting_fixed_assets_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Nom, service, lieu et numéro de série, même après des dotations. */
+        patch: operations["accounting_fixed_assets_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/accounting/fixed-assets/{id}/dispose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_fixed_assets_dispose_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_fixed_assets_dispose_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fixed-assets/{id}/dispose/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_fixed_assets_dispose_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fixed-assets/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_fixed_assets_photo_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_fixed_assets_photo_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fixed-assets/{id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_fixed_assets_plan_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fixed-assets/{id}/service": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_fixed_assets_service_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fixed-assets/control": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_fixed_assets_control_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fixed-assets/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_fixed_assets_import_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fixed-assets/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_fixed_assets_setup_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/group-parties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_group_parties_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/group-parties/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["accounting_group_parties_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2123,6 +3054,23 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         get: operations["accounting_reports_balance_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/reports/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description L'établissement actif et le mois courant, sauf demande contraire. */
+        get: operations["accounting_reports_budget_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -14054,6 +15002,12 @@ export interface components {
          * @enum {string}
          */
         AccountAxisEnum: "evenement" | "immobilisation";
+        AccountChoice: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            label: string;
+        };
         AccountImportInput: {
             /** Format: uri */
             file: string;
@@ -14587,6 +15541,396 @@ export interface components {
             /** @default false */
             force: boolean;
         };
+        Asset: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            label: string;
+            /** Format: uuid */
+            family_id: string;
+            family: string;
+            /** Format: uuid */
+            establishment_id: string;
+            establishment: string;
+            /** Format: uuid */
+            department_id: string;
+            department: string;
+            location: string;
+            status: components["schemas"]["AssetStatusEnum"];
+            /** Format: date */
+            acquired_on: string;
+            /** Format: date */
+            in_service_on: string | null;
+            /** Format: decimal */
+            cost: string;
+            /**
+             * Format: decimal
+             * @description Zéro après la sortie
+             */
+            readonly net: string;
+            version: number;
+            /** Format: uuid */
+            account_id: string;
+            account: string;
+            serial_number: string;
+            note: string;
+            readonly has_photo: boolean;
+            /** @description Une dotation est passée : valeur figée */
+            readonly started: boolean;
+            /** Format: uuid */
+            service_entry_id: string | null;
+            exit_kind: components["schemas"]["AssetExitEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: date */
+            exit_on: string | null;
+            /** Format: decimal */
+            exit_price: string | null;
+            exit_reason: string;
+            /** Format: uuid */
+            exit_entry_id: string | null;
+            /** @description La sortie peut encore s'annuler ici */
+            readonly exit_draft: boolean;
+            costs: components["schemas"]["AssetCost"][];
+            components: components["schemas"]["AssetComponent"][];
+        };
+        AssetCandidate: {
+            /** Format: uuid */
+            line_id: string;
+            /** Format: uuid */
+            entry_id: string;
+            entry: string;
+            /** Format: date */
+            day: string;
+            /** Format: uuid */
+            account_id: string;
+            account: string;
+            /** Format: uuid */
+            establishment_id: string;
+            establishment: string;
+            label: string;
+            /**
+             * Format: decimal
+             * @description Ce qu'aucune fiche ne reprend encore
+             */
+            amount: string;
+        };
+        AssetComponent: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            /** Format: decimal */
+            cost: string;
+            /** Format: decimal */
+            residual: string;
+            method: components["schemas"]["AssetMethodEnum"];
+            months: number | null;
+            /**
+             * Format: decimal
+             * @description Amorti avant la tenue dans Nodinno
+             */
+            opening: string;
+            /** Format: decimal */
+            readonly depreciated: string;
+            /** Format: date */
+            plan_from: string | null;
+            /** Format: uuid */
+            depreciation_account_id: string | null;
+            /** @default  */
+            depreciation_account: string;
+            /** Format: uuid */
+            charge_account_id: string | null;
+            /** @default  */
+            charge_account: string;
+            readonly schedule: components["schemas"]["Schedule"][];
+        };
+        AssetComponentInput: {
+            method: components["schemas"]["AssetMethodEnum"];
+            months?: number | null;
+            /** Format: uuid */
+            depreciation_account_id?: string | null;
+            /** Format: uuid */
+            charge_account_id?: string | null;
+            label?: string;
+            /** Format: decimal */
+            cost: string;
+            /** Format: decimal */
+            residual?: string | null;
+            /**
+             * Format: decimal
+             * @description Bien déjà en service avant Nodinno
+             */
+            opening?: string | null;
+        };
+        /** @description Ce qui attend une fiche, et l'écart avec les comptes (RG-IMM-03). */
+        AssetControl: {
+            currency: string;
+            /** Format: date */
+            today: string;
+            /** Format: date */
+            kept_from: string | null;
+            candidates: components["schemas"]["AssetCandidate"][];
+            /** @description Vide sans le droit partout */
+            gaps: components["schemas"]["Gap"][] | null;
+        };
+        AssetCost: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["AssetCostKindEnum"];
+            label: string;
+            /** Format: decimal */
+            amount: string;
+            /** Format: uuid */
+            line_id: string | null;
+            /** Format: uuid */
+            entry_id?: string;
+            readonly entry: string;
+        };
+        AssetCostInput: {
+            kind?: components["schemas"]["AssetCostKindEnum"];
+            label?: string;
+            /** Format: decimal */
+            amount: string;
+            /** Format: uuid */
+            line_id?: string | null;
+        };
+        /**
+         * @description * `achat` - Price
+         *     * `frais` - Fees
+         * @enum {string}
+         */
+        AssetCostKindEnum: "achat" | "frais";
+        AssetCount: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            establishment_id: string;
+            establishment: string;
+            /** Format: date */
+            started_on: string;
+            /** Format: date-time */
+            closed_at: string | null;
+            readonly closed_by: string;
+            readonly seen: number;
+            readonly assets: components["schemas"]["CountedAsset"][];
+        };
+        AssetCountInput: {
+            /** Format: uuid */
+            establishment_id: string;
+        };
+        AssetCountRow: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            establishment_id: string;
+            establishment: string;
+            /** Format: date */
+            started_on: string;
+            /** Format: date-time */
+            closed_at: string | null;
+            readonly closed_by: string;
+            readonly seen: number;
+        };
+        AssetEdit: {
+            label: string;
+            /** Format: uuid */
+            establishment_id: string;
+            /** Format: uuid */
+            department_id: string;
+            location?: string;
+            serial_number?: string;
+            note?: string;
+            /** @description Vide : numéro automatique */
+            code?: string;
+            /** Format: uuid */
+            family_id: string;
+            /**
+             * Format: uuid
+             * @description Compte d'en cours ; sinon celui de la famille
+             */
+            account_id?: string | null;
+            /** Format: date */
+            acquired_on: string;
+            /** Format: date */
+            in_service_on?: string | null;
+            costs: components["schemas"]["AssetCostInput"][];
+            components: components["schemas"]["AssetComponentInput"][];
+            version: number;
+        };
+        /**
+         * @description * `cession` - Sale
+         *     * `rebut` - Scrap
+         * @enum {string}
+         */
+        AssetExitEnum: "cession" | "rebut";
+        AssetFamily: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            method: components["schemas"]["AssetMethodEnum"];
+            months: number | null;
+            /** Format: uuid */
+            asset_account_id: string;
+            asset_account: string;
+            /** Format: uuid */
+            depreciation_account_id: string | null;
+            /** @default  */
+            depreciation_account: string;
+            /** Format: uuid */
+            charge_account_id: string | null;
+            /** @default  */
+            charge_account: string;
+            status: components["schemas"]["RecordStatusEnum"];
+            version: number;
+        };
+        AssetFamilyEdit: {
+            method: components["schemas"]["AssetMethodEnum"];
+            months?: number | null;
+            /** Format: uuid */
+            depreciation_account_id?: string | null;
+            /** Format: uuid */
+            charge_account_id?: string | null;
+            label: string;
+            /** Format: uuid */
+            asset_account_id: string;
+            status?: components["schemas"]["RecordStatusEnum"];
+            version: number;
+        };
+        AssetFamilyInput: {
+            method: components["schemas"]["AssetMethodEnum"];
+            months?: number | null;
+            /** Format: uuid */
+            depreciation_account_id?: string | null;
+            /** Format: uuid */
+            charge_account_id?: string | null;
+            label: string;
+            /** Format: uuid */
+            asset_account_id: string;
+            status?: components["schemas"]["RecordStatusEnum"];
+        };
+        AssetFileInput: {
+            /** Format: uri */
+            file: string;
+        };
+        AssetImportInput: {
+            /** Format: uri */
+            file: string;
+            /** @default false */
+            confirm: boolean;
+        };
+        AssetImportRow: {
+            line: number;
+            code: string;
+            label: string;
+            /** @description Vide : la ligne convient */
+            message: string;
+        };
+        AssetInput: {
+            label: string;
+            /** Format: uuid */
+            establishment_id: string;
+            /** Format: uuid */
+            department_id: string;
+            location?: string;
+            serial_number?: string;
+            note?: string;
+            /** @description Vide : numéro automatique */
+            code?: string;
+            /** Format: uuid */
+            family_id: string;
+            /**
+             * Format: uuid
+             * @description Compte d'en cours ; sinon celui de la famille
+             */
+            account_id?: string | null;
+            /** Format: date */
+            acquired_on: string;
+            /** Format: date */
+            in_service_on?: string | null;
+            costs: components["schemas"]["AssetCostInput"][];
+            components: components["schemas"]["AssetComponentInput"][];
+        };
+        /**
+         * @description * `lineaire` - Linear
+         *     * `non_amortissable` - None
+         * @enum {string}
+         */
+        AssetMethodEnum: "lineaire" | "non_amortissable";
+        AssetPage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["AssetRow"][];
+        };
+        AssetPlanInput: {
+            version: number;
+            /** Format: uuid */
+            component_id: string;
+            /** @description Durée totale, mois écoulés compris */
+            months: number;
+            /** Format: decimal */
+            residual: string;
+            reason: string;
+        };
+        AssetRow: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            label: string;
+            /** Format: uuid */
+            family_id: string;
+            family: string;
+            /** Format: uuid */
+            establishment_id: string;
+            establishment: string;
+            /** Format: uuid */
+            department_id: string;
+            department: string;
+            location: string;
+            status: components["schemas"]["AssetStatusEnum"];
+            /** Format: date */
+            acquired_on: string;
+            /** Format: date */
+            in_service_on: string | null;
+            /** Format: decimal */
+            cost: string;
+            /**
+             * Format: decimal
+             * @description Zéro après la sortie
+             */
+            readonly net: string;
+            version: number;
+        };
+        AssetServiceInput: {
+            version: number;
+            /** Format: date */
+            day: string;
+            /** Format: uuid */
+            account_id?: string | null;
+        };
+        /** @description Ce qu'il faut pour remplir une fiche. */
+        AssetSetup: {
+            /** Format: date */
+            today: string;
+            currency: string;
+            /** Format: date */
+            kept_from: string | null;
+            /** @description Établissements où la personne peut écrire */
+            places: components["schemas"]["AccountChoice"][];
+            departments: components["schemas"]["AccountChoice"][];
+        };
+        /**
+         * @description * `bon` - Good
+         *     * `abime` - Damaged
+         *     * `absent` - Missing
+         * @enum {string}
+         */
+        AssetStateEnum: "bon" | "abime" | "absent";
+        /**
+         * @description * `en_cours` - Pending
+         *     * `en_service` - In Service
+         *     * `sortie` - Disposed
+         * @enum {string}
+         */
+        AssetStatusEnum: "en_cours" | "en_service" | "sortie";
         AssignInput: {
             /** Format: uuid */
             room_id: string | null;
@@ -15231,6 +16575,115 @@ export interface components {
             /** Format: decimal */
             amount: string;
         };
+        Budget: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            year_id: string;
+            /** Format: uuid */
+            establishment_id: string;
+            establishment: string;
+            number: number;
+            status: components["schemas"]["BudgetStatusEnum"];
+            note: string;
+            /** Format: date-time */
+            approved_at: string | null;
+            readonly approved_by: string;
+            /** @description Vous y avez touché : un autre l'approuve */
+            readonly mine: boolean;
+            version: number;
+            currency: string;
+            readonly months: string[];
+            readonly rows: components["schemas"]["BudgetGridRow"][];
+        };
+        BudgetEdit: {
+            version: number;
+            note?: string;
+            rows: components["schemas"]["BudgetLineInput"][];
+        };
+        BudgetFileInput: {
+            version: number;
+            /** Format: uri */
+            file: string;
+        };
+        BudgetGridRow: {
+            /** Format: uuid */
+            department_id: string | null;
+            /** @description Vide : hors exploitation */
+            department: string;
+            prefix: string;
+            amounts: string[];
+        };
+        BudgetInput: {
+            /** Format: uuid */
+            year_id: string;
+            /** Format: uuid */
+            establishment_id: string;
+            source?: components["schemas"]["BudgetSourceEnum"];
+            /** Format: decimal */
+            percent?: string;
+            note?: string;
+        };
+        BudgetLineInput: {
+            /** Format: uuid */
+            department_id?: string | null;
+            prefix: string;
+            amounts: string[];
+        };
+        BudgetList: {
+            /** Format: date */
+            today: string;
+            currency: string;
+            years: components["schemas"]["BudgetYear"][];
+            places: components["schemas"]["BudgetPlace"][];
+            readonly departments: components["schemas"]["BudgetPlace"][];
+            budgets: components["schemas"]["BudgetRow"][];
+        };
+        BudgetPlace: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        BudgetRow: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            year_id: string;
+            /** Format: uuid */
+            establishment_id: string;
+            establishment: string;
+            number: number;
+            status: components["schemas"]["BudgetStatusEnum"];
+            note: string;
+            /** Format: date-time */
+            approved_at: string | null;
+            readonly approved_by: string;
+            /** @description Vous y avez touché : un autre l'approuve */
+            readonly mine: boolean;
+            version: number;
+        };
+        /**
+         * @description * `vide` - vide
+         *     * `annee_passee` - annee_passee
+         *     * `approuve` - approuve
+         * @enum {string}
+         */
+        BudgetSourceEnum: "vide" | "annee_passee" | "approuve";
+        /**
+         * @description * `brouillon` - Draft
+         *     * `approuve` - Approved
+         *     * `remplace` - Replaced
+         * @enum {string}
+         */
+        BudgetStatusEnum: "brouillon" | "approuve" | "remplace";
+        BudgetYear: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+        };
         Calculation: {
             currency: string;
             /** Format: date */
@@ -15273,6 +16726,17 @@ export interface components {
             name: string;
             reasons: string[];
         };
+        CashAccount: {
+            /** Format: uuid */
+            account_id: string;
+            number: string;
+            label: string;
+            currency: string;
+            /** Format: decimal */
+            amount: string;
+            /** @description En chemin : à encaisser, ou virement interne */
+            moving: boolean;
+        };
         CashChange: {
             due_back: string;
             change: string;
@@ -15299,6 +16763,16 @@ export interface components {
             denominations: components["schemas"]["CashFace"][];
             faces: string[];
         };
+        CashDetail: {
+            source: string;
+            week: number;
+            /** Format: date */
+            day: string;
+            currency: string;
+            /** Format: decimal */
+            amount: string;
+            label: string;
+        };
         CashFace: {
             face: string;
             quantity: number;
@@ -15324,6 +16798,15 @@ export interface components {
          * @enum {string}
          */
         CashFlowRowKindEnum: "poste" | "total";
+        /**
+         * @description * `une_fois` - Once
+         *     * `semaine` - Weekly
+         *     * `mois` - Monthly
+         *     * `trimestre` - Quarterly
+         *     * `annee` - Yearly
+         * @enum {string}
+         */
+        CashFrequencyEnum: "une_fois" | "semaine" | "mois" | "trimestre" | "annee";
         CashMovement: {
             kind: string;
             amount: string;
@@ -15377,6 +16860,66 @@ export interface components {
             currency: string;
             currencies?: string[];
         };
+        CashRow: {
+            /** @description en_chemin, clients, fournisseurs, commandes ou echeances */
+            source: string;
+            amounts: string[];
+        };
+        CashSchedule: {
+            kind: components["schemas"]["CashScheduleKindEnum"];
+            label: string;
+            /** @default false */
+            incoming: boolean;
+            /** Format: decimal */
+            readonly amount: string;
+            currency: string;
+            frequency: components["schemas"]["CashFrequencyEnum"];
+            /** Format: date */
+            first_on: string;
+            /** Format: date */
+            last_on?: string | null;
+            /** Format: uuid */
+            id: string;
+            version: number;
+        };
+        CashScheduleEdit: {
+            kind: components["schemas"]["CashScheduleKindEnum"];
+            label: string;
+            /** @default false */
+            incoming: boolean;
+            /** Format: decimal */
+            amount: string;
+            currency: string;
+            frequency: components["schemas"]["CashFrequencyEnum"];
+            /** Format: date */
+            first_on: string;
+            /** Format: date */
+            last_on?: string | null;
+            version: number;
+        };
+        CashScheduleInput: {
+            kind: components["schemas"]["CashScheduleKindEnum"];
+            label: string;
+            /** @default false */
+            incoming: boolean;
+            /** Format: decimal */
+            amount: string;
+            currency: string;
+            frequency: components["schemas"]["CashFrequencyEnum"];
+            /** Format: date */
+            first_on: string;
+            /** Format: date */
+            last_on?: string | null;
+        };
+        /**
+         * @description * `paie` - Payroll
+         *     * `taxe` - Tax
+         *     * `loyer` - Rent
+         *     * `emprunt` - Loan
+         *     * `autre` - Other
+         * @enum {string}
+         */
+        CashScheduleKindEnum: "paie" | "taxe" | "loyer" | "emprunt" | "autre";
         CashSession: {
             /** Format: uuid */
             readonly id: string;
@@ -15437,6 +16980,30 @@ export interface components {
             method: string;
             currency: string;
             total: string;
+        };
+        CashTable: {
+            currency: string;
+            /** Format: decimal */
+            opening: string;
+            /**
+             * Format: decimal
+             * @description Clients en retard, non comptés
+             */
+            late: string;
+            rows: components["schemas"]["CashRow"][];
+            closing: string[];
+            /** @description Réservations, non comptées */
+            possible: string[];
+            /** Format: decimal */
+            floor: string;
+            /** @description Rangs des semaines sous le solde minimal */
+            low: number[];
+        };
+        CashWeek: {
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
         };
         CatalogueModule: {
             code: string;
@@ -15791,6 +17358,12 @@ export interface components {
          * @enum {string}
          */
         CommissionStatusEnum: "a_payer" | "payee" | "annulee";
+        Company: {
+            /** Format: uuid */
+            ledger_id: string;
+            name: string;
+            currency: string;
+        };
         CompanyAccount: {
             /** Format: uuid */
             customer_id: string;
@@ -15876,6 +17449,114 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             number: string;
+        };
+        ConsolidatedHotelLine: {
+            /** @description income, gross, after, below ou net */
+            code: string;
+            values: string[];
+            /** Format: decimal */
+            total: string;
+        };
+        ConsolidatedLine: {
+            code: string;
+            label: string;
+            /** @description poste, total ou total_general */
+            kind: string;
+            /** @description Dans l'ordre des sociétés */
+            values: string[];
+            /** Format: decimal */
+            eliminated: string;
+            /** Format: decimal */
+            total: string;
+        };
+        Consolidation: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            currency: string;
+            version: number;
+            members: components["schemas"]["ConsolidationMemberFigures"][];
+            assets: components["schemas"]["ConsolidatedLine"][];
+            liabilities: components["schemas"]["ConsolidatedLine"][];
+            income: components["schemas"]["ConsolidatedLine"][];
+            /**
+             * Format: decimal
+             * @description Actif moins passif : l'écart de conversion
+             */
+            conversion: string;
+            hotel: components["schemas"]["ConsolidatedHotelLine"][];
+            eliminations: components["schemas"]["Elimination"][];
+            proposals: components["schemas"]["EliminationProposal"][];
+            problems: components["schemas"]["ConsolidationProblem"][];
+        };
+        ConsolidationEdit: {
+            label: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            currency: string;
+            member_ids: string[];
+            version: number;
+        };
+        ConsolidationInput: {
+            label: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            currency: string;
+            member_ids: string[];
+        };
+        ConsolidationList: {
+            /** Format: date */
+            today: string;
+            /**
+             * Format: uuid
+             * @description Dossier de la société choisie
+             */
+            home: string;
+            /** @description Sociétés que la personne peut réunir */
+            companies: components["schemas"]["Company"][];
+            consolidations: components["schemas"]["ConsolidationRow"][];
+            /** @description Tiers qui désignent une autre société */
+            parties: components["schemas"]["GroupParty"][];
+        };
+        ConsolidationMemberFigures: {
+            /** Format: uuid */
+            ledger_id: string;
+            name: string;
+            currency: string;
+            /** @description Taux de clôture */
+            closing: string;
+            /** @description Taux moyen de la période */
+            average: string;
+            /**
+             * Format: decimal
+             * @description Écart de conversion
+             */
+            conversion: string;
+        };
+        ConsolidationProblem: {
+            code: string;
+            company: string;
+            detail: string;
+        };
+        ConsolidationRow: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            currency: string;
+            readonly member_ids: string[];
+            version: number;
         };
         Contact: {
             channel: components["schemas"]["ContactChannelEnum"];
@@ -16071,6 +17752,22 @@ export interface components {
         };
         CountVersionInput: {
             version: number;
+        };
+        CountedAsset: {
+            /** Format: uuid */
+            asset_id: string;
+            code: string;
+            label: string;
+            location: string;
+            /**
+             * @description Vide : pas encore vu
+             *
+             *     * `bon` - Good
+             *     * `abime` - Damaged
+             *     * `absent` - Missing
+             */
+            state: components["schemas"]["AssetStateEnum"] | components["schemas"]["BlankEnum"];
+            note: string;
         };
         CounterpartInput: {
             /** Format: uuid */
@@ -16372,6 +18069,39 @@ export interface components {
          * @enum {string}
          */
         DepositKindEnum: "aucun" | "montant" | "pourcentage";
+        DepreciationEntry: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            status: components["schemas"]["EntryStatusEnum"];
+            /** Format: decimal */
+            total: string;
+            assets: number;
+        };
+        DepreciationMonth: {
+            currency: string;
+            /** Format: uuid */
+            period_id: string;
+            status: components["schemas"]["PeriodStatusEnum"];
+            /** @description À passer */
+            waiting: components["schemas"]["DepreciationRow"][];
+            /** Format: decimal */
+            waiting_total: string;
+            entries: components["schemas"]["DepreciationEntry"][];
+        };
+        DepreciationRow: {
+            /** Format: uuid */
+            asset_id: string;
+            code: string;
+            label: string;
+            component: string;
+            /** Format: decimal */
+            amount: string;
+        };
+        DepreciationRunInput: {
+            /** Format: uuid */
+            period_id: string;
+        };
         DetachInput: {
             override_reason?: string;
             /** @default false */
@@ -16481,6 +18211,26 @@ export interface components {
             complete: boolean;
             margin: string | null;
             ratio: string | null;
+        };
+        DisposeInput: {
+            version: number;
+            kind: components["schemas"]["AssetExitEnum"];
+            /** Format: date */
+            day: string;
+            reason: string;
+            /**
+             * Format: decimal
+             * @description Hors taxe ; la taxe suit la facture
+             */
+            price?: string | null;
+            /** Format: uuid */
+            value_account_id: string;
+            /** Format: uuid */
+            income_account_id?: string | null;
+            /** Format: uuid */
+            receivable_account_id?: string | null;
+            /** Format: uuid */
+            third_party_id?: string | null;
         };
         /**
          * @description * `facture` - Invoice
@@ -16607,6 +18357,54 @@ export interface components {
             everywhere: boolean;
             establishment_ids: string[];
             limit: string | null;
+        };
+        Elimination: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["EliminationKindEnum"];
+            creditor: string;
+            debtor: string;
+            /** Format: decimal */
+            amount: string;
+            /** Format: decimal */
+            gap: string;
+            reason: string;
+            /** @description Les livres ont changé depuis : à reconfirmer */
+            stale: boolean;
+        };
+        EliminationInput: {
+            kind: components["schemas"]["EliminationKindEnum"];
+            /** Format: uuid */
+            creditor_id: string;
+            /** Format: uuid */
+            debtor_id: string;
+            reason?: string;
+        };
+        /**
+         * @description * `creances_dettes` - Balances
+         *     * `produits_charges` - Result
+         * @enum {string}
+         */
+        EliminationKindEnum: "creances_dettes" | "produits_charges";
+        EliminationProposal: {
+            kind: components["schemas"]["EliminationKindEnum"];
+            /** Format: uuid */
+            creditor_id: string;
+            creditor: string;
+            /** Format: uuid */
+            debtor_id: string;
+            debtor: string;
+            /** Format: decimal */
+            creditor_amount: string;
+            /** Format: decimal */
+            debtor_amount: string;
+            /**
+             * Format: decimal
+             * @description Le plus petit des deux
+             */
+            amount: string;
+            /** Format: decimal */
+            gap: string;
         };
         Email: {
             email: string;
@@ -16987,6 +18785,24 @@ export interface components {
             /** Format: date */
             valid_to?: string | null;
         };
+        /** @description Ce que la sortie passerait, et les comptes proposés. */
+        ExitPreview: {
+            /**
+             * Format: decimal
+             * @description Dotation jusqu'à la sortie
+             */
+            complement: string;
+            /** Format: decimal */
+            depreciated: string;
+            /** Format: decimal */
+            net: string;
+            value: components["schemas"]["AccountChoice"] | null;
+            income: components["schemas"]["AccountChoice"] | null;
+            receivable: components["schemas"]["AccountChoice"] | null;
+            current_value: components["schemas"]["AccountChoice"] | null;
+            current_income: components["schemas"]["AccountChoice"] | null;
+            current_receivable: components["schemas"]["AccountChoice"] | null;
+        };
         /** @description Avoir attendu et pas encore reçu (9.2). */
         ExpectedCredit: {
             /** Format: uuid */
@@ -17077,6 +18893,33 @@ export interface components {
             decided_at: string | null;
             reason: string;
             readonly lines: components["schemas"]["ExpenseLine"][];
+        };
+        ExpenseBudget: {
+            currency: string;
+            /** @description Vide : aucun budget approuvé */
+            rows: components["schemas"]["ExpenseBudgetRow"][];
+        };
+        ExpenseBudgetRow: {
+            department: string;
+            prefix: string;
+            label: string;
+            /** Format: date */
+            month: string;
+            planned: boolean;
+            /** Format: decimal */
+            budget: string;
+            /**
+             * Format: decimal
+             * @description Déjà compté ce mois-ci, sans cette facture
+             */
+            spent: string;
+            /**
+             * Format: decimal
+             * @description Cette facture
+             */
+            amount: string;
+            /** Format: decimal */
+            left: string;
         };
         ExpenseEdit: {
             /** Format: uuid */
@@ -17264,12 +19107,13 @@ export interface components {
          *     * `a-nouveaux` - a-nouveaux
          *     * `balance-agee-clients` - balance-agee-clients
          *     * `balance-agee-fournisseurs` - balance-agee-fournisseurs
+         *     * `immobilisations` - immobilisations
          *     * `ecritures` - ecritures
          *     * `resultat-hotel` - resultat-hotel
          *     * `dossier-revision` - dossier-revision
          * @enum {string}
          */
-        ExportInputKindEnum: "journal" | "grand-livre" | "balance" | "balance-auxiliaire" | "a-nouveaux" | "balance-agee-clients" | "balance-agee-fournisseurs" | "ecritures" | "resultat-hotel" | "dossier-revision";
+        ExportInputKindEnum: "journal" | "grand-livre" | "balance" | "balance-auxiliaire" | "a-nouveaux" | "balance-agee-clients" | "balance-agee-fournisseurs" | "immobilisations" | "ecritures" | "resultat-hotel" | "dossier-revision";
         ExportPage: {
             count: number;
             next: string | null;
@@ -17441,6 +19285,62 @@ export interface components {
             readonly currency: string;
             readonly charges: components["schemas"]["Charge"][];
         };
+        Followup: {
+            currency: string;
+            number: number;
+            has_previous: boolean;
+            rows: components["schemas"]["FollowupRow"][];
+            totals: components["schemas"]["FollowupTotal"][];
+        };
+        FollowupRow: {
+            /** Format: uuid */
+            department_id: string | null;
+            department: string;
+            prefix: string;
+            label: string;
+            /** @description Produit ; sinon une charge */
+            gain: boolean;
+            /** @description Faux : hors budget */
+            planned: boolean;
+            /** Format: decimal */
+            actual: string;
+            /** Format: decimal */
+            budget: string;
+            /** Format: decimal */
+            previous: string | null;
+            /**
+             * Format: decimal
+             * @description Réalisé moins budget
+             */
+            gap: string;
+            percent: string | null;
+            previous_percent: string | null;
+            /** @description L'écart diminue le résultat */
+            adverse: boolean;
+        };
+        FollowupTotal: {
+            /** @description produits, charges ou resultat */
+            code: string;
+            /** Format: decimal */
+            actual: string;
+            /** Format: decimal */
+            budget: string;
+            /** Format: decimal */
+            previous: string;
+            /** Format: decimal */
+            gap: string;
+            percent: string | null;
+        };
+        Forecast: {
+            /** Format: date */
+            today: string;
+            weeks: components["schemas"]["CashWeek"][];
+            /** @description Retard moyen des clients, en jours */
+            delay: number;
+            accounts: components["schemas"]["CashAccount"][];
+            tables: components["schemas"]["CashTable"][];
+            details: components["schemas"]["CashDetail"][];
+        };
         /**
          * @description * `montant` - montant
          *     * `part` - part
@@ -17486,6 +19386,15 @@ export interface components {
             label: string;
             /** Format: decimal */
             amount: string;
+        };
+        Gap: {
+            number: string;
+            /** Format: decimal */
+            books: string;
+            /** Format: decimal */
+            cards: string;
+            /** Format: decimal */
+            gap: string;
         };
         GiftCard: {
             /** Format: uuid */
@@ -17600,6 +19509,22 @@ export interface components {
             /** Format: decimal */
             total?: string;
             status?: components["schemas"]["InvoiceStatusEnum"];
+        };
+        GroupParty: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            account: string;
+            /** Format: uuid */
+            ledger_id: string;
+            company: string;
+        };
+        GroupPartyInput: {
+            /** Format: uuid */
+            third_party_id: string;
+            /** Format: uuid */
+            ledger_id: string;
         };
         Health: {
             status: components["schemas"]["HealthStatusEnum"];
@@ -19672,6 +21597,17 @@ export interface components {
             basis?: components["schemas"]["BasisEnum"];
             shares?: components["schemas"]["ShareInput"][];
             status?: components["schemas"]["RecordStatusEnum"];
+        };
+        PatchedAssetPlaceEdit: {
+            label?: string;
+            /** Format: uuid */
+            establishment_id?: string;
+            /** Format: uuid */
+            department_id?: string;
+            location?: string;
+            serial_number?: string;
+            note?: string;
+            version?: number;
         };
         PatchedCashRegisterEdit: {
             name?: string;
@@ -22735,6 +24671,11 @@ export interface components {
             amount: string;
             /** Format: decimal */
             previous: string | null;
+            /**
+             * Format: decimal
+             * @description Mois entiers, budget approuvé partout
+             */
+            budget: string | null;
             accounts: components["schemas"]["ResultAccount"][];
         };
         ResultPlace: {
@@ -22760,12 +24701,22 @@ export interface components {
             result: string;
             /** Format: decimal */
             previous: string | null;
+            /**
+             * Format: decimal
+             * @description Mois entiers, budget approuvé partout
+             */
+            budget: string | null;
         };
         ResultTotal: {
             /** Format: decimal */
             amount: string;
             /** Format: decimal */
             previous: string | null;
+            /**
+             * Format: decimal
+             * @description Mois entiers, budget approuvé partout
+             */
+            budget: string | null;
         };
         ResultTotals: {
             /** @description Produits des services exploités */
@@ -23265,6 +25216,23 @@ export interface components {
             /** Format: date */
             received_on: string;
         };
+        Schedule: {
+            year: number;
+            /**
+             * Format: decimal
+             * @description Passée ou à venir
+             */
+            amount: string;
+            /**
+             * Format: decimal
+             * @description Part déjà passée
+             */
+            booked: string;
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            net: string;
+        };
         ScheduledInvoice: {
             /** Format: uuid */
             invoice_id: string;
@@ -23507,6 +25475,12 @@ export interface components {
             department_id?: string | null;
             /** Format: decimal */
             value?: string | null;
+        };
+        SightingInput: {
+            code: string;
+            state: components["schemas"]["AssetStateEnum"];
+            location?: string;
+            note?: string;
         };
         Source: {
             /** Format: uuid */
@@ -26494,6 +28468,134 @@ export interface operations {
             };
         };
     };
+    accounting_asset_counts_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCountRow"][];
+                };
+            };
+        };
+    };
+    accounting_asset_counts_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetCountInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetCountInput"];
+                "multipart/form-data": components["schemas"]["AssetCountInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCount"];
+                };
+            };
+        };
+    };
+    accounting_asset_counts_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCount"];
+                };
+            };
+        };
+    };
+    accounting_asset_counts_close_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCount"];
+                };
+            };
+        };
+    };
+    accounting_asset_counts_sightings_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SightingInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SightingInput"];
+                "multipart/form-data": components["schemas"]["SightingInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCount"];
+                };
+            };
+        };
+    };
     accounting_bank_pointings_undo_create: {
         parameters: {
             query?: never;
@@ -26761,6 +28863,567 @@ export interface operations {
             };
         };
     };
+    accounting_budgets_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetList"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_budgets_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["BudgetInput"];
+                "multipart/form-data": components["schemas"]["BudgetInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Budget"];
+                };
+            };
+        };
+    };
+    accounting_budgets_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Budget"];
+                };
+            };
+        };
+    };
+    accounting_budgets_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["BudgetEdit"];
+                "multipart/form-data": components["schemas"]["BudgetEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Budget"];
+                };
+            };
+        };
+    };
+    accounting_budgets_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_budgets_approve_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["VersionInput"];
+                "multipart/form-data": components["schemas"]["VersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Budget"];
+                };
+            };
+        };
+    };
+    accounting_budgets_file_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    accounting_budgets_file_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["BudgetFileInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Budget"];
+                };
+            };
+        };
+    };
+    accounting_cash_forecast_retrieve: {
+        parameters: {
+            query?: {
+                weeks?: number;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Forecast"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_cash_schedules_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashSchedule"][];
+                };
+            };
+        };
+    };
+    accounting_cash_schedules_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashScheduleInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CashScheduleInput"];
+                "multipart/form-data": components["schemas"]["CashScheduleInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashSchedule"];
+                };
+            };
+        };
+    };
+    accounting_cash_schedules_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashScheduleEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["CashScheduleEdit"];
+                "multipart/form-data": components["schemas"]["CashScheduleEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashSchedule"];
+                };
+            };
+        };
+    };
+    accounting_cash_schedules_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_consolidations_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsolidationList"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_consolidations_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsolidationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConsolidationInput"];
+                "multipart/form-data": components["schemas"]["ConsolidationInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsolidationRow"];
+                };
+            };
+        };
+    };
+    accounting_consolidations_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Consolidation"];
+                };
+            };
+        };
+    };
+    accounting_consolidations_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsolidationEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConsolidationEdit"];
+                "multipart/form-data": components["schemas"]["ConsolidationEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsolidationRow"];
+                };
+            };
+        };
+    };
+    accounting_consolidations_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_consolidations_eliminations_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EliminationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EliminationInput"];
+                "multipart/form-data": components["schemas"]["EliminationInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_consolidations_eliminations_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                elimination_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_consolidations_file_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
     accounting_creditors_list: {
         parameters: {
             query?: {
@@ -26884,6 +29547,88 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AccountingDepartment"][];
                 };
+            };
+        };
+    };
+    accounting_depreciation_runs_retrieve: {
+        parameters: {
+            query?: {
+                period?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepreciationMonth"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_depreciation_runs_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepreciationRunInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DepreciationRunInput"];
+                "multipart/form-data": components["schemas"]["DepreciationRunInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepreciationMonth"];
+                };
+            };
+        };
+    };
+    accounting_depreciation_runs_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -27466,6 +30211,30 @@ export interface operations {
             };
         };
     };
+    accounting_expense_invoices_budget_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseBudget"];
+                };
+            };
+        };
+    };
     accounting_expense_invoices_cancel_create: {
         parameters: {
             query?: never;
@@ -27740,7 +30509,7 @@ export interface operations {
                 end?: string;
                 /** @description Un seul établissement ; sinon toute la société */
                 establishment?: string;
-                kind?: "a-nouveaux" | "balance" | "balance-agee-clients" | "balance-agee-fournisseurs" | "balance-auxiliaire" | "grand-livre" | "journal";
+                kind?: "a-nouveaux" | "balance" | "balance-agee-clients" | "balance-agee-fournisseurs" | "balance-auxiliaire" | "grand-livre" | "immobilisations" | "journal";
                 /** @description Le 1er janvier par défaut */
                 start?: string;
             };
@@ -28294,6 +31063,594 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["YearClosing"];
                 };
+            };
+        };
+    };
+    accounting_fixed_asset_families_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetFamily"][];
+                };
+            };
+        };
+    };
+    accounting_fixed_asset_families_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetFamilyInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetFamilyInput"];
+                "multipart/form-data": components["schemas"]["AssetFamilyInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetFamily"];
+                };
+            };
+        };
+    };
+    accounting_fixed_asset_families_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetFamilyEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetFamilyEdit"];
+                "multipart/form-data": components["schemas"]["AssetFamilyEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetFamily"];
+                };
+            };
+        };
+    };
+    accounting_fixed_assets_list: {
+        parameters: {
+            query?: {
+                establishment?: string;
+                family?: string;
+                page?: number;
+                search?: string;
+                /**
+                 * @description * `en_cours` - Pending
+                 *     * `en_service` - In Service
+                 *     * `sortie` - Disposed
+                 */
+                status?: "en_cours" | "en_service" | "sortie";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetPage"];
+                };
+            };
+        };
+    };
+    accounting_fixed_assets_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetInput"];
+                "multipart/form-data": components["schemas"]["AssetInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Asset"];
+                };
+            };
+        };
+    };
+    accounting_fixed_assets_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Asset"];
+                };
+            };
+        };
+    };
+    accounting_fixed_assets_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetEdit"];
+                "multipart/form-data": components["schemas"]["AssetEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Asset"];
+                };
+            };
+        };
+    };
+    accounting_fixed_assets_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_fixed_assets_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAssetPlaceEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAssetPlaceEdit"];
+                "multipart/form-data": components["schemas"]["PatchedAssetPlaceEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Asset"];
+                };
+            };
+        };
+    };
+    accounting_fixed_assets_dispose_retrieve: {
+        parameters: {
+            query?: {
+                day?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExitPreview"];
+                };
+            };
+        };
+    };
+    accounting_fixed_assets_dispose_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisposeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DisposeInput"];
+                "multipart/form-data": components["schemas"]["DisposeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Asset"];
+                };
+            };
+        };
+    };
+    accounting_fixed_assets_dispose_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["VersionInput"];
+                "multipart/form-data": components["schemas"]["VersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Asset"];
+                };
+            };
+        };
+    };
+    accounting_fixed_assets_photo_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_fixed_assets_photo_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["AssetFileInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Asset"];
+                };
+            };
+        };
+    };
+    accounting_fixed_assets_plan_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetPlanInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetPlanInput"];
+                "multipart/form-data": components["schemas"]["AssetPlanInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Asset"];
+                };
+            };
+        };
+    };
+    accounting_fixed_assets_service_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetServiceInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetServiceInput"];
+                "multipart/form-data": components["schemas"]["AssetServiceInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Asset"];
+                };
+            };
+        };
+    };
+    accounting_fixed_assets_control_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetControl"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_fixed_assets_import_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["AssetImportInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetImportRow"][];
+                };
+            };
+        };
+    };
+    accounting_fixed_assets_setup_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetSetup"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_group_parties_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupPartyInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["GroupPartyInput"];
+                "multipart/form-data": components["schemas"]["GroupPartyInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupParty"];
+                };
+            };
+        };
+    };
+    accounting_group_parties_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -29541,6 +32898,41 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TrialBalance"];
                 };
+            };
+        };
+    };
+    accounting_reports_budget_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Dernier jour d'un mois */
+                end?: string;
+                establishment?: string;
+                /** @description Premier jour d'un mois */
+                start?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Followup"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

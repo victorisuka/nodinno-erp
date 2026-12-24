@@ -3,9 +3,11 @@
 Tout montant est un Decimal accompagné de sa devise ; aucun nombre à virgule flottante.
 """
 
+import datetime
 from decimal import ROUND_DOWN, ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.core.errors_identity import Refused
@@ -64,6 +66,35 @@ def rate(source: str, target: str, at=None) -> Decimal:
         f"Aucun taux {source}/{target} à cette date : saisissez-le d'abord.",
         code="TAUX_CHANGE_ABSENT",
     )
+
+
+def average(source: str, target: str, start, end) -> Decimal:
+    """Taux moyen de la période : chaque jour compte avec le dernier taux connu ce jour-là. Un jour
+    sans taux refuse le calcul : rien ne s'estime."""
+    source, target = source.upper(), target.upper()
+    if source == target:
+        return Decimal(1)
+    zone, day = timezone.get_current_timezone(), datetime.timedelta(days=1)
+    midnight = datetime.datetime.combine(end + day, datetime.time.min, zone)
+    known = [
+        (row.valid_at, row.rate if row.source == source else Decimal(1) / row.rate)
+        for row in ExchangeRate.objects.filter(
+            Q(source=source, target=target) | Q(source=target, target=source),
+            valid_at__lt=midnight,
+        ).order_by("valid_at")
+    ]
+    total, current, rank, count = Decimal(0), None, 0, (end - start).days + 1
+    for offset in range(count):
+        limit = datetime.datetime.combine(start + (offset + 1) * day, datetime.time.min, zone)
+        while rank < len(known) and known[rank][0] < limit:
+            current, rank = known[rank][1], rank + 1
+        if current is None:
+            raise Refused(
+                f"Aucun taux {source}/{target} au {start:%d/%m/%Y} : saisissez-le d'abord.",
+                code="TAUX_CHANGE_ABSENT",
+            )
+        total += current
+    return (total / count).quantize(WORKING)
 
 
 def convert(amount, source: str, target: str, at=None) -> dict:

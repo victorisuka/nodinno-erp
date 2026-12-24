@@ -97,6 +97,11 @@ MANIFEST = Manifest(
         *declare(ACCOUNTING, ESTABLISHMENT, "management_report", "view"),
         # Lot C-L9.
         *declare(ACCOUNTING, ESTABLISHMENT, "fiscal_year", "close", ("close",)),
+        # Lot C-L10.
+        *declare(ACCOUNTING, ESTABLISHMENT, "fixed_asset", "view edit dispose", ("dispose",)),
+        *declare(ACCOUNTING, ESTABLISHMENT, "budget", "view edit approve", ("approve",)),
+        *declare(ACCOUNTING, ESTABLISHMENT, "cash_forecast", "view edit"),
+        *declare(ACCOUNTING, ESTABLISHMENT, "consolidation", "view manage", ("manage",)),
     ),
     settings=(
         # Montants en monnaie légale. Zéro : toute saisie manuelle est concernée.
@@ -161,11 +166,34 @@ MANIFEST = Manifest(
             False,
             LEVELS,
         ),
+        # Lot C-L10. En % du budget du mois ; zéro : aucune alerte.
+        Setting(
+            "accounting.budget_alert",
+            ACCOUNTING,
+            "settings.accountingBudgetAlert",
+            "integer",
+            10,
+            LEVELS,
+            minimum=0,
+            maximum=1000,
+        ),
+        # Solde minimal de trésorerie, en monnaie légale.
+        Setting(
+            "accounting.cash_floor",
+            ACCOUNTING,
+            "settings.accountingCashFloor",
+            "integer",
+            0,
+            LEVELS,
+            minimum=0,
+            maximum=1_000_000_000,
+        ),
     ),
     sequences=(
         SequenceType(
             "payment_order", ACCOUNTING, "sequences.paymentOrder", "OR-{ETB}-{YYYY}-{N}", 6
         ),
+        SequenceType("fixed_asset", ACCOUNTING, "sequences.fixedAsset", "IMM-{ETB}-{YYYY}-{N}", 5),
     ),
     approvals=(
         ApprovalKind(
@@ -189,6 +217,10 @@ MANIFEST = Manifest(
         Menu("menu.accounting.bank", "/rapprochement-bancaire", "bank_statement.manage", 4),
         Menu("menu.accounting.entries", "/ecritures", "journal_entry.view", 4),
         Menu("menu.accounting.hotel", "/resultat-hotel", "management_report.view", 5),
+        Menu("menu.accounting.budgets", "/budgets", "budget.view", 5),
+        Menu("menu.accounting.forecast", "/prevision-tresorerie", "cash_forecast.view", 5),
+        Menu("menu.accounting.assets", "/immobilisations", "fixed_asset.view", 6),
+        Menu("menu.accounting.consolidation", "/consolidation", "consolidation.view", 8),
         Menu("menu.accounting.balance", "/balance", "accounting_report.view", 6),
         Menu("menu.accounting.statements", "/etats-financiers", "accounting_report.view", 7),
         Menu("menu.accounting.taxes", "/declarations-taxe", "tax_return.manage", 7),

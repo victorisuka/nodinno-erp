@@ -76,6 +76,13 @@ import { AccountsPage } from '@/features/accounting/AccountsPage'
 import { AnalyticsPage } from '@/features/accounting/AnalyticsPage'
 import { ExportsPage } from '@/features/accounting/ExportsPage'
 import { HotelResultPage } from '@/features/accounting/HotelResultPage'
+import { AssetCountPage, AssetLabelsPage, ScannedAssetPage } from '@/features/accounting/AssetCountPage'
+import { AssetDetailPage, NewAssetPage } from '@/features/accounting/AssetPage'
+import { AssetsPage } from '@/features/accounting/AssetsPage'
+import { BudgetPage } from '@/features/accounting/BudgetPage'
+import { BudgetsPage } from '@/features/accounting/BudgetsPage'
+import { ConsolidationDetailPage, ConsolidationsPage } from '@/features/accounting/ConsolidationPage'
+import { ForecastPage } from '@/features/accounting/ForecastPage'
 import { AgingPage } from '@/features/accounting/AgingPage'
 import { AccountLedgerPage, BalancePage } from '@/features/accounting/BalancePage'
 import { FinancialStatementsPage } from '@/features/accounting/FinancialStatementsPage'
@@ -252,6 +259,17 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/journaux-comptables', JournalsPage],
   ['/exercices', PeriodsPage],
   ['/cloture-annuelle', YearClosingPage],
+  ['/immobilisations', AssetsPage],
+  ['/immobilisations/nouvelle', NewAssetPage],
+  ['/immobilisations/etiquettes', AssetLabelsPage],
+  ['/immobilisations/inventaire', ScannedAssetPage],
+  ['/immobilisations/inventaire/:id', AssetCountPage],
+  ['/immobilisations/:id', AssetDetailPage],
+  ['/budgets', BudgetsPage],
+  ['/budgets/:id', BudgetPage],
+  ['/prevision-tresorerie', ForecastPage],
+  ['/consolidation', ConsolidationsPage],
+  ['/consolidation/:id', ConsolidationDetailPage],
   ['/ecritures', EntriesPage],
   ['/ecritures/nouvelle', NewEntryPage],
   ['/ecritures/:id', EntryDetailPage],

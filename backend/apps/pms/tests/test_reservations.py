@@ -396,3 +396,13 @@ def test_api_search_and_book(client, h):
         headers={**headers, "Idempotency-Key": "api-1"},
     )
     assert (again.status_code, again.json()["id"]) == (200, created.json()["id"])
+
+
+def test_expected_income_is_what_remains_to_pay(h):
+    """Pour la prévision de trésorerie : les options et les séjours passés n'y sont pas."""
+    reservation = book(h)
+    start, end = h["start"], h["start"] + 30 * DAY
+    assert reservations.expected_income(h["eid"], start, end) == [
+        (reservation.arrival, reservation.currency, reservation.total)
+    ]
+    assert reservations.expected_income(h["eid"], start, start) == []

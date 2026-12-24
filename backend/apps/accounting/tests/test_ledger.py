@@ -540,6 +540,10 @@ def test_role_templates(alpha):
         "accounting_report.export",
         "management_report.view",
         "posting_rule.view",
+        "fixed_asset.view",
+        "budget.view",
+        "cash_forecast.view",
+        "consolidation.view",
     }
 
 

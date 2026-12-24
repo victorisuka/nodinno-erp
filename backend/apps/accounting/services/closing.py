@@ -29,6 +29,7 @@ from ..models import (
 )
 from . import (
     accounts,
+    asset_register,
     cash_flows,
     chain,
     closing_checks,
@@ -129,6 +130,10 @@ def checks(ledger, year, *, chained=False) -> list[dict]:
         add(WORKS, "BROUILLARD_RESTANT", drafts)
     if chained and (broken := chain.broken(year.entries.all())):
         add(CONTROLS, "CHAINE_ROMPUE", ", ".join(chain.name(entry) for entry in broken[:5]))
+    if late := asset_register.undepreciated(ledger, year.ends_on):
+        add(WORKS, "DOTATIONS_ABSENTES", ", ".join(late[:5]))
+    if gaps := asset_register.gaps(ledger, year.ends_on):
+        add(CONTROLS, "IMMOBILISATIONS_ECART", ", ".join(row["number"] for row in gaps[:5]))
     if apart := _balances(ledger, year, LINKING):
         add(CONTROLS, "LIAISON_NON_SOLDEE", ", ".join(apart))
     if apart := _balances(ledger, year, WAITING):

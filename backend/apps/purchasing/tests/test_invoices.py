@@ -706,3 +706,21 @@ def test_the_ceiling_comes_from_the_role(client, alpha):
     assert answered.json()["code"] == "PLAFOND_DEPASSE", answered.content
     client.force_login(manager(alpha, limit=20, name="noe").user)
     assert client.post(path, body, **options).json()["status"] == "bonne_a_payer"
+
+
+def test_orders_still_commit_what_no_invoice_covers(alpha):
+    """Pour la prévision de trésorerie : la commande, moins ses factures contrôlées."""
+    from apps.inventory.services import movements
+    from apps.purchasing.services import commitments
+
+    place, today = alpha.establishment.pk, movements.day_of(alpha.establishment.pk)
+    assert commitments.open_orders(place, today) == []
+    order = sent(alpha, line(alpha.rice, 10, 40))
+    assert [row.amount for row in commitments.open_orders(place, today)] == [400]
+    received(alpha, order, 6)
+    invoice = matched(alpha, on(order, 6, 40))  # Saisie, pas encore bonne à payer.
+    assert [row.amount for row in commitments.open_orders(place, today)] == [400]
+    step(invoices.approve, invoice)
+    left = commitments.open_orders(place, today)
+    assert [(row.amount, row.currency) for row in left] == [(160, order.currency)]
+    assert left[0].due_on >= today

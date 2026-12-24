@@ -54,7 +54,7 @@ def _net(lines) -> Decimal:
     return lines.filter(RESULT).aggregate(net=Sum(F("credit") - F("debit")))["net"] or ZERO
 
 
-def _spread(items, rows, *, income) -> tuple[dict, dict]:
+def spread(items, rows, *, income) -> tuple[dict, dict]:
     """({(état, code): {brut, amortissements, comptes}}, {numéro sans poste: solde})."""
     table = statement_tables.Table(items)
     filled, missing = {}, {}
@@ -75,7 +75,7 @@ def _spread(items, rows, *, income) -> tuple[dict, dict]:
     return filled, missing
 
 
-def _filled(items, statement, cells) -> list[dict]:
+def filled(items, statement, cells) -> list[dict]:
     """Les postes d'un état, dans l'ordre, totaux compris."""
     part = {item["code"]: item for item in items if item["statement"] == statement}
     done = {}
@@ -126,8 +126,8 @@ def income_statement(ledger, items, *, start, end, sites, inventory=True) -> tup
     )
     if start > year.starts_on:  # Le cumul repris de l'ancien système n'est pas de la période.
         lines = lines.exclude(entry__journal__type=Journal.Type.OPENING)
-    cells, missing = _spread(items, _balances(lines, True), income=True)
-    return _filled(items, INCOME, cells), missing
+    cells, missing = spread(items, _balances(lines, True), income=True)
+    return filled(items, INCOME, cells), missing
 
 
 def balance_sheet(ledger, items, *, end, sites, inventory=True) -> tuple[list, list, dict]:
@@ -143,8 +143,27 @@ def balance_sheet(ledger, items, *, end, sites, inventory=True) -> tuple[list, l
     ):
         if net:
             rows.append({"account_id": None, "number": number, "label": label, "amount": -net})
-    cells, missing = _spread(items, rows, income=False)
-    return _filled(items, ASSETS, cells), _filled(items, LIABILITIES, cells), missing
+    cells, missing = spread(items, rows, income=False)
+    return filled(items, ASSETS, cells), filled(items, LIABILITIES, cells), missing
+
+
+def trial(ledger, *, start, end, sites) -> tuple[list, list]:
+    """Soldes de bilan à la date de fin, et soldes de résultat de la période, compte par compte.
+    Le résultat d'avant `start` est au bilan, comme résultat antérieur."""
+    lines = reports.lines(ledger, sites).filter(BOOKED, entry__entry_date__lte=end)
+    balance = _balances(lines, False)
+    income = _balances(
+        lines.filter(~reports.SETTLING, entry__entry_date__gte=start).exclude(
+            entry__journal__type=Journal.Type.OPENING
+        ),
+        True,
+    )
+    # Tout ce que la période ne porte pas : exercices d'avant, début d'exercice, clôture.
+    rest = _net(lines) + sum((row["amount"] for row in income), ZERO)
+    if rest:
+        number, label = CARRIED
+        balance.append({"account_id": None, "number": number, "label": label, "amount": -rest})
+    return balance, income
 
 
 def year_before(day) -> datetime.date:

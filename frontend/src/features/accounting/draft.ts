@@ -147,3 +147,11 @@ export function keep(key: string, draft: Draft | null) {
     // Stockage refusé par le navigateur : la saisie reste à l'écran.
   }
 }
+
+/** « 2411 Matériel », comme on le choisit dans une liste. */
+export const accountText = (row?: { number: string; label: string } | null) => (row ? `${row.number} ${row.label}` : '')
+/** Comptes ouverts à la saisie qui commencent par l'un de ces numéros. */
+export const usable = (accounts: Account[], prefixes: readonly string[]) => accounts.filter((a) => postable(a) && prefixes.some((p) => a.number.startsWith(p)))
+export const TANGIBLE = ['20', '21', '22', '23', '24'] as const
+export const DEPRECIATED = ['28'] as const
+export const CHARGES = ['68', '85'] as const

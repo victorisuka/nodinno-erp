@@ -12,7 +12,7 @@ from apps.core.services import modules
 from apps.pms.services import closing
 
 from ..models import Department, Entry, EntryLine, FiscalYear, Journal, RuleLine, RuleVersion
-from . import analytics, ledgers, periods, reports, statements
+from . import analytics, budgets, ledgers, periods, reports, statements
 from .reports import BOOKED, RESULT, ZERO
 
 Section = Department.Section
@@ -28,7 +28,7 @@ BELOW = {
 }
 
 
-def _below(number) -> str:
+def below_of(number) -> str:
     return next((code for code, starts in BELOW.items() if number.startswith(starts)), "")
 
 
@@ -55,7 +55,7 @@ def _moved(ledger, start, end, sites):
     )
 
 
-def _amounts(ledger, start, end, sites) -> dict:
+def amounts(ledger, start, end, sites) -> dict:
     """{(service, compte): montant}, écritures analytiques comprises."""
     found = {}
     for rows, amount in (
@@ -82,12 +82,16 @@ def _group(cells) -> dict:
 
 
 def _compute(ledger, start, end, sites) -> dict:
-    """Services, comptes hors exploitation et totaux d'une période."""
+    return _arranged(amounts(ledger, start, end, sites))
+
+
+def _arranged(cells) -> dict:
+    """Services et comptes hors exploitation, d'après des montants par service et par compte."""
     services, below = {}, {code: {"amount": ZERO, "accounts": []} for code in BELOW}
     merged = {}
-    for key, amount in _amounts(ledger, start, end, sites).items():
+    for key, amount in cells.items():
         department, pk, number, label = key
-        if code := _below(number):
+        if code := below_of(number):
             merged.setdefault(code, {}).setdefault((pk, number, label), [ZERO])[0] += amount
         else:
             services.setdefault(department, []).append((key, amount))
@@ -135,12 +139,13 @@ def _totals(found, sections) -> dict:
     }
 
 
-def _line(code, now, before) -> dict:
+def _line(code, now, before, budget=None) -> dict:
     now = now or {"amount": ZERO, "accounts": []}
     return {
         "code": code,
         "amount": now["amount"],
-        "previous": None if before is None else before,
+        "previous": before,
+        "budget": budget,
         "accounts": now["accounts"],
     }
 
@@ -149,10 +154,11 @@ def _of(lines, code) -> Decimal:
     return lines[code]["amount"] if code in lines else ZERO
 
 
-def _services(ledger, now, before) -> list[dict]:
+def _services(ledger, now, before, planned) -> list[dict]:
     rows = []
     known = {row.pk: row for row in Department.objects.filter(ledger=ledger)}
-    used = {*now["services"], *(before["services"] if before else ())}
+    others = [found["services"] for found in (before, planned) if found]
+    used = {*now["services"], *(pk for services in others for pk in services)}
     order = {code: rank for rank, code in enumerate((*Section.values, ""))}
 
     def place(pk):
@@ -162,6 +168,7 @@ def _services(ledger, now, before) -> list[dict]:
     for pk in sorted(used, key=place):
         lines = now["services"].get(pk, {})
         old = before and before["services"].get(pk, {})
+        plan = planned and planned["services"].get(pk, {})
         row = known.get(pk)
         rows.append(
             {
@@ -170,12 +177,18 @@ def _services(ledger, now, before) -> list[dict]:
                 "label": row.label if row else "",
                 "section": row.section if row else "",
                 "lines": [
-                    _line(code, lines.get(code), None if old is None else _of(old, code))
+                    _line(
+                        code,
+                        lines.get(code),
+                        None if old is None else _of(old, code),
+                        None if plan is None else _of(plan, code),
+                    )
                     for code in NATURES
-                    if code in lines or (old and code in old)
+                    if code in lines or (old and code in old) or (plan and code in plan)
                 ],
                 "result": _result(lines),
                 "previous": None if old is None else _result(old),
+                "budget": None if plan is None else _result(plan),
             }
         )
     return rows
@@ -302,6 +315,12 @@ def _indicators(ledger, found, totals, hotels) -> dict:
     }
 
 
+def totals_of(ledger, start, end, sites) -> dict:
+    """Les seuls totaux d'une période, pour réunir plusieurs sociétés."""
+    sections = dict(Department.objects.filter(ledger=ledger).values_list("pk", "section"))
+    return _totals(_compute(ledger, start, end, sites), sections)
+
+
 def show(ledger, *, start, end, sites) -> dict:
     """Le résultat d'une période, avec la même période de l'année d'avant si elle est tenue."""
     now = _compute(ledger, start, end, sites)
@@ -313,6 +332,14 @@ def show(ledger, *, start, end, sites) -> dict:
     if kept.filter(ends_on__gte=earlier[1]).exists():
         before = _compute(ledger, *earlier, sites)
         old = _totals(before, sections)
+    cells, plan = budgets.planned(ledger, start=start, end=end, sites=sites), None
+    planned = None if cells is None else _arranged(cells)
+    if planned:
+        plan = _totals(planned, sections)
+    below = {
+        code: [found and found["below"][code]["amount"] for found in (before, planned)]
+        for code in BELOW
+    }
     hotels = _hotels(ledger, start, end, sites)
     drafts = EntryLine.objects.filter(
         RESULT,
@@ -322,14 +349,15 @@ def show(ledger, *, start, end, sites) -> dict:
         establishment_id__in=sites,
     )
     return {
-        "services": _services(ledger, now, before),
+        "services": _services(ledger, now, before, planned),
         "below": [
-            _line(code, line, before and before["below"][code]["amount"])
+            _line(code, line, *below[code])
             for code, line in now["below"].items()
-            if line["amount"] or (before and before["below"][code]["amount"])
+            if line["amount"] or any(below[code])
         ],
         "totals": {
-            key: {"amount": amount, "previous": old and old[key]} for key, amount in totals.items()
+            key: {"amount": amount, "previous": old and old[key], "budget": plan and plan[key]}
+            for key, amount in totals.items()
         },
         "bridge": _bridge(ledger, start, end, sites, totals["net"]),
         "hotels": hotels,

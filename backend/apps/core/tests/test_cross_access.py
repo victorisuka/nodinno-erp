@@ -142,20 +142,27 @@ def _books(kind):
             Account,
             AnalyticEntry,
             BookSeal,
+            Consolidation,
             Department,
             FiscalYear,
+            GroupParty,
             Journal,
             Period,
             SealedBook,
+            StatementTable,
             TaxReturn,
         )
         from apps.accounting.services import (
             analytics,
+            asset_register,
+            assets,
+            budgets,
             chart_import,
             documents,
             entries,
             expenses,
             exports,
+            forecasts,
             journals,
             ledgers,
             matchings,
@@ -171,7 +178,7 @@ def _books(kind):
         with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
             ledger = ledgers.open_ledger(tenant.establishment.pk)
             plan = "numéro;intitulé;collectif\n605;Achats;\n706;Services vendus;\n"
-            plan += "521;Banque;\n401;Tiers;oui\n"
+            plan += "521;Banque;\n401;Tiers;oui\n22;Terrains;\n"
             chart_import.run(ledger.pk, plan.encode(), confirm=True)
             periods.set_first_year(ledger.pk, starts_on=date(periods.today().year, 1, 1))
             ledger = ledgers.activate(ledger.pk, expected_version=1)
@@ -302,6 +309,55 @@ def _books(kind):
                     department_id=service,
                     key_id=key.pk,
                 )
+                return [made.pk]
+            if kind in ("asset_family", "asset", "asset_count"):
+                if kind == "asset_count":
+                    return [asset_register.start_count(ledger.pk, place).pk]
+                family = assets.save_family(
+                    ledger.pk,
+                    {"label": "X", "method": "non_amortissable", "asset_account_id": numbers["22"]},
+                )
+                if kind == "asset_family":
+                    return [family.pk]
+                made = assets.create(
+                    ledger.pk,
+                    {
+                        "label": "X",
+                        "family_id": family.pk,
+                        "establishment_id": place,
+                        "department_id": service,
+                        "acquired_on": day,
+                        "costs": [{"amount": 5}],
+                        "components": [{"cost": 5, "method": "non_amortissable"}],
+                    },
+                )
+                return [made.pk]
+            if kind == "budget":
+                year = FiscalYear.objects.first()
+                return [budgets.create(ledger.pk, year_id=year.pk, establishment_id=place).pk]
+            if kind == "schedule":
+                data = {"kind": "loyer", "label": "X", "amount": 5, "currency": ledger.currency}
+                data |= {"frequency": "mois", "first_on": day}
+                return [forecasts.save_schedule(ledger.pk, data).pk]
+            if kind in ("group", "group_party"):
+                if kind == "group":
+                    # Publiée par une autre personne que celle qui l'a préparée.
+                    other, _ = accounts.create_local_account(
+                        username="table", first_name="T", last_name="T"
+                    )
+                    StatementTable.objects.filter(pk=statement_tables.propose(ledger.pk).pk).update(
+                        status="publiee", published_by=other.user_id
+                    )
+                    made = Consolidation(
+                        ledger=ledger, label="X", starts_on=date(2020, 1, 1), ends_on=day,
+                        currency=ledger.currency,
+                    )  # fmt: skip
+                else:
+                    party = third_parties.create(
+                        ledger.pk, kind="autre", account_id=numbers["401"], code="X", name="X"
+                    )
+                    made = GroupParty(third_party=party, ledger=ledger)
+                made.save()
                 return [made.pk]
             if kind == "tax_return":
                 made = TaxReturn.objects.create(
@@ -1306,6 +1362,49 @@ CLIENT_ROUTES = {
     "accounting-seal-confirm": (_books("seal"), {"post": {"version": 1}}),
     "accounting-seal-cancel": (_books("seal"), {"post": {"version": 1}}),
     "accounting-seal-book": (_books("book"), {"get": None}),
+    "accounting-asset-family-list": (None, {"get": None, "post": None}),
+    "accounting-asset-family": (_books("asset_family"), {"put": {"version": 1}}),
+    "accounting-asset-list": (None, {"get": None, "post": None}),
+    "accounting-asset-setup": (None, {"get": None}),
+    "accounting-asset-import": (None, {"post": None}),
+    "accounting-asset-control": (None, {"get": None}),
+    "accounting-asset": (
+        _books("asset"),
+        {"get": None, "put": {"version": 1}, "patch": {"version": 1}, "delete": None},
+    ),
+    "accounting-asset-photo": (_books("asset"), {"get": None, "post": None}),
+    "accounting-asset-service": (_books("asset"), {"post": {"version": 1}}),
+    "accounting-asset-plan": (_books("asset"), {"post": {"version": 1}}),
+    "accounting-asset-dispose": (_books("asset"), {"get": None, "post": {"version": 1}}),
+    "accounting-asset-dispose-cancel": (_books("asset"), {"post": {"version": 1}}),
+    "accounting-depreciation-run": (None, {"get": None, "post": None}),
+    "accounting-depreciation-cancel": (_books("entry"), {"post": None}),
+    "accounting-asset-count-list": (None, {"get": None, "post": None}),
+    "accounting-asset-count": (_books("asset_count"), {"get": None}),
+    "accounting-asset-count-sighting": (_books("asset_count"), {"post": None}),
+    "accounting-asset-count-close": (_books("asset_count"), {"post": None}),
+    "accounting-budget-list": (None, {"get": None, "post": None}),
+    "accounting-budget": (_books("budget"), {"get": None, "put": {"version": 1}, "delete": None}),
+    "accounting-budget-file": (_books("budget"), {"get": None, "post": None}),
+    "accounting-budget-approve": (_books("budget"), {"post": {"version": 1}}),
+    "accounting-budget-report": (None, {"get": None}),
+    "accounting-expense-budget": (_books("expense"), {"get": None}),
+    "accounting-cash-forecast": (None, {"get": None}),
+    "accounting-cash-schedule-list": (None, {"get": None, "post": None}),
+    "accounting-cash-schedule": (_books("schedule"), {"put": {"version": 1}, "delete": None}),
+    "accounting-consolidation-list": (None, {"get": None, "post": None}),
+    "accounting-consolidation": (
+        _books("group"),
+        {"get": None, "put": {"version": 1}, "delete": None},
+    ),
+    "accounting-consolidation-file": (_books("group"), {"get": None}),
+    "accounting-elimination-list": (_books("group"), {"post": None}),
+    "accounting-elimination": (
+        lambda tenant: [*_books("group")(tenant), tenant.establishment.pk],
+        {"delete": None},
+    ),
+    "accounting-group-party-list": (None, {"post": None}),
+    "accounting-group-party": (_books("group_party"), {"delete": None}),
     "purchasing-supplier-list": (None, {"get": None, "post": None}),
     "purchasing-supplier-import": (None, {"post": None}),
     "purchasing-supplier": (_buying("supplier"), {"get": None, "patch": {"version": 1}}),
@@ -1831,6 +1930,7 @@ FILTERS = {
     "accounting-matching-list": ("account", _books("account")),
     "accounting-matching-open-lines": ("account", _books("account")),
     "accounting-bank-statement-list": ("journal", _books("bank")),
+    "accounting-budget-report": ("establishment", lambda tenant: [tenant.establishment.pk]),
 }
 READS = [name for name, (_, methods) in CLIENT_ROUTES.items() if "get" in methods]
 FOREIGN = [

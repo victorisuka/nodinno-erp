@@ -65,3 +65,11 @@ def remind_seals() -> int:
     from .services import seals
 
     return _each_organisation(seals.remind)
+
+
+@shared_task
+def watch_budgets() -> int:
+    """Chaque jour : prévient des charges qui dépassent leur budget du mois."""
+    from .services import budgets
+
+    return _each_organisation(budgets.watch)

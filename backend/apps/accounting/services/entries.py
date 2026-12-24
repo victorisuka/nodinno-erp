@@ -895,11 +895,12 @@ def correct(
             )
         period = _period(ledger, day, inventory)
         reason = reason.strip()
-        from . import analytics, matchings, tax_returns, treasury
+        from . import analytics, assets, matchings, tax_returns, treasury
 
         analytics.before_correction(ledger, entry, period, day)
         treasury.before_correction(entry)
         tax_returns.before_correction(entry)
+        assets.before_correction(entry, exact)
         matchings.before_correction(entry, reason, day)
         for pending in entry.linked.filter(origin=Origin.REVERSAL, status__in=Entry.DRAFTS):
             pending.lines.all().delete()

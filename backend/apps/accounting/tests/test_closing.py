@@ -192,7 +192,8 @@ def test_a_later_entry_makes_the_review_stale(activity, books, alpha):
     )
     assert "BROUILLARD_RESTANT" in codes(activity)
     validated(books, entry)
-    assert codes(activity) == {"REVISION_PERIMEE"}
+    # L'amortissement écrit à la main n'a pas de fiche : l'écart se voit aussi (RG-IMM-03).
+    assert codes(activity) == {"REVISION_PERIMEE", "IMMOBILISATIONS_ECART"}
 
 
 def test_a_broken_chain_stops_the_closing(activity, monkeypatch):

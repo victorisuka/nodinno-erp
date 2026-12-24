@@ -7,7 +7,7 @@ import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/
 import { amount, download, upload } from '@/features/socle/billing'
 import { showDates } from '@/lib/dates'
 import { ExpenseEditor, type ExpenseBody } from './ExpenseEditor'
-import { EXPENSE_TONES, type Expense } from './model'
+import { EXPENSE_TONES, monthName, type Expense, type ExpenseBudget } from './model'
 import { LedgerFrame } from './shared'
 
 export function NewExpensePage() {
@@ -90,6 +90,7 @@ function Detail({ row }: { row: Expense }) {
           ))}
         </ul>
       </section>
+      {(draft || waiting) && <BudgetLeft row={row} />}
       <Paper row={row} editable={draft && mayEdit} />
       <section className="space-y-3">
         {draft && !row.has_file && <p>{t('accounting.expense.needsFile')}</p>}
@@ -121,6 +122,30 @@ function Detail({ row }: { row: Expense }) {
           : <ErrorMessage error={act.error ?? remove.error} />}
       </section>
     </>
+  )
+}
+
+/** Ce que la facture laisse au budget du mois : une information, jamais un blocage (RG-ANA-05). */
+function BudgetLeft({ row }: { row: Expense }) {
+  const { t } = useTranslation()
+  const found = useHereQuery<ExpenseBudget>(`accounting/expense-invoices/${row.id}/budget`)
+  const data = found.data
+  if (found.error) return <ErrorMessage error={found.error} />
+  if (!data || data.rows.length === 0) return null
+  return (
+    <section>
+      <CardTitle>{t('accounting.budget.hint')}</CardTitle>
+      <ul className="divide-y text-sm">
+        {data.rows.map((b, i) => (
+          <li key={i} className="flex flex-wrap items-center justify-between gap-3 py-2">
+            <span><span className="tabular-nums">{b.prefix}</span> {[b.label, b.department, monthName(b.month)].filter(Boolean).join(' · ')}</span>
+            {b.planned
+              ? <span className="flex flex-wrap items-center gap-2">{t('accounting.budget.hintFacts', { budget: amount(b.budget, data.currency), spent: amount(b.spent, data.currency), amount: amount(b.amount, data.currency) })} <Badge tone={Number(b.left) < 0 ? 'warning' : 'good'}>{t(Number(b.left) < 0 ? 'accounting.budget.over' : 'accounting.budget.left', { amount: amount(Math.abs(Number(b.left)), data.currency) })}</Badge></span>
+              : <Badge tone="warning">{t('accounting.budget.unplanned')}</Badge>}
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 

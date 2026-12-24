@@ -242,6 +242,12 @@ HEAD = {
     ),
     "balance-agee-clients": AGING,
     "balance-agee-fournisseurs": AGING,
+    "immobilisations": (
+        "Code", "Bien", "Composant", "Famille", "Compte", "Établissement", "Service", "Lieu",
+        "N° de série", "Date d'acquisition", "Date de mise en service", "Durée en mois",
+        "Coût d'entrée", "Valeur résiduelle", "Amorti à l'ouverture", "Dotations de la période",
+        "Amorti à la fin", "Valeur nette", "Date de sortie",
+    ),
 }  # fmt: skip
 KINDS = tuple(HEAD)
 ORIGINS = {
@@ -366,6 +372,10 @@ def rows_of(ledger, kind, *, start, end, sites, unit):
         from . import openings
 
         return openings.rows(ledger, year, sites, unit)
+    if kind == "immobilisations":
+        from . import asset_register
+
+        return asset_register.rows(ledger, start, end, sites, unit)
     if kind == "journal":
         return journal_rows(ledger, start, end, sites, unit)
     if kind == "grand-livre":

@@ -3096,14 +3096,14 @@ test('chaque famille d’articles reçoit sa nature', async () => {
 const hotelResult = {
   company: 'Hôtels SARL', places: [{ id: 'e1', name: 'Hôtel' }, { id: 'e2', name: 'Annexe' }], whole: false, currency: 'USD', start: '2026-03-01', end: '2026-03-10', drafts: 1,
   services: [
-    { id: 'd1', code: 'HEB', label: 'Hébergement', section: 'exploite', result: '700.00', previous: null, lines: [
-      { code: 'produits', amount: '1000.00', previous: null, accounts: [{ account_id: 'a1', number: '706', label: 'Chambres', amount: '1000.00' }] },
-      { code: 'personnel', amount: '-300.00', previous: null, accounts: [] },
+    { id: 'd1', code: 'HEB', label: 'Hébergement', section: 'exploite', result: '700.00', previous: null, budget: null, lines: [
+      { code: 'produits', amount: '1000.00', previous: null, budget: null, accounts: [{ account_id: 'a1', number: '706', label: 'Chambres', amount: '1000.00' }] },
+      { code: 'personnel', amount: '-300.00', previous: null, budget: null, accounts: [] },
     ] },
-    { id: 'd2', code: 'SPA', label: 'Spa', section: '', result: '20.00', previous: null, lines: [] },
+    { id: 'd2', code: 'SPA', label: 'Spa', section: '', result: '20.00', previous: null, budget: null, lines: [] },
   ],
-  below: [{ code: 'dotations', amount: '-50.00', previous: null, accounts: [] }],
-  totals: Object.fromEntries(['income', 'operated', 'shared', 'gross', 'after', 'below', 'unsorted', 'net'].map((k) => [k, { amount: k === 'net' ? '670.00' : '700.00', previous: null }])),
+  below: [{ code: 'dotations', amount: '-50.00', previous: null, budget: null, accounts: [] }],
+  totals: Object.fromEntries(['income', 'operated', 'shared', 'gross', 'after', 'below', 'unsorted', 'net'].map((k) => [k, { amount: k === 'net' ? '670.00' : '700.00', previous: null, budget: null }])),
   bridge: { books: '520.00', moves: [{ entry_id: 'n1', label: 'Siège', kind: 'repartition', day: '2026-03-10', amount: '150.00' }], net: '670.00' },
   hotels: [{ establishment: 'Hôtel', currency: 'USD', days: 8, missing_days: 1, available: 80, occupied: 40, occupancy: '0.500', adr: '25.00', revpar: '12.50' }],
   indicators: { income_per_available: '12.50', gross_per_available: null, cost_per_occupied: null, staff_share: '0.3125', food_cost: null, drink_cost: null },
@@ -3294,4 +3294,138 @@ test('une note annexe se rédige, un flux montre ses comptes', async () => {
   const put = () => vi.mocked(fetch).mock.calls.filter(([url, init]) => String(url).endsWith('/notes/faits') && init?.method === 'PUT')
   await waitFor(() => expect(put().length).toBe(1))
   expect(JSON.parse(String(put()[0][1]?.body))).toEqual({ text: 'Ouverture' })
+})
+
+// Immobilisations, budgets, prévision et consolidation (lot C-L10).
+const assetFamily = {
+  id: 'fa1', label: 'Cuisine', method: 'lineaire', months: 60, asset_account_id: 'c1', asset_account: '2411', depreciation_account_id: 'c2', depreciation_account: '2841',
+  charge_account_id: 'c3', charge_account: '6813', status: 'actif', version: 1,
+}
+const spending = { line_id: 'l1', entry_id: 'n1', entry: 'OD-2026-000004', day: '2026-03-02', account_id: 'c1', account: '2411', establishment_id: 'e1', establishment: 'Hôtel', label: 'Four', amount: '12000.00' }
+const oven = {
+  id: 'im1', code: 'IMM-1', label: 'Four', family_id: 'fa1', family: 'Cuisine', establishment_id: 'e1', establishment: 'Hôtel', department_id: 'd1', department: 'Administration', location: '', status: 'en_service',
+  acquired_on: '2026-03-02', in_service_on: '2026-03-02', cost: '12000.00', net: '11800.00', version: 3, account_id: 'c1', account: '2411', serial_number: '', note: '', has_photo: false, started: true,
+  service_entry_id: null, exit_kind: '', exit_on: null, exit_price: null, exit_reason: '', exit_entry_id: null, exit_draft: false, costs: [{ id: 'k1', kind: 'achat', label: '', amount: '12000.00', line_id: 'l1', entry_id: 'n1', entry: 'OD-2026-000004' }],
+  components: [{
+    id: 'cp1', label: 'Four', cost: '12000.00', residual: '0.00', method: 'lineaire', months: 60, opening: '0.00', depreciated: '200.00', plan_from: '2026-03-01', depreciation_account_id: 'c2', depreciation_account: '2841',
+    charge_account_id: 'c3', charge_account: '6813', schedule: [{ year: 2026, amount: '2000.00', booked: '200.00', total: '2000.00', net: '10000.00' }],
+  }],
+}
+const assetReplies = {
+  ...writing,
+  'GET /api/v1/accounting/fixed-asset-families @e1': [200, [assetFamily]],
+  'GET /api/v1/accounting/fixed-assets/setup @e1': [200, { today: '2026-03-10', currency: 'USD', kept_from: '2026-01-01', places: [{ id: 'e1', number: 'HTL', label: 'Hôtel' }], departments: [{ id: 'd1', number: 'ADM', label: 'Administration' }] }],
+  'GET /api/v1/accounting/fixed-assets/control @e1': [200, { currency: 'USD', today: '2026-03-10', kept_from: '2026-01-01', candidates: [spending], gaps: [{ number: '2411', books: '12000.00', cards: '0.00', gap: '12000.00' }] }],
+} satisfies Record<string, Reply>
+
+test('une dépense validée devient une fiche avec le plan de sa famille', async () => {
+  pointOfSale('/immobilisations?view=depenses', ['fixed_asset.view', 'fixed_asset.edit'], {
+    ...assetReplies, 'POST /api/v1/accounting/fixed-assets @e1': [201, oven], 'GET /api/v1/accounting/fixed-assets/im1 @e1': [200, oven],
+  })
+  expect(await screen.findByText(/l’exercice ne se clôture pas/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('link', { name: 'Créer la fiche de Four' }))
+  fireEvent.change(await screen.findByLabelText('Service'), { target: { value: 'd1' } })
+  expect(screen.getByText('Coût d’entrée : 12 000,00 USD', { normalizer: (s) => s.replace(/\s/g, ' ') })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  await waitFor(() => expect(sentTo('/fixed-assets').length).toBe(1))
+  const sent = JSON.parse(String(sentTo('/fixed-assets')[0][1]?.body))
+  expect(sent).toMatchObject({
+    label: 'Four', family_id: 'fa1', account_id: 'c1', in_service_on: '2026-03-02', costs: [{ kind: 'achat', amount: '12000', line_id: 'l1' }],
+    components: [{ cost: '12000', months: 60, depreciation_account_id: 'c2', charge_account_id: 'c3', opening: null }],
+  })
+  // La fiche ouverte : dotée, elle ne propose plus de corriger sa valeur.
+  expect(await screen.findByText('Tableau d’amortissement')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Modifier' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Sortir le bien' })).toBeNull()
+})
+
+test('l’étiquette scannée ouvre l’inventaire en cours sur ce bien', async () => {
+  const count = { id: 'ic1', establishment_id: 'e1', establishment: 'Hôtel', started_on: '2026-03-10', closed_at: null, closed_by: '', seen: 0 }
+  const unseen = { asset_id: 'im1', code: 'IMM-1', label: 'Four', location: 'Cuisine', state: '', note: '' }
+  pointOfSale('/immobilisations/inventaire?code=IMM-1', ['fixed_asset.view', 'fixed_asset.edit'], {
+    'GET /api/v1/accounting/asset-counts @e1': [200, [count]],
+    'GET /api/v1/accounting/fixed-assets?search=IMM-1&page=1 @e1': [200, { count: 1, next: null, previous: null, results: [oven] }],
+    'GET /api/v1/accounting/asset-counts/ic1 @e1': [200, { ...count, assets: [unseen] }],
+    'POST /api/v1/accounting/asset-counts/ic1/sightings @e1': [200, { ...count, seen: 1, assets: [{ ...unseen, state: 'abime' }] }],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Vu, abîmé' }))
+  expect(await screen.findByText('IMM-1 noté')).toBeTruthy()
+  expect(JSON.parse(String(sentTo('/sightings')[0][1]?.body))).toEqual({ code: 'IMM-1', state: 'abime', location: 'Cuisine', note: '' })
+})
+
+const twelve = (value: string) => Array.from({ length: 12 }, () => value)
+const plan = {
+  id: 'b1', year_id: 'y1', establishment_id: 'e1', establishment: 'Hôtel', number: 1, status: 'brouillon', note: '', approved_at: null, approved_by: '', mine: true, version: 2, currency: 'USD',
+  months: Array.from({ length: 12 }, (_, i) => `2026-${String(i + 1).padStart(2, '0')}-01`), rows: [{ department_id: 'd1', department: 'Administration', prefix: '60', amounts: twelve('100.00') }],
+}
+const budgetList = {
+  today: '2026-03-10', currency: 'USD', years: [{ id: 'y1', starts_on: '2026-01-01', ends_on: '2026-12-31' }], places: [{ id: 'e1', name: 'Hôtel' }], departments: [{ id: 'd1', name: 'Administration' }], budgets: [plan],
+}
+
+test('une ligne de budget se répète sur l’année, et l’auteur n’approuve pas', async () => {
+  pointOfSale('/budgets/b1', ['budget.view', 'budget.edit', 'budget.approve'], {
+    'GET /api/v1/accounting/budgets/b1 @e1': [200, plan], 'GET /api/v1/accounting/budgets @e1': [200, budgetList], 'PUT /api/v1/accounting/budgets/b1 @e1': [200, plan],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Ajouter une ligne' }))
+  fill('Compte ou groupe', '66', 1)
+  fill('01/2026', '1 250,5', 1)
+  fireEvent.click(screen.getAllByRole('button', { name: 'Répéter le premier mois' })[1])
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  const put = () => vi.mocked(fetch).mock.calls.find(([, o]) => o?.method === 'PUT')
+  await waitFor(() => expect(put()).toBeTruthy())
+  const sent = JSON.parse(String(put()![1]?.body))
+  expect(sent.rows[1]).toEqual({ department_id: 'd1', prefix: '66', amounts: twelve('1250.5') })
+  expect(screen.queryByRole('button', { name: 'Approuver' })).toBeNull()
+  expect(screen.getByText(/une autre personne doit l’approuver/)).toBeTruthy()
+})
+
+test('le suivi signale ce qui sort du budget', async () => {
+  const total = { code: 'charges', actual: '150.00', budget: '100.00', previous: '0.00', gap: '50.00', percent: '50.0' }
+  pointOfSale('/budgets', ['budget.view'], {
+    'GET /api/v1/accounting/budgets @e1': [200, budgetList],
+    'GET /api/v1/accounting/reports/budget?establishment=e1&start=2026-03-01&end=2026-03-31 @e1': [200, {
+      currency: 'USD', number: 1, has_previous: false, totals: [total],
+      rows: [
+        { department_id: 'd1', department: 'Administration', prefix: '60', label: 'Achats', gain: false, planned: true, actual: '130.00', budget: '100.00', previous: null, gap: '30.00', percent: '30.0', previous_percent: null, adverse: true },
+        { department_id: 'd1', department: 'Administration', prefix: '622', label: 'Locations', gain: false, planned: false, actual: '20.00', budget: '0.00', previous: null, gap: '20.00', percent: null, previous_percent: null, adverse: true },
+      ],
+    }],
+  })
+  expect(await screen.findByText('Hors budget')).toBeTruthy()
+  expect(screen.getByText('+30 %')).toBeTruthy()
+  expect(screen.queryByText('Un an avant')).toBeNull()
+})
+
+test('la prévision dit la première semaine trop basse', async () => {
+  const weeks = [{ start: '2026-03-09', end: '2026-03-15' }, { start: '2026-03-16', end: '2026-03-22' }]
+  pointOfSale('/prevision-tresorerie', ['cash_forecast.view'], {
+    ...writing, 'GET /api/v1/accounting/cash-schedules @e1': [200, []],
+    'GET /api/v1/accounting/cash-forecast?weeks=13 @e1': [200, {
+      today: '2026-03-10', weeks, delay: 0, accounts: [],
+      tables: [{ currency: 'USD', opening: '100.00', late: '40.00', rows: [{ source: 'echeances', amounts: ['0.00', '-300.00'] }], closing: ['100.00', '-200.00'], possible: ['0.00', '0.00'], floor: '0.00', low: [1] }],
+      details: [{ source: 'echeances', week: 1, day: '2026-03-20', currency: 'USD', amount: '-300.00', label: 'Banque' }],
+    }],
+  })
+  expect((await screen.findByRole('alert')).textContent).toContain('semaine du 16/03/2026')
+  expect(screen.getByText(/Clients en retard, non comptés/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Échéances répétées' }))
+  expect(screen.getByText('20/03/2026 · Banque')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Ajouter une échéance' })).toBeNull()
+})
+
+test('un écart entre sociétés s’explique avant de s’éliminer', async () => {
+  const shown = {
+    id: 'g1', label: 'Groupe', starts_on: '2026-01-01', ends_on: '2026-03-31', currency: 'USD', version: 1, conversion: '0.00', assets: [], liabilities: [], income: [], hotel: [], eliminations: [], problems: [],
+    members: [{ ledger_id: 'lg1', name: 'Alpha', currency: 'USD', closing: '1', average: '1', conversion: '0.00' }, { ledger_id: 'lg2', name: 'Bravo', currency: 'EUR', closing: '3.00000000', average: '2.01', conversion: '-4.00' }],
+    proposals: [{ kind: 'creances_dettes', creditor_id: 'lg1', creditor: 'Alpha', debtor_id: 'lg2', debtor: 'Bravo', creditor_amount: '100.00', debtor_amount: '120.00', amount: '100.00', gap: '-20.00' }],
+  }
+  pointOfSale('/consolidation/g1', ['consolidation.view', 'consolidation.manage'], {
+    'GET /api/v1/accounting/consolidations/g1 @e1': [200, shown], 'POST /api/v1/accounting/consolidations/g1/eliminations @e1': [204, null],
+    'GET /api/v1/accounting/consolidations @e1': [200, { today: '2026-03-31', home: 'lg1', companies: [], consolidations: [], parties: [] }],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Éliminations (1)' }))
+  fill('D’où vient l’écart', 'Change')
+  fireEvent.click(screen.getByRole('button', { name: 'Éliminer' }))
+  await waitFor(() => expect(sentTo('/eliminations').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/eliminations')[0][1]?.body))).toEqual({ kind: 'creances_dettes', creditor_id: 'lg1', debtor_id: 'lg2', reason: 'Change' })
 })

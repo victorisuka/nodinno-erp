@@ -326,6 +326,9 @@ NEEDS_APPROVAL = 0
 
 _DIRECTOR = [
     "management_report.view",
+    "budget.edit",
+    "budget.approve",
+    "fixed_asset.view",
     "establishment.edit",
     "payment.create",
     "payment_method.manage",
@@ -455,6 +458,9 @@ _ACCOUNTANT = [
     "bank_statement.manage",
     "analytic_entry.manage",
     "management_report.view",
+    "fixed_asset.edit",
+    "budget.view",
+    "cash_forecast.edit",
     "audit.view",
     "report.view",
     "pos_report.view",
@@ -530,7 +536,9 @@ _ACCOUNTANT = [
 # 46 : relevés de banque (Comptable) et déclarations de taxe (Chef comptable) ;
 # 47 : résultat de l'hôtel (Directeur, Comptable, Expert-comptable externe) et analytique
 # (Comptable).
-TEMPLATE_VERSION = 48
+# 49 : immobilisations et prévision de trésorerie (Comptable), budgets (Directeur, Chef comptable),
+# sorties et consolidation (Chef comptable) ; lecture pour l'Expert-comptable externe.
+TEMPLATE_VERSION = 49
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -582,6 +590,11 @@ TEMPLATES = {
             "period.reopen",
             "period.seal",
             "fiscal_year.close",
+            "fixed_asset.dispose",
+            "budget.edit",
+            "budget.approve",
+            "consolidation.view",
+            "consolidation.manage",
             "journal_entry.validate",
             "journal_entry.correct",
             "posting_rule.publish",
@@ -604,6 +617,10 @@ TEMPLATES = {
             "accounting_report.view",
             "accounting_report.export",
             "management_report.view",
+            "fixed_asset.view",
+            "budget.view",
+            "cash_forecast.view",
+            "consolidation.view",
         ],
     ),
     "magasinier": (

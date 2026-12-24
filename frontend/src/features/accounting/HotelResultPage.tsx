@@ -109,33 +109,36 @@ function ResultTable({ data }: { data: HotelResult }) {
   const decimals = decimalsOf(totals.net.amount)
   const compared = totals.net.previous !== null
   const show = (value: string | null) => (value === null ? '' : Number(value).toLocaleString('fr-FR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }))
-  const cells = (now: string, before: string | null) => (
+  const planned = totals.net.budget !== null
+  const cells = (now: string, before: string | null, budget: string | null) => (
     <>
       <td className="whitespace-nowrap px-2 py-2 text-right tabular-nums">{show(now)}</td>
+      {planned && <td className="whitespace-nowrap px-2 py-2 text-right tabular-nums">{show(budget)}</td>}
+      {planned && <td className="whitespace-nowrap px-2 py-2 text-right tabular-nums">{budget !== null && show(String(Number(now) - Number(budget)))}</td>}
       {compared && <td className="whitespace-nowrap px-2 py-2 text-right tabular-nums text-neutral-600">{show(before)}</td>}
     </>
   )
   const total = (name: keyof HotelResult['totals']) => (
-    <tr className="border-t bg-neutral-50 font-semibold"><td className="py-2 pl-2 pr-3">{t(`accounting.hotel.totals.${name}`)}</td>{cells(totals[name].amount, totals[name].previous)}</tr>
+    <tr className="border-t bg-neutral-50 font-semibold"><td className="py-2 pl-2 pr-3">{t(`accounting.hotel.totals.${name}`)}</td>{cells(totals[name].amount, totals[name].previous, totals[name].budget)}</tr>
   )
   const accounts = (line: ResultLine, key: string) => open === key && line.accounts.map((a) => (
     <tr key={a.account_id} className="text-neutral-600">
       <td className="py-1 pl-8 pr-3">{canHere('accounting_report.view') ? <Link className="tabular-nums underline" to={`/grand-livre/${a.account_id}?${new URLSearchParams({ start: data.start, end: data.end })}`}>{a.number}</Link> : a.number} {a.label}</td>
-      {cells(a.amount, null)}
+      {cells(a.amount, null, null)}
     </tr>
   ))
   const line = (row: ResultLine, key: string, label: string, indent: string): ReactNode => (
     <Fragment key={key}>
       <tr>
         <td className={`py-1.5 pr-3 ${indent}`}><button type="button" className="text-left underline decoration-dotted" aria-expanded={open === key} onClick={() => setOpen(open === key ? null : key)}>{label}</button></td>
-        {cells(row.amount, row.previous)}
+        {cells(row.amount, row.previous, row.budget)}
       </tr>
       {accounts(row, key)}
     </Fragment>
   )
   const service = (s: ResultService) => (
     <Fragment key={s.id}>
-      <tr className="border-t"><td className="py-2 pr-3 font-medium">{s.label}</td>{cells(s.result, s.previous)}</tr>
+      <tr className="border-t"><td className="py-2 pr-3 font-medium">{s.label}</td>{cells(s.result, s.previous, s.budget)}</tr>
       {s.lines.map((row) => line(row, `${s.id}-${row.code}`, t(`accounting.hotel.natures.${row.code}`), 'pl-4'))}
     </Fragment>
   )
@@ -150,6 +153,8 @@ function ResultTable({ data }: { data: HotelResult }) {
             <tr>
               <th className="py-2 pr-3 text-left">{t('accounting.hotel.service')}</th>
               <th className="px-2 py-2 text-right">{t('accounting.hotel.amount', { currency: data.currency })}</th>
+              {planned && <th className="px-2 py-2 text-right">{t('accounting.hotel.budget')}</th>}
+              {planned && <th className="px-2 py-2 text-right">{t('accounting.hotel.gap')}</th>}
               {compared && <th className="px-2 py-2 text-right">{t('accounting.hotel.previous')}</th>}
             </tr>
           </thead>
@@ -161,7 +166,7 @@ function ResultTable({ data }: { data: HotelResult }) {
             {total('shared')}
             {total('gross')}
             {of('apres_rbe').map(service)}
-            {unsorted.length > 0 && <tr className="border-t"><td className="py-2" colSpan={3}><Badge tone="warning">{t('accounting.hotel.unsorted')}</Badge> {canHere('journal.manage') && <Link className="underline" to="/services-comptables">{t('accounting.hotel.sort')}</Link>}</td></tr>}
+            {unsorted.length > 0 && <tr className="border-t"><td className="py-2" colSpan={5}><Badge tone="warning">{t('accounting.hotel.unsorted')}</Badge> {canHere('journal.manage') && <Link className="underline" to="/services-comptables">{t('accounting.hotel.sort')}</Link>}</td></tr>}
             {unsorted.map(service)}
             {data.below.map((row) => <Fragment key={row.code}>{line(row, row.code, t(`accounting.hotel.below.${row.code}`), '')}</Fragment>)}
             {total('net')}

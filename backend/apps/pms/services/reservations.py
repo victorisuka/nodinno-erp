@@ -873,3 +873,19 @@ save = _save
 publish = _publish
 require_key = _key
 active_customer = _customer
+
+
+def expected_income(establishment_id, start, end) -> list[tuple]:
+    """[(arrivée, devise, reste à encaisser)] des réservations confirmées à venir, acomptes déduits.
+    Elles peuvent s'annuler : une recette possible, pas une créance."""
+    rows = Reservation.objects.filter(
+        establishment_id=establishment_id,
+        status=Reservation.Status.CONFIRMED,
+        arrival__range=(start, end),
+    )
+    found = []
+    for row in rows.order_by("arrival", "number"):
+        left = row.total - deposit_paid(row)
+        if left > 0:
+            found.append((row.arrival, row.currency, left))
+    return found

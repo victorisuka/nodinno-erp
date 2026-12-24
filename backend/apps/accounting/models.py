@@ -1,7 +1,7 @@
 """Tables de la comptabilité (spécifications, section 17) : dossier, plan, journaux, exercices,
 services, tiers, écritures, règles, pièces reçues des modules, frais, règlements, postes des
-états, clôtures, relevés de banque, déclarations de taxe, analytique, exports et clôture
-annuelle."""
+états, clôtures, relevés de banque, déclarations de taxe, analytique, exports, clôture
+annuelle, immobilisations, budgets, échéances de trésorerie et consolidation."""
 
 from django.db import models
 from django.db.models import F, Q
@@ -1847,3 +1847,526 @@ class OpeningLine(TenantModel):
 
     def __str__(self):
         return f"{self.account_id} {self.debit or -self.credit}"
+
+
+class AssetFamily(TenantModel):
+    """Famille d'immobilisations : comptes et plan proposés à chaque nouvelle fiche (18.2)."""
+
+    class Status(models.TextChoices):
+        ACTIVE = "actif"
+        ARCHIVED = "archive"
+
+    class Method(models.TextChoices):
+        LINEAR = "lineaire"
+        NONE = "non_amortissable"  # Un terrain, par exemple.
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="asset_families")
+    label = models.CharField(max_length=100)
+    method = models.CharField(max_length=20, choices=Method, default=Method.LINEAR)
+    # En mois ; choisie par l'entreprise, jamais proposée par Nodinno.
+    months = models.PositiveSmallIntegerField(null=True, blank=True)
+    asset_account = models.ForeignKey(Account, on_delete=models.PROTECT, related_name="+")
+    depreciation_account = models.ForeignKey(
+        Account, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    charge_account = models.ForeignKey(
+        Account, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    status = models.CharField(max_length=20, choices=Status, default=Status.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("asset_family"),
+            models.UniqueConstraint(
+                fields=["organisation", "ledger", "label"], name="accounting_asset_family_label"
+            ),
+            models.CheckConstraint(
+                condition=Q(method="non_amortissable", months__isnull=True)
+                | Q(
+                    method="lineaire",
+                    months__gt=0,
+                    depreciation_account__isnull=False,
+                    charge_account__isnull=False,
+                ),
+                name="accounting_asset_family_plan",
+            ),
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class Asset(TenantModel):
+    """Immobilisation (12.1). Sa valeur est la somme de ses coûts ; son plan est dans ses
+    composants."""
+
+    class Status(models.TextChoices):
+        PENDING = "en_cours"
+        IN_SERVICE = "en_service"
+        DISPOSED = "sortie"
+
+    class Exit(models.TextChoices):
+        SALE = "cession"
+        SCRAP = "rebut"
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="assets")
+    family = models.ForeignKey(AssetFamily, on_delete=models.PROTECT, related_name="assets")
+    code = models.CharField(max_length=40)
+    label = models.CharField(max_length=200)
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    # Service qui porte la dotation.
+    department = models.ForeignKey(Department, on_delete=models.PROTECT, related_name="+")
+    location = models.CharField(max_length=100, blank=True)
+    serial_number = models.CharField(max_length=100, blank=True)
+    note = models.CharField(max_length=500, blank=True)
+    photo = models.ForeignKey(
+        StoredFile, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Compte qui porte sa valeur : un compte d'immobilisations en cours, puis le définitif.
+    account = models.ForeignKey(Account, on_delete=models.PROTECT, related_name="+")
+    acquired_on = models.DateField()
+    in_service_on = models.DateField(null=True, blank=True)
+    # Virement du compte d'en cours au compte définitif.
+    service_entry = models.ForeignKey(
+        Entry, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    cost = models.DecimalField(max_digits=20, decimal_places=4)
+    status = models.CharField(max_length=20, choices=Status, default=Status.PENDING)
+    exit_kind = models.CharField(max_length=20, choices=Exit, blank=True)
+    exit_on = models.DateField(null=True, blank=True)
+    # Hors taxe : la taxe se compte avec la facture de vente.
+    exit_price = models.DecimalField(max_digits=20, decimal_places=4, null=True, blank=True)
+    exit_reason = models.CharField(max_length=300, blank=True)
+    exit_entry = models.ForeignKey(
+        Entry, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("asset"),
+            models.UniqueConstraint(
+                fields=["organisation", "ledger", "code"], name="accounting_asset_code"
+            ),
+            models.CheckConstraint(condition=Q(cost__gt=0), name="accounting_asset_cost"),
+            models.CheckConstraint(
+                condition=Q(status="en_cours", in_service_on__isnull=True)
+                | (~Q(status="en_cours") & Q(in_service_on__gte=F("acquired_on"))),
+                name="accounting_asset_service",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(status="sortie", exit_on__isnull=False, exit_entry__isnull=False)
+                    & ~Q(exit_kind="")
+                )
+                | (~Q(status="sortie") & Q(exit_on__isnull=True, exit_kind="")),
+                name="accounting_asset_exit",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.code} {self.label}"
+
+
+class AssetCost(TenantModel):
+    """Ce qui fait la valeur d'entrée : le prix d'achat et ses frais accessoires (12.1)."""
+
+    class Kind(models.TextChoices):
+        PRICE = "achat"
+        FEES = "frais"
+
+    asset = models.ForeignKey(Asset, on_delete=models.CASCADE, related_name="costs")
+    position = models.PositiveSmallIntegerField()
+    kind = models.CharField(max_length=20, choices=Kind, default=Kind.PRICE)
+    label = models.CharField(max_length=200, blank=True)
+    amount = models.DecimalField(max_digits=20, decimal_places=4)
+    # Ligne d'écriture qui l'a compté ; vide pour un bien repris de l'ancien système.
+    line = models.ForeignKey(
+        EntryLine, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            org_id("asset_cost"),
+            models.UniqueConstraint(
+                fields=["organisation", "asset", "position"], name="accounting_asset_cost_position"
+            ),
+            models.CheckConstraint(condition=Q(amount__gt=0), name="accounting_asset_cost_amount"),
+        ]
+
+    def __str__(self):
+        return f"{self.asset_id} {self.amount}"
+
+
+class AssetComponent(TenantModel):
+    """Élément à durée propre, comme l'ascenseur d'un bâtiment. Un bien simple n'en a qu'un.
+
+    Le plan court depuis `plan_from`, sur `plan_months`, à partir de `carried` déjà amorti : une
+    reprise ou un changement de durée ne change donc que l'avenir (RG-IMM-02)."""
+
+    asset = models.ForeignKey(Asset, on_delete=models.CASCADE, related_name="components")
+    position = models.PositiveSmallIntegerField()
+    label = models.CharField(max_length=200)
+    cost = models.DecimalField(max_digits=20, decimal_places=4)
+    residual = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+    method = models.CharField(max_length=20, choices=AssetFamily.Method)
+    months = models.PositiveSmallIntegerField(null=True, blank=True)
+    # Amorti avant le premier mois tenu dans Nodinno.
+    opening = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+    plan_from = models.DateField(null=True, blank=True)
+    plan_months = models.PositiveSmallIntegerField(null=True, blank=True)
+    carried = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+    depreciation_account = models.ForeignKey(
+        Account, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    charge_account = models.ForeignKey(
+        Account, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            org_id("asset_component"),
+            models.UniqueConstraint(
+                fields=["organisation", "asset", "position"],
+                name="accounting_asset_component_position",
+            ),
+            models.CheckConstraint(
+                condition=Q(cost__gt=0, residual__gte=0, opening__gte=0, carried__gte=0)
+                & Q(residual__lte=F("cost"))
+                & Q(opening__lte=F("cost") - F("residual"))
+                & Q(carried__lte=F("cost") - F("residual")),
+                name="accounting_asset_component_amounts",
+            ),
+            models.CheckConstraint(
+                condition=Q(method="non_amortissable", months__isnull=True, opening=0)
+                | Q(
+                    method="lineaire",
+                    months__gt=0,
+                    depreciation_account__isnull=False,
+                    charge_account__isnull=False,
+                ),
+                name="accounting_asset_component_plan",
+            ),
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class Depreciation(TenantModel):
+    """Dotation d'un composant, passée dans une période par une écriture."""
+
+    component = models.ForeignKey(
+        AssetComponent, on_delete=models.PROTECT, related_name="depreciations"
+    )
+    period = models.ForeignKey(Period, on_delete=models.PROTECT, related_name="depreciations")
+    amount = models.DecimalField(max_digits=20, decimal_places=4)
+    entry = models.ForeignKey(Entry, on_delete=models.PROTECT, related_name="depreciations")
+    # Faux : son écriture a été corrigée ; la dotation est à refaire.
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            org_id("depreciation"),
+            models.UniqueConstraint(
+                fields=["organisation", "component", "entry"],
+                name="accounting_depreciation_once",
+            ),
+            models.CheckConstraint(
+                condition=Q(amount__gt=0), name="accounting_depreciation_amount"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.component_id} {self.amount}"
+
+
+class AssetCount(TenantModel):
+    """Inventaire physique des immobilisations d'un établissement, au téléphone (12.1)."""
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="asset_counts")
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    started_on = models.DateField()
+    closed_at = models.DateTimeField(null=True, blank=True)
+    closed_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    class Meta:
+        constraints = [
+            org_id("asset_count"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment"],
+                condition=Q(closed_at__isnull=True),
+                name="accounting_asset_count_open",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.establishment_id} {self.started_on}"
+
+
+class AssetSighting(TenantModel):
+    """Un bien vu pendant un inventaire physique."""
+
+    class State(models.TextChoices):
+        GOOD = "bon"
+        DAMAGED = "abime"
+        MISSING = "absent"  # Cherché, et pas trouvé.
+
+    count = models.ForeignKey(AssetCount, on_delete=models.CASCADE, related_name="sightings")
+    asset = models.ForeignKey(Asset, on_delete=models.PROTECT, related_name="sightings")
+    state = models.CharField(max_length=20, choices=State)
+    location = models.CharField(max_length=100, blank=True)
+    note = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("asset_sighting"),
+            models.UniqueConstraint(
+                fields=["organisation", "count", "asset"], name="accounting_asset_sighting_once"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.asset_id} {self.state}"
+
+
+class Budget(TenantModel):
+    """Version du budget d'un établissement pour un exercice (11.5). Approuvée, elle est figée."""
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillon"
+        APPROVED = "approuve"
+        REPLACED = "remplace"
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="budgets")
+    year = models.ForeignKey(FiscalYear, on_delete=models.PROTECT, related_name="budgets")
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    number = models.PositiveSmallIntegerField()
+    status = models.CharField(max_length=20, choices=Status, default=Status.DRAFT)
+    note = models.CharField(max_length=300, blank=True)
+    # Qui a touché à la version : une autre personne l'approuve.
+    authors = models.JSONField(default=list, blank=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+    approved_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("budget"),
+            models.UniqueConstraint(
+                fields=["organisation", "year", "establishment", "number"],
+                name="accounting_budget_number",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "year", "establishment"],
+                condition=Q(status="approuve"),
+                name="accounting_budget_approved",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "year", "establishment"],
+                condition=Q(status="brouillon"),
+                name="accounting_budget_draft",
+            ),
+            models.CheckConstraint(
+                condition=Q(status="brouillon", approved_at__isnull=True)
+                | (~Q(status="brouillon") & Q(approved_at__isnull=False)),
+                name="accounting_budget_approval",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.year_id} v{self.number}"
+
+
+class BudgetLine(TenantModel):
+    """Montant prévu d'un mois, pour un service et un compte ou groupe de comptes. Positif : une
+    charge ou un produit ; un négatif reste possible (une reprise)."""
+
+    budget = models.ForeignKey(Budget, on_delete=models.CASCADE, related_name="lines")
+    # Vide : comptes 8, qui ne suivent pas toujours un service.
+    department = models.ForeignKey(
+        Department, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    prefix = models.CharField(max_length=12)  # Début des numéros de compte : « 605 ».
+    month = models.DateField()  # Premier jour du mois.
+    amount = models.DecimalField(max_digits=20, decimal_places=4)
+
+    class Meta:
+        constraints = [
+            org_id("budget_line"),
+            models.UniqueConstraint(
+                fields=["organisation", "budget", "department", "prefix", "month"],
+                nulls_distinct=False,
+                name="accounting_budget_line_once",
+            ),
+            models.CheckConstraint(
+                condition=Q(prefix__regex=r"^[678][0-9]{1,11}$"), name="accounting_budget_prefix"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.prefix} {self.month}"
+
+
+class BudgetAlert(TenantModel):
+    """Dépassement déjà signalé : une seule alerte par ligne et par mois (11.5)."""
+
+    line = models.OneToOneField(BudgetLine, on_delete=models.CASCADE, related_name="alert")
+    actual = models.DecimalField(max_digits=20, decimal_places=4)
+
+    class Meta:
+        constraints = [org_id("budget_alert")]
+
+    def __str__(self):
+        return f"{self.line_id} {self.actual}"
+
+
+class CashSchedule(TenantModel):
+    """Échéance répétée de la prévision de trésorerie : paie, taxe, loyer, emprunt (9.4)."""
+
+    class Kind(models.TextChoices):
+        PAYROLL = "paie"
+        TAX = "taxe"
+        RENT = "loyer"
+        LOAN = "emprunt"
+        OTHER = "autre"
+
+    class Frequency(models.TextChoices):
+        ONCE = "une_fois"
+        WEEKLY = "semaine"
+        MONTHLY = "mois"
+        QUARTERLY = "trimestre"
+        YEARLY = "annee"
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="cash_schedules")
+    kind = models.CharField(max_length=20, choices=Kind)
+    label = models.CharField(max_length=200)
+    incoming = models.BooleanField(default=False)
+    amount = models.DecimalField(max_digits=20, decimal_places=4)
+    currency = models.CharField(max_length=3)
+    frequency = models.CharField(max_length=20, choices=Frequency)
+    first_on = models.DateField()
+    last_on = models.DateField(null=True, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("cash_schedule"),
+            models.CheckConstraint(
+                condition=Q(amount__gt=0)
+                & (Q(last_on__isnull=True) | Q(last_on__gte=F("first_on"))),
+                name="accounting_cash_schedule_figures",
+            ),
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class Consolidation(TenantModel):
+    """Consolidation de gestion, sans valeur légale (13.4) : sociétés, période et devise."""
+
+    # Société qui la tient : sa table de correspondance sert à toutes.
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="consolidations")
+    label = models.CharField(max_length=100)
+    starts_on = models.DateField()
+    ends_on = models.DateField()
+    currency = models.CharField(max_length=3)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("consolidation"),
+            models.UniqueConstraint(
+                fields=["organisation", "ledger", "label"], name="accounting_consolidation_label"
+            ),
+            models.CheckConstraint(
+                condition=Q(ends_on__gt=F("starts_on")), name="accounting_consolidation_dates"
+            ),
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class ConsolidationMember(TenantModel):
+    consolidation = models.ForeignKey(
+        Consolidation, on_delete=models.CASCADE, related_name="members"
+    )
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        constraints = [
+            org_id("consolidation_member"),
+            models.UniqueConstraint(
+                fields=["organisation", "consolidation", "ledger"],
+                name="accounting_consolidation_member_once",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.consolidation_id} {self.ledger_id}"
+
+
+class GroupParty(TenantModel):
+    """Tiers qui est une autre société de l'organisation : ses opérations sont réciproques."""
+
+    third_party = models.OneToOneField(
+        ThirdParty, on_delete=models.CASCADE, related_name="group_company"
+    )
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="known_as")
+
+    class Meta:
+        constraints = [org_id("group_party")]
+
+    def __str__(self):
+        return f"{self.third_party_id} = {self.ledger_id}"
+
+
+class Elimination(TenantModel):
+    """Opération réciproque retirée, confirmée par le comptable (13.4)."""
+
+    class Kind(models.TextChoices):
+        BALANCES = "creances_dettes"
+        RESULT = "produits_charges"
+
+    consolidation = models.ForeignKey(
+        Consolidation, on_delete=models.CASCADE, related_name="eliminations"
+    )
+    kind = models.CharField(max_length=20, choices=Kind)
+    # La société qui a la créance ou le produit, puis celle qui a la dette ou la charge.
+    creditor = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="+")
+    debtor = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="+")
+    # Dans la devise de la consolidation : le plus petit des deux côtés.
+    amount = models.DecimalField(max_digits=20, decimal_places=4)
+    # Ce que chaque compte perd : [{ledger_id, number, label, amount}], débits positifs.
+    parts = models.JSONField()
+    gap = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+    reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("elimination"),
+            models.UniqueConstraint(
+                fields=["organisation", "consolidation", "kind", "creditor", "debtor"],
+                name="accounting_elimination_once",
+            ),
+            models.CheckConstraint(
+                condition=Q(amount__gt=0) & ~Q(creditor=F("debtor")),
+                name="accounting_elimination_amount",
+            ),
+            # Un écart entre les deux sociétés s'explique.
+            models.CheckConstraint(
+                condition=Q(gap=0) | ~Q(reason=""), name="accounting_elimination_reason"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.kind} {self.amount}"
