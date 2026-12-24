@@ -44,6 +44,12 @@ export function BoardPage() {
             <CardTitle action={<LinkButton to="/ordres-de-travail?status=ouverts">{t('maintenance.seeAll')}</LinkButton>}>{t('maintenance.pressing')}</CardTitle>
             {data.orders.length === 0 ? <p>{t('maintenance.nothingPressing')}</p> : <ul className="space-y-4">{data.orders.map((o) => <OrderLine key={o.id} row={o} />)}</ul>}
           </section>
+          {data.rooms.length > 0 && (
+            <section>
+              <CardTitle>{t('maintenance.blockedRooms')}</CardTitle>
+              <ul className="space-y-4">{data.rooms.map((o) => <OrderLine key={o.id} row={o} />)}</ul>
+            </section>
+          )}
           <section>
             <CardTitle action={<LinkButton to="/ordres-de-travail?status=termine">{t('maintenance.seeAll')}</LinkButton>}>{t('maintenance.toCheck')}</CardTitle>
             {data.checks.length === 0 ? <p>{t('maintenance.nothingToCheck')}</p> : <ul className="space-y-4">{data.checks.map((o) => <OrderLine key={o.id} row={o} />)}</ul>}

@@ -5,6 +5,7 @@ import { Badge, Button, ErrorMessage, Field } from '@/components/ui'
 import { useOrganisation } from '@/features/admin/api'
 import { imageUrl } from '@/features/socle/billing'
 import { showDates } from '@/lib/dates'
+import { PlaceBadges } from './RoomBlock'
 import { useUpload } from './upload'
 import { ORDER_TONES, PRIORITY_TONES, REQUEST_TONES, moment, type OrderRow, type Priority, type RequestRow } from './model'
 
@@ -106,7 +107,7 @@ export function OrderLine({ row }: { row: OrderRow }) {
         <Link className="font-semibold underline" to={`/ordres-de-travail/${row.id}`}>{row.title}</Link>
         <Badge tone={ORDER_TONES[row.status]}>{t(`maintenance.orderStatuses.${row.status}`)}</Badge>
         <PriorityBadge priority={row.priority} />
-        {row.is_blocking && <Badge tone="critical">{t('maintenance.placeClosed')}</Badge>}
+        <PlaceBadges row={row} />
         {row.late && <Badge tone="critical">{t('maintenance.late')}</Badge>}
       </p>
       <p className="text-sm text-neutral-600">

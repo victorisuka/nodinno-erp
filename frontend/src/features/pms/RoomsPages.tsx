@@ -114,6 +114,10 @@ function RoomSheet({ room }: { room: Room }) {
     path: `${path}/blocks`, here: true,
     body: { reason: v.reason, start_date: v.start_date, end_date: v.end_date || null },
   }))
+  const [ending, setEnding] = useState('')
+  const extend = useOrgMutation<Room, Record<string, string>>((v) => ({
+    path: `pms/blocks/${ending}`, method: 'PUT', here: true, body: { end_date: v.end_date || null },
+  }), () => setEnding(''))
   const release = useOrgMutation<Room, string>((blockId) => ({ path: `pms/blocks/${blockId}/release`, here: true }))
   const archive = useOrgMutation<Room, void>(() => ({ path: `${path}/${room.status === 'active' ? 'archive' : 'reactivate'}`, here: true }))
   const [today] = useState(() => new Date().toISOString().slice(0, 10))
@@ -177,8 +181,14 @@ function RoomSheet({ room }: { room: Room }) {
             <li key={b.id}>
               {t('pms.fromTo', { from: b.start_date, to: b.end_date ?? '…' })} · {b.reason}
               {b.released_at && ` · ${t('pms.released')}`}
+              {b.held_by.length > 0 && ` · ${t('pms.heldBy', { names: b.held_by.join(', ') })}`}
               {!b.released_at && (!b.end_date || b.end_date > today) && canHere('room.block') && (
-                <> · <button type="button" className="underline" onClick={() => release.mutate(b.id)}>{t('pms.release')}</button></>
+                <> · <button type="button" className="underline" onClick={() => release.mutate(b.id)}>{t('pms.release')}</button> · <button type="button" className="underline" onClick={() => { extend.reset(); setEnding(ending === b.id ? '' : b.id) }}>{t('pms.changeEnd')}</button></>
+              )}
+              {ending === b.id && (
+                <Form onSubmit={extend.mutate} pending={extend.isPending} error={extend.error} submit={t('pms.saveEnd')}>
+                  <Field name="end_date" type="date" min={today} defaultValue={b.end_date ?? ''} label={t('pms.endOptional')} />
+                </Form>
               )}
             </li>
           ))}

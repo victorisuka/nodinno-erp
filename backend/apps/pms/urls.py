@@ -42,6 +42,7 @@ urlpatterns = [
         "rooms/<uuid:pk>/disconnect", views.DisconnectRoomView.as_view(), name="pms-room-disconnect"
     ),
     path("rooms/<uuid:pk>/blocks", views.BlockRoomView.as_view(), name="pms-room-block"),
+    path("blocks/<uuid:pk>", views.BlockPeriodView.as_view(), name="pms-block"),
     path("blocks/<uuid:pk>/release", views.ReleaseBlockView.as_view(), name="pms-block-release"),
     path("sources", tariffs.SourceListView.as_view(), name="pms-source-list"),
     path("sources/<uuid:pk>", tariffs.SourceDetailView.as_view(), name="pms-source"),

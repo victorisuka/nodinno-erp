@@ -161,6 +161,37 @@ class RoomBlock(TenantModel):
         return f"{self.room_id} {self.start_date}"
 
 
+class RoomHold(TenantModel):
+    """Qui retient une chambre hors service, et jusqu'à quand. La mise hors service couvre toutes
+    ses retenues ; la chambre revient à la vente avec la dernière (Maintenance, 4.6)."""
+
+    block = models.ForeignKey(RoomBlock, on_delete=models.CASCADE, related_name="holds")
+    # Vide : posée à la main. Sinon « issue:<id> », ou la clé donnée par un autre module.
+    holder = models.CharField(max_length=100, blank=True)
+    module = models.CharField(max_length=30, blank=True)
+    reason = models.CharField(max_length=200)
+    start_date = models.DateField()
+    end_date = models.DateField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organisation", "id"], name="room_hold_org_id"),
+            models.UniqueConstraint(
+                fields=["organisation", "holder"],
+                condition=~models.Q(holder=""),
+                name="room_hold_holder",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(end_date__isnull=True)
+                | models.Q(end_date__gt=models.F("start_date")),
+                name="room_hold_dates",
+            ),
+        ]
+
+    def __str__(self):
+        return self.reason
+
+
 # Tarifs (spécifications du PMS, section 4 ; lot P-L2).
 
 
@@ -763,6 +794,9 @@ class RoomIssue(TenantModel):
         RoomBlock, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     status = models.CharField(max_length=20, choices=Status, default=Status.OPEN)
+    reported_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
     # Référence d'une demande du module Maintenance, quand il est actif (décision B8).
     maintenance_reference = models.CharField(max_length=64, blank=True)
     resolved_at = models.DateTimeField(null=True, blank=True)

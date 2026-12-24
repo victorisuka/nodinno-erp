@@ -243,7 +243,8 @@ function IssueRow({ issue, canResolve }: { issue: Issue; canResolve: boolean }) 
         {new Date(issue.created_at).toLocaleString()}
         {issue.resolution && ` · ${issue.resolution}`}
       </p>
-      {issue.status === 'ouvert' && canResolve && (
+      {issue.status === 'ouvert' && issue.followed && <p className="text-sm">{t('housekeeping.followed', { number: issue.maintenance_reference })}</p>}
+      {issue.status === 'ouvert' && canResolve && !issue.followed && (
         <Button disabled={resolve.isPending} onClick={() => {
           const resolution = window.prompt(t('housekeeping.resolutionPrompt'))
           if (resolution !== null) resolve.mutate(resolution)

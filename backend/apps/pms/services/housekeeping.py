@@ -10,11 +10,12 @@ import math
 from django.db import transaction
 from django.utils import timezone
 
+from apps.core.context import current
 from apps.core.errors_identity import Refused
 from apps.core.models import Membership
-from apps.core.services import audit, domain_events, events, parameters, rights
+from apps.core.services import audit, domain_events, events, modules, parameters, rights
 
-from ..models import HousekeepingTask, Reservation, Room, RoomIssue, Stay
+from ..models import HousekeepingTask, Reservation, Room, RoomBlock, RoomHold, RoomIssue, Stay
 from . import health, rooms
 
 Task = HousekeepingTask
@@ -314,16 +315,23 @@ def report(room_id, *, description, blocking=False, may_block=False) -> RoomIssu
         )
     with transaction.atomic():
         room = Room.objects.get(pk=room_id)
-        block = None
+        issue = RoomIssue.objects.create(
+            room=room,
+            description=description,
+            blocking=blocking,
+            reported_by_id=current().user_id,
+        )
         if blocking:
-            block = rooms.block(
+            answer = rooms.hold(
                 room.pk,
+                holder=_holder(issue),
                 reason=f"Panne : {description}"[:200],
                 start_date=rooms.today(room.establishment_id),
             )
-        issue = RoomIssue.objects.create(
-            room=room, description=description, blocking=blocking, block=block
-        )
+            if answer.status != rooms.Answer.ACCEPTED:
+                raise Refused(answer.detail, code=answer.code)
+            issue.block = RoomBlock.objects.get(holds__holder=_holder(issue))
+            issue.save(update_fields=["block", "updated_at"])
         audit.record("room.issue", issue, after={"room": room.number, "blocking": blocking})
         domain_events.publish(
             "room.issue_reported",
@@ -341,19 +349,72 @@ def report(room_id, *, description, blocking=False, may_block=False) -> RoomIssu
     return issue
 
 
-def resolve(issue_id, *, resolution="", user_id=None) -> RoomIssue:
+def _holder(issue) -> str:
+    return f"issue:{issue.pk}"
+
+
+def unfollowed(establishment_id) -> list[dict]:
+    """Pannes ouvertes qu'aucun module n'a encore prises en charge."""
+    rows = RoomIssue.objects.filter(
+        room__establishment_id=establishment_id,
+        status=RoomIssue.Status.OPEN,
+        maintenance_reference="",
+    )
+    return [
+        {
+            "id": str(row.pk),
+            "room_id": str(row.room_id),
+            "description": row.description,
+            "blocking": row.blocking,
+            "reported_by": row.reported_by_id,
+        }
+        for row in rows.order_by("created_at")
+    ]
+
+
+def follow(issue_id, reference) -> None:
+    """La panne est suivie ailleurs, sous cette référence ; vide, elle se règle ici de nouveau."""
+    RoomIssue.objects.filter(pk=issue_id).update(maintenance_reference=reference)
+    events.emit("housekeeping.changed", payload={"issue_id": str(issue_id)})
+
+
+def followed(issue) -> bool:
+    """La maintenance s'en occupe ; arrêtée, elle rend la main au ménage."""
+    if not issue.maintenance_reference:
+        return False
+    state = modules.situation().state(issue.room.establishment_id, "maintenance")
+    return state == modules.State.ACTIVE
+
+
+def settled(issue_id, *, resolution, user_id) -> None:
+    """Le module qui suivait la panne l'a réglée. Rejouable."""
+    if RoomIssue.objects.filter(pk=issue_id, status=RoomIssue.Status.OPEN).exists():
+        resolve(issue_id, resolution=resolution, user_id=user_id, by_maintenance=True)
+
+
+def resolve(issue_id, *, resolution="", user_id=None, by_maintenance=False) -> RoomIssue:
     """Panne réglée ; sa mise hors service est levée et la chambre reste sale jusqu'au ménage."""
     with transaction.atomic():
         issue = RoomIssue.objects.select_for_update().get(pk=issue_id)
         if issue.status == RoomIssue.Status.RESOLVED:
             raise Refused("Ce signalement est déjà réglé.", code="DEJA_REGLE")
+        establishment_id = issue.room.establishment_id
+        if not by_maintenance and followed(issue):
+            raise Refused(
+                f"La maintenance suit cette panne ({issue.maintenance_reference}) : elle se"
+                " règle avec son ordre de travail.",
+                code="SUIVI_PAR_MAINTENANCE",
+            )
         issue.status = RoomIssue.Status.RESOLVED
         issue.resolved_at = timezone.now()
         issue.resolution = (resolution or "").strip()[:200]
         issue.save()
         block = issue.block
-        if block is not None and block.released_at is None:
-            day = rooms.today(issue.room.establishment_id)
+        if RoomHold.objects.filter(holder=_holder(issue)).exists():
+            rooms.free(issue.room_id, holder=_holder(issue), user_id=user_id)
+        elif block is not None and block.released_at is None and not block.holds.exists():
+            # Signalée avant les retenues : la mise hors service n'était que pour elle.
+            day = rooms.today(establishment_id)
             if block.end_date is None or block.end_date > day:
                 rooms.release(block.pk, user_id=user_id)
         if issue.blocking:

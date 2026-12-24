@@ -5901,6 +5901,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/maintenance/work-orders/{id}/block-room": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Demande à l'hébergement de retirer la chambre de la vente, ou change les dates (4.6). */
+        post: operations["maintenance_work_orders_block_room_create"];
+        /** @description Demande à l'hébergement de retirer la chambre de la vente, ou change les dates (4.6). */
+        delete: operations["maintenance_work_orders_block_room_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/maintenance/work-orders/{id}/cancel": {
         parameters: {
             query?: never;
@@ -6736,6 +6754,23 @@ export interface paths {
         /** @description E66 Recherche : chambres libres sur toute la période et prix par plan (5.2). */
         get: operations["pms_availability_list"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pms/blocks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Prolonge ou raccourcit une mise hors service ; les réservations sont contrôlées. */
+        put: operations["pms_blocks_update"];
         post?: never;
         delete?: never;
         options?: never;
@@ -17531,6 +17566,8 @@ export interface components {
             end_date?: string | null;
             /** Format: date-time */
             released_at?: string | null;
+            /** @description Ordres de travail qui la retiennent */
+            readonly held_by: string[];
         };
         BlockInput: {
             reason: string;
@@ -17538,6 +17575,13 @@ export interface components {
             start_date: string;
             /** Format: date */
             end_date?: string | null;
+        };
+        BlockPeriodInput: {
+            /**
+             * Format: date
+             * @description Exclue ; vide : fin inconnue
+             */
+            end_date: string | null;
         };
         Blocked: {
             message: string;
@@ -21219,6 +21263,8 @@ export interface components {
             block_id: string | null;
             status?: components["schemas"]["IssueStatusEnum"];
             maintenance_reference?: string;
+            /** @description Réglée par la maintenance, pas ici */
+            readonly followed: boolean;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -22801,6 +22847,42 @@ export interface components {
             status: components["schemas"]["MaintenanceRequestStatusEnum"];
             readonly photos: string[];
         };
+        OrderRoomBlock: {
+            status: components["schemas"]["OrderRoomBlockStatusEnum"];
+            /** Format: date */
+            start_date: string;
+            /**
+             * Format: date
+             * @description Exclue ; vide : fin inconnue
+             */
+            end_date: string | null;
+            /** @description Ce que la réception doit régler avant */
+            readonly answer: string;
+            /** Format: date-time */
+            asked_at: string;
+        };
+        OrderRoomBlockInput: {
+            /**
+             * Format: date
+             * @description Vide : aujourd'hui
+             */
+            start_date?: string | null;
+            /**
+             * Format: date
+             * @description Retour à la vente ; vide : fin inconnue
+             */
+            end_date?: string | null;
+        };
+        /**
+         * @description * `demande` - Asked
+         *     * `bloquee` - Blocked
+         *     * `conflit` - Conflict
+         *     * `occupee` - Occupied
+         *     * `echue` - Expired
+         *     * `levee` - Lifted
+         * @enum {string}
+         */
+        OrderRoomBlockStatusEnum: "demande" | "bloquee" | "conflit" | "occupee" | "echue" | "levee";
         /** @description `context["priced"]` : la personne voit les prix ; `priced` : les champs à cacher sinon. */
         OrderRow: {
             /** Format: uuid */
@@ -26576,6 +26658,23 @@ export interface components {
         RoomServiceInput: {
             request: components["schemas"]["RequestEnum"];
         };
+        /** @description Ce qu'il faut savoir avant d'entrer : jamais qui occupe la chambre (RG-ODT-08). */
+        RoomSituation: {
+            number: string;
+            /**
+             * Format: date
+             * @description Journée en cours dans l'hébergement
+             */
+            today: string;
+            occupied: boolean;
+            do_not_disturb: boolean;
+            out_of_service: boolean;
+            /**
+             * Format: date
+             * @description Retour prévu à la vente
+             */
+            back_on: string | null;
+        };
         /**
          * @description * `active` - Active
          *     * `archivee` - Archived
@@ -28913,6 +29012,8 @@ export interface components {
             orders: components["schemas"]["WorkOrderRow"][];
             /** @description Terminés, à contrôler ou à clôturer */
             checks: components["schemas"]["WorkOrderRow"][];
+            /** @description Chambres bloquées ou à bloquer */
+            rooms: components["schemas"]["WorkOrderRow"][];
             /** @description Personnes au travail en ce moment */
             working: string[];
         };
@@ -29590,6 +29691,10 @@ export interface components {
             resume_on: string | null;
             status: components["schemas"]["WorkOrderStatusEnum"];
             readonly late: boolean;
+            /** @description Vide : pas une chambre de l'hébergement */
+            readonly room: components["schemas"]["RoomSituation"] | null;
+            /** @description Blocage demandé par cet ordre */
+            readonly room_block: components["schemas"]["OrderRoomBlock"] | null;
             version: number;
             description: string;
             safety: string;
@@ -29745,6 +29850,10 @@ export interface components {
             resume_on: string | null;
             status: components["schemas"]["WorkOrderStatusEnum"];
             readonly late: boolean;
+            /** @description Vide : pas une chambre de l'hébergement */
+            readonly room: components["schemas"]["RoomSituation"] | null;
+            /** @description Blocage demandé par cet ordre */
+            readonly room_block: components["schemas"]["OrderRoomBlock"] | null;
             version: number;
         };
         /**
@@ -38823,6 +38932,59 @@ export interface operations {
             };
         };
     };
+    maintenance_work_orders_block_room_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OrderRoomBlockInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderRoomBlockInput"];
+                "multipart/form-data": components["schemas"]["OrderRoomBlockInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_block_room_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     maintenance_work_orders_cancel_create: {
         parameters: {
             query?: never;
@@ -40088,6 +40250,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Availability"][];
+                };
+            };
+        };
+    };
+    pms_blocks_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockPeriodInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["BlockPeriodInput"];
+                "multipart/form-data": components["schemas"]["BlockPeriodInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Room"];
                 };
             };
         };

@@ -92,6 +92,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0079](decisions/0079-immobilisations-budgets-consolidation.md) | Comptabilité : immobilisations, budgets, prévision, consolidation | Amortissement linéaire au mois, fiches égales aux comptes pour clôturer ; budget approuvé à deux puis figé ; prévision sans écriture ; consolidation de gestion au taux moyen, éliminations confirmées |
 | [0080](decisions/0080-maintenance-lieux-equipements-ordres.md) | Maintenance : lieux, équipements, demandes et ordres | Signaler et créer un ordre sont deux droits ; le technicien termine, le responsable contrôle et clôture ; chambres reprises de l'hébergement ; code QR vers le site ; ordre clos figé |
 | [0081](decisions/0081-technicien-hors-ligne.md) | Maintenance : téléphone du technicien, hors ligne | Tout geste s'écrit d'abord sur le téléphone, puis part une seule fois ; heure du téléphone corrigée et marquée ; un refus garde la saisie |
+| [0082](decisions/0082-blocage-chambre-et-signalements.md) | Maintenance : blocage des chambres, pannes du ménage | L'hébergement garde la liste de ceux qui retiennent une chambre ; elle revient à la vente avec le dernier. Une demande sans accord repart seule ; une panne du ménage devient une demande |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

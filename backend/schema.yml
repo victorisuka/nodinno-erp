@@ -13460,6 +13460,78 @@ paths:
               schema:
                 $ref: '#/components/schemas/WorkOrder'
           description: ''
+  /api/v1/maintenance/work-orders/{id}/block-room:
+    post:
+      operationId: maintenance_work_orders_block_room_create
+      description: Demande à l'hébergement de retirer la chambre de la vente, ou change
+        les dates (4.6).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRoomBlockInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderRoomBlockInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderRoomBlockInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkOrder'
+          description: ''
+    delete:
+      operationId: maintenance_work_orders_block_room_destroy
+      description: Demande à l'hébergement de retirer la chambre de la vente, ou change
+        les dates (4.6).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/maintenance/work-orders/{id}/cancel:
     post:
       operationId: maintenance_work_orders_cancel_create
@@ -15098,6 +15170,51 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Availability'
+          description: ''
+  /api/v1/pms/blocks/{id}:
+    put:
+      operationId: pms_blocks_update
+      description: Prolonge ou raccourcit une mise hors service ; les réservations
+        sont contrôlées.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlockPeriodInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BlockPeriodInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BlockPeriodInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
           description: ''
   /api/v1/pms/blocks/{id}/release:
     post:
@@ -39373,7 +39490,14 @@ components:
           type: string
           format: date-time
           nullable: true
+        held_by:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: Ordres de travail qui la retiennent
       required:
+      - held_by
       - id
       - reason
       - start_date
@@ -39393,6 +39517,16 @@ components:
       required:
       - reason
       - start_date
+    BlockPeriodInput:
+      type: object
+      properties:
+        end_date:
+          type: string
+          format: date
+          nullable: true
+          description: 'Exclue ; vide : fin inconnue'
+      required:
+      - end_date
     Blocked:
       type: object
       properties:
@@ -48327,6 +48461,10 @@ components:
         maintenance_reference:
           type: string
           maxLength: 64
+        followed:
+          type: boolean
+          readOnly: true
+          description: Réglée par la maintenance, pas ici
         created_at:
           type: string
           format: date-time
@@ -48342,6 +48480,7 @@ components:
       - block_id
       - created_at
       - description
+      - followed
       - id
       - room_id
       - room_number
@@ -52149,6 +52288,61 @@ components:
       - number
       - photos
       - status
+    OrderRoomBlock:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/OrderRoomBlockStatusEnum'
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+          nullable: true
+          description: 'Exclue ; vide : fin inconnue'
+        answer:
+          type: string
+          readOnly: true
+          description: Ce que la réception doit régler avant
+        asked_at:
+          type: string
+          format: date-time
+      required:
+      - answer
+      - asked_at
+      - end_date
+      - start_date
+      - status
+    OrderRoomBlockInput:
+      type: object
+      properties:
+        start_date:
+          type: string
+          format: date
+          nullable: true
+          description: 'Vide : aujourd''hui'
+        end_date:
+          type: string
+          format: date
+          nullable: true
+          description: 'Retour à la vente ; vide : fin inconnue'
+    OrderRoomBlockStatusEnum:
+      enum:
+      - demande
+      - bloquee
+      - conflit
+      - occupee
+      - echue
+      - levee
+      type: string
+      description: |-
+        * `demande` - Asked
+        * `bloquee` - Blocked
+        * `conflit` - Conflict
+        * `occupee` - Occupied
+        * `echue` - Expired
+        * `levee` - Lifted
     OrderRow:
       type: object
       description: '`context["priced"]` : la personne voit les prix ; `priced` : les
@@ -61504,6 +61698,35 @@ components:
           $ref: '#/components/schemas/RequestEnum'
       required:
       - request
+    RoomSituation:
+      type: object
+      description: 'Ce qu''il faut savoir avant d''entrer : jamais qui occupe la chambre
+        (RG-ODT-08).'
+      properties:
+        number:
+          type: string
+        today:
+          type: string
+          format: date
+          description: Journée en cours dans l'hébergement
+        occupied:
+          type: boolean
+        do_not_disturb:
+          type: boolean
+        out_of_service:
+          type: boolean
+        back_on:
+          type: string
+          format: date
+          nullable: true
+          description: Retour prévu à la vente
+      required:
+      - back_on
+      - do_not_disturb
+      - number
+      - occupied
+      - out_of_service
+      - today
     RoomStatusEnum:
       enum:
       - active
@@ -67212,6 +67435,11 @@ components:
           items:
             $ref: '#/components/schemas/WorkOrderRow'
           description: Terminés, à contrôler ou à clôturer
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkOrderRow'
+          description: Chambres bloquées ou à bloquer
         working:
           type: array
           items:
@@ -67226,6 +67454,7 @@ components:
       - new_requests
       - orders
       - requests
+      - rooms
       - to_check
       - working
     TechnicalPlanning:
@@ -68837,6 +69066,18 @@ components:
         late:
           type: boolean
           readOnly: true
+        room:
+          allOf:
+          - $ref: '#/components/schemas/RoomSituation'
+          nullable: true
+          readOnly: true
+          description: 'Vide : pas une chambre de l''hébergement'
+        room_block:
+          allOf:
+          - $ref: '#/components/schemas/OrderRoomBlock'
+          nullable: true
+          readOnly: true
+          description: Blocage demandé par cet ordre
         version:
           type: integer
         description:
@@ -68969,6 +69210,8 @@ components:
       - requests
       - resume_on
       - return_reason
+      - room
+      - room_block
       - safety
       - solution
       - started_at
@@ -69229,6 +69472,18 @@ components:
         late:
           type: boolean
           readOnly: true
+        room:
+          allOf:
+          - $ref: '#/components/schemas/RoomSituation'
+          nullable: true
+          readOnly: true
+          description: 'Vide : pas une chambre de l''hébergement'
+        room_block:
+          allOf:
+          - $ref: '#/components/schemas/OrderRoomBlock'
+          nullable: true
+          readOnly: true
+          description: Blocage demandé par cet ordre
         version:
           type: integer
       required:
@@ -69247,6 +69502,8 @@ components:
       - priority
       - provider_id
       - resume_on
+      - room
+      - room_block
       - status
       - team_id
       - title

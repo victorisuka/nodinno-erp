@@ -106,6 +106,7 @@ urlpatterns = [
             "times": work_views.WorkOrderTimeListView,
             "photos": work_views.WorkOrderPhotoView,
             "gestures": work_views.WorkOrderGestureView,
+            "block-room": work_views.WorkOrderBlockRoomView,
         }.items()
     ),
     path(

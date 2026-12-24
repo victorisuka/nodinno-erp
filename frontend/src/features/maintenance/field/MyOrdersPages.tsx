@@ -7,6 +7,7 @@ import { AdminPage } from '@/features/admin/shared'
 import { showDates } from '@/lib/dates'
 import { ORDER_TONES, duration, moment, type Order } from '../model'
 import { Finish, Pause } from '../OrderPage'
+import { PlaceBadges, RoomWarning } from '../RoomBlock'
 import { Picture, PriorityBadge } from '../shared'
 import { useFlush, useMyWork, useNow, useWhere } from './hooks'
 import { keptPhoto } from './photos'
@@ -46,6 +47,7 @@ function Card({ row }: { row: Order }) {
         <span className="flex flex-wrap items-center gap-2">
           {row.working ? <Badge tone="info">{t('maintenance.field.working')}</Badge> : <Badge tone={ORDER_TONES[row.status]}>{t(`maintenance.orderStatuses.${row.status}`)}</Badge>}
           {row.priority !== 'normale' && <PriorityBadge priority={row.priority} />}
+          <PlaceBadges row={row} />
           {row.late && <Badge tone="critical">{t('maintenance.late')}</Badge>}
           {own.some((g) => g.refused) ? <Badge tone="critical">{t('maintenance.field.refused')}</Badge> : own.length > 0 && <Badge tone="warning">{t('maintenance.field.toSend')}</Badge>}
           <span className="text-sm">{row.status === 'en_attente' && row.resume_on ? t('maintenance.resumeOn', { date: showDates(row.resume_on) }) : row.planned_on && row.status === 'planifie' && showDates(row.planned_on)}</span>
@@ -101,9 +103,10 @@ function Sheet({ order, own, other }: { order: Order; own: Gesture[]; other?: Or
         <p className="flex flex-wrap gap-2">
           <Badge tone={ORDER_TONES[order.status]}>{t(`maintenance.orderStatuses.${order.status}`)}</Badge>
           <PriorityBadge priority={order.priority} />
-          {order.is_blocking && <Badge tone="critical">{t('maintenance.placeClosed')}</Badge>}
+          <PlaceBadges row={order} />
         </p>
         <p className="text-lg"><strong>{order.location}</strong>{order.equipment && ` · ${order.equipment.name} (${order.equipment.code})`}</p>
+        {!over && <RoomWarning row={order} />}
         {order.safety && !over && <div role="note" className="rounded border border-red-200 bg-red-50 p-3"><p className="font-semibold">{t('maintenance.safety')}</p><p className="whitespace-pre-line">{order.safety}</p></div>}
         {order.return_reason && running && <p role="note" className="rounded border border-amber-300 bg-amber-50 p-3">{t('maintenance.returnedBecause', { reason: order.return_reason })}</p>}
         {order.warranty_until && !over && <p role="note" className="rounded border border-amber-300 bg-amber-50 p-3">{t('maintenance.warrantyWarning', { date: showDates(order.warranty_until) })} {order.warranty_contact}</p>}

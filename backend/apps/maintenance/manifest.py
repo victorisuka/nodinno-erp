@@ -36,10 +36,14 @@ def discard(establishment_id):
 
 
 def blockers(establishment_id):
-    """Un ordre ou une demande encore ouverts empêchent la désactivation (11.3)."""
-    from .services import orders, requests
+    """Un ordre, une demande ou une chambre bloquée empêchent la désactivation (11.3)."""
+    from .services import orders, requests, room_blocks
 
-    return [*orders.pending(establishment_id), *requests.pending(establishment_id)]
+    return [
+        *orders.pending(establishment_id),
+        *requests.pending(establishment_id),
+        *room_blocks.pending(establishment_id),
+    ]
 
 
 def _delay(key, label, default, maximum):
@@ -56,6 +60,8 @@ MANIFEST = Manifest(
         *declare(MAINTENANCE, ESTABLISHMENT, "maintenance_request", "view create"),
         # `create` crée un ordre ; signaler une panne relève de `maintenance_request.create`.
         *declare(MAINTENANCE, ESTABLISHMENT, "work_order", "view create plan execute check close"),
+        # Retire une chambre de la vente, par l'hébergement (4.6).
+        *declare(MAINTENANCE, ESTABLISHMENT, "work_order", "block_room", ("block_room",)),
         *declare(MAINTENANCE, ESTABLISHMENT, "equipment", "view edit"),
         *declare(MAINTENANCE, ESTABLISHMENT, "maintenance_config", "manage"),
     ),
@@ -109,6 +115,10 @@ MANIFEST = Manifest(
     subscriptions=(
         Subscription(
             "room.saved", "maintenance.locations", "apps.maintenance.services.locations:on_room"
+        ),
+        # Le ménage signale une panne : elle devient une demande (14.4).
+        Subscription(
+            "room.issue_reported", "maintenance.issues", "apps.maintenance.services.issues:on_issue"
         ),
     ),
     initialise=initialise,

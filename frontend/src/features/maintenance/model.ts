@@ -30,6 +30,19 @@ export const REQUEST_STATUSES: RequestRow['status'][] = ['nouvelle', 'prise_en_c
 export const REQUEST_TONES: Record<RequestRow['status'], Tone> = { nouvelle: 'warning', prise_en_charge: 'info', resolue: 'good', refusee: 'neutral' }
 export const ORDER_STATUSES: OrderStatus[] = ['a_planifier', 'planifie', 'en_cours', 'en_attente', 'termine', 'cloture', 'annule']
 export const ORDER_TONES: Record<OrderStatus, Tone> = { a_planifier: 'warning', planifie: 'info', en_cours: 'info', en_attente: 'warning', termine: 'warning', cloture: 'good', annule: 'neutral' }
+type RoomFlag = 'doNotDisturb' | 'occupied' | 'outOfService' | 'asked' | 'toBlock'
+/** Ce que l'on dit d'une chambre à côté d'un ordre. Une chambre n'est « hors service » que si l'hébergement le dit. */
+export function roomFlags(row: Pick<OrderRow, 'room' | 'room_block' | 'is_blocking'>): { name: RoomFlag; tone: Tone }[] {
+  const { room, room_block: block } = row
+  if (!room) return []
+  const found: { name: RoomFlag; tone: Tone }[] = []
+  if (room.do_not_disturb) found.push({ name: 'doNotDisturb', tone: 'critical' })
+  else if (room.occupied) found.push({ name: 'occupied', tone: 'info' })
+  if (block && ['demande', 'conflit', 'occupee'].includes(block.status)) found.push({ name: 'asked', tone: 'warning' })
+  else if (room.out_of_service) found.push({ name: 'outOfService', tone: 'critical' })
+  else if (row.is_blocking && !block) found.push({ name: 'toBlock', tone: 'warning' })
+  return found
+}
 /** L'exécutant et la date peuvent encore changer. */
 export const LIVE: OrderStatus[] = ['a_planifier', 'planifie', 'en_cours', 'en_attente']
 export const KINDS: OrderRow['kind'][] = ['correctif', 'preventif', 'amelioration', 'controle']

@@ -1,11 +1,11 @@
 """Demandes, ordres de travail, planning et tableau technique : /api/v1/maintenance/…"""
 
-from datetime import timedelta
+import datetime
 
 from django.db.models import Count, Prefetch, Q
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_field
 from rest_framework import serializers
 from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
@@ -18,12 +18,13 @@ from .models import (
     Photo,
     Priority,
     Request,
+    RoomBlock,
     Team,
     WorkOrder,
     WorkOrderTask,
     WorkTime,
 )
-from .services import common, equipment, gestures, orders, requests
+from .services import common, equipment, gestures, orders, requests, room_blocks
 from .views import (
     MaintenanceFileInput,
     MaintenancePersonSerializer,
@@ -42,6 +43,7 @@ from .views import (
 REPORT, FOLLOW = "maintenance_request.create", "maintenance_request.view"
 VIEW, CREATE, PLAN = "work_order.view", "work_order.create", "work_order.plan"
 EXECUTE, CHECK, CLOSE = "work_order.execute", "work_order.check", "work_order.close"
+BLOCK_ROOM = "work_order.block_room"
 
 
 class LinkedOrderSerializer(serializers.Serializer):
@@ -352,6 +354,28 @@ class PhotoView(RequestBase):
 # Ordres.
 
 
+class RoomSituationSerializer(serializers.Serializer):
+    """Ce qu'il faut savoir avant d'entrer : jamais qui occupe la chambre (RG-ODT-08)."""
+
+    number = serializers.CharField()
+    today = serializers.DateField(help_text="Journée en cours dans l'hébergement")
+    occupied = serializers.BooleanField()
+    do_not_disturb = serializers.BooleanField()
+    out_of_service = serializers.BooleanField()
+    back_on = serializers.DateField(allow_null=True, help_text="Retour prévu à la vente")
+
+
+class OrderRoomBlockSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=RoomBlock.Status.choices)
+    start_date = serializers.DateField()
+    end_date = serializers.DateField(allow_null=True, help_text="Exclue ; vide : fin inconnue")
+    answer = serializers.SerializerMethodField(help_text="Ce que la réception doit régler avant")
+    asked_at = serializers.DateTimeField()
+
+    def get_answer(self, row) -> str:
+        return row.answer if self.context["planner"] else ""
+
+
 class WorkOrderRowSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     number = serializers.CharField()
@@ -371,7 +395,19 @@ class WorkOrderRowSerializer(serializers.Serializer):
     resume_on = serializers.DateField(allow_null=True)
     status = serializers.ChoiceField(choices=WorkOrder.Status.choices)
     late = serializers.SerializerMethodField()
+    room = serializers.SerializerMethodField(help_text="Vide : pas une chambre de l'hébergement")
+    room_block = serializers.SerializerMethodField(help_text="Blocage demandé par cet ordre")
     version = serializers.IntegerField()
+
+    @extend_schema_field(RoomSituationSerializer(allow_null=True))
+    def get_room(self, row):
+        found = self.context["rooms"].get(row.location_id)
+        return RoomSituationSerializer(found).data if found else None
+
+    @extend_schema_field(OrderRoomBlockSerializer(allow_null=True))
+    def get_room_block(self, row):
+        found = getattr(row, "room_block", None)
+        return OrderRoomBlockSerializer(found, context=self.context).data if found else None
 
     def get_location(self, row) -> str:
         return self.context["paths"].get(row.location_id, "")
@@ -634,6 +670,10 @@ class OrderBase(MaintenanceView):
             "names": names({row.assignee_id for row in rows} | set(more)),
             "today": common.today(self.establishment_id),
             "user_id": self.request.user.pk,
+            "planner": self.manager(),
+            "rooms": room_blocks.situation(
+                self.establishment_id, {row.location for row in rows if row.location_id}
+            ),
         }
 
     def lines(self, rows):
@@ -641,7 +681,7 @@ class OrderBase(MaintenanceView):
         return WorkOrderRowSerializer(rows, many=True, context=self.context(rows)).data
 
     def loaded(self, rows):
-        return rows.select_related("equipment", "team")
+        return rows.select_related("equipment", "team", "location", "room_block")
 
     def sheets(self, rows) -> list:
         """Fiches complètes, avec leurs points, temps, photos et demandes."""
@@ -806,6 +846,30 @@ class WorkOrderCancelView(OrderAction):
         return self.done(pk, orders.cancel, RequestReasonInput)
 
 
+class OrderRoomBlockInput(serializers.Serializer):
+    start_date = serializers.DateField(
+        required=False, allow_null=True, help_text="Vide : aujourd'hui"
+    )
+    end_date = serializers.DateField(
+        required=False, allow_null=True, help_text="Retour à la vente ; vide : fin inconnue"
+    )
+
+
+@headers
+class WorkOrderBlockRoomView(OrderAction):
+    """Demande à l'hébergement de retirer la chambre de la vente, ou change les dates (4.6)."""
+
+    required = {"POST": BLOCK_ROOM, "DELETE": BLOCK_ROOM}
+
+    @extend_schema(request=OrderRoomBlockInput, responses=WorkOrderSerializer)
+    def post(self, request, pk):
+        return self.done(pk, room_blocks.ask, OrderRoomBlockInput)
+
+    @extend_schema(responses=WorkOrderSerializer)
+    def delete(self, request, pk):
+        return self.done(pk, room_blocks.withdraw)
+
+
 @headers
 class WorkOrderTaskView(OrderBase):
     required = {"PUT": EXECUTE}
@@ -884,7 +948,8 @@ class MyWorkView(OrderBase):
         rows = orders.of_place(place)
         live = Q(pk__in=orders.mine(rows, request.user.pk).filter(status__in=WorkOrder.LIVE))
         recent = Q(
-            finished_by=request.user.pk, finished_at__gte=timezone.now() - timedelta(hours=12)
+            finished_by=request.user.pk,
+            finished_at__gte=timezone.now() - datetime.timedelta(hours=12),
         )
         found = orders.ordered(rows.filter(live | recent))
         return Response({"today": common.today(place), "orders": self.sheets(found)})
@@ -950,6 +1015,7 @@ class TechnicalBoardSerializer(serializers.Serializer):
     )
     orders = WorkOrderRowSerializer(many=True, help_text="En retard, bloquants ou urgents")
     checks = WorkOrderRowSerializer(many=True, help_text="Terminés, à contrôler ou à clôturer")
+    rooms = WorkOrderRowSerializer(many=True, help_text="Chambres bloquées ou à bloquer")
     working = serializers.ListField(
         child=serializers.CharField(), help_text="Personnes au travail en ce moment"
     )
@@ -994,6 +1060,11 @@ class BoardView(OrderBase):
                 ),
                 "orders": self.lines(orders.ordered(pressing)[: self.LIMIT]),
                 "checks": self.lines(orders.ordered(done)[: self.LIMIT]),
+                "rooms": self.lines(
+                    rows.filter(
+                        room_block__status__in=(*RoomBlock.WAITING, RoomBlock.Status.BLOCKED)
+                    ).order_by("room_block__asked_at")[: self.LIMIT]
+                ),
                 "working": sorted(names(busy.values_list("user_id", flat=True)).values()),
             }
         )

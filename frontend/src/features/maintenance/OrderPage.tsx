@@ -7,6 +7,7 @@ import { AdminPage, Select } from '@/features/admin/shared'
 import { showDates } from '@/lib/dates'
 import { LIVE, ORDER_TONES, REQUEST_TONES, WAITS, addDays, dayOf, duration, moment, monday, type Order, type Planning } from './model'
 import { OrderForm } from './OrdersPages'
+import { PlaceBadges, RoomSection } from './RoomBlock'
 import { Area, FileButton, Picture, PriorityBadge } from './shared'
 
 type Act = { action: string; method?: string; body?: Record<string, unknown> }
@@ -45,7 +46,7 @@ function Sheet({ order }: { order: Order }) {
           <Badge tone={ORDER_TONES[order.status]}>{t(`maintenance.orderStatuses.${order.status}`)}</Badge>
           <PriorityBadge priority={order.priority} />
           <Badge>{t(`maintenance.kinds.${order.kind}`)}</Badge>
-          {order.is_blocking && <Badge tone="critical">{t('maintenance.placeClosed')}</Badge>}
+          <PlaceBadges row={order} />
           {order.late && <Badge tone="critical">{t('maintenance.late')}</Badge>}
         </p>
         <p><strong>{order.location}</strong>{order.equipment && <> · {canHere('equipment.view') ? <Link className="underline" to={`/equipements/${order.equipment.id}`}>{order.equipment.name}</Link> : order.equipment.name} ({order.equipment.code})</>}</p>
@@ -74,6 +75,7 @@ function Sheet({ order }: { order: Order }) {
         {order.working && <p role="status">{t('maintenance.timeRuns')}</p>}
         <ErrorMessage error={act.error} />
       </section>
+      <RoomSection order={order} />
       {panel === 'edit' && <OrderForm order={order} pending={act.isPending} error={null} submit={t('maintenance.save')} onCancel={() => setPanel('')} onSubmit={(body) => act.mutate({ action: '', method: 'PUT', body })} />}
       {panel === 'plan' && <Plan order={order} pending={act.isPending} onSubmit={(body) => act.mutate({ action: '/plan', body: { ...version, ...body } })} />}
       {panel === 'pause' && <Pause pending={act.isPending} onSubmit={(body) => act.mutate({ action: '/pause', body })} />}

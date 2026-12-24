@@ -107,6 +107,10 @@ class HousekeeperSerializer(serializers.Serializer):
 class IssueSerializer(serializers.ModelSerializer):
     room_number = serializers.CharField(source="room.number")
     block_id = serializers.UUIDField(allow_null=True)
+    followed = serializers.SerializerMethodField(help_text="Réglée par la maintenance, pas ici")
+
+    def get_followed(self, issue) -> bool:
+        return housekeeping.followed(issue)
 
     class Meta:
         model = RoomIssue
@@ -119,6 +123,7 @@ class IssueSerializer(serializers.ModelSerializer):
             "block_id",
             "status",
             "maintenance_reference",
+            "followed",
             "created_at",
             "resolved_at",
             "resolution",

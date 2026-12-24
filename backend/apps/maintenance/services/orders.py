@@ -21,7 +21,7 @@ from ..models import (
     WorkOrderTask,
     WorkTime,
 )
-from . import common, equipment, lists, requests
+from . import common, equipment, lists, requests, room_blocks
 
 SEQUENCE = "work_order"
 CHECK = "work_order.check"
@@ -170,6 +170,10 @@ def update(order_id, *, expected_version, title, tasks=None, **values) -> WorkOr
             "priority": values.get("priority", order.priority),
             "is_blocking": values.get("is_blocking", order.is_blocking),
         }
+        if order.is_blocking and not changes["is_blocking"] and room_blocks.wanted(order):
+            raise Refused(
+                "Cet ordre retient une chambre : levez d'abord son blocage.", code="BLOCAGE_ACTIF"
+            )
         common.apply(order, changes, action="work_order.edit")
         if tasks is not None:
             labels = _tasks(tasks)
@@ -607,6 +611,7 @@ def close(order_id, *, expected_version) -> WorkOrder:
             action="work_order.close",
         )
         requests.solve(order)
+        room_blocks.drop(order)
         if order.equipment is not None and order.kind == WorkOrder.Kind.CORRECTIVE:
             equipment.repaired(order.equipment)
         domain_events.publish(
@@ -632,6 +637,7 @@ def cancel(order_id, *, expected_version, reason) -> WorkOrder:
         )
         told = workers(order) - {current().user_id}
         requests.release(order)
+        room_blocks.drop(order)
         common.apply(
             order,
             {"status": Status.CANCELLED, "cancel_reason": reason[:300]},

@@ -6,13 +6,14 @@ ou un archivage qui les toucherait (RG-PAR-03, RG-PAR-05).
 """
 
 import datetime
+from dataclasses import dataclass
 
 from django.db import IntegrityError, transaction
 from django.db.models import F, Max, Q
 
 from apps.core.errors_identity import Refused
 from apps.core.models import Establishment
-from apps.core.services import audit, domain_events, events, sequences
+from apps.core.services import audit, domain_events, events, modules, sequences
 from apps.core.services.legal_entities import VersionConflict
 
 from ..models import (
@@ -20,10 +21,14 @@ from ..models import (
     CleanlinessEvent,
     Closure,
     ConnectingRoom,
+    Reservation,
     Room,
     RoomBlock,
+    RoomHold,
+    RoomIssue,
     RoomType,
     RoomTypePeriod,
+    Stay,
 )
 
 # Fonctions (chambre, début, fin) -> [motifs] : réservations ou séjours touchés.
@@ -440,7 +445,63 @@ def connected(room) -> list[Room]:
     return list(Room.objects.filter(pk__in=ids).order_by("number"))
 
 
-# Mise hors service (section 3.3).
+# Mise hors service (section 3.3 ; Maintenance, section 4.6).
+#
+# Une chambre a au plus une mise hors service à la fois, mais plusieurs peuvent la retenir : une
+# saisie à la main, une panne signalée, des ordres de travail. `RoomHold` garde chacune, avec sa
+# période ; `_settle` accorde les mises hors service à ce qui reste.
+
+
+@dataclass(frozen=True)
+class Answer:
+    """Réponse à une demande : la chambre est retirée de la vente, ou rien n'a changé."""
+
+    status: str
+    detail: str = ""
+    code: str = ""
+
+    ACCEPTED = "bloquee"
+    CONFLICT = "conflit"
+    OCCUPIED = "occupee"
+
+
+def _answer(room, start, end) -> Answer:
+    """Ce qui empêche de fermer la chambre : un client présent, ou des réservations."""
+    here = Reservation.objects.filter(room=room, status=Reservation.Status.CHECKED_IN)
+    if start > max(today(room.establishment_id), clock_day(room.establishment_id)):
+        # Aujourd'hui, un client resté après son départ prévu occupe encore la chambre ; la
+        # journée d'exploitation peut être en retard sur l'horloge.
+        here = here.filter(departure__gt=start)
+    guest = here.order_by("-departure").first()
+    if guest is not None and (end is None or guest.arrival < end):
+        return Answer(
+            Answer.OCCUPIED,
+            f"La chambre est occupée jusqu'au {guest.departure:%d/%m/%Y} : changez le client de"
+            " chambre, ou attendez son départ.",
+            "CHAMBRE_OCCUPEE",
+        )
+    conflicts = [c for check in BLOCK_CONFLICTS for c in check(room, start, end)]
+    if conflicts:
+        return Answer(
+            Answer.CONFLICT,
+            "Réaffectez d'abord : " + "; ".join(conflicts) + ".",
+            "RESERVATIONS_EN_CONFLIT",
+        )
+    return Answer(Answer.ACCEPTED)
+
+
+def _wanted(room, start, end, day) -> None:
+    if room.status != Room.Status.ACTIVE:
+        raise Refused("Cette chambre est archivée.", code="CHAMBRE_ARCHIVEE")
+    if end is not None and end <= max(start, day):
+        raise Refused("La fin est après le début, et après aujourd'hui.", code="PERIODE_INVALIDE")
+
+
+def _period(row) -> dict:
+    return {
+        "from": row.start_date.isoformat(),
+        "to": row.end_date.isoformat() if row.end_date else None,
+    }
 
 
 def block(room_id, *, reason, start_date, end_date=None) -> RoomBlock:
@@ -458,59 +519,282 @@ def block(room_id, *, reason, start_date, end_date=None) -> RoomBlock:
             raise Refused(
                 "Une mise hors service ne commence pas dans le passé.", code="DATE_PASSEE"
             )
-        conflicts = [c for check in BLOCK_CONFLICTS for c in check(room, start_date, end_date)]
-        if conflicts:
-            raise Refused(
-                "Réaffectez d'abord : " + "; ".join(conflicts) + ".", code="RESERVATIONS_EN_CONFLIT"
-            )
-        try:
-            with transaction.atomic():
-                blocked = RoomBlock.objects.create(
-                    room=room, reason=reason, start_date=start_date, end_date=end_date
-                )
-        except IntegrityError:
-            raise Refused(
-                "La chambre est déjà hors service sur une partie de cette période.",
-                code="DEJA_HORS_SERVICE",
-            ) from None
-        audit.record(
-            "room.block",
-            blocked,
-            after={
-                "room": room.number,
-                "reason": reason,
-                "from": start_date.isoformat(),
-                "to": end_date.isoformat() if end_date else None,
-            },
-        )
+        answer = _answer(room, start_date, end_date)
+        if answer.status != Answer.ACCEPTED:
+            raise Refused(answer.detail, code=answer.code)
+        blocked = _create(room, reason, start_date, end_date)
     return blocked
 
 
-def release(block_id, *, user_id) -> Room:
-    """Remise en service : la chambre revient à la vente et reste sale jusqu'au contrôle."""
-    with transaction.atomic():
-        blocked = RoomBlock.objects.select_for_update().select_related("room").get(pk=block_id)
-        if blocked.released_at:
-            raise Refused("Cette mise hors service est déjà levée.", code="DEJA_LEVE")
-        room = blocked.room
-        day = today(room.establishment_id)
-        if blocked.end_date is not None and blocked.end_date <= day:
-            raise Refused("Cette mise hors service est déjà terminée.", code="DEJA_LEVE")
-        after = {"room": room.number, "reason": blocked.reason}
-        if blocked.start_date >= day:
-            # Pas encore commencée : elle disparaît, aucune nuit n'a été retirée de la vente.
-            audit.record("room.block_cancel", blocked, after=after)
-            blocked.delete()
+def _create(room, reason, start, end) -> RoomBlock:
+    try:
+        with transaction.atomic():
+            blocked = RoomBlock.objects.create(
+                room=room, reason=reason, start_date=start, end_date=end
+            )
+    except IntegrityError:
+        raise Refused(
+            "La chambre est déjà hors service sur une partie de cette période.",
+            code="DEJA_HORS_SERVICE",
+        ) from None
+    after = {"room": room.number, "reason": reason, **_period(blocked)}
+    audit.record("room.block", blocked, after=after)
+    return blocked
+
+
+def _holds(room, day) -> list[RoomHold]:
+    """Retenues des mises hors service en cours ou à venir. Sans aucune, la mise hors service a été
+    posée à la main : elle se retient elle-même."""
+    found = []
+    for blocked in _current(room, day):
+        rows = list(blocked.holds.all())
+        if not rows:
+            issue = RoomIssue.objects.filter(block=blocked, status=RoomIssue.Status.OPEN).first()
+            rows = [
+                RoomHold.objects.create(
+                    block=blocked,
+                    holder=f"issue:{issue.pk}" if issue else "",
+                    reason=blocked.reason,
+                    start_date=blocked.start_date,
+                    end_date=blocked.end_date,
+                )
+            ]
+        for row in rows:
+            row.block = blocked
+        found += rows
+    return found
+
+
+def _current(room, day):
+    return room.blocks.filter(Q(end_date=None) | Q(end_date__gt=day)).order_by("start_date")
+
+
+def _groups(holds) -> list[list[RoomHold]]:
+    """Retenues qui se chevauchent : une seule mise hors service les couvre."""
+    groups, end = [], None
+    for hold in sorted(holds, key=lambda h: h.start_date):
+        if groups and (end is None or hold.start_date < end):
+            groups[-1].append(hold)
+            end = None if end is None or hold.end_date is None else max(end, hold.end_date)
         else:
-            blocked.end_date = day
-            blocked.released_at = datetime.datetime.now(datetime.UTC)
-            blocked.released_by_id = user_id
-            blocked.save()
-            audit.record("room.release", blocked, after={**after, "to": day.isoformat()})
-            set_cleanliness(room, Room.Cleanliness.DIRTY, reason="Remise en service")
-        for freed in ROOM_FREED:
-            freed(room.establishment_id)
-    return room
+            groups.append([hold])
+            end = hold.end_date
+    return groups
+
+
+def _settle(room, holds, day, user_id=None) -> None:
+    """Accorde les mises hors service de la chambre à ses retenues."""
+    blocks = {blocked.pk: blocked for blocked in _current(room, day)}
+    plans, kept = [], set()
+    for group in _groups(holds):
+        ends = [hold.end_date for hold in group]
+        end = None if None in ends else max(ends)
+        if end is not None and end <= day:
+            continue
+        start = max(group[0].start_date, day)
+        linked = {h.block_id for h in group} - kept
+        # Une mise hors service commencée ne se garde pas pour une retenue encore à venir.
+        known = [b for pk, b in blocks.items() if pk in linked and not b.start_date <= day < start]
+        plan = (group, known[0] if known else None, start, end)
+        plans.append(plan)
+        kept |= {known[0].pk} if known else set()
+    # D'abord ce qui se rattache et ce qui se libère : deux périodes ne se croisent jamais.
+    for group, blocked, _, _ in plans:
+        if blocked is not None:
+            for hold in group:
+                if hold.block_id != blocked.pk:
+                    RoomIssue.objects.filter(block_id=hold.block_id).update(block=blocked)
+                    hold.block = blocked
+                hold.save()
+    freed = False
+    for pk, blocked in blocks.items():
+        if pk not in kept:
+            _lift(room, blocked, day, user_id)
+            freed = True
+    for growing in (False, True):
+        for group, blocked, start, end in plans:
+            if blocked is None:
+                continue
+            shrinks = end is not None and (blocked.end_date is None or end < blocked.end_date)
+            if shrinks == growing:
+                continue
+            freed |= shrinks
+            _move(room, blocked, group, start, end, day)
+    for group, blocked, start, end in plans:
+        if blocked is None:
+            blocked = _create(room, group[0].reason, start, end)
+            for hold in group:
+                hold.block = blocked
+                hold.save()
+    events.emit("room.changed", payload={"room_id": str(room.pk)})
+    if freed:
+        for tell in ROOM_FREED:
+            tell(room.establishment_id)
+
+
+def _move(room, blocked, group, start, end, day) -> None:
+    """Change la période. Une mise hors service commencée garde son début."""
+    before = {"room": room.number, "reason": blocked.reason, **_period(blocked)}
+    if blocked.start_date > day:
+        blocked.start_date = start
+    blocked.end_date = end
+    if blocked.reason not in {hold.reason for hold in group}:
+        blocked.reason = group[0].reason
+    after = {"room": room.number, "reason": blocked.reason, **_period(blocked)}
+    if after != before:
+        blocked.save()
+        audit.record("room.block_change", blocked, before=before, after=after)
+
+
+def _lift(room, blocked, day, user_id) -> None:
+    """La chambre revient à la vente et reste sale jusqu'au contrôle."""
+    after = {"room": room.number, "reason": blocked.reason}
+    if blocked.start_date >= day:
+        # Pas encore commencée : elle disparaît, aucune nuit n'a été retirée de la vente.
+        audit.record("room.block_cancel", blocked, after=after)
+        blocked.delete()
+        return
+    blocked.holds.all().delete()
+    blocked.end_date = day
+    blocked.released_at = datetime.datetime.now(datetime.UTC)
+    blocked.released_by_id = user_id
+    blocked.save()
+    audit.record("room.release", blocked, after={**after, "to": day.isoformat()})
+    set_cleanliness(room, Room.Cleanliness.DIRTY, reason="Remise en service")
+
+
+def hold(room_id, *, holder, reason, start_date, end_date=None, module="") -> Answer:
+    """Demande, prolonge ou raccourcit une mise hors service au nom de `holder`.
+
+    Rejouable : la même demande ne retire la chambre qu'une fois. Refusée par une réservation ou
+    un client présent, elle ne change rien.
+    """
+    with transaction.atomic():
+        room = Room.objects.select_for_update().get(pk=room_id)
+        day = today(room.establishment_id)
+        holds = _holds(room, day)
+        mine = next((h for h in holds if h.holder == holder), None)
+        if mine is None:
+            # Une ancienne retenue, finie avec sa mise hors service, laisse la place.
+            RoomHold.objects.filter(holder=holder).delete()
+            mine = RoomHold(holder=holder, module=module, start_date=max(start_date, day))
+            holds.append(mine)
+        elif mine.start_date > day:
+            mine.start_date = max(start_date, day)
+        _wanted(room, mine.start_date, end_date, day)
+        answer = _answer(room, max(mine.start_date, day), end_date)
+        if answer.status != Answer.ACCEPTED:
+            return answer
+        mine.reason, mine.end_date = reason[:200], end_date
+        _settle(room, holds, day)
+    return answer
+
+
+def held(holder) -> bool:
+    return RoomHold.objects.filter(holder=holder).exists()
+
+
+def free(room_id, *, holder, user_id=None) -> None:
+    """`holder` ne retient plus la chambre ; elle revient à la vente si personne d'autre ne la
+    retient. Rejouable."""
+    with transaction.atomic():
+        room = Room.objects.select_for_update().get(pk=room_id)
+        day = today(room.establishment_id)
+        holds = _holds(room, day)
+        if any(h.holder == holder for h in holds):
+            _settle(room, [h for h in holds if h.holder != holder], day, user_id)
+        RoomHold.objects.filter(holder=holder).delete()
+
+
+def _own(block_id):
+    """Mise hors service en cours, avec ce que l'hébergement retient et ce qu'un autre module
+    retient."""
+    blocked = RoomBlock.objects.select_related("room").get(pk=block_id)
+    room = Room.objects.select_for_update().get(pk=blocked.room_id)
+    blocked.refresh_from_db()
+    if blocked.released_at:
+        raise Refused("Cette mise hors service est déjà levée.", code="DEJA_LEVE")
+    day = today(room.establishment_id)
+    if blocked.end_date is not None and blocked.end_date <= day:
+        raise Refused("Cette mise hors service est déjà terminée.", code="DEJA_LEVE")
+    holds = _holds(room, day)
+    now = modules.situation()
+    # Un module arrêté ne peut plus rendre la chambre : il ne la retient plus.
+    others = [
+        h
+        for h in holds
+        if h.block_id == blocked.pk
+        and h.module
+        and now.state(room.establishment_id, h.module) == modules.State.ACTIVE
+    ]
+    own = [h for h in holds if h.block_id == blocked.pk and h not in others]
+    return room, day, holds, own, others
+
+
+def _kept_by(others) -> Refused:
+    names = ", ".join(h.reason for h in others)
+    return Refused(
+        f"La maintenance retient cette chambre ({names}) : changez-le depuis l'ordre de travail.",
+        code="CHAMBRE_RETENUE",
+    )
+
+
+def release(block_id, *, user_id) -> Room:
+    """Remise en service. La chambre reste fermée si un autre module la retient encore."""
+    with transaction.atomic():
+        room, day, holds, own, others = _own(block_id)
+        if others and not own:
+            raise _kept_by(others)
+        left = [h for h in holds if h not in own]
+        for hold in own:
+            hold.delete()
+        _settle(room, left, day, user_id)
+    return Room.objects.get(pk=room.pk)
+
+
+def extend(block_id, *, end_date=None) -> Room:
+    """Prolonge ou raccourcit une mise hors service ; les réservations sont contrôlées à nouveau."""
+    with transaction.atomic():
+        room, day, holds, own, others = _own(block_id)
+        if not own:
+            raise _kept_by(others)
+        start = min(h.start_date for h in own)
+        _wanted(room, start, end_date, day)
+        answer = _answer(room, max(start, day), end_date)
+        if answer.status != Answer.ACCEPTED:
+            raise Refused(answer.detail, code=answer.code)
+        for hold in own:
+            hold.end_date = end_date
+        _settle(room, holds, day)
+    return Room.objects.get(pk=room.pk)
+
+
+def situation(establishment_id, room_ids) -> dict[str, dict]:
+    """Ce qu'un technicien doit savoir avant d'entrer : ni nom, ni séjour (RG-ODT-08)."""
+    day = today(establishment_id)
+    rows = Room.objects.filter(establishment_id=establishment_id, pk__in=room_ids)
+    stays = dict(
+        Stay.objects.filter(
+            reservation__room__in=rows, reservation__status=Reservation.Status.CHECKED_IN
+        ).values_list("reservation__room_id", "service_request")
+    )
+    closed = {
+        b.room_id: b
+        for b in RoomBlock.objects.filter(room__in=rows, start_date__lte=day).filter(
+            Q(end_date=None) | Q(end_date__gt=day)
+        )
+    }
+    return {
+        str(room.pk): {
+            "number": room.number,
+            "today": day,
+            "occupied": room.pk in stays,
+            "do_not_disturb": stays.get(room.pk) == Stay.Service.DO_NOT_DISTURB,
+            "out_of_service": room.pk in closed,
+            "back_on": closed[room.pk].end_date if room.pk in closed else None,
+        }
+        for room in rows
+    }
 
 
 def set_cleanliness(room, state, *, reason="") -> Room:

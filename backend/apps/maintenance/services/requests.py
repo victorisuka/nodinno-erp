@@ -97,6 +97,7 @@ def create(
     danger=False,
     source_module="",
     source_ref="",
+    requested_by=None,
 ) -> Request:
     description = common.needed(description, "Décrivez le problème.", "DESCRIPTION_OBLIGATOIRE")
     with transaction.atomic():
@@ -121,7 +122,7 @@ def create(
             priority=priority,
             is_blocking=is_blocking,
             due_at=due(establishment_id, priority, now),
-            requested_by_id=current().user_id,
+            requested_by_id=requested_by or current().user_id,
             source_module=source_module,
             source_ref=source_ref,
         )
@@ -249,6 +250,8 @@ def assign(request_id, *, expected_version, work_order_id=None, **values) -> Req
 
 
 def reject(request_id, *, expected_version, reason) -> Request:
+    from . import issues
+
     reason = common.needed(reason, "Dites pourquoi la demande est refusée.", "MOTIF_OBLIGATOIRE")
     with transaction.atomic():
         row = common.locked(Request, request_id, expected_version)
@@ -261,6 +264,7 @@ def reject(request_id, *, expected_version, reason) -> Request:
         )
         if row.equipment is not None and row.is_blocking:
             equipment.repaired(row.equipment)
+        issues.left(row)
         common.tell(
             concerned(row) - {current().user_id},
             "maintenance.request_rejected",
@@ -314,12 +318,15 @@ def reopen(request_id, *, reason, manager=False) -> Request:
 
 def solve(order) -> None:
     """L'ordre est clôturé : ses demandes sont résolues et leurs demandeurs prévenus."""
+    from . import issues
+
     for row in order.requests.filter(status=Status.TAKEN).select_for_update(of=("self",)):
         common.apply(
             row,
             {"status": Status.SOLVED, "solved_at": timezone.now()},
             action="maintenance_request.solve",
         )
+        issues.solved(row, order.solution)
         common.tell(concerned(row), "maintenance.request_resolved", **_facts(row))
         _publish("request_resolved", row)
 

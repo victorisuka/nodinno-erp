@@ -290,7 +290,7 @@ class WorkOrder(TenantModel):
     equipment = models.ForeignKey(
         Equipment, null=True, blank=True, on_delete=models.PROTECT, related_name="orders"
     )
-    # « Lieu indisponible » ; la mise hors service d'une chambre viendra du PMS.
+    # « Lieu indisponible » ; une chambre ne sort de la vente que par l'hébergement (RoomBlock).
     is_blocking = models.BooleanField(default=False)
     safety = models.TextField(blank=True)
     assignee_kind = models.CharField(max_length=20, choices=Assignee, blank=True)
@@ -572,3 +572,45 @@ class Photo(TenantModel):
 
     def __str__(self):
         return self.moment
+
+
+class RoomBlock(TenantModel):
+    """Blocage d'une chambre demandé à l'hébergement par un ordre, et sa réponse (4.6). Une ligne
+    par ordre : la même demande envoyée deux fois ne bloque qu'une fois."""
+
+    class Status(models.TextChoices):
+        ASKED = "demande"
+        BLOCKED = "bloquee"
+        CONFLICT = "conflit"
+        OCCUPIED = "occupee"
+        # La fin prévue est passée : la chambre est revenue à la vente, l'ordre est encore ouvert.
+        EXPIRED = "echue"
+        LIFTED = "levee"
+
+    # Rejouées d'elles-mêmes jusqu'à l'accord de l'hébergement.
+    WAITING = (Status.ASKED, Status.CONFLICT, Status.OCCUPIED)
+
+    order = models.OneToOneField(WorkOrder, on_delete=models.PROTECT, related_name="room_block")
+    # Identifiant de la chambre dans l'hébergement.
+    room_ref = models.CharField(max_length=100)
+    start_date = models.DateField()
+    # Exclue ; vide : fin inconnue.
+    end_date = models.DateField(null=True, blank=True)
+    status = models.CharField(max_length=20, choices=Status, default=Status.ASKED)
+    # Ce qu'il faut régler avant : numéros de réservation et dates, jamais un nom.
+    answer = models.TextField(blank=True)
+    asked_by = person(null=True)
+    asked_at = models.DateTimeField()
+    lifted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("roomblock"),
+            models.CheckConstraint(
+                condition=models.Q(end_date=None) | models.Q(end_date__gt=models.F("start_date")),
+                name="maintenance_room_block_dates",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.order_id} : {self.status}"

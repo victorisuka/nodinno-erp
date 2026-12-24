@@ -105,9 +105,15 @@ class RoomTypeEdit(serializers.Serializer):
 
 
 class BlockSerializer(serializers.ModelSerializer):
+    held_by = serializers.SerializerMethodField(help_text="Ordres de travail qui la retiennent")
+
     class Meta:
         model = RoomBlock
-        fields = ["id", "reason", "start_date", "end_date", "released_at"]
+        fields = ["id", "reason", "start_date", "end_date", "released_at", "held_by"]
+
+    @extend_schema_field(serializers.ListField(child=serializers.CharField()))
+    def get_held_by(self, blocked) -> list[str]:
+        return [hold.reason for hold in blocked.holds.all() if hold.module]
 
 
 class RoomRowSerializer(serializers.ModelSerializer):
@@ -173,7 +179,9 @@ class RoomSerializer(RoomRowSerializer):
 
     @extend_schema_field(BlockSerializer(many=True))
     def get_blocks(self, room):
-        return BlockSerializer(room.blocks.order_by("-start_date")[:20], many=True).data
+        return BlockSerializer(
+            room.blocks.prefetch_related("holds").order_by("-start_date")[:20], many=True
+        ).data
 
     @extend_schema_field(TypePeriodSerializer(many=True))
     def get_type_history(self, room):
@@ -230,6 +238,10 @@ class BlockInput(serializers.Serializer):
     reason = serializers.CharField(max_length=200)
     start_date = serializers.DateField()
     end_date = serializers.DateField(required=False, allow_null=True)
+
+
+class BlockPeriodInput(serializers.Serializer):
+    end_date = serializers.DateField(allow_null=True, help_text="Exclue ; vide : fin inconnue")
 
 
 def room_types(view):
@@ -455,6 +467,19 @@ class BlockRoomView(_RoomAction):
         room_rows(self).get(pk=pk)
         rooms.block(pk, **valid(BlockInput, request))
         return Response(self.detail(pk), status=201)
+
+
+@headers
+class BlockPeriodView(_RoomAction):
+    """Prolonge ou raccourcit une mise hors service ; les réservations sont contrôlées."""
+
+    required = {"PUT": "room.block"}
+
+    @extend_schema(request=BlockPeriodInput, responses=RoomSerializer)
+    def put(self, request, pk):
+        RoomBlock.objects.get(pk=pk, room__establishment_id=self.establishment_id)
+        room = rooms.extend(pk, **valid(BlockPeriodInput, request))
+        return Response(self.detail(room.pk))
 
 
 @headers

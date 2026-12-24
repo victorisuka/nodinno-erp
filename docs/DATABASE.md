@@ -203,6 +203,7 @@ Contraintes notables :
 | `pms_roomtypeperiod` | Type d'une chambre sur une période (historique daté) | → room, → roomtype |
 | `pms_connectingroom` | Paire de chambres communicantes (A avant B) | → room ×2 |
 | `pms_roomblock` | Mise hors service : motif, début, fin (exclue, facultative), levée | → room |
+| `pms_roomhold` | Qui retient une chambre hors service, et jusqu'à quand ; la chambre revient avec la dernière retenue | → roomblock |
 | `pms_bookingsource` | Source de réservation (direct, agence, société, plateforme) | — |
 | `pms_rateplan` | Plan tarifaire : public, remise, annulation, acompte, repas compris (`meals`), formule en anglais (`translations`), statut | → establishment, → socle_customer (société) |
 | `pms_season` / `pms_seasonperiod` | Saison et ses plages (fin incluse) | → establishment, → season |
@@ -431,6 +432,7 @@ prix et quantité restante jamais négatifs.
 | `maintenance_workordertask` | Point à vérifier ; figé avec l'ordre (déclencheur) | → workorder |
 | `maintenance_worktime` | Temps d'une personne, un seul ouvert à la fois ; `offline` : heure du téléphone ; figé avec l'ordre (déclencheur) | → workorder, → core_user |
 | `maintenance_gesture` | Geste reçu du téléphone d'un technicien : identifiant unique par personne, heure du geste et heure de réception | → workorder, → core_user |
+| `maintenance_roomblock` | Blocage d'une chambre demandé par un ordre, un par ordre : période, état, réponse de l'hébergement | → workorder, → core_user |
 | `maintenance_request` | Demande d'intervention : lieu, type, priorité, délai, état | → location, → equipment, → family, → workorder, → core_user |
 | `maintenance_requestfollower` | Personne qui a signalé le même problème | → request, → core_user |
 | `maintenance_photo` | Photo d'une demande ou d'un ordre (avant, après) ; figée avec l'ordre (déclencheur) | → request, → workorder, → core_storedfile |

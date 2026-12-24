@@ -568,7 +568,11 @@
       "maintenance.order_assigned": "L’ordre {{number}} ({{title}}, {{place}}) vous est confié.",
       "maintenance.order_done": "L’ordre {{number}} ({{title}}) est terminé : à contrôler ou à clôturer.",
       "maintenance.order_returned": "L’ordre {{number}} ({{title}}) vous est renvoyé : {{reason}}",
-      "maintenance.order_cancelled": "L’ordre {{number}} ({{title}}) est annulé."
+      "maintenance.order_cancelled": "L’ordre {{number}} ({{title}}) est annulé.",
+      "maintenance.room_conflict": "{{place}} est à bloquer pour l’ordre {{number}}. {{answer}}",
+      "maintenance.room_occupied": "{{place}} est à bloquer pour l’ordre {{number}}. {{answer}}",
+      "maintenance.room_blocked": "{{place}} est maintenant hors service pour l’ordre {{number}}.",
+      "maintenance.room_back": "{{place}} est revenue à la vente à la date prévue, mais l’ordre {{number}} est encore ouvert."
     }
   },
   "organisationStatus": {
@@ -1326,7 +1330,10 @@
     "block": "Mettre hors service",
     "start": "Début",
     "endOptional": "Fin (facultative)",
-    "confirmArchive": "Archiver la chambre {{number}} ? Elle quittera la vente mais restera dans l'historique."
+    "confirmArchive": "Archiver la chambre {{number}} ? Elle quittera la vente mais restera dans l'historique.",
+    "heldBy": "retenue par {{names}}",
+    "changeEnd": "changer la fin",
+    "saveEnd": "Enregistrer"
   },
   "tariffs": {
     "tabs": {
@@ -1665,7 +1672,8 @@
     "noIssue": "Aucun signalement.",
     "blocking": "chambre hors service",
     "resolve": "Marquer réglé",
-    "resolutionPrompt": "Ce qui a été fait (facultatif) :"
+    "resolutionPrompt": "Ce qui a été fait (facultatif) :",
+    "followed": "Suivie par la maintenance : {{number}}. Elle sera réglée avec son ordre de travail."
   },
   "closure": {
     "current": "Journée d'exploitation : {{day}}",
@@ -6609,6 +6617,40 @@
         "terminer": "Terminé",
         "photo": "Photo"
       }
-    }
+    },
+    "room": {
+      "outOfService": "Chambre hors service",
+      "occupied": "Occupée",
+      "doNotDisturb": "Ne pas déranger",
+      "asked": "Blocage demandé",
+      "toBlock": "Chambre à bloquer",
+      "title": "Chambre {{number}}",
+      "on": "En vente.",
+      "free": "Aucun client en ce moment.",
+      "occupiedNow": "Un client occupe la chambre : prévenez la réception avant d’entrer.",
+      "occupiedDnd": "Un client occupe la chambre et ne veut pas être dérangé : voyez avec la réception avant d’y aller.",
+      "outUntil": "Hors service, retour à la vente le {{date}}.",
+      "outOpen": "Hors service, sans date de retour.",
+      "states": {
+        "demande": "Blocage demandé : l’hébergement n’a pas encore répondu.",
+        "bloquee": "Cet ordre retient la chambre. Elle revient à la vente quand il est clôturé, si aucun autre ne la retient.",
+        "conflit": "Blocage demandé : la réception doit d’abord déplacer des réservations.",
+        "occupee": "Blocage demandé : un client occupe la chambre.",
+        "echue": "Le blocage est arrivé à sa fin : la chambre est revenue à la vente.",
+        "levee": "Cet ordre ne retient plus la chambre."
+      },
+      "retried": "La demande repart d’elle-même toutes les cinq minutes.",
+      "block": "Bloquer la chambre",
+      "again": "Bloquer à nouveau",
+      "change": "Changer les dates",
+      "withdraw": "Ne plus bloquer la chambre",
+      "withdrawConfirm": "La chambre ne sera plus retenue par cet ordre. Continuer ?",
+      "from": "Hors service à partir du",
+      "until": "Retour à la vente le (vide : date inconnue)",
+      "send": "Demander le blocage",
+      "saveDates": "Enregistrer les dates"
+    },
+    "blockedRooms": "Chambres bloquées ou à bloquer",
+    "noBlockedRoom": "Aucune chambre bloquée."
   }
 }

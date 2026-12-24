@@ -127,6 +127,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.maintenance.tasks.warn_late_requests",
         "schedule": 300.0,
     },
+    "maintenance-follow-room-blocks": {
+        "task": "apps.maintenance.tasks.follow_room_blocks",
+        "schedule": 300.0,
+    },
     "accounting-open-months": {
         "task": "apps.accounting.tasks.open_months",
         "schedule": 3600.0,
@@ -378,6 +382,7 @@ SPECTACULAR_SETTINGS = {
         ],
         "WorkOrderTaskStateEnum": "apps.maintenance.models.WorkOrderTask.State",
         "MaintenanceRequestStatusEnum": "apps.maintenance.models.Request.Status",
+        "OrderRoomBlockStatusEnum": "apps.maintenance.models.RoomBlock.Status",
         "SupplierStatusEnum": "apps.purchasing.models.Supplier.Status",
         "SupplierBankStatusEnum": "apps.purchasing.models.SupplierBankAccount.Status",
         "SupplierAddressKindEnum": "apps.purchasing.models.SupplierAddress.Kind",

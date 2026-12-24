@@ -1300,6 +1300,7 @@ CLIENT_ROUTES = {
         _upkeep("order"),
         {"post": {"started_at": "2026-01-01T08:00:00Z", "ended_at": "2026-01-01T09:00:00Z"}},
     ),
+    "maintenance-order-block-room": (_upkeep("order"), {"post": {}, "delete": {}}),
     "maintenance-my-work": (None, {"get": None}),
     "maintenance-order-gestures": (
         _upkeep("order"),
@@ -1835,6 +1836,7 @@ CLIENT_ROUTES = {
     "pms-room-connect": (ROOM, {"post": {"other_id": str(uuid4())}}),
     "pms-room-disconnect": (ROOM, {"post": {"other_id": str(uuid4())}}),
     "pms-room-block": (ROOM, {"post": {"reason": "x", "start_date": "2030-01-01"}}),
+    "pms-block": (ROOM_BLOCK, {"put": {"end_date": None}}),
     "pms-block-release": (ROOM_BLOCK, {"post": {}}),
     "pms-source-list": (None, {"get": None, "post": None}),
     "pms-source": (SOURCE, {"patch": {"name": "x"}}),
