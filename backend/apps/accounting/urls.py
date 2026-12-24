@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import document_views, entry_views, report_views, views
+from . import document_views, entry_views, matching_views, report_views, views
 
 urlpatterns = [
     path("ledger", views.LedgerView.as_view(), name="accounting-ledger"),
@@ -156,6 +156,27 @@ urlpatterns = [
         document_views.PostingRulePublishView.as_view(),
         name="accounting-rule-publish",
     ),
+    path("matchings", matching_views.MatchingListView.as_view(), name="accounting-matching-list"),
+    path(
+        "matchings/waiting",
+        matching_views.MatchingWaitingView.as_view(),
+        name="accounting-matching-waiting",
+    ),
+    path(
+        "matchings/open-lines",
+        matching_views.OpenLineListView.as_view(),
+        name="accounting-matching-open-lines",
+    ),
+    path(
+        "matchings/auto", matching_views.MatchingAutoView.as_view(), name="accounting-matching-auto"
+    ),
+    path(
+        "matchings/<uuid:pk>/undo",
+        matching_views.MatchingUndoView.as_view(),
+        name="accounting-matching-undo",
+    ),
+    path("opening", matching_views.OpeningView.as_view(), name="accounting-opening"),
+    path("reports/aging", matching_views.AgingView.as_view(), name="accounting-aging"),
     path("reports/balance", report_views.BalanceView.as_view(), name="accounting-balance"),
     path(
         "reports/accounts/<uuid:pk>",

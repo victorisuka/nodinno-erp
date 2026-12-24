@@ -58,6 +58,8 @@ const LOOK: Record<string, [IconName, string?]> = {
   '/reglages-achats': ['settings', 'setup'],
   '/ecritures': ['invoice'],
   '/balance': ['chart'],
+  '/balance-agee': ['calendar'],
+  '/lettrage': ['link'],
   '/tiers': ['user'],
   '/services-comptables': ['group'],
   '/comptabilite': ['briefcase'],

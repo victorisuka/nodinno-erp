@@ -1,8 +1,9 @@
 """Fichiers CSV : lecture de ceux des utilisateurs, écriture des exports des modules."""
 
 import csv
+import datetime
 import io
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 
 def rows(content: bytes) -> list[list[str]]:
@@ -27,6 +28,37 @@ def columns(header, names: dict) -> dict[str, int]:
         if rank is not None:
             found[name] = rank
     return found
+
+
+def decimal(raw: str) -> Decimal:
+    """Montant d'un tableur : « 1 234,50 », « 1.234,50 », « 1,234.50 » ; sinon ValueError.
+
+    Quand les deux séparateurs sont là, le dernier est celui des décimales.
+    """
+    text = (raw or "").replace("\u00a0", "").replace("\u202f", "").replace(" ", "")
+    if text.rfind(",") > text.rfind("."):
+        if "." in text:
+            text = text.replace(".", "")
+        text = text.replace(",", ".")
+    else:
+        text = text.replace(",", "")
+    try:
+        found = Decimal(text)
+    except InvalidOperation as error:
+        raise ValueError(raw) from error
+    if not found.is_finite():
+        raise ValueError(raw)
+    return found
+
+
+def date(raw: str) -> datetime.date:
+    raw = (raw or "").strip()
+    for pattern in ("%d/%m/%Y", "%Y-%m-%d", "%d-%m-%Y", "%d.%m.%Y"):
+        try:
+            return datetime.datetime.strptime(raw, pattern).date()
+        except ValueError:
+            continue
+    raise ValueError(raw)
 
 
 def _safe(value):

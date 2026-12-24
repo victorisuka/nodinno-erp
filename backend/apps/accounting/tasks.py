@@ -44,10 +44,11 @@ def group_documents() -> int:
 
 @shared_task
 def check_documents() -> int:
-    """Chaque nuit : rattrape les pièces manquantes et signale les anomalies anciennes."""
-    from .services import documents
+    """Chaque nuit : rattrape les pièces manquantes, signale les anomalies anciennes et lettre ce
+    qui attendait."""
+    from .services import documents, matchings
 
-    return _each_organisation(documents.check_all)
+    return _each_organisation(documents.check_all) + _each_organisation(matchings.run_all)
 
 
 @shared_task

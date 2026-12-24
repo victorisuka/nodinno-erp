@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
-import { Badge, Button, CardTitle, ErrorMessage, Field, Form } from '@/components/ui'
+import { Badge, Button, CardTitle, ErrorMessage, Field, Form, LinkButton } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
 import { PARTY_KINDS, postable, useAccounts, type Party, type PartyPage } from './model'
@@ -69,6 +69,7 @@ function Line({ row }: { row: Party }) {
         </div>
         {canHere('third_party.manage') && (
           <div className="flex gap-2">
+            <LinkButton aria-label={t('accounting.party.openLinesNamed', { name: row.name })} to={`/lettrage?account=${row.account_id}&third_party=${row.id}`}>{t('accounting.party.openLines')}</LinkButton>
             {live && <Button aria-label={t('accounting.party.editNamed', { name: row.name })} onClick={() => setEditing(!editing)}>{t('accounting.edit')}</Button>}
             <Button disabled={save.isPending} aria-label={t(live ? 'accounting.party.archiveNamed' : 'accounting.party.restoreNamed', { name: row.name })} onClick={() => save.mutate({ status: live ? 'archive' : 'actif' })}>{t(live ? 'accounting.journal.archive' : 'accounting.journal.restore')}</Button>
           </div>

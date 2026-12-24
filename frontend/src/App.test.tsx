@@ -2681,3 +2681,127 @@ test('la balance montre le brouillard à part', async () => {
   expect(screen.getByRole('link', { name: '6054' }).getAttribute('href')).toContain('/grand-livre/a1?start=2026-01-01&end=2026-03-10')
   expect(screen.queryByRole('button', { name: 'Télécharger' })).toBeNull()
 })
+
+// Lettrage, balance âgée et reprise des soldes (lot C-L4).
+
+const openLine = {
+  id: 'l1', entry_id: 'w1', reference: 'VE-2026-000001', entry_date: '2026-03-01', document_number: 'F1', label: 'Facture F1', establishment: 'Hôtel', due_on: null,
+  side: 'debit', amount: '100.00', left: '100.00', currency: '', left_original: null,
+}
+const paidLine = { ...openLine, id: 'l2', entry_id: 'w2', reference: 'CA-2026-000001', document_number: 'R1', label: 'Encaissement R1', side: 'credit', amount: '60.00', left: '60.00' }
+const party = '/lettrage?account=a1&third_party=t1'
+const openLines = {
+  currency: 'USD', tolerance: '0.00', account_number: '411', account_label: 'Clients', code: 'C1', name: 'Société X', truncated: false, lines: [openLine, paidLine],
+  proposals: [{ reason: 'reference', line_ids: ['l1', 'l2'], currency: '', gap: '40.00' }],
+}
+const matched = {
+  id: 'm1', letters: 'A', account_number: '411', third_party: 'Société X', origin: 'manuel', settled_on: '2026-03-02', gap_entry_id: null, created_at: '2026-03-02T10:00:00Z', created_by: 'Ada',
+  undone_at: null, undone_by: '', undone_reason: '', parts: [
+    { entry_id: 'w1', reference: 'VE-2026-000001', entry_date: '2026-03-01', label: 'Facture F1', amount: '60.00', whole: false },
+    { entry_id: 'w2', reference: 'CA-2026-000001', entry_date: '2026-03-02', label: 'Encaissement R1', amount: '-60.00', whole: true },
+  ],
+}
+const matchingReplies = (lines: unknown, groups: unknown[] = []) => ({
+  ...writing,
+  'GET /api/v1/accounting/matchings/open-lines?account=a1&third_party=t1 @e1': [200, lines],
+  'GET /api/v1/accounting/matchings?account=a1&third_party=t1&page=1 @e1': [200, { count: groups.length, next: null, previous: null, results: groups }],
+}) as Record<string, Reply>
+
+test('une proposition se coche, puis se lettre en partie', async () => {
+  pointOfSale(party, ['third_party.view', 'third_party.match'], {
+    ...matchingReplies(openLines), 'POST /api/v1/accounting/matchings @e1': [201, matched],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: /^Même référence : 60,00.USD \(2 lignes\)$/ }))
+  // Déséquilibré : on ne peut pas tout solder, ni passer un écart sans seuil.
+  expect(screen.queryByRole('button', { name: 'Lettrer' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Solder avec l’écart' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Lettrer en partie' }))
+  expect(await screen.findByText('Lettrage A fait.')).toBeTruthy()
+  expect(JSON.parse(String(sentTo('/matchings')[0][1]?.body))).toEqual({ line_ids: ['l1', 'l2'], mode: 'partiel' })
+})
+
+test('des lignes en devise se compensent dans cette devise, avec leur écart de change', async () => {
+  const euros = [
+    { ...openLine, amount: '200.00', left: '200.00', currency: 'EUR', left_original: '100.00' },
+    { ...paidLine, amount: '210.00', left: '210.00', currency: 'EUR', left_original: '100.00' },
+  ]
+  pointOfSale(party, ['third_party.view', 'third_party.match'], matchingReplies({ ...openLines, lines: euros, proposals: [] }))
+  for (const box of await screen.findAllByRole('checkbox')) fireEvent.click(box)
+  expect(screen.getByText(/écart de change de 10,00.USD/)).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Lettrer' })).toBeTruthy()
+})
+
+test('un petit écart ne se solde que sous le seuil, après confirmation', async () => {
+  const lines = [openLine, { ...paidLine, amount: '98.00', left: '98.00' }]
+  pointOfSale(party, ['third_party.view', 'third_party.match'], {
+    ...matchingReplies({ ...openLines, tolerance: '2.00', lines, proposals: [] }), 'POST /api/v1/accounting/matchings @e1': [201, matched],
+  })
+  for (const box of await screen.findAllByRole('checkbox')) fireEvent.click(box)
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Solder avec l’écart' }))
+  await waitFor(() => expect(sentTo('/matchings').length).toBe(1))
+  expect(confirm).toHaveBeenCalled()
+  expect(JSON.parse(String(sentTo('/matchings')[0][1]?.body)).mode).toBe('solde')
+})
+
+test('délettrer demande un motif ; sans le droit, rien ne se coche', async () => {
+  pointOfSale(party, ['third_party.view', 'third_party.unmatch'], {
+    ...matchingReplies(openLines, [matched]), 'POST /api/v1/accounting/matchings/m1/undo @e1': [200, { ...matched, undone_at: '2026-03-03T10:00:00Z' }],
+  })
+  expect(await screen.findByText(/\(en partie\)/)).toBeTruthy()
+  expect(screen.queryByRole('checkbox')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Délettrer A' }))
+  fill('Motif', 'Mauvaise facture')
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmer le délettrage' }))
+  await waitFor(() => expect(sentTo('/undo').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/undo')[0][1]?.body))).toEqual({ reason: 'Mauvaise facture' })
+})
+
+test('le lettrage automatique dit ce qui l’a empêché', async () => {
+  pointOfSale('/lettrage', ['third_party.view', 'third_party.match'], {
+    ...writing,
+    'GET /api/v1/accounting/matchings/waiting @e1': [200, { currency: 'USD', rows: [{ account_id: 'a1', number: '411', label: 'Clients', third_party_id: 't1', code: 'C1', name: 'Société X', debits: 1, credits: 1, debit: '100.00', credit: '60.00' }] }],
+    'POST /api/v1/accounting/matchings/auto @e1': [200, { matched: 2, blocked: [{ message: 'Aucune règle publiée.', count: 1 }] }],
+  })
+  expect((await screen.findByRole('link', { name: 'Société X' })).getAttribute('href')).toBe('/lettrage?account=a1&third_party=t1')
+  fireEvent.click(screen.getByRole('button', { name: 'Lettrer automatiquement' }))
+  expect(await screen.findByText('2 lettrages faits.')).toBeTruthy()
+  expect(screen.getByText('1 lettrage en attente : Aucune règle publiée.')).toBeTruthy()
+})
+
+test('la balance âgée classe les retards et mène au lettrage', async () => {
+  const amounts = { not_due: '10.00', days_30: '20.00', days_60: '0.00', days_90: '0.00', older: '5.00', unallocated: '-3.00', total: '32.00' }
+  pointOfSale('/balance-agee', ['third_party.view'], {
+    ...writing, 'GET /api/v1/accounting/reports/aging?side=clients&on=2026-03-10 @e1': [200, {
+      currency: 'USD', on: '2026-03-10', drafts: 2, totals: amounts, rows: [{ ...amounts, account_id: 'a1', third_party_id: 't1', number: '411', code: 'C1', name: 'Société X' }],
+    }],
+  })
+  expect((await screen.findByRole('link', { name: 'Société X' })).getAttribute('href')).toBe('/lettrage?account=a1&third_party=t1')
+  expect(screen.getByText('2 lignes encore en brouillard ne sont pas comptées ici.')).toBeTruthy()
+  expect(screen.getAllByText('-3,00')).toHaveLength(2)
+  expect(screen.queryByRole('button', { name: 'Télécharger (CSV)' })).toBeNull()
+})
+
+test('la reprise des soldes se contrôle avant de s’importer', async () => {
+  const report = {
+    day: '2026-01-01', currency: 'USD', accounts: 4, parties: 1, debit: '100.00', credit: '100.00', ready: false, entry_id: null,
+    controls: [{ number: '411', balance: '100.00', detail: '90.00', gap: '10.00' }], issues: [{ file: 'tiers', line: 3, number: '411', message: 'date illisible : demain' }],
+  }
+  const empty = { day: '2026-01-01', currency: 'USD', entry_id: null, reference: '', status: '', total: null }
+  const replies = pointOfSale('/comptabilite', ['account.view', 'ledger.manage'], {
+    ...writing, 'GET /api/v1/accounting/ledger @e1': [200, { ...inService, checks: [], ledger: { ...inService.ledger, activated_at: '2026-01-02T00:00:00Z' } }],
+    'GET /api/v1/accounting/opening @e1': [200, empty], 'POST /api/v1/accounting/opening @e1': [200, report],
+  })
+  fireEvent.change(await screen.findByLabelText('Balance générale (CSV)'), { target: { files: [new File(['x'], 'b.csv')] } })
+  fireEvent.click(screen.getByRole('button', { name: 'Contrôler les fichiers' }))
+  expect(await screen.findByText(/Compte 411 : solde 100,00.USD, détail des tiers 90,00.USD, écart 10,00.USD\./)).toBeTruthy()
+  expect(screen.getByText(/date illisible/)).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Importer les soldes' })).toBeNull()
+  replies['POST /api/v1/accounting/opening @e1'] = [200, { ...report, ready: true, issues: [], controls: [] }]
+  fireEvent.click(screen.getByRole('button', { name: 'Contrôler les fichiers' }))
+  const confirm = await screen.findByRole('button', { name: 'Importer les soldes' })
+  replies['GET /api/v1/accounting/opening @e1'] = [200, { ...empty, entry_id: 'w9', reference: 'AN-B1', status: 'brouillard', total: '100.00' }]
+  fireEvent.click(confirm)
+  expect((await screen.findByRole('link', { name: 'AN-B1' })).getAttribute('href')).toBe('/ecritures/w9')
+  expect((sentTo('/opening')[2][1]!.body as FormData).get('confirm')).toBe('true')
+})

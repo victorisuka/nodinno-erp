@@ -11,7 +11,7 @@ from apps.core.pagination import DefaultPagination
 
 from .entry_views import LegalAmount, unit
 from .models import Account, Entry, Ledger
-from .services import chain, ledgers, periods, reports
+from .services import chain, ledgers, matchings, periods, reports
 from .views import AccountingView, headers
 
 VIEW, EXPORT = "accounting_report.view", "accounting_report.export"
@@ -110,12 +110,20 @@ class LedgerLineSerializer(serializers.Serializer):
     debit = LegalAmount()
     credit = LegalAmount()
     balance = serializers.SerializerMethodField(help_text="Solde après la ligne")
+    letters = serializers.SerializerMethodField(help_text="Lettrages de la ligne")
 
     def get_reference(self, line) -> str:
         return chain.name(line.entry)
 
     def get_label(self, line) -> str:
         return line.label or line.entry.label
+
+    def get_letters(self, line) -> str:
+        return " ".join(
+            matchings.letters(part.matching.number)
+            for part in line.parts.all()
+            if part.matching.undone_at is None
+        )
 
     def get_balance(self, line) -> str:
         return str((self.context["opening"] + line.running).quantize(self.context["unit"]))
@@ -163,7 +171,7 @@ class AccountLedgerView(ReportsView):
             party = serializers.UUIDField().run_validation(party)
         totals, rows = reports.ledger_lines(found, account, third_party_id=party or None, **asked)
         pagination = DefaultPagination()
-        page = pagination.paginate_queryset(rows, request)
+        page = pagination.paginate_queryset(rows.prefetch_related("parts__matching"), request)
         context = {"unit": unit(found.currency), "opening": totals["opening"]}
         body = pagination.get_paginated_response(
             LedgerLineSerializer(page, many=True, context=context).data

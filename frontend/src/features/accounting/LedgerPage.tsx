@@ -5,6 +5,7 @@ import { useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage } from '@/features/admin/shared'
 import { showDates } from '@/lib/dates'
 import { ImportPanel } from './ImportPanel'
+import { OpeningPanel } from './OpeningPanel'
 import { useSituation, useYears, type Situation, type Year } from './model'
 import { Company } from './shared'
 
@@ -19,7 +20,7 @@ export function LedgerPage() {
   return (
     <AdminPage title={title} subtitle={data && <Company situation={data} />} loading={situation.isPending} error={situation.error}>
       {data && !data.ledger && <Opening situation={data} />}
-      {data?.ledger && (data.ledger.status === 'actif' ? <Active situation={data} /> : <Assistant situation={data} />)}
+      {data?.ledger && (data.ledger.status === 'actif' ? <><Active situation={data} /><OpeningPanel situation={data} /></> : <Assistant situation={data} />)}
     </AdminPage>
   )
 }

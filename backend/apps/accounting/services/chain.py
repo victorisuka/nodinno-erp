@@ -64,6 +64,8 @@ def digest(entry, lines, files) -> str:
     }
     if entry.is_late:  # Ajouté après les premières empreintes, qui restent valables.
         content["late"] = True
+    if any(line.piece_id for line in lines):
+        content["pieces"] = [_id(line.piece_id) for line in lines]
     text = json.dumps(content, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()
 

@@ -206,6 +206,7 @@ function AccountLedger({ situation }: { situation: Situation }) {
                     <th className="px-2 py-2 text-right">{t('accounting.debit')}</th>
                     <th className="px-2 py-2 text-right">{t('accounting.credit')}</th>
                     <th className="py-2 pl-2 text-right">{t('accounting.runningBalance')}</th>
+                    <th className="py-2 pl-3">{t('accounting.matching.letters')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -217,6 +218,7 @@ function AccountLedger({ situation }: { situation: Situation }) {
                       <td className="whitespace-nowrap px-2 py-2 text-right tabular-nums">{figure(l.debit, decimals)}</td>
                       <td className="whitespace-nowrap px-2 py-2 text-right tabular-nums">{figure(l.credit, decimals)}</td>
                       <td className="whitespace-nowrap py-2 pl-2 text-right tabular-nums">{figure(l.balance, decimals) || (0).toLocaleString('fr-FR', { minimumFractionDigits: decimals })}</td>
+                      <td className="py-2 pl-3">{l.letters}</td>
                     </tr>
                   ))}
                 </tbody>

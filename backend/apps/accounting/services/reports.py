@@ -13,7 +13,7 @@ from django.db.models.functions import Coalesce
 from apps.core.errors_identity import Refused
 from apps.core.services import audit, csv_files
 
-from ..models import Account, Entry, EntryLine, FiscalYear
+from ..models import Account, Entry, EntryLine, FiscalYear, Journal
 from . import chain, ledgers
 
 ZERO = Decimal(0)
@@ -60,13 +60,22 @@ def _lines(ledger, sites):
     return EntryLine.objects.filter(entry__ledger=ledger, establishment_id__in=sites)
 
 
+def _opening(start):
+    """Les à-nouveaux du premier jour sont l'ouverture, pas un mouvement (12.3)."""
+    return Q(entry__entry_date=start, entry__journal__type=Journal.Type.OPENING)
+
+
 def _before(year, start):
     """Ce qui précède la période : tout pour le bilan, l'exercice seul pour le résultat."""
     return (
         BOOKED
-        & Q(entry__entry_date__lt=start)
+        & (Q(entry__entry_date__lt=start) | _opening(start))
         & (~RESULT | Q(entry__entry_date__gte=year.starts_on))
     )
+
+
+def _during(start, end):
+    return Q(entry__entry_date__range=(start, end)) & ~_opening(start)
 
 
 def _sides(amount) -> tuple[Decimal, Decimal]:
@@ -76,11 +85,13 @@ def _sides(amount) -> tuple[Decimal, Decimal]:
 def balance(ledger, *, start, end, sites, auxiliary=False) -> dict:
     """Une ligne par compte, ou par tiers ; `prior_result` : résultat antérieur non reporté."""
     year = year_of(ledger, start, end)
-    before, during = _before(year, start), Q(entry__entry_date__range=(start, end))
+    before, during = _before(year, start), _during(start, end)
+    inside = Q(entry__entry_date__range=(start, end))
     keys = {"account_ref": F("account_id"), "number": F("account__number")}
     if auxiliary:
-        keys |= {"code": F("third_party__code"), "name": F("third_party__name")}
-        keys["party_ref"] = F("third_party_id")
+        # Une fiche fusionnée se lit avec celle qui l'a reprise (RG-TIE-06).
+        for key, field in (("code", "code"), ("name", "name"), ("party_ref", "id")):
+            keys[key] = Coalesce(f"third_party__merged_into__{field}", f"third_party__{field}")
     else:
         keys["name"] = F("account__label")
     lines = _lines(ledger, sites)
@@ -94,8 +105,8 @@ def balance(ledger, *, start, end, sites, auxiliary=False) -> dict:
             during_debit=_sum("debit", BOOKED & during),
             during_credit=_sum("credit", BOOKED & during),
             moves=Count("pk", filter=during),
-            pending_debit=_sum("debit", DRAFTS & during),
-            pending_credit=_sum("credit", DRAFTS & during),
+            pending_debit=_sum("debit", DRAFTS & inside),
+            pending_credit=_sum("credit", DRAFTS & inside),
         )
         .order_by("number", *(("code",) if auxiliary else ()))
     )
@@ -140,7 +151,11 @@ def balance(ledger, *, start, end, sites, auxiliary=False) -> dict:
 def _account_lines(ledger, account, sites, third_party_id):
     """Les lignes du compte et de ses sous-comptes."""
     lines = _lines(ledger, sites).filter(account__number__startswith=account.number)
-    return lines.filter(third_party_id=third_party_id) if third_party_id else lines
+    if not third_party_id:
+        return lines
+    return lines.filter(
+        Q(third_party_id=third_party_id) | Q(third_party__merged_into_id=third_party_id)
+    )
 
 
 ORDER = (
@@ -165,14 +180,14 @@ def ledger_lines(ledger, account, *, start, end, sites, third_party_id=None):
     """
     year = year_of(ledger, start, end)
     lines = _account_lines(ledger, account, sites, third_party_id)
-    during = Q(entry__entry_date__range=(start, end))
+    during, inside = _during(start, end), Q(entry__entry_date__range=(start, end))
     before = _before(year, start)
     totals = lines.aggregate(
         opening=_sum("debit", before) - _sum("credit", before),
         moved_debit=_sum("debit", BOOKED & during),
         moved_credit=_sum("credit", BOOKED & during),
-        draft_debit=_sum("debit", DRAFTS & during),
-        draft_credit=_sum("credit", DRAFTS & during),
+        draft_debit=_sum("debit", DRAFTS & inside),
+        draft_credit=_sum("credit", DRAFTS & inside),
     )
     totals["debit"], totals["credit"] = totals.pop("moved_debit"), totals.pop("moved_credit")
     totals["closing"] = totals["opening"] + totals["debit"] - totals["credit"]
@@ -185,6 +200,10 @@ def ledger_lines(ledger, account, *, start, end, sites, third_party_id=None):
 # Exports (13.5).
 
 
+AGING = (
+    "Compte", "Code tiers", "Tiers", "Non échu", "1 à 30 jours", "31 à 60 jours", "61 à 90 jours",
+    "Plus de 90 jours", "À rapprocher", "Total",
+)  # fmt: skip
 HEAD = {
     "journal": (
         "Journal", "Numéro", "Date", "Date de pièce", "N° de pièce", "Compte", "Intitulé",
@@ -203,6 +222,8 @@ HEAD = {
         "Compte", "Code tiers", "Tiers", "Ouverture débit", "Ouverture crédit",
         "Mouvements débit", "Mouvements crédit", "Solde débit", "Solde crédit",
     ),
+    "balance-agee-clients": AGING,
+    "balance-agee-fournisseurs": AGING,
 }  # fmt: skip
 KINDS = tuple(HEAD)
 ORIGINS = {
@@ -210,6 +231,8 @@ ORIGINS = {
     Entry.Origin.NEGATIVE: "Correction en négatif",
     Entry.Origin.EXACT: "Écriture exacte",
     Entry.Origin.REVERSAL: "Extourne",
+    Entry.Origin.AUTOMATIC: "Automatique",
+    Entry.Origin.OPENING: "Balance d'ouverture",
 }
 
 
@@ -293,6 +316,15 @@ def _balance_rows(ledger, start, end, sites, unit, auxiliary):
             yield (row["number"], *((row["code"],) if auxiliary else ()), row["label"], *amounts)
 
 
+def _aging_rows(ledger, side, on, sites, unit):
+    from . import matchings
+
+    found = matchings.aging(ledger, side, on=on, sites=sites)
+    for row in found["rows"]:
+        amounts = (row[key].quantize(unit) for key in (*matchings.BUCKETS, "unallocated", "total"))
+        yield (row["number"], row["code"], row["name"], *amounts)
+
+
 def export(ledger, kind, *, start, end, sites, decimals) -> tuple[bytes, str]:
     """Fichier CSV et son empreinte ; écritures validées seulement. Chaque export est tracé."""
     year_of(ledger, start, end)
@@ -301,6 +333,8 @@ def export(ledger, kind, *, start, end, sites, decimals) -> tuple[bytes, str]:
         rows = _journal_rows(ledger, start, end, sites, unit)
     elif kind == "grand-livre":
         rows = _ledger_rows(ledger, start, end, sites, unit)
+    elif kind.startswith("balance-agee-"):  # À la date de fin.
+        rows = _aging_rows(ledger, kind.removeprefix("balance-agee-"), end, sites, unit)
     else:
         rows = _balance_rows(ledger, start, end, sites, unit, kind == "balance-auxiliaire")
     content = csv_files.build(HEAD[kind], rows)

@@ -83,6 +83,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0070](decisions/0070-comptabilite.md) | Comptabilité : dossier, plan, journaux et périodes | Un dossier par société, plan importé du comptable et jamais inventé ; fermer dans l'ordre, rouvrir à deux ; la date de fermeture est déposée dans le CORE |
 | [0071](decisions/0071-ecritures.md) | Comptabilité : écritures, tiers et états | Rien ne s'enregistre de déséquilibré ; une autre personne valide, numéro et empreinte à la validation ; une écriture validée ne se corrige que par son négatif ; les états séparent le brouillard |
 | [0072](decisions/0072-pieces-et-regles-d-imputation.md) | Comptabilité : pièces, règles, anomalies | Les modules publient des événements complets ; une pièce par événement, une règle testée puis publiée par une autre personne ; sans règle, la pièce est en anomalie et bloque la fermeture du mois |
+| [0073](decisions/0073-lettrage-balance-agee-et-reprise.md) | Comptabilité : lettrage, balance âgée, reprise | Lettrages équilibrés faits de parts de lignes, automatiques par la pièce ; écarts de change et de règlement comptés par règle publiée, seuil à 0 par défaut ; reprise en deux fichiers contrôlés, un brouillard validé par une autre personne |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
@@ -138,5 +139,6 @@ Les décisions S1 à S9 des spécifications du Socle sont reprises telles quelle
 | Plan SYSCOHADA révisé à remettre en fichier ; nature des comptes de classe 8 et réglages proposés à l'import | 0070, comptable |
 | Comptes des pénalités, de la taxe de séjour, des bons cadeaux, des dépenses de petite caisse, des pourboires et des articles offerts | 0072, comptable |
 | Écart de prix et repas entre sociétés (avant C-L5) ; postes des états financiers et agrément éventuel du logiciel (avant C-L6) | 0070, comptable |
+| Seuil d'écart de règlement (0 par défaut : aucun) ; comptes 656 et 756 des écarts de change | 0073, comptable |
 | Montants d'auto-validation et de justificatif (0 par défaut : toujours) ; comptes de liaison 18 et comptes réservés aux automatismes | 0071, comptable |
 | Paliers et étapes d'approbation, tolérances de quantité ; écart de prix toléré à la facture et plafond du Directeur | 0059, 0068, porteur du projet |

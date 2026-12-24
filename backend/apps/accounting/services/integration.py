@@ -8,7 +8,7 @@ encaissement est un paiement du Socle, et la session de caisse n'apporte que son
 import datetime
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from apps.core.errors_identity import Refused
 from apps.socle.services import money
@@ -66,6 +66,9 @@ class Element:
     counter: Value | None = None
     counter_party: Party | None = None
     counter_account: str = ""
+    # Pièces suivies par le lettrage : celle du montant, et celle de sa contrepartie.
+    piece: UUID | None = None
+    counter_piece: UUID | None = None
 
 
 @dataclass(frozen=True)
@@ -99,6 +102,18 @@ def _party(data) -> Party:
     return Party("socle", data["customer_id"], data["customer_number"], data["customer_name"])
 
 
+def _invoice_piece(data, invoice_id, day) -> UUID:
+    """La facture suivie. Les ventes de passage se regroupent par jour : leur journée en tient
+    lieu, et tous ses tickets se lettrent ensemble."""
+    if data["walk_in"]:
+        return uuid5(UUID(data["customer_id"]), day)
+    return UUID(invoice_id)
+
+
+def _payment_piece(customer, payment_id) -> UUID | None:
+    return None if customer["walk_in"] else UUID(payment_id)
+
+
 def _end_of(day) -> datetime.datetime:
     """Taux d'une pièce datée, quand le sien ne va pas vers la monnaie légale."""
     return datetime.datetime.combine(day, datetime.time(23, 59, 59), tzinfo=datetime.UTC)
@@ -113,6 +128,12 @@ def _sales(data, sign, at) -> list[Element]:
     posted = data["charges_posted"]
     penalty = data["origin_type"] == PENALTY_ORIGIN
     names = ("penalty", "penalty_tax") if penalty else ("sale", "sale_tax")
+    # Un avoir suit sa facture d'origine.
+    piece = _invoice_piece(
+        data,
+        data.get("original_invoice_id") or data["invoice_id"],
+        data.get("original_date") or data["issue_date"],
+    )
 
     def value(amount):
         return Value(
@@ -129,9 +150,10 @@ def _sales(data, sign, at) -> list[Element]:
         taxes = [(tax["code"], Decimal(tax["amount"])) for tax in sale["taxes"]]
         if posted:
             total = Decimal(sale["total_ht"]) + sum((amount for _, amount in taxes), ZERO)
-            found.append(Element("folio_invoice", value(total), family, party=party))
+            found.append(Element("folio_invoice", value(total), family, party=party, piece=piece))
         else:
-            found.append(Element(names[0], value(sale["total_ht"]), family, party=party))
+            net = value(sale["total_ht"])
+            found.append(Element(names[0], net, family, party=party, piece=piece))
         found += [
             Element(
                 "folio_invoice_tax" if posted else names[1],
@@ -139,6 +161,7 @@ def _sales(data, sign, at) -> list[Element]:
                 family,
                 code,
                 party=party,
+                piece=piece,
             )
             for code, amount in taxes
         ]
@@ -207,6 +230,8 @@ def _allocation(data, main, kind="allocation", **more) -> Element:
         party=_party(data["payer"]),
         counter=Value(Decimal(data["invoice_amount"]), data["invoice_currency"], follows=True),
         counter_party=_party(data),
+        piece=_payment_piece(data["payer"], data["payment_id"]),
+        counter_piece=_invoice_piece(data, data["invoice_id"], data["invoice_date"]),
         **more,
     )
 
@@ -251,11 +276,11 @@ def _received(data, sign=1) -> list[Element]:
     left = Decimal(data["amount"]) - (allocated if sign > 0 else ZERO)
     kind = "gift_sale" if data["origin_type"] == GIFT_SALE else "deposit"
     found = [
-        Element(name, _payment(data, sign * amount), party=party, **_method(data))
-        for name, amount, party in (
-            (kind, left, _party(data)),
+        Element(name, _payment(data, sign * amount), party=party, piece=piece, **_method(data))
+        for name, amount, party, piece in (
+            (kind, left, _party(data), _payment_piece(data, data["payment_id"])),
             # Le pourboire est au personnel : le client n'en est pas le tiers.
-            ("tip", Decimal(data["tip"]), None),
+            ("tip", Decimal(data["tip"]), None, None),
         )
         if amount
     ]
@@ -324,7 +349,13 @@ def payment_refunded(event) -> Fact:
         data,
         label="Remboursement",
         elements=[
-            Element("deposit", _payment(data, amount), party=_party(data), **_method(data)),
+            Element(
+                "deposit",
+                _payment(data, amount),
+                party=_party(data),
+                piece=_payment_piece(data, data["payment_id"]),
+                **_method(data),
+            ),
         ],
         amount=amount,
         object_id=data["operation_id"],

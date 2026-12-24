@@ -144,6 +144,7 @@ def _books(kind):
             documents,
             entries,
             ledgers,
+            matchings,
             periods,
             rules,
             third_parties,
@@ -155,7 +156,7 @@ def _books(kind):
             plan = "numéro;intitulé;collectif\n706;Services vendus;\n521;Banque;\n401;Tiers;oui\n"
             chart_import.run(ledger.pk, plan.encode(), confirm=True)
             periods.set_first_year(ledger.pk, starts_on=date(periods.today().year, 1, 1))
-            ledgers.activate(ledger.pk, expected_version=1)
+            ledger = ledgers.activate(ledger.pk, expected_version=1)
             model = {"account": Account, "journal": Journal, "period": Period}.get(kind)
             if model:
                 return [model.objects.first().pk]
@@ -172,6 +173,26 @@ def _books(kind):
                 return [made.pk]
             place, service = tenant.establishment.pk, Department.objects.first().pk
             day = periods.today()
+            if kind == "matching":
+                party = third_parties.create(
+                    ledger.pk, kind="autre", account_id=numbers["401"], code="X", name="X"
+                )
+                line = {
+                    "account_id": numbers["401"],
+                    "establishment_id": place,
+                    "third_party_id": party.pk,
+                }
+                entry = entries.post(
+                    ledger,
+                    journal=Journal.objects.get(code="OD"),
+                    day=day,
+                    label="X",
+                    number="",
+                    rows=[{**line, "debit": 5}, {**line, "credit": 5}],
+                    book=True,
+                )
+                made = matchings.match(ledger.pk, entry.lines.values_list("pk", flat=True))
+                return [made.pk]
             if kind == "document":
                 event = domain_events.publish(
                     "charge.posted", {"establishment_id": str(place)}, producer="pms"
@@ -1070,6 +1091,13 @@ CLIENT_ROUTES = {
     ),
     "accounting-rule-test": (_books("rule"), {"post": None}),
     "accounting-rule-publish": (_books("rule"), {"post": None}),
+    "accounting-matching-list": (None, {"get": None, "post": None}),
+    "accounting-matching-open-lines": (None, {"get": None}),
+    "accounting-matching-waiting": (None, {"get": None}),
+    "accounting-matching-auto": (None, {"post": None}),
+    "accounting-matching-undo": (_books("matching"), {"post": {"reason": "x"}}),
+    "accounting-aging": (None, {"get": None}),
+    "accounting-opening": (None, {"get": None, "post": None}),
     "accounting-balance": (None, {"get": None}),
     "accounting-account-ledger": (_books("account"), {"get": None}),
     "accounting-chain": (None, {"get": None}),
@@ -1594,6 +1622,11 @@ CLIENT_ROUTES = {
     "permission-list": (None, {"get": None}),
     "permission-group-list": (None, {"get": None}),
 }
+# Filtre obligatoire en lecture : l'objet d'une autre organisation y est introuvable aussi.
+FILTERS = {
+    "accounting-matching-list": ("account", _books("account")),
+    "accounting-matching-open-lines": ("account", _books("account")),
+}
 READS = [name for name, (_, methods) in CLIENT_ROUTES.items() if "get" in methods]
 FOREIGN = [
     (name, method)
@@ -1626,6 +1659,13 @@ def url_for(name, tenant):
     if callable(attribute):
         return reverse(name, args=attribute(tenant))
     return reverse(name, args=[getattr(tenant, attribute).pk] if attribute else [])
+
+
+def filters_for(name, tenant):
+    if name not in FILTERS:
+        return {}
+    key, build = FILTERS[name]
+    return {key: str(build(tenant)[0])}
 
 
 def headers_for(tenant, organisation_id=None):
@@ -1688,12 +1728,24 @@ def test_module_routes_share_their_prefix():
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize("name", FILTERS)
+def test_foreign_filter_is_not_found(client, tenants, name):
+    alpha, beta = tenants
+    client.force_login(alpha.user)
+    _books("account")(alpha)
+    foreign = filters_for(name, beta)
+    assert client.get(url_for(name, alpha), foreign, headers=headers_for(alpha)).status_code == 404
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize("name", READS)
 def test_own_data_only(client, tenants, name):
     alpha, beta = tenants
     client.force_login(alpha.user)
     device = on_a_terminal(alpha) if name == "pos-sync-bootstrap" else {}
-    response = client.get(url_for(name, alpha), headers={**headers_for(alpha), **device})
+    response = client.get(
+        url_for(name, alpha), filters_for(name, alpha), headers={**headers_for(alpha), **device}
+    )
     assert response.status_code in (200, 204), response.content  # 204 : rien à montrer.
     body = response.content
     if body.startswith(b"PK"):  # Un classeur est un ZIP : on lit ses feuilles.

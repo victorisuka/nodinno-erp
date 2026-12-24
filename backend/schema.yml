@@ -1088,6 +1088,8 @@ paths:
           type: string
           enum:
           - balance
+          - balance-agee-clients
+          - balance-agee-fournisseurs
           - balance-auxiliaire
           - grand-livre
           - journal
@@ -1415,6 +1417,311 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LedgerSituation'
+          description: ''
+  /api/v1/accounting/matchings:
+    get:
+      operationId: accounting_matchings_retrieve
+      description: Lettrages d'un tiers, défaits compris, du plus récent au plus ancien.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: account
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: third_party
+        schema:
+          type: string
+          format: uuid
+        description: 'Absent : compte sans détail par tiers'
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchingPage'
+          description: ''
+    post:
+      operationId: accounting_matchings_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatchingInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MatchingInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MatchingInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Matching'
+          description: ''
+  /api/v1/accounting/matchings/{id}/undo:
+    post:
+      operationId: accounting_matchings_undo_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatchingUndo'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MatchingUndo'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MatchingUndo'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Matching'
+          description: ''
+  /api/v1/accounting/matchings/auto:
+    post:
+      operationId: accounting_matchings_auto
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchingReport'
+          description: ''
+  /api/v1/accounting/matchings/open-lines:
+    get:
+      operationId: accounting_matchings_open_lines_retrieve
+      description: Lignes ouvertes d'un compte et d'un tiers, et groupes proposés.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: account
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: third_party
+        schema:
+          type: string
+          format: uuid
+        description: 'Absent : compte sans détail par tiers'
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenLines'
+          description: ''
+  /api/v1/accounting/matchings/waiting:
+    get:
+      operationId: accounting_matchings_waiting_retrieve
+      description: Comptes et tiers qui ont des lignes ouvertes au débit et au crédit.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaitingList'
+          description: ''
+  /api/v1/accounting/opening:
+    get:
+      operationId: accounting_opening_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpeningSituation'
+          description: ''
+    post:
+      operationId: accounting_opening_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OpeningInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpeningReport'
           description: ''
   /api/v1/accounting/periods/{id}/checks:
     get:
@@ -2135,6 +2442,63 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LedgerPage'
+          description: ''
+  /api/v1/accounting/reports/aging:
+    get:
+      operationId: accounting_reports_aging_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: establishment
+        schema:
+          type: string
+          format: uuid
+        description: Un seul établissement ; sinon toute la société
+      - in: query
+        name: 'on'
+        schema:
+          type: string
+          format: date
+        description: Aujourd'hui par défaut
+      - in: query
+        name: side
+        schema:
+          enum:
+          - clients
+          - fournisseurs
+          type: string
+          default: clients
+          minLength: 1
+        description: |-
+          * `clients` - clients
+          * `fournisseurs` - fournisseurs
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Aging'
           description: ''
   /api/v1/accounting/reports/balance:
     get:
@@ -27717,6 +28081,134 @@ components:
           pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
       required:
       - percent
+    Aging:
+      type: object
+      properties:
+        currency:
+          type: string
+        'on':
+          type: string
+          format: date
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgingRow'
+        totals:
+          $ref: '#/components/schemas/AgingAmounts'
+        drafts:
+          type: integer
+          description: Lignes encore en brouillard, pas comptées
+      required:
+      - currency
+      - drafts
+      - 'on'
+      - rows
+      - totals
+    AgingAmounts:
+      type: object
+      properties:
+        not_due:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        days_30:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Échu de 1 à 30 jours
+        days_60:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Échu de 31 à 60 jours
+        days_90:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Échu de 61 à 90 jours
+        older:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Échu depuis plus de 90 jours
+        unallocated:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Règlements et avoirs à rapprocher, en négatif
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+      required:
+      - days_30
+      - days_60
+      - days_90
+      - not_due
+      - older
+      - total
+      - unallocated
+    AgingRow:
+      type: object
+      properties:
+        not_due:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        days_30:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Échu de 1 à 30 jours
+        days_60:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Échu de 31 à 60 jours
+        days_90:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Échu de 61 à 90 jours
+        older:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Échu depuis plus de 90 jours
+        unallocated:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Règlements et avoirs à rapprocher, en négatif
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        account_id:
+          type: string
+          format: uuid
+        third_party_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        code:
+          type: string
+        name:
+          type: string
+      required:
+      - account_id
+      - code
+      - days_30
+      - days_60
+      - days_90
+      - name
+      - not_due
+      - number
+      - older
+      - third_party_id
+      - total
+      - unallocated
     AllergensEnum:
       enum:
       - gluten
@@ -29363,6 +29855,16 @@ components:
       required:
       - reason
       - start_date
+    Blocked:
+      type: object
+      properties:
+        message:
+          type: string
+        count:
+          type: integer
+      required:
+      - count
+      - message
     Blockers:
       type: object
       properties:
@@ -32868,6 +33370,7 @@ components:
       - exacte
       - extourne
       - automatique
+      - ouverture
       type: string
       description: |-
         * `manuelle` - Manual
@@ -32875,6 +33378,7 @@ components:
         * `exacte` - Exact
         * `extourne` - Reversal
         * `automatique` - Automatic
+        * `ouverture` - Opening
     EntryPage:
       type: object
       properties:
@@ -35077,6 +35581,10 @@ components:
           type: string
           readOnly: true
           description: Solde après la ligne
+        letters:
+          type: string
+          readOnly: true
+          description: Lettrages de la ligne
       required:
       - account_number
       - balance
@@ -35087,6 +35595,7 @@ components:
       - entry_id
       - establishment
       - label
+      - letters
       - reference
     LedgerPage:
       type: object
@@ -35647,6 +36156,195 @@ components:
       required:
       - id
       - supplier
+    MatchedPart:
+      type: object
+      properties:
+        entry_id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+          readOnly: true
+        entry_date:
+          type: string
+          format: date
+        label:
+          type: string
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Positif au débit, négatif au crédit
+        whole:
+          type: boolean
+          readOnly: true
+          description: La ligne entière est dans ce groupe
+      required:
+      - amount
+      - entry_date
+      - entry_id
+      - label
+      - reference
+      - whole
+    Matching:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        letters:
+          type: string
+          readOnly: true
+        account_number:
+          type: string
+        third_party:
+          type: string
+          default: ''
+        origin:
+          $ref: '#/components/schemas/MatchingOriginEnum'
+        settled_on:
+          type: string
+          format: date
+        gap_entry_id:
+          type: string
+          format: uuid
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        created_by:
+          type: string
+          readOnly: true
+        undone_at:
+          type: string
+          format: date-time
+          nullable: true
+        undone_by:
+          type: string
+          readOnly: true
+        undone_reason:
+          type: string
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchedPart'
+      required:
+      - account_number
+      - created_at
+      - created_by
+      - gap_entry_id
+      - id
+      - letters
+      - origin
+      - parts
+      - settled_on
+      - undone_at
+      - undone_by
+      - undone_reason
+    MatchingInput:
+      type: object
+      properties:
+        line_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/MatchingInputModeEnum'
+          default: exact
+          description: |-
+            partiel : le reste demeure dû ; solde : l'écart passe en écriture
+
+            * `exact` - exact
+            * `partiel` - partiel
+            * `solde` - solde
+      required:
+      - line_ids
+    MatchingInputModeEnum:
+      enum:
+      - exact
+      - partiel
+      - solde
+      type: string
+      description: |-
+        * `exact` - exact
+        * `partiel` - partiel
+        * `solde` - solde
+    MatchingOriginEnum:
+      enum:
+      - automatique
+      - correction
+      - manuel
+      type: string
+      description: |-
+        * `automatique` - Automatic
+        * `correction` - Correction
+        * `manuel` - Manual
+    MatchingPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Matching'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    MatchingProposal:
+      type: object
+      properties:
+        reason:
+          type: string
+          description: reference, montant ou somme
+        line_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        currency:
+          type: string
+        gap:
+          type: string
+          readOnly: true
+          description: 'Reste après lettrage ; zéro : tout se solde'
+      required:
+      - currency
+      - gap
+      - line_ids
+      - reason
+    MatchingReport:
+      type: object
+      properties:
+        matched:
+          type: integer
+        blocked:
+          type: array
+          items:
+            $ref: '#/components/schemas/Blocked'
+      required:
+      - blocked
+      - matched
+    MatchingUndo:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
     Me:
       type: object
       properties:
@@ -36542,6 +37240,66 @@ components:
       - id
       - name
       - rate
+    OpenEntryLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entry_id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+          readOnly: true
+        entry_date:
+          type: string
+          format: date
+        document_number:
+          type: string
+        label:
+          type: string
+          readOnly: true
+        establishment:
+          type: string
+        due_on:
+          type: string
+          format: date
+          nullable: true
+        side:
+          type: string
+          readOnly: true
+          description: debit ou credit
+        amount:
+          type: string
+          readOnly: true
+          description: Montant de la ligne, monnaie légale
+        left:
+          type: string
+          readOnly: true
+          description: Reste à lettrer, monnaie légale
+        currency:
+          type: string
+          description: 'Devise d''origine ; vide : monnaie légale'
+        left_original:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Reste à lettrer dans la devise d'origine
+      required:
+      - amount
+      - currency
+      - document_number
+      - due_on
+      - entry_date
+      - entry_id
+      - establishment
+      - id
+      - label
+      - left
+      - left_original
+      - reference
+      - side
     OpenFolioInput:
       type: object
       properties:
@@ -36589,6 +37347,45 @@ components:
       - supplier
       - unit
       - value
+    OpenLines:
+      type: object
+      properties:
+        currency:
+          type: string
+        tolerance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Plus grand écart de règlement accepté
+        account_number:
+          type: string
+        account_label:
+          type: string
+        code:
+          type: string
+        name:
+          type: string
+        truncated:
+          type: boolean
+          description: Seules les plus anciennes lignes sont rendues
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpenEntryLine'
+        proposals:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchingProposal'
+      required:
+      - account_label
+      - account_number
+      - code
+      - currency
+      - lines
+      - name
+      - proposals
+      - tolerance
+      - truncated
     OpenOrder:
       type: object
       properties:
@@ -36644,6 +37441,145 @@ components:
       - server_name
       - table_id
       - unsent
+    OpeningControl:
+      type: object
+      properties:
+        number:
+          type: string
+        balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        detail:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        gap:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+      required:
+      - balance
+      - detail
+      - gap
+      - number
+    OpeningInput:
+      type: object
+      properties:
+        balance:
+          type: string
+          format: uri
+          description: 'Balance générale : compte, débit, crédit…'
+        parties:
+          type: string
+          format: uri
+          nullable: true
+          description: 'Détail des comptes collectifs : compte, code tiers, débit…'
+        establishment_id:
+          type: string
+          format: uuid
+          description: Pour les lignes qui n'en nomment pas
+        department_id:
+          type: string
+          format: uuid
+          description: Service des charges et produits qui n'en nomment pas
+        confirm:
+          type: boolean
+          default: false
+      required:
+      - balance
+      - establishment_id
+    OpeningIssue:
+      type: object
+      properties:
+        file:
+          type: string
+          description: balance ou tiers
+        line:
+          type: integer
+        number:
+          type: string
+        message:
+          type: string
+      required:
+      - file
+      - line
+      - message
+      - number
+    OpeningReport:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        currency:
+          type: string
+        accounts:
+          type: integer
+        parties:
+          type: integer
+        debit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        credit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        controls:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpeningControl'
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpeningIssue'
+        ready:
+          type: boolean
+        entry_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - accounts
+      - controls
+      - credit
+      - currency
+      - day
+      - debit
+      - entry_id
+      - issues
+      - parties
+      - ready
+    OpeningSituation:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+          description: 'Premier jour tenu ici : la date de l''écriture'
+        currency:
+          type: string
+        entry_id:
+          type: string
+          format: uuid
+          nullable: true
+        reference:
+          type: string
+        status:
+          type: string
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          nullable: true
+      required:
+      - currency
+      - day
+      - entry_id
+      - reference
+      - status
+      - total
     Operation:
       type: object
       properties:
@@ -51348,6 +52284,47 @@ components:
           type: integer
       required:
       - version
+    Waiting:
+      type: object
+      properties:
+        account_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        label:
+          type: string
+        third_party_id:
+          type: string
+          format: uuid
+          nullable: true
+        code:
+          type: string
+        name:
+          type: string
+        debits:
+          type: integer
+        credits:
+          type: integer
+        debit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        credit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+      required:
+      - account_id
+      - code
+      - credit
+      - credits
+      - debit
+      - debits
+      - label
+      - name
+      - number
+      - third_party_id
     WaitingApproval:
       type: object
       properties:
@@ -51373,6 +52350,18 @@ components:
       - number
       - role
       - title
+    WaitingList:
+      type: object
+      properties:
+        currency:
+          type: string
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/Waiting'
+      required:
+      - currency
+      - rows
     Waitlist:
       type: object
       properties:

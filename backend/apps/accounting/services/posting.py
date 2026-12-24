@@ -35,6 +35,7 @@ class Row:
     party: object
     currency: str
     rate: Decimal | None
+    piece: object = None  # Facture ou encaissement suivi, sur un compte lettrable (8.2).
     original: Decimal = ZERO
     legal: Decimal = ZERO
     from_method: bool = False
@@ -119,10 +120,10 @@ class Rules:
                 code="COMPTE_ABSENT",
             )
         version = self.find("treasury", day, establishment_id, method=method)
-        return _account(version.lines.all()[0]), str(version.pk)
+        return account_of(version.lines.all()[0]), str(version.pk)
 
 
-def _account(line) -> Account:
+def account_of(line) -> Account:
     if line.account is None:
         raise Refused("Une ligne de la règle n'a pas de compte.", code="REGLE_INCOMPLETE")
     return line.account
@@ -160,10 +161,13 @@ def compute(rules: Rules, elements: list[Element], *, establishment_id, day) -> 
                 account, more = rules.method_account(number, element.method, day, establishment_id)
                 used(more)
             else:
-                account = _account(line)
+                account = account_of(line)
             party = None
             if account.is_control and line.third_party is None:
                 party = element.counter_party if counter else element.party
+            piece = element.counter_piece if counter else element.piece
+            if not account.is_matchable:
+                piece = None
             rate = value.rate(legal_currency)
             department = line.department if account.number[0] in "67" else None
             key = (
@@ -174,6 +178,7 @@ def compute(rules: Rules, elements: list[Element], *, establishment_id, day) -> 
                 party,
                 value.currency,
                 rate,
+                piece,
             )
             row = rows.get(key)
             if row is None:
@@ -185,6 +190,7 @@ def compute(rules: Rules, elements: list[Element], *, establishment_id, day) -> 
                     party=party,
                     currency=value.currency,
                     rate=rate,
+                    piece=piece,
                 )
             row.original += value.amount
             row.from_method = row.from_method or from_method
@@ -221,7 +227,7 @@ def _round(rules, rows, establishment_id, day, conversions, exchanged, used) -> 
     rows.append(
         Row(
             side=Side.CREDIT if gap > 0 else Side.DEBIT,
-            account=_account(line),
+            account=account_of(line),
             department=line.department,
             third_party=line.third_party,
             party=None,
@@ -247,6 +253,7 @@ def contents(ledger, rows, *, establishment_id, day, due_on=None) -> list[dict]:
             "department_id": row.department and row.department.pk,
             row.side: row.legal,
             "due_on": due_on if third_party else None,
+            "piece_id": row.piece,
         }
         if row.currency != ledger.currency:
             item |= {

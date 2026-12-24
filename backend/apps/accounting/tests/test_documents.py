@@ -684,6 +684,9 @@ def test_proposals_leave_open_what_the_schemas_do_not_settle(bare):
         "Bon cadeau vendu",
         "Compte d'un moyen de paiement (bon_cadeau)",
         "Dépense de petite caisse",
+        # 656 et 756 : à confirmer, donc absents de ce plan.
+        "Écart de change au règlement, gain",
+        "Écart de change au règlement, perte",
         "Pénalité d'annulation, hors taxe",
         "Taxe d'une charge de folio (SEJOUR)",
         "Taxe d'une pénalité d'annulation (SEJOUR)",

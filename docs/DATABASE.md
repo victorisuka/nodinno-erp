@@ -363,10 +363,12 @@ prix et quantité restante jamais négatifs.
 | `accounting_fiscalyear` | Exercice : dates sans chevauchement (contrainte d'exclusion), premier mois tenu | → ledger |
 | `accounting_period` | Mois ou inventaire : état, fermeture et motifs, réouverture à deux personnes (contrainte) ; scellée une fois clôturée (déclencheur) | → fiscalyear, → core_user |
 | `accounting_department` | Service de la société, exigé en classes 6 et 7 | → ledger |
-| `accounting_thirdparty` | Tiers d'un compte collectif : code unique par compte | → ledger, → account |
+| `accounting_thirdparty` | Tiers d'un compte collectif : code unique par compte ; fusionné, il désigne son successeur | → ledger, → account, → thirdparty |
 | `accounting_entry` | Écriture : numéro continu par journal et exercice, état, origine, empreinte ; immuable une fois validée, jamais dans une période non ouverte (déclencheurs) | → ledger, → journal, → fiscalyear, → period, → entry (source), → core_user |
-| `accounting_entryline` | Ligne : débit ou crédit, devise d'origine ; équilibre au total et par établissement vérifié en fin de transaction (déclencheur différé) | → entry, → account, → thirdparty, → department, → core_establishment |
+| `accounting_entryline` | Ligne : débit ou crédit, devise d'origine, pièce suivie ; équilibre au total et par établissement vérifié en fin de transaction (déclencheur différé) | → entry, → account, → thirdparty, → department, → core_establishment |
 | `accounting_entryfile` | Justificatif, figé avec l'écriture | → entry, → core_storedfile |
+| `accounting_matching` | Lettrage : numéro par compte, origine, date de règlement ; figé, sauf pour le défaire avec un motif (déclencheur) | → ledger, → account, → thirdparty, → entry (écart), → core_user |
+| `accounting_matchingline` | Part d'une ligne, positive au débit ; total nul vérifié en fin de transaction (déclencheur différé) | → matching, → entryline |
 | `accounting_postingrule` | Règle d'imputation : cas et conditions, uniques par dossier | → ledger, → core_establishment |
 | `accounting_ruleversion` | Version : état, dates sans chevauchement (contrainte d'exclusion) ; figée une fois publiée (déclencheur) | → postingrule, → core_user |
 | `accounting_ruleline` | Ligne : sens, compte fixe ou du moyen de paiement, service ; figée avec sa version | → ruleversion, → account, → department, → thirdparty |

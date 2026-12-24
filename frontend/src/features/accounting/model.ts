@@ -68,4 +68,14 @@ export const DOCUMENT_STATUSES = ['en_anomalie', 'en_attente', 'comptabilisee', 
 export const DOCUMENT_TONES: Record<string, Tone> = { en_anomalie: 'critical', en_attente: 'info', comptabilisee: 'good', ecartee: 'neutral' }
 export const RULE_TONES: Record<string, Tone> = { brouillon: 'warning', testee: 'info', publiee: 'good', remplacee: 'neutral' }
 
+// Lettrage, balance âgée et reprise des soldes (lot C-L4).
+export type OpenLines = Schemas['OpenLines']
+export type Waiting = Schemas['WaitingList']
+export type Matching = Schemas['Matching']
+export type MatchingPage = Schemas['MatchingPage']
+export type MatchingReport = Schemas['MatchingReport']
+export type Aging = Schemas['Aging']
+export type OpeningSituation = Schemas['OpeningSituation']
+export type OpeningReport = Schemas['OpeningReport']
+
 export const isDraftRule = (version: { status: string }) => version.status === 'brouillon' || version.status === 'testee'

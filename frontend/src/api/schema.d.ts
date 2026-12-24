@@ -637,6 +637,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/accounting/matchings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Lettrages d'un tiers, défaits compris, du plus récent au plus ancien. */
+        get: operations["accounting_matchings_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_matchings_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/matchings/{id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_matchings_undo_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/matchings/auto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_matchings_auto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/matchings/open-lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Lignes ouvertes d'un compte et d'un tiers, et groupes proposés. */
+        get: operations["accounting_matchings_open_lines_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/matchings/waiting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Comptes et tiers qui ont des lignes ouvertes au débit et au crédit. */
+        get: operations["accounting_matchings_waiting_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/opening": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_opening_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_opening_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounting/periods/{id}/checks": {
         parameters: {
             query?: never;
@@ -982,6 +1126,31 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         get: operations["accounting_reports_accounts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/reports/aging": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_reports_aging_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -12730,6 +12899,84 @@ export interface components {
             /** Format: decimal */
             percent: string;
         };
+        Aging: {
+            currency: string;
+            /** Format: date */
+            on: string;
+            rows: components["schemas"]["AgingRow"][];
+            totals: components["schemas"]["AgingAmounts"];
+            /** @description Lignes encore en brouillard, pas comptées */
+            drafts: number;
+        };
+        AgingAmounts: {
+            /** Format: decimal */
+            not_due: string;
+            /**
+             * Format: decimal
+             * @description Échu de 1 à 30 jours
+             */
+            days_30: string;
+            /**
+             * Format: decimal
+             * @description Échu de 31 à 60 jours
+             */
+            days_60: string;
+            /**
+             * Format: decimal
+             * @description Échu de 61 à 90 jours
+             */
+            days_90: string;
+            /**
+             * Format: decimal
+             * @description Échu depuis plus de 90 jours
+             */
+            older: string;
+            /**
+             * Format: decimal
+             * @description Règlements et avoirs à rapprocher, en négatif
+             */
+            unallocated: string;
+            /** Format: decimal */
+            total: string;
+        };
+        AgingRow: {
+            /** Format: decimal */
+            not_due: string;
+            /**
+             * Format: decimal
+             * @description Échu de 1 à 30 jours
+             */
+            days_30: string;
+            /**
+             * Format: decimal
+             * @description Échu de 31 à 60 jours
+             */
+            days_60: string;
+            /**
+             * Format: decimal
+             * @description Échu de 61 à 90 jours
+             */
+            days_90: string;
+            /**
+             * Format: decimal
+             * @description Échu depuis plus de 90 jours
+             */
+            older: string;
+            /**
+             * Format: decimal
+             * @description Règlements et avoirs à rapprocher, en négatif
+             */
+            unallocated: string;
+            /** Format: decimal */
+            total: string;
+            /** Format: uuid */
+            account_id: string;
+            /** Format: uuid */
+            third_party_id: string;
+            number: string;
+            code: string;
+            name: string;
+        };
         /**
          * @description * `gluten` - gluten
          *     * `crustaces` - crustaces
@@ -13401,6 +13648,10 @@ export interface components {
             start_date: string;
             /** Format: date */
             end_date?: string | null;
+        };
+        Blocked: {
+            message: string;
+            count: number;
         };
         Blockers: {
             blockers: string[];
@@ -14829,9 +15080,10 @@ export interface components {
          *     * `exacte` - Exact
          *     * `extourne` - Reversal
          *     * `automatique` - Automatic
+         *     * `ouverture` - Opening
          * @enum {string}
          */
-        EntryOriginEnum: "manuelle" | "negatif" | "exacte" | "extourne" | "automatique";
+        EntryOriginEnum: "manuelle" | "negatif" | "exacte" | "extourne" | "automatique" | "ouverture";
         EntryPage: {
             count: number;
             next: string | null;
@@ -15722,6 +15974,8 @@ export interface components {
             credit: string;
             /** @description Solde après la ligne */
             readonly balance: string;
+            /** @description Lettrages de la ligne */
+            readonly letters: string;
         };
         LedgerPage: {
             number: string;
@@ -15948,6 +16202,89 @@ export interface components {
             /** Format: uuid */
             id: string;
             supplier: string;
+        };
+        MatchedPart: {
+            /** Format: uuid */
+            entry_id: string;
+            readonly reference: string;
+            /** Format: date */
+            entry_date: string;
+            readonly label: string;
+            /**
+             * Format: decimal
+             * @description Positif au débit, négatif au crédit
+             */
+            amount: string;
+            /** @description La ligne entière est dans ce groupe */
+            readonly whole: boolean;
+        };
+        Matching: {
+            /** Format: uuid */
+            id: string;
+            readonly letters: string;
+            account_number: string;
+            /** @default  */
+            third_party: string;
+            origin: components["schemas"]["MatchingOriginEnum"];
+            /** Format: date */
+            settled_on: string;
+            /** Format: uuid */
+            gap_entry_id: string | null;
+            /** Format: date-time */
+            created_at: string;
+            readonly created_by: string;
+            /** Format: date-time */
+            undone_at: string | null;
+            readonly undone_by: string;
+            undone_reason: string;
+            parts: components["schemas"]["MatchedPart"][];
+        };
+        MatchingInput: {
+            line_ids: string[];
+            /**
+             * @description partiel : le reste demeure dû ; solde : l'écart passe en écriture
+             *
+             *     * `exact` - exact
+             *     * `partiel` - partiel
+             *     * `solde` - solde
+             * @default exact
+             */
+            mode: components["schemas"]["MatchingInputModeEnum"];
+        };
+        /**
+         * @description * `exact` - exact
+         *     * `partiel` - partiel
+         *     * `solde` - solde
+         * @enum {string}
+         */
+        MatchingInputModeEnum: "exact" | "partiel" | "solde";
+        /**
+         * @description * `automatique` - Automatic
+         *     * `correction` - Correction
+         *     * `manuel` - Manual
+         * @enum {string}
+         */
+        MatchingOriginEnum: "automatique" | "correction" | "manuel";
+        MatchingPage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["Matching"][];
+        };
+        MatchingProposal: {
+            /** @description reference, montant ou somme */
+            reason: string;
+            line_ids: string[];
+            currency: string;
+            /** @description Reste après lettrage ; zéro : tout se solde */
+            readonly gap: string;
+        };
+        MatchingReport: {
+            matched: number;
+            blocked: components["schemas"]["Blocked"][];
+        };
+        MatchingUndo: {
+            reason: string;
         };
         Me: {
             /** Format: uuid */
@@ -16318,6 +16655,30 @@ export interface components {
             rate: string;
             decimals: number;
         };
+        OpenEntryLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            entry_id: string;
+            readonly reference: string;
+            /** Format: date */
+            entry_date: string;
+            document_number: string;
+            readonly label: string;
+            establishment: string;
+            /** Format: date */
+            due_on: string | null;
+            /** @description debit ou credit */
+            readonly side: string;
+            /** @description Montant de la ligne, monnaie légale */
+            readonly amount: string;
+            /** @description Reste à lettrer, monnaie légale */
+            readonly left: string;
+            /** @description Devise d'origine ; vide : monnaie légale */
+            currency: string;
+            /** @description Reste à lettrer dans la devise d'origine */
+            readonly left_original: string | null;
+        };
         OpenFolioInput: {
             /** Format: uuid */
             payer_id: string;
@@ -16337,6 +16698,22 @@ export interface components {
             /** Format: decimal */
             value: string;
         };
+        OpenLines: {
+            currency: string;
+            /**
+             * Format: decimal
+             * @description Plus grand écart de règlement accepté
+             */
+            tolerance: string;
+            account_number: string;
+            account_label: string;
+            code: string;
+            name: string;
+            /** @description Seules les plus anciennes lignes sont rendues */
+            truncated: boolean;
+            lines: components["schemas"]["OpenEntryLine"][];
+            proposals: components["schemas"]["MatchingProposal"][];
+        };
         OpenOrder: {
             /** Format: uuid */
             readonly id: string;
@@ -16354,6 +16731,76 @@ export interface components {
             ready: boolean;
             unsent: boolean;
             billed: boolean;
+        };
+        OpeningControl: {
+            number: string;
+            /** Format: decimal */
+            balance: string;
+            /** Format: decimal */
+            detail: string;
+            /** Format: decimal */
+            gap: string;
+        };
+        OpeningInput: {
+            /**
+             * Format: uri
+             * @description Balance générale : compte, débit, crédit…
+             */
+            balance: string;
+            /**
+             * Format: uri
+             * @description Détail des comptes collectifs : compte, code tiers, débit…
+             */
+            parties?: string | null;
+            /**
+             * Format: uuid
+             * @description Pour les lignes qui n'en nomment pas
+             */
+            establishment_id: string;
+            /**
+             * Format: uuid
+             * @description Service des charges et produits qui n'en nomment pas
+             */
+            department_id?: string;
+            /** @default false */
+            confirm: boolean;
+        };
+        OpeningIssue: {
+            /** @description balance ou tiers */
+            file: string;
+            line: number;
+            number: string;
+            message: string;
+        };
+        OpeningReport: {
+            /** Format: date */
+            day: string;
+            currency: string;
+            accounts: number;
+            parties: number;
+            /** Format: decimal */
+            debit: string;
+            /** Format: decimal */
+            credit: string;
+            controls: components["schemas"]["OpeningControl"][];
+            issues: components["schemas"]["OpeningIssue"][];
+            ready: boolean;
+            /** Format: uuid */
+            entry_id: string | null;
+        };
+        OpeningSituation: {
+            /**
+             * Format: date
+             * @description Premier jour tenu ici : la date de l'écriture
+             */
+            day: string;
+            currency: string;
+            /** Format: uuid */
+            entry_id: string | null;
+            reference: string;
+            status: string;
+            /** Format: decimal */
+            total: string | null;
         };
         Operation: {
             kind: string;
@@ -22234,6 +22681,22 @@ export interface components {
         VersionInput: {
             version: number;
         };
+        Waiting: {
+            /** Format: uuid */
+            account_id: string;
+            number: string;
+            label: string;
+            /** Format: uuid */
+            third_party_id: string | null;
+            code: string;
+            name: string;
+            debits: number;
+            credits: number;
+            /** Format: decimal */
+            debit: string;
+            /** Format: decimal */
+            credit: string;
+        };
         WaitingApproval: {
             /**
              * Format: uuid
@@ -22246,6 +22709,10 @@ export interface components {
             /** Format: date-time */
             asked_at: string;
             late: boolean;
+        };
+        WaitingList: {
+            currency: string;
+            rows: components["schemas"]["Waiting"][];
         };
         Waitlist: {
             /** Format: uuid */
@@ -23008,7 +23475,7 @@ export interface operations {
                 end?: string;
                 /** @description Un seul établissement ; sinon toute la société */
                 establishment?: string;
-                kind?: "balance" | "balance-auxiliaire" | "grand-livre" | "journal";
+                kind?: "balance" | "balance-agee-clients" | "balance-agee-fournisseurs" | "balance-auxiliaire" | "grand-livre" | "journal";
                 /** @description Le 1er janvier par défaut */
                 start?: string;
             };
@@ -23229,6 +23696,209 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LedgerSituation"];
+                };
+            };
+        };
+    };
+    accounting_matchings_retrieve: {
+        parameters: {
+            query: {
+                account: string;
+                page?: number;
+                /** @description Absent : compte sans détail par tiers */
+                third_party?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchingPage"];
+                };
+            };
+        };
+    };
+    accounting_matchings_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchingInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["MatchingInput"];
+                "multipart/form-data": components["schemas"]["MatchingInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Matching"];
+                };
+            };
+        };
+    };
+    accounting_matchings_undo_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchingUndo"];
+                "application/x-www-form-urlencoded": components["schemas"]["MatchingUndo"];
+                "multipart/form-data": components["schemas"]["MatchingUndo"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Matching"];
+                };
+            };
+        };
+    };
+    accounting_matchings_auto: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchingReport"];
+                };
+            };
+        };
+    };
+    accounting_matchings_open_lines_retrieve: {
+        parameters: {
+            query: {
+                account: string;
+                /** @description Absent : compte sans détail par tiers */
+                third_party?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenLines"];
+                };
+            };
+        };
+    };
+    accounting_matchings_waiting_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitingList"];
+                };
+            };
+        };
+    };
+    accounting_opening_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpeningSituation"];
+                };
+            };
+        };
+    };
+    accounting_opening_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["OpeningInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpeningReport"];
                 };
             };
         };
@@ -23675,6 +24345,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LedgerPage"];
+                };
+            };
+        };
+    };
+    accounting_reports_aging_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Un seul établissement ; sinon toute la société */
+                establishment?: string;
+                /** @description Aujourd'hui par défaut */
+                on?: string;
+                /**
+                 * @description * `clients` - clients
+                 *     * `fournisseurs` - fournisseurs
+                 */
+                side?: "clients" | "fournisseurs";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Aging"];
                 };
             };
         };

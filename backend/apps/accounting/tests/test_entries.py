@@ -549,7 +549,7 @@ def test_exports_are_legal_traced_and_safe(books, alpha):
     ]
     assert read(made["balance-auxiliaire"][0])[1][1] == "F1"
     trace = AuditLog.objects.filter(action="accounting_report.export")
-    assert trace.count() == 4
+    assert trace.count() == len(reports.KINDS)
     assert made["journal"][1] in {row.after["sha256"] for row in trace}
 
 

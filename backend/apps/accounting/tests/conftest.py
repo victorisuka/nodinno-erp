@@ -9,6 +9,8 @@ from apps.accounting.services import chart_import, ledgers, periods
 from apps.core.context import tenant_context
 from apps.core.services import modules
 from apps.pms.services import rooms
+from apps.socle.models import Currency
+from apps.socle.services import money
 
 D = datetime.date
 PLAN = """numéro;intitulé;nature;devise
@@ -60,3 +62,11 @@ def ledger(alpha):
 @pytest.fixture
 def active(ledger):
     return ledgers.activate(ledger.pk, expected_version=1)
+
+
+@pytest.fixture
+def euro(alpha):
+    """L'euro n'est pas parmi les devises livrées : la plateforme l'ajoute au besoin."""
+    with tenant_context(organisation_id=alpha.organisation.pk):
+        if not Currency.objects.filter(code="EUR").exists():
+            money.add_currency(code="EUR", name="Euro")

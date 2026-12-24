@@ -50,7 +50,7 @@ MANIFEST = Manifest(
             ("validate", "correct"),
             ("validate",),
         ),
-        *declare(ACCOUNTING, ESTABLISHMENT, "third_party", "view manage"),
+        *declare(ACCOUNTING, ESTABLISHMENT, "third_party", "view manage match unmatch"),
         # Lot C-L3.
         *declare(ACCOUNTING, ESTABLISHMENT, "posting_rule", "view edit publish", ("publish",)),
         *declare(ACCOUNTING, ESTABLISHMENT, "source_document", "replay discard", ("discard",)),
@@ -88,6 +88,17 @@ MANIFEST = Manifest(
             minimum=1,
             maximum=90,
         ),
+        # Lot C-L4. Zéro : aucun écart ne se solde au lettrage.
+        Setting(
+            "accounting.settlement_tolerance",
+            ACCOUNTING,
+            "settings.accountingSettlementTolerance",
+            "integer",
+            0,
+            LEVELS,
+            minimum=0,
+            maximum=1_000_000_000,
+        ),
     ),
     subscriptions=tuple(
         Subscription(event, "accounting", "apps.accounting.services.documents:on_event")
@@ -97,7 +108,9 @@ MANIFEST = Manifest(
         Menu("menu.accounting.documents", "/pieces-comptables", "posting_rule.view", 2),
         Menu("menu.accounting.entries", "/ecritures", "journal_entry.view", 4),
         Menu("menu.accounting.balance", "/balance", "accounting_report.view", 6),
-        Menu("menu.accounting.parties", "/tiers", "third_party.view", 8),
+        Menu("menu.accounting.aging", "/balance-agee", "third_party.view", 7),
+        Menu("menu.accounting.matching", "/lettrage", "third_party.match", 8),
+        Menu("menu.accounting.parties", "/tiers", "third_party.view", 9),
         Menu("menu.accounting.ledger", "/comptabilite", "account.view", 10),
         Menu("menu.accounting.accounts", "/plan-comptable", "account.view", 20),
         Menu("menu.accounting.journals", "/journaux-comptables", "account.view", 30),

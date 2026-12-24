@@ -443,6 +443,8 @@ _ACCOUNTANT = [
     "source_document.replay",
     "third_party.view",
     "third_party.manage",
+    "third_party.match",
+    "third_party.unmatch",
     "accounting_report.view",
     "audit.view",
     "report.view",
@@ -513,7 +515,7 @@ _ACCOUNTANT = [
 # 40 : plan de comptes (Comptable), rôles Chef comptable et Expert-comptable externe ;
 # 41 : écritures, tiers et états comptables (Comptable ; validation, correction et export par le
 # Chef comptable ; lecture et export pour l'Expert-comptable externe).
-TEMPLATE_VERSION = 42
+TEMPLATE_VERSION = 43
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}

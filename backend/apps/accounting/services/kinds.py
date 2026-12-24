@@ -63,8 +63,13 @@ KINDS = {
         Kind("cash_in", "Espèces ajoutées à la caisse", (), True),
         Kind("cash_expense", "Dépense de petite caisse", (), True),
         Kind("commission", "Commission d'agence due"),
-        Kind("rounding_loss", "Écart d'arrondi ou de change, perte", single=True),
-        Kind("rounding_gain", "Écart d'arrondi ou de change, gain", single=True),
+        Kind("rounding_loss", "Écart d'arrondi ou de monnaie rendue, perte", single=True),
+        Kind("rounding_gain", "Écart d'arrondi ou de monnaie rendue, gain", single=True),
+        # Calculés au lettrage (10.3 et 8.2).
+        Kind("exchange_loss", "Écart de change au règlement, perte", single=True),
+        Kind("exchange_gain", "Écart de change au règlement, gain", single=True),
+        Kind("settlement_loss", "Petit écart de règlement, perte", single=True),
+        Kind("settlement_gain", "Petit écart de règlement, gain", single=True),
     )
 }
 
@@ -140,5 +145,9 @@ def proposals(families, vat, others) -> list[Proposal]:
         _pair("commission", "6322", "408", "VEN"),
         Proposal("rounding_loss", (Line(DEBIT, "658", "ADM"),)),
         Proposal("rounding_gain", (Line(CREDIT, "758", "ADM"),)),
+        Proposal("exchange_loss", (Line(DEBIT, "656", "ADM"),)),
+        Proposal("exchange_gain", (Line(CREDIT, "756", "ADM"),)),
+        Proposal("settlement_loss", (Line(DEBIT, "658", "ADM"),)),
+        Proposal("settlement_gain", (Line(CREDIT, "758", "ADM"),)),
     ]
     return found

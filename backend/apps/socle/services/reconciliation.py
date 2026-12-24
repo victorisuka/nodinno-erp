@@ -6,9 +6,6 @@ quand la référence et le montant concordent, à la main sinon. Un montant diff
 pointé avec son écart, signalé (EF-SOC-11).
 """
 
-import datetime
-from decimal import Decimal, InvalidOperation
-
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
@@ -32,28 +29,6 @@ HEADERS = {
     "reference": ("reference", "référence", "ref", "transaction"),
     "label": ("libelle", "libellé", "label", "description"),
 }
-
-
-def _decimal(raw: str) -> Decimal:
-    text = (raw or "").replace("\u00a0", "").replace(" ", "")
-    if "," in text and "." not in text:
-        text = text.replace(",", ".")
-    elif "," in text:
-        text = text.replace(",", "")  # 1,234.50
-    try:
-        return Decimal(text)
-    except InvalidOperation as error:
-        raise ValueError(raw) from error
-
-
-def _date(raw: str) -> datetime.date:
-    raw = (raw or "").strip()
-    for pattern in ("%d/%m/%Y", "%Y-%m-%d", "%d-%m-%Y", "%d.%m.%Y"):
-        try:
-            return datetime.datetime.strptime(raw, pattern).date()
-        except ValueError:
-            continue
-    raise ValueError(raw)
 
 
 def parse(content: bytes) -> list[dict]:
@@ -80,8 +55,8 @@ def parse(content: bytes) -> list[dict]:
         try:
             lines.append(
                 {
-                    "date": _date(cell("date")),
-                    "amount": _decimal(cell("amount")),
+                    "date": csv_files.date(cell("date")),
+                    "amount": csv_files.decimal(cell("amount")),
                     "reference": cell("reference")[:200],
                     "label": cell("label")[:300],
                 }

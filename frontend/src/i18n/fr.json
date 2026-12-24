@@ -263,6 +263,8 @@
       "documents": "Pièces et anomalies",
       "entries": "Écritures",
       "balance": "Balance et grand livre",
+      "aging": "Balance âgée",
+      "matching": "Lettrage",
       "parties": "Tiers",
       "ledger": "Dossier comptable",
       "accounts": "Plan de comptes",
@@ -431,7 +433,8 @@
     "invoiceAutoApprove": "Achats : une facture conforme devient bonne à payer sans intervention",
     "accountingSelfValidation": "Comptabilité : montant jusqu’auquel l’auteur d’une écriture peut la valider seul (0 : jamais)",
     "accountingAttachment": "Comptabilité : montant au-dessus duquel un justificatif est exigé (0 : toujours)",
-    "accountingDraftAlert": "Comptabilité : jours avant de signaler un brouillard en attente"
+    "accountingDraftAlert": "Comptabilité : jours avant de signaler un brouillard en attente",
+    "accountingSettlementTolerance": "Comptabilité : plus grand écart de règlement soldé au lettrage, en monnaie légale (0 : aucun)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -4308,9 +4311,9 @@
       "accounts": "Plan de comptes et journaux",
       "accountsCount": "{{count}} comptes au plan.",
       "links": "Relier les ventes, taxes et paiements aux comptes",
-      "linksHelp": "Cette étape sera disponible avec les écritures automatiques.",
+      "linksHelp": "Les règles d’imputation relient chaque vente, taxe et paiement à ses comptes. Elles se préparent dans « Règles d’imputation ».",
       "balances": "Reprendre les soldes de l’ancienne comptabilité",
-      "balancesHelp": "Balance d’ouverture, soldes des tiers et immobilisations : cette étape viendra ensuite.",
+      "balancesHelp": "Après l’activation : la balance d’ouverture et les soldes des tiers s’importent depuis cette page. Les immobilisations viendront avec leur lot.",
       "activate": "Contrôler et activer",
       "activateHelp": "L’activation fige la monnaie ({{currency}}) et le premier exercice, puis ouvre les mois déjà commencés.",
       "activateSubmit": "Activer le dossier",
@@ -4330,7 +4333,7 @@
       "title": "Dossier en service",
       "places": "Établissements couverts : {{places}}.",
       "since": "Actif depuis le {{date}}, en {{currency}}.",
-      "next": "La saisie des écritures est ouverte. Les écritures automatiques des autres modules arriveront dans une prochaine version.",
+      "next": "Les pièces des autres modules arrivent d’elles-mêmes ; les autres écritures se saisissent.",
       "accounts": "Plan de comptes ({{count}})",
       "journals": "Journaux ({{count}})"
     },
@@ -4580,7 +4583,8 @@
         "negatif": "Correction en négatif",
         "exacte": "Écriture exacte",
         "extourne": "Extourne",
-        "automatique": "Automatique"
+        "automatique": "Automatique",
+        "ouverture": "Balance d’ouverture"
       },
       "facts": {
         "journal": "Journal",
@@ -4688,7 +4692,9 @@
         "journal": "Livre-journal",
         "grand-livre": "Grand livre",
         "balance": "Balance générale",
-        "balance-auxiliaire": "Balance par tiers"
+        "balance-auxiliaire": "Balance par tiers",
+        "balance-agee-clients": "Balance âgée des clients",
+        "balance-agee-fournisseurs": "Balance âgée des fournisseurs"
       }
     },
     "chain": {
@@ -4721,7 +4727,9 @@
       "noAccount": "Le plan n’a aucun compte collectif actif : cochez « collectif » sur le compte concerné.",
       "editNamed": "Modifier {{name}}",
       "archiveNamed": "Archiver {{name}}",
-      "restoreNamed": "Réactiver {{name}}"
+      "restoreNamed": "Réactiver {{name}}",
+      "openLines": "Lettrage",
+      "openLinesNamed": "Lettrage de {{name}}"
     },
     "department": {
       "help": "Chaque charge et chaque produit se rattache à un service.",
@@ -4871,6 +4879,108 @@
         "montant": "De la pièce",
         "contrepartie": "De la facture réglée"
       }
+    },
+    "matching": {
+      "help": "Lettrer, c’est relier une facture à ce qui la règle. Les factures payées dans Nodinno se lettrent seules ; voici ce qui reste à rapprocher.",
+      "letters": "Lettrage",
+      "auto": "Lettrer automatiquement",
+      "autoHelp": "Relie les lignes d’une même facture, selon les encaissements déjà affectés.",
+      "matched_zero": "Rien de nouveau à lettrer.",
+      "matched_one": "{{count}} lettrage fait.",
+      "matched_other": "{{count}} lettrages faits.",
+      "blocked_one": "{{count}} lettrage en attente : {{message}}",
+      "blocked_other": "{{count}} lettrages en attente : {{message}}",
+      "nothing": "Rien à rapprocher : aucun tiers n’a de lignes ouvertes des deux côtés.",
+      "openSides": "{{debits}} au débit ({{debit}}) · {{credits}} au crédit ({{credit}})",
+      "back": "Tous les tiers à lettrer",
+      "allMatched": "Toutes les lignes sont lettrées.",
+      "truncated": "Seules les 500 plus anciennes lignes sont affichées",
+      "proposals": "Propositions",
+      "reasons": {
+        "reference": "Même référence : {{amount}} ({{count}} lignes)",
+        "montant": "Même montant : {{amount}}",
+        "somme": "Somme exacte : {{amount}} ({{count}} lignes)"
+      },
+      "emptySide": "Aucune ligne ouverte.",
+      "pick": "Choisir {{reference}}, {{amount}}",
+      "restOf": "reste de {{amount}}",
+      "gap": "Écart",
+      "exchange": "Un écart de change de {{amount}} sera comptabilisé avec le lettrage.",
+      "match": "Lettrer",
+      "partial": "Lettrer en partie",
+      "partialHelp": "Lettrer en partie : le reste demeure dû, sur la ligne la plus récente.",
+      "writeOff": "Solder avec l’écart",
+      "writeOffConfirm": "Passer l’écart de {{amount}} en écriture et solder ces lignes ?",
+      "clear": "Tout décocher",
+      "done": "Lettrage {{letters}} fait.",
+      "history": "Lettrages",
+      "part": "en partie",
+      "origins": {
+        "automatique": "Automatique",
+        "manuel": "Manuel",
+        "correction": "Correction"
+      },
+      "undone": "Défait",
+      "undoneBy": "Défait par {{name}} : {{reason}}",
+      "undo": "Délettrer",
+      "undoNamed": "Délettrer {{letters}}",
+      "undoSubmit": "Confirmer le délettrage",
+      "undoGap": "L’écriture d’écart sera annulée en même temps.",
+      "reason": "Motif"
+    },
+    "aging": {
+      "help": "Ce qui reste dû, selon le retard sur l’échéance. Sans échéance, c’est la date de la pièce qui compte.",
+      "side": "Tiers",
+      "sides": {
+        "clients": "Clients",
+        "fournisseurs": "Fournisseurs"
+      },
+      "on": "À la date du",
+      "party": "Tiers",
+      "export": "Télécharger (CSV)",
+      "drafts_one": "{{count}} ligne encore en brouillard n’est pas comptée ici.",
+      "drafts_other": "{{count}} lignes encore en brouillard ne sont pas comptées ici.",
+      "empty": {
+        "clients": "Aucun client ne doit rien à cette date.",
+        "fournisseurs": "Rien n’est dû aux fournisseurs à cette date."
+      },
+      "columns": {
+        "not_due": "Non échu",
+        "days_30": "1 à 30 jours",
+        "days_60": "31 à 60 jours",
+        "days_90": "61 à 90 jours",
+        "older": "Plus de 90 jours",
+        "unallocated": "À rapprocher",
+        "total": "Total"
+      }
+    },
+    "opening": {
+      "title": "Reprise des soldes",
+      "help": "Soldes de l’ancienne comptabilité, à la veille du {{day}}. Tout est contrôlé avant d’être écrit. À ignorer pour une société nouvelle.",
+      "none": "Aucun solde repris.",
+      "waiting": "Reprise au {{day}} importée, pour {{amount}} : une autre personne doit la valider.",
+      "validated": "Soldes repris au {{day}}, pour {{amount}} :",
+      "balance": "Balance générale (CSV)",
+      "balanceColumns": "Colonnes : compte, débit, crédit ; au besoin devise, montant d’origine, établissement, service.",
+      "parties": "Détail des tiers (CSV)",
+      "partiesColumns": "Colonnes : compte, code tiers, tiers, n° de pièce, date, échéance, débit, crédit ; au besoin devise, montant d’origine, établissement.",
+      "place": "Établissement des lignes qui n’en nomment pas",
+      "department": "Service des charges et produits qui n’en nomment pas",
+      "noDepartment": "Aucun",
+      "check": "Contrôler les fichiers",
+      "ready": "Prête",
+      "notReady": "À corriger",
+      "counts": "{{accounts}} comptes, {{parties}} tiers.",
+      "totals": "Débit {{debit}} · Crédit {{credit}}",
+      "unbalanced": "Balance déséquilibrée",
+      "gap": "Compte {{number}} : solde {{balance}}, détail des tiers {{detail}}, écart {{gap}}.",
+      "files": {
+        "balance": "Balance",
+        "tiers": "Tiers"
+      },
+      "next": "L’import crée un brouillard dans le journal des à-nouveaux ; une autre personne le valide.",
+      "replaces": "Cet import remplace le brouillard déjà importé.",
+      "confirm": "Importer les soldes"
     }
   }
 }

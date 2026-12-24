@@ -153,7 +153,7 @@ def _book(rules, pairs, label, number, group=None) -> None:
             if made.rows:
                 entry = entries.post(
                     ledger,
-                    journal=_journal(ledger, fact.journal, made.rows),
+                    journal=journal_for(ledger, fact.journal, made.rows),
                     day=fact.day,
                     label=label,
                     number=number,
@@ -188,7 +188,7 @@ def _book(rules, pairs, label, number, group=None) -> None:
         document.save()
 
 
-def _journal(ledger, kind, rows) -> Journal:
+def journal_for(ledger, kind, rows=()) -> Journal:
     """Le journal de la caisse, de la banque ou de l'opérateur touché ; sinon les opérations
     diverses."""
     active = Journal.objects.filter(ledger=ledger, status=Journal.Status.ACTIVE).order_by("code")

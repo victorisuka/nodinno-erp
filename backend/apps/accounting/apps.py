@@ -7,8 +7,14 @@ class AccountingConfig(AppConfig):
 
     def ready(self):
         from apps.core.services import legal_entities
+        from apps.socle.services import customers
 
-        from .services import ledgers
+        from .services import ledgers, third_parties
 
-        if ledgers.guard not in legal_entities.GUARDS:
-            legal_entities.GUARDS.append(ledgers.guard)
+        for hooks, handler in (
+            (legal_entities.GUARDS, ledgers.guard),
+            (customers.MERGE_HANDLERS, third_parties.merged),
+            (customers.ANONYMISATION_HANDLERS, third_parties.anonymised),
+        ):
+            if handler not in hooks:
+                hooks.append(handler)

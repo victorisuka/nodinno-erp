@@ -308,12 +308,21 @@ class ThirdParty(TenantModel):
     # Fiche du module qui possède ce tiers ; vide : saisi ici (8.1).
     source_module = models.CharField(max_length=30, blank=True, default="", db_default="")
     source_id = models.UUIDField(null=True, blank=True)
+    # Fiche fusionnée dans une autre (RG-TIE-06) : ses écritures restent, son solde rejoint celui
+    # du tiers conservé.
+    merged_into = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="absorbed"
+    )
     status = models.CharField(max_length=20, choices=Status, default=Status.ACTIVE)
     version = models.PositiveIntegerField(default=1)
 
     class Meta:
         constraints = [
             org_id("third_party"),
+            models.CheckConstraint(
+                condition=Q(merged_into__isnull=True) | Q(status="archive"),
+                name="accounting_third_party_merged",
+            ),
             models.UniqueConstraint(
                 fields=["organisation", "account", "source_module", "source_id"],
                 name="accounting_third_party_source",
@@ -344,6 +353,7 @@ class Entry(TenantModel):
         EXACT = "exacte"  # Remplace l'originale corrigée.
         REVERSAL = "extourne"  # Renverse l'originale au premier jour de la période suivante.
         AUTOMATIC = "automatique"  # Née d'une pièce reçue d'un module (décision C2).
+        OPENING = "ouverture"  # Balance reprise de l'ancien système (section 4.1).
 
     BOOKED = (Status.VALIDATED, Status.CORRECTED)
     DRAFTS = (Status.DRAFT, Status.SUBMITTED)
@@ -424,8 +434,13 @@ class Entry(TenantModel):
                 name="accounting_entry_validation",
             ),
             models.CheckConstraint(
-                condition=Q(origin__in=["manuelle", "automatique"], source__isnull=True)
-                | (~Q(origin__in=["manuelle", "automatique"]) & Q(source__isnull=False)),
+                condition=Q(
+                    origin__in=["manuelle", "automatique", "ouverture"], source__isnull=True
+                )
+                | (
+                    ~Q(origin__in=["manuelle", "automatique", "ouverture"])
+                    & Q(source__isnull=False)
+                ),
                 name="accounting_entry_source",
             ),
         ]
@@ -455,9 +470,19 @@ class EntryLine(TenantModel):
     rate = models.DecimalField(max_digits=20, decimal_places=10, null=True, blank=True)
     rate_date = models.DateField(null=True, blank=True)
     due_on = models.DateField(null=True, blank=True)
+    # Facture ou encaissement que cette ligne suit : les lignes d'une même pièce se lettrent
+    # seules (8.2). Vide pour une saisie.
+    piece_id = models.UUIDField(null=True, blank=True)
 
     class Meta:
         ordering = ["position"]
+        indexes = [
+            models.Index(
+                fields=["organisation", "account", "piece_id"],
+                condition=Q(piece_id__isnull=False),
+                name="acc_line_piece",
+            ),
+        ]
         constraints = [
             org_id("line"),
             models.UniqueConstraint(
@@ -485,6 +510,80 @@ class EntryLine(TenantModel):
 
     def __str__(self):
         return f"{self.entry_id} {self.position}"
+
+
+class Matching(TenantModel):
+    """Groupe de lettrage (8.2) : des parts de lignes d'un même tiers qui se compensent.
+
+    Un groupe est toujours équilibré : un règlement partiel lettre une part de la facture, et le
+    reste dû est ce qu'aucun groupe ne couvre. Il ne change pas ; il se défait, avec un motif.
+    """
+
+    class Origin(models.TextChoices):
+        AUTOMATIC = "automatique"  # Même pièce, selon les affectations du Socle.
+        CORRECTION = "correction"  # Une écriture et celle qui l'annule.
+        MANUAL = "manuel"
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="matchings")
+    account = models.ForeignKey(Account, on_delete=models.PROTECT, related_name="matchings")
+    # Vide pour un compte lettrable qui ne se détaille pas par tiers (4191, par exemple).
+    third_party = models.ForeignKey(
+        ThirdParty, null=True, blank=True, on_delete=models.PROTECT, related_name="matchings"
+    )
+    number = models.PositiveIntegerField()  # Affiché en lettres : A, B… Z, AA.
+    origin = models.CharField(max_length=20, choices=Origin)
+    # Date de la dernière ligne : avant elle, les lignes étaient encore ouvertes.
+    settled_on = models.DateField()
+    # Écart de change ou de règlement passé avec le lettrage.
+    gap_entry = models.ForeignKey(
+        Entry, null=True, blank=True, on_delete=models.PROTECT, related_name="gap_matchings"
+    )
+    undone_at = models.DateTimeField(null=True, blank=True)
+    undone_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    undone_reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["organisation", "account", "third_party"], name="acc_match_party"),
+        ]
+        constraints = [
+            org_id("matching"),
+            models.UniqueConstraint(
+                fields=["organisation", "account", "number"], name="accounting_matching_number"
+            ),
+            models.CheckConstraint(
+                condition=Q(undone_at__isnull=True, undone_reason="")
+                | (Q(undone_at__isnull=False) & ~Q(undone_reason="")),
+                name="accounting_matching_undone",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.account_id} {self.number}"
+
+
+class MatchingLine(TenantModel):
+    """Part d'une ligne dans un groupe : positive au débit, négative au crédit."""
+
+    matching = models.ForeignKey(Matching, on_delete=models.PROTECT, related_name="parts")
+    line = models.ForeignKey(EntryLine, on_delete=models.PROTECT, related_name="parts")
+    amount = models.DecimalField(max_digits=20, decimal_places=4)
+    # Même part dans la devise d'origine de la ligne ; vide en monnaie légale.
+    original_amount = models.DecimalField(max_digits=20, decimal_places=4, null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("matching_line"),
+            models.UniqueConstraint(
+                fields=["organisation", "matching", "line"], name="accounting_matching_line"
+            ),
+            models.CheckConstraint(condition=~Q(amount=0), name="accounting_matching_amount"),
+        ]
+
+    def __str__(self):
+        return f"{self.matching_id} {self.amount}"
 
 
 class EntryFile(TenantModel):

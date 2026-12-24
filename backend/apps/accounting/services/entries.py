@@ -38,6 +38,8 @@ MAX_LINES, MAX_FILES, MAX_BATCH = 500, 5, 200
 VALIDATE = "journal_entry.validate"
 # Saisies par une personne : seuil, justificatif et second regard s'appliquent.
 TYPED = (Origin.MANUAL, Origin.EXACT)
+# Avec la balance d'ouverture, importée : une autre personne la valide aussi.
+CHECKED = (*TYPED, Origin.OPENING)
 
 
 def _incomplete(rank, message, code="ECRITURE_INCOMPLETE") -> Refused:
@@ -123,13 +125,13 @@ def _money(ledger, account, row, rank, automatic=False) -> dict:
     }
 
 
-def _lines(ledger, rows, *, reserved, automatic=False) -> list[EntryLine]:
+def _lines(ledger, rows, *, reserved, automatic=False, maximum=MAX_LINES) -> list[EntryLine]:
     """Lignes contrôlées, prêtes à écrire. `reserved` : peut toucher un compte réservé.
     `automatic` : née d'une pièce, un avoir garde ses montants négatifs."""
     if len(rows) < 2:
         raise Refused("Une écriture a au moins deux lignes.", code="ECRITURE_INCOMPLETE")
-    if len(rows) > MAX_LINES:
-        raise Refused(f"{MAX_LINES} lignes au plus par écriture.", code="ECRITURE_INCOMPLETE")
+    if len(rows) > maximum:
+        raise Refused(f"{maximum} lignes au plus par écriture.", code="ECRITURE_INCOMPLETE")
 
     def known(queryset, field):
         return {row.pk: row for row in queryset.filter(pk__in={r.get(field) for r in rows})}
@@ -164,7 +166,8 @@ def _lines(ledger, rows, *, reserved, automatic=False) -> list[EntryLine]:
             )
         if party and not account.is_control:
             raise _incomplete(rank, f"le compte {account.number} ne se détaille pas par tiers.")
-        if party and party.status != ThirdParty.Status.ACTIVE:
+        # Une fiche fusionnée depuis garde ses brouillards (RG-TIE-06).
+        if party and party.status != ThirdParty.Status.ACTIVE and not party.merged_into_id:
             raise _incomplete(rank, f"{party.name} est archivé.")
         service = services.get(row.get("department_id"))
         if service is None and account.number[0] in "67":  # C11
@@ -182,6 +185,7 @@ def _lines(ledger, rows, *, reserved, automatic=False) -> list[EntryLine]:
                 establishment_id=row["establishment_id"],
                 label=(row.get("label") or "").strip(),
                 due_on=row.get("due_on") if party else None,
+                piece_id=row.get("piece_id"),
                 **_money(ledger, account, row, rank, automatic),
             )
         )
@@ -273,9 +277,9 @@ def _draft(entry) -> None:
         )
 
 
-def _typed(entry) -> None:
+def _typed(entry, origins=TYPED) -> None:
     _draft(entry)
-    if entry.origin not in TYPED:
+    if entry.origin not in origins:
         raise Refused(
             "Cette écriture suit une autre écriture ou une pièce reçue : validez-la, puis "
             "corrigez-la au besoin.",
@@ -314,10 +318,10 @@ def update(ledger_id, entry_id, data, *, expected_version, reserved=False) -> En
 
 
 def remove(ledger_id, entry_id, *, expected_version) -> None:
-    """Seul un brouillard saisi à la main se supprime (6.2)."""
+    """Seul un brouillard saisi à la main ou importé se supprime (6.2)."""
     with transaction.atomic():
         entry = _locked(common.lock(ledger_id), entry_id, expected_version)
-        _typed(entry)
+        _typed(entry, CHECKED)
         for row in entry.files.select_related("file"):
             _forget(row)
         audit.record(
@@ -362,9 +366,9 @@ def placement(ledger, day) -> tuple[Period, datetime.date, bool]:
     return found, found.starts_on, True
 
 
-def post(ledger, *, journal, day, label, number, rows) -> Entry:
-    """Écriture d'une pièce reçue : en brouillard, ou validée si le journal le veut (7.6).
-    Le dossier est déjà verrouillé."""
+def post(ledger, *, journal, day, label, number, rows, book=False) -> Entry:
+    """Écriture d'une pièce reçue : en brouillard, ou validée si le journal le veut (7.6), ou avec
+    `book` : un écart se valide avec son lettrage. Le dossier est déjà verrouillé."""
     period, date, late = placement(ledger, day)
     lines = _lines(ledger, rows, reserved=True, automatic=True)
     entry = _new(
@@ -379,8 +383,25 @@ def post(ledger, *, journal, day, label, number, rows) -> Entry:
         is_late=late,
     )
     _write(entry, lines)
-    if journal.auto_validate:
+    if book or journal.auto_validate:
         _book(ledger, entry)
+    return entry
+
+
+def open_balance(ledger, *, day, label, rows, maximum) -> Entry:
+    """Balance d'ouverture, en brouillard dans le journal des à-nouveaux (4.1)."""
+    period = _period(ledger, day)
+    entry = _new(
+        ledger,
+        journal=Journal.objects.get(ledger=ledger, type=Journal.Type.OPENING),
+        period=period,
+        origin=Origin.OPENING,
+        entry_date=day,
+        document_date=day,
+        label=label,
+        edited_by_id=current().user_id,
+    )
+    _write(entry, _lines(ledger, rows, reserved=True, automatic=True, maximum=maximum))
     return entry
 
 
@@ -434,7 +455,7 @@ def _units(key) -> Decimal:
 def needs_other(entry) -> bool:
     """Au-dessus du seuil, qui a saisi ou modifié ne valide pas (RG-ECR-07)."""
     return (
-        entry.origin in TYPED
+        entry.origin in CHECKED
         and entry.total > _units("accounting.self_validation_limit")
         and current().user_id in (entry.created_by_id, entry.edited_by_id)
     )
@@ -467,8 +488,10 @@ def _recheck(ledger, entry) -> None:
         }
         for line in entry.lines.all()
     ]
-    # Compte réservé : accepté à la saisie par quelqu'un qui en avait le droit.
-    _lines(ledger, rows, reserved=True, automatic=entry.origin == Origin.AUTOMATIC)
+    # Compte réservé : accepté à la saisie par quelqu'un qui en avait le droit. La longueur a
+    # été contrôlée à l'écriture.
+    typed = entry.origin in TYPED
+    _lines(ledger, rows, reserved=True, automatic=not typed, maximum=max(len(rows), MAX_LINES))
 
 
 def _book(ledger, entry) -> None:
@@ -500,11 +523,14 @@ def _book(ledger, entry) -> None:
     )
     if entry.reverses_on:
         _reverse(ledger, entry)
+    from . import matchings
+
+    matchings.after_booking(ledger, entry)
 
 
 def _over(entry, limit) -> bool:
     """`limit(établissements)` donne le plafond du rôle, en monnaie légale ; vide, aucun."""
-    if limit is None or entry.origin not in TYPED:
+    if limit is None or entry.origin not in CHECKED:
         return False
     ceiling = limit(set(entry.lines.values_list("establishment_id", flat=True)))
     return ceiling is not None and entry.total > ceiling
@@ -606,7 +632,7 @@ def submit(ledger_id, entry_id, *, expected_version) -> Entry:
     with transaction.atomic():
         ledger = common.lock(ledger_id, active=True)
         entry = _locked(ledger, entry_id, expected_version)
-        _typed(entry)
+        _typed(entry, CHECKED)
         if entry.status == Status.SUBMITTED:
             raise Refused("Cette écriture est déjà soumise.", code="ECRITURE_SOUMISE")
         if proof_missing(entry):
@@ -715,6 +741,9 @@ def correct(
             )
         period = _period(ledger, day)
         reason = reason.strip()
+        from . import matchings
+
+        matchings.before_correction(entry, reason, day)
         for pending in entry.linked.filter(origin=Origin.REVERSAL, status__in=Entry.DRAFTS):
             pending.lines.all().delete()
             pending.delete()
