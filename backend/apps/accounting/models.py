@@ -1,6 +1,7 @@
 """Tables de la comptabilité (spécifications, section 17) : dossier, plan, journaux, exercices,
 services, tiers, écritures, règles, pièces reçues des modules, frais, règlements, postes des
-états, clôtures, relevés de banque, déclarations de taxe, analytique et exports."""
+états, clôtures, relevés de banque, déclarations de taxe, analytique, exports et clôture
+annuelle."""
 
 from django.db import models
 from django.db.models import F, Q
@@ -189,10 +190,27 @@ class FiscalYear(TenantModel):
     # Premier jour tenu dans Nodinno : les mois d'avant restent dans l'ancienne comptabilité.
     kept_from = models.DateField()
     status = models.CharField(max_length=20, choices=Status, default=Status.OPEN)
+    # États provisoires relus et acceptés (12.3), et l'empreinte des écritures lues ce jour-là :
+    # une écriture de plus, et la révision est à refaire.
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    review_note = models.CharField(max_length=500, blank=True)
+    review_mark = models.CharField(max_length=64, blank=True)
+    # Clôture annuelle qui l'a figé (12.3).
+    seal = models.ForeignKey(
+        "BookSeal", null=True, blank=True, on_delete=models.PROTECT, related_name="years"
+    )
 
     class Meta:
         constraints = [
             org_id("year"),
+            models.CheckConstraint(
+                condition=Q(status="cloture", seal__isnull=False)
+                | Q(status="ouvert", seal__isnull=True),
+                name="accounting_year_closing",
+            ),
             models.UniqueConstraint(
                 fields=["organisation", "ledger", "starts_on"], name="accounting_year_start"
             ),
@@ -218,6 +236,8 @@ class Period(TenantModel):
         OPEN = "ouverte"
         CLOSED = "fermee"
         SEALED = "cloturee"
+
+    DONE = (Status.CLOSED, Status.SEALED)
 
     year = models.ForeignKey(FiscalYear, on_delete=models.PROTECT, related_name="periods")
     number = models.PositiveSmallIntegerField()  # Rang dans l'exercice ; l'inventaire est dernier.
@@ -375,6 +395,7 @@ class Entry(TenantModel):
         REVERSAL = "extourne"  # Renverse l'originale au premier jour de la période suivante.
         AUTOMATIC = "automatique"  # Née d'une pièce reçue d'un module (décision C2).
         OPENING = "ouverture"  # Balance reprise de l'ancien système (section 4.1).
+        CLOSING = "cloture"  # Solde les charges et les produits vers le résultat (12.3).
 
     BOOKED = (Status.VALIDATED, Status.CORRECTED)
     DRAFTS = (Status.DRAFT, Status.SUBMITTED)
@@ -399,6 +420,8 @@ class Entry(TenantModel):
     # Total des débits, en monnaie légale.
     total = models.DecimalField(max_digits=20, decimal_places=4)
     reverses_on = models.DateField(null=True, blank=True)
+    # Travail d'inventaire qui l'a proposée, ou « affectation » du résultat (12.2 et 12.3).
+    work = models.CharField(max_length=30, blank=True, default="", db_default="")
     # Pièce d'un mois déjà fermé, comptée au premier jour ouvert (5.4).
     is_late = models.BooleanField(default=False, db_default=False)
     # Motif d'une correction ; puis, à part, celui d'un renvoi au brouillard.
@@ -456,10 +479,11 @@ class Entry(TenantModel):
             ),
             models.CheckConstraint(
                 condition=Q(
-                    origin__in=["manuelle", "automatique", "ouverture"], source__isnull=True
+                    origin__in=["manuelle", "automatique", "ouverture", "cloture"],
+                    source__isnull=True,
                 )
                 | (
-                    ~Q(origin__in=["manuelle", "automatique", "ouverture"])
+                    ~Q(origin__in=["manuelle", "automatique", "ouverture", "cloture"])
                     & Q(source__isnull=False)
                 ),
                 name="accounting_entry_source",
@@ -1233,6 +1257,10 @@ class SealedBook(TenantModel):
         LEDGER = "grand-livre"
         BALANCE = "balance"
         STATEMENTS = "etats"
+        # Gardés par la clôture annuelle seulement (12.3).
+        ANNEXES = "flux-et-notes"
+        INVENTORY = "livre-inventaire"
+        OPENING = "a-nouveaux"
         CERTIFICATE = "attestation"
 
     seal = models.ForeignKey(BookSeal, on_delete=models.PROTECT, related_name="books")
@@ -1736,3 +1764,86 @@ class AccountingExport(TenantModel):
 
     def __str__(self):
         return f"{self.kind} {self.starts_on} {self.ends_on}"
+
+
+class InventoryWork(TenantModel):
+    """Réponse donnée à un travail d'inventaire (12.2) : fait, ou sans objet avec un motif."""
+
+    class State(models.TextChoices):
+        DONE = "fait"
+        NONE = "sans_objet"
+
+    year = models.ForeignKey(FiscalYear, on_delete=models.PROTECT, related_name="works")
+    code = models.CharField(max_length=30)
+    state = models.CharField(max_length=20, choices=State)
+    reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("inventory_work"),
+            models.UniqueConstraint(
+                fields=["organisation", "year", "code"], name="accounting_work_once"
+            ),
+            models.CheckConstraint(
+                condition=Q(state="fait") | ~Q(reason=""), name="accounting_work_reason"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.code} ({self.state})"
+
+
+class YearNote(TenantModel):
+    """Texte d'une note annexe : les montants, eux, se calculent (RG-ETA-05)."""
+
+    year = models.ForeignKey(FiscalYear, on_delete=models.PROTECT, related_name="notes")
+    code = models.CharField(max_length=30)
+    text = models.TextField()
+
+    class Meta:
+        constraints = [
+            org_id("year_note"),
+            models.UniqueConstraint(
+                fields=["organisation", "year", "code"], name="accounting_note_once"
+            ),
+        ]
+
+    def __str__(self):
+        return self.code
+
+
+class OpeningLine(TenantModel):
+    """À-nouveau définitif : un solde du bilan de clôture, repris au premier jour suivant (12.3).
+
+    Les soldes se cumulent d'un exercice à l'autre : ces lignes prouvent la reprise, elles ne
+    s'ajoutent à aucun compte (décision 0078)."""
+
+    # Exercice clôturé ; ses soldes ouvrent le suivant.
+    year = models.ForeignKey(FiscalYear, on_delete=models.PROTECT, related_name="openings")
+    position = models.PositiveIntegerField()
+    account = models.ForeignKey(Account, on_delete=models.PROTECT, related_name="+")
+    third_party = models.ForeignKey(
+        ThirdParty, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    # Ligne encore ouverte d'un tiers ; vide pour le solde d'un compte.
+    source = models.ForeignKey(
+        EntryLine, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    debit = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+    credit = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+    currency = models.CharField(max_length=3, blank=True)
+    # Positif au débit, négatif au crédit.
+    original_amount = models.DecimalField(max_digits=20, decimal_places=4, null=True, blank=True)
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            org_id("opening_line"),
+            models.UniqueConstraint(
+                fields=["organisation", "year", "position"], name="accounting_opening_position"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.account_id} {self.debit or -self.credit}"

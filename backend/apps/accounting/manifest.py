@@ -95,6 +95,8 @@ MANIFEST = Manifest(
         # Lot C-L8.
         *declare(ACCOUNTING, ESTABLISHMENT, "analytic_entry", "manage"),
         *declare(ACCOUNTING, ESTABLISHMENT, "management_report", "view"),
+        # Lot C-L9.
+        *declare(ACCOUNTING, ESTABLISHMENT, "fiscal_year", "close", ("close",)),
     ),
     settings=(
         # Montants en monnaie légale. Zéro : toute saisie manuelle est concernée.
@@ -201,6 +203,7 @@ MANIFEST = Manifest(
         Menu("menu.accounting.rules", "/regles-imputation", "posting_rule.view", 32),
         Menu("menu.accounting.departments", "/services-comptables", "account.view", 35),
         Menu("menu.accounting.periods", "/exercices", "period.view", 40),
+        Menu("menu.accounting.closing", "/cloture-annuelle", "accounting_report.view", 42),
         # Écrans communs : le menu ne les montre qu'une fois.
         Menu("menu.approvals.inbox", "/a-approuver", "payment_order.approve", 5),
         Menu("menu.approvals.circuits", "/circuits-approbation", "ledger.manage", 45),

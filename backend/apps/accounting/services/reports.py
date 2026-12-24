@@ -18,6 +18,8 @@ ZERO = Decimal(0)
 MONEY = DecimalField(max_digits=24, decimal_places=4)
 RESULT = Q(account__nature__in=(Account.Nature.EXPENSE, Account.Nature.INCOME))
 BOOKED, DRAFTS = Q(entry__status__in=Entry.BOOKED), Q(entry__status__in=Entry.DRAFTS)
+# L'écriture qui solde charges et produits en fin d'exercice n'est pas une charge de plus.
+SETTLING = Q(entry__origin=Entry.Origin.CLOSING)
 MAX_EXPORT = 100_000
 COLUMNS = (
     "opening_debit",
@@ -87,8 +89,13 @@ def _sides(amount) -> tuple[Decimal, Decimal]:
     return (amount, ZERO) if amount > 0 else (ZERO, -amount)
 
 
-def balance(ledger, *, start, end, sites, auxiliary=False, before_inventory=None) -> dict:
-    """Une ligne par compte, ou par tiers ; `prior_result` : résultat antérieur non reporté."""
+def balance(
+    ledger, *, start, end, sites, auxiliary=False, before_inventory=None, settled=False
+) -> dict:
+    """Une ligne par compte, ou par tiers ; `prior_result` : résultat antérieur non reporté.
+
+    Les charges et les produits d'un exercice clôturé se lisent avant leur solde ; `settled` : la
+    balance d'après, celle que reprend l'exercice suivant."""
     year = year_of(ledger, start, end)
     before, during = _before(year, start), _during(start, end)
     inside = Q(entry__entry_date__range=(start, end))
@@ -100,6 +107,8 @@ def balance(ledger, *, start, end, sites, auxiliary=False, before_inventory=None
     else:
         keys["name"] = F("account__label")
     rows_of = lines(ledger, sites, before_inventory)
+    if not settled:
+        rows_of = rows_of.exclude(entry__origin=Entry.Origin.CLOSING, entry__year=year)
     if auxiliary:
         rows_of = rows_of.filter(third_party__isnull=False)
     found = (
@@ -227,6 +236,10 @@ HEAD = {
         "Compte", "Code tiers", "Tiers", "Ouverture débit", "Ouverture crédit",
         "Mouvements débit", "Mouvements crédit", "Solde débit", "Solde crédit",
     ),
+    "a-nouveaux": (
+        "Compte", "Intitulé", "Code tiers", "Tiers", "Établissement", "Date de pièce",
+        "N° de pièce", "Échéance", "Débit", "Crédit", "Devise d'origine", "Montant d'origine",
+    ),
     "balance-agee-clients": AGING,
     "balance-agee-fournisseurs": AGING,
 }  # fmt: skip
@@ -238,6 +251,7 @@ ORIGINS = {
     Entry.Origin.REVERSAL: "Extourne",
     Entry.Origin.AUTOMATIC: "Automatique",
     Entry.Origin.OPENING: "Balance d'ouverture",
+    Entry.Origin.CLOSING: "Clôture de l'exercice",
 }
 
 
@@ -282,7 +296,14 @@ def journal_rows(ledger, start, end, sites, unit, before_inventory=None):
 
 def ledger_rows(ledger, start, end, sites, unit, before_inventory=None):
     """Les à-nouveaux du premier jour sont le solde d'ouverture : ils n'y reviennent pas."""
-    found = balance(ledger, start=start, end=end, sites=sites, before_inventory=before_inventory)
+    found = balance(
+        ledger,
+        start=start,
+        end=end,
+        sites=sites,
+        before_inventory=before_inventory,
+        settled=True,
+    )
     opening = {row["account_id"]: row for row in found["rows"]}
     rows = checked(
         lines(ledger, sites, before_inventory)
@@ -340,7 +361,11 @@ def _aging_rows(ledger, side, on, sites, unit):
 
 def rows_of(ledger, kind, *, start, end, sites, unit):
     """Les lignes d'un export, sous les titres de `HEAD` ; écritures validées seulement."""
-    year_of(ledger, start, end)
+    year = year_of(ledger, start, end)
+    if kind == "a-nouveaux":  # Ce que l'exercice a repris du précédent.
+        from . import openings
+
+        return openings.rows(ledger, year, sites, unit)
     if kind == "journal":
         return journal_rows(ledger, start, end, sites, unit)
     if kind == "grand-livre":

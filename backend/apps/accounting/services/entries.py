@@ -9,6 +9,7 @@ import logging
 from decimal import Decimal
 
 from django.db import transaction
+from django.db.models import F, Sum
 from django.utils import timezone
 
 from apps.core.context import current
@@ -29,12 +30,15 @@ from ..models import (
     Period,
     ThirdParty,
 )
-from . import accounts, chain, common, ledgers, periods
+from . import accounts, chain, common, documents, ledgers, periods
 
 Status, Origin = Entry.Status, Entry.Origin
 ZERO = Decimal(0)
 logger = logging.getLogger(__name__)
 DAY = datetime.timedelta(days=1)
+# Travail d'inventaire qui réévalue un compte tenu dans une autre devise : la valeur change, le
+# montant d'origine non.
+CONVERSION = "conversion"
 MAX_LINES, MAX_FILES, MAX_BATCH = 500, 5, 200
 VALIDATE = "journal_entry.validate"
 # Saisies par une personne : seuil, justificatif et second regard s'appliquent.
@@ -84,7 +88,7 @@ def _journal(ledger, journal_id) -> Journal:
     return row
 
 
-def _money(ledger, account, row, rank, automatic=False) -> dict:
+def _money(ledger, account, row, rank, automatic=False, revalued=False) -> dict:
     """Montants d'une ligne, et leur origine dans une autre devise (RG-ACC-05)."""
     debit, credit = row.get("debit") or ZERO, row.get("credit") or ZERO
     if (debit == 0) == (credit == 0):  # RG-ECR-02
@@ -104,6 +108,15 @@ def _money(ledger, account, row, rank, automatic=False) -> dict:
     if not code:
         return {"debit": debit, "credit": credit}
     original, rate = row.get("original_amount"), row.get("rate")
+    if revalued and original == 0 and rate and row.get("rate_date"):
+        return {
+            "debit": debit,
+            "credit": credit,
+            "currency": code,
+            "original_amount": original,
+            "rate": rate,
+            "rate_date": row["rate_date"],
+        }
     negative = not automatic and original is not None and original < 0
     if not original or not rate or not row.get("rate_date") or negative or rate < 0:
         raise _incomplete(rank, "indiquez le montant d'origine, le taux et sa date.")
@@ -126,7 +139,9 @@ def _money(ledger, account, row, rank, automatic=False) -> dict:
     }
 
 
-def _lines(ledger, rows, *, reserved, automatic=False, maximum=MAX_LINES) -> list[EntryLine]:
+def _lines(
+    ledger, rows, *, reserved, automatic=False, revalued=False, maximum=MAX_LINES
+) -> list[EntryLine]:
     """Lignes contrôlées, prêtes à écrire. `reserved` : peut toucher un compte réservé.
     `automatic` : née d'une pièce, un avoir garde ses montants négatifs."""
     if len(rows) < 2:
@@ -186,7 +201,7 @@ def _lines(ledger, rows, *, reserved, automatic=False, maximum=MAX_LINES) -> lis
             label=(row.get("label") or "").strip(),
             due_on=row.get("due_on") if party else None,
             piece_id=row.get("piece_id"),
-            **_money(ledger, account, row, rank, automatic),
+            **_money(ledger, account, row, rank, automatic, revalued),
         )
         line.tax_parts = row.get("taxes") or []
         found.append(line)
@@ -302,11 +317,13 @@ def _typed(entry, origins=TYPED) -> None:
 # Brouillard.
 
 
-def create(ledger_id, data, *, reserved=False) -> Entry:
+def create(ledger_id, data, *, reserved=False, work="") -> Entry:
+    """`work` : travail d'inventaire, ou affectation du résultat, qui propose l'écriture."""
     with transaction.atomic():
         ledger = common.lock(ledger_id, active=True)
-        entry = _new(ledger, origin=Origin.MANUAL, **_header(ledger, data))
-        _write(entry, _lines(ledger, data["lines"], reserved=reserved))
+        entry = _new(ledger, origin=Origin.MANUAL, work=work, **_header(ledger, data))
+        revalued = work == CONVERSION
+        _write(entry, _lines(ledger, data["lines"], reserved=reserved, revalued=revalued))
         common.changed()
     return entry
 
@@ -322,7 +339,8 @@ def update(ledger_id, entry_id, data, *, expected_version, reserved=False) -> En
         entry.year = entry.period.year
         entry.status = Status.DRAFT
         entry.version += 1
-        lines = _lines(ledger, data["lines"], reserved=reserved)
+        revalued = entry.work == CONVERSION
+        lines = _lines(ledger, data["lines"], reserved=reserved, revalued=revalued)
         entry.lines.all().delete()
         _write(entry, lines)
         common.changed()
@@ -475,6 +493,51 @@ def open_balance(ledger, *, day, label, rows, maximum) -> Entry:
     return entry
 
 
+def settle_year(ledger, year, account) -> Entry | None:
+    """Solde les comptes de charges et de produits vers le résultat (12.3), par établissement et
+    par service. Aucune ligne n'est relue : un compte fermé depuis se solde aussi."""
+    period = _period(ledger, year.ends_on, inventory=True)
+    rows = (
+        EntryLine.objects.filter(
+            account__nature__in=(Account.Nature.EXPENSE, Account.Nature.INCOME),
+            entry__year=year,
+            entry__status__in=Entry.BOOKED,
+        )
+        .order_by("account__number", "establishment_id", "department_id")
+        .values("account_id", "establishment_id", "department_id")
+        .annotate(amount=Sum(F("debit") - F("credit")))
+    )
+    lines, net = [], {}
+
+    def add(amount, **fields):
+        side = "credit" if amount > 0 else "debit"
+        lines.append(EntryLine(position=len(lines) + 1, **{side: abs(amount)}, **fields))
+        lines[-1].tax_parts = []
+
+    for row in rows:
+        amount = row.pop("amount")
+        if amount:
+            net[row["establishment_id"]] = net.get(row["establishment_id"], ZERO) + amount
+            add(amount, **row)
+    for place, amount in net.items():
+        if amount:
+            add(-amount, account=account, establishment_id=place)
+    if not lines:
+        return None
+    entry = _new(
+        ledger,
+        journal=documents.journal_for(ledger, Journal.Type.GENERAL),
+        period=period,
+        origin=Origin.CLOSING,
+        entry_date=year.ends_on,
+        document_date=year.ends_on,
+        label=f"Résultat de l'exercice {year.ends_on.year}",
+    )
+    _write(entry, lines)
+    _book(ledger, entry)
+    return entry
+
+
 # Justificatifs.
 
 
@@ -560,8 +623,14 @@ def _recheck(ledger, entry) -> None:
     ]
     # Compte réservé : accepté à la saisie par quelqu'un qui en avait le droit. La longueur a
     # été contrôlée à l'écriture.
-    typed = entry.origin in TYPED
-    _lines(ledger, rows, reserved=True, automatic=not typed, maximum=max(len(rows), MAX_LINES))
+    _lines(
+        ledger,
+        rows,
+        reserved=True,
+        automatic=entry.origin not in TYPED,
+        revalued=entry.work == CONVERSION,
+        maximum=max(len(rows), MAX_LINES),
+    )
 
 
 def _book(ledger, entry) -> None:
@@ -800,6 +869,11 @@ def correct(
             )
         if entry.status != Status.VALIDATED:
             raise Refused("Un brouillard se modifie directement.", code="ECRITURE_NON_VALIDEE")
+        if entry.origin == Origin.CLOSING:
+            raise Refused(
+                "L'exercice est clôturé : une erreur se corrige dans l'exercice en cours.",
+                code="ECRITURE_IMMUABLE",
+            )
         if entry.origin == Origin.NEGATIVE:
             raise Refused(
                 "Une écriture en négatif ne se corrige pas : passez une nouvelle écriture.",
@@ -810,12 +884,16 @@ def correct(
                 "L'extourne de cette écriture est validée : corrigez-la d'abord.",
                 code="EXTOURNE_VALIDEE",
             )
-        day = entry_date or periods.today()
+        # Un travail d'inventaire se corrige à sa place, tant que l'exercice est ouvert.
+        inventory = (
+            entry.period.kind == Period.Kind.INVENTORY and entry.period.status == Period.Status.OPEN
+        )
+        day = entry.entry_date if inventory else entry_date or periods.today()
         if day < entry.entry_date:
             raise Refused(
                 "Une correction ne se date pas avant l'écriture d'origine.", code="DATE_INVALIDE"
             )
-        period = _period(ledger, day)
+        period = _period(ledger, day, inventory)
         reason = reason.strip()
         from . import analytics, matchings, tax_returns, treasury
 
@@ -854,7 +932,8 @@ def correct(
         )
         replacement = None
         if exact:
-            replacement = _exact(ledger, entry, {**exact, "entry_date": day}, reason, reserved)
+            exact = {**exact, "entry_date": day, "inventory": inventory}
+            replacement = _exact(ledger, entry, exact, reason, reserved)
             if needs_other(replacement) or _over(replacement, limit):
                 _submit(ledger, replacement)
                 replacement.version += 1
@@ -868,25 +947,31 @@ def correct(
 
 
 def _exact(ledger, entry, data, reason, reserved) -> Entry:
-    row = _new(ledger, origin=Origin.EXACT, source=entry, reason=reason, **_header(ledger, data))
-    _write(row, _lines(ledger, data["lines"], reserved=reserved))
+    row = _new(
+        ledger,
+        origin=Origin.EXACT,
+        source=entry,
+        work=entry.work,
+        reason=reason,
+        **_header(ledger, data),
+    )
+    revalued = entry.work == CONVERSION
+    _write(row, _lines(ledger, data["lines"], reserved=reserved, revalued=revalued))
     return row
 
 
 def _reverse(ledger, entry) -> Entry | None:
-    """Propose le renversement dès que la période suivante est ouverte ; une seule fois."""
-    period = (
-        Period.objects.select_related("year")
-        .filter(
-            year__ledger=ledger,
-            kind=Period.Kind.MONTH,
-            starts_on__lte=entry.reverses_on,
-            ends_on__gte=entry.reverses_on,
-            status=Period.Status.OPEN,
-        )
-        .first()
+    """Propose le renversement dès que la période suivante est ouverte ; une seule fois. Un travail
+    d'inventaire arrive souvent quand janvier est déjà fermé : il passe au premier mois ouvert."""
+    months = Period.objects.select_related("year").filter(
+        year__ledger=ledger, kind=Period.Kind.MONTH, ends_on__gte=entry.reverses_on
     )
-    if period is None or entry.linked.filter(origin=Origin.REVERSAL).exists():
+    period = months.exclude(status__in=Period.DONE).order_by("starts_on").first()
+    if (
+        period is None
+        or period.status != Period.Status.OPEN
+        or entry.linked.filter(origin=Origin.REVERSAL).exists()
+    ):
         return None
     row = _new(
         ledger,
@@ -894,7 +979,8 @@ def _reverse(ledger, entry) -> Entry | None:
         period=period,
         origin=Origin.REVERSAL,
         source=entry,
-        entry_date=entry.reverses_on,
+        work=entry.work,
+        entry_date=max(entry.reverses_on, period.starts_on),
         document_date=entry.document_date,
         document_number=entry.document_number,
         label=entry.label,
@@ -906,8 +992,9 @@ def _reverse(ledger, entry) -> Entry | None:
 def reverse_due(ledger, period) -> int:
     """À l'ouverture d'un mois : les extournes qui l'attendaient."""
     due = Entry.objects.filter(
-        ledger=ledger, status=Status.VALIDATED, reverses_on=period.starts_on
+        ledger=ledger, status=Status.VALIDATED, reverses_on__lte=period.starts_on
     ).select_related("journal")
+    due = due.exclude(linked__origin=Origin.REVERSAL)
     return sum(_reverse(ledger, entry) is not None for entry in due)
 
 

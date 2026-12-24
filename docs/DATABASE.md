@@ -398,6 +398,9 @@ prix et quantité restante jamais négatifs.
 | `accounting_analyticline` | Montant signé par compte, établissement et service ; total nul par compte (déclencheur différé) ; figée | → analyticentry, → account, → core_establishment, → department, → entryline |
 | `accounting_exporttemplate` | Modèle de colonnes pour un autre logiciel | → ledger |
 | `accounting_accountingexport` | Trace d'un fichier remis : période, empreinte, dernier numéro de chaque journal ; figée (déclencheur) | → ledger, → core_establishment |
+| `accounting_inventorywork` | Travail d'inventaire d'un exercice : fait, ou sans objet avec un motif ; figé avec l'exercice (déclencheur) | → fiscalyear |
+| `accounting_yearnote` | Texte d'une note annexe ; figé avec l'exercice (déclencheur) | → fiscalyear |
+| `accounting_openingline` | À-nouveau : solde par compte, ou pièce ouverte d'un tiers ; figé (déclencheur) | → fiscalyear, → account, → thirdparty, → core_establishment, → entryline |
 
 ## Migrations
 

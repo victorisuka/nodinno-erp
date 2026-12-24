@@ -69,6 +69,7 @@ const LOOK: Record<string, [IconName, string?]> = {
   '/plan-comptable': ['checklist'],
   '/journaux-comptables': ['document'],
   '/exercices': ['calendar'],
+  '/cloture-annuelle': ['check'],
   '/clients': ['user', 'customers'],
   '/clients/doublons': ['group', 'customers'],
   '/bons-cadeaux': ['gift', 'customers'],

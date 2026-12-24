@@ -143,6 +143,7 @@ def _books(kind):
             AnalyticEntry,
             BookSeal,
             Department,
+            FiscalYear,
             Journal,
             Period,
             SealedBook,
@@ -177,6 +178,9 @@ def _books(kind):
             model = {"account": Account, "journal": Journal, "period": Period}.get(kind)
             if model:
                 return [model.objects.first().pk]
+            years = {"year": [], "work": ["impot"], "note": ["faits"], "year_book": ["a-nouveaux"]}
+            if kind in years:
+                return [FiscalYear.objects.first().pk, *years[kind]]
             numbers = {row.number: row.pk for row in Account.objects.all()}
             if kind == "department":
                 return [Department.objects.first().pk]
@@ -1256,6 +1260,20 @@ CLIENT_ROUTES = {
     "accounting-bank-statement-close": (_books("statement"), {"post": {"version": 1}}),
     "accounting-bank-pointing-undo": (_books("pointing"), {"post": {"reason": "x"}}),
     "accounting-tax-return-list": (None, {"get": None, "post": {"ends_on": "2020-01-31"}}),
+    "accounting-year-closing": (_books("year"), {"get": None, "post": None}),
+    "accounting-year-closing-confirm": (_books("year"), {"post": {"version": 1}}),
+    "accounting-year-closing-cancel": (_books("year"), {"post": {"version": 1}}),
+    "accounting-year-review": (_books("year"), {"post": {}}),
+    "accounting-year-work": (
+        _books("work"),
+        {"get": None, "post": None, "put": {"state": "fait"}},
+    ),
+    "accounting-year-conversion": (_books("year"), {"post": None}),
+    "accounting-year-opening": (_books("year"), {"get": None}),
+    "accounting-year-appropriation": (_books("year"), {"post": None}),
+    "accounting-year-annexes": (_books("year"), {"get": None}),
+    "accounting-year-note": (_books("note"), {"put": {"text": "x"}}),
+    "accounting-year-book": (_books("year_book"), {"get": None}),
     "accounting-hotel-result": (None, {"get": None}),
     "accounting-allocation-key-list": (None, {"get": None, "post": None}),
     "accounting-allocation-key": (_books("allocation_key"), {"patch": {"version": 1}}),

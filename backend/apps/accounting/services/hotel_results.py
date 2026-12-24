@@ -42,7 +42,7 @@ def _booked(ledger, start, end, sites):
     """Les lignes de résultat, comme au compte de résultat (13.2)."""
     year = reports.year_of(ledger, start, end)
     rows = reports.lines(ledger, sites).filter(
-        BOOKED & RESULT, entry__entry_date__range=(start, end)
+        BOOKED & RESULT & ~reports.SETTLING, entry__entry_date__range=(start, end)
     )
     if start > year.starts_on:  # Le cumul repris de l'ancien système n'est pas de la période.
         rows = rows.exclude(entry__journal__type=Journal.Type.OPENING)

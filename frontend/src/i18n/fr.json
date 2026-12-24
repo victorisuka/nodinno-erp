@@ -270,6 +270,7 @@
       "accounts": "Plan de comptes",
       "journals": "Journaux",
       "periods": "Exercices et périodes",
+      "closing": "Clôture annuelle",
       "departments": "Services",
       "rules": "Règles d’imputation",
       "expenses": "Factures de frais",
@@ -528,6 +529,7 @@
       "expense_invoice.approved": "La facture de frais {{number}} de {{name}} est acceptée : elle est à payer.",
       "expense_invoice.refused": "La facture de frais {{number}} de {{name}} est refusée.",
       "accounting_period.sealing": "Votre accord est attendu pour clôturer définitivement jusqu’à {{period}}.",
+      "fiscal_year.closing": "Votre accord est attendu pour clôturer l’exercice {{year}}.",
       "accounting_period.seal_due": "Les livres de {{period}} doivent être clôturés définitivement au plus tard le {{due_on}}.",
       "cash_account.negative": "Le compte de caisse {{account}} est passé sous zéro : {{amount}}. Vérifiez les dernières écritures."
     }
@@ -4377,7 +4379,7 @@
       "TABLE_ABSENTE": "Aucune table de correspondance publiée : préparez-la dans « États financiers ».",
       "PERIODE_NON_FERMEE": "Mois à fermer ou à recontrôler d’abord : {{detail}}.",
       "REOUVERTURE_DEMANDEE": "Une réouverture est demandée : {{detail}}. Accordez-la ou refusez-la d’abord.",
-      "EXERCICE_PRECEDENT": "Clôturez d’abord les mois de l’exercice précédent : {{detail}}.",
+      "EXERCICE_PRECEDENT": "Clôturez d’abord l’exercice précédent : {{detail}}.",
       "BANQUE_NON_RAPPROCHEE": "Comptes sans état de rapprochement arrêté jusqu’à la fin du mois : {{detail}}.",
       "REPARTITION_A_FAIRE": "Répartitions du mois à passer ou à refaire : {{detail}}."
     },
@@ -4611,7 +4613,8 @@
         "exacte": "Écriture exacte",
         "extourne": "Extourne",
         "automatique": "Automatique",
-        "ouverture": "Balance d’ouverture"
+        "ouverture": "Balance d’ouverture",
+        "cloture": "Clôture de l’exercice"
       },
       "facts": {
         "journal": "Journal",
@@ -4652,7 +4655,7 @@
       "addFile": "Joindre",
       "correct": "Corriger",
       "correctTitle": "Corriger {{reference}}",
-      "correctHelp": "L’écriture d’origine reste au journal. Une copie en montants négatifs l’annule, puis l’écriture exacte la remplace, toutes deux à la date du jour.",
+      "correctHelp": "L’écriture d’origine reste au journal. Une copie en montants négatifs l’annule, puis l’écriture exacte la remplace, toutes deux à la date du jour. Une écriture d’inventaire se corrige à sa date, tant que l’exercice est ouvert.",
       "correctReason": "Motif de la correction",
       "cancelOnly": "Annuler seulement, sans écriture de remplacement",
       "cancelEntry": "Annuler l’écriture",
@@ -4724,6 +4727,7 @@
         "balance-agee-fournisseurs": "Balance âgée des fournisseurs",
         "resultat-hotel": "Résultat de l’hôtel",
         "ecritures": "Écritures pour un autre logiciel",
+        "a-nouveaux": "À-nouveaux",
         "dossier-revision": "Dossier de révision",
         "etats": "Bilan et compte de résultat"
       },
@@ -5189,6 +5193,8 @@
       "views": {
         "bilan": "Bilan",
         "resultat": "Compte de résultat",
+        "flux": "Flux de trésorerie",
+        "notes": "Notes annexes",
         "table": "Table de correspondance"
       },
       "final": "Définitif",
@@ -5280,7 +5286,10 @@
         "grand-livre": "Grand livre",
         "balance": "Balance",
         "etats": "États",
-        "attestation": "Attestation"
+        "attestation": "Attestation",
+        "flux-et-notes": "Flux et notes annexes",
+        "livre-inventaire": "Livre d’inventaire",
+        "a-nouveaux": "À-nouveaux"
       }
     },
     "bank": {
@@ -5661,6 +5670,150 @@
         "department_code": "Code du service",
         "department": "Service"
       }
+    },
+    "closing": {
+      "help": "Clôturer un exercice fige ses comptes et prépare l’ouverture du suivant. L’opération demande deux personnes et ne se défait jamais.",
+      "year": "Exercice",
+      "views": {
+        "etapes": "Étapes",
+        "travaux": "Travaux d’inventaire",
+        "a_nouveaux": "À-nouveaux et affectation"
+      },
+      "profit": "Bénéfice de {{amount}}.",
+      "loss": "Perte de {{amount}}.",
+      "due": "À clôturer au plus tard le {{date}}.",
+      "steps": "Étapes de la clôture",
+      "step": {
+        "mois": "Fermer les douze mois",
+        "travaux": "Répondre aux travaux d’inventaire",
+        "controles": "Lever les contrôles",
+        "revision": "Relire et accepter les états",
+        "cloture": "Clôturer à deux"
+      },
+      "done": "Fait",
+      "todo": "En cours",
+      "later": "À venir",
+      "toJustify": "À justifier",
+      "checks": {
+        "EXERCICE_EN_COURS": "L’exercice n’est pas terminé.",
+        "EXERCICE_SUIVANT_ABSENT": "Ouvrez d’abord l’exercice {{detail}} dans « Exercices et périodes ».",
+        "TRAVAUX_RESTANTS": "Travaux sans réponse : {{detail}}.",
+        "BROUILLARD_RESTANT": "{{detail}} écriture(s) en brouillard dans cet exercice : validez-les ou supprimez-les.",
+        "LIAISON_NON_SOLDEE": "Comptes de liaison entre établissements non soldés : {{detail}}.",
+        "ATTENTE_NON_SOLDEE": "Comptes d’attente non soldés : {{detail}}.",
+        "REVISION_ABSENTE": "Les états provisoires n’ont pas encore été acceptés.",
+        "REVISION_PERIMEE": "Des écritures ont changé depuis la révision : relisez les états."
+      },
+      "reviewed": "États acceptés par {{name}} le {{date}}.",
+      "review": "Accepter les états",
+      "reviewHelp": "Relisez le bilan, le compte de résultat, les flux et les notes. Toute écriture ajoutée ensuite demandera une nouvelle révision.",
+      "reviewNote": "Remarque (facultatif)",
+      "missingNotes": "Notes annexes à rédiger : {{names}}",
+      "noResultAccount": "Aucun compte de résultat (13) n’est ouvert : ajoutez-le au plan de comptes.",
+      "resultAccount": "Compte qui reçoit le résultat",
+      "ask": "Demander la clôture",
+      "askHelp": "Une autre personne devra la prononcer. Les charges et les produits seront alors soldés dans ce compte.",
+      "justify": "Motif : {{what}}",
+      "askedBy": "{{name}} demande la clôture de l’exercice {{year}}, le {{date}}.",
+      "warning": "Cette clôture est définitive : personne ne pourra rouvrir l’exercice.",
+      "confirm": "Clôturer l’exercice {{year}}",
+      "sealed": "Exercice {{year}} clôturé",
+      "facts": "Demandé par {{asked}}, prononcé par {{name}} le {{date}}.",
+      "resultEntry": "Écriture qui solde les charges et les produits : {{reference}}.",
+      "kept": "Livres conservés",
+      "drafts": "Éditions provisoires",
+      "otherBooks": "Journal, grand livre, balance et états : dans « Exercices et périodes »",
+      "worksHelp": "Répondez à chaque travail. Les écritures proposées restent en brouillard : une autre personne les valide.",
+      "named": "{{action}} : {{work}}",
+      "states": {
+        "a_faire": "À faire",
+        "fait": "Fait",
+        "sans_objet": "Sans objet"
+      },
+      "work": {
+        "factures_non_parvenues": "Biens et services reçus dans l’exercice, dont la facture n’est pas arrivée.",
+        "factures_a_etablir": "Prestations rendues dans l’exercice et pas encore facturées. Si Nodinno les facture ensuite, cochez l’extourne.",
+        "charges_avance": "Charges payées qui couvrent une période d’après la clôture : loyer, assurance, abonnement.",
+        "produits_avance": "Produits facturés pour une période d’après la clôture.",
+        "ecarts_inventaire": "Différence entre le stock compté et les comptes. Les écarts validés dans Stock sont déjà comptabilisés.",
+        "creances_douteuses": "Clients qui risquent de ne pas payer : une part de leur dette, sans extourne.",
+        "depreciation_stocks": "Articles abîmés ou invendables : une part de leur valeur.",
+        "amortissements": "Dotations de l’exercice, d’après votre tableau d’amortissement.",
+        "conversion": "Créances, dettes et comptes en devise, comparés au taux de clôture.",
+        "conges_provisions": "Congés acquis et non pris, litiges et autres risques. Changez les comptes selon le cas.",
+        "impot": "Impôt dû sur le résultat de l’exercice, d’après votre déclaration."
+      },
+      "because": "{{reason}} ({{name}})",
+      "reversedOn": "extourne le {{date}}",
+      "write": "Préparer l’écriture",
+      "markDone": "Marquer fait",
+      "markNone": "Sans objet",
+      "again": "Reprendre",
+      "reason": "Pourquoi ce travail est sans objet",
+      "missingRates": "Aucun taux de clôture pour {{currencies}} : saisissez-le dans « Devises », puis revenez.",
+      "noGap": "Aucun écart : tous les montants en devise sont déjà au taux de clôture.",
+      "gaps": {
+        "who": "Compte",
+        "original": "Montant d’origine",
+        "rate": "Taux de clôture",
+        "value": "En compte",
+        "closing": "Au taux de clôture",
+        "gap": "Écart"
+      },
+      "conversionHelp": "Les écarts sur les tiers sont latents et s’extournent à l’ouverture. Ceux des banques et des caisses vont au résultat. Les avances ne changent pas.",
+      "conversion": {
+        "debit": "Perte latente",
+        "credit": "Gain latent",
+        "loss": "Perte de change",
+        "gain": "Gain de change"
+      },
+      "writeSubmit": "Créer le brouillard",
+      "total": "Total",
+      "doubtful": "Clients dont une part est échue depuis plus de 90 jours, taxes comprises :",
+      "doubtfulFacts": "{{older}} sur {{amount}}",
+      "take": "Reprendre",
+      "takeNamed": "Reprendre {{name}}",
+      "debit": "Compte débité",
+      "credit": "Compte crédité",
+      "fields": {
+        "label": "Libellé",
+        "amount": "Montant",
+        "base": "Montant de base",
+        "percent": "Part en %",
+        "start": "Du",
+        "end": "Au"
+      },
+      "reckoned": "Montant calculé :",
+      "reverses": "Extourner à l’ouverture de l’exercice suivant",
+      "opening": "À-nouveaux de l’exercice {{year}}",
+      "openingFrozen": "Figés à la clôture. Ils égalent les soldes de clôture, compte par compte.",
+      "openingDraft": "Recalculés jusqu’à la clôture. Les soldes passent d’un exercice à l’autre sans écriture.",
+      "detail": "Détail",
+      "appropriation": "Affectation du résultat",
+      "appropriated": "Affecté par l’écriture",
+      "appropriationHelp": "Saisissez la décision de l’assemblée, tenue après le {{date}}. Nodinno prépare l’écriture en brouillard.",
+      "meeting": "Date de l’assemblée",
+      "appropriatedTo": "Compte : réserves, report à nouveau, dividendes",
+      "left": "Reste à affecter :",
+      "openingParties_one": "{{count}} pièce ouverte, {{parties}} tiers",
+      "openingParties_other": "{{count}} pièces ouvertes, {{parties}} tiers",
+      "answered_one": "{{count}} sur {{total}} traité",
+      "answered_other": "{{count}} sur {{total}} traités"
+    },
+    "annexes": {
+      "facts": "Du {{start}} au {{end}}, en {{currency}}, pour toute la société.",
+      "flowsHelp": "Calculés d’après les écritures validées. Le classement des comptes est à valider par votre comptable.",
+      "problems": {
+        "COMPTE_SANS_LIGNE": "Comptes sans ligne dans le tableau : {{detail}}.",
+        "FLUX_INCOHERENT": "Le tableau ne retrouve pas la trésorerie : écart de {{detail}}."
+      },
+      "note": "Note {{number}} : {{label}}",
+      "write": "Rédiger",
+      "editNamed": "Rédiger la note : {{name}}",
+      "text": "Texte de la note",
+      "empty": "Non rédigée.",
+      "nothing": "Rien à signaler.",
+      "pdf": "Télécharger les flux et les notes en PDF"
     }
   }
 }

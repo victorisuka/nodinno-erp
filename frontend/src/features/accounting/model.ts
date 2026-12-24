@@ -168,4 +168,12 @@ export const KEY_BASES = ['pourcentage', 'surface', 'effectif', 'chambres_occupe
 /** Une clé calculée prend ses poids dans l'activité du mois ; les autres se saisissent. */
 export const isComputed = (basis: string) => basis === 'chambres_occupees' || basis === 'chiffre_affaires'
 export const ALLOCATION_TONES: Record<string, Tone> = { a_jour: 'good', a_refaire: 'warning', a_faire: 'info' }
-export const EXPORT_KINDS = ['journal', 'grand-livre', 'balance', 'balance-auxiliaire', 'balance-agee-clients', 'balance-agee-fournisseurs', 'resultat-hotel', 'ecritures', 'dossier-revision'] as const
+export const EXPORT_KINDS = ['journal', 'grand-livre', 'balance', 'balance-auxiliaire', 'balance-agee-clients', 'balance-agee-fournisseurs', 'resultat-hotel', 'ecritures', 'a-nouveaux', 'dossier-revision'] as const
+
+// Inventaire, clôture annuelle, flux et notes annexes (lot C-L9).
+export type YearClosing = Schemas['YearClosing']
+export type InventoryWork = Schemas['InventoryWork']
+export type WorkProposal = Schemas['WorkProposal']
+export type YearOpening = Schemas['YearOpening']
+export type Annexes = Schemas['YearAnnexes']
+export type YearNote = Schemas['YearNote']

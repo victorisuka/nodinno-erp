@@ -439,7 +439,7 @@ def test_a_rewritten_chain_is_seen(books, alpha, paul, table, activity, monkeypa
     """Recalculer toutes les empreintes d'écritures ne trompe pas la clôture."""
     close(books, 1)
     seal(books, alpha, paul, 1)
-    monkeypatch.setattr(seals, "_entries", lambda months: {"count": 2, "sha256": "x"})
+    monkeypatch.setattr(seals, "entries_of", lambda months: {"count": 2, "sha256": "x"})
     assert seals.broken(books) == ["clôture 01/2026"]
     assert entries.verify_chains() == 1
     told = Notification.objects.filter(kind="accounting.chain_broken").first()

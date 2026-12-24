@@ -2499,6 +2499,7 @@ paths:
         schema:
           type: string
           enum:
+          - a-nouveaux
           - balance
           - balance-agee-clients
           - balance-agee-fournisseurs
@@ -2722,6 +2723,591 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/FiscalYear'
+          description: ''
+  /api/v1/accounting/fiscal-years/{id}/annexes:
+    get:
+      operationId: accounting_fiscal_years_annexes_retrieve
+      description: Un exercice se lit et se clôture pour toute la société (RG-ETA-04).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YearAnnexes'
+          description: ''
+  /api/v1/accounting/fiscal-years/{id}/appropriation:
+    post:
+      operationId: accounting_fiscal_years_appropriation_create
+      description: L'affectation décidée par l'assemblée, en brouillard dans l'exercice
+        suivant.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppropriationInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AppropriationInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AppropriationInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YearClosing'
+          description: ''
+  /api/v1/accounting/fiscal-years/{id}/books/{kind}:
+    get:
+      operationId: accounting_fiscal_years_books_retrieve
+      description: 'Flux et notes, livre d''inventaire ou à-nouveaux en PDF : conservé,
+        ou provisoire.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+          enum:
+          - a-nouveaux
+          - flux-et-notes
+          - livre-inventaire
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/accounting/fiscal-years/{id}/closing:
+    get:
+      operationId: accounting_fiscal_years_closing_retrieve
+      description: Un exercice se lit et se clôture pour toute la société (RG-ETA-04).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YearClosing'
+          description: ''
+    post:
+      operationId: accounting_fiscal_years_closing_create
+      description: Demande la clôture ; une autre personne la prononce.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/YearClosingInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/YearClosingInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/YearClosingInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YearClosing'
+          description: ''
+  /api/v1/accounting/fiscal-years/{id}/closing/cancel:
+    post:
+      operationId: accounting_fiscal_years_closing_cancel_create
+      description: Un exercice se lit et se clôture pour toute la société (RG-ETA-04).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YearClosing'
+          description: ''
+  /api/v1/accounting/fiscal-years/{id}/closing/confirm:
+    post:
+      operationId: accounting_fiscal_years_closing_confirm_create
+      description: Un exercice se lit et se clôture pour toute la société (RG-ETA-04).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YearClosing'
+          description: ''
+  /api/v1/accounting/fiscal-years/{id}/conversion:
+    post:
+      operationId: accounting_fiscal_years_conversion_create
+      description: Écarts de conversion au taux de clôture du Socle.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/YearConversionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/YearConversionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/YearConversionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YearClosing'
+          description: ''
+  /api/v1/accounting/fiscal-years/{id}/notes/{code}:
+    put:
+      operationId: accounting_fiscal_years_notes_update
+      description: Le texte d'une note ; ses montants ne se saisissent pas (RG-ETA-05).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/YearNoteInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/YearNoteInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/YearNoteInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YearAnnexes'
+          description: ''
+  /api/v1/accounting/fiscal-years/{id}/opening:
+    get:
+      operationId: accounting_fiscal_years_opening_retrieve
+      description: Ce que l'exercice suivant reprend de celui-ci.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YearOpening'
+          description: ''
+  /api/v1/accounting/fiscal-years/{id}/review:
+    post:
+      operationId: accounting_fiscal_years_review_create
+      description: Les états provisoires ont été relus et acceptés.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/YearReviewInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/YearReviewInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/YearReviewInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YearClosing'
+          description: ''
+  /api/v1/accounting/fiscal-years/{id}/works/{code}:
+    get:
+      operationId: accounting_fiscal_years_works_retrieve
+      description: Comptes proposés, et ce que Nodinno sait calculer.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkProposal'
+          description: ''
+    post:
+      operationId: accounting_fiscal_years_works_create
+      description: 'L''écriture proposée, en brouillard : elle suit le circuit de
+        toute saisie.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkEntryInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WorkEntryInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WorkEntryInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YearClosing'
+          description: ''
+    put:
+      operationId: accounting_fiscal_years_works_update
+      description: Fait, sans objet avec un motif, ou à reprendre.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkMarkInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WorkMarkInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WorkMarkInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YearClosing'
           description: ''
   /api/v1/accounting/journals:
     get:
@@ -4864,11 +5450,14 @@ paths:
         schema:
           type: string
           enum:
+          - a-nouveaux
           - attestation
           - balance
           - etats
+          - flux-et-notes
           - grand-livre
           - journal
+          - livre-inventaire
         required: true
       tags:
       - accounting
@@ -31555,6 +32144,40 @@ components:
       - table_id
       - time
       - version
+    AppropriationInput:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        label:
+          type: string
+          default: ''
+          maxLength: 200
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/AppropriationLine'
+      required:
+      - day
+      - lines
+    AppropriationLine:
+      type: object
+      properties:
+        account_id:
+          type: string
+          format: uuid
+        third_party_id:
+          type: string
+          format: uuid
+          nullable: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+      required:
+      - account_id
+      - amount
     Approval:
       type: object
       properties:
@@ -33590,6 +34213,56 @@ components:
       required:
       - face
       - quantity
+    CashFlowAccount:
+      type: object
+      properties:
+        account_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        label:
+          type: string
+        amount:
+          type: string
+      required:
+      - account_id
+      - amount
+      - label
+      - number
+    CashFlowRow:
+      type: object
+      properties:
+        code:
+          type: string
+        label:
+          type: string
+        kind:
+          $ref: '#/components/schemas/CashFlowRowKindEnum'
+        amount:
+          type: string
+        previous:
+          type: string
+          nullable: true
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashFlowAccount'
+      required:
+      - accounts
+      - amount
+      - code
+      - kind
+      - label
+      - previous
+    CashFlowRowKindEnum:
+      enum:
+      - poste
+      - total
+      type: string
+      description: |-
+        * `poste` - poste
+        * `total` - total
     CashMovement:
       type: object
       properties:
@@ -34231,6 +34904,20 @@ components:
       required:
       - code
       - name
+    ChosenAccount:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        label:
+          type: string
+      required:
+      - id
+      - label
+      - number
     Circuit:
       type: object
       properties:
@@ -34413,6 +35100,122 @@ components:
         'on':
           type: string
           format: date
+    ClosingCheck:
+      type: object
+      properties:
+        step:
+          $ref: '#/components/schemas/ClosingStepEnum'
+        code:
+          type: string
+        blocking:
+          type: boolean
+          description: Sinon, à justifier
+        detail:
+          type: string
+      required:
+      - blocking
+      - code
+      - detail
+      - step
+    ClosingDone:
+      type: object
+      properties:
+        requested_at:
+          type: string
+          format: date-time
+        requested_by:
+          type: string
+          readOnly: true
+        requested_by_me:
+          type: boolean
+          readOnly: true
+        justifications:
+          type: object
+          additionalProperties:
+            type: string
+          readOnly: true
+        version:
+          type: integer
+        sealed_at:
+          type: string
+          format: date-time
+        sealed_by:
+          type: string
+          readOnly: true
+        hash:
+          type: string
+        books:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        result_entry:
+          type: string
+          readOnly: true
+      required:
+      - books
+      - hash
+      - justifications
+      - requested_at
+      - requested_by
+      - requested_by_me
+      - result_entry
+      - sealed_at
+      - sealed_by
+      - version
+    ClosingRequest:
+      type: object
+      properties:
+        requested_at:
+          type: string
+          format: date-time
+        requested_by:
+          type: string
+          readOnly: true
+        requested_by_me:
+          type: boolean
+          readOnly: true
+        justifications:
+          type: object
+          additionalProperties:
+            type: string
+          readOnly: true
+        version:
+          type: integer
+      required:
+      - justifications
+      - requested_at
+      - requested_by
+      - requested_by_me
+      - version
+    ClosingStep:
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/ClosingStepEnum'
+        done:
+          type: boolean
+        open:
+          type: boolean
+          description: Les étapes d'avant sont levées (RG-CLA-03)
+      required:
+      - code
+      - done
+      - open
+    ClosingStepEnum:
+      enum:
+      - mois
+      - travaux
+      - controles
+      - revision
+      - cloture
+      type: string
+      description: |-
+        * `mois` - mois
+        * `travaux` - travaux
+        * `controles` - controles
+        * `revision` - revision
+        * `cloture` - cloture
     Closure:
       type: object
       properties:
@@ -34473,22 +35276,6 @@ components:
           maxLength: 32
       required:
       - code
-    CodeEnum:
-      enum:
-      - prix_convenu
-      - hausse
-      - minimum
-      - multiple
-      - minimum_commande
-      - fractionnement
-      type: string
-      description: |-
-        * `prix_convenu` - prix_convenu
-        * `hausse` - hausse
-        * `minimum` - minimum
-        * `multiple` - multiple
-        * `minimum_commande` - minimum_commande
-        * `fractionnement` - fractionnement
     Collection:
       type: object
       properties:
@@ -34956,6 +35743,51 @@ components:
       - amount
       - currency
       - rate
+    ConversionGap:
+      type: object
+      properties:
+        account_number:
+          type: string
+        name:
+          type: string
+        currency:
+          type: string
+        original:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,10})?$
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: En compte
+        closing:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Au taux de clôture
+        gap:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: 'Positif : un gain'
+        treasury:
+          type: boolean
+          description: 'Banque ou caisse : porté au résultat'
+      required:
+      - account_number
+      - closing
+      - currency
+      - gap
+      - name
+      - original
+      - rate
+      - treasury
+      - value
     ConversionInput:
       type: object
       properties:
@@ -36450,6 +37282,28 @@ components:
       - kind
       - occurred_at
       - producer
+    DoubtfulParty:
+      type: object
+      properties:
+        label:
+          type: string
+        code:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Solde dû, taxes comprises
+        older:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Échu depuis plus de 90 jours
+      required:
+      - amount
+      - code
+      - label
+      - older
     Due:
       type: object
       properties:
@@ -36994,6 +37848,7 @@ components:
       - extourne
       - automatique
       - ouverture
+      - cloture
       type: string
       description: |-
         * `manuelle` - Manual
@@ -37002,6 +37857,7 @@ components:
         * `extourne` - Reversal
         * `automatique` - Automatic
         * `ouverture` - Opening
+        * `cloture` - Closing
     EntryPage:
       type: object
       properties:
@@ -38082,6 +38938,7 @@ components:
       - grand-livre
       - balance
       - balance-auxiliaire
+      - a-nouveaux
       - balance-agee-clients
       - balance-agee-fournisseurs
       - ecritures
@@ -38093,6 +38950,7 @@ components:
         * `grand-livre` - grand-livre
         * `balance` - balance
         * `balance-auxiliaire` - balance-auxiliaire
+        * `a-nouveaux` - a-nouveaux
         * `balance-agee-clients` - balance-agee-clients
         * `balance-agee-fournisseurs` - balance-agee-fournisseurs
         * `ecritures` - ecritures
@@ -38382,11 +39240,17 @@ components:
           format: date
         status:
           $ref: '#/components/schemas/FiscalYearStatusEnum'
+        closing_due:
+          type: string
+          format: date
+          readOnly: true
+          description: Dernier jour pour le clôturer
         periods:
           type: array
           items:
             $ref: '#/components/schemas/AccountingPeriod'
       required:
+      - closing_due
       - ends_on
       - id
       - kept_from
@@ -38496,6 +39360,18 @@ components:
       - routes
       - sequence
       - status
+    FormEnum:
+      enum:
+      - montant
+      - part
+      - periode
+      - calcul
+      type: string
+      description: |-
+        * `montant` - montant
+        * `part` - part
+        * `periode` - periode
+        * `calcul` - calcul
     FormatEnum:
       enum:
       - csv
@@ -39159,6 +40035,53 @@ components:
           maxLength: 200
       required:
       - passed
+    InventoryWork:
+      type: object
+      properties:
+        code:
+          type: string
+        label:
+          type: string
+        form:
+          $ref: '#/components/schemas/FormEnum'
+        reverses:
+          type: boolean
+          description: Extourne proposée à l'ouverture
+        state:
+          oneOf:
+          - $ref: '#/components/schemas/InventoryWorkStateEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        reason:
+          type: string
+        by:
+          type: string
+          readOnly: true
+        at:
+          type: string
+          format: date-time
+          nullable: true
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkEntry'
+      required:
+      - at
+      - by
+      - code
+      - entries
+      - form
+      - label
+      - reason
+      - reverses
+      - state
+    InventoryWorkStateEnum:
+      enum:
+      - fait
+      - sans_objet
+      type: string
+      description: |-
+        * `fait` - Done
+        * `sans_objet` - None
     Invitation:
       type: object
       properties:
@@ -41690,6 +42613,22 @@ components:
       - supplier
       - unit
       - value
+    NoteRow:
+      type: object
+      properties:
+        number:
+          type: string
+        label:
+          type: string
+        amounts:
+          type: array
+          items:
+            type: string
+            nullable: true
+      required:
+      - amounts
+      - label
+      - number
     Notice:
       type: object
       properties:
@@ -42183,6 +43122,38 @@ components:
       - issues
       - parties
       - ready
+    OpeningRow:
+      type: object
+      properties:
+        account_id:
+          type: string
+          format: uuid
+          nullable: true
+        number:
+          type: string
+        label:
+          type: string
+        parties:
+          type: integer
+          description: Tiers qui détaillent le solde
+        lines:
+          type: integer
+        debit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        credit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+      required:
+      - account_id
+      - credit
+      - debit
+      - label
+      - lines
+      - number
+      - parties
     OpeningSituation:
       type: object
       properties:
@@ -42441,7 +43412,7 @@ components:
       type: object
       properties:
         code:
-          $ref: '#/components/schemas/CodeEnum'
+          $ref: '#/components/schemas/OrderAlertCodeEnum'
         line_key:
           type: string
           format: uuid
@@ -42461,6 +43432,22 @@ components:
       - label
       - line_key
       - value
+    OrderAlertCodeEnum:
+      enum:
+      - prix_convenu
+      - hausse
+      - minimum
+      - multiple
+      - minimum_commande
+      - fractionnement
+      type: string
+      description: |-
+        * `prix_convenu` - prix_convenu
+        * `hausse` - hausse
+        * `minimum` - minimum
+        * `multiple` - multiple
+        * `minimum_commande` - minimum_commande
+        * `fractionnement` - fractionnement
     OrderAnswer:
       type: object
       description: Une étape du circuit d'une version, avec sa réponse.
@@ -51406,6 +52393,29 @@ components:
       - amount
       - label
       - number
+    ResultAppropriation:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: 'Positif : un bénéfice'
+        entry_id:
+          type: string
+          format: uuid
+          nullable: true
+        reference:
+          type: string
+        status:
+          oneOf:
+          - $ref: '#/components/schemas/EntryStatusEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+      required:
+      - amount
+      - entry_id
+      - reference
+      - status
     ResultLine:
       type: object
       properties:
@@ -59240,6 +60250,424 @@ components:
       description: |-
         * `early_check_in` - early_check_in
         * `late_check_out` - late_check_out
+    WorkEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+        label:
+          type: string
+        status:
+          $ref: '#/components/schemas/EntryStatusEnum'
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        reverses_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - id
+      - label
+      - reference
+      - reverses_on
+      - status
+      - total
+    WorkEntryInput:
+      type: object
+      properties:
+        label:
+          type: string
+          default: ''
+          maxLength: 200
+        reverses:
+          type: boolean
+          nullable: true
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkRow'
+      required:
+      - rows
+    WorkMarkInput:
+      type: object
+      properties:
+        state:
+          oneOf:
+          - $ref: '#/components/schemas/InventoryWorkStateEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        reason:
+          type: string
+          default: ''
+          maxLength: 300
+      required:
+      - state
+    WorkProposal:
+      type: object
+      properties:
+        code:
+          type: string
+        label:
+          type: string
+        form:
+          $ref: '#/components/schemas/FormEnum'
+        reverses:
+          type: boolean
+        debit:
+          allOf:
+          - $ref: '#/components/schemas/ChosenAccount'
+          nullable: true
+        credit:
+          allOf:
+          - $ref: '#/components/schemas/ChosenAccount'
+          nullable: true
+        loss:
+          allOf:
+          - $ref: '#/components/schemas/ChosenAccount'
+          nullable: true
+        gain:
+          allOf:
+          - $ref: '#/components/schemas/ChosenAccount'
+          nullable: true
+        bases:
+          type: array
+          items:
+            $ref: '#/components/schemas/DoubtfulParty'
+          description: Clients à examiner
+        gaps:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConversionGap'
+        missing:
+          type: array
+          items:
+            type: string
+          description: Devises sans taux de clôture
+      required:
+      - bases
+      - code
+      - credit
+      - debit
+      - form
+      - gain
+      - gaps
+      - label
+      - loss
+      - missing
+      - reverses
+    WorkRow:
+      type: object
+      properties:
+        debit_account_id:
+          type: string
+          format: uuid
+        credit_account_id:
+          type: string
+          format: uuid
+        debit_party_id:
+          type: string
+          format: uuid
+          nullable: true
+        credit_party_id:
+          type: string
+          format: uuid
+          nullable: true
+        establishment_id:
+          type: string
+          format: uuid
+        department_id:
+          type: string
+          format: uuid
+          nullable: true
+        label:
+          type: string
+          maxLength: 150
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          nullable: true
+        base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          nullable: true
+        percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+          nullable: true
+        starts_on:
+          type: string
+          format: date
+          nullable: true
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - credit_account_id
+      - debit_account_id
+      - establishment_id
+    YearAnnexes:
+      type: object
+      properties:
+        definitive:
+          type: boolean
+        currency:
+          type: string
+        kept_from:
+          type: string
+          format: date
+          description: 'Premier jour tenu ici : les flux en partent'
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        flows:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashFlowRow'
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatementProblem'
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/YearNote'
+      required:
+      - currency
+      - definitive
+      - ends_on
+      - flows
+      - kept_from
+      - notes
+      - problems
+      - starts_on
+    YearClosing:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        closed:
+          type: boolean
+        due_on:
+          type: string
+          format: date
+          description: Quatre mois après la fin de l'exercice
+        days_left:
+          type: integer
+        currency:
+          type: string
+        result:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Produits moins charges, écritures validées
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClosingStep'
+        checks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClosingCheck'
+        works:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryWork'
+        reviewed_at:
+          type: string
+          format: date-time
+          nullable: true
+        reviewed_by:
+          type: string
+        review_note:
+          type: string
+        missing_notes:
+          type: array
+          items:
+            type: string
+          description: Notes annexes pas encore rédigées
+        result_accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChosenAccount'
+          description: Le plus probable d'abord
+        pending:
+          allOf:
+          - $ref: '#/components/schemas/ClosingRequest'
+          nullable: true
+        done:
+          allOf:
+          - $ref: '#/components/schemas/ClosingDone'
+          nullable: true
+        appropriation:
+          allOf:
+          - $ref: '#/components/schemas/ResultAppropriation'
+          nullable: true
+      required:
+      - appropriation
+      - checks
+      - closed
+      - currency
+      - days_left
+      - done
+      - due_on
+      - ends_on
+      - id
+      - missing_notes
+      - pending
+      - result
+      - result_accounts
+      - review_note
+      - reviewed_at
+      - reviewed_by
+      - starts_on
+      - steps
+      - works
+    YearClosingInput:
+      type: object
+      properties:
+        result_account_id:
+          type: string
+          format: uuid
+        justifications:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 300
+      required:
+      - result_account_id
+    YearConversionInput:
+      type: object
+      properties:
+        debit_id:
+          type: string
+          format: uuid
+          description: Perte latente, 478
+        credit_id:
+          type: string
+          format: uuid
+          description: Gain latent, 479
+        loss_id:
+          type: string
+          format: uuid
+          nullable: true
+        gain_id:
+          type: string
+          format: uuid
+          nullable: true
+        department_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - credit_id
+      - debit_id
+    YearNote:
+      type: object
+      properties:
+        number:
+          type: integer
+          description: Numérotation de Nodinno
+        code:
+          type: string
+        label:
+          type: string
+        kind:
+          $ref: '#/components/schemas/YearNoteKindEnum'
+        text:
+          type: string
+        head:
+          type: array
+          items:
+            type: string
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/NoteRow'
+        total:
+          type: array
+          items:
+            type: string
+            nullable: true
+      required:
+      - code
+      - head
+      - kind
+      - label
+      - number
+      - rows
+      - text
+      - total
+    YearNoteInput:
+      type: object
+      properties:
+        text:
+          type: string
+          maxLength: 8000
+      required:
+      - text
+    YearNoteKindEnum:
+      enum:
+      - texte
+      - mouvements
+      - montants
+      - echeances
+      type: string
+      description: |-
+        * `texte` - texte
+        * `mouvements` - mouvements
+        * `montants` - montants
+        * `echeances` - echeances
+    YearOpening:
+      type: object
+      properties:
+        definitive:
+          type: boolean
+          description: 'Faux : recalculés jusqu''à la clôture'
+        currency:
+          type: string
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpeningRow'
+        debit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        credit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+      required:
+      - credit
+      - currency
+      - debit
+      - definitive
+      - rows
+    YearReviewInput:
+      type: object
+      properties:
+        note:
+          type: string
+          default: ''
+          maxLength: 500
   securitySchemes:
     cookieAuth:
       type: apiKey

@@ -238,7 +238,7 @@ function LineRow({ line, index, listId, setup, departments, account, documentDat
 }
 
 /** Tiers du compte collectif : la liste suit ce qu'on tape. */
-function PartyField({ line, account, onChange }: { line: DraftLine; account: Account; onChange: (values: Partial<DraftLine>) => void }) {
+export function PartyField({ line, account, onChange }: { line: Pick<DraftLine, 'party' | 'partyId'>; account: Account; onChange: (values: Pick<DraftLine, 'party' | 'partyId'>) => void }) {
   const { t } = useTranslation()
   const listId = useId()
   const params = new URLSearchParams({ account: account.id, status: 'actif', page: '1', page_size: '100' })

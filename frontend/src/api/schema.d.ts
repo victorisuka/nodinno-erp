@@ -1078,6 +1078,196 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/accounting/fiscal-years/{id}/annexes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un exercice se lit et se clôture pour toute la société (RG-ETA-04). */
+        get: operations["accounting_fiscal_years_annexes_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fiscal-years/{id}/appropriation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description L'affectation décidée par l'assemblée, en brouillard dans l'exercice suivant. */
+        post: operations["accounting_fiscal_years_appropriation_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fiscal-years/{id}/books/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Flux et notes, livre d'inventaire ou à-nouveaux en PDF : conservé, ou provisoire. */
+        get: operations["accounting_fiscal_years_books_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fiscal-years/{id}/closing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un exercice se lit et se clôture pour toute la société (RG-ETA-04). */
+        get: operations["accounting_fiscal_years_closing_retrieve"];
+        put?: never;
+        /** @description Demande la clôture ; une autre personne la prononce. */
+        post: operations["accounting_fiscal_years_closing_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fiscal-years/{id}/closing/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un exercice se lit et se clôture pour toute la société (RG-ETA-04). */
+        post: operations["accounting_fiscal_years_closing_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fiscal-years/{id}/closing/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un exercice se lit et se clôture pour toute la société (RG-ETA-04). */
+        post: operations["accounting_fiscal_years_closing_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fiscal-years/{id}/conversion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Écarts de conversion au taux de clôture du Socle. */
+        post: operations["accounting_fiscal_years_conversion_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fiscal-years/{id}/notes/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Le texte d'une note ; ses montants ne se saisissent pas (RG-ETA-05). */
+        put: operations["accounting_fiscal_years_notes_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fiscal-years/{id}/opening": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Ce que l'exercice suivant reprend de celui-ci. */
+        get: operations["accounting_fiscal_years_opening_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fiscal-years/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Les états provisoires ont été relus et acceptés. */
+        post: operations["accounting_fiscal_years_review_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/fiscal-years/{id}/works/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Comptes proposés, et ce que Nodinno sait calculer. */
+        get: operations["accounting_fiscal_years_works_retrieve"];
+        /** @description Fait, sans objet avec un motif, ou à reprendre. */
+        put: operations["accounting_fiscal_years_works_update"];
+        /** @description L'écriture proposée, en brouillard : elle suit le circuit de toute saisie. */
+        post: operations["accounting_fiscal_years_works_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounting/journals": {
         parameters: {
             query?: never;
@@ -14265,6 +14455,21 @@ export interface components {
             readonly time: string;
             version: number;
         };
+        AppropriationInput: {
+            /** Format: date */
+            day: string;
+            /** @default  */
+            label: string;
+            lines: components["schemas"]["AppropriationLine"][];
+        };
+        AppropriationLine: {
+            /** Format: uuid */
+            account_id: string;
+            /** Format: uuid */
+            third_party_id?: string | null;
+            /** Format: decimal */
+            amount: string;
+        };
         Approval: {
             /** Format: uuid */
             readonly id: string;
@@ -15098,6 +15303,27 @@ export interface components {
             face: string;
             quantity: number;
         };
+        CashFlowAccount: {
+            /** Format: uuid */
+            account_id: string;
+            number: string;
+            label: string;
+            amount: string;
+        };
+        CashFlowRow: {
+            code: string;
+            label: string;
+            kind: components["schemas"]["CashFlowRowKindEnum"];
+            amount: string;
+            previous: string | null;
+            accounts: components["schemas"]["CashFlowAccount"][];
+        };
+        /**
+         * @description * `poste` - poste
+         *     * `total` - total
+         * @enum {string}
+         */
+        CashFlowRowKindEnum: "poste" | "total";
         CashMovement: {
             kind: string;
             amount: string;
@@ -15363,6 +15589,12 @@ export interface components {
             code: string;
             name: string;
         };
+        ChosenAccount: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            label: string;
+        };
         Circuit: {
             /** Format: uuid */
             establishment_id: string | null;
@@ -15430,6 +15662,54 @@ export interface components {
             /** Format: date */
             on?: string;
         };
+        ClosingCheck: {
+            step: components["schemas"]["ClosingStepEnum"];
+            code: string;
+            /** @description Sinon, à justifier */
+            blocking: boolean;
+            detail: string;
+        };
+        ClosingDone: {
+            /** Format: date-time */
+            requested_at: string;
+            readonly requested_by: string;
+            readonly requested_by_me: boolean;
+            readonly justifications: {
+                [key: string]: string;
+            };
+            version: number;
+            /** Format: date-time */
+            sealed_at: string;
+            readonly sealed_by: string;
+            hash: string;
+            readonly books: string[];
+            readonly result_entry: string;
+        };
+        ClosingRequest: {
+            /** Format: date-time */
+            requested_at: string;
+            readonly requested_by: string;
+            readonly requested_by_me: boolean;
+            readonly justifications: {
+                [key: string]: string;
+            };
+            version: number;
+        };
+        ClosingStep: {
+            code: components["schemas"]["ClosingStepEnum"];
+            done: boolean;
+            /** @description Les étapes d'avant sont levées (RG-CLA-03) */
+            open: boolean;
+        };
+        /**
+         * @description * `mois` - mois
+         *     * `travaux` - travaux
+         *     * `controles` - controles
+         *     * `revision` - revision
+         *     * `cloture` - cloture
+         * @enum {string}
+         */
+        ClosingStepEnum: "mois" | "travaux" | "controles" | "revision" | "cloture";
         Closure: {
             /** Format: uuid */
             readonly id: string;
@@ -15452,16 +15732,6 @@ export interface components {
         Code: {
             code: string;
         };
-        /**
-         * @description * `prix_convenu` - prix_convenu
-         *     * `hausse` - hausse
-         *     * `minimum` - minimum
-         *     * `multiple` - multiple
-         *     * `minimum_commande` - minimum_commande
-         *     * `fractionnement` - fractionnement
-         * @enum {string}
-         */
-        CodeEnum: "prix_convenu" | "hausse" | "minimum" | "multiple" | "minimum_commande" | "fractionnement";
         Collection: {
             methods: components["schemas"]["CollectionMethod"][];
             register_name: string | null;
@@ -15644,6 +15914,32 @@ export interface components {
             currency: string;
             /** Format: decimal */
             rate: string;
+        };
+        ConversionGap: {
+            account_number: string;
+            name: string;
+            currency: string;
+            /** Format: decimal */
+            original: string;
+            /** Format: decimal */
+            rate: string;
+            /**
+             * Format: decimal
+             * @description En compte
+             */
+            value: string;
+            /**
+             * Format: decimal
+             * @description Au taux de clôture
+             */
+            closing: string;
+            /**
+             * Format: decimal
+             * @description Positif : un gain
+             */
+            gap: string;
+            /** @description Banque ou caisse : porté au résultat */
+            treasury: boolean;
         };
         ConversionInput: {
             /** Format: decimal */
@@ -16264,6 +16560,20 @@ export interface components {
             payload?: unknown;
             deliveries: components["schemas"]["Delivery"][];
         };
+        DoubtfulParty: {
+            label: string;
+            code: string;
+            /**
+             * Format: decimal
+             * @description Solde dû, taxes comprises
+             */
+            amount: string;
+            /**
+             * Format: decimal
+             * @description Échu depuis plus de 90 jours
+             */
+            older: string;
+        };
         Due: {
             /** Format: uuid */
             invoice_id: string;
@@ -16501,9 +16811,10 @@ export interface components {
          *     * `extourne` - Reversal
          *     * `automatique` - Automatic
          *     * `ouverture` - Opening
+         *     * `cloture` - Closing
          * @enum {string}
          */
-        EntryOriginEnum: "manuelle" | "negatif" | "exacte" | "extourne" | "automatique" | "ouverture";
+        EntryOriginEnum: "manuelle" | "negatif" | "exacte" | "extourne" | "automatique" | "ouverture" | "cloture";
         EntryPage: {
             count: number;
             next: string | null;
@@ -16950,6 +17261,7 @@ export interface components {
          *     * `grand-livre` - grand-livre
          *     * `balance` - balance
          *     * `balance-auxiliaire` - balance-auxiliaire
+         *     * `a-nouveaux` - a-nouveaux
          *     * `balance-agee-clients` - balance-agee-clients
          *     * `balance-agee-fournisseurs` - balance-agee-fournisseurs
          *     * `ecritures` - ecritures
@@ -16957,7 +17269,7 @@ export interface components {
          *     * `dossier-revision` - dossier-revision
          * @enum {string}
          */
-        ExportInputKindEnum: "journal" | "grand-livre" | "balance" | "balance-auxiliaire" | "balance-agee-clients" | "balance-agee-fournisseurs" | "ecritures" | "resultat-hotel" | "dossier-revision";
+        ExportInputKindEnum: "journal" | "grand-livre" | "balance" | "balance-auxiliaire" | "a-nouveaux" | "balance-agee-clients" | "balance-agee-fournisseurs" | "ecritures" | "resultat-hotel" | "dossier-revision";
         ExportPage: {
             count: number;
             next: string | null;
@@ -17084,6 +17396,11 @@ export interface components {
             /** Format: date */
             kept_from: string;
             status?: components["schemas"]["FiscalYearStatusEnum"];
+            /**
+             * Format: date
+             * @description Dernier jour pour le clôturer
+             */
+            readonly closing_due: string;
             periods: components["schemas"]["AccountingPeriod"][];
         };
         /**
@@ -17124,6 +17441,14 @@ export interface components {
             readonly currency: string;
             readonly charges: components["schemas"]["Charge"][];
         };
+        /**
+         * @description * `montant` - montant
+         *     * `part` - part
+         *     * `periode` - periode
+         *     * `calcul` - calcul
+         * @enum {string}
+         */
+        FormEnum: "montant" | "part" | "periode" | "calcul";
         /**
          * @description * `csv` - csv
          *     * `xlsx` - xlsx
@@ -17381,6 +17706,25 @@ export interface components {
             passed: boolean;
             reason?: string;
         };
+        InventoryWork: {
+            code: string;
+            label: string;
+            form: components["schemas"]["FormEnum"];
+            /** @description Extourne proposée à l'ouverture */
+            reverses: boolean;
+            state: components["schemas"]["InventoryWorkStateEnum"] | components["schemas"]["BlankEnum"];
+            reason: string;
+            readonly by: string;
+            /** Format: date-time */
+            at: string | null;
+            entries: components["schemas"]["WorkEntry"][];
+        };
+        /**
+         * @description * `fait` - Done
+         *     * `sans_objet` - None
+         * @enum {string}
+         */
+        InventoryWorkStateEnum: "fait" | "sans_objet";
         Invitation: {
             organisation: string;
             /** Format: email */
@@ -18437,6 +18781,11 @@ export interface components {
             /** @description Une facture est saisie, pas encore contrôlée */
             checking: boolean;
         };
+        NoteRow: {
+            number: string;
+            label: string;
+            amounts: (string | null)[];
+        };
         Notice: {
             kind: components["schemas"]["NoticeKindEnum"];
             detail: string;
@@ -18644,6 +18993,19 @@ export interface components {
             /** Format: uuid */
             entry_id: string | null;
         };
+        OpeningRow: {
+            /** Format: uuid */
+            account_id: string | null;
+            number: string;
+            label: string;
+            /** @description Tiers qui détaillent le solde */
+            parties: number;
+            lines: number;
+            /** Format: decimal */
+            debit: string;
+            /** Format: decimal */
+            credit: string;
+        };
         OpeningSituation: {
             /**
              * Format: date
@@ -18748,7 +19110,7 @@ export interface components {
             complete: boolean;
         };
         OrderAlert: {
-            code: components["schemas"]["CodeEnum"];
+            code: components["schemas"]["OrderAlertCodeEnum"];
             /** Format: uuid */
             line_key: string | null;
             label: string;
@@ -18758,6 +19120,16 @@ export interface components {
             /** @default 0 */
             count: number;
         };
+        /**
+         * @description * `prix_convenu` - prix_convenu
+         *     * `hausse` - hausse
+         *     * `minimum` - minimum
+         *     * `multiple` - multiple
+         *     * `minimum_commande` - minimum_commande
+         *     * `fractionnement` - fractionnement
+         * @enum {string}
+         */
+        OrderAlertCodeEnum: "prix_convenu" | "hausse" | "minimum" | "multiple" | "minimum_commande" | "fractionnement";
         /** @description Une étape du circuit d'une version, avec sa réponse. */
         OrderAnswer: {
             version: number;
@@ -22345,6 +22717,17 @@ export interface components {
             /** Format: decimal */
             amount: string;
         };
+        ResultAppropriation: {
+            /**
+             * Format: decimal
+             * @description Positif : un bénéfice
+             */
+            amount: string;
+            /** Format: uuid */
+            entry_id: string | null;
+            reference: string;
+            status: components["schemas"]["EntryStatusEnum"] | components["schemas"]["BlankEnum"];
+        };
         ResultLine: {
             /** @description produits, achats, personnel, autres… ou hors service */
             code: string;
@@ -25549,6 +25932,180 @@ export interface components {
          * @enum {string}
          */
         WhichEnum: "early_check_in" | "late_check_out";
+        WorkEntry: {
+            /** Format: uuid */
+            id: string;
+            reference: string;
+            label: string;
+            status: components["schemas"]["EntryStatusEnum"];
+            /** Format: decimal */
+            total: string;
+            /** Format: date */
+            reverses_on: string | null;
+        };
+        WorkEntryInput: {
+            /** @default  */
+            label: string;
+            reverses?: boolean | null;
+            rows: components["schemas"]["WorkRow"][];
+        };
+        WorkMarkInput: {
+            state: components["schemas"]["InventoryWorkStateEnum"] | components["schemas"]["BlankEnum"];
+            /** @default  */
+            reason: string;
+        };
+        WorkProposal: {
+            code: string;
+            label: string;
+            form: components["schemas"]["FormEnum"];
+            reverses: boolean;
+            debit: components["schemas"]["ChosenAccount"] | null;
+            credit: components["schemas"]["ChosenAccount"] | null;
+            loss: components["schemas"]["ChosenAccount"] | null;
+            gain: components["schemas"]["ChosenAccount"] | null;
+            /** @description Clients à examiner */
+            bases: components["schemas"]["DoubtfulParty"][];
+            gaps: components["schemas"]["ConversionGap"][];
+            /** @description Devises sans taux de clôture */
+            missing: string[];
+        };
+        WorkRow: {
+            /** Format: uuid */
+            debit_account_id: string;
+            /** Format: uuid */
+            credit_account_id: string;
+            /** Format: uuid */
+            debit_party_id?: string | null;
+            /** Format: uuid */
+            credit_party_id?: string | null;
+            /** Format: uuid */
+            establishment_id: string;
+            /** Format: uuid */
+            department_id?: string | null;
+            label?: string;
+            /** Format: decimal */
+            amount?: string | null;
+            /** Format: decimal */
+            base?: string | null;
+            /** Format: decimal */
+            percent?: string | null;
+            /** Format: date */
+            starts_on?: string | null;
+            /** Format: date */
+            ends_on?: string | null;
+        };
+        YearAnnexes: {
+            definitive: boolean;
+            currency: string;
+            /**
+             * Format: date
+             * @description Premier jour tenu ici : les flux en partent
+             */
+            kept_from: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            flows: components["schemas"]["CashFlowRow"][];
+            problems: components["schemas"]["StatementProblem"][];
+            notes: components["schemas"]["YearNote"][];
+        };
+        YearClosing: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            closed: boolean;
+            /**
+             * Format: date
+             * @description Quatre mois après la fin de l'exercice
+             */
+            due_on: string;
+            days_left: number;
+            currency: string;
+            /**
+             * Format: decimal
+             * @description Produits moins charges, écritures validées
+             */
+            result: string;
+            steps: components["schemas"]["ClosingStep"][];
+            checks: components["schemas"]["ClosingCheck"][];
+            works: components["schemas"]["InventoryWork"][];
+            /** Format: date-time */
+            reviewed_at: string | null;
+            reviewed_by: string;
+            review_note: string;
+            /** @description Notes annexes pas encore rédigées */
+            missing_notes: string[];
+            /** @description Le plus probable d'abord */
+            result_accounts: components["schemas"]["ChosenAccount"][];
+            pending: components["schemas"]["ClosingRequest"] | null;
+            done: components["schemas"]["ClosingDone"] | null;
+            appropriation: components["schemas"]["ResultAppropriation"] | null;
+        };
+        YearClosingInput: {
+            /** Format: uuid */
+            result_account_id: string;
+            justifications?: {
+                [key: string]: string;
+            };
+        };
+        YearConversionInput: {
+            /**
+             * Format: uuid
+             * @description Perte latente, 478
+             */
+            debit_id: string;
+            /**
+             * Format: uuid
+             * @description Gain latent, 479
+             */
+            credit_id: string;
+            /** Format: uuid */
+            loss_id?: string | null;
+            /** Format: uuid */
+            gain_id?: string | null;
+            /** Format: uuid */
+            department_id?: string | null;
+        };
+        YearNote: {
+            /** @description Numérotation de Nodinno */
+            number: number;
+            code: string;
+            label: string;
+            kind: components["schemas"]["YearNoteKindEnum"];
+            text: string;
+            head: string[];
+            rows: components["schemas"]["NoteRow"][];
+            total: (string | null)[];
+        };
+        YearNoteInput: {
+            text: string;
+        };
+        /**
+         * @description * `texte` - texte
+         *     * `mouvements` - mouvements
+         *     * `montants` - montants
+         *     * `echeances` - echeances
+         * @enum {string}
+         */
+        YearNoteKindEnum: "texte" | "mouvements" | "montants" | "echeances";
+        YearOpening: {
+            /** @description Faux : recalculés jusqu'à la clôture */
+            definitive: boolean;
+            currency: string;
+            rows: components["schemas"]["OpeningRow"][];
+            /** Format: decimal */
+            debit: string;
+            /** Format: decimal */
+            credit: string;
+        };
+        YearReviewInput: {
+            /** @default  */
+            note: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -27183,7 +27740,7 @@ export interface operations {
                 end?: string;
                 /** @description Un seul établissement ; sinon toute la société */
                 establishment?: string;
-                kind?: "balance" | "balance-agee-clients" | "balance-agee-fournisseurs" | "balance-auxiliaire" | "grand-livre" | "journal";
+                kind?: "a-nouveaux" | "balance" | "balance-agee-clients" | "balance-agee-fournisseurs" | "balance-auxiliaire" | "grand-livre" | "journal";
                 /** @description Le 1er janvier par défaut */
                 start?: string;
             };
@@ -27341,6 +27898,401 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FiscalYear"][];
+                };
+            };
+        };
+    };
+    accounting_fiscal_years_annexes_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YearAnnexes"];
+                };
+            };
+        };
+    };
+    accounting_fiscal_years_appropriation_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppropriationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AppropriationInput"];
+                "multipart/form-data": components["schemas"]["AppropriationInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YearClosing"];
+                };
+            };
+        };
+    };
+    accounting_fiscal_years_books_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+                kind: "a-nouveaux" | "flux-et-notes" | "livre-inventaire";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    accounting_fiscal_years_closing_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YearClosing"];
+                };
+            };
+        };
+    };
+    accounting_fiscal_years_closing_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["YearClosingInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["YearClosingInput"];
+                "multipart/form-data": components["schemas"]["YearClosingInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YearClosing"];
+                };
+            };
+        };
+    };
+    accounting_fiscal_years_closing_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["VersionInput"];
+                "multipart/form-data": components["schemas"]["VersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YearClosing"];
+                };
+            };
+        };
+    };
+    accounting_fiscal_years_closing_confirm_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["VersionInput"];
+                "multipart/form-data": components["schemas"]["VersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YearClosing"];
+                };
+            };
+        };
+    };
+    accounting_fiscal_years_conversion_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["YearConversionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["YearConversionInput"];
+                "multipart/form-data": components["schemas"]["YearConversionInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YearClosing"];
+                };
+            };
+        };
+    };
+    accounting_fiscal_years_notes_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                code: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["YearNoteInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["YearNoteInput"];
+                "multipart/form-data": components["schemas"]["YearNoteInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YearAnnexes"];
+                };
+            };
+        };
+    };
+    accounting_fiscal_years_opening_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YearOpening"];
+                };
+            };
+        };
+    };
+    accounting_fiscal_years_review_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["YearReviewInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["YearReviewInput"];
+                "multipart/form-data": components["schemas"]["YearReviewInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YearClosing"];
+                };
+            };
+        };
+    };
+    accounting_fiscal_years_works_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                code: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkProposal"];
+                };
+            };
+        };
+    };
+    accounting_fiscal_years_works_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                code: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkMarkInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WorkMarkInput"];
+                "multipart/form-data": components["schemas"]["WorkMarkInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YearClosing"];
+                };
+            };
+        };
+    };
+    accounting_fiscal_years_works_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                code: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkEntryInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WorkEntryInput"];
+                "multipart/form-data": components["schemas"]["WorkEntryInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YearClosing"];
                 };
             };
         };
@@ -28731,7 +29683,7 @@ export interface operations {
             };
             path: {
                 id: string;
-                kind: "attestation" | "balance" | "etats" | "grand-livre" | "journal";
+                kind: "a-nouveaux" | "attestation" | "balance" | "etats" | "flux-et-notes" | "grand-livre" | "journal" | "livre-inventaire";
             };
             cookie?: never;
         };

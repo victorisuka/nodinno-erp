@@ -356,9 +356,11 @@ class SealsView(AccountingView):
         rows = list(
             BookSeal.objects.filter(ledger=ledger)
             .exclude(status=BookSeal.Status.CANCELLED)
+            # Une clôture annuelle demandée se prononce sur son propre écran (12.3).
+            .exclude(status=BookSeal.Status.REQUESTED, through__kind=Period.Kind.INVENTORY)
             .select_related("through")
             .prefetch_related("books")
-            .order_by("-through__starts_on")
+            .order_by("-through__ends_on", "-through__number")
         )
         people = {pk for row in rows for pk in (row.requested_by_id, row.sealed_by_id)}
         context = {"names": names(people), "user_id": self.request.user.pk}

@@ -74,9 +74,9 @@ export function EntryDetailPage() {
     <LedgerFrame title={data ? data.reference : t('accounting.entry.one')} loading={entry.isPending} error={entry.error}
       actions={data && !mode && (
         <>
-          {canHere('journal_entry.create') && data.origin !== 'negatif' && data.origin !== 'ouverture' && <Button onClick={() => navigate('/ecritures/nouvelle', { state: { copy: fromEntry(data) } })}>{t('accounting.entry.duplicate')}</Button>}
+          {canHere('journal_entry.create') && data.origin !== 'negatif' && data.origin !== 'ouverture' && data.origin !== 'cloture' && <Button onClick={() => navigate('/ecritures/nouvelle', { state: { copy: fromEntry(data) } })}>{t('accounting.entry.duplicate')}</Button>}
           {isDraft(data) && typed && canHere('journal_entry.edit') && <Button onClick={() => setMode('edit')}>{t('accounting.edit')}</Button>}
-          {data.status === 'validee' && data.origin !== 'negatif' && canHere('journal_entry.correct') && <Button onClick={() => setMode('correct')}>{t('accounting.entry.correct')}</Button>}
+          {data.status === 'validee' && data.origin !== 'negatif' && data.origin !== 'cloture' && canHere('journal_entry.correct') && <Button onClick={() => setMode('correct')}>{t('accounting.entry.correct')}</Button>}
         </>
       )}>
       {() => data && (

@@ -21,7 +21,7 @@ from apps.core.services import audit, files, notifications
 from apps.socle.services import money
 
 from .. import pdf
-from ..models import BookSeal, Entry, EntryLine, Ledger, Period, SealedBook
+from ..models import BookSeal, Entry, EntryLine, FiscalYear, Ledger, Period, SealedBook
 from . import chain, common, editions, ledgers, periods, statement_tables, statements
 
 Status, Kind = BookSeal.Status, SealedBook.Kind
@@ -42,10 +42,9 @@ def _covered(ledger, through) -> list[Period]:
 
 
 def last(ledger) -> BookSeal | None:
+    """La dernière prononcée : l'exercice se clôture parfois après janvier."""
     return (
-        BookSeal.objects.filter(ledger=ledger, status=Status.SEALED)
-        .order_by("-through__starts_on")
-        .first()
+        BookSeal.objects.filter(ledger=ledger, status=Status.SEALED).order_by("-sealed_at").first()
     )
 
 
@@ -105,7 +104,7 @@ def remind() -> int:
 # Contrôles.
 
 
-def _everywhere(ledger) -> set:
+def everywhere(ledger) -> set:
     """Tous les établissements qui ont des lignes, même fermés depuis."""
     rows = EntryLine.objects.filter(entry__ledger=ledger)
     return set(rows.order_by().values_list("establishment_id", flat=True).distinct())
@@ -121,6 +120,12 @@ def checks(ledger, through, *, chains=True) -> list[dict]:
     months = _covered(ledger, through)
     if months[0].year_id != through.year_id:  # Une clôture garde les livres d'un seul exercice.
         blocked("EXERCICE_PRECEDENT", f"{months[0].year.ends_on.year}")
+    else:  # Tant que l'exercice d'avant peut bouger, l'ouverture de celui-ci bouge aussi.
+        before = FiscalYear.objects.filter(
+            ledger=ledger, ends_on__lt=through.year.starts_on, status=FiscalYear.Status.OPEN
+        ).first()
+        if before:
+            blocked("EXERCICE_PRECEDENT", f"{before.ends_on.year}")
     unready = [m for m in months if m.status != Period.Status.CLOSED or m.needs_review]
     if unready:
         blocked("PERIODE_NON_FERMEE", ", ".join(periods.name(m) for m in unready[:3]))
@@ -137,7 +142,7 @@ def checks(ledger, through, *, chains=True) -> list[dict]:
             table.items,
             start=through.year.starts_on,
             end=through.ends_on,
-            sites=_everywhere(ledger),
+            sites=everywhere(ledger),
             whole=True,
             inventory=False,
         )
@@ -198,7 +203,7 @@ def _pending(ledger_id, seal_id, expected_version) -> tuple[Ledger, BookSeal]:
         .get(pk=seal_id, ledger=ledger)
     )
     common.check_version(seal, expected_version)
-    if seal.status != Status.REQUESTED:
+    if seal.status != Status.REQUESTED or seal.through.kind != Period.Kind.MONTH:
         raise Refused("Cette demande n'est plus en attente.", code="DEMANDE_ABSENTE")
     return ledger, seal
 
@@ -215,7 +220,7 @@ def cancel(ledger_id, seal_id, *, expected_version) -> BookSeal:
     return seal
 
 
-def _entries(months) -> dict:
+def entries_of(months) -> dict:
     """Nombre d'écritures de ces mois, et empreinte de leurs empreintes, dans l'ordre."""
     rows = Entry.objects.filter(period__in=months, status__in=Entry.BOOKED).order_by(
         "journal__code", "year__starts_on", "number"
@@ -227,13 +232,14 @@ def _entries(months) -> dict:
     return {"count": count, "sha256": digest.hexdigest()}
 
 
-def _digest(content) -> str:
+def digest_of(content) -> str:
     text = json.dumps(content, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def _keep(seal, kind, content) -> str:
-    title = {**editions.TITLES, Kind.CERTIFICATE: "Attestation de clôture"}[kind]
+def keep(seal, kind, content) -> str:
+    titles = {**editions.TITLES, **editions.ANNUAL, Kind.CERTIFICATE: "Attestation de clôture"}
+    title = titles[kind]
     stored = files.store(
         content,
         name=f"{title} {seal.through.ends_on:%Y-%m}.pdf",
@@ -243,7 +249,7 @@ def _keep(seal, kind, content) -> str:
     return stored.sha256
 
 
-def _certificate(ledger, seal, months, moment) -> bytes:
+def certificate(ledger, seal, months, moment) -> bytes:
     books = pdf.Book(
         "Attestation de clôture informatique",
         company=editions.company(ledger),
@@ -257,8 +263,9 @@ def _certificate(ledger, seal, months, moment) -> bytes:
         f"Clôture précédente : {seal.content['previous'] or 'aucune'}",
         "",
     )
+    titles = {**editions.TITLES, **editions.ANNUAL}
     for kind, sha256 in seal.content["books"].items():
-        books.text(f"{editions.TITLES[Kind(kind)]} : {sha256}")
+        books.text(f"{titles[Kind(kind)]} : {sha256}")
     books.text("", f"Empreinte de la clôture : {seal.hash}", "")
     books.text("Conservez ce document avec vos sauvegardes : il prouve l'état des livres.")
     return books.done()
@@ -278,7 +285,7 @@ def confirm(ledger_id, seal_id, *, expected_version) -> BookSeal:
         months, table = _covered(ledger, through), statement_tables.published(ledger)
         before, moment = last(ledger), timezone.now()
         start, end = months[0].starts_on, through.ends_on
-        sites = _everywhere(ledger)
+        sites = everywhere(ledger)
         digits = Decimal(1).scaleb(-money.currency(ledger.currency).decimals)
         seal.statements = statements.frozen(
             ledger, table.items, start=through.year.starts_on, end=end, sites=sites, unit=digits
@@ -286,7 +293,7 @@ def confirm(ledger_id, seal_id, *, expected_version) -> BookSeal:
         books = {}
         for kind in editions.TITLES:
             state = kind == Kind.STATEMENTS
-            books[kind.value] = _keep(
+            books[kind.value] = keep(
                 seal,
                 kind,
                 editions.render(
@@ -305,7 +312,7 @@ def confirm(ledger_id, seal_id, *, expected_version) -> BookSeal:
             "ledger": str(ledger.pk),
             "company": editions.company(ledger),
             "months": [month.starts_on.isoformat() for month in months],
-            "entries": _entries(months),
+            "entries": entries_of(months),
             "books": books,
             "table": table.number,
             "previous": before.hash if before else "",
@@ -313,8 +320,8 @@ def confirm(ledger_id, seal_id, *, expected_version) -> BookSeal:
             "sealed_by": str(current().user_id),
             "sealed_at": moment.astimezone(datetime.UTC).isoformat(),
         }
-        seal.hash = _digest(seal.content)
-        _keep(seal, Kind.CERTIFICATE, _certificate(ledger, seal, months, moment))
+        seal.hash = digest_of(seal.content)
+        keep(seal, Kind.CERTIFICATE, certificate(ledger, seal, months, moment))
         seal.table, seal.status = table, Status.SEALED
         seal.sealed_at, seal.sealed_by_id = moment, current().user_id
         seal.version += 1
@@ -341,11 +348,11 @@ def broken(ledger) -> list[str]:
     """Clôtures dont l'empreinte, les écritures ou l'enchaînement ne concordent plus."""
     found, previous = [], ""
     rows = BookSeal.objects.filter(ledger=ledger, status=Status.SEALED)
-    for seal in rows.select_related("through").order_by("through__starts_on"):
+    for seal in rows.select_related("through").order_by("sealed_at"):
         same = (
-            seal.hash == _digest(seal.content)
+            seal.hash == digest_of(seal.content)
             and seal.content["previous"] == previous
-            and seal.content["entries"] == _entries(seal.periods.all())
+            and seal.content["entries"] == entries_of(seal.periods.all())
         )
         if not same:
             found.append(f"clôture {periods.name(seal.through)}")

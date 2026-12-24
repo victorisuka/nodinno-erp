@@ -4,6 +4,8 @@ L'établissement de l'en-tête désigne la société, donc le dossier : une adre
 l'identifiant. Modifier le dossier exige le droit dans tous les établissements de la société.
 """
 
+import datetime
+
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
 from rest_framework.parsers import MultiPartParser
@@ -16,7 +18,7 @@ from apps.core.services import mfa
 from apps.core.tenant import ESTABLISHMENT_HEADER, HEADER, TenantAPIView
 
 from .models import Account, Department, FiscalYear, Journal, Ledger, Period
-from .services import accounts, chart_import, departments, journals, ledgers, periods
+from .services import accounts, chart_import, closing, departments, journals, ledgers, periods
 
 headers = extend_schema(
     parameters=[
@@ -485,10 +487,14 @@ class AccountingPeriodSerializer(serializers.ModelSerializer):
 
 class FiscalYearSerializer(serializers.ModelSerializer):
     periods = AccountingPeriodSerializer(many=True)
+    closing_due = serializers.SerializerMethodField(help_text="Dernier jour pour le clôturer")
 
     class Meta:
         model = FiscalYear
-        fields = ["id", "starts_on", "ends_on", "kept_from", "status", "periods"]
+        fields = ["id", "starts_on", "ends_on", "kept_from", "status", "closing_due", "periods"]
+
+    def get_closing_due(self, row) -> datetime.date:
+        return closing.deadline(row)
 
 
 class FirstYearInput(serializers.Serializer):

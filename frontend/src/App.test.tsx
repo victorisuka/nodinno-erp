@@ -3192,3 +3192,106 @@ test('les exports disent ce qui a changé depuis, et demandent un modèle pour u
   const [, init] = sentTo('/export-templates').find(([, i]) => i?.method === 'POST')!
   expect(JSON.parse(String(init?.body)).columns.map((c: { field: string }) => c.field)).toEqual(['debit', 'journal_code'])
 })
+
+// Inventaire et clôture annuelle (lot C-L9).
+
+const inventoryWork = { code: 'charges_avance', label: 'Charges constatées d’avance', form: 'periode', reverses: true, state: '', reason: '', by: '', at: null, entries: [] }
+const yearClosing = {
+  id: 'y1', starts_on: '2026-01-01', ends_on: '2026-12-31', closed: false, due_on: '2027-04-30', days_left: 40, currency: 'USD', result: '200.00',
+  steps: [{ code: 'mois', done: true, open: true }, { code: 'travaux', done: true, open: true }, { code: 'controles', done: true, open: true }, { code: 'revision', done: true, open: true }, { code: 'cloture', done: false, open: true }],
+  checks: [{ step: 'controles', code: 'ATTENTE_NON_SOLDEE', blocking: false, detail: '4711 : 25.00' }],
+  works: [inventoryWork], reviewed_at: '2027-03-01T10:00:00Z', reviewed_by: 'Ada', review_note: '', missing_notes: [],
+  result_accounts: [{ id: 'a131', number: '131', label: 'Bénéfice' }], pending: null, done: null, appropriation: null,
+}
+const closingReplies = (body: unknown) => ({
+  ...writing,
+  'GET /api/v1/accounting/fiscal-years @e1': [200, [bookYear]],
+  'GET /api/v1/accounting/fiscal-years/y1/closing @e1': [200, body],
+}) as Record<string, Reply>
+
+test('clôturer l’exercice demande un motif, puis une seconde personne', async () => {
+  const pending = { requested_at: '2027-03-02T10:00:00Z', requested_by: 'Ada', requested_by_me: false, justifications: { ATTENTE_NON_SOLDEE: 'Vu' }, version: 1 }
+  const replies = pointOfSale('/cloture-annuelle', ['accounting_report.view', 'fiscal_year.close'], {
+    ...closingReplies(yearClosing),
+    'POST /api/v1/accounting/fiscal-years/y1/closing @e1': [201, { ...yearClosing, pending }],
+    'POST /api/v1/accounting/fiscal-years/y1/closing/confirm @e1': [200, { ...yearClosing, pending: null, closed: true }],
+  })
+  fireEvent.change(await screen.findByLabelText(/^Motif : Comptes d’attente non soldés/), { target: { value: 'Vu' } })
+  replies['GET /api/v1/accounting/fiscal-years/y1/closing @e1'] = [200, { ...yearClosing, pending }]
+  fireEvent.click(screen.getByRole('button', { name: 'Demander la clôture' }))
+  const confirm = await screen.findByRole('button', { name: 'Clôturer l’exercice 2026' }) as HTMLButtonElement
+  expect(JSON.parse(String(sentTo('/y1/closing')[0][1]?.body))).toEqual({ result_account_id: 'a131', justifications: { ATTENTE_NON_SOLDEE: 'Vu' } })
+  expect(confirm.disabled).toBe(true)
+  fireEvent.change(screen.getByLabelText('Tapez 2026 pour confirmer'), { target: { value: '2026' } })
+  fireEvent.click(confirm)
+  await waitFor(() => expect(sentTo('/closing/confirm').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/closing/confirm')[0][1]?.body))).toEqual({ version: 1 })
+})
+
+test('une charge d’avance se calcule au jour près', async () => {
+  const prepaid = { ...bookAccount, id: 'a476', number: '476', label: 'Charges d’avance' }
+  pointOfSale('/cloture-annuelle?view=travaux', ['accounting_report.view', 'account.view', 'journal_entry.create'], {
+    ...closingReplies(yearClosing),
+    'GET /api/v1/accounting/accounts @e1': [200, [prepaid, bookAccount]],
+    'GET /api/v1/accounting/fiscal-years/y1/works/charges_avance @e1': [200, { code: 'charges_avance', label: 'Charges', form: 'periode', reverses: true, debit: { id: 'a476', number: '476', label: 'Charges d’avance' }, credit: null, loss: null, gain: null, bases: [], gaps: [], missing: [] }],
+    'POST /api/v1/accounting/fiscal-years/y1/works/charges_avance @e1': [201, yearClosing],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: /^Préparer l’écriture/ }))
+  const submit = await screen.findByRole('button', { name: 'Créer le brouillard' }) as HTMLButtonElement
+  fireEvent.change(screen.getByLabelText('Compte crédité'), { target: { value: '6054' } })
+  const service = screen.getByLabelText('Service') as HTMLSelectElement
+  fireEvent.change(service, { target: { value: service.options[1].value } })
+  fireEvent.change(screen.getByLabelText('Montant de base'), { target: { value: '1 200' } })
+  expect(submit.disabled).toBe(true)
+  fireEvent.change(screen.getByLabelText('Du'), { target: { value: '2026-10-01' } })
+  fireEvent.change(screen.getByLabelText('Au'), { target: { value: '2027-09-30' } })
+  expect(screen.getByRole('status').textContent).toMatch(/897,53/)
+  fireEvent.click(submit)
+  await waitFor(() => expect(sentTo('/works/charges_avance').some(([, init]) => init?.method === 'POST')).toBe(true))
+  const sent = JSON.parse(String(sentTo('/works/charges_avance').find(([, init]) => init?.method === 'POST')![1]?.body))
+  expect(sent.reverses).toBe(true)
+  expect(sent.rows[0]).toMatchObject({ debit_account_id: 'a476', credit_account_id: 'a1', base: '1200', starts_on: '2026-10-01', ends_on: '2027-09-30' })
+})
+
+test('le résultat s’affecte en entier', async () => {
+  const reserve = { ...bookAccount, id: 'a118', number: '118', label: 'Réserves' }
+  pointOfSale('/cloture-annuelle?view=a_nouveaux', ['accounting_report.view', 'account.view', 'journal_entry.create'], {
+    ...closingReplies({ ...yearClosing, closed: true, appropriation: { amount: '200.00', entry_id: null, reference: '', status: '' } }),
+    'GET /api/v1/accounting/accounts @e1': [200, [reserve]],
+    'GET /api/v1/accounting/fiscal-years/y1/opening @e1': [200, { definitive: true, currency: 'USD', debit: '200.00', credit: '200.00', rows: [{ account_id: 'a5', number: '521', label: 'Banque', parties: 0, lines: 1, debit: '200.00', credit: '0.00' }, { account_id: 'a131', number: '131', label: 'Bénéfice', parties: 0, lines: 1, debit: '0.00', credit: '200.00' }] }],
+    'POST /api/v1/accounting/fiscal-years/y1/appropriation @e1': [201, yearClosing],
+  })
+  const amount = await screen.findByLabelText('Montant')
+  const submit = screen.getByRole('button', { name: 'Créer le brouillard' }) as HTMLButtonElement
+  fireEvent.change(screen.getByLabelText(/^Compte : réserves/), { target: { value: '118' } })
+  await waitFor(() => expect(submit.disabled).toBe(false))
+  fireEvent.change(amount, { target: { value: '150' } })
+  expect(submit.disabled).toBe(true)
+  fireEvent.change(amount, { target: { value: '200' } })
+  fireEvent.click(submit)
+  await waitFor(() => expect(sentTo('/appropriation').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/appropriation')[0][1]?.body)).lines).toEqual([{ account_id: 'a118', third_party_id: null, amount: '200' }])
+})
+
+test('une note annexe se rédige, un flux montre ses comptes', async () => {
+  const annexes = {
+    definitive: false, currency: 'USD', kept_from: '2026-01-01', starts_on: '2026-01-01', ends_on: '2026-12-31', problems: [],
+    flows: [{ code: 'FA', label: 'Capacité d’autofinancement', kind: 'poste', amount: '200.00', previous: null, accounts: [{ account_id: 'a7', number: '706', label: 'Services', amount: '200.00' }] }],
+    notes: [{ number: 2, code: 'faits', label: 'Faits marquants', kind: 'texte', text: '', head: [], rows: [], total: [] }],
+  }
+  pointOfSale('/etats-financiers?view=flux', ['accounting_report.view', 'journal_entry.create'], {
+    ...writing,
+    'GET /api/v1/accounting/fiscal-years @e1': [200, [bookYear]],
+    'GET /api/v1/accounting/fiscal-years/y1/annexes @e1': [200, annexes],
+    'PUT /api/v1/accounting/fiscal-years/y1/notes/faits @e1': [200, annexes],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'FA Capacité d’autofinancement' }))
+  expect(screen.getByRole('link', { name: '706' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Notes annexes' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Rédiger la note : Note 2 : Faits marquants' }))
+  fireEvent.change(screen.getByLabelText('Texte de la note'), { target: { value: 'Ouverture' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  const put = () => vi.mocked(fetch).mock.calls.filter(([url, init]) => String(url).endsWith('/notes/faits') && init?.method === 'PUT')
+  await waitFor(() => expect(put().length).toBe(1))
+  expect(JSON.parse(String(put()[0][1]?.body))).toEqual({ text: 'Ouverture' })
+})

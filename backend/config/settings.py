@@ -312,6 +312,8 @@ SPECTACULAR_SETTINGS = {
         "PosTicketStatusEnum": "apps.pos.models.PreparationTicket.Status",
         "TreasuryStatementStatusEnum": "apps.accounting.models.TreasuryStatement.Status",
         "TaxReturnStatusEnum": "apps.accounting.models.TaxReturn.Status",
+        "ClosingStepEnum": "apps.accounting.services.closing.STEPS",
+        "InventoryWorkStateEnum": "apps.accounting.models.InventoryWork.State",
         "AnalyticEntryKindEnum": "apps.accounting.models.AnalyticEntry.Kind",
         "LedgerStatusEnum": "apps.accounting.models.Ledger.Status",
         "AccountStatusEnum": "apps.accounting.models.Account.Status",

@@ -3,6 +3,7 @@ from django.urls import path
 from . import (
     analytic_views,
     bank_views,
+    closing_views,
     document_views,
     entry_views,
     export_views,
@@ -28,6 +29,61 @@ urlpatterns = [
     path("journals", views.JournalListView.as_view(), name="accounting-journal-list"),
     path("journals/<uuid:pk>", views.JournalView.as_view(), name="accounting-journal"),
     path("fiscal-years", views.FiscalYearListView.as_view(), name="accounting-year-list"),
+    path(
+        "fiscal-years/<uuid:pk>/closing",
+        closing_views.YearClosingView.as_view(),
+        name="accounting-year-closing",
+    ),
+    path(
+        "fiscal-years/<uuid:pk>/closing/confirm",
+        closing_views.YearClosingConfirmView.as_view(),
+        name="accounting-year-closing-confirm",
+    ),
+    path(
+        "fiscal-years/<uuid:pk>/closing/cancel",
+        closing_views.YearClosingCancelView.as_view(),
+        name="accounting-year-closing-cancel",
+    ),
+    path(
+        "fiscal-years/<uuid:pk>/review",
+        closing_views.YearReviewView.as_view(),
+        name="accounting-year-review",
+    ),
+    path(
+        "fiscal-years/<uuid:pk>/works/<str:code>",
+        closing_views.InventoryWorkView.as_view(),
+        name="accounting-year-work",
+    ),
+    path(
+        "fiscal-years/<uuid:pk>/conversion",
+        closing_views.YearConversionView.as_view(),
+        name="accounting-year-conversion",
+    ),
+    path(
+        "fiscal-years/<uuid:pk>/opening",
+        closing_views.YearOpeningView.as_view(),
+        name="accounting-year-opening",
+    ),
+    path(
+        "fiscal-years/<uuid:pk>/appropriation",
+        closing_views.YearAppropriationView.as_view(),
+        name="accounting-year-appropriation",
+    ),
+    path(
+        "fiscal-years/<uuid:pk>/annexes",
+        closing_views.YearAnnexesView.as_view(),
+        name="accounting-year-annexes",
+    ),
+    path(
+        "fiscal-years/<uuid:pk>/notes/<str:code>",
+        closing_views.YearNoteView.as_view(),
+        name="accounting-year-note",
+    ),
+    path(
+        "fiscal-years/<uuid:pk>/books/<str:kind>",
+        closing_views.YearBookView.as_view(),
+        name="accounting-year-book",
+    ),
     path(
         "periods/<uuid:pk>/checks",
         views.PeriodChecksView.as_view(),

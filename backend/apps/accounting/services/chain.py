@@ -64,6 +64,8 @@ def digest(entry, lines, files) -> str:
     }
     if entry.is_late:  # Ajouté après les premières empreintes, qui restent valables.
         content["late"] = True
+    if entry.work:
+        content["work"] = entry.work
     if any(line.piece_id for line in lines):
         content["pieces"] = [_id(line.piece_id) for line in lines]
     if taxes := [

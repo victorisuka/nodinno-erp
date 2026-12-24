@@ -95,6 +95,7 @@ import { BankStatementPage } from '@/features/accounting/BankStatementPage'
 import { TaxReturnPage, TaxReturnsPage } from '@/features/accounting/TaxReturnsPage'
 import { PartiesPage } from '@/features/accounting/PartiesPage'
 import { PeriodsPage } from '@/features/accounting/PeriodsPage'
+import { YearClosingPage } from '@/features/accounting/YearClosingPage'
 import { RulesPage } from '@/features/accounting/RulesPage'
 import { ScheduledPage } from '@/features/pos/ScheduledPage'
 import { DevicePage, TerminalsPage } from '@/features/pos/TerminalsPages'
@@ -250,6 +251,7 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/plan-comptable', AccountsPage],
   ['/journaux-comptables', JournalsPage],
   ['/exercices', PeriodsPage],
+  ['/cloture-annuelle', YearClosingPage],
   ['/ecritures', EntriesPage],
   ['/ecritures/nouvelle', NewEntryPage],
   ['/ecritures/:id', EntryDetailPage],

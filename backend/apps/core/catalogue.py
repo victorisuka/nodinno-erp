@@ -530,7 +530,7 @@ _ACCOUNTANT = [
 # 46 : relevés de banque (Comptable) et déclarations de taxe (Chef comptable) ;
 # 47 : résultat de l'hôtel (Directeur, Comptable, Expert-comptable externe) et analytique
 # (Comptable).
-TEMPLATE_VERSION = 47
+TEMPLATE_VERSION = 48
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -581,6 +581,7 @@ TEMPLATES = {
             "period.close",
             "period.reopen",
             "period.seal",
+            "fiscal_year.close",
             "journal_entry.validate",
             "journal_entry.correct",
             "posting_rule.publish",

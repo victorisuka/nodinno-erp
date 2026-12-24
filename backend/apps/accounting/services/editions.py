@@ -19,6 +19,12 @@ TITLES = {
     Kind.BALANCE: "Balance générale",
     Kind.STATEMENTS: "Bilan et compte de résultat",
 }
+# Propres à la clôture annuelle (12.3).
+ANNUAL = {
+    Kind.ANNEXES: "Flux de trésorerie et notes annexes",
+    Kind.INVENTORY: "Livre d'inventaire",
+    Kind.OPENING: "À-nouveaux",
+}
 KINDS = tuple(kind.value for kind in TITLES)
 
 
@@ -54,9 +60,23 @@ def book(ledger, title, *, start, end, moment, places="", table=None, wide=False
     )
 
 
-def render(ledger, kind, *, start, end, sites, unit, moment, final=False, places="", found=None):
-    """`final` : pour une clôture, sans filigrane ni travaux d'inventaire de décembre."""
-    skip = end if final else None
+def render(
+    ledger,
+    kind,
+    *,
+    start,
+    end,
+    sites,
+    unit,
+    moment,
+    final=False,
+    places="",
+    found=None,
+    inventory=False,
+):
+    """`final` : pour une clôture, sans filigrane ; ni travaux d'inventaire de décembre, sauf à la
+    clôture annuelle (`inventory`)."""
+    skip = end if final and not inventory else None
     options = {"start": start, "end": end, "moment": moment, "final": final, "places": places}
     if kind == Kind.STATEMENTS:
         return pdf.statements(book(ledger, TITLES[kind], table=found["table"], **options), found)

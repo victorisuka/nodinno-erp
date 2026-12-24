@@ -5,6 +5,7 @@ page de ReportLab, bien plus lente.
 """
 
 import io
+import textwrap
 from decimal import Decimal
 
 from reportlab.lib import colors
@@ -138,8 +139,11 @@ class Book:
         self.y -= ROW
 
     def text(self, *lines):
-        self.canvas.setFont(PLAIN, 9)
         for line in lines:
+            if self.y < 20 * mm:
+                self.canvas.showPage()
+                self._start()
+            self.canvas.setFont(PLAIN, 9)
             self.canvas.drawString(MARGIN, self.y - 12, _cut(line, 400 * mm, PLAIN))
             self.y -= 14
 
@@ -254,4 +258,80 @@ def statements(book: Book, found: dict) -> bytes:
     book.heading("Compte de résultat")
     book.table(("Code", 12, False), ("Poste", 124, False), *amounts)
     rows(found["income"], ("amount", "previous"))
+    return book.done()
+
+
+def inventory(book: Book, works, unit) -> None:
+    """Résumé des travaux d'inventaire ; le bilan et le résultat suivent (livre d'inventaire)."""
+    book.heading("Résumé de l'inventaire")
+    book.table(
+        ("Travail", 62, False), ("Réponse", 22, False), ("Écriture", 30, False),
+        ("Motif ou libellé", 60, False), ("Montant", 27, True),
+    )  # fmt: skip
+    for work in works:
+        book.row([work["label"], work["state"], "", work["reason"], ""], bold=True)
+        for entry in work["entries"]:
+            amount = figure(entry["total"].quantize(unit))
+            book.row(["", "", entry["reference"], entry["label"], amount])
+    book.turn()
+
+
+def openings(book: Book, rows) -> bytes:
+    """À-nouveaux : un solde par compte, une ligne par pièce ouverte d'un tiers."""
+    book.table(
+        ("Compte", 16, False), ("Intitulé ou tiers", 52, False), ("Établissement", 30, False),
+        ("Pièce", 30, False), ("Échéance", 17, False), ("Débit", 27, True), ("Crédit", 27, True),
+    )  # fmt: skip
+    totals = [Decimal(0)] * 2
+    for cells in rows:
+        totals = [a + b for a, b in zip(totals, cells[8:10], strict=True)]
+        book.row(
+            [
+                cells[0],
+                cells[3] or cells[1],
+                cells[4],
+                cells[6],
+                cells[7],
+                *map(figure, cells[8:10]),
+            ]
+        )
+    book.row(["", "Total", "", "", "", *map(figure, totals)], bold=True, shade=True)
+    return book.done()
+
+
+def _wrapped(text, size=105) -> list[str]:
+    lines = []
+    for part in text.splitlines():
+        lines += textwrap.wrap(part, size) or [""]
+    return lines
+
+
+def annexes(book: Book, flows, notes) -> bytes:
+    """Tableau des flux de trésorerie, puis notes annexes."""
+    book.heading("Tableau des flux de trésorerie")
+    book.table(
+        ("Code", 12, False), ("Poste", 124, False), ("Montant", 32, True),
+        ("Exercice précédent", 32, True),
+    )  # fmt: skip
+    for row in flows["rows"]:
+        total = row["kind"] == "total"
+        amounts = (figure(row[key], zero=total) for key in ("amount", "previous"))
+        book.row([row["code"], row["label"], *amounts], bold=total, indent=0 if total else 8)
+    book.turn()
+    for note in notes:
+        book.columns = ()
+        book.heading(f"Note {note['number']} – {note['label']}")
+        if note["rows"]:
+            book.table(
+                ("Compte", 18, False), ("Intitulé", 70, False),
+                *((name, 28, True) for name in note["head"]),
+            )  # fmt: skip
+            for row in note["rows"]:
+                book.row([row["number"], row["label"], *map(figure, row["amounts"])])
+            book.row(["", "Total", *map(figure, note["total"])], bold=True, shade=True)
+        if note["text"] or not note["rows"]:
+            book.columns = ()
+            empty = "Non renseigné." if note["kind"] == "texte" else "Néant."
+            book.text(*(_wrapped(note["text"]) or [empty]))
+        book.y -= 8
     return book.done()

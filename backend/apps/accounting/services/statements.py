@@ -122,7 +122,7 @@ def _total(rows, code) -> Decimal:
 def income_statement(ledger, items, *, start, end, sites, inventory=True) -> tuple[list, dict]:
     year = reports.year_of(ledger, start, end)
     lines = reports.lines(ledger, sites, None if inventory else end).filter(
-        BOOKED, entry__entry_date__range=(start, end)
+        BOOKED & ~reports.SETTLING, entry__entry_date__range=(start, end)
     )
     if start > year.starts_on:  # Le cumul repris de l'ancien système n'est pas de la période.
         lines = lines.exclude(entry__journal__type=Journal.Type.OPENING)
@@ -207,20 +207,18 @@ def compute(ledger, items, *, start, end, sites, whole, inventory=True) -> dict:
 
 
 def _stored(ledger, start, end) -> BookSeal | None:
-    """La clôture qui a arrêté exactement ces états. Celle de décembre cède aux travaux
-    d'inventaire tant que l'exercice n'est pas clôturé."""
+    """La clôture qui a arrêté exactement ces états. En fin d'exercice, seule la clôture annuelle
+    compte : celle de décembre ignore les travaux d'inventaire."""
     seal = (
         BookSeal.objects.select_related("table", "through__year")
         .filter(ledger=ledger, status=BookSeal.Status.SEALED, through__ends_on=end)
+        .order_by("-through__number")
         .first()
     )
     if seal is None or seal.through.year.starts_on != start:
         return None
-    year = seal.through.year
-    pending = year.ends_on == end and (
-        year.periods.filter(kind=Period.Kind.INVENTORY).exclude(status=Period.Status.SEALED)
-    )
-    return None if pending else seal
+    monthly = seal.through.kind == Period.Kind.MONTH
+    return None if monthly and seal.through.year.ends_on == end else seal
 
 
 def show(ledger, *, start, end, sites, whole) -> dict:
@@ -252,13 +250,15 @@ def _thawed(kept) -> dict:
     return {**kept, **{name: [read(row) for row in kept[name]] for name in names}}
 
 
-def frozen(ledger, items, *, start, end, sites, unit) -> dict:
+def frozen(ledger, items, *, start, end, sites, unit, inventory=False) -> dict:
     """Copie à garder avec la clôture : montants en texte, à la précision de la monnaie."""
 
     def text(value):
         return None if value is None else str(value.quantize(unit))
 
-    found = compute(ledger, items, start=start, end=end, sites=sites, whole=True, inventory=False)
+    found = compute(
+        ledger, items, start=start, end=end, sites=sites, whole=True, inventory=inventory
+    )
     for name in ("assets", "liabilities", "income"):
         for row in found[name]:
             for key in ("gross", "depreciation", "amount", "previous"):

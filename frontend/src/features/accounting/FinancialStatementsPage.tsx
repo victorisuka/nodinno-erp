@@ -7,8 +7,9 @@ import { showDates } from '@/lib/dates'
 import { decimalsOf, figure, useRange, type Situation, type StatementRow, type Statements } from './model'
 import { DownloadButton, LedgerFrame, RangeFields } from './shared'
 import { StatementTables } from './StatementTables'
+import { YearAnnexes } from './YearAnnexes'
 
-const VIEWS = ['bilan', 'resultat', 'table'] as const
+const VIEWS = ['bilan', 'resultat', 'flux', 'notes', 'table'] as const
 
 /** E167 : bilan, compte de résultat et table de correspondance (Comptabilité, 13.2 à 13.4). */
 export function FinancialStatementsPage() {
@@ -27,7 +28,7 @@ function Views({ situation }: { situation: Situation }) {
       <div className="flex flex-wrap gap-2">
         {VIEWS.map((v) => <button key={v} type="button" aria-pressed={view === v} className="tab min-h-11" onClick={() => range.change('view', v)}>{t(`accounting.statement.views.${v}`)}</button>)}
       </div>
-      {view === 'table' ? <StatementTables /> : <Shown situation={situation} income={view === 'resultat'} />}
+      {view === 'table' ? <StatementTables /> : view === 'flux' || view === 'notes' ? <YearAnnexes notes={view === 'notes'} range={range} /> : <Shown situation={situation} income={view === 'resultat'} />}
     </>
   )
 }
