@@ -215,8 +215,11 @@ def move(session, kind, amount, currency, *, reason="", reference="", payment=No
     )
 
 
-def add_movement(session_id, *, user_id, kind, amount, currency, reason="", reference="", key=""):
-    """Dépôt, retrait ou dépense de petite caisse, avec motif (RG-CAI-08)."""
+def add_movement(
+    session_id, *, user_id, kind, amount, currency, reason="", reference="", key="", origin=None
+):
+    """Dépôt, retrait ou dépense de petite caisse, avec motif (RG-CAI-08). `origin` : la pièce d'un
+    autre module que cette dépense règle, transmise telle quelle à la comptabilité."""
     key = (key or "").strip()
     if not key:
         raise Refused("Clé d'idempotence obligatoire.", code="CLE_IDEMPOTENCE_OBLIGATOIRE")
@@ -260,11 +263,11 @@ def add_movement(session_id, *, user_id, kind, amount, currency, reason="", refe
             session,
             after={"kind": kind, "amount": str(signed), "currency": currency, "reason": reason},
         )
-        published.cash_moved(movement)
+        published.cash_moved(movement, origin)
     return movement
 
 
-def give_back(key, *, reason) -> CashMovement | None:
+def give_back(key, *, reason, origin=None) -> CashMovement | None:
     """Annule une dépense dans sa session. Rien si elle n'existe pas, ou si la caisse est fermée :
     son comptage ne change plus."""
     with transaction.atomic():
@@ -286,7 +289,7 @@ def give_back(key, *, reason) -> CashMovement | None:
             reference=spent.reference,
             key=f"{key}:retour",
         )
-        published.cash_moved(back)
+        published.cash_moved(back, origin)
         return back
 
 

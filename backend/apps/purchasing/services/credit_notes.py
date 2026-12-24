@@ -12,12 +12,12 @@ from django.utils import timezone
 
 from apps.core.context import current
 from apps.core.errors_identity import Refused
-from apps.core.services import audit, domain_events, files
+from apps.core.services import audit, files
 from apps.inventory.services import movements
 from apps.socle.services import money
 
 from ..models import PurchaseCreditNote, PurchaseInvoice, PurchaseReturn, PurchaseReturnCredit
-from . import common, papers
+from . import booked, common, papers
 
 Status, Kind = PurchaseCreditNote.Status, PurchaseCreditNote.Kind
 FIELDS = {"supplier_number", "credited_on", "total", "total_tax", "note"}
@@ -198,18 +198,19 @@ def approve(note_id, *, expected_version) -> PurchaseCreditNote:
         note.exchange_rate, note.base_currency = common.rate_on(
             note.establishment, invoice.currency, note.credited_on
         )
+        facts = booked.credit_note(note)
         note.status, note.approved_at = Status.APPROVED, timezone.now()
         note.approved_by_id = current().user_id
         note.version += 1
         note.save()
         audit.record("supplier_credit_note.approve", note, after=_trace(note))
-        domain_events.publish(
-            "purchasing.supplier_credit_note_approved",
+        booked.publish(
+            "supplier_credit_note_approved",
             {
                 "credit_note_id": str(note.pk),
                 "number": note.supplier_number,
                 "establishment_id": str(note.establishment_id),
-                "supplier_id": str(note.supplier_id),
+                **booked.supplier(note.supplier),
                 "invoice_id": str(invoice.pk),
                 "return_id": str(note.purchase_return_id) if note.purchase_return_id else None,
                 "kind": note.kind,
@@ -219,8 +220,8 @@ def approve(note_id, *, expected_version) -> PurchaseCreditNote:
                 "currency": invoice.currency,
                 "exchange_rate": str(note.exchange_rate),
                 "base_currency": note.base_currency,
+                **facts,
             },
-            producer="purchasing",
         )
         common.changed()
     return note

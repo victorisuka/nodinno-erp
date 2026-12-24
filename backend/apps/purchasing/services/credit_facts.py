@@ -51,6 +51,8 @@ class Balance:
     def due(self) -> Decimal:
         """À payer : ce qui attend un avoir reste en litige (8.4)."""
         left = self.invoice.total - self.credited - self.awaited
+        if self.invoice.status == PurchaseInvoice.Status.PAYABLE:
+            left -= self.invoice.paid_amount or ZERO  # Réglée en partie.
         return money.quantize(max(left, ZERO), self.invoice.currency)
 
     @property

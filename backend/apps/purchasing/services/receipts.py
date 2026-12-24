@@ -18,7 +18,6 @@ from apps.core.models import Membership
 from apps.core.services import (
     approvals,
     audit,
-    domain_events,
     files,
     notifications,
     parameters,
@@ -39,7 +38,7 @@ from ..models import (
     Supplier,
     SupplierItem,
 )
-from . import common, invoices, orders, papers, progress, requests
+from . import booked, common, invoices, orders, papers, progress, requests
 
 SEQUENCE = SOURCE = "goods_receipt"
 Status, Reason = PurchaseReceipt.Status, PurchaseReceiptLine.Reason
@@ -569,7 +568,7 @@ def _enter(receipt, order, version, lines, *, confirm_expiry, photo=None) -> Non
             "excess": receipt.excess_reason,
         },
     )
-    _publish("goods_received", receipt, order, lines)
+    booked.receipt("goods_received", receipt, order)
 
 
 def record(
@@ -587,27 +586,6 @@ def record(
     lines = _checked(receipt, order, version)
     _enter(receipt, order, version, lines, confirm_expiry=confirm_expiry, photo=photo)
     return receipt
-
-
-def _publish(kind, receipt, order, lines) -> None:
-    domain_events.publish(
-        f"purchasing.{kind}",
-        {
-            "receipt_id": str(receipt.pk),
-            "establishment_id": str(receipt.establishment_id),
-            "number": receipt.number,
-            "order_id": str(order.pk),
-            "supplier_id": str(order.supplier_id),
-            "received_on": receipt.received_on.isoformat(),
-            "currency": receipt.base_currency,
-            "value": str(
-                money.quantize(
-                    sum((line.value or ZERO for line in lines), ZERO), receipt.base_currency
-                )
-            ),
-        },
-        producer="purchasing",
-    )
 
 
 def _arrived(receipt, order, version, lines) -> None:
@@ -718,7 +696,7 @@ def withdraw(receipt, order, reason) -> None:
         before={"status": Status.VALIDATED},
         after={"status": Status.REVERSED, "reason": reason},
     )
-    _publish("receipt_reversed", receipt, order, list(receipt.lines.all()))
+    booked.receipt("receipt_reversed", receipt, order)
 
 
 def document(receipt) -> dict:

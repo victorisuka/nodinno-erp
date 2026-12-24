@@ -177,7 +177,7 @@ class SupplierInvoiceRowSerializer(serializers.Serializer):
     @extend_schema_field(serializers.DecimalField(**MONEY))
     def get_payable(self, invoice):
         """Ce qui reste à payer ; une fois réglée, ce qui l'a été."""
-        if invoice.paid_amount is not None:
+        if invoice.status == Status.PAID:
             return f"{invoice.paid_amount:.2f}"
         if invoice.status not in PurchaseInvoice.SETTLED:
             return f"{invoice.total:.2f}"

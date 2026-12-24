@@ -271,7 +271,9 @@
       "journals": "Journaux",
       "periods": "Exercices et périodes",
       "departments": "Services",
-      "rules": "Règles d’imputation"
+      "rules": "Règles d’imputation",
+      "expenses": "Factures de frais",
+      "payments": "Règlements"
     }
   },
   "context": {
@@ -434,7 +436,8 @@
     "accountingSelfValidation": "Comptabilité : montant jusqu’auquel l’auteur d’une écriture peut la valider seul (0 : jamais)",
     "accountingAttachment": "Comptabilité : montant au-dessus duquel un justificatif est exigé (0 : toujours)",
     "accountingDraftAlert": "Comptabilité : jours avant de signaler un brouillard en attente",
-    "accountingSettlementTolerance": "Comptabilité : plus grand écart de règlement soldé au lettrage, en monnaie légale (0 : aucun)"
+    "accountingSettlementTolerance": "Comptabilité : plus grand écart de règlement soldé au lettrage, en monnaie légale (0 : aucun)",
+    "accountingExpenseApproval": "Comptabilité : montant au-dessus duquel une facture de frais demande un accord, en monnaie légale (0 : toujours)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -452,7 +455,8 @@
     "purchaseOrder": "Commandes d’achat",
     "goodsReceipt": "Bons de réception",
     "purchaseRequest": "Demandes d’achat",
-    "supplierReturn": "Retours fournisseurs"
+    "supplierReturn": "Retours fournisseurs",
+    "paymentOrder": "Ordres de règlement"
   },
   "notifications": {
     "title": "Notifications",
@@ -512,7 +516,10 @@
       "journal_entry.sent_back": "L’écriture {{reference}} est renvoyée en brouillard : {{reason}}",
       "accounting.chain_broken": "Contrôle des écritures : {{count}} écriture(s) validée(s) ne correspondent plus à leur empreinte ({{references}}). Prévenez votre expert-comptable.",
       "source_document.anomaly": "Une pièce n’a pas pu être comptée : {{reason}} Ouvrez « Pièces et anomalies ».",
-      "source_document.late": "{{count}} pièce(s) en anomalie depuis plus de deux jours : corrigez la cause, puis rejouez-les."
+      "source_document.late": "{{count}} pièce(s) en anomalie depuis plus de deux jours : corrigez la cause, puis rejouez-les.",
+      "expense_invoice.to_approve": "La facture de frais {{number}} de {{name}} attend votre accord.",
+      "expense_invoice.approved": "La facture de frais {{number}} de {{name}} est acceptée : elle est à payer.",
+      "expense_invoice.refused": "La facture de frais {{number}} de {{name}} est refusée."
     }
   },
   "organisationStatus": {
@@ -830,7 +837,8 @@
     "approve": "Approuver",
     "refuse": "Refuser",
     "kinds": {
-      "purchase_order": "Commande"
+      "purchase_order": "Commande",
+      "payment_order": "Règlement"
     }
   },
   "languages": {
@@ -4352,7 +4360,8 @@
       "PIECES_EN_ATTENTE": "{{detail}} pièce(s) attendent leur écriture groupée, faite chaque nuit.",
       "JOURNEE_NON_CLOTUREE": "Journées hôtelières encore à clôturer : {{detail}}.",
       "CAISSE_NON_VALIDEE": "Sessions de caisse à fermer et à valider : {{detail}}.",
-      "ECART_FOLIOS": "Les charges non facturées des folios ne correspondent pas à leur compte : écart de {{detail}}."
+      "ECART_FOLIOS": "Les charges non facturées des folios ne correspondent pas à leur compte : écart de {{detail}}.",
+      "ECART_STOCK": "La valeur du stock ne correspond pas aux comptes de la classe 3. Écart : {{detail}}."
     },
     "classes": {
       "1": "Ressources durables",
@@ -4981,6 +4990,169 @@
       "next": "L’import crée un brouillard dans le journal des à-nouveaux ; une autre personne le valide.",
       "replaces": "Cet import remplace le brouillard déjà importé.",
       "confirm": "Importer les soldes"
+    },
+    "nature": {
+      "title": "Familles d’articles",
+      "help": "La nature d’une famille choisit les comptes de ses achats et de son stock.",
+      "missing_one": "{{count}} famille sans nature : ses pièces restent en anomalie",
+      "missing_other": "{{count}} familles sans nature : leurs pièces restent en anomalie",
+      "family_one": "{{name}} ({{count}} article)",
+      "family_other": "{{name}} ({{count}} articles)",
+      "noFamily": "Sans famille",
+      "save_one": "Enregistrer {{count}} nature",
+      "save_other": "Enregistrer {{count}} natures",
+      "condition": "Seulement cette nature",
+      "names": {
+        "marchandises": "Marchandises, revendues telles quelles",
+        "matieres": "Matières, transformées en cuisine",
+        "fournitures": "Fournitures consommées",
+        "non_stocke": "Non stocké, consommé aussitôt"
+      }
+    },
+    "expense": {
+      "help": "Eau, loyer, honoraires : les factures reçues sans commande. Celles qui viennent d’une commande se saisissent dans les Achats.",
+      "new": "Nouvelle facture de frais",
+      "newHelp": "Enregistrez, joignez le document, puis soumettez : la dette est comptée à ce moment.",
+      "search": "Rechercher un fournisseur, un numéro ou un objet",
+      "status": "État",
+      "all": "Tous",
+      "none": "Aucune facture de frais.",
+      "noMatch": "Aucune facture ne correspond.",
+      "statuses": {
+        "brouillon": "Brouillon",
+        "a_approuver": "À approuver",
+        "a_payer": "À payer",
+        "payee": "Payée",
+        "annulee": "Annulée"
+      },
+      "overdue": "Échue",
+      "dueOn": "à payer le {{date}}",
+      "supplier": "Fournisseur",
+      "noSupplier": "Aucun fournisseur de ce nom : créez-le dans « Tiers » ou dans les Achats.",
+      "number": "Numéro de la facture",
+      "label": "Objet",
+      "invoicedOn": "Date de la facture",
+      "due": "Échéance",
+      "total": "Total du document, taxes comprises",
+      "account": "Compte de charge ou d’immobilisation",
+      "unknownAccount": "Ce compte ne reçoit pas de frais.",
+      "net": "Montant hors taxe",
+      "tax": "Taxe",
+      "noTax": "Aucune",
+      "taxAmount": "Montant de la taxe",
+      "recoverable": "Récupérable",
+      "sum": "Lignes : {{sum}}",
+      "gap": "Lignes : {{sum}}. Écart avec le document : {{gap}}",
+      "taxKept": "taxe récupérable {{amount}}",
+      "taxLost": "taxe {{amount}}, dans la charge",
+      "lines": "Lignes",
+      "paid": "Déjà payé",
+      "createdBy": "Saisie par",
+      "decidedBy": "Décision de",
+      "reason": "Motif",
+      "entry": "Voir l’écriture",
+      "cancelEntry": "Voir l’écriture d’annulation",
+      "file": "Document",
+      "filePresent": "Le document est joint.",
+      "replaceFile": "Remplacer le document",
+      "needsFile": "Joignez le document avant de soumettre.",
+      "needsOther": "Une autre personne doit donner son accord.",
+      "submit": "Soumettre",
+      "approve": "Donner mon accord",
+      "refuse": "Refuser",
+      "refuseSubmit": "Refuser la facture",
+      "cancel": "Annuler la facture",
+      "cancelSubmit": "Annuler la facture",
+      "remove": "Supprimer",
+      "removeConfirm": "Supprimer ce brouillon et son document ?",
+      "pay": "Aller aux règlements"
+    },
+    "payment": {
+      "help": "Une personne prépare, une autre approuve. Le règlement se compte quand la banque ou la caisse l’a confirmé.",
+      "toPay": "À régler",
+      "nothing": "Rien à régler.",
+      "pick": "Régler {{name}}",
+      "prepare": "Préparer un règlement",
+      "prepareCount_one": "Régler {{count}} pièce",
+      "prepareCount_other": "Régler {{count}} pièces",
+      "advance": "Verser une avance",
+      "addAdvance": "Ajouter une avance",
+      "advanceNumber": "Commande ou motif",
+      "orders": "Ordres de règlement",
+      "noOrder": "Aucun ordre de règlement.",
+      "title": "Règlement {{number}}",
+      "kinds": {
+        "facture": "Facture",
+        "frais": "Frais",
+        "avance": "Avance",
+        "deduction": "Avance déjà versée",
+        "avoir": "Avoir à déduire"
+      },
+      "problems": {
+        "non_comptabilisee": "Pas encore comptabilisée",
+        "dans_un_ordre": "Déjà dans {{order}}"
+      },
+      "banks": {
+        "absentes": "Sans coordonnées bancaires validées",
+        "a_valider": "Coordonnées bancaires à valider",
+        "recentes": "Coordonnées bancaires changées depuis moins de 30 jours",
+        "validees": "Coordonnées bancaires validées"
+      },
+      "methods": {
+        "especes": "Espèces",
+        "virement": "Virement",
+        "mobile_money": "Mobile money",
+        "cheque": "Chèque"
+      },
+      "statuses": {
+        "brouillon": "Brouillon",
+        "a_approuver": "À approuver",
+        "approuve": "Approuvé",
+        "execute": "Exécuté, à confirmer",
+        "confirme": "Confirmé",
+        "annule": "Annulé"
+      },
+      "next": {
+        "brouillon": "À soumettre à l’approbation.",
+        "a_approuver": "Attend une approbation, dans « À approuver ».",
+        "approuve": "Approuvé : il peut partir.",
+        "execute": "L’ordre est parti. Confirmez-le quand la banque ou la caisse l’a payé.",
+        "confirme": "Payé et comptabilisé.",
+        "annule": "Cet ordre ne sera pas payé."
+      },
+      "journal": "Payer depuis",
+      "noJournal": "Créez d’abord un journal de banque, de caisse ou de monnaie électronique.",
+      "method": "Moyen",
+      "journalFirst": "Choisissez d’abord le compte",
+      "plannedOn": "Date prévue",
+      "note": "Note",
+      "amount": "Montant réglé",
+      "taken": "Montant déduit",
+      "withheld": "Retenue à la source",
+      "withheldOf": "dont {{amount}} de retenue à la source",
+      "removeNamed": "Retirer {{name}}",
+      "out": "À sortir :",
+      "save": "Enregistrer l’ordre",
+      "lines": "Pièces réglées",
+      "rejected": "Refusée",
+      "preparedBy": "Préparé par",
+      "executedBy": "Exécuté par",
+      "paidOn": "Date du paiement",
+      "reference": "Référence de la banque ou du reçu",
+      "submit": "Demander l’approbation",
+      "execute": "Exécuter",
+      "executeConfirm": "Lancer ce règlement de {{amount}} ?",
+      "confirm": "Confirmer le paiement",
+      "confirmSubmit": "Confirmer le paiement",
+      "anyRejected": "La banque a-t-elle refusé une ligne ?",
+      "cancel": "Annuler l’ordre",
+      "cancelSubmit": "Annuler l’ordre",
+      "reverse": "Paiement revenu ou refusé",
+      "reverseSubmit": "Annuler ce paiement",
+      "file": "Fichier de virements",
+      "fileOnce": "Le fichier contient les coordonnées bancaires en clair. Il ne se télécharge qu’une fois.",
+      "takeFile": "Télécharger le fichier",
+      "fileTaken": "Téléchargé le {{date}}. Empreinte : {{hash}}"
     }
   }
 }

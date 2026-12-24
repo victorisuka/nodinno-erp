@@ -27,6 +27,15 @@ TREASURY = {  # Moyen de paiement : compte proposé.
     "virement": "521",
     "bon_cadeau": "",
 }
+UNSTOCKED = "non_stocke"  # Prestation, ou article jamais entré en stock.
+# Nature d'une famille d'articles (7.4) : achat, stock, variation, service. « / » : le premier de
+# ces comptes que le plan contient.
+NATURES = {
+    "marchandises": ("601", "31", "6031/603", "RES"),
+    "matieres": ("602", "32", "6032/603", "RES"),
+    "fournitures": ("604", "33", "6033/603", "HEB"),
+    UNSTOCKED: ("605", "", "", "ADM"),
+}
 
 
 @dataclass(frozen=True)
@@ -37,6 +46,8 @@ class Kind:
     uses_method: bool = False  # Une ligne peut prendre le compte du moyen de paiement.
     uses_counter: bool = False  # L'autre pièce peut être dans une autre devise.
     single: bool = False  # La règle ne donne qu'un compte, pas une écriture.
+    # Sa condition « famille » est la nature d'une famille d'articles, pas une famille de vente.
+    natures: bool = False
 
 
 KINDS = {
@@ -63,6 +74,25 @@ KINDS = {
         Kind("cash_in", "Espèces ajoutées à la caisse", (), True),
         Kind("cash_expense", "Dépense de petite caisse", (), True),
         Kind("commission", "Commission d'agence due"),
+        # Achats et stock (7.4).
+        Kind("goods_received", "Achat reçu, valeur de commande", (FAMILY,), natures=True),
+        Kind("goods_received_tax", "Taxe d'un achat reçu, à récupérer"),
+        Kind("supplier_invoice", "Facture fournisseur, part déjà reçue", (), False, True),
+        Kind("supplier_invoice_tax", "Taxe d'une facture fournisseur, part reçue", (), False, True),
+        Kind("purchase_tax", "Taxe facturée hors réception"),
+        Kind("purchase_variance", "Écart de prix d'achat accepté", (FAMILY,), natures=True),
+        Kind("supplier_discount", "Remise d'un fournisseur hors facture"),
+        Kind("purchase_rounding", "Arrondi d'une facture fournisseur"),
+        Kind("supplier_payment", "Achat direct payé en caisse", (METHOD,), True),
+        Kind("stock_entry", "Entrée en stock", (FAMILY,), natures=True),
+        Kind("stock_exit", "Sortie de stock", (FAMILY,), natures=True),
+        Kind("stock_loss", "Perte de stock", (FAMILY,), natures=True),
+        Kind("stock_shortage", "Manquant à l'inventaire", (FAMILY,), natures=True),
+        Kind("stock_surplus", "Excédent à l'inventaire", (FAMILY,), natures=True),
+        # Frais et règlements (8.3 et 8.4).
+        Kind("expense_tax", "Taxe récupérable d'une facture de frais", (TAX,), single=True),
+        Kind("supplier_advance", "Avance versée à un fournisseur", single=True),
+        Kind("withholding", "Retenue à la source sur un règlement", single=True),
         Kind("rounding_loss", "Écart d'arrondi ou de monnaie rendue, perte", single=True),
         Kind("rounding_gain", "Écart d'arrondi ou de monnaie rendue, gain", single=True),
         # Calculés au lettrage (10.3 et 8.2).
@@ -100,6 +130,40 @@ def _pair(kind, debit, credit, department="", **conditions) -> Proposal:
         return Line(side, number, department if not number or number[0] in "67" else "")
 
     return Proposal(kind, (line(DEBIT, debit), line(CREDIT, credit)), **conditions)
+
+
+def _purchases() -> list[Proposal]:
+    """Achats en inventaire permanent (7.4). L'écart de prix et la remise attendent le compte que
+    le comptable choisira."""
+    found = []
+    for nature, (bought, stock, change, department) in NATURES.items():
+        found.append(_pair("goods_received", bought, "408", department, family=nature))
+        found.append(_pair("purchase_variance", "", "401", department, family=nature))
+        if stock:
+            for kind, into in (
+                ("stock_entry", True),
+                ("stock_surplus", True),
+                ("stock_exit", False),
+                ("stock_loss", False),
+                ("stock_shortage", False),
+            ):
+                pair = (stock, change) if into else (change, stock)
+                found.append(_pair(kind, *pair, department, family=nature))
+    return [
+        *found,
+        _pair("goods_received_tax", "4455", "408"),
+        Proposal("supplier_invoice", (Line(DEBIT, "408", amount=COUNTER), Line(CREDIT, "401"))),
+        Proposal(
+            "supplier_invoice_tax", (Line(DEBIT, "4452"), Line(CREDIT, "4455", amount=COUNTER))
+        ),
+        _pair("purchase_tax", "4452", "401"),
+        _pair("supplier_discount", "401", "", "ADM"),
+        _pair("purchase_rounding", "658", "401", "ADM"),
+        Proposal("supplier_payment", (Line(DEBIT, "401"), Line(CREDIT, method=True))),
+        Proposal("expense_tax", (Line(DEBIT, "4454"),)),
+        Proposal("supplier_advance", (Line(DEBIT, "4091"),)),
+        Proposal("withholding", (Line(CREDIT, "447"),)),
+    ]
 
 
 def proposals(families, vat, others) -> list[Proposal]:
@@ -143,6 +207,7 @@ def proposals(families, vat, others) -> list[Proposal]:
         Proposal("cash_in", (into, Line(CREDIT, "585"))),
         Proposal("cash_expense", (Line(DEBIT), out)),
         _pair("commission", "6322", "408", "VEN"),
+        *_purchases(),
         Proposal("rounding_loss", (Line(DEBIT, "658", "ADM"),)),
         Proposal("rounding_gain", (Line(CREDIT, "758", "ADM"),)),
         Proposal("exchange_loss", (Line(DEBIT, "656", "ADM"),)),

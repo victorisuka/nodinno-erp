@@ -51,6 +51,15 @@ def _ratio(consumed, opening, closing) -> Decimal | None:
     return (consumed / average).quantize(TENTH, ROUND_HALF_UP) if average > 0 else None
 
 
+def worth(establishment_id, day) -> tuple[Decimal, int]:
+    """(valeur du stock à la fin de ce jour, nombre de mouvements) : chaque mouvement arrondit sa
+    valeur, et la comptabilité admet autant de petites unités d'écart."""
+    rows = StockMovement.objects.filter(establishment_id=establishment_id, business_date__lte=day)
+    held = dict(rows.values_list("item_id").annotate(total=Sum("quantity")).order_by())
+    costs = _averages(rows)
+    return sum((_worth(held[pk], costs.get(pk)) for pk in held), ZERO), rows.count()
+
+
 def of_period(establishment_id, *, start, end, warehouse_id=None) -> dict:
     """`warehouse_id` : un seul dépôt ; le coût moyen reste celui de l'établissement."""
     place = Establishment.objects.get(pk=establishment_id)

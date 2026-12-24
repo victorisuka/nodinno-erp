@@ -285,7 +285,7 @@ def payment_refunded(payment, operation):
     )
 
 
-def cash_moved(movement):
+def cash_moved(movement, origin=None):
     """Dépôt, retrait ou dépense de caisse ; les encaissements ont leur propre événement."""
     session = movement.session
     _publish(
@@ -302,6 +302,7 @@ def cash_moved(movement):
             "reason": movement.reason,
             "reference": movement.reference,
             "business_date": sequences.operating_date(session.establishment).isoformat(),
+            **({"origin": origin} if origin else {}),
         },
         COMPLETE,
     )

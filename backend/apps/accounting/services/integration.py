@@ -18,7 +18,10 @@ ZERO = Decimal(0)
 COMPLETE = 2
 PENALTY_ORIGIN, GIFT_SALE = "reservation_penalty", "bon_cadeau"
 SALES, PURCHASES, TREASURY, GENERAL = "ventes", "achats", "tresorerie", "operations_diverses"
-GROUP_SALES, GROUP_PAYMENTS = "ventes", "encaissements"
+STOCK = "stocks"
+GROUP_SALES, GROUP_PAYMENTS, GROUP_STOCK = "ventes", "encaissements", "stocks"
+# Dépense de caisse qui règle un achat au marché (Achats, 5.6).
+DIRECT_PURCHASE = "purchasing.direct"
 
 
 @dataclass(frozen=True)
@@ -61,6 +64,7 @@ class Element:
     family: str = ""
     tax: str = ""
     method: str = ""
+    stocked: bool = True  # `family` nomme une famille d'articles ; faux : une prestation.
     account: str = ""  # Compte réglé sur le moyen de paiement.
     party: Party | None = None
     counter: Value | None = None
@@ -386,6 +390,16 @@ def cash_moved(event) -> Fact:
     data = event.payload
     kind, label, sign = MOVES[data["kind"]]
     amount = sign * Decimal(data["amount"])
+    element = _cash(kind, amount, data, event)
+    origin = data.get("origin") or {}
+    if origin.get("type") == DIRECT_PURCHASE:
+        # L'achat a déjà compté la charge : la caisse solde le fournisseur.
+        element = replace(
+            element,
+            kind="supplier_payment",
+            party=_supplier(origin),
+            piece=UUID(origin["id"]),
+        )
     return Fact(
         object_id=data["movement_id"],
         number=data["reference"][:60],
@@ -395,7 +409,7 @@ def cash_moved(event) -> Fact:
         amount=amount,
         currency=data["currency"],
         journal=TREASURY,
-        elements=[_cash(kind, amount, data, event)],
+        elements=[element],
     )
 
 
@@ -482,6 +496,259 @@ def commission_calculated(event) -> Fact | None:
     )
 
 
+# Achats (7.4). Un montant suivi au 408 porte la commande, ou la facture qu'un avoir soldera ; au
+# 401, la facture.
+
+
+def _supplier(data) -> Party:
+    return Party("purchasing", data["supplier_id"], data["supplier_code"], data["supplier_name"])
+
+
+def _priced(amount, currency, row, day) -> Value:
+    """Montant au taux copié sur la pièce."""
+    return Value(amount, currency, row["base_currency"], Decimal(row["rate"]), _end_of(day))
+
+
+def _goods(rows, currency, sign, default) -> list[Element]:
+    """Marchandises reçues, ou rendues, à la valeur de la commande : une facture à recevoir."""
+    found = []
+    for row in rows:
+        row = {**default, **row}
+        piece, day = UUID(row["piece_id"]), _day(row["day"])
+        net = _priced(sign * Decimal(row["net"]), currency, row, day)
+        tax = _priced(sign * Decimal(row["tax"]), currency, row, day)
+        family = {"family": row["family"], "stocked": row["stocked"]}
+        found.append(Element("goods_received", net, **family, piece=piece, counter_piece=piece))
+        found.append(Element("goods_received_tax", tax, piece=piece, counter_piece=piece))
+    return found
+
+
+def _bought(data, *, number, label, day, amount, elements, object_id, due_on=None) -> Fact:
+    return Fact(
+        object_id=object_id,
+        number=number[:60],
+        label=label[:200],
+        establishment_id=UUID(data["establishment_id"]),
+        day=day,
+        amount=amount,
+        currency=data["currency"],
+        journal=PURCHASES,
+        elements=elements,
+        due_on=due_on,
+    )
+
+
+def _receipt(event, sign, label) -> Fact:
+    data, currency = event.payload, event.payload["currency"]
+    received = _day(data["received_on"])
+    own = {
+        "piece_id": data["order_id"],
+        "rate": data["exchange_rate"],
+        "base_currency": data["base_currency"],
+        "day": data["received_on"],
+    }
+    elements = _goods(data["lines"], currency, sign, own)
+    if data["direct_purchase"]:
+        elements += _direct(data, own, sign)
+    return _bought(
+        data,
+        number=data["number"],
+        label=f"{label} {data['number']} · {data['supplier_name']}",
+        day=_day(data["business_date"]),
+        amount=sign * Decimal(data["total"]),
+        elements=elements,
+        object_id=data["receipt_id"],
+        due_on=received if data["direct_purchase"] else None,
+    )
+
+
+def _direct(data, own, sign) -> list[Element]:
+    """Achat au marché : le reçu vaut facture, au même taux et le même jour."""
+    order, day = UUID(own["piece_id"]), _day(own["day"])
+
+    def bill(kind, amount, **more):
+        value = _priced(sign * amount, data["currency"], own, day)
+        return Element(kind, value, party=_supplier(data), piece=order, **more)
+
+    net = sum((Decimal(row["net"]) for row in data["lines"]), ZERO)
+    tax = sum((Decimal(row["tax"]) for row in data["lines"]), ZERO)
+    extra = Decimal(data["direct_tax"])
+    found = [
+        bill("supplier_invoice", net + tax, counter_piece=order),
+        bill("supplier_invoice_tax", tax),
+        bill("purchase_tax", extra),
+        bill("purchase_rounding", Decimal(data["total"]) - net - tax - extra),
+    ]
+    return [
+        replace(element, counter=element.value) if element.kind in CLEARING else element
+        for element in found
+    ]
+
+
+# Ces faits soldent une réception au taux de son jour : l'écart est un écart de change.
+CLEARING = ("supplier_invoice", "supplier_invoice_tax")
+
+
+def goods_received(event) -> Fact:
+    return _receipt(event, 1, "Réception")
+
+
+def receipt_reversed(event) -> Fact:
+    return _receipt(event, -1, "Réception annulée")
+
+
+def _given_back(event, sign, label) -> Fact:
+    """Le schéma de la réception, en négatif."""
+    data = event.payload
+    return _bought(
+        data,
+        number=data["number"],
+        label=f"{label} {data['number']} · {data['supplier_name']}",
+        day=_day(data["business_date"]),
+        amount=sign * Decimal(data["total"]),
+        elements=_goods([*data["lines"], *data["fees"]], data["currency"], sign, {}),
+        object_id=data["return_id"],
+    )
+
+
+def goods_returned(event) -> Fact:
+    return _given_back(event, -1, "Retour")
+
+
+def return_reversed(event) -> Fact:
+    return _given_back(event, 1, "Retour annulé")
+
+
+def supplier_invoice_approved(event) -> Fact:
+    data = event.payload
+    currency, day, invoice = data["currency"], _day(data["invoiced_on"]), UUID(data["invoice_id"])
+    own = {"rate": data["exchange_rate"], "base_currency": data["base_currency"]}
+    party = _supplier(data)
+
+    def bill(kind, amount, counter=None, counter_piece=None, **more):
+        value = _priced(Decimal(amount), currency, own, day)
+        return Element(
+            kind,
+            value,
+            party=party,
+            piece=invoice,
+            counter=(counter or value) if kind in CLEARING else None,
+            counter_piece=counter_piece,
+            **more,
+        )
+
+    elements = []
+    for row in data["cleared"]:
+        net, tax = Decimal(row["net"]), Decimal(row["tax"])
+        for kind, amount in (("supplier_invoice", net + tax), ("supplier_invoice_tax", tax)):
+            counter = _priced(amount, currency, row, _day(row["day"]))
+            elements.append(bill(kind, amount, counter, UUID(row["piece_id"])))
+    for row in data["direct"]:
+        # Facturé sans livraison : l'achat et sa facture à recevoir naissent et se soldent ici.
+        elements += _goods(
+            [row], currency, 1, {**own, "piece_id": data["invoice_id"], "day": data["invoiced_on"]}
+        )
+        elements.append(bill("supplier_invoice", row["net"], counter_piece=invoice))
+    elements += [
+        bill("purchase_variance", row["net"], family=row["family"], stocked=row["stocked"])
+        for row in data["variances"]
+    ]
+    elements += [
+        # Avoir attendu : dû par le fournisseur, au 408, jusqu'à ce qu'il arrive.
+        bill("supplier_invoice", data["awaited"], counter_piece=invoice),
+        bill("supplier_invoice_tax", data["awaited_tax"]),
+        bill("purchase_tax", data["direct_tax"]),
+        bill("purchase_rounding", data["rounding"]),
+    ]
+    return _bought(
+        data,
+        number=data["number"],
+        label=f"Facture {data['number']} · {data['supplier_name']}",
+        day=day,
+        amount=Decimal(data["total"]),
+        elements=elements,
+        object_id=data["invoice_id"],
+        due_on=_day(data["due_on"]),
+    )
+
+
+def supplier_credit_note_approved(event) -> Fact:
+    """Au taux de la facture corrigée : l'avoir n'a pas d'écart de change propre."""
+    data = event.payload
+    own = {"rate": data["invoice_rate"], "base_currency": data["base_currency"]}
+    invoice, day = UUID(data["invoice_id"]), _day(data["invoiced_on"])
+    # Ce qui dépasse l'attente, sans famille d'articles.
+    apart = {"family": "", "stocked": False}
+    elements = []
+    for kind, amount, more in (
+        ("supplier_invoice", -Decimal(data["cleared"]), {}),
+        ("supplier_invoice_tax", -Decimal(data["cleared_tax"]), {}),
+        ("supplier_discount", Decimal(data["discount"]), {}),
+        ("purchase_tax", -Decimal(data["direct_tax"]), {}),
+        ("purchase_variance", Decimal(data["variance"]), apart),
+        ("purchase_rounding", Decimal(data["rounding"]), {}),
+    ):
+        value = _priced(amount, data["currency"], own, day)
+        elements.append(
+            Element(
+                kind,
+                value,
+                party=_supplier(data),
+                piece=invoice,
+                counter=value if kind in CLEARING else None,
+                counter_piece=invoice,
+                **more,
+            )
+        )
+    return _bought(
+        data,
+        number=data["number"],
+        label=f"Avoir {data['number']} sur {data['invoice_number']} · {data['supplier_name']}",
+        day=_day(data["credited_on"]),
+        amount=-Decimal(data["total"]),
+        elements=elements,
+        object_id=data["credit_note_id"],
+    )
+
+
+# Stock.
+
+CAUSES = {
+    "entree": ("stock_entry", "Entrée en stock"),
+    "sortie": ("stock_exit", "Sortie de stock"),
+    "perte": ("stock_loss", "Perte de stock"),
+    "manquant": ("stock_shortage", "Manquant à l'inventaire"),
+    "excedent": ("stock_surplus", "Excédent à l'inventaire"),
+}
+
+
+def stock_moved(event) -> Fact:
+    data = event.payload
+    lines = data["lines"]
+    label = " · ".join(
+        filter(None, (CAUSES[lines[0]["cause"]][1], data["reference"], data["reason"]))
+    )
+    return Fact(
+        object_id=data["movement_id"],
+        number=data["reference"][:60],
+        label=label[:200],
+        establishment_id=UUID(data["establishment_id"]),
+        day=_day(data["business_date"]),
+        amount=sum((Decimal(row["value"]) for row in lines), ZERO),
+        currency=data["currency"],
+        journal=STOCK,
+        elements=[
+            Element(
+                CAUSES[row["cause"]][0],
+                Value(Decimal(row["value"]), data["currency"], at=event.occurred_at),
+                row["family"],
+            )
+            for row in lines
+        ],
+        group=GROUP_STOCK if data["automatic"] else "",
+    )
+
+
 TRANSLATORS = {
     "invoice.issued": invoice_issued,
     "credit_note.issued": credit_note_issued,
@@ -493,7 +760,19 @@ TRANSLATORS = {
     "cash_session.validated": cash_session_validated,
     "charge.posted": charge_posted,
     "commission.calculated": commission_calculated,
+    "purchasing.goods_received": goods_received,
+    "purchasing.receipt_reversed": receipt_reversed,
+    "purchasing.goods_returned": goods_returned,
+    "purchasing.return_reversed": return_reversed,
+    "purchasing.supplier_invoice_approved": supplier_invoice_approved,
+    "purchasing.supplier_credit_note_approved": supplier_credit_note_approved,
+    "inventory.stock_moved": stock_moved,
 }
+# Jour et identifiant d'une pièce illisible, du plus précis au plus général.
+DAYS = ("issue_date", "operating_date", "business_date", "credited_on", "invoiced_on")
+MORE_DAYS = ("received_on", "returned_on")
+KEYS = ("operation_id", "movement_id", "charge_id", "commission_id", "credit_note_id")
+MORE_KEYS = ("return_id", "receipt_id", "invoice_id", "payment_id", "session_id")
 
 
 def translate(event) -> Fact | None:
@@ -510,10 +789,9 @@ def translate(event) -> Fact | None:
 def outline(event) -> dict:
     """Ce qu'on sait d'une pièce impossible à traduire, pour la montrer et la retrouver."""
     data = event.payload
-    day = data.get("issue_date") or data.get("operating_date") or data.get("business_date")
-    keys = ("operation_id", "movement_id", "charge_id", "commission_id", "invoice_id")
+    day = next((data[key] for key in (*DAYS, *MORE_DAYS) if data.get(key)), None)
     number = data.get("number") or data.get("reservation_number") or ""
-    found = next((data[key] for key in (*keys, "payment_id", "session_id") if data.get(key)), None)
+    found = next((data[key] for key in (*KEYS, *MORE_KEYS) if data.get(key)), None)
     return {
         "object_id": found,
         "number": number[:60],

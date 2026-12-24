@@ -75,6 +75,10 @@ import { SyncPage } from '@/features/pos/offline/SyncPage'
 import { AccountsPage } from '@/features/accounting/AccountsPage'
 import { AgingPage } from '@/features/accounting/AgingPage'
 import { AccountLedgerPage, BalancePage } from '@/features/accounting/BalancePage'
+import { ExpenseDetailPage, NewExpensePage } from '@/features/accounting/ExpensePage'
+import { ExpensesPage } from '@/features/accounting/ExpensesPage'
+import { SettlementPage } from '@/features/accounting/SettlementPage'
+import { SettlementsPage } from '@/features/accounting/SettlementsPage'
 import { DocumentsPage as SourceDocumentsPage } from '@/features/accounting/DocumentsPage'
 import { DepartmentsPage } from '@/features/accounting/DepartmentsPage'
 import { EntriesPage } from '@/features/accounting/EntriesPage'
@@ -230,6 +234,11 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/reglages-achats', PurchasingConfigPage],
   ['/comptabilite', LedgerPage],
   ['/pieces-comptables', SourceDocumentsPage],
+  ['/factures-frais', ExpensesPage],
+  ['/factures-frais/nouvelle', NewExpensePage],
+  ['/factures-frais/:id', ExpenseDetailPage],
+  ['/reglements', SettlementsPage],
+  ['/reglements/:id', SettlementPage],
   ['/regles-imputation', RulesPage],
   ['/plan-comptable', AccountsPage],
   ['/journaux-comptables', JournalsPage],

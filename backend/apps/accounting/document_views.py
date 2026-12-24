@@ -14,8 +14,8 @@ from apps.socle.services import money
 
 from .entry_views import LegalAmount, unit
 from .models import FiscalYear, PostingRule, RuleLine, RuleVersion, SourceDocument
-from .services import chain, documents, ledgers, rules
-from .services.kinds import KINDS
+from .services import chain, documents, families, ledgers, rules
+from .services.kinds import KINDS, NATURES
 from .views import AccountingView, VersionInput, headers, names, valid
 
 VIEW, EDIT, PUBLISH = "posting_rule.view", "posting_rule.edit", "posting_rule.publish"
@@ -347,6 +347,9 @@ class RuleKindSerializer(serializers.Serializer):
     conditions = serializers.ListField(child=serializers.CharField())
     uses_method = serializers.BooleanField()
     uses_counter = serializers.BooleanField()
+    natures = serializers.BooleanField(
+        help_text="Sa famille est une nature d'articles, pas une famille de vente"
+    )
     single = serializers.BooleanField()
 
 
@@ -358,6 +361,8 @@ class RuleChoiceSerializer(serializers.Serializer):
 class RuleSetupSerializer(serializers.Serializer):
     kinds = RuleKindSerializer(many=True)
     families = RuleChoiceSerializer(many=True)
+    natures = serializers.ListField(child=serializers.CharField())
+    unsorted = serializers.IntegerField(help_text="Familles d'articles encore sans nature")
     taxes = RuleChoiceSerializer(many=True)
     methods = serializers.ListField(child=serializers.ChoiceField(PaymentMethod.Kind.choices))
     start = serializers.DateField(allow_null=True, help_text="Premier jour tenu ici")
@@ -474,6 +479,8 @@ class PostingRuleSetupView(RulesView):
         data = {
             "kinds": KINDS.values(),
             "families": SalesFamily.objects.order_by("name"),
+            "natures": NATURES,
+            "unsorted": sum(not row["nature"] for row in families.listing(found)) if found else 0,
             "taxes": Tax.objects.order_by("code"),
             "methods": PaymentMethod.Kind.values,
             "start": year and year.kept_from,

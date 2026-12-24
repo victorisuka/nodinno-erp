@@ -13,10 +13,10 @@ from django.db.models import Exists, OuterRef, Q
 from apps.core.errors_identity import Refused
 from apps.socle.services import money
 
-from ..models import Account, RuleLine, RuleVersion, ThirdParty
+from ..models import Account, RuleLine, RuleVersion, StockFamily, ThirdParty
 from . import accounts, third_parties
-from .integration import Element
-from .kinds import KINDS
+from .integration import CLEARING, Element
+from .kinds import KINDS, UNSTOCKED
 
 ZERO = Decimal(0)
 PRECISION = Decimal(1).scaleb(-10)
@@ -70,7 +70,25 @@ class Rules:
                 self.by_kind[version.rule.kind].append(version)
         if trial is not None:
             self.by_kind[trial.rule.kind].append(trial)
+        self.natures = {
+            row.name.casefold(): row.nature for row in StockFamily.objects.filter(ledger=ledger)
+        }
         self.numbers = {row.number: row for row in accounts.with_children(ledger.accounts.all())}
+
+    def family_of(self, element) -> str:
+        """Condition « famille » : pour un achat ou un stock, la nature de la famille."""
+        if not KINDS[element.kind].natures:
+            return element.family
+        if not element.stocked:
+            return UNSTOCKED
+        if nature := self.natures.get(element.family.casefold()):
+            return nature
+        raise Refused(
+            f"Donnez une nature comptable à la famille d'articles « {element.family} »."
+            if element.family
+            else "Donnez une nature comptable aux articles sans famille.",
+            code="FAMILLE_SANS_NATURE",
+        )
 
     def _covers(self, version, day) -> bool:
         if version is self.trial:
@@ -138,16 +156,17 @@ def compute(rules: Rules, elements: list[Element], *, establishment_id, day) -> 
         if pk and pk not in versions:
             versions.append(pk)
 
-    exchanged = False
+    exchanged = cleared = False
     for element in elements:
         if not element.value.amount:
             continue
         exchanged = exchanged or element.kind == "cash_change"
+        cleared = cleared or element.kind in CLEARING
         version = rules.find(
             element.kind,
             day,
             establishment_id,
-            family=element.family,
+            family=rules.family_of(element),
             tax=element.tax,
             method=element.method,
         )
@@ -198,30 +217,51 @@ def compute(rules: Rules, elements: list[Element], *, establishment_id, day) -> 
                 main = element.value
                 row.legal += money.quantize(main.amount * main.rate(legal_currency), legal_currency)
     found = [row for row in rows.values() if row.original]
-    for row in found:
+    _legal(rules, found, establishment_id, day, len(elements), exchanged, used, cleared)
+    return Posting([row for row in found if row.legal], versions)
+
+
+def _legal(
+    rules, rows, establishment_id, day, extra=0, exchanged=False, used=None, cleared=False
+) -> None:
+    """Contre-valeur de chaque ligne en monnaie légale, puis l'écart sur sa propre ligne."""
+    legal_currency = rules.ledger.currency
+    for row in rows:
         if row.rate is not None:
             row.legal = money.quantize(row.original * row.rate, legal_currency)
-    found = [row for row in found if row.legal]
-    conversions = len(found) + len(elements)
-    _round(rules, found, establishment_id, day, conversions, exchanged, used)
-    return Posting(found, versions)
+    conversions = len(rows) + extra
+    ignored = used or (lambda pk: None)
+    _round(rules, rows, establishment_id, day, conversions, exchanged, ignored, cleared)
 
 
-def _round(rules, rows, establishment_id, day, conversions, exchanged, used) -> None:
-    """RG-FIS-06 : l'écart de conversion a sa propre ligne, jamais réparti en silence."""
+def manual(rules, rows, *, establishment_id, day, due_on=None) -> list[dict]:
+    """Lignes d'une facture de frais ou d'un règlement, dont les comptes sont déjà choisis."""
+    _legal(rules, rows, establishment_id, day)
+    rows = [row for row in rows if row.legal]
+    return contents(rules.ledger, rows, establishment_id=establishment_id, day=day, due_on=due_on)
+
+
+def _round(rules, rows, establishment_id, day, conversions, exchanged, used, cleared=False) -> None:
+    """RG-FIS-06 : l'écart de conversion a sa propre ligne, jamais réparti en silence. `cleared` :
+    la facture solde une réception comptée à un autre taux ; l'écart est un écart de change."""
     gap = sum((row.legal if row.side == Side.DEBIT else -row.legal for row in rows), ZERO)
     if not gap:
         return
     currency = rules.ledger.currency
     # Une unité par conversion au plus ; la monnaie rendue suit un autre taux.
     limit = conversions * Decimal(1).scaleb(-money.currency(currency).decimals)
-    if not exchanged and (abs(gap) > limit or all(row.currency == currency for row in rows)):
+    rates = {row.rate for row in rows if row.currency != currency}
+    moved = cleared and len(rates) > 1 and _agree(rows)
+    if not (exchanged or moved) and (
+        abs(gap) > limit or all(row.currency == currency for row in rows)
+    ):
         raise Refused(
             f"Cette pièce laisse un écart de {abs(gap)} {currency} : ses montants ne se "
             "correspondent pas.",
             code="CONTENU_INCOHERENT",
         )
-    version = rules.find("rounding_gain" if gap > 0 else "rounding_loss", day, establishment_id)
+    name = "exchange" if moved else "rounding"
+    version = rules.find(f"{name}_{'gain' if gap > 0 else 'loss'}", day, establishment_id)
     used(str(version.pk))
     line = version.lines.all()[0]
     rows.append(
@@ -237,6 +277,14 @@ def _round(rules, rows, establishment_id, day, conversions, exchanged, used) -> 
             legal=abs(gap),
         )
     )
+
+
+def _agree(rows) -> bool:
+    """Dans sa devise, la pièce est équilibrée : seuls les taux diffèrent."""
+    totals = defaultdict(Decimal)
+    for row in rows:
+        totals[row.currency] += row.original if row.side == Side.DEBIT else -row.original
+    return not any(totals.values())
 
 
 def contents(ledger, rows, *, establishment_id, day, due_on=None) -> list[dict]:

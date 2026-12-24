@@ -24,6 +24,11 @@ Status = SourceDocument.Status
 ZERO = Decimal(0)
 REPLAY = "source_document.replay"
 MAX_BATCH = 200
+GROUPS = {
+    integration.GROUP_SALES: "Ventes de passage",
+    integration.GROUP_PAYMENTS: "Encaissements de passage",
+    integration.GROUP_STOCK: "Sorties de stock des ventes",
+}
 OLD = datetime.timedelta(days=2)  # Au-delà, une anomalie se signale (15.7).
 
 
@@ -271,8 +276,7 @@ def _group(rules, key, pairs) -> None:
         count=len(good),
         total=sum((document.amount for document, _ in good), ZERO),
     )
-    name = "Ventes de passage" if kind == integration.GROUP_SALES else "Encaissements de passage"
-    label = " · ".join(filter(None, (name, outlet, place.name)))[:200]
+    label = " · ".join(filter(None, (GROUPS[kind], outlet, place.name)))[:200]
     _book(rules, good, label, f"{day:%d/%m/%Y}", group)
 
 

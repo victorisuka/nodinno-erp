@@ -218,6 +218,38 @@ paths:
                 items:
                   $ref: '#/components/schemas/AccountImportRow'
           description: ''
+  /api/v1/accounting/creditors:
+    get:
+      operationId: accounting_creditors_list
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: search
+        schema:
+          type: string
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Creditor'
+          description: ''
   /api/v1/accounting/departments:
     get:
       operationId: accounting_departments_list
@@ -1048,6 +1080,468 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/accounting/expense-invoices:
+    get:
+      operationId: accounting_expense_invoices_list
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          enum:
+          - brouillon
+          - a_approuver
+          - a_payer
+          - payee
+          - annulee
+          type: string
+          minLength: 1
+        description: |-
+          * `brouillon` - Draft
+          * `a_approuver` - To Approve
+          * `a_payer` - Payable
+          * `payee` - Paid
+          * `annulee` - Cancelled
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpensePage'
+          description: ''
+    post:
+      operationId: accounting_expense_invoices_create
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+  /api/v1/accounting/expense-invoices/{id}:
+    get:
+      operationId: accounting_expense_invoices_retrieve
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+    put:
+      operationId: accounting_expense_invoices_update
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+    delete:
+      operationId: accounting_expense_invoices_destroy
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/accounting/expense-invoices/{id}/approve:
+    post:
+      operationId: accounting_expense_invoices_approve_create
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+  /api/v1/accounting/expense-invoices/{id}/cancel:
+    post:
+      operationId: accounting_expense_invoices_cancel_create
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayableReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayableReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayableReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+  /api/v1/accounting/expense-invoices/{id}/file:
+    get:
+      operationId: accounting_expense_invoices_file_retrieve
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+    post:
+      operationId: accounting_expense_invoices_file_create
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseFileInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+  /api/v1/accounting/expense-invoices/{id}/refuse:
+    post:
+      operationId: accounting_expense_invoices_refuse_create
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayableReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayableReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayableReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+  /api/v1/accounting/expense-invoices/{id}/submit:
+    post:
+      operationId: accounting_expense_invoices_submit_create
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+  /api/v1/accounting/expense-invoices/setup:
+    get:
+      operationId: accounting_expense_invoices_setup_retrieve
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseSetup'
+          description: ''
   /api/v1/accounting/exports:
     get:
       operationId: accounting_exports_retrieve
@@ -1722,6 +2216,446 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OpeningReport'
+          description: ''
+  /api/v1/accounting/payables:
+    get:
+      operationId: accounting_payables
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayableList'
+          description: ''
+  /api/v1/accounting/payment-orders:
+    get:
+      operationId: accounting_payment_orders_list
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          enum:
+          - brouillon
+          - a_approuver
+          - approuve
+          - execute
+          - confirme
+          - annule
+          type: string
+          minLength: 1
+        description: |-
+          * `brouillon` - Draft
+          * `a_approuver` - To Approve
+          * `approuve` - Approved
+          * `execute` - Executed
+          * `confirme` - Confirmed
+          * `annule` - Cancelled
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrderPage'
+          description: ''
+    post:
+      operationId: accounting_payment_orders_create
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentOrderInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentOrderInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentOrderInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrder'
+          description: ''
+  /api/v1/accounting/payment-orders/{id}:
+    get:
+      operationId: accounting_payment_orders_retrieve
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrder'
+          description: ''
+    put:
+      operationId: accounting_payment_orders_update
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentOrderEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentOrderEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentOrderEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrder'
+          description: ''
+  /api/v1/accounting/payment-orders/{id}/cancel:
+    post:
+      operationId: accounting_payment_orders_cancel_create
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayableReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayableReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayableReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrder'
+          description: ''
+  /api/v1/accounting/payment-orders/{id}/confirm:
+    post:
+      operationId: accounting_payment_orders_confirm_create
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentConfirmInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentConfirmInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentConfirmInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrder'
+          description: ''
+  /api/v1/accounting/payment-orders/{id}/execute:
+    post:
+      operationId: accounting_payment_orders_execute_create
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrder'
+          description: ''
+  /api/v1/accounting/payment-orders/{id}/file:
+    post:
+      operationId: accounting_payment_orders_file_create
+      description: 'POST : le fichier ne se télécharge qu''une fois.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/accounting/payment-orders/{id}/reverse:
+    post:
+      operationId: accounting_payment_orders_reverse_create
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayableReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayableReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayableReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrder'
+          description: ''
+  /api/v1/accounting/payment-orders/{id}/submit:
+    post:
+      operationId: accounting_payment_orders_submit_create
+      description: L'objet doit être à l'établissement de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrder'
           description: ''
   /api/v1/accounting/periods/{id}/checks:
     get:
@@ -2863,6 +3797,87 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DocumentSummary'
+          description: ''
+  /api/v1/accounting/stock-families:
+    get:
+      operationId: accounting_stock_families_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FamilyNature'
+          description: ''
+    put:
+      operationId: accounting_stock_families_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyNatureInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FamilyNatureInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FamilyNatureInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FamilyNature'
           description: ''
   /api/v1/accounting/third-parties:
     get:
@@ -28980,6 +29995,18 @@ components:
       - account
       - bank
       - holder
+    BankEnum:
+      enum:
+      - absentes
+      - a_valider
+      - recentes
+      - validees
+      type: string
+      description: |-
+        * `absentes` - absentes
+        * `a_valider` - a_valider
+        * `recentes` - recentes
+        * `validees` - validees
     BankImportInput:
       type: object
       properties:
@@ -30828,6 +31855,16 @@ components:
         reason:
           type: string
           maxLength: 200
+    Choice:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+      required:
+      - code
+      - name
     Circuit:
       type: object
       properties:
@@ -31860,6 +32897,30 @@ components:
           maxLength: 300
       required:
       - id
+    Creditor:
+      type: object
+      properties:
+        third_party_id:
+          type: string
+          format: uuid
+          nullable: true
+        supplier_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Fiche des Achats
+        code:
+          type: string
+        name:
+          type: string
+        account_number:
+          type: string
+      required:
+      - account_number
+      - code
+      - name
+      - supplier_id
+      - third_party_id
     Currency:
       type: object
       properties:
@@ -33966,6 +35027,387 @@ components:
       - reminded_at
       - sending
       - supplier
+    Expense:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        supplier_number:
+          type: string
+        third_party_id:
+          type: string
+          format: uuid
+        third_party:
+          type: string
+        label:
+          type: string
+        invoiced_on:
+          type: string
+          format: date
+        due_on:
+          type: string
+          format: date
+        currency:
+          type: string
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+        paid_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/ExpenseStatusEnum'
+        overdue:
+          type: boolean
+          readOnly: true
+        mine:
+          type: boolean
+          readOnly: true
+          description: 'Vous l''avez saisie : un autre l''approuve'
+        version:
+          type: integer
+        has_file:
+          type: boolean
+          readOnly: true
+        entry_id:
+          type: string
+          format: uuid
+          nullable: true
+        cancel_entry_id:
+          type: string
+          format: uuid
+          nullable: true
+        created_by:
+          type: string
+          readOnly: true
+        decided_by:
+          type: string
+          readOnly: true
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+        reason:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseLine'
+          readOnly: true
+      required:
+      - cancel_entry_id
+      - created_by
+      - currency
+      - decided_at
+      - decided_by
+      - due_on
+      - entry_id
+      - has_file
+      - id
+      - invoiced_on
+      - label
+      - lines
+      - mine
+      - overdue
+      - paid_amount
+      - reason
+      - status
+      - supplier_number
+      - third_party
+      - third_party_id
+      - total
+      - version
+    ExpenseEdit:
+      type: object
+      properties:
+        third_party_id:
+          type: string
+          format: uuid
+          nullable: true
+        supplier_id:
+          type: string
+          format: uuid
+          nullable: true
+        supplier_number:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          maxLength: 200
+        invoiced_on:
+          type: string
+          format: date
+        due_on:
+          type: string
+          format: date
+        currency:
+          type: string
+          maxLength: 3
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          description: Celui du document, taxes comprises
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseLineInput'
+        version:
+          type: integer
+      required:
+      - currency
+      - due_on
+      - invoiced_on
+      - label
+      - lines
+      - supplier_number
+      - total
+      - version
+    ExpenseFileInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+      required:
+      - file
+    ExpenseInput:
+      type: object
+      properties:
+        third_party_id:
+          type: string
+          format: uuid
+          nullable: true
+        supplier_id:
+          type: string
+          format: uuid
+          nullable: true
+        supplier_number:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          maxLength: 200
+        invoiced_on:
+          type: string
+          format: date
+        due_on:
+          type: string
+          format: date
+        currency:
+          type: string
+          maxLength: 3
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          description: Celui du document, taxes comprises
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseLineInput'
+      required:
+      - currency
+      - due_on
+      - invoiced_on
+      - label
+      - lines
+      - supplier_number
+      - total
+    ExpenseLine:
+      type: object
+      properties:
+        account_id:
+          type: string
+          format: uuid
+        account_number:
+          type: string
+        account_label:
+          type: string
+        department_id:
+          type: string
+          format: uuid
+          nullable: true
+        department:
+          type: string
+          default: ''
+        label:
+          type: string
+        net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+        tax:
+          type: string
+        tax_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+        recoverable:
+          type: boolean
+      required:
+      - account_id
+      - account_label
+      - account_number
+      - department_id
+      - label
+      - net
+      - recoverable
+      - tax
+      - tax_amount
+    ExpenseLineInput:
+      type: object
+      properties:
+        account_id:
+          type: string
+          format: uuid
+        department_id:
+          type: string
+          format: uuid
+          nullable: true
+        label:
+          type: string
+          maxLength: 200
+        net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        tax:
+          type: string
+          maxLength: 40
+        tax_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        recoverable:
+          type: boolean
+      required:
+      - account_id
+      - net
+    ExpensePage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseRow'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    ExpenseRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        supplier_number:
+          type: string
+        third_party_id:
+          type: string
+          format: uuid
+        third_party:
+          type: string
+        label:
+          type: string
+        invoiced_on:
+          type: string
+          format: date
+        due_on:
+          type: string
+          format: date
+        currency:
+          type: string
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+        paid_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/ExpenseStatusEnum'
+        overdue:
+          type: boolean
+          readOnly: true
+        mine:
+          type: boolean
+          readOnly: true
+          description: 'Vous l''avez saisie : un autre l''approuve'
+        version:
+          type: integer
+      required:
+      - currency
+      - due_on
+      - id
+      - invoiced_on
+      - label
+      - mine
+      - overdue
+      - paid_amount
+      - status
+      - supplier_number
+      - third_party
+      - third_party_id
+      - total
+      - version
+    ExpenseSetup:
+      type: object
+      properties:
+        active:
+          type: boolean
+        today:
+          type: string
+          format: date
+        currency:
+          type: string
+        currencies:
+          type: array
+          items:
+            type: string
+        taxes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Choice'
+      required:
+      - active
+      - currencies
+      - currency
+      - taxes
+      - today
+    ExpenseStatusEnum:
+      enum:
+      - brouillon
+      - a_approuver
+      - a_payer
+      - payee
+      - annulee
+      type: string
+      description: |-
+        * `brouillon` - Draft
+        * `a_approuver` - To Approve
+        * `a_payer` - Payable
+        * `payee` - Paid
+        * `annulee` - Cancelled
     ExpiryStateEnum:
       enum:
       - perime
@@ -34013,6 +35455,49 @@ components:
       required:
       - code
       - name
+    FamilyNature:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        nature:
+          description: |-
+            Vide : à choisir
+
+            * `marchandises` - Goods
+            * `matieres` - Materials
+            * `fournitures` - Supplies
+          oneOf:
+          - $ref: '#/components/schemas/StockNatureEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        items:
+          type: integer
+          description: Articles de cette famille
+      required:
+      - items
+      - name
+      - nature
+    FamilyNatureInput:
+      type: object
+      properties:
+        families:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyNatureRow'
+      required:
+      - families
+    FamilyNatureRow:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        nature:
+          $ref: '#/components/schemas/StockNatureEnum'
+      required:
+      - name
+      - nature
     FirstYearInput:
       type: object
       properties:
@@ -40443,6 +41928,97 @@ components:
         reason:
           type: string
           maxLength: 200
+    Payable:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/PaymentLineKindEnum'
+        object_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        number:
+          type: string
+        currency:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+        due_on:
+          type: string
+          format: date
+          nullable: true
+        overdue:
+          type: boolean
+          readOnly: true
+        problem:
+          oneOf:
+          - $ref: '#/components/schemas/ProblemEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        order:
+          type: string
+          description: Ordre de règlement qui la retient
+        bank:
+          allOf:
+          - $ref: '#/components/schemas/BankEnum'
+          description: |-
+            Coordonnées, pour un virement
+
+            * `absentes` - absentes
+            * `a_valider` - a_valider
+            * `recentes` - recentes
+            * `validees` - validees
+      required:
+      - amount
+      - bank
+      - code
+      - currency
+      - due_on
+      - kind
+      - name
+      - number
+      - object_id
+      - order
+      - overdue
+      - problem
+    PayableList:
+      type: object
+      description: Ce qu'il y a à payer, et avec quoi.
+      properties:
+        active:
+          type: boolean
+        today:
+          type: string
+          format: date
+        payables:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payable'
+        journals:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentJournal'
+      required:
+      - active
+      - journals
+      - payables
+      - today
+    PayableReasonInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
+      - version
     Payment:
       type: object
       properties:
@@ -40548,6 +42124,27 @@ components:
       - refunded
       - status
       - tip
+    PaymentConfirmInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        paid_on:
+          type: string
+          format: date
+        reference:
+          type: string
+          maxLength: 100
+        rejected:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Lignes refusées par la banque
+      required:
+      - paid_on
+      - reference
+      - version
     PaymentDetails:
       type: object
       properties:
@@ -40622,6 +42219,124 @@ components:
       - amount
       - customer_id
       - method_id
+    PaymentJournal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        label:
+          type: string
+        account_number:
+          type: string
+        currency:
+          type: string
+        methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentOrderMethodEnum'
+          readOnly: true
+      required:
+      - account_number
+      - code
+      - currency
+      - id
+      - label
+      - methods
+    PaymentLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/PaymentLineKindEnum'
+        third_party_id:
+          type: string
+          format: uuid
+        third_party:
+          type: string
+        object_id:
+          type: string
+          format: uuid
+          nullable: true
+        number:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+        withheld:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+        rejected:
+          type: boolean
+        bank:
+          allOf:
+          - $ref: '#/components/schemas/BankEnum'
+          readOnly: true
+      required:
+      - amount
+      - bank
+      - id
+      - kind
+      - number
+      - object_id
+      - rejected
+      - third_party
+      - third_party_id
+      - withheld
+    PaymentLineInput:
+      type: object
+      properties:
+        third_party_id:
+          type: string
+          format: uuid
+          nullable: true
+        supplier_id:
+          type: string
+          format: uuid
+          nullable: true
+        kind:
+          $ref: '#/components/schemas/PaymentLineKindEnum'
+        object_id:
+          type: string
+          format: uuid
+          nullable: true
+        number:
+          type: string
+          maxLength: 60
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        withheld:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          description: Retenue à la source, due à l'État
+      required:
+      - amount
+      - kind
+    PaymentLineKindEnum:
+      enum:
+      - facture
+      - frais
+      - avance
+      - deduction
+      - avoir
+      type: string
+      description: |-
+        * `facture` - Invoice
+        * `frais` - Expense
+        * `avance` - Advance
+        * `deduction` - Deduction
+        * `avoir` - Credit
     PaymentMethod:
       type: object
       properties:
@@ -40708,6 +42423,266 @@ components:
         * `cheque` - Cheque
         * `mobile_money` - Mobile Money
         * `bon_cadeau` - Gift Card
+    PaymentOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        method:
+          $ref: '#/components/schemas/PaymentOrderMethodEnum'
+        journal_id:
+          type: string
+          format: uuid
+        journal:
+          type: string
+        currency:
+          type: string
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+          description: Ce qui sort de la banque ou de la caisse
+        suppliers:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        planned_on:
+          type: string
+          format: date
+        paid_on:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/PaymentOrderStatusEnum'
+        version:
+          type: integer
+        note:
+          type: string
+        prepared_by:
+          type: string
+          readOnly: true
+        executed_by:
+          type: string
+          readOnly: true
+        executed_at:
+          type: string
+          format: date-time
+          nullable: true
+        confirmed_by:
+          type: string
+          readOnly: true
+        file_hash:
+          type: string
+          description: Empreinte SHA-256 du fichier de virements
+        file_taken_at:
+          type: string
+          format: date-time
+          nullable: true
+        reference:
+          type: string
+        reason:
+          type: string
+        entry_id:
+          type: string
+          format: uuid
+          nullable: true
+        cancel_entry_id:
+          type: string
+          format: uuid
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentLine'
+          readOnly: true
+      required:
+      - cancel_entry_id
+      - confirmed_by
+      - currency
+      - entry_id
+      - executed_at
+      - executed_by
+      - file_hash
+      - file_taken_at
+      - id
+      - journal
+      - journal_id
+      - lines
+      - method
+      - note
+      - number
+      - paid_on
+      - planned_on
+      - prepared_by
+      - reason
+      - reference
+      - status
+      - suppliers
+      - total
+      - version
+    PaymentOrderEdit:
+      type: object
+      properties:
+        journal_id:
+          type: string
+          format: uuid
+        method:
+          $ref: '#/components/schemas/PaymentOrderMethodEnum'
+        currency:
+          type: string
+          maxLength: 3
+        planned_on:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 300
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentLineInput'
+        version:
+          type: integer
+      required:
+      - currency
+      - journal_id
+      - lines
+      - method
+      - planned_on
+      - version
+    PaymentOrderInput:
+      type: object
+      properties:
+        journal_id:
+          type: string
+          format: uuid
+        method:
+          $ref: '#/components/schemas/PaymentOrderMethodEnum'
+        currency:
+          type: string
+          maxLength: 3
+        planned_on:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 300
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentLineInput'
+      required:
+      - currency
+      - journal_id
+      - lines
+      - method
+      - planned_on
+    PaymentOrderMethodEnum:
+      enum:
+      - especes
+      - virement
+      - mobile_money
+      - cheque
+      type: string
+      description: |-
+        * `especes` - Cash
+        * `virement` - Transfer
+        * `mobile_money` - Mobile
+        * `cheque` - Cheque
+    PaymentOrderPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentOrderRow'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    PaymentOrderRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        method:
+          $ref: '#/components/schemas/PaymentOrderMethodEnum'
+        journal_id:
+          type: string
+          format: uuid
+        journal:
+          type: string
+        currency:
+          type: string
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          readOnly: true
+          description: Ce qui sort de la banque ou de la caisse
+        suppliers:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        planned_on:
+          type: string
+          format: date
+        paid_on:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/PaymentOrderStatusEnum'
+        version:
+          type: integer
+      required:
+      - currency
+      - id
+      - journal
+      - journal_id
+      - method
+      - number
+      - paid_on
+      - planned_on
+      - status
+      - suppliers
+      - total
+      - version
+    PaymentOrderStatusEnum:
+      enum:
+      - brouillon
+      - a_approuver
+      - approuve
+      - execute
+      - confirme
+      - annule
+      type: string
+      description: |-
+        * `brouillon` - Draft
+        * `a_approuver` - To Approve
+        * `approuve` - Approved
+        * `execute` - Executed
+        * `confirme` - Confirmed
+        * `annule` - Cancelled
     PaymentRow:
       type: object
       properties:
@@ -42511,6 +44486,13 @@ components:
       - id
       - name
       - unit
+    ProblemEnum:
+      enum:
+      - non_comptabilisee
+      - dans_un_ordre
+      type: string
+      description: "* `` - \n* `non_comptabilisee` - non_comptabilisee\n* `dans_un_ordre`
+        - dans_un_ordre"
     Profile:
       type: object
       properties:
@@ -46926,12 +48908,16 @@ components:
           type: boolean
         uses_counter:
           type: boolean
+        natures:
+          type: boolean
+          description: Sa famille est une nature d'articles, pas une famille de vente
         single:
           type: boolean
       required:
       - code
       - conditions
       - label
+      - natures
       - single
       - uses_counter
       - uses_method
@@ -47039,6 +49025,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RuleChoice'
+        natures:
+          type: array
+          items:
+            type: string
+        unsorted:
+          type: integer
+          description: Familles d'articles encore sans nature
         taxes:
           type: array
           items:
@@ -47056,8 +49049,10 @@ components:
       - families
       - kinds
       - methods
+      - natures
       - start
       - taxes
+      - unsorted
     RuleSideEnum:
       enum:
       - debit
@@ -49025,6 +51020,16 @@ components:
         * `vente` - Sale
         * `retour` - Return
         * `inventaire` - Count
+    StockNatureEnum:
+      enum:
+      - marchandises
+      - matieres
+      - fournitures
+      type: string
+      description: |-
+        * `marchandises` - Goods
+        * `matieres` - Materials
+        * `fournitures` - Supplies
     StockReport:
       type: object
       properties:

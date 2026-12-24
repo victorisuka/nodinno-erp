@@ -24,7 +24,7 @@ from ..models import (
     ThirdParty,
 )
 from . import accounts, common, integration, posting
-from .kinds import KINDS, proposals
+from .kinds import KINDS, NATURES, proposals
 
 Status, Source, Amount, Side = (
     RuleVersion.Status,
@@ -101,13 +101,15 @@ def propose(ledger_id) -> dict:
             version = RuleVersion(rule=rule, valid_from=start, edited_by_id=current().user_id)
             version.save()
             for position, line in enumerate(item.lines, start=1):
+                numbers = line.account.split("/")
+                number = next((n for n in numbers if n in chart), numbers[0])
                 RuleLine(
                     rule_version=version,
                     position=position,
                     side=line.side,
                     source=Source.METHOD if line.method else Source.FIXED,
-                    account=chart.get(line.account),
-                    wanted="" if line.account in chart else line.account,
+                    account=chart.get(number),
+                    wanted="" if number in chart else number,
                     amount=line.amount,
                     department=services.get(line.department),
                 ).save()
@@ -135,7 +137,9 @@ def _conditions(ledger, kind, data) -> dict:
         if value and name not in allowed:
             raise Refused(f"« {kind.label} » n'a pas cette condition.", code="CONDITION_INVALIDE")
     known = {
-        "family": lambda v: SalesFamily.objects.filter(code=v).exists(),
+        "family": lambda v: (
+            v in NATURES if kind.natures else SalesFamily.objects.filter(code=v).exists()
+        ),
         "tax": lambda v: Tax.objects.filter(code=v).exists(),
         "method": lambda v: v in PaymentMethod.Kind.values,
     }
@@ -305,7 +309,14 @@ def _complete(ledger, version) -> None:
             raise Refused(f"Ligne {line.position} : choisissez un service.", code="AXE_OBLIGATOIRE")
 
 
-def _concerns(rule, fact) -> bool:
+def _family(rules, element) -> str:
+    try:
+        return rules.family_of(element)
+    except Refused:
+        return ""  # Famille encore sans nature : la pièce le dira elle-même.
+
+
+def _concerns(rules, rule, fact) -> bool:
     if rule.establishment_id and str(rule.establishment_id) != fact.establishment_id:
         return False
     if rule.kind == "treasury":
@@ -314,7 +325,7 @@ def _concerns(rule, fact) -> bool:
         return False  # Un écart ne se connaît qu'en écrivant la pièce.
     return any(
         e.kind == rule.kind
-        and (not rule.family or rule.family == e.family)
+        and (not rule.family or rule.family == _family(rules, e))
         and (not rule.tax or rule.tax == e.tax)
         and (not rule.method or rule.method == e.method)
         for e in fact.elements
@@ -341,7 +352,7 @@ def _examples(ledger, version) -> list[dict]:
             fact = integration.translate(document.event)
         except Refused:
             continue
-        if not _concerns(version.rule, fact):
+        if not _concerns(now, version.rule, fact):
             continue
         before, after = _attempt(now, fact), _attempt(then, fact)
         found.append(

@@ -8,8 +8,10 @@ from apps.core.manifest import (
     ESTABLISHMENT,
     ORGANISATION_LEVEL,
     PLATFORM_LEVEL,
+    ApprovalKind,
     Manifest,
     Menu,
+    SequenceType,
     Setting,
     Subscription,
     declare,
@@ -18,7 +20,7 @@ from apps.core.manifest import (
 ACCOUNTING = "accounting"
 # Un dossier couvre plusieurs établissements : ses seuils se fixent pour l'organisation.
 LEVELS = (PLATFORM_LEVEL, ORGANISATION_LEVEL)
-# Faits du Socle et de l'hôtel à compter (15.6) ; traduits par services/integration.py.
+# Faits des autres modules à compter (15.6) ; traduits par services/integration.py.
 EVENTS = (
     "invoice.issued",
     "credit_note.issued",
@@ -30,7 +32,29 @@ EVENTS = (
     "cash_session.validated",
     "charge.posted",
     "commission.calculated",
+    # Lot C-L5.
+    "purchasing.goods_received",
+    "purchasing.receipt_reversed",
+    "purchasing.goods_returned",
+    "purchasing.return_reversed",
+    "purchasing.supplier_invoice_approved",
+    "purchasing.supplier_credit_note_approved",
+    "inventory.stock_moved",
 )
+
+
+def blockers(establishment_id):
+    """Un ordre de règlement en cours empêche la désactivation."""
+    from .services import payments
+
+    return payments.pending(establishment_id)
+
+
+def decided(approval):
+    from .services import payments
+
+    payments.decided(approval)
+
 
 MANIFEST = Manifest(
     code=ACCOUNTING,
@@ -55,6 +79,16 @@ MANIFEST = Manifest(
         *declare(ACCOUNTING, ESTABLISHMENT, "posting_rule", "view edit publish", ("publish",)),
         *declare(ACCOUNTING, ESTABLISHMENT, "source_document", "replay discard", ("discard",)),
         *declare(ACCOUNTING, ESTABLISHMENT, "accounting_report", "view export", ("export",)),
+        # Lot C-L5. `payment_order.approve` : plafond dans la devise de l'établissement.
+        *declare(ACCOUNTING, ESTABLISHMENT, "expense_invoice", "view create approve"),
+        *declare(
+            ACCOUNTING,
+            ESTABLISHMENT,
+            "payment_order",
+            "view create approve execute",
+            ("approve", "execute"),
+            ("approve",),
+        ),
     ),
     settings=(
         # Montants en monnaie légale. Zéro : toute saisie manuelle est concernée.
@@ -99,6 +133,33 @@ MANIFEST = Manifest(
             minimum=0,
             maximum=1_000_000_000,
         ),
+        # Lot C-L5. Zéro : toute facture de frais demande un accord.
+        Setting(
+            "accounting.expense_approval_threshold",
+            ACCOUNTING,
+            "settings.accountingExpenseApproval",
+            "integer",
+            0,
+            LEVELS,
+            minimum=0,
+            maximum=1_000_000_000,
+        ),
+    ),
+    sequences=(
+        SequenceType(
+            "payment_order", ACCOUNTING, "sequences.paymentOrder", "OR-{ETB}-{YYYY}-{N}", 6
+        ),
+    ),
+    approvals=(
+        ApprovalKind(
+            "payment_order",
+            ACCOUNTING,
+            "approvals.kinds.payment_order",
+            "payment_order.approve",
+            "ledger.manage",
+            route="/reglements",
+            decided=decided,
+        ),
     ),
     subscriptions=tuple(
         Subscription(event, "accounting", "apps.accounting.services.documents:on_event")
@@ -106,6 +167,8 @@ MANIFEST = Manifest(
     ),
     menus=(
         Menu("menu.accounting.documents", "/pieces-comptables", "posting_rule.view", 2),
+        Menu("menu.accounting.expenses", "/factures-frais", "expense_invoice.view", 3),
+        Menu("menu.accounting.payments", "/reglements", "payment_order.view", 3),
         Menu("menu.accounting.entries", "/ecritures", "journal_entry.view", 4),
         Menu("menu.accounting.balance", "/balance", "accounting_report.view", 6),
         Menu("menu.accounting.aging", "/balance-agee", "third_party.view", 7),
@@ -117,5 +180,9 @@ MANIFEST = Manifest(
         Menu("menu.accounting.rules", "/regles-imputation", "posting_rule.view", 32),
         Menu("menu.accounting.departments", "/services-comptables", "account.view", 35),
         Menu("menu.accounting.periods", "/exercices", "period.view", 40),
+        # Écrans communs : le menu ne les montre qu'une fois.
+        Menu("menu.approvals.inbox", "/a-approuver", "payment_order.approve", 5),
+        Menu("menu.approvals.circuits", "/circuits-approbation", "ledger.manage", 45),
     ),
+    blockers=blockers,
 )

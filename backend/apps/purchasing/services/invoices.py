@@ -16,7 +16,7 @@ from django.utils import timezone
 from apps.core.context import current
 from apps.core.errors_identity import Refused
 from apps.core.models import Establishment, Membership
-from apps.core.services import audit, domain_events, files, notifications, parameters, rights
+from apps.core.services import audit, files, notifications, parameters, rights
 from apps.inventory.services import movements
 from apps.socle.models import Currency
 from apps.socle.services import money, taxes
@@ -30,12 +30,17 @@ from ..models import (
     PurchaseTax,
     Supplier,
 )
-from . import common, credit_facts, invoice_facts, orders, papers, progress
+from . import booked, common, credit_facts, invoice_facts, orders, papers, progress
 
 APPROVE, ACCEPT = "supplier_invoice.approve", "supplier_invoice.accept_variance"
 Status, Gap = PurchaseInvoice.Status, PurchaseInvoiceLine.Gap
 FIELDS = {"supplier_number", "invoiced_on", "due_on", "total_tax", "total", "note"}
 ZERO, ONE, MAX_LINES = Decimal(0), Decimal(1), 400
+# Fonctions d'un autre module, appelées avec la facture avant de noter un règlement à la
+# main : la comptabilité refuse quand c'est elle qui règle les fournisseurs (8.4).
+PAYMENT_GUARDS = []
+# Et avec le fournisseur et le numéro : la même facture a pu être saisie là-bas (8.3).
+NUMBER_CHECKS = []
 DUPLICATE = "Cette facture de ce fournisseur est déjà saisie."
 
 
@@ -164,6 +169,8 @@ def _apply(invoice, values) -> None:
 
 def _save(invoice) -> None:
     """Le numéro est unique par fournisseur, une facture rejetée mise à part (RG-FFO-01)."""
+    for check in NUMBER_CHECKS:
+        check(invoice.supplier_id, invoice.supplier_number)
     try:
         with transaction.atomic():
             invoice.save()
@@ -705,26 +712,7 @@ def _settle(invoice, checks, *, user_id) -> None:
         "currency": invoice.currency,
     }
     audit.record("supplier_invoice.approve", invoice, after=facts)
-    domain_events.publish(
-        "purchasing.supplier_invoice_approved",
-        {
-            **facts,
-            "invoice_id": str(invoice.pk),
-            "establishment_id": str(invoice.establishment_id),
-            "supplier_id": str(invoice.supplier_id),
-            "invoiced_on": invoice.invoiced_on.isoformat(),
-            "due_on": invoice.due_on.isoformat(),
-            "exchange_rate": str(invoice.exchange_rate),
-            "base_currency": invoice.base_currency,
-            "exchange_gap": str(
-                money.quantize(
-                    invoice_facts.exchange_gap(checks, invoice.exchange_rate),
-                    invoice.base_currency,
-                )
-            ),
-        },
-        producer="purchasing",
-    )
+    booked.invoice(invoice, checks, facts)
 
 
 def reject(invoice_id, *, expected_version, reason) -> PurchaseInvoice:
@@ -749,7 +737,12 @@ def reject(invoice_id, *, expected_version, reason) -> PurchaseInvoice:
     return invoice
 
 
-# Règlement, à titre d'information (8.5).
+# Règlement, à titre d'information (8.5) ; avec la comptabilité, voir settlement.py.
+
+
+def _by_hand(invoice) -> None:
+    for guard in PAYMENT_GUARDS:
+        guard(invoice)
 
 
 def record_payment(
@@ -761,8 +754,10 @@ def record_payment(
             raise Refused("Seule une facture bonne à payer se règle.", code="FACTURE_FIGEE")
         if paid_on > movements.day_of(invoice.establishment_id):
             raise Refused("Le règlement ne peut pas être à venir.", code="DATE_INVALIDE")
-        invoice.paid_amount = credit_facts.balance(invoice).due
-        if not invoice.paid_amount:
+        _by_hand(invoice)
+        due = credit_facts.balance(invoice).due
+        invoice.paid_amount = (invoice.paid_amount or ZERO) + due
+        if not due:
             raise Refused(
                 "Rien n'est à payer : des avoirs couvrent la facture.", code="RIEN_A_PAYER"
             )
@@ -793,6 +788,7 @@ def cancel_payment(invoice_id, *, expected_version, reason) -> PurchaseInvoice:
         invoice = common.locked(PurchaseInvoice, invoice_id, expected_version)
         if invoice.status != Status.PAID:
             raise Refused("Cette facture n'est pas réglée.", code="FACTURE_FIGEE")
+        _by_hand(invoice)
         before = {
             "paid_on": invoice.paid_on.isoformat(),
             "method": invoice.payment_method,

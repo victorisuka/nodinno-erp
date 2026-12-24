@@ -373,7 +373,12 @@ prix et quantité restante jamais négatifs.
 | `accounting_ruleversion` | Version : état, dates sans chevauchement (contrainte d'exclusion) ; figée une fois publiée (déclencheur) | → postingrule, → core_user |
 | `accounting_ruleline` | Ligne : sens, compte fixe ou du moyen de paiement, service ; figée avec sa version | → ruleversion, → account, → department, → thirdparty |
 | `accounting_sourcedocument` | Pièce reçue : une par événement, état, motif d'anomalie, versions de règles ; figée une fois comptabilisée, jamais supprimée (déclencheurs) | → ledger, → core_domainevent, → core_establishment, → entry, → dailygroup |
-| `accounting_dailygroup` | Regroupement d'une journée : clients de passage, par point de vente ou moyen de paiement | → ledger, → core_establishment, → entry |
+| `accounting_dailygroup` | Regroupement d'une journée : clients de passage, par point de vente ou moyen de paiement ; sorties de stock des ventes | → ledger, → core_establishment, → entry |
+| `accounting_stockfamily` | Nature d'une famille d'articles, unique par nom et dossier | → ledger |
+| `accounting_expenseinvoice` | Facture de frais : numéro unique par fournisseur, état, document ; figée une fois soumise (déclencheur) | → ledger, → core_establishment, → thirdparty, → core_storedfile, → entry, → core_user |
+| `accounting_expenseline` | Ligne : compte, service, montant et taxe ; figée avec sa facture | → expenseinvoice, → account, → department |
+| `accounting_paymentorder` | Ordre de règlement : moyen, état, empreinte du fichier, référence ; figé hors brouillon (déclencheur) | → ledger, → core_establishment, → journal, → entry, → core_user |
+| `accounting_paymentline` | Pièce réglée, avance ou avoir déduit ; une pièce n'est que dans un ordre en cours (index unique partiel) | → paymentorder, → thirdparty |
 
 ## Migrations
 

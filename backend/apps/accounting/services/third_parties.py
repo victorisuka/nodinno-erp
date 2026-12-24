@@ -1,7 +1,6 @@
 """Tiers de la comptabilité : le détail d'un compte collectif (EF-ACC-08, section 8.1).
 
-Saisis à la main, ou créés avec la première pièce d'un client ou d'une agence ; ceux des Achats
-viendront avec leurs pièces.
+Saisis à la main, ou créés avec la première pièce d'un client, d'une agence ou d'un fournisseur.
 """
 
 from uuid import UUID
@@ -97,28 +96,37 @@ def ensure(ledger, account, party) -> ThirdParty:
     return row
 
 
-# Fiches du Socle.
+# Fiches du Socle et des Achats.
 
-SOCLE = "socle"
+SOCLE, PURCHASING = "socle", "purchasing"
 
 
-def _of_customer(customer) -> list[ThirdParty]:
+def _of(module, card) -> list[ThirdParty]:
     """Ses auxiliaires, dossiers verrouillés : aucune pièce n'arrive pendant le changement."""
-    rows = ThirdParty.objects.filter(source_module=SOCLE, source_id=customer.pk)
+    rows = ThirdParty.objects.filter(source_module=module, source_id=card.pk)
     list(Ledger.objects.select_for_update().filter(pk__in=rows.values("ledger_id")).order_by("pk"))
     return list(rows.select_related("ledger", "account"))
 
 
 def merged(keep, drop) -> None:
     """RG-TIE-06 : une fusion réunit les auxiliaires de deux clients, sans toucher aux écritures."""
-    for row in _of_customer(drop):
+    _merge(SOCLE, keep, drop, keep.number, keep.display_name)
+
+
+def supplier_merged(keep, drop) -> None:
+    """De même pour deux fournisseurs. Une même facture de frais des deux côtés s'annule d'abord."""
+    _merge(PURCHASING, keep, drop, keep.code, keep.name)
+
+
+def _merge(module, keep, drop, code, name) -> None:
+    for row in _of(module, drop):
         target = ThirdParty.objects.filter(
-            account=row.account, source_module=SOCLE, source_id=keep.pk
+            account=row.account, source_module=module, source_id=keep.pk
         ).first()
         before = {"code": row.code}
         if target is None:
-            row.source_id, row.name = keep.pk, keep.display_name
-            row.code = _free_code(row.ledger, row.account, keep.number)
+            row.source_id, row.name = keep.pk, name
+            row.code = _free_code(row.ledger, row.account, code)
         else:
             row.absorbed.update(merged_into=target)
             row.merged_into, row.status = target, ThirdParty.Status.ARCHIVED
@@ -131,7 +139,7 @@ def merged(keep, drop) -> None:
 
 def anonymised(customer) -> None:
     """RG-TIE-07 : le compte et ses montants restent, sans le nom."""
-    for row in _of_customer(customer):
+    for row in _of(SOCLE, customer):
         row.name = customer.display_name
         row.version += 1
         row.save()

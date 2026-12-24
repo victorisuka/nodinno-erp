@@ -417,6 +417,8 @@ _DIRECTOR = [
     "supplier_return.create",
     "supplier_invoice.view",
     ("supplier_invoice.accept_variance", NEEDS_APPROVAL),
+    "expense_invoice.approve",
+    ("payment_order.approve", NEEDS_APPROVAL),
     "supplier.create",
     "supplier.edit",
     "supplier.block",
@@ -446,6 +448,9 @@ _ACCOUNTANT = [
     "third_party.match",
     "third_party.unmatch",
     "accounting_report.view",
+    "expense_invoice.create",
+    "payment_order.create",
+    "payment_order.execute",
     "audit.view",
     "report.view",
     "pos_report.view",
@@ -514,8 +519,10 @@ _ACCOUNTANT = [
 # 39 : retours fournisseurs (Directeur, Magasinier ; lecture pour l'Acheteur et le Comptable) ;
 # 40 : plan de comptes (Comptable), rôles Chef comptable et Expert-comptable externe ;
 # 41 : écritures, tiers et états comptables (Comptable ; validation, correction et export par le
-# Chef comptable ; lecture et export pour l'Expert-comptable externe).
-TEMPLATE_VERSION = 43
+# Chef comptable ; lecture et export pour l'Expert-comptable externe) ;
+# 44 : factures de frais et règlements (Comptable ; accord et approbation par le Directeur et le
+# Chef comptable, dans leur plafond).
+TEMPLATE_VERSION = 44
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -570,6 +577,8 @@ TEMPLATES = {
             "posting_rule.publish",
             "source_document.discard",
             "accounting_report.export",
+            # Zéro : chaque organisation fixe son plafond sur le rôle.
+            ("payment_order.approve", NEEDS_APPROVAL),
         ],
     ),
     # Lecture seule, et toujours avec une date de fin (TIME_LIMITED).

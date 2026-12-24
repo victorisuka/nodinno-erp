@@ -16,7 +16,7 @@ from apps.core.models import Establishment
 from apps.core.services import audit, events, notifications, parameters, sequences
 
 from ..models import PendingSettlement, StockCount, StockItem, StockLevel, StockMovement
-from . import batches, items, units, warehouses
+from . import batches, items, published, units, warehouses
 from .units import PRECISION, plain
 
 Kind = StockMovement.Kind
@@ -251,8 +251,13 @@ def record(
                 )
             else:
                 _warn(item, before)
-        events.emit("stock.changed")
+        _done(written)
         return written
+
+
+def _done(written, *, automatic=False) -> None:
+    published.moved(written, automatic=automatic)
+    events.emit("stock.changed")
 
 
 def receive(
@@ -303,7 +308,7 @@ def receive(
             )
             for position, (item, row, dated) in enumerate(zip(stock, lines, dates, strict=True))
         ]
-        events.emit("stock.changed")
+        _done(written)
         return written
 
 
@@ -349,7 +354,7 @@ def send_back(
             )
         for pk, item in locked.items():
             _warn(item, before[pk])
-        events.emit("stock.changed")
+        _done(written)
         return written
 
 
@@ -395,7 +400,7 @@ def withdraw(*, establishment_id, source_type, source_id, reason) -> list[StockM
         for pk, item in locked.items():
             _warn(item, before[pk])
         if written:
-            events.emit("stock.changed")
+            _done(written)
         return written
 
 
@@ -444,7 +449,7 @@ def reverse(movement_id, *, reason) -> list[StockMovement]:
             moved = done.moved
         audit.record("stock_movement.reverse", asked, after={"reason": reason})
         _warn(item, before)
-        events.emit("stock.changed")
+        _done(written)
         return written
 
 
@@ -526,7 +531,7 @@ def settle(
             written.append(book.write(item, warehouse, -taken, shortage=missing, dated=dated))
             _warn(item, before)
         if written:
-            events.emit("stock.changed")
+            _done(written, automatic=True)
     return written
 
 
@@ -557,8 +562,10 @@ def adjust(establishment_id, warehouse, gaps, *, reason, **source) -> None:
             **source,
         },
     )
+    written = []
     for item, quantity, note in gaps:
         before = items.total(item)
         text = f"{reason} : {note}" if note else reason
-        book.write(item, warehouse, quantity, reason=text[:300])
+        written.append(book.write(item, warehouse, quantity, reason=text[:300]))
         _warn(item, before)
+    published.moved(written)

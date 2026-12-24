@@ -9,6 +9,7 @@ import {
   RULE_TONES, decimalsOf, figure, isDraftRule, postable, useAccounts, useDepartments,
   type Account, type Department, type PostingRule, type RuleReport, type RuleSetup, type RuleTrial, type RuleVersion,
 } from './model'
+import { NaturesSection } from './NaturesSection'
 import { LedgerFrame } from './shared'
 
 type Data = { setup: RuleSetup; accounts: Account[]; departments: Department[] }
@@ -47,6 +48,7 @@ export function RulesPage() {
       )}>
       {() => data && (
         <>
+          <NaturesSection />
           <ErrorMessage error={propose.error ?? many.error} />
           {propose.data && <p role="status" className="text-sm">{t('accounting.rule.proposed', propose.data)}</p>}
           {creating && <CreatePanel data={data} onDone={() => setCreating(false)} />}
@@ -81,7 +83,7 @@ function useConditions(setup: RuleSetup) {
   const { t } = useTranslation()
   const find = (rows: { code: string; name: string }[], code: string) => rows.find((r) => r.code === code)?.name ?? code
   return (rule: PostingRule) => [
-    rule.family && find(setup.families, rule.family), rule.tax && find(setup.taxes, rule.tax), rule.method && t(`accounting.rule.methods.${rule.method}`), rule.establishment,
+    rule.family && (setup.natures.includes(rule.family) ? t(`accounting.nature.names.${rule.family}`) : find(setup.families, rule.family)), rule.tax && find(setup.taxes, rule.tax), rule.method && t(`accounting.rule.methods.${rule.method}`), rule.establishment,
   ].filter(Boolean).join(' · ') || t('accounting.rule.anyCase')
 }
 
@@ -239,7 +241,7 @@ function CreatePanel({ data, onDone }: { data: Data; onDone: () => void }) {
     body: { kind: code, establishment_id: here ? establishmentId : null, ...Object.fromEntries(kind.conditions.map((c) => [c, only[c] ?? ''])), lines: toBody(lines, data.accounts) },
   }), onDone)
   const choices: Record<string, { code: string; name: string }[]> = {
-    family: data.setup.families, tax: data.setup.taxes, method: data.setup.methods.map((m) => ({ code: m, name: t(`accounting.rule.methods.${m}`) })),
+    family: kind.natures ? data.setup.natures.map((n) => ({ code: n, name: t(`accounting.nature.names.${n}`) })) : data.setup.families, tax: data.setup.taxes, method: data.setup.methods.map((m) => ({ code: m, name: t(`accounting.rule.methods.${m}`) })),
   }
   return (
     <section>
@@ -250,7 +252,7 @@ function CreatePanel({ data, onDone }: { data: Data; onDone: () => void }) {
             {data.setup.kinds.map((k) => <option key={k.code} value={k.code}>{k.label}</option>)}
           </Select>
           {kind.conditions.map((c) => (
-            <Select key={c} label={t(`accounting.rule.conditions.${c}`)} value={only[c] ?? ''} onChange={(e) => setOnly({ ...only, [c]: e.target.value })}>
+            <Select key={c} label={t(c === 'family' && kind.natures ? 'accounting.nature.condition' : `accounting.rule.conditions.${c}`)} value={only[c] ?? ''} onChange={(e) => setOnly({ ...only, [c]: e.target.value })}>
               <option value="">{t('accounting.rule.any')}</option>
               {choices[c].map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}
             </Select>

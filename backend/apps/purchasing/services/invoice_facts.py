@@ -175,6 +175,9 @@ class Check:
     matched: Decimal = ZERO
     gaps: dict = field(default_factory=dict)
     parts: list = field(default_factory=list)
+    # Toutes les livraisons de la ligne, et où cette facture commence.
+    whole: list = field(default_factory=list)
+    start: Decimal = ZERO
 
     def note(self, kind, net, gross, currency) -> None:
         net, gross = money.quantize(net, currency), money.quantize(gross, currency)
@@ -244,7 +247,7 @@ def _article(check, invoice, source, parts, start, tax) -> Decimal:
     available = max(sum((part.quantity for part in parts), ZERO) - start, ZERO)
     whole = abs(asked - available) < DUST
     matched = available if whole else min(asked, available)
-    check.parts = after(parts, start, matched)
+    check.parts, check.whole, check.start = after(parts, start, matched), parts, start
     check.quantity = (available / line.factor).quantize(PRECISION)
     check.matched = matched
     check.price = net_price(source) if source else line.unit_price

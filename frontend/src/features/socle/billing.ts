@@ -39,8 +39,8 @@ export async function imageUrl(path: string, context: Context) {
 }
 
 /** Enregistre un fichier sous le nom donné par l'API. */
-export async function download(path: string, context: Context) {
-  const response = await fetchFile(path, context)
+export async function download(path: string, context: Context, body?: unknown) {
+  const response = await fetchFile(path, context, body)
   const link = document.createElement('a')
   link.href = URL.createObjectURL(await response.blob())
   link.download = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') ?? '')?.[1] ?? 'export.xlsx'

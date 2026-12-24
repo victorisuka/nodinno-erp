@@ -388,6 +388,35 @@ def post(ledger, *, journal, day, label, number, rows, book=False) -> Entry:
     return entry
 
 
+def negate(ledger, entry, *, day, label) -> Entry:
+    """La même écriture en négatif : la pièce qu'elle comptait est annulée. Ses lignes suivent les
+    mêmes pièces, et se lettrent avec elles."""
+    rows = [
+        {
+            "account_id": line.account_id,
+            "third_party_id": line.third_party_id,
+            "department_id": line.department_id,
+            "establishment_id": line.establishment_id,
+            "piece_id": line.piece_id,
+            "debit": -line.debit,
+            "credit": -line.credit,
+            "currency": line.currency,
+            "original_amount": line.original_amount and -line.original_amount,
+            "rate": line.rate,
+            "rate_date": line.rate_date,
+        }
+        for line in entry.lines.all()
+    ]
+    return post(
+        ledger,
+        journal=entry.journal,
+        day=day,
+        label=label,
+        number=entry.document_number,
+        rows=rows,
+    )
+
+
 def open_balance(ledger, *, day, label, rows, maximum) -> Entry:
     """Balance d'ouverture, en brouillard dans le journal des à-nouveaux (4.1)."""
     period = _period(ledger, day)

@@ -151,7 +151,7 @@ def effective_codes(held, establishment_id, current_situation) -> list[str]:
 
 def menus(held, current_situation, establishment_id=None) -> list[dict]:
     """Menu déjà filtré ; un groupe sans entrée visible disparaît (spécifications 6.4)."""
-    groups = []
+    groups, seen = [], set()  # Un écran partagé, comme les approbations, n'apparaît qu'une fois.
     core = [
         {"label": label, "route": route}
         for label, route, code, _ in sorted(catalogue.CORE_MENUS, key=lambda m: m[3])
@@ -168,6 +168,8 @@ def menus(held, current_situation, establishment_id=None) -> list[dict]:
             for m in sorted(module.menus, key=lambda m: m.order)
             if allows(held, m.permission, establishment_id, current_situation)
         ]
+        items = [item for item in items if item["route"] not in seen]
+        seen |= {item["route"] for item in items}
         if items:
             groups.append({"module": module.code, "items": items})
     return groups

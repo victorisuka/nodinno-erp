@@ -14,7 +14,7 @@ from django.utils import timezone
 from apps.core.context import current
 from apps.core.errors_identity import Refused
 from apps.core.models import Membership
-from apps.core.services import approvals, audit, domain_events, notifications, sequences
+from apps.core.services import approvals, audit, notifications, sequences
 from apps.inventory.models import StockLevel
 from apps.inventory.services import movements, warehouses
 from apps.inventory.services.units import PRECISION, label, plain
@@ -31,7 +31,7 @@ from ..models import (
     PurchaseReturnCredit,
     PurchaseReturnLine,
 )
-from . import common, invoice_facts, invoices, orders, progress
+from . import booked, common, invoice_facts, invoices, orders, progress
 
 SEQUENCE = SOURCE = "supplier_return"
 Status, Outcome = PurchaseReturn.Status, PurchaseReturn.Outcome
@@ -368,7 +368,7 @@ def validate(return_id, *, expected_version) -> PurchaseReturn:
         if row.outcome == Outcome.REPLACEMENT:
             _expect_again(order, row)
         invoices.refresh(order)
-        _publish("goods_returned", row, order, lines)
+        booked.goods_return("goods_returned", row, order)
         _tell(row, order)
         common.changed()
     return row
@@ -469,7 +469,7 @@ def reverse(return_id, *, expected_version, reason) -> PurchaseReturn:
             orders._touch(order)
             orders.close_if_received(order)
         invoices.refresh(order)
-        _publish("return_reversed", row, order, list(row.lines.all()))
+        booked.goods_return("return_reversed", row, order)
         common.changed()
     return row
 
@@ -499,27 +499,6 @@ def _not_replaced(order, row) -> None:
 
 
 # Prévenir et imprimer.
-
-
-def _publish(kind, row, order, lines) -> None:
-    domain_events.publish(
-        f"purchasing.{kind}",
-        {
-            "return_id": str(row.pk),
-            "number": row.number,
-            "receipt_id": str(row.receipt_id),
-            "establishment_id": str(row.establishment_id),
-            "order_id": str(order.pk),
-            "supplier_id": str(order.supplier_id),
-            "outcome": row.outcome,
-            "returned_on": row.returned_on.isoformat(),
-            "currency": row.base_currency,
-            "value": str(
-                money.quantize(sum((line.value for line in lines), ZERO), row.base_currency)
-            ),
-        },
-        producer="purchasing",
-    )
 
 
 def _tell(row, order) -> None:

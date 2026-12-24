@@ -1,5 +1,5 @@
 """Tables de la comptabilité (spécifications, section 17) : dossier, plan, journaux, exercices,
-services, tiers, écritures, règles d'imputation et pièces reçues des modules."""
+services, tiers, écritures, règles, pièces reçues des modules, frais et règlements."""
 
 from django.db import models
 from django.db.models import F, Q
@@ -739,6 +739,7 @@ class DailyGroup(TenantModel):
     class Kind(models.TextChoices):
         SALES = "ventes"
         PAYMENTS = "encaissements"
+        STOCK = "stocks"  # Sorties de stock des ventes.
 
     ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="groups")
     establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
@@ -816,3 +817,259 @@ class SourceDocument(TenantModel):
 
     def __str__(self):
         return f"{self.kind} {self.number}"
+
+
+class StockFamily(TenantModel):
+    """Nature comptable d'une famille d'articles : elle choisit les comptes 31, 32 ou 33 et leurs
+    achats (7.4). Une famille sans nature laisse ses pièces en anomalie."""
+
+    class Nature(models.TextChoices):
+        GOODS = "marchandises"
+        MATERIALS = "matieres"
+        SUPPLIES = "fournitures"
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="families")
+    name = models.CharField(max_length=60, blank=True)  # Vide : articles sans famille.
+    nature = models.CharField(max_length=20, choices=Nature)
+
+    class Meta:
+        constraints = [
+            org_id("family"),
+            models.UniqueConstraint(
+                fields=["organisation", "ledger", "name"], name="accounting_family_name"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.name} : {self.nature}"
+
+
+class ExpenseInvoice(TenantModel):
+    """Facture de frais, sans commande : eau, loyer, honoraires (8.3)."""
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillon"
+        TO_APPROVE = "a_approuver"
+        PAYABLE = "a_payer"
+        PAID = "payee"
+        CANCELLED = "annulee"  # Par la personne qui a saisi, ou refusée par le responsable.
+
+    BOOKED = (Status.TO_APPROVE, Status.PAYABLE, Status.PAID)
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="expenses")
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    third_party = models.ForeignKey(ThirdParty, on_delete=models.PROTECT, related_name="expenses")
+    supplier_number = models.CharField(max_length=60)
+    label = models.CharField(max_length=200)
+    invoiced_on = models.DateField()
+    due_on = models.DateField()
+    currency = models.CharField(max_length=3)
+    total = models.DecimalField(max_digits=20, decimal_places=4)
+    status = models.CharField(max_length=20, choices=Status, default=Status.DRAFT)
+    file = models.ForeignKey(
+        StoredFile, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    entry = models.ForeignKey(
+        Entry, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    cancel_entry = models.ForeignKey(
+        Entry, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Qui a touché à la saisie : ces personnes ne donnent pas l'accord.
+    authors = models.JSONField(default=list, blank=True)
+    decided_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    reason = models.CharField(max_length=300, blank=True)
+    paid_amount = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["organisation", "ledger", "status", "due_on"], name="acc_exp_due"),
+        ]
+        constraints = [
+            org_id("expense"),
+            models.UniqueConstraint(
+                fields=["organisation", "third_party", "supplier_number"],
+                condition=~Q(status="annulee"),
+                name="accounting_expense_number",
+            ),
+            models.CheckConstraint(
+                condition=Q(total__gt=0, paid_amount__gte=0, paid_amount__lte=F("total")),
+                name="accounting_expense_amounts",
+            ),
+            models.CheckConstraint(
+                condition=Q(due_on__gte=F("invoiced_on")), name="accounting_expense_dates"
+            ),
+            models.CheckConstraint(
+                condition=~Q(status__in=["a_approuver", "a_payer", "payee"])
+                | Q(entry__isnull=False),
+                name="accounting_expense_entry",
+            ),
+        ]
+
+    def __str__(self):
+        return self.supplier_number
+
+
+class ExpenseLine(TenantModel):
+    """Une charge de la facture, avec sa taxe telle qu'elle est écrite sur le document."""
+
+    invoice = models.ForeignKey(ExpenseInvoice, on_delete=models.CASCADE, related_name="lines")
+    position = models.PositiveSmallIntegerField()
+    account = models.ForeignKey(Account, on_delete=models.PROTECT, related_name="+")
+    department = models.ForeignKey(
+        Department, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    label = models.CharField(max_length=200, blank=True)
+    net = models.DecimalField(max_digits=20, decimal_places=4)
+    tax = models.CharField(max_length=40, blank=True)  # Code d'une taxe du Socle.
+    tax_amount = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+    # Perdue, une taxe fait partie de la charge.
+    recoverable = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            org_id("expense_line"),
+            models.UniqueConstraint(
+                fields=["organisation", "invoice", "position"],
+                name="accounting_expense_line_position",
+            ),
+            models.CheckConstraint(
+                condition=Q(net__gt=0, tax_amount__gte=0)
+                & (~Q(tax="") | Q(tax_amount=0, recoverable=False)),
+                name="accounting_expense_line_amounts",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.invoice_id} {self.position}"
+
+
+class PaymentOrder(TenantModel):
+    """Ordre de règlement de fournisseurs, pour une banque, une caisse ou un opérateur (8.4)."""
+
+    class Method(models.TextChoices):
+        CASH = "especes"
+        TRANSFER = "virement"
+        MOBILE = "mobile_money"
+        CHEQUE = "cheque"
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillon"
+        TO_APPROVE = "a_approuver"
+        APPROVED = "approuve"
+        EXECUTED = "execute"
+        CONFIRMED = "confirme"
+        CANCELLED = "annule"  # Avant la banque ; ou contrepassé, avec son écriture.
+
+    # Il retient ses factures : aucun autre ordre ne les prend (RG-TIE-04).
+    ACTIVE = (Status.DRAFT, Status.TO_APPROVE, Status.APPROVED, Status.EXECUTED)
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="payment_orders")
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    number = models.CharField(max_length=60)
+    # Le journal de trésorerie donne le compte qui paie.
+    journal = models.ForeignKey(Journal, on_delete=models.PROTECT, related_name="+")
+    method = models.CharField(max_length=20, choices=Method)
+    currency = models.CharField(max_length=3)
+    planned_on = models.DateField()
+    status = models.CharField(max_length=20, choices=Status, default=Status.DRAFT)
+    note = models.CharField(max_length=300, blank=True)
+    # Qui a touché à l'ordre : ces personnes ne l'approuvent pas (RG-TIE-03).
+    authors = models.JSONField(default=list, blank=True)
+    executed_at = models.DateTimeField(null=True, blank=True)
+    executed_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Fichier de virements : jamais gardé, seulement son empreinte.
+    file_hash = models.CharField(max_length=64, blank=True)
+    file_taken_at = models.DateTimeField(null=True, blank=True)
+    reference = models.CharField(max_length=100, blank=True)
+    paid_on = models.DateField(null=True, blank=True)
+    confirmed_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    entry = models.ForeignKey(
+        Entry, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    cancel_entry = models.ForeignKey(
+        Entry, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    reason = models.CharField(max_length=300, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["organisation", "establishment", "status"], name="acc_order_status"
+            ),
+        ]
+        constraints = [
+            org_id("payment_order"),
+            models.UniqueConstraint(
+                fields=["organisation", "ledger", "number"], name="accounting_order_number"
+            ),
+            models.CheckConstraint(
+                condition=~Q(status="confirme")
+                | (Q(entry__isnull=False, paid_on__isnull=False) & ~Q(reference="")),
+                name="accounting_order_confirmed",
+            ),
+        ]
+
+    def __str__(self):
+        return self.number
+
+
+class PaymentLine(TenantModel):
+    """Ce qu'un ordre règle, ou déduit, pour un fournisseur."""
+
+    class Kind(models.TextChoices):
+        INVOICE = "facture"  # Des Achats.
+        EXPENSE = "frais"
+        ADVANCE = "avance"  # Versée avant la facture, au compte 4091.
+        DEDUCTION = "deduction"  # Avance reprise sur ce règlement.
+        CREDIT = "avoir"  # Avoir reçu sur une facture déjà payée.
+
+    TAKEN = (Kind.DEDUCTION, Kind.CREDIT)
+
+    order = models.ForeignKey(PaymentOrder, on_delete=models.CASCADE, related_name="lines")
+    position = models.PositiveSmallIntegerField()
+    kind = models.CharField(max_length=20, choices=Kind)
+    third_party = models.ForeignKey(ThirdParty, on_delete=models.PROTECT, related_name="+")
+    # Facture des Achats, facture de frais, ou ligne de l'avance reprise ; vide pour une avance.
+    object_id = models.UUIDField(null=True, blank=True)
+    number = models.CharField(max_length=60, blank=True)
+    amount = models.DecimalField(max_digits=20, decimal_places=4)
+    # Retenue à la source : due à l'État, elle n'est pas versée au fournisseur (447).
+    withheld = models.DecimalField(max_digits=20, decimal_places=4, default=0)
+    # Refusée par la banque : la facture redevient libre.
+    rejected = models.BooleanField(default=False)
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            org_id("payment_line"),
+            models.UniqueConstraint(
+                fields=["organisation", "order", "position"], name="accounting_payment_position"
+            ),
+            # RG-TIE-04, même pour du SQL direct.
+            models.UniqueConstraint(
+                fields=["organisation", "object_id"],
+                condition=Q(active=True, object_id__isnull=False),
+                name="accounting_payment_once",
+            ),
+            models.CheckConstraint(
+                condition=Q(amount__gt=0, withheld__gte=0, withheld__lt=F("amount"))
+                & (~Q(kind__in=["deduction", "avoir"]) | Q(withheld=0))
+                & (Q(kind="avance", object_id__isnull=True) | ~Q(kind="avance")),
+                name="accounting_payment_amounts",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.order_id} {self.position}"

@@ -16,7 +16,7 @@ from apps.socle.models import CashMovement
 from apps.socle.services import cash, money
 
 from ..models import PurchaseOrder, PurchaseReceipt
-from . import common, orders, papers, receipts
+from . import booked, common, orders, papers, receipts
 
 BUY = "purchase_order.buy_direct"
 
@@ -147,7 +147,18 @@ def _pay(order, version) -> None:
         reason=f"Achat direct : {order.supplier.name}"[:300],
         reference=order.number,
         key=_key(order),
+        origin=_origin(order),
     )
+
+
+def _origin(order) -> dict:
+    """La dépense règle cet achat : la comptabilité solde le fournisseur au lieu d'une charge."""
+    return {
+        "type": "purchasing.direct",
+        "id": str(order.pk),
+        "module": "purchasing",
+        **booked.supplier(order.supplier),
+    }
 
 
 def payment(order) -> dict | None:
@@ -172,7 +183,7 @@ def cancel(order_id, *, expected_version, reason) -> PurchaseOrder:
             raise Refused("Cet achat est déjà annulé.", code="COMMANDE_FIGEE")
         receipt = common.locked(PurchaseReceipt, order.receipts.get().pk)
         receipts.withdraw(receipt, order, reason)
-        cash.give_back(_key(order), reason=reason)
+        cash.give_back(_key(order), reason=reason, origin=_origin(order))
         version = orders.open_of(order)
         if version:
             orders._drop(order, version)

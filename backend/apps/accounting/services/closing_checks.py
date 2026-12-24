@@ -3,17 +3,18 @@
 from decimal import Decimal
 
 from apps.core.services import modules, sequences
+from apps.inventory.services import reports as stock_reports
 from apps.pms.services import folios, rooms
 from apps.socle.services import cash, money
 
 from ..models import EntryLine, RuleLine, RuleVersion, SourceDocument
-from . import documents, ledgers
+from . import common, documents, ledgers
 
 ZERO = Decimal(0)
 
 
 def found(ledger, until) -> list[dict]:
-    """Points relevés jusqu'à ce jour ; tous bloquent."""
+    """Points relevés jusqu'à ce jour ; tous bloquent, sauf l'écart de stock, à justifier."""
     places = ledgers.covered(ledger.legal_entity_id)
     situation = modules.situation()
     hotels = [p for p in places if situation.state(p.pk, "pms") == modules.State.ACTIVE]
@@ -41,7 +42,32 @@ def found(ledger, until) -> list[dict]:
         ", ".join(sorted({f"{s.register.name} ({s.establishment.name})" for s in open_sessions})),
     )
     add("ECART_FOLIOS", _folio_gap(ledger, hotels, until))
+    stores = [p for p in places if situation.state(p.pk, "inventory") == modules.State.ACTIVE]
+    if gap := _stock_gap(ledger, stores, until):
+        rows.append({"code": "ECART_STOCK", "blocking": False, "detail": gap})
     return rows
+
+
+def _stock_gap(ledger, stores, until) -> str:
+    """Valeur du stock contre la classe 3, par établissement (5.3). Le stock est valorisé dans la
+    devise de l'établissement : il ne se compare qu'en monnaie légale."""
+    found = []
+    for place in stores:
+        if place.main_currency != ledger.currency:
+            continue
+        booked = common.balance(
+            EntryLine.objects.filter(
+                entry__ledger=ledger,
+                entry__entry_date__lte=until,
+                establishment_id=place.pk,
+                account__number__startswith="3",
+            )
+        )
+        worth, moves = stock_reports.worth(place.pk, until)
+        gap = booked - worth
+        if abs(gap) > moves * Decimal(1).scaleb(-money.currency(ledger.currency).decimals):
+            found.append(f"{place.name} : {money.quantize(gap, ledger.currency)}")
+    return ", ".join(found) + f" {ledger.currency}" if found else ""
 
 
 def _folio_gap(ledger, hotels, until) -> str:

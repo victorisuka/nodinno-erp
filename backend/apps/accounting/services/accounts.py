@@ -19,8 +19,9 @@ Status, Nature = Account.Status, Account.Nature
 NUMBER = re.compile(r"[1-8][0-9]{1,11}")
 # Comptes que les spécifications tiennent par tiers (8.1) ou rapprochent d'un relevé (9.1).
 CONTROL = ("401", "411", "4162", "421", "422", "481")
-# Suivis par pièce sans être tenus par tiers : une avance se solde à son affectation.
-MATCHABLE = (*CONTROL, "4191")
+# Suivis par pièce sans être tenus par tiers : une avance se solde à son affectation, une facture
+# à recevoir quand elle arrive.
+MATCHABLE = (*CONTROL, "4191", "4091", "408")
 RECONCILABLE = ("521", "552")
 FLAGS = ("is_control", "is_matchable", "is_reconcilable", "is_reserved")
 

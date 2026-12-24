@@ -79,3 +79,20 @@ export type OpeningSituation = Schemas['OpeningSituation']
 export type OpeningReport = Schemas['OpeningReport']
 
 export const isDraftRule = (version: { status: string }) => version.status === 'brouillon' || version.status === 'testee'
+
+// Natures d'articles, factures de frais et règlements (lot C-L5).
+export type FamilyNature = Schemas['FamilyNature']
+export type Creditor = Schemas['Creditor']
+export type Expense = Schemas['Expense']
+export type ExpensePage = Schemas['ExpensePage']
+export type ExpenseSetup = Schemas['ExpenseSetup']
+export type Payable = Schemas['Payable']
+export type PayableList = Schemas['PayableList']
+export type PaymentOrder = Schemas['PaymentOrder']
+export type PaymentOrderPage = Schemas['PaymentOrderPage']
+
+export const STOCK_NATURES = ['marchandises', 'matieres', 'fournitures'] as const
+export const EXPENSE_TONES: Record<string, Tone> = { brouillon: 'neutral', a_approuver: 'warning', a_payer: 'info', payee: 'good', annulee: 'neutral' }
+export const ORDER_TONES: Record<string, Tone> = { brouillon: 'neutral', a_approuver: 'warning', approuve: 'info', execute: 'info', confirme: 'good', annule: 'neutral' }
+/** Un avoir ou une avance déjà versée diminue ce qui sort. */
+export const isTaken = (kind: string) => kind === 'avoir' || kind === 'deduction'

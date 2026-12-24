@@ -143,8 +143,11 @@ def _books(kind):
             chart_import,
             documents,
             entries,
+            expenses,
+            journals,
             ledgers,
             matchings,
+            payments,
             periods,
             rules,
             third_parties,
@@ -153,7 +156,8 @@ def _books(kind):
 
         with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
             ledger = ledgers.open_ledger(tenant.establishment.pk)
-            plan = "numéro;intitulé;collectif\n706;Services vendus;\n521;Banque;\n401;Tiers;oui\n"
+            plan = "numéro;intitulé;collectif\n605;Achats;\n706;Services vendus;\n"
+            plan += "521;Banque;\n401;Tiers;oui\n"
             chart_import.run(ledger.pk, plan.encode(), confirm=True)
             periods.set_first_year(ledger.pk, starts_on=date(periods.today().year, 1, 1))
             ledger = ledgers.activate(ledger.pk, expected_version=1)
@@ -192,6 +196,38 @@ def _books(kind):
                     book=True,
                 )
                 made = matchings.match(ledger.pk, entry.lines.values_list("pk", flat=True))
+                return [made.pk]
+            if kind in ("expense", "payment"):
+                party = third_parties.create(
+                    ledger.pk, kind="autre", account_id=numbers["401"], code="X", name="X"
+                )
+            if kind == "expense":
+                bill = {"supplier_number": "X", "label": "X", "currency": "USD", "total": 5}
+                row = {"account_id": numbers["605"], "department_id": service, "net": 5}
+                made = expenses.create(
+                    ledger.pk,
+                    place,
+                    third_party_id=party.pk,
+                    invoiced_on=day,
+                    due_on=day,
+                    lines=[row],
+                    **bill,
+                )
+                expenses.attach(ledger.pk, made.pk, b"%PDF-1.4")
+                return [made.pk]
+            if kind == "payment":
+                bank = journals.create(
+                    ledger.pk, code="BQ", label="X", type="banque", account_id=numbers["521"]
+                )
+                made = payments.create(
+                    ledger.pk,
+                    place,
+                    journal_id=bank.pk,
+                    method="virement",
+                    currency="USD",
+                    planned_on=day,
+                    lines=[{"kind": "avance", "third_party_id": party.pk, "amount": 5}],
+                )
                 return [made.pk]
             if kind == "document":
                 event = domain_events.publish(
@@ -1098,6 +1134,34 @@ CLIENT_ROUTES = {
     "accounting-matching-undo": (_books("matching"), {"post": {"reason": "x"}}),
     "accounting-aging": (None, {"get": None}),
     "accounting-opening": (None, {"get": None, "post": None}),
+    "accounting-stock-family-list": (None, {"get": None, "put": None}),
+    "accounting-creditor-list": (None, {"get": None}),
+    "accounting-expense-list": (None, {"get": None, "post": None}),
+    "accounting-expense-setup": (None, {"get": None}),
+    "accounting-expense": (
+        _books("expense"),
+        {"get": None, "put": {"version": 1}, "delete": {}},
+    ),
+    "accounting-expense-file": (_books("expense"), {"get": None, "post": None}),
+    "accounting-expense-submit": (_books("expense"), {"post": {"version": 1}}),
+    "accounting-expense-approve": (_books("expense"), {"post": {"version": 1}}),
+    "accounting-expense-refuse": (_books("expense"), {"post": {"version": 1, "reason": "x"}}),
+    "accounting-expense-cancel": (_books("expense"), {"post": {"version": 1, "reason": "x"}}),
+    "accounting-payable-list": (None, {"get": None}),
+    "accounting-payment-order-list": (None, {"get": None, "post": None}),
+    "accounting-payment-order": (_books("payment"), {"get": None, "put": {"version": 1}}),
+    "accounting-payment-order-submit": (_books("payment"), {"post": {"version": 1}}),
+    "accounting-payment-order-cancel": (
+        _books("payment"),
+        {"post": {"version": 1, "reason": "x"}},
+    ),
+    "accounting-payment-order-execute": (_books("payment"), {"post": {"version": 1}}),
+    "accounting-payment-order-file": (_books("payment"), {"post": None}),
+    "accounting-payment-order-confirm": (_books("payment"), {"post": {"version": 1}}),
+    "accounting-payment-order-reverse": (
+        _books("payment"),
+        {"post": {"version": 1, "reason": "x"}},
+    ),
     "accounting-balance": (None, {"get": None}),
     "accounting-account-ledger": (_books("account"), {"get": None}),
     "accounting-chain": (None, {"get": None}),

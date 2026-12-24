@@ -105,6 +105,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/accounting/creditors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        get: operations["accounting_creditors_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounting/departments": {
         parameters: {
             query?: never;
@@ -476,6 +493,146 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/accounting/expense-invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        get: operations["accounting_expense_invoices_list"];
+        put?: never;
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        post: operations["accounting_expense_invoices_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/expense-invoices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        get: operations["accounting_expense_invoices_retrieve"];
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        put: operations["accounting_expense_invoices_update"];
+        post?: never;
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        delete: operations["accounting_expense_invoices_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/expense-invoices/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        post: operations["accounting_expense_invoices_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/expense-invoices/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        post: operations["accounting_expense_invoices_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/expense-invoices/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        get: operations["accounting_expense_invoices_file_retrieve"];
+        put?: never;
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        post: operations["accounting_expense_invoices_file_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/expense-invoices/{id}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        post: operations["accounting_expense_invoices_refuse_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/expense-invoices/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        post: operations["accounting_expense_invoices_submit_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/expense-invoices/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        get: operations["accounting_expense_invoices_setup_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounting/exports": {
         parameters: {
             query?: never;
@@ -775,6 +932,161 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["accounting_opening_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/payables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        get: operations["accounting_payables"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/payment-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        get: operations["accounting_payment_orders_list"];
+        put?: never;
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        post: operations["accounting_payment_orders_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/payment-orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        get: operations["accounting_payment_orders_retrieve"];
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        put: operations["accounting_payment_orders_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/payment-orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        post: operations["accounting_payment_orders_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/payment-orders/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        post: operations["accounting_payment_orders_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/payment-orders/{id}/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        post: operations["accounting_payment_orders_execute_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/payment-orders/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST : le fichier ne se télécharge qu'une fois. */
+        post: operations["accounting_payment_orders_file_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/payment-orders/{id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        post: operations["accounting_payment_orders_reverse_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/payment-orders/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description L'objet doit être à l'établissement de l'en-tête. */
+        post: operations["accounting_payment_orders_submit_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1344,6 +1656,40 @@ export interface paths {
          */
         get: operations["accounting_source_documents_summary_retrieve"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/stock-families": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_stock_families_list"];
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["accounting_stock_families_update"];
         post?: never;
         delete?: never;
         options?: never;
@@ -13290,6 +13636,14 @@ export interface components {
             account: string;
             swift?: string;
         };
+        /**
+         * @description * `absentes` - absentes
+         *     * `a_valider` - a_valider
+         *     * `recentes` - recentes
+         *     * `validees` - validees
+         * @enum {string}
+         */
+        BankEnum: "absentes" | "a_valider" | "recentes" | "validees";
         BankImportInput: {
             /** Format: uuid */
             method_id: string;
@@ -14042,6 +14396,10 @@ export interface components {
             allow_unpaid: boolean;
             reason?: string;
         };
+        Choice: {
+            code: string;
+            name: string;
+        };
         Circuit: {
             /** Format: uuid */
             establishment_id: string | null;
@@ -14438,6 +14796,18 @@ export interface components {
             /** Format: decimal */
             total?: string;
             reason?: string;
+        };
+        Creditor: {
+            /** Format: uuid */
+            third_party_id: string | null;
+            /**
+             * Format: uuid
+             * @description Fiche des Achats
+             */
+            supplier_id: string | null;
+            code: string;
+            name: string;
+            account_number: string;
         };
         Currency: {
             /** Format: uuid */
@@ -15313,6 +15683,159 @@ export interface components {
             /** Format: date-time */
             reminded_at: string | null;
         };
+        Expense: {
+            /** Format: uuid */
+            id: string;
+            supplier_number: string;
+            /** Format: uuid */
+            third_party_id: string;
+            third_party: string;
+            label: string;
+            /** Format: date */
+            invoiced_on: string;
+            /** Format: date */
+            due_on: string;
+            currency: string;
+            /** Format: decimal */
+            readonly total: string;
+            /** Format: decimal */
+            readonly paid_amount: string;
+            status: components["schemas"]["ExpenseStatusEnum"];
+            readonly overdue: boolean;
+            /** @description Vous l'avez saisie : un autre l'approuve */
+            readonly mine: boolean;
+            version: number;
+            readonly has_file: boolean;
+            /** Format: uuid */
+            entry_id: string | null;
+            /** Format: uuid */
+            cancel_entry_id: string | null;
+            readonly created_by: string;
+            readonly decided_by: string;
+            /** Format: date-time */
+            decided_at: string | null;
+            reason: string;
+            readonly lines: components["schemas"]["ExpenseLine"][];
+        };
+        ExpenseEdit: {
+            /** Format: uuid */
+            third_party_id?: string | null;
+            /** Format: uuid */
+            supplier_id?: string | null;
+            supplier_number: string;
+            label: string;
+            /** Format: date */
+            invoiced_on: string;
+            /** Format: date */
+            due_on: string;
+            currency: string;
+            /**
+             * Format: decimal
+             * @description Celui du document, taxes comprises
+             */
+            total: string;
+            lines: components["schemas"]["ExpenseLineInput"][];
+            version: number;
+        };
+        ExpenseFileInput: {
+            /** Format: uri */
+            file: string;
+        };
+        ExpenseInput: {
+            /** Format: uuid */
+            third_party_id?: string | null;
+            /** Format: uuid */
+            supplier_id?: string | null;
+            supplier_number: string;
+            label: string;
+            /** Format: date */
+            invoiced_on: string;
+            /** Format: date */
+            due_on: string;
+            currency: string;
+            /**
+             * Format: decimal
+             * @description Celui du document, taxes comprises
+             */
+            total: string;
+            lines: components["schemas"]["ExpenseLineInput"][];
+        };
+        ExpenseLine: {
+            /** Format: uuid */
+            account_id: string;
+            account_number: string;
+            account_label: string;
+            /** Format: uuid */
+            department_id: string | null;
+            /** @default  */
+            department: string;
+            label: string;
+            /** Format: decimal */
+            readonly net: string;
+            tax: string;
+            /** Format: decimal */
+            readonly tax_amount: string;
+            recoverable: boolean;
+        };
+        ExpenseLineInput: {
+            /** Format: uuid */
+            account_id: string;
+            /** Format: uuid */
+            department_id?: string | null;
+            label?: string;
+            /** Format: decimal */
+            net: string;
+            tax?: string;
+            /** Format: decimal */
+            tax_amount?: string;
+            recoverable?: boolean;
+        };
+        ExpensePage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["ExpenseRow"][];
+        };
+        ExpenseRow: {
+            /** Format: uuid */
+            id: string;
+            supplier_number: string;
+            /** Format: uuid */
+            third_party_id: string;
+            third_party: string;
+            label: string;
+            /** Format: date */
+            invoiced_on: string;
+            /** Format: date */
+            due_on: string;
+            currency: string;
+            /** Format: decimal */
+            readonly total: string;
+            /** Format: decimal */
+            readonly paid_amount: string;
+            status: components["schemas"]["ExpenseStatusEnum"];
+            readonly overdue: boolean;
+            /** @description Vous l'avez saisie : un autre l'approuve */
+            readonly mine: boolean;
+            version: number;
+        };
+        ExpenseSetup: {
+            active: boolean;
+            /** Format: date */
+            today: string;
+            currency: string;
+            currencies: string[];
+            taxes: components["schemas"]["Choice"][];
+        };
+        /**
+         * @description * `brouillon` - Draft
+         *     * `a_approuver` - To Approve
+         *     * `a_payer` - Payable
+         *     * `payee` - Paid
+         *     * `annulee` - Cancelled
+         * @enum {string}
+         */
+        ExpenseStatusEnum: "brouillon" | "a_approuver" | "a_payer" | "payee" | "annulee";
         /**
          * @description * `perime` - perime
          *     * `proche` - proche
@@ -15334,6 +15857,26 @@ export interface components {
         FamilyInput: {
             code: string;
             name: string;
+        };
+        FamilyNature: {
+            name: string;
+            /**
+             * @description Vide : à choisir
+             *
+             *     * `marchandises` - Goods
+             *     * `matieres` - Materials
+             *     * `fournitures` - Supplies
+             */
+            nature: components["schemas"]["StockNatureEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Articles de cette famille */
+            items: number;
+        };
+        FamilyNatureInput: {
+            families: components["schemas"]["FamilyNatureRow"][];
+        };
+        FamilyNatureRow: {
+            name: string;
+            nature: components["schemas"]["StockNatureEnum"];
         };
         FirstYearInput: {
             /** Format: date */
@@ -17968,6 +18511,44 @@ export interface components {
         PauseInput: {
             reason?: string;
         };
+        Payable: {
+            kind: components["schemas"]["PaymentLineKindEnum"];
+            /** Format: uuid */
+            object_id: string;
+            code: string;
+            name: string;
+            number: string;
+            currency: string;
+            /** Format: decimal */
+            readonly amount: string;
+            /** Format: date */
+            due_on: string | null;
+            readonly overdue: boolean;
+            problem: components["schemas"]["ProblemEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Ordre de règlement qui la retient */
+            order: string;
+            /**
+             * @description Coordonnées, pour un virement
+             *
+             *     * `absentes` - absentes
+             *     * `a_valider` - a_valider
+             *     * `recentes` - recentes
+             *     * `validees` - validees
+             */
+            bank: components["schemas"]["BankEnum"];
+        };
+        /** @description Ce qu'il y a à payer, et avec quoi. */
+        PayableList: {
+            active: boolean;
+            /** Format: date */
+            today: string;
+            payables: components["schemas"]["Payable"][];
+            journals: components["schemas"]["PaymentJournal"][];
+        };
+        PayableReasonInput: {
+            version: number;
+            reason: string;
+        };
         Payment: {
             /** Format: uuid */
             readonly id: string;
@@ -18004,6 +18585,14 @@ export interface components {
             readonly operations: components["schemas"]["Operation"][];
             readonly refunded: string;
         };
+        PaymentConfirmInput: {
+            version: number;
+            /** Format: date */
+            paid_on: string;
+            reference: string;
+            /** @description Lignes refusées par la banque */
+            rejected?: string[];
+        };
         PaymentDetails: {
             last4?: string;
             terminal?: string;
@@ -18034,6 +18623,58 @@ export interface components {
             tendered?: string | null;
             change_currency?: string;
         };
+        PaymentJournal: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            label: string;
+            account_number: string;
+            currency: string;
+            readonly methods: components["schemas"]["PaymentOrderMethodEnum"][];
+        };
+        PaymentLine: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["PaymentLineKindEnum"];
+            /** Format: uuid */
+            third_party_id: string;
+            third_party: string;
+            /** Format: uuid */
+            object_id: string | null;
+            number: string;
+            /** Format: decimal */
+            readonly amount: string;
+            /** Format: decimal */
+            readonly withheld: string;
+            rejected: boolean;
+            readonly bank: components["schemas"]["BankEnum"];
+        };
+        PaymentLineInput: {
+            /** Format: uuid */
+            third_party_id?: string | null;
+            /** Format: uuid */
+            supplier_id?: string | null;
+            kind: components["schemas"]["PaymentLineKindEnum"];
+            /** Format: uuid */
+            object_id?: string | null;
+            number?: string;
+            /** Format: decimal */
+            amount: string;
+            /**
+             * Format: decimal
+             * @description Retenue à la source, due à l'État
+             */
+            withheld?: string;
+        };
+        /**
+         * @description * `facture` - Invoice
+         *     * `frais` - Expense
+         *     * `avance` - Advance
+         *     * `deduction` - Deduction
+         *     * `avoir` - Credit
+         * @enum {string}
+         */
+        PaymentLineKindEnum: "facture" | "frais" | "avance" | "deduction" | "avoir";
         PaymentMethod: {
             /** Format: uuid */
             readonly id: string;
@@ -18069,6 +18710,112 @@ export interface components {
          * @enum {string}
          */
         PaymentMethodKindEnum: "especes" | "carte" | "virement" | "cheque" | "mobile_money" | "bon_cadeau";
+        PaymentOrder: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            method: components["schemas"]["PaymentOrderMethodEnum"];
+            /** Format: uuid */
+            journal_id: string;
+            journal: string;
+            currency: string;
+            /**
+             * Format: decimal
+             * @description Ce qui sort de la banque ou de la caisse
+             */
+            readonly total: string;
+            readonly suppliers: string[];
+            /** Format: date */
+            planned_on: string;
+            /** Format: date */
+            paid_on: string | null;
+            status: components["schemas"]["PaymentOrderStatusEnum"];
+            version: number;
+            note: string;
+            readonly prepared_by: string;
+            readonly executed_by: string;
+            /** Format: date-time */
+            executed_at: string | null;
+            readonly confirmed_by: string;
+            /** @description Empreinte SHA-256 du fichier de virements */
+            file_hash: string;
+            /** Format: date-time */
+            file_taken_at: string | null;
+            reference: string;
+            reason: string;
+            /** Format: uuid */
+            entry_id: string | null;
+            /** Format: uuid */
+            cancel_entry_id: string | null;
+            readonly lines: components["schemas"]["PaymentLine"][];
+        };
+        PaymentOrderEdit: {
+            /** Format: uuid */
+            journal_id: string;
+            method: components["schemas"]["PaymentOrderMethodEnum"];
+            currency: string;
+            /** Format: date */
+            planned_on: string;
+            note?: string;
+            lines: components["schemas"]["PaymentLineInput"][];
+            version: number;
+        };
+        PaymentOrderInput: {
+            /** Format: uuid */
+            journal_id: string;
+            method: components["schemas"]["PaymentOrderMethodEnum"];
+            currency: string;
+            /** Format: date */
+            planned_on: string;
+            note?: string;
+            lines: components["schemas"]["PaymentLineInput"][];
+        };
+        /**
+         * @description * `especes` - Cash
+         *     * `virement` - Transfer
+         *     * `mobile_money` - Mobile
+         *     * `cheque` - Cheque
+         * @enum {string}
+         */
+        PaymentOrderMethodEnum: "especes" | "virement" | "mobile_money" | "cheque";
+        PaymentOrderPage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["PaymentOrderRow"][];
+        };
+        PaymentOrderRow: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            method: components["schemas"]["PaymentOrderMethodEnum"];
+            /** Format: uuid */
+            journal_id: string;
+            journal: string;
+            currency: string;
+            /**
+             * Format: decimal
+             * @description Ce qui sort de la banque ou de la caisse
+             */
+            readonly total: string;
+            readonly suppliers: string[];
+            /** Format: date */
+            planned_on: string;
+            /** Format: date */
+            paid_on: string | null;
+            status: components["schemas"]["PaymentOrderStatusEnum"];
+            version: number;
+        };
+        /**
+         * @description * `brouillon` - Draft
+         *     * `a_approuver` - To Approve
+         *     * `approuve` - Approved
+         *     * `execute` - Executed
+         *     * `confirme` - Confirmed
+         *     * `annule` - Cancelled
+         * @enum {string}
+         */
+        PaymentOrderStatusEnum: "brouillon" | "a_approuver" | "approuve" | "execute" | "confirme" | "annule";
         PaymentRow: {
             /** Format: uuid */
             readonly id: string;
@@ -18737,6 +19484,13 @@ export interface components {
             name: string;
             unit: components["schemas"]["StockUnitEnum"];
         };
+        /**
+         * @description * `` -
+         *     * `non_comptabilisee` - non_comptabilisee
+         *     * `dans_un_ordre` - dans_un_ordre
+         * @enum {string}
+         */
+        ProblemEnum: "non_comptabilisee" | "dans_un_ordre";
         Profile: {
             currencies: string[];
             families: string[];
@@ -20526,6 +21280,8 @@ export interface components {
             conditions: string[];
             uses_method: boolean;
             uses_counter: boolean;
+            /** @description Sa famille est une nature d'articles, pas une famille de vente */
+            natures: boolean;
             single: boolean;
         };
         RuleLine: {
@@ -20575,6 +21331,9 @@ export interface components {
         RuleSetup: {
             kinds: components["schemas"]["RuleKind"][];
             families: components["schemas"]["RuleChoice"][];
+            natures: string[];
+            /** @description Familles d'articles encore sans nature */
+            unsorted: number;
             taxes: components["schemas"]["RuleChoice"][];
             methods: components["schemas"]["PaymentMethodKindEnum"][];
             /**
@@ -21362,6 +22121,13 @@ export interface components {
          * @enum {string}
          */
         StockMovementKindEnum: "entree" | "sortie" | "perte" | "transfert" | "vente" | "retour" | "inventaire";
+        /**
+         * @description * `marchandises` - Goods
+         *     * `matieres` - Materials
+         *     * `fournitures` - Supplies
+         * @enum {string}
+         */
+        StockNatureEnum: "marchandises" | "matieres" | "fournitures";
         StockReport: {
             establishment: string;
             currency: string;
@@ -22955,6 +23721,30 @@ export interface operations {
             };
         };
     };
+    accounting_creditors_list: {
+        parameters: {
+            query?: {
+                search?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Creditor"][];
+                };
+            };
+        };
+    };
     accounting_departments_list: {
         parameters: {
             query?: never;
@@ -23468,6 +24258,338 @@ export interface operations {
             };
         };
     };
+    accounting_expense_invoices_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                search?: string;
+                /**
+                 * @description * `brouillon` - Draft
+                 *     * `a_approuver` - To Approve
+                 *     * `a_payer` - Payable
+                 *     * `payee` - Paid
+                 *     * `annulee` - Cancelled
+                 */
+                status?: "brouillon" | "a_approuver" | "a_payer" | "payee" | "annulee";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpensePage"];
+                };
+            };
+        };
+    };
+    accounting_expense_invoices_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExpenseInput"];
+                "multipart/form-data": components["schemas"]["ExpenseInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+        };
+    };
+    accounting_expense_invoices_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+        };
+    };
+    accounting_expense_invoices_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExpenseEdit"];
+                "multipart/form-data": components["schemas"]["ExpenseEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+        };
+    };
+    accounting_expense_invoices_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_expense_invoices_approve_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["VersionInput"];
+                "multipart/form-data": components["schemas"]["VersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+        };
+    };
+    accounting_expense_invoices_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayableReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayableReasonInput"];
+                "multipart/form-data": components["schemas"]["PayableReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+        };
+    };
+    accounting_expense_invoices_file_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    accounting_expense_invoices_file_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ExpenseFileInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+        };
+    };
+    accounting_expense_invoices_refuse_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayableReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayableReasonInput"];
+                "multipart/form-data": components["schemas"]["PayableReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+        };
+    };
+    accounting_expense_invoices_submit_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["VersionInput"];
+                "multipart/form-data": components["schemas"]["VersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+        };
+    };
+    accounting_expense_invoices_setup_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseSetup"];
+                };
+            };
+        };
+    };
     accounting_exports_retrieve: {
         parameters: {
             query?: {
@@ -23899,6 +25021,317 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OpeningReport"];
+                };
+            };
+        };
+    };
+    accounting_payables: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayableList"];
+                };
+            };
+        };
+    };
+    accounting_payment_orders_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                /**
+                 * @description * `brouillon` - Draft
+                 *     * `a_approuver` - To Approve
+                 *     * `approuve` - Approved
+                 *     * `execute` - Executed
+                 *     * `confirme` - Confirmed
+                 *     * `annule` - Cancelled
+                 */
+                status?: "brouillon" | "a_approuver" | "approuve" | "execute" | "confirme" | "annule";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOrderPage"];
+                };
+            };
+        };
+    };
+    accounting_payment_orders_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentOrderInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentOrderInput"];
+                "multipart/form-data": components["schemas"]["PaymentOrderInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOrder"];
+                };
+            };
+        };
+    };
+    accounting_payment_orders_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOrder"];
+                };
+            };
+        };
+    };
+    accounting_payment_orders_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentOrderEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentOrderEdit"];
+                "multipart/form-data": components["schemas"]["PaymentOrderEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOrder"];
+                };
+            };
+        };
+    };
+    accounting_payment_orders_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayableReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayableReasonInput"];
+                "multipart/form-data": components["schemas"]["PayableReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOrder"];
+                };
+            };
+        };
+    };
+    accounting_payment_orders_confirm_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentConfirmInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentConfirmInput"];
+                "multipart/form-data": components["schemas"]["PaymentConfirmInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOrder"];
+                };
+            };
+        };
+    };
+    accounting_payment_orders_execute_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["VersionInput"];
+                "multipart/form-data": components["schemas"]["VersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOrder"];
+                };
+            };
+        };
+    };
+    accounting_payment_orders_file_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    accounting_payment_orders_reverse_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayableReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayableReasonInput"];
+                "multipart/form-data": components["schemas"]["PayableReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOrder"];
+                };
+            };
+        };
+    };
+    accounting_payment_orders_submit_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["VersionInput"];
+                "multipart/form-data": components["schemas"]["VersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOrder"];
                 };
             };
         };
@@ -24597,6 +26030,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentSummary"];
+                };
+            };
+        };
+    };
+    accounting_stock_families_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyNature"][];
+                };
+            };
+        };
+    };
+    accounting_stock_families_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FamilyNatureInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["FamilyNatureInput"];
+                "multipart/form-data": components["schemas"]["FamilyNatureInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyNature"][];
                 };
             };
         };

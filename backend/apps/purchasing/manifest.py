@@ -15,6 +15,7 @@ from apps.core.manifest import (
     Menu,
     SequenceType,
     Setting,
+    Subscription,
     declare,
 )
 
@@ -265,6 +266,11 @@ MANIFEST = Manifest(
             route="/commandes-achat",
             decided=decided,
         ),
+    ),
+    # Règlements confirmés, ou annulés, par la comptabilité (Comptabilité, 8.4).
+    subscriptions=tuple(
+        Subscription(event, "purchasing", "apps.purchasing.services.settlement:on_paid")
+        for event in ("accounting.supplier_invoice_paid", "accounting.supplier_payment_reversed")
     ),
     initialise=initialise,
     discard=discard,

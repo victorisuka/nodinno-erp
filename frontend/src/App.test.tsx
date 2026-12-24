@@ -2630,9 +2630,10 @@ const ruling = {
   'GET /api/v1/accounting/accounts @e1': writing['GET /api/v1/accounting/accounts @e1'],
   'GET /api/v1/accounting/departments @e1': writing['GET /api/v1/accounting/departments @e1'],
   'GET /api/v1/accounting/posting-rules/setup @e1': [200, {
-    kinds: [{ code: 'sale', label: 'Vente facturée, hors taxe', conditions: ['family'], uses_method: false, uses_counter: false, single: false }],
-    families: [{ code: 'spa', name: 'Spa' }], taxes: [], methods: ['especes'], start: '2026-01-01',
+    kinds: [{ code: 'sale', label: 'Vente facturée, hors taxe', conditions: ['family'], uses_method: false, uses_counter: false, natures: false, single: false }],
+    families: [{ code: 'spa', name: 'Spa' }], natures: ['marchandises'], unsorted: 0, taxes: [], methods: ['especes'], start: '2026-01-01',
   }],
+  'GET /api/v1/accounting/stock-families @e1': [200, []],
   'GET /api/v1/accounting/posting-rules @e1': [200, [rule]],
 } satisfies Parameters<typeof pointOfSale>[2]
 
@@ -2804,4 +2805,135 @@ test('la reprise des soldes se contrôle avant de s’importer', async () => {
   fireEvent.click(confirm)
   expect((await screen.findByRole('link', { name: 'AN-B1' })).getAttribute('href')).toBe('/ecritures/w9')
   expect((sentTo('/opening')[2][1]!.body as FormData).get('confirm')).toBe('true')
+})
+
+// Lot C-L5 : frais, règlements, natures.
+
+const billing = {
+  ...writing,
+  'GET /api/v1/accounting/accounts @e1': [200, [{ ...bookAccount, id: 'a5', number: '6222', label: 'Loyers' }, { ...bookAccount, id: 'a2', number: '571', label: 'Caisse' }]],
+  'GET /api/v1/accounting/expense-invoices/setup @e1': [200, { active: true, today: '2026-03-10', currency: 'USD', currencies: ['CDF', 'USD'], taxes: [{ code: 'TVA', name: 'TVA 16 %' }] }],
+  'GET /api/v1/accounting/creditors?search= @e1': [200, []],
+  'GET /api/v1/accounting/creditors?search=S1+SCI+du+Fleuve @e1': [200, [{ third_party_id: null, supplier_id: 's1', code: 'S1', name: 'SCI du Fleuve', account_number: '' }]],
+} satisfies Parameters<typeof pointOfSale>[2]
+const expense = {
+  id: 'f1', supplier_number: 'L-3', third_party_id: 't1', third_party: 'SCI du Fleuve', label: 'Loyer', invoiced_on: '2026-03-01', due_on: '2026-03-05', currency: 'USD', total: '1160.00', paid_amount: '0.00',
+  status: 'a_approuver', overdue: true, mine: true, version: 2, has_file: true, entry_id: 'w1', cancel_entry_id: null, created_by: 'Paul', decided_by: '', decided_at: null, reason: '',
+  lines: [{ account_id: 'a5', account_number: '6222', account_label: 'Loyers', department_id: 'd1', department: 'Administration', label: '', net: '1000.00', tax: 'TVA', tax_amount: '160.00', recoverable: true }],
+}
+
+test('une facture de frais ne s’enregistre que si ses lignes font le total', async () => {
+  pointOfSale('/factures-frais/nouvelle', ['expense_invoice.view', 'expense_invoice.create'], {
+    ...billing, 'POST /api/v1/accounting/expense-invoices @e1': [201, expense], 'GET /api/v1/accounting/expense-invoices/f1 @e1': [200, expense],
+  })
+  await screen.findByLabelText('Fournisseur')
+  // Tapé d'un trait, avant que la liste n'arrive.
+  fill('Fournisseur', 'S1 SCI du Fleuve')
+  fill('Numéro de la facture', 'L-3')
+  fill('Objet', 'Loyer')
+  fill('Total du document, taxes comprises', '1 160')
+  fill('Compte de charge ou d’immobilisation', '571')
+  expect(screen.getByText('Ce compte ne reçoit pas de frais.')).toBeTruthy()
+  fill('Compte de charge ou d’immobilisation', '6222')
+  fill('Service', 'd1')
+  fill('Montant hors taxe', '1000')
+  const save = screen.getByRole('button', { name: 'Enregistrer' }) as HTMLButtonElement
+  expect(save.disabled).toBe(true)
+  fill('Taxe', 'TVA')
+  fill('Montant de la taxe', '160')
+  fireEvent.click(screen.getByLabelText('Récupérable'))
+  await waitFor(() => expect(save.disabled).toBe(false))
+  fireEvent.click(save)
+  await waitFor(() => expect(sentTo('/expense-invoices')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/expense-invoices')[0][1]?.body))).toMatchObject({
+    supplier_id: 's1', third_party_id: null, total: '1160', lines: [{ account_id: 'a5', department_id: 'd1', net: '1000', tax: 'TVA', tax_amount: '160', recoverable: true }],
+  })
+})
+
+test('celui qui a saisi une facture de frais ne l’approuve pas', async () => {
+  const open = (row: object) => pointOfSale('/factures-frais/f1', ['expense_invoice.view', 'expense_invoice.approve'], {
+    ...billing, 'GET /api/v1/accounting/expense-invoices/f1 @e1': [200, row], 'POST /api/v1/accounting/expense-invoices/f1/refuse @e1': [200, { ...expense, status: 'annulee', version: 3 }],
+  })
+  open(expense)
+  expect(await screen.findByText('Une autre personne doit donner son accord.')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Donner mon accord' })).toBeNull()
+  cleanup()
+  open({ ...expense, mine: false })
+  expect(await screen.findByRole('button', { name: 'Donner mon accord' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Refuser' }))
+  fill('Motif', 'Déjà payée')
+  fireEvent.click(screen.getByRole('button', { name: 'Refuser la facture' }))
+  await waitFor(() => expect(sentTo('/refuse')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/refuse')[0][1]?.body))).toEqual({ version: 2, reason: 'Déjà payée' })
+})
+
+const owed = { kind: 'facture', object_id: 'i1', code: 'F1', name: 'Bralima', number: 'F-1', currency: 'USD', amount: '400.00', due_on: '2026-03-20', overdue: false, problem: '', order: '', bank: 'absentes' }
+const paying = {
+  ...writing,
+  'GET /api/v1/accounting/payables @e1': [200, {
+    active: true, today: '2026-03-10', journals: [{ id: 'j2', code: 'CA', label: 'Caisse', account_number: '571', currency: '', methods: ['especes'] }],
+    payables: [
+      { ...owed, kind: 'avoir', object_id: 'i0', number: 'F-0', amount: '30.00', due_on: null }, owed,
+      { ...owed, object_id: 'i2', number: 'F-2', problem: 'dans_un_ordre', order: 'OR-1' }, { ...owed, object_id: 'i3', number: 'F-3', currency: 'CDF' },
+    ],
+  }],
+  'GET /api/v1/accounting/payment-orders?page=1 @e1': [200, { count: 0, next: null, previous: null, results: [] }],
+} satisfies Parameters<typeof pointOfSale>[2]
+const order = {
+  id: 'o1', number: 'OR-2', method: 'virement', journal_id: 'j2', journal: 'Banque', currency: 'USD', total: '370.00', suppliers: ['Bralima'], planned_on: '2026-03-10', paid_on: null, status: 'execute', version: 4,
+  note: '', prepared_by: 'Paul', executed_by: 'Paul', executed_at: '2026-03-10T10:00:00Z', confirmed_by: '', file_hash: '', file_taken_at: null, reference: '', reason: '', entry_id: null, cancel_entry_id: null,
+  lines: [
+    { id: 'l1', kind: 'facture', third_party_id: 't1', third_party: 'Bralima', object_id: 'i1', number: 'F-1', amount: '400.00', withheld: '0.00', rejected: false, bank: 'validees' },
+    { id: 'l2', kind: 'avoir', third_party_id: 't1', third_party: 'Bralima', object_id: 'i0', number: 'F-0', amount: '30.00', withheld: '0.00', rejected: false, bank: 'validees' },
+  ],
+}
+
+test('un règlement se prépare depuis les factures à payer, avoir déduit', async () => {
+  pointOfSale('/reglements', ['payment_order.view', 'payment_order.create'], {
+    ...paying, 'POST /api/v1/accounting/payment-orders @e1': [201, order], 'GET /api/v1/accounting/payment-orders/o1 @e1': [200, order],
+  })
+  expect(((await screen.findByLabelText('Régler Bralima F-2')) as HTMLInputElement).disabled).toBe(true)
+  expect(screen.getByText('Déjà dans OR-1')).toBeTruthy()
+  fireEvent.click(screen.getByLabelText('Régler Bralima F-1'))
+  // Une seule devise par ordre.
+  expect((screen.getByLabelText('Régler Bralima F-3') as HTMLInputElement).disabled).toBe(true)
+  fireEvent.click(screen.getByLabelText('Régler Bralima F-0'))
+  fireEvent.click(screen.getByRole('button', { name: 'Régler 2 pièces' }))
+  fill('Payer depuis', 'j2')
+  expect((screen.getByLabelText('Moyen') as HTMLSelectElement).value).toBe('especes')
+  fill('Retenue à la source', '20')
+  expect(screen.getByText(/350,00/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer l’ordre' }))
+  await waitFor(() => expect(sentTo('/payment-orders')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/payment-orders')[0][1]?.body))).toEqual({
+    journal_id: 'j2', method: 'especes', currency: 'USD', planned_on: '2026-03-10', note: '',
+    lines: [{ kind: 'avoir', amount: '30', object_id: 'i0' }, { kind: 'facture', amount: '400', object_id: 'i1', withheld: '20' }],
+  })
+})
+
+test('un ordre exécuté se confirme avec la date et la référence de la banque', async () => {
+  pointOfSale('/reglements/o1', ['payment_order.view', 'payment_order.execute'], {
+    ...paying, 'GET /api/v1/accounting/payment-orders/o1 @e1': [200, order], 'POST /api/v1/accounting/payment-orders/o1/confirm @e1': [200, { ...order, status: 'confirme', version: 5 }],
+  })
+  expect(await screen.findByRole('button', { name: 'Télécharger le fichier' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmer le paiement' }))
+  fill('Date du paiement', '2026-03-10')
+  fill('Référence de la banque ou du reçu', 'VIR-1')
+  fireEvent.click(screen.getByLabelText('Bralima F-1'))
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmer le paiement' }))
+  await waitFor(() => expect(sentTo('/confirm')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/confirm')[0][1]?.body))).toEqual({ version: 4, paid_on: '2026-03-10', reference: 'VIR-1', rejected: ['l1'] })
+})
+
+test('chaque famille d’articles reçoit sa nature', async () => {
+  const families = [{ name: 'Vins', nature: '', items: 3 }, { name: 'Riz', nature: 'matieres', items: 1 }]
+  pointOfSale('/regles-imputation', ['posting_rule.view', 'posting_rule.publish'], {
+    ...ruling, 'GET /api/v1/accounting/stock-families @e1': [200, families], 'PUT /api/v1/accounting/stock-families @e1': [200, families],
+  })
+  expect(await screen.findByText('1 famille sans nature : ses pièces restent en anomalie')).toBeTruthy()
+  fill('Vins (3 articles)', 'marchandises')
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer 1 nature' }))
+  const puts = () => vi.mocked(fetch).mock.calls.filter(([, init]) => init?.method === 'PUT')
+  await waitFor(() => expect(puts()).toHaveLength(1))
+  expect(JSON.parse(String(puts()[0][1]?.body))).toEqual({ families: [{ name: 'Vins', nature: 'marchandises' }] })
 })
