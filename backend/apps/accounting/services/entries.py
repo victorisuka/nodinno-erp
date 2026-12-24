@@ -817,8 +817,9 @@ def correct(
             )
         period = _period(ledger, day)
         reason = reason.strip()
-        from . import matchings, tax_returns, treasury
+        from . import analytics, matchings, tax_returns, treasury
 
+        analytics.before_correction(ledger, entry, period, day)
         treasury.before_correction(entry)
         tax_returns.before_correction(entry)
         matchings.before_correction(entry, reason, day)

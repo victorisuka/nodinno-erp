@@ -87,6 +87,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0074](decisions/0074-achats-stock-frais-et-reglements.md) | Comptabilité : achats, stock, frais, règlements | Événements des achats et du stock complets (version 2) ; nature par famille d'articles ; facture de frais comptée à la soumission ; règlement compté à la confirmation, une facture dans un seul ordre ; écart de prix sans compte tant que le comptable n'a pas tranché | Acceptée |
 | [0075](decisions/0075-etats-livres-et-cloture-informatique.md) | Comptabilité : états, livres, clôture | États calculés d'après une table versionnée, publiée à deux ; livres en PDF ; clôture à deux, irréversible, qui garde les livres et enchaîne les empreintes |
 | [0076](decisions/0076-banque-et-taxes.md) | Comptabilité : banque et taxes | Relevés CSV aux colonnes choisies ; pointage toujours équilibré ; état arrêté à écart nul ; taux et base gardés par ligne de taxe ; déclarations préparatoires qui figent leurs lignes |
+| [0077](decisions/0077-analytique-resultat-et-exports.md) | Comptabilité : analytique, résultat de l'hôtel, exports | Analytique à part, total nul par compte ; répartitions par clé, refaites si la base change ; résultat par service aux titres neutres ; exports tracés, colonnes choisies pour l'autre logiciel |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
@@ -143,6 +144,7 @@ Les décisions S1 à S9 des spécifications du Socle sont reprises telles quelle
 | Comptes des pénalités, de la taxe de séjour, des bons cadeaux, des dépenses de petite caisse, des pourboires et des articles offerts | 0072, comptable |
 | Écart de prix d'achat (charge ou stock, compte), remise d'un fournisseur, repas entre sociétés du groupe ; seuil d'accord des factures de frais (0 par défaut : toujours) ; format du fichier de chaque banque | 0074, comptable |
 | Table de correspondance des états, proposée mais non officielle, à valider ; agrément éventuel du logiciel ; seuils du système minimal | 0070, 0075, comptable |
+| Place des services et comptes sous le résultat brut d'exploitation ; droits sur un référentiel hôtelier déposé ; colonnes attendues par le logiciel du cabinet | 0077, comptable |
 | Formats des relevés et des virements ; comptes 631, 4441 et 4449 ; exigibilité à l'encaissement et formulaires de taxe de la RDC | 0076, banques, comptable |
 | Seuil d'écart de règlement (0 par défaut : aucun) ; comptes 656 et 756 des écarts de change | 0073, comptable |
 | Montants d'auto-validation et de justificatif (0 par défaut : toujours) ; comptes de liaison 18 et comptes réservés aux automatismes | 0071, comptable |

@@ -276,7 +276,10 @@
       "payments": "Règlements",
       "statements": "États financiers",
       "bank": "Banque",
-      "taxes": "Déclarations de taxe"
+      "taxes": "Déclarations de taxe",
+      "hotel": "Résultat de l’hôtel",
+      "analytics": "Analytique",
+      "exports": "Exports"
     }
   },
   "context": {
@@ -4375,7 +4378,8 @@
       "PERIODE_NON_FERMEE": "Mois à fermer ou à recontrôler d’abord : {{detail}}.",
       "REOUVERTURE_DEMANDEE": "Une réouverture est demandée : {{detail}}. Accordez-la ou refusez-la d’abord.",
       "EXERCICE_PRECEDENT": "Clôturez d’abord les mois de l’exercice précédent : {{detail}}.",
-      "BANQUE_NON_RAPPROCHEE": "Comptes sans état de rapprochement arrêté jusqu’à la fin du mois : {{detail}}."
+      "BANQUE_NON_RAPPROCHEE": "Comptes sans état de rapprochement arrêté jusqu’à la fin du mois : {{detail}}.",
+      "REPARTITION_A_FAIRE": "Répartitions du mois à passer ou à refaire : {{detail}}."
     },
     "classes": {
       "1": "Ressources durables",
@@ -4717,7 +4721,11 @@
         "balance": "Balance générale",
         "balance-auxiliaire": "Balance par tiers",
         "balance-agee-clients": "Balance âgée des clients",
-        "balance-agee-fournisseurs": "Balance âgée des fournisseurs"
+        "balance-agee-fournisseurs": "Balance âgée des fournisseurs",
+        "resultat-hotel": "Résultat de l’hôtel",
+        "ecritures": "Écritures pour un autre logiciel",
+        "dossier-revision": "Dossier de révision",
+        "etats": "Bilan et compte de résultat"
       },
       "pdf": "Télécharger en PDF"
     },
@@ -4756,12 +4764,19 @@
       "openLinesNamed": "Lettrage de {{name}}"
     },
     "department": {
-      "help": "Chaque charge et chaque produit se rattache à un service.",
+      "help": "Chaque charge et chaque produit se rattache à un service. Sa place dit où il se lit dans le résultat de l’hôtel.",
       "none": "Aucun service : ajoutez les services habituels d’un hôtel, puis adaptez-les.",
       "defaults": "Ajouter les services habituels",
       "add": "Ajouter le service",
       "code": "Code",
-      "label": "Nom du service"
+      "label": "Nom du service",
+      "section": "Place dans le résultat de l’hôtel",
+      "sections": {
+        "exploite": "Service exploité",
+        "non_reparti": "Charges non réparties",
+        "apres_rbe": "Après le résultat brut",
+        "a_classer": "À classer"
+      }
     },
     "document": {
       "help": "Ce que l’hôtel, les restaurants et les caisses envoient à la comptabilité. Une pièce en anomalie n’est pas comptée : corrigez la cause, puis rejouez-la.",
@@ -5449,6 +5464,203 @@
       "noteRequired": "Explication de l’écart",
       "remove": "Supprimer cette préparation",
       "removeConfirm": "Supprimer cette préparation ? Vos écritures ne changent pas."
+    },
+    "hotel": {
+      "help": "Ce que chaque service rapporte et coûte, d’après les écritures validées. Les chambres viennent des journées clôturées.",
+      "empty": "Aucune écriture validée sur cette période.",
+      "drafts_one": "{{count}} écriture en brouillard n’est pas comptée ici.",
+      "drafts_other": "{{count}} écritures en brouillard ne sont pas comptées ici.",
+      "title": "Du {{start}} au {{end}}",
+      "service": "Service",
+      "amount": "Montant ({{currency}})",
+      "previous": "Un an avant",
+      "unsorted": "Services à classer",
+      "sort": "Leur donner une place",
+      "bridge": "Du résultat comptable au résultat affiché",
+      "books": "Résultat comptable",
+      "noMove": "Aucun montant déplacé d’un établissement à l’autre : les deux résultats sont égaux.",
+      "allMoves": "Voir les {{count}} déplacements",
+      "rooms": "{{occupied}} chambres occupées sur {{available}} disponibles ({{rate}}), prix moyen {{adr}}, revenu par chambre disponible {{revpar}}",
+      "missingDays_one": "{{count}} journée à clôturer",
+      "missingDays_other": "{{count}} journées à clôturer",
+      "natures": {
+        "produits": "Produits",
+        "achats": "Achats consommés",
+        "personnel": "Personnel",
+        "autres": "Autres charges"
+      },
+      "below": {
+        "dotations": "Amortissements et provisions",
+        "financier": "Résultat financier",
+        "hors_activites": "Hors activités ordinaires",
+        "impots": "Participation et impôt sur le résultat"
+      },
+      "totals": {
+        "income": "Produits des services exploités",
+        "operated": "Résultat des services exploités",
+        "shared": "Total des charges non réparties",
+        "gross": "Résultat brut d’exploitation",
+        "after": "Après le résultat brut d’exploitation",
+        "below": "Comptes hors exploitation",
+        "unsorted": "Services à classer",
+        "net": "Résultat net"
+      },
+      "indicators": {
+        "gross": "Résultat brut d’exploitation",
+        "income_per_available": "Produits par chambre disponible",
+        "gross_per_available": "Résultat brut par chambre disponible",
+        "cost_per_occupied": "Coût par chambre occupée",
+        "staff_share": "Personnel sur les produits",
+        "food_cost": "Coût matière restauration",
+        "drink_cost": "Coût matière boissons"
+      }
+    },
+    "analytic": {
+      "help": "Répartir une charge commune ou changer un service ne touche jamais la comptabilité générale : le total de chaque compte reste le même.",
+      "month": "Répartitions du mois",
+      "monthChoice": "Mois",
+      "states": {
+        "a_faire": "À passer",
+        "a_refaire": "À refaire",
+        "a_jour": "À jour"
+      },
+      "before": "Montant déjà réparti : {{amount}}. Les charges ou la clé ont changé depuis.",
+      "closed": "Ce mois est fermé : ses répartitions ne changent plus.",
+      "run": "Passer les répartitions de {{month}}",
+      "allocations": "Répartitions",
+      "addAllocation": "Ajouter une répartition",
+      "noAllocation": "Aucune répartition : les charges communes restent dans leur service.",
+      "keyFirst": "Créez d’abord une clé, puis dites quelle charge elle répartit.",
+      "from": "{{place}} / {{department}}, {{accounts}} · clé « {{key}} »",
+      "allCharges": "toutes les charges",
+      "allocationName": "Nom de la répartition",
+      "source": "Établissement qui porte la charge",
+      "sourceDepartment": "Service qui porte la charge",
+      "accounts": "Comptes (début du numéro, vide : toutes les charges)",
+      "key": "Clé",
+      "keys": "Clés de répartition",
+      "addKey": "Ajouter une clé",
+      "noKey": "Aucune clé.",
+      "keyName": "Nom de la clé",
+      "basis": "Base",
+      "bases": {
+        "pourcentage": "Pourcentages",
+        "surface": "Surfaces",
+        "effectif": "Effectifs",
+        "chambres_occupees": "Chambres occupées",
+        "chiffre_affaires": "Chiffre d’affaires"
+      },
+      "basisHelp": {
+        "pourcentage": "Les parts font 100 % en tout.",
+        "surface": "La surface de chacun, dans la même unité.",
+        "effectif": "Le nombre de personnes de chacun.",
+        "chambres_occupees": "Calculé chaque mois d’après les journées clôturées de chaque hôtel.",
+        "chiffre_affaires": "Calculé chaque mois d’après les ventes validées de chacun."
+      },
+      "sharePlace": "Établissement",
+      "shareDepartment": "Service",
+      "sameDepartment": "Le même service",
+      "percent": "Pourcentage",
+      "value": "Valeur",
+      "addShare": "Ajouter une part",
+      "removeShare": "Retirer la part {{rank}}",
+      "total": "Total : {{total}} %",
+      "entries": "Écritures analytiques",
+      "noEntry": "Aucune écriture analytique.",
+      "kinds": {
+        "repartition": "Répartition",
+        "reclassement": "Reclassement"
+      },
+      "undone": "Annulée",
+      "undo": "Annuler",
+      "undoNamed": "Annuler {{name}}",
+      "undoConfirm": "Confirmer l’annulation",
+      "reason": "Motif",
+      "reclass": "Changer de service",
+      "reclassNamed": "Changer le service du compte {{account}}",
+      "reclassTitle": "Changer de service",
+      "reclassHelp": "{{account}}, aujourd’hui dans « {{department}} ». L’écriture comptable ne change pas.",
+      "newDepartment": "Nouveau service",
+      "reclassAmount": "Montant (vide : tout ce qui reste)",
+      "reclassSubmit": "Changer de service",
+      "reclassed": "Le service est changé en analytique."
+    },
+    "exports": {
+      "help": "Écritures validées seulement. Chaque fichier garde ici sa période et son empreinte.",
+      "prepare": "Préparer un fichier",
+      "kind": "Contenu",
+      "format": "Format",
+      "formats": {
+        "csv": "CSV",
+        "xlsx": "Excel"
+      },
+      "template": "Modèle de colonnes",
+      "note": "Note pour le destinataire (facultatif)",
+      "entriesHelp": "Une ligne par ligne d’écriture, dans les colonnes du modèle. Essayez d’abord sur un mois.",
+      "templateFirst": "Ajoutez d’abord un modèle de colonnes, plus bas.",
+      "reviewHelp": "Un fichier ZIP : livres, balances, résultat de l’hôtel, états financiers si leur table est publiée, rapprochements, déclarations de taxe, justificatifs et sommaire. Il porte sur toute la société.",
+      "history": "Fichiers déjà remis",
+      "none": "Aucun fichier.",
+      "period": "du {{start}} au {{end}}",
+      "later_one": "{{count}} écriture ajoutée depuis",
+      "later_other": "{{count}} écritures ajoutées depuis",
+      "same": "Rien n’a changé depuis",
+      "madeBy": "{{name}}, le {{date}}",
+      "hash": "Empreinte SHA-256 : {{hash}}",
+      "templates": "Modèles de colonnes",
+      "templatesHelp": "Demandez à votre comptable les colonnes que son logiciel attend. Le modèle proposé reprend les dix-huit colonnes du fichier des écritures français.",
+      "addTemplate": "Ajouter un modèle",
+      "templateName": "Nom du modèle",
+      "columnCount_one": "{{count}} colonne",
+      "columnCount_other": "{{count}} colonnes",
+      "removeConfirm": "Retirer le modèle « {{name}} » ?",
+      "delimiter": "Séparateur",
+      "delimiters": {
+        "point_virgule": "Point-virgule",
+        "virgule": "Virgule",
+        "tabulation": "Tabulation",
+        "barre": "Barre verticale"
+      },
+      "dates": "Dates",
+      "comma": "Virgule décimale",
+      "titles": "Titres sur la première ligne",
+      "columnTitle": "Titre de la colonne {{rank}}",
+      "columnField": "Contenu de la colonne {{rank}}",
+      "up": "Monter la colonne {{rank}}",
+      "down": "Descendre la colonne {{rank}}",
+      "removeColumn": "Retirer la colonne {{rank}}",
+      "addColumn": "Ajouter une colonne",
+      "fields": {
+        "journal_code": "Code du journal",
+        "journal_label": "Nom du journal",
+        "reference": "Numéro d’écriture complet",
+        "number": "Numéro dans le journal",
+        "position": "Rang de la ligne",
+        "entry_date": "Date comptable",
+        "document_date": "Date de la pièce",
+        "document_number": "Numéro de la pièce",
+        "validated_on": "Date de validation",
+        "account": "Compte",
+        "account_label": "Intitulé du compte",
+        "party_code": "Code du tiers",
+        "party_name": "Nom du tiers",
+        "party_or_account": "Code du tiers, sinon compte",
+        "label": "Libellé",
+        "debit": "Débit",
+        "credit": "Crédit",
+        "amount": "Montant signé (débit positif)",
+        "absolute": "Montant sans signe",
+        "side": "Sens (D ou C)",
+        "currency": "Devise d’origine",
+        "original_amount": "Montant d’origine",
+        "due_on": "Échéance",
+        "letters": "Lettrage",
+        "lettered_on": "Date de lettrage",
+        "establishment": "Établissement",
+        "establishment_code": "Code de l’établissement",
+        "department_code": "Code du service",
+        "department": "Service"
+      }
     }
   }
 }

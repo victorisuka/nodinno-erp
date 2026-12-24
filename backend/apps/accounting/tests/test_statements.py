@@ -294,7 +294,7 @@ def test_the_next_year_shows_the_previous_one(books, alpha, table, activity, tod
     ],
 )
 def test_a_year_before_keeps_month_ends(day, before):
-    assert statements._year_before(day) == before
+    assert statements.year_before(day) == before
 
 
 def test_one_place_sees_its_result_only(books, alpha, table, activity):
@@ -316,7 +316,6 @@ def test_every_book_is_printed(books, alpha, table, activity, kind):
         books, kind, start=START, end=MARCH, sites=sites(alpha), unit=CENT, whole=True
     )
     assert content.startswith(b"%PDF")
-    assert AuditLog.objects.get(action="accounting_report.export").after["kind"] == f"{kind}-pdf"
 
 
 def test_figures_and_long_texts():

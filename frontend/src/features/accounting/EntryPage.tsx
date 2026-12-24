@@ -9,6 +9,7 @@ import { showDates } from '@/lib/dates'
 import { EntryEditor } from './EntryEditor'
 import { emptyDraft, fromEntry, keep, restore, type Draft } from './draft'
 import { ENTRY_TONES, decimalsOf, figure, isDraft, useAccounts, useDepartments, useEntrySetup, useJournals, type Entry } from './model'
+import { ReclassForm } from './ReclassForm'
 import { LedgerFrame } from './shared'
 
 /** Ce que la grille propose : comptes, journaux, services, établissements et devises. */
@@ -93,7 +94,11 @@ export function EntryDetailPage() {
 function Sheet({ entry, typed }: { entry: Entry; typed: boolean }) {
   const { t } = useTranslation()
   const { canHere } = useOrganisation()
+  const [moving, setMoving] = useState<string | null>(null)
+  const [moved, setMoved] = useState(false)
   const decimals = decimalsOf(entry.total)
+  const movable = !isDraft(entry) && canHere('analytic_entry.manage')
+  const line = entry.lines.find((l) => l.id === moving)
   const facts: [string, string | null | false][] = [
     ['journal', entry.journal],
     ['date', showDates(entry.entry_date) + (entry.inventory ? ` (${t('accounting.period.inventory')})` : '')],
@@ -144,6 +149,7 @@ function Sheet({ entry, typed }: { entry: Entry; typed: boolean }) {
                   <td className="py-2 pr-3 text-neutral-600">
                     {[l.third_party, l.label !== entry.label && l.label, l.department, l.establishment, l.due_on && t('accounting.entry.dueOn', { date: showDates(l.due_on) })].filter(Boolean).join(' · ')}
                     {l.currency && <span className="block">{showDates(t('accounting.entry.converted', { amount: amount(l.original_amount, l.currency), rate: Number(l.rate).toLocaleString('fr-FR', { maximumFractionDigits: 10 }), date: l.rate_date ?? '' }))}</span>}
+                    {movable && l.department_id && <button type="button" className="block underline" aria-label={t('accounting.analytic.reclassNamed', { account: l.account_number })} onClick={() => { setMoved(false); setMoving(l.id) }}>{t('accounting.analytic.reclass')}</button>}
                   </td>
                   <td className="whitespace-nowrap py-2 pr-3 text-right tabular-nums">{figure(l.debit, decimals)}</td>
                   <td className="whitespace-nowrap py-2 text-right tabular-nums">{figure(l.credit, decimals)}</td>
@@ -160,6 +166,13 @@ function Sheet({ entry, typed }: { entry: Entry; typed: boolean }) {
           </table>
         </div>
       </section>
+      {line && (
+        <section className="space-y-3">
+          <CardTitle action={<Button onClick={() => setMoving(null)}>{t('accounting.entry.leave')}</Button>}>{t('accounting.analytic.reclassTitle')}</CardTitle>
+          <ReclassForm key={line.id} line={line} onDone={() => { setMoving(null); setMoved(true) }} />
+        </section>
+      )}
+      {moved && <p role="status" className="text-sm">{t('accounting.analytic.reclassed')} <Link className="underline" to="/analytique">{t('menu.accounting.analytics')}</Link></p>}
       <Files entry={entry} />
       {isDraft(entry) && <Decide entry={entry} typed={typed} />}
       {entry.hash && <p className="break-all text-xs text-neutral-600">{t('accounting.entry.hash', { hash: entry.hash })}</p>}

@@ -105,6 +105,167 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/accounting/allocation-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_allocation_keys_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_allocation_keys_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/allocation-keys/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["accounting_allocation_keys_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/accounting/allocations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["accounting_allocations_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_allocations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/allocations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["accounting_allocations_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/accounting/analytic-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Les plus récentes d'abord ; `live` : sans les annulées. */
+        get: operations["accounting_analytic_entries_retrieve"];
+        put?: never;
+        /** @description Reclasse une ligne validée, en tout ou partie. */
+        post: operations["accounting_analytic_entries_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/analytic-entries/{id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_analytic_entries_undo_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounting/bank-pointings/{id}/undo": {
         parameters: {
             query?: never;
@@ -771,7 +932,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/accounting/exports": {
+    "/api/v1/accounting/export-templates": {
         parameters: {
             query?: never;
             header?: never;
@@ -787,9 +948,95 @@ export interface paths {
          *     `module` désigne le module métier d'une route d'établissement : l'en-tête
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
+        get: operations["accounting_export_templates_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_export_templates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/export-templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["accounting_export_templates_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["accounting_export_templates_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/accounting/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un livre en CSV, d'un clic. */
         get: operations["accounting_exports_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/exports/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Les fichiers déjà remis, et ce qui a changé depuis. */
+        get: operations["accounting_exports_files_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["accounting_exports_files_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1248,6 +1495,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/accounting/periods/{id}/allocations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Les répartitions d'un mois : où elles en sont, puis les passer toutes. */
+        get: operations["accounting_periods_allocations_retrieve"];
+        put?: never;
+        /** @description Les répartitions d'un mois : où elles en sont, puis les passer toutes. */
+        post: operations["accounting_periods_allocations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounting/periods/{id}/checks": {
         parameters: {
             query?: never;
@@ -1685,6 +1950,23 @@ export interface paths {
         };
         /** @description Recalcule les empreintes de toutes les écritures validées du dossier. */
         get: operations["accounting_reports_chain_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/reports/hotel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Le mois en cours, si aucune date n'est donnée. */
+        get: operations["accounting_reports_hotel_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -13647,12 +13929,14 @@ export interface components {
             readonly id: string;
             code: string;
             label: string;
+            section?: components["schemas"]["SectionEnum"] | components["schemas"]["BlankEnum"];
             status?: components["schemas"]["RecordStatusEnum"];
             version?: number;
         };
         AccountingDepartmentInput: {
             code: string;
             label: string;
+            section: components["schemas"]["SectionEnum"];
         };
         AccountingPeriod: {
             /** Format: uuid */
@@ -13890,6 +14174,29 @@ export interface components {
             /** Format: decimal */
             amount?: string | null;
         };
+        AllocationKey: {
+            /** Format: uuid */
+            readonly id: string;
+            label: string;
+            basis: components["schemas"]["BasisEnum"];
+            status?: components["schemas"]["RecordStatusEnum"];
+            version?: number;
+            shares: components["schemas"]["KeyShare"][];
+        };
+        AllocationKeyInput: {
+            label: string;
+            basis: components["schemas"]["BasisEnum"];
+            shares: components["schemas"]["ShareInput"][];
+        };
+        AllocationMonth: {
+            currency: string;
+            /** Format: uuid */
+            period_id: string;
+            name: string;
+            /** @description Un mois fermé ne se répartit plus */
+            open: boolean;
+            rows: components["schemas"]["MonthAllocation"][];
+        };
         Amenity: {
             /** Format: uuid */
             readonly id: string;
@@ -13899,6 +14206,52 @@ export interface components {
         AmenityInput: {
             code: string;
             name: string;
+        };
+        AnalyticEntry: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["AnalyticEntryKindEnum"];
+            /** Format: date */
+            day: string;
+            label: string;
+            reason?: string;
+            /** @description La clé telle qu'elle a servi */
+            weights: components["schemas"]["KeyWeight"][];
+            lines: components["schemas"]["AnalyticLine"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly created_by: string;
+            /** Format: date-time */
+            undone_at?: string | null;
+            readonly undone_by: string;
+            undone_reason?: string;
+        };
+        /**
+         * @description * `repartition` - Allocation
+         *     * `reclassement` - Reclass
+         * @enum {string}
+         */
+        AnalyticEntryKindEnum: "repartition" | "reclassement";
+        AnalyticEntryPage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["AnalyticEntry"][];
+        };
+        AnalyticLine: {
+            account_number: string;
+            account_label: string;
+            establishment: string;
+            department: string;
+            /**
+             * Format: decimal
+             * @description Positif au débit
+             */
+            amount: string;
+            /** @description Écriture reclassée */
+            readonly reference: string;
+            /** Format: uuid */
+            source_entry_id?: string | null;
         };
         /** @description Table réservée dont l'heure approche (4.1). */
         AnnouncedReservation: {
@@ -14252,6 +14605,15 @@ export interface components {
             /** Format: date-time */
             matched_at?: string | null;
         };
+        /**
+         * @description * `pourcentage` - Percent
+         *     * `chambres_occupees` - Rooms
+         *     * `chiffre_affaires` - Revenue
+         *     * `surface` - Area
+         *     * `effectif` - Staff
+         * @enum {string}
+         */
+        BasisEnum: "pourcentage" | "chambres_occupees" | "chiffre_affaires" | "surface" | "effectif";
         BatchCheckInInput: {
             items: components["schemas"]["BatchItemInput"][];
             /** @default false */
@@ -14642,6 +15004,27 @@ export interface components {
             service: components["schemas"]["Service"];
             menu: components["schemas"]["SaleMenu"];
             cash: components["schemas"]["OfflineDrawer"] | null;
+        };
+        Bridge: {
+            /**
+             * Format: decimal
+             * @description Résultat comptable
+             */
+            books: string;
+            /** @description Reçu d'autres établissements, ou envoyé */
+            moves: components["schemas"]["BridgeMove"][];
+            /** Format: decimal */
+            net: string;
+        };
+        BridgeMove: {
+            /** Format: uuid */
+            entry_id: string;
+            label: string;
+            kind: components["schemas"]["AnalyticEntryKindEnum"];
+            /** Format: date */
+            day: string;
+            /** Format: decimal */
+            amount: string;
         };
         Calculation: {
             currency: string;
@@ -15282,6 +15665,34 @@ export interface components {
             /** @default false */
             accept_over_limit: boolean;
         };
+        CostAllocation: {
+            /** Format: uuid */
+            readonly id: string;
+            label: string;
+            /** Format: uuid */
+            readonly establishment_id: string;
+            establishment: string;
+            /** Format: uuid */
+            readonly department_id: string;
+            department: string;
+            /** @description Vide : toutes */
+            accounts: string[];
+            /** Format: uuid */
+            readonly key_id: string;
+            key: string;
+            status?: components["schemas"]["RecordStatusEnum"];
+            version?: number;
+        };
+        CostAllocationInput: {
+            label: string;
+            /** Format: uuid */
+            establishment_id: string;
+            /** Format: uuid */
+            department_id: string;
+            accounts?: string[];
+            /** Format: uuid */
+            key_id: string;
+        };
         CountCancelInput: {
             reason: string;
         };
@@ -15536,6 +15947,14 @@ export interface components {
          * @enum {string}
          */
         CustomerStatusEnum: "actif" | "archive" | "fusionne" | "anonymise";
+        /**
+         * @description * `JJ/MM/AAAA` - Slashed
+         *     * `AAAAMMJJ` - Compact
+         *     * `JJMMAA` - Short
+         *     * `AAAA-MM-JJ` - Iso
+         * @enum {string}
+         */
+        DateFormatEnum: "JJ/MM/AAAA" | "AAAAMMJJ" | "JJMMAA" | "AAAA-MM-JJ";
         DayInput: {
             /** Format: date */
             date?: string;
@@ -15611,6 +16030,14 @@ export interface components {
             delegations: components["schemas"]["Delegation"][];
             candidates: components["schemas"]["Delegate"][];
         };
+        /**
+         * @description * `point_virgule` - Semicolon
+         *     * `virgule` - Comma
+         *     * `tabulation` - Tab
+         *     * `barre` - Pipe
+         * @enum {string}
+         */
+        DelimiterEnum: "point_virgule" | "virgule" | "tabulation" | "barre";
         Delivery: {
             reader: string;
             /** Format: date-time */
@@ -16011,6 +16438,8 @@ export interface components {
             inventory: boolean;
         };
         EntryLine: {
+            /** Format: uuid */
+            id: string;
             /** Format: uuid */
             account_id: string;
             account_number: string;
@@ -16465,6 +16894,102 @@ export interface components {
          * @enum {string}
          */
         ExpiryStateEnum: "perime" | "proche" | "bon";
+        Export: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: string;
+            format: string;
+            template?: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            /** @default  */
+            establishment: string;
+            sha256: string;
+            size: number;
+            note?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly created_by: string;
+            /** @description Écritures validées depuis, dans la même période */
+            readonly later: number;
+        };
+        ExportColumn: {
+            title: string;
+            field: components["schemas"]["FieldEnum"];
+        };
+        ExportInput: {
+            /**
+             * Format: date
+             * @description Le 1er janvier par défaut
+             */
+            start?: string;
+            /**
+             * Format: date
+             * @description Aujourd'hui par défaut
+             */
+            end?: string;
+            /**
+             * Format: uuid
+             * @description Un seul établissement ; sinon toute la société
+             */
+            establishment?: string;
+            kind: components["schemas"]["ExportInputKindEnum"];
+            /** @default csv */
+            format: components["schemas"]["FormatEnum"];
+            /**
+             * Format: uuid
+             * @description Modèle de colonnes des écritures
+             */
+            template?: string;
+            note?: string;
+        };
+        /**
+         * @description * `journal` - journal
+         *     * `grand-livre` - grand-livre
+         *     * `balance` - balance
+         *     * `balance-auxiliaire` - balance-auxiliaire
+         *     * `balance-agee-clients` - balance-agee-clients
+         *     * `balance-agee-fournisseurs` - balance-agee-fournisseurs
+         *     * `ecritures` - ecritures
+         *     * `resultat-hotel` - resultat-hotel
+         *     * `dossier-revision` - dossier-revision
+         * @enum {string}
+         */
+        ExportInputKindEnum: "journal" | "grand-livre" | "balance" | "balance-auxiliaire" | "balance-agee-clients" | "balance-agee-fournisseurs" | "ecritures" | "resultat-hotel" | "dossier-revision";
+        ExportPage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["Export"][];
+        };
+        ExportTemplate: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            columns: components["schemas"]["ExportColumn"][];
+            delimiter?: components["schemas"]["DelimiterEnum"];
+            decimal_comma?: boolean;
+            date_format?: components["schemas"]["DateFormatEnum"];
+            with_titles?: boolean;
+            version?: number;
+        };
+        ExportTemplateInput: {
+            name: string;
+            columns: components["schemas"]["ExportColumn"][];
+            delimiter: components["schemas"]["DelimiterEnum"];
+            decimal_comma: boolean;
+            date_format: components["schemas"]["DateFormatEnum"];
+            with_titles: boolean;
+        };
+        ExportTemplates: {
+            /** @description Champs qu'une colonne peut porter */
+            fields_known: string[];
+            /** @description Point de départ d'un nouveau modèle */
+            starter: components["schemas"]["ExportTemplateInput"];
+            rows: components["schemas"]["ExportTemplate"][];
+        };
         Family: {
             /** Format: uuid */
             readonly id: string;
@@ -16505,6 +17030,39 @@ export interface components {
             /** Format: uuid */
             department_id: string | null;
         };
+        /**
+         * @description * `journal_code` - journal_code
+         *     * `journal_label` - journal_label
+         *     * `reference` - reference
+         *     * `number` - number
+         *     * `position` - position
+         *     * `entry_date` - entry_date
+         *     * `document_date` - document_date
+         *     * `document_number` - document_number
+         *     * `validated_on` - validated_on
+         *     * `account` - account
+         *     * `account_label` - account_label
+         *     * `party_code` - party_code
+         *     * `party_name` - party_name
+         *     * `party_or_account` - party_or_account
+         *     * `label` - label
+         *     * `debit` - debit
+         *     * `credit` - credit
+         *     * `amount` - amount
+         *     * `absolute` - absolute
+         *     * `side` - side
+         *     * `currency` - currency
+         *     * `original_amount` - original_amount
+         *     * `due_on` - due_on
+         *     * `letters` - letters
+         *     * `lettered_on` - lettered_on
+         *     * `establishment` - establishment
+         *     * `establishment_code` - establishment_code
+         *     * `department_code` - department_code
+         *     * `department` - department
+         * @enum {string}
+         */
+        FieldEnum: "journal_code" | "journal_label" | "reference" | "number" | "position" | "entry_date" | "document_date" | "document_number" | "validated_on" | "account" | "account_label" | "party_code" | "party_name" | "party_or_account" | "label" | "debit" | "credit" | "amount" | "absolute" | "side" | "currency" | "original_amount" | "due_on" | "letters" | "lettered_on" | "establishment" | "establishment_code" | "department_code" | "department";
         FirstYearInput: {
             /** Format: date */
             starts_on?: string;
@@ -16566,6 +17124,13 @@ export interface components {
             readonly currency: string;
             readonly charges: components["schemas"]["Charge"][];
         };
+        /**
+         * @description * `csv` - csv
+         *     * `xlsx` - xlsx
+         *     * `zip` - zip
+         * @enum {string}
+         */
+        FormatEnum: "csv" | "xlsx" | "zip";
         FreeRoom: {
             /** Format: uuid */
             id: string;
@@ -16741,6 +17306,39 @@ export interface components {
          * @enum {string}
          */
         HealthStatusEnum: "ok" | "unavailable";
+        /** @description Journées clôturées du PMS, telles quelles. */
+        HotelFigures: {
+            establishment: string;
+            currency: string;
+            days: number;
+            /** @description Journées passées, pas encore clôturées */
+            missing_days: number;
+            available: number;
+            occupied: number;
+            occupancy: string;
+            adr: string;
+            revpar: string;
+        };
+        HotelResult: {
+            company: string;
+            /** @description Établissements que la personne peut lire */
+            places: components["schemas"]["ResultPlace"][];
+            /** @description Elle peut lire la société entière */
+            whole: boolean;
+            currency: string;
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            /** @description Écritures en brouillard, non comptées */
+            drafts: number;
+            services: components["schemas"]["ResultService"][];
+            below: components["schemas"]["ResultLine"][];
+            totals: components["schemas"]["ResultTotals"];
+            bridge: components["schemas"]["Bridge"];
+            hotels: components["schemas"]["HotelFigures"][];
+            indicators: components["schemas"]["Indicators"];
+        };
         Housekeeper: {
             /** Format: uuid */
             id: string;
@@ -16765,6 +17363,19 @@ export interface components {
             /** Format: uuid */
             line_id: string;
             quantity: number;
+        };
+        /** @description Vide : la donnée manque. */
+        Indicators: {
+            /** Format: decimal */
+            income_per_available: string | null;
+            /** Format: decimal */
+            gross_per_available: string | null;
+            /** Format: decimal */
+            cost_per_occupied: string | null;
+            /** @description 0,3125 : 31,25 % */
+            staff_share: string | null;
+            food_cost: string | null;
+            drink_cost: string | null;
         };
         InspectInput: {
             passed: boolean;
@@ -17115,6 +17726,25 @@ export interface components {
          * @enum {string}
          */
         JournalTypeEnum: "ventes" | "achats" | "banque" | "caisse" | "monnaie_electronique" | "stocks" | "paie" | "immobilisations" | "operations_diverses" | "a_nouveaux";
+        KeyShare: {
+            /** Format: uuid */
+            establishment_id: string;
+            establishment: string;
+            /**
+             * Format: uuid
+             * @description Vide : garde son service
+             */
+            department_id: string | null;
+            /** @default  */
+            department: string;
+            /** Format: decimal */
+            value: string | null;
+        };
+        KeyWeight: {
+            establishment: string;
+            department: string;
+            weight: string;
+        };
         Ledger: {
             /** Format: uuid */
             id: string;
@@ -17652,6 +18282,32 @@ export interface components {
             currency: string;
             readonly amount: string;
         };
+        MonthAllocation: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            /** Format: uuid */
+            entry_id?: string | null;
+            /**
+             * Format: decimal
+             * @description À déplacer d'après les écritures de maintenant
+             */
+            planned: string;
+            /**
+             * Format: decimal
+             * @description Déjà déplacé
+             */
+            written: string;
+            problem: string;
+            state: components["schemas"]["MonthAllocationStateEnum"];
+        };
+        /**
+         * @description * `a_faire` - a_faire
+         *     * `a_refaire` - a_refaire
+         *     * `a_jour` - a_jour
+         * @enum {string}
+         */
+        MonthAllocationStateEnum: "a_faire" | "a_refaire" | "a_jour";
         MoveInput: {
             version: number;
             /** Format: uuid */
@@ -18635,6 +19291,14 @@ export interface components {
         PatchedAccountingDepartmentEdit: {
             version?: number;
             label?: string;
+            section?: components["schemas"]["SectionEnum"];
+            status?: components["schemas"]["RecordStatusEnum"];
+        };
+        PatchedAllocationKeyEdit: {
+            version?: number;
+            label?: string;
+            basis?: components["schemas"]["BasisEnum"];
+            shares?: components["schemas"]["ShareInput"][];
             status?: components["schemas"]["RecordStatusEnum"];
         };
         PatchedCashRegisterEdit: {
@@ -18653,6 +19317,18 @@ export interface components {
             station_id?: string | null;
             display_order?: number;
             version?: number;
+        };
+        PatchedCostAllocationEdit: {
+            version?: number;
+            label?: string;
+            /** Format: uuid */
+            establishment_id?: string;
+            /** Format: uuid */
+            department_id?: string;
+            accounts?: string[];
+            /** Format: uuid */
+            key_id?: string;
+            status?: components["schemas"]["RecordStatusEnum"];
         };
         PatchedCurrencyEdit: {
             name?: string;
@@ -18705,6 +19381,16 @@ export interface components {
             accepted_currencies?: string[];
             /** Format: time */
             cutover_time?: string;
+            version?: number;
+        };
+        /** @description Le modèle entier est remplacé. */
+        PatchedExportTemplateEdit: {
+            name?: string;
+            columns?: components["schemas"]["ExportColumn"][];
+            delimiter?: components["schemas"]["DelimiterEnum"];
+            decimal_comma?: boolean;
+            date_format?: components["schemas"]["DateFormatEnum"];
+            with_titles?: boolean;
             version?: number;
         };
         PatchedInvoiceEdit: {
@@ -20882,6 +21568,20 @@ export interface components {
             average_cost: string | null;
             active: boolean;
         };
+        ReclassInput: {
+            /** Format: uuid */
+            line_id: string;
+            /** Format: uuid */
+            establishment_id: string;
+            /** Format: uuid */
+            department_id: string;
+            /**
+             * Format: decimal
+             * @description Vide : le reste
+             */
+            amount?: string;
+            reason: string;
+        };
         /**
          * @description État à la fin du relevé : solde de la banque et solde comptable, expliqués l'un par
          *     l'autre. Arrêté, il est rendu tel qu'il a été gardé.
@@ -21637,6 +22337,67 @@ export interface components {
             closed_to_departure?: boolean;
             note?: string;
         };
+        ResultAccount: {
+            /** Format: uuid */
+            account_id: string;
+            number: string;
+            label: string;
+            /** Format: decimal */
+            amount: string;
+        };
+        ResultLine: {
+            /** @description produits, achats, personnel, autres… ou hors service */
+            code: string;
+            /** Format: decimal */
+            amount: string;
+            /** Format: decimal */
+            previous: string | null;
+            accounts: components["schemas"]["ResultAccount"][];
+        };
+        ResultPlace: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        ResultService: {
+            /** Format: uuid */
+            id: string | null;
+            code: string;
+            label: string;
+            /**
+             * @description Vide : à classer
+             *
+             *     * `exploite` - Operated
+             *     * `non_reparti` - Shared
+             *     * `apres_rbe` - After
+             */
+            section: components["schemas"]["SectionEnum"] | components["schemas"]["BlankEnum"];
+            lines: components["schemas"]["ResultLine"][];
+            /** Format: decimal */
+            result: string;
+            /** Format: decimal */
+            previous: string | null;
+        };
+        ResultTotal: {
+            /** Format: decimal */
+            amount: string;
+            /** Format: decimal */
+            previous: string | null;
+        };
+        ResultTotals: {
+            /** @description Produits des services exploités */
+            income: components["schemas"]["ResultTotal"];
+            operated: components["schemas"]["ResultTotal"];
+            shared: components["schemas"]["ResultTotal"];
+            /** @description Résultat brut d'exploitation */
+            gross: components["schemas"]["ResultTotal"];
+            after: components["schemas"]["ResultTotal"];
+            /** @description Comptes hors exploitation */
+            below: components["schemas"]["ResultTotal"];
+            /** @description Services à classer */
+            unsorted: components["schemas"]["ResultTotal"];
+            net: components["schemas"]["ResultTotal"];
+        };
         /** @description Avoir attendu sur une facture, pour ce retour. */
         ReturnCredit: {
             /** Format: uuid */
@@ -22204,6 +22965,13 @@ export interface components {
             name: string;
             periods: components["schemas"]["Period"][];
         };
+        /**
+         * @description * `exploite` - Operated
+         *     * `non_reparti` - Shared
+         *     * `apres_rbe` - After
+         * @enum {string}
+         */
+        SectionEnum: "exploite" | "non_reparti" | "apres_rbe";
         SelectionInput: {
             /** @description Absente : toutes les anomalies */
             ids?: string[];
@@ -22349,6 +23117,14 @@ export interface components {
          * @enum {string}
          */
         ShapeEnum: "carree" | "ronde" | "longue";
+        ShareInput: {
+            /** Format: uuid */
+            establishment_id: string;
+            /** Format: uuid */
+            department_id?: string | null;
+            /** Format: decimal */
+            value?: string | null;
+        };
         Source: {
             /** Format: uuid */
             readonly id: string;
@@ -24603,6 +25379,9 @@ export interface components {
             valid_to: string | null;
             reason: string;
         };
+        UndoAnalyticInput: {
+            reason: string;
+        };
         User: {
             /** Format: uuid */
             id: string;
@@ -24911,6 +25690,249 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountImportRow"][];
+                };
+            };
+        };
+    };
+    accounting_allocation_keys_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllocationKey"][];
+                };
+            };
+        };
+    };
+    accounting_allocation_keys_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AllocationKeyInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AllocationKeyInput"];
+                "multipart/form-data": components["schemas"]["AllocationKeyInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllocationKey"][];
+                };
+            };
+        };
+    };
+    accounting_allocation_keys_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAllocationKeyEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAllocationKeyEdit"];
+                "multipart/form-data": components["schemas"]["PatchedAllocationKeyEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllocationKey"][];
+                };
+            };
+        };
+    };
+    accounting_allocations_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostAllocation"][];
+                };
+            };
+        };
+    };
+    accounting_allocations_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CostAllocationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CostAllocationInput"];
+                "multipart/form-data": components["schemas"]["CostAllocationInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostAllocation"][];
+                };
+            };
+        };
+    };
+    accounting_allocations_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCostAllocationEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCostAllocationEdit"];
+                "multipart/form-data": components["schemas"]["PatchedCostAllocationEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostAllocation"][];
+                };
+            };
+        };
+    };
+    accounting_analytic_entries_retrieve: {
+        parameters: {
+            query?: {
+                live?: boolean;
+                page?: number;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticEntryPage"];
+                };
+            };
+        };
+    };
+    accounting_analytic_entries_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReclassInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReclassInput"];
+                "multipart/form-data": components["schemas"]["ReclassInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticEntry"];
+                };
+            };
+        };
+    };
+    accounting_analytic_entries_undo_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UndoAnalyticInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["UndoAnalyticInput"];
+                "multipart/form-data": components["schemas"]["UndoAnalyticInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticEntry"];
                 };
             };
         };
@@ -26051,6 +27073,109 @@ export interface operations {
             };
         };
     };
+    accounting_export_templates_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportTemplates"];
+                };
+            };
+        };
+    };
+    accounting_export_templates_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportTemplateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExportTemplateInput"];
+                "multipart/form-data": components["schemas"]["ExportTemplateInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportTemplates"];
+                };
+            };
+        };
+    };
+    accounting_export_templates_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_export_templates_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedExportTemplateEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedExportTemplateEdit"];
+                "multipart/form-data": components["schemas"]["PatchedExportTemplateEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportTemplates"];
+                };
+            };
+        };
+    };
     accounting_exports_retrieve: {
         parameters: {
             query?: {
@@ -26078,6 +27203,65 @@ export interface operations {
                 content: {
                     "text/csv": string;
                 };
+            };
+        };
+    };
+    accounting_exports_files_retrieve: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportPage"];
+                };
+            };
+        };
+    };
+    accounting_exports_files_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExportInput"];
+                "multipart/form-data": components["schemas"]["ExportInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -26827,6 +28011,54 @@ export interface operations {
             };
         };
     };
+    accounting_periods_allocations_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllocationMonth"];
+                };
+            };
+        };
+    };
+    accounting_periods_allocations_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllocationMonth"];
+                };
+            };
+        };
+    };
     accounting_periods_checks_list: {
         parameters: {
             query?: never;
@@ -27378,6 +28610,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Chain"];
+                };
+            };
+        };
+    };
+    accounting_reports_hotel_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Aujourd'hui par défaut */
+                end?: string;
+                /** @description Un seul établissement ; sinon toute la société */
+                establishment?: string;
+                /** @description Le 1er janvier par défaut */
+                start?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HotelResult"];
                 };
             };
         };

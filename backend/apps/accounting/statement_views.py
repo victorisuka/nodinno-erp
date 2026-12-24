@@ -14,7 +14,7 @@ from apps.core.services import files
 from .entry_views import LegalAmount, unit
 from .models import BookSeal, Period, SealedBook, StatementTable
 from .report_views import EXPORT, VIEW, ReportFilters, ReportsView
-from .services import editions, ledgers, periods, seals, statement_tables, statements
+from .services import editions, exports, ledgers, periods, seals, statement_tables, statements
 from .views import (
     AccountingView,
     LedgerCheckSerializer,
@@ -116,7 +116,9 @@ class BookPdfView(ReportsView):
             places=Establishment.objects.get(pk=site).name if site else "",
             **asked,
         )
-        return pdf_response(content, f"{kind}-{asked['start']}-{asked['end']}.pdf")
+        start, end = asked["start"], asked["end"]
+        exports.keep(found, kind, exports.PDF, content, start=start, end=end, site=site)
+        return pdf_response(content, f"{kind}-{start}-{end}.pdf")
 
 
 # Table de correspondance.

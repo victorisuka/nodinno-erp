@@ -362,7 +362,7 @@ prix et quantité restante jamais négatifs.
 | `accounting_journal` | Journal : code, type et dossier figés, compte de trésorerie, validation automatique | → ledger, → account |
 | `accounting_fiscalyear` | Exercice : dates sans chevauchement (contrainte d'exclusion), premier mois tenu | → ledger |
 | `accounting_period` | Mois ou inventaire : état, fermeture et motifs, réouverture à deux personnes (contrainte) ; scellée une fois clôturée (déclencheur) | → fiscalyear, → core_user |
-| `accounting_department` | Service de la société, exigé en classes 6 et 7 | → ledger |
+| `accounting_department` | Service de la société, exigé en classes 6 et 7 ; place dans le résultat de l'hôtel | → ledger |
 | `accounting_thirdparty` | Tiers d'un compte collectif : code unique par compte ; fusionné, il désigne son successeur | → ledger, → account, → thirdparty |
 | `accounting_entry` | Écriture : numéro continu par journal et exercice, état, origine, empreinte ; immuable une fois validée, jamais dans une période non ouverte (déclencheurs) | → ledger, → journal, → fiscalyear, → period, → entry (source), → core_user |
 | `accounting_entryline` | Ligne : débit ou crédit, devise d'origine, pièce suivie ; équilibre au total et par établissement vérifié en fin de transaction (déclencheur différé) | → entry, → account, → thirdparty, → department, → core_establishment |
@@ -391,6 +391,13 @@ prix et quantité restante jamais négatifs.
 | `accounting_pointedentryline` | Ligne d'écriture pointée, une seule fois | → pointing, → entryline |
 | `accounting_taxreturn` | Déclaration de taxe : période, montants en JSON, solde ; une seule en préparation, figée une fois arrêtée (déclencheur) | → ledger, → entry, → core_user |
 | `accounting_taxreturnline` | Ligne retenue par une déclaration arrêtée, une seule fois ; figée (déclencheur) | → taxreturn, → entryline |
+| `accounting_allocationkey` | Clé de répartition : base (pourcentage, surface, effectif, chambres occupées, chiffre d'affaires) | → ledger |
+| `accounting_keyshare` | Part d'une clé : établissement, service (vide : le même), valeur | → key, → core_establishment, → department |
+| `accounting_allocation` | Charge à répartir : service de départ, débuts de comptes, clé | → ledger, → core_establishment, → department, → key |
+| `accounting_analyticentry` | Répartition ou reclassement d'un mois, avec les poids utilisés ; figé, seule l'annulation s'ajoute (déclencheur) | → ledger, → period, → allocation |
+| `accounting_analyticline` | Montant signé par compte, établissement et service ; total nul par compte (déclencheur différé) ; figée | → analyticentry, → account, → core_establishment, → department, → entryline |
+| `accounting_exporttemplate` | Modèle de colonnes pour un autre logiciel | → ledger |
+| `accounting_accountingexport` | Trace d'un fichier remis : période, empreinte, dernier numéro de chaque journal ; figée (déclencheur) | → ledger, → core_establishment |
 
 ## Migrations
 

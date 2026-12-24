@@ -140,6 +140,7 @@ def _books(kind):
     def build(tenant):
         from apps.accounting.models import (
             Account,
+            AnalyticEntry,
             BookSeal,
             Department,
             Journal,
@@ -148,10 +149,12 @@ def _books(kind):
             TaxReturn,
         )
         from apps.accounting.services import (
+            analytics,
             chart_import,
             documents,
             entries,
             expenses,
+            exports,
             journals,
             ledgers,
             matchings,
@@ -272,6 +275,29 @@ def _books(kind):
                     return [made.pk]
                 lines = made.lines.values_list("pk", flat=True)
                 made = treasury.point(ledger.pk, made.pk, line_ids=lines, entry_line_ids=[])
+                return [made.pk]
+            if kind in ("allocation_key", "allocation", "analytic", "export_template"):
+                share = {"establishment_id": place, "value": 100}
+                if kind == "export_template":
+                    return [exports.create_template(ledger.pk, **exports.starter()).pk]
+                if kind == "analytic":
+                    period = Period.objects.filter(year__ledger=ledger).first()
+                    made = AnalyticEntry.objects.create(
+                        ledger=ledger, period=period, kind="reclassement", day=day, reason="X"
+                    )
+                    return [made.pk]
+                key = analytics.create_key(
+                    ledger.pk, label="X", basis="pourcentage", shares=[share]
+                )
+                if kind == "allocation_key":
+                    return [key.pk]
+                made = analytics.create_allocation(
+                    ledger.pk,
+                    label="X",
+                    establishment_id=place,
+                    department_id=service,
+                    key_id=key.pk,
+                )
                 return [made.pk]
             if kind == "tax_return":
                 made = TaxReturn.objects.create(
@@ -1230,6 +1256,20 @@ CLIENT_ROUTES = {
     "accounting-bank-statement-close": (_books("statement"), {"post": {"version": 1}}),
     "accounting-bank-pointing-undo": (_books("pointing"), {"post": {"reason": "x"}}),
     "accounting-tax-return-list": (None, {"get": None, "post": {"ends_on": "2020-01-31"}}),
+    "accounting-hotel-result": (None, {"get": None}),
+    "accounting-allocation-key-list": (None, {"get": None, "post": None}),
+    "accounting-allocation-key": (_books("allocation_key"), {"patch": {"version": 1}}),
+    "accounting-allocation-list": (None, {"get": None, "post": None}),
+    "accounting-allocation": (_books("allocation"), {"patch": {"version": 1}}),
+    "accounting-allocation-month": (_books("period"), {"get": None, "post": None}),
+    "accounting-analytic-entry-list": (None, {"get": None, "post": None}),
+    "accounting-analytic-entry-undo": (_books("analytic"), {"post": {"reason": "x"}}),
+    "accounting-export-file-list": (None, {"get": None, "post": None}),
+    "accounting-export-template-list": (None, {"get": None, "post": None}),
+    "accounting-export-template": (
+        _books("export_template"),
+        {"patch": {"version": 1}, "delete": None},
+    ),
     "accounting-tax-return": (_books("tax_return"), {"get": None, "delete": None}),
     "accounting-tax-return-lines": (_books("tax_return"), {"get": None}),
     "accounting-tax-return-close": (_books("tax_return"), {"post": {"version": 1}}),

@@ -148,3 +148,24 @@ export const CONFIDENCE_TONES: Record<string, Tone> = { forte: 'good', moyenne: 
 export const TAX_BLOCKS = ['facturee', 'recuperable', 'autre'] as const
 /** Journaux qui ont un relevé ; une caisse se compte, elle ne se rapproche pas. */
 export const hasStatement = (account: { type: string }) => account.type !== 'caisse'
+
+// Analytique, résultat de l'hôtel et exports (lot C-L8).
+export type HotelResult = Schemas['HotelResult']
+export type ResultService = Schemas['ResultService']
+export type ResultLine = Schemas['ResultLine']
+export type AllocationKey = Schemas['AllocationKey']
+export type CostAllocation = Schemas['CostAllocation']
+export type AllocationMonth = Schemas['AllocationMonth']
+export type AnalyticEntry = Schemas['AnalyticEntry']
+export type AnalyticEntryPage = Schemas['AnalyticEntryPage']
+export type ExportPage = Schemas['ExportPage']
+export type ExportTemplate = Schemas['ExportTemplate']
+export type ExportTemplates = Schemas['ExportTemplates']
+export type ExportTemplateInput = Schemas['ExportTemplateInput']
+
+export const SECTIONS = ['exploite', 'non_reparti', 'apres_rbe'] as const
+export const KEY_BASES = ['pourcentage', 'surface', 'effectif', 'chambres_occupees', 'chiffre_affaires'] as const
+/** Une clé calculée prend ses poids dans l'activité du mois ; les autres se saisissent. */
+export const isComputed = (basis: string) => basis === 'chambres_occupees' || basis === 'chiffre_affaires'
+export const ALLOCATION_TONES: Record<string, Tone> = { a_jour: 'good', a_refaire: 'warning', a_faire: 'info' }
+export const EXPORT_KINDS = ['journal', 'grand-livre', 'balance', 'balance-auxiliaire', 'balance-agee-clients', 'balance-agee-fournisseurs', 'resultat-hotel', 'ecritures', 'dossier-revision'] as const

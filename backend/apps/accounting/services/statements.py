@@ -147,7 +147,7 @@ def balance_sheet(ledger, items, *, end, sites, inventory=True) -> tuple[list, l
     return _filled(items, ASSETS, cells), _filled(items, LIABILITIES, cells), missing
 
 
-def _year_before(day) -> datetime.date:
+def year_before(day) -> datetime.date:
     """Le même jour un an plus tôt ; une fin de mois reste une fin de mois."""
     last = monthrange(day.year, day.month)[1] == day.day
     limit = monthrange(day.year - 1, day.month)[1]
@@ -166,7 +166,7 @@ def compute(ledger, items, *, start, end, sites, whole, inventory=True) -> dict:
     income, missing = income_statement(
         ledger, items, start=start, end=end, sites=sites, inventory=inventory
     )
-    before = (_year_before(start), _year_before(end))
+    before = (year_before(start), year_before(end))
     known = FiscalYear.objects.filter(ledger=ledger)
     earlier = known.filter(kept_from__lte=before[0], ends_on__gte=before[1]).exists()
     _with_previous(

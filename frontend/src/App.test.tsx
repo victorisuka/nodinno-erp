@@ -3092,3 +3092,103 @@ test('chaque famille d’articles reçoit sa nature', async () => {
   await waitFor(() => expect(puts()).toHaveLength(1))
   expect(JSON.parse(String(puts()[0][1]?.body))).toEqual({ families: [{ name: 'Vins', nature: 'marchandises' }] })
 })
+
+const hotelResult = {
+  company: 'Hôtels SARL', places: [{ id: 'e1', name: 'Hôtel' }, { id: 'e2', name: 'Annexe' }], whole: false, currency: 'USD', start: '2026-03-01', end: '2026-03-10', drafts: 1,
+  services: [
+    { id: 'd1', code: 'HEB', label: 'Hébergement', section: 'exploite', result: '700.00', previous: null, lines: [
+      { code: 'produits', amount: '1000.00', previous: null, accounts: [{ account_id: 'a1', number: '706', label: 'Chambres', amount: '1000.00' }] },
+      { code: 'personnel', amount: '-300.00', previous: null, accounts: [] },
+    ] },
+    { id: 'd2', code: 'SPA', label: 'Spa', section: '', result: '20.00', previous: null, lines: [] },
+  ],
+  below: [{ code: 'dotations', amount: '-50.00', previous: null, accounts: [] }],
+  totals: Object.fromEntries(['income', 'operated', 'shared', 'gross', 'after', 'below', 'unsorted', 'net'].map((k) => [k, { amount: k === 'net' ? '670.00' : '700.00', previous: null }])),
+  bridge: { books: '520.00', moves: [{ entry_id: 'n1', label: 'Siège', kind: 'repartition', day: '2026-03-10', amount: '150.00' }], net: '670.00' },
+  hotels: [{ establishment: 'Hôtel', currency: 'USD', days: 8, missing_days: 1, available: 80, occupied: 40, occupancy: '0.500', adr: '25.00', revpar: '12.50' }],
+  indicators: { income_per_available: '12.50', gross_per_available: null, cost_per_occupied: null, staff_share: '0.3125', food_cost: null, drink_cost: null },
+}
+
+test('le résultat de l’hôtel se lit par service, sans droit sur le dossier comptable', async () => {
+  pointOfSale('/resultat-hotel', ['management_report.view'], { 'GET /api/v1/accounting/reports/hotel?establishment=e1 @e1': [200, hotelResult] })
+  expect(await screen.findByText('31,3 %')).toBeTruthy()
+  expect(screen.queryByText('Coût matière restauration')).toBeNull() // Donnée absente : rien d'inventé.
+  expect(screen.getByText('1 journée à clôturer')).toBeTruthy()
+  expect(screen.getByText(/40 chambres occupées sur 80 disponibles \(50 %\)/)).toBeTruthy()
+  expect(screen.getByText('Services à classer')).toBeTruthy()
+  expect(screen.queryByRole('option', { name: 'Toute la société' })).toBeNull()
+  fireEvent.click(screen.getAllByRole('button', { name: 'Produits' })[0])
+  expect(screen.getByText(/Chambres$/)).toBeTruthy()
+  expect(screen.queryByRole('link', { name: '706' })).toBeNull()
+  expect(screen.getByText(/Siège/)).toBeTruthy()
+})
+
+const splitKey = { id: 'k1', label: 'Moitié', basis: 'pourcentage', status: 'actif', version: 1, shares: [{ establishment_id: 'e1', establishment: 'Hôtel', department_id: null, department: '', value: '100.0000' }] }
+const splitRow = { id: 'r1', label: 'Siège', establishment_id: 'e1', establishment: 'Hôtel', department_id: 'd1', department: 'Administration', accounts: [], key_id: 'k1', key: 'Moitié', status: 'actif', version: 1 }
+const splitMonth = { currency: 'USD', period_id: 'p2', name: '02/2026', open: true, rows: [{ id: 'r1', label: 'Siège', entry_id: null, planned: '40.00', written: '0.00', problem: '', state: 'a_faire' }] }
+const analyticReplies = {
+  ...writing,
+  'GET /api/v1/accounting/allocation-keys @e1': [200, [splitKey]], 'GET /api/v1/accounting/allocations @e1': [200, [splitRow]],
+  'GET /api/v1/accounting/fiscal-years @e1': [200, [{ id: 'y1', periods: [{ id: 'p2', kind: 'mois', status: 'ouverte', starts_on: '2026-02-01', ends_on: '2026-02-28' }, { id: 'p3', kind: 'mois', status: 'ouverte', starts_on: '2026-03-01', ends_on: '2026-03-31' }] }]],
+  'GET /api/v1/accounting/periods/p2/allocations @e1': [200, splitMonth],
+  'GET /api/v1/accounting/analytic-entries?page=1 @e1': [200, { count: 0, next: null, previous: null, results: [] }],
+} satisfies Record<string, Reply>
+
+test('les répartitions du mois écoulé se passent d’un clic', async () => {
+  const replies = pointOfSale('/analytique', ['analytic_entry.manage'], { ...analyticReplies, 'POST /api/v1/accounting/periods/p2/allocations @e1': [200, {}] })
+  const button = await screen.findByRole('button', { name: 'Passer les répartitions de 02/2026' })
+  expect(screen.getByText('À passer')).toBeTruthy()
+  replies['GET /api/v1/accounting/periods/p2/allocations @e1'] = [200, { ...splitMonth, rows: [{ ...splitMonth.rows[0], written: '40.00', state: 'a_jour' }] }]
+  fireEvent.click(button)
+  expect(await screen.findByText('À jour')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /Passer les répartitions/ })).toBeNull()
+})
+
+test('une clé calculée ne demande aucune valeur', async () => {
+  pointOfSale('/analytique', ['analytic_entry.manage'], { ...analyticReplies, 'POST /api/v1/accounting/allocation-keys @e1': [201, []] })
+  fireEvent.click(await screen.findByRole('button', { name: 'Ajouter une clé' }))
+  fill('Nom de la clé', 'Chambres')
+  expect(screen.getByLabelText('Pourcentage')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Base'), { target: { value: 'chambres_occupees' } })
+  expect(screen.queryByLabelText('Pourcentage')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  await waitFor(() => expect(sentTo('/allocation-keys').some(([, init]) => init?.method === 'POST')).toBe(true))
+  const [, init] = sentTo('/allocation-keys').find(([, i]) => i?.method === 'POST')!
+  expect(JSON.parse(String(init?.body))).toEqual({ label: 'Chambres', basis: 'chambres_occupees', shares: [{ establishment_id: 'e1', department_id: null, value: null }] })
+})
+
+test('une charge validée change de service avec un motif', async () => {
+  const line = { ...bookEntry.lines[0], id: 'l1' }
+  pointOfSale('/ecritures/w1', ['journal_entry.view', 'analytic_entry.manage'], {
+    ...writing, 'GET /api/v1/accounting/entries/w1 @e1': [200, { ...bookEntry, status: 'validee', lines: [line, { ...bookEntry.lines[1], id: 'l2' }] }],
+    'POST /api/v1/accounting/analytic-entries @e1': [201, {}],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Changer le service du compte 6054' }))
+  await screen.findByRole('option', { name: 'Administration' })
+  fireEvent.change(screen.getByLabelText('Nouveau service'), { target: { value: 'd1' } })
+  fill('Montant (vide : tout ce qui reste)', '30,50')
+  fill('Motif', 'Lingerie')
+  fireEvent.click(screen.getByRole('button', { name: 'Changer de service' }))
+  expect(await screen.findByText(/Le service est changé/)).toBeTruthy()
+  expect(JSON.parse(String(sentTo('/analytic-entries')[0][1]?.body))).toEqual({ line_id: 'l1', establishment_id: 'e1', department_id: 'd1', reason: 'Lingerie', amount: '30.5' })
+})
+
+const exportTemplate = { name: '18 colonnes', columns: [{ title: 'JournalCode', field: 'journal_code' }, { title: 'Debit', field: 'debit' }], delimiter: 'tabulation', decimal_comma: true, date_format: 'AAAAMMJJ', with_titles: true }
+const exportReplies = {
+  ...writing,
+  'GET /api/v1/accounting/export-templates @e1': [200, { fields_known: ['journal_code', 'debit'], starter: exportTemplate, rows: [] }],
+  'GET /api/v1/accounting/exports/files?page=1 @e1': [200, { count: 1, next: null, previous: null, results: [{ id: 'x1', kind: 'journal', format: 'csv', template: '', starts_on: '2026-01-01', ends_on: '2026-02-28', establishment: '', sha256: 'abc', size: 1200, note: '', created_at: '2026-03-01T08:00:00Z', created_by: 'Ada', later: 2 }] }],
+} satisfies Record<string, Reply>
+
+test('les exports disent ce qui a changé depuis, et demandent un modèle pour un autre logiciel', async () => {
+  pointOfSale('/exports-comptables', ['accounting_report.export'], { ...exportReplies, 'POST /api/v1/accounting/export-templates @e1': [201, {}] })
+  expect(await screen.findByText('2 écritures ajoutées depuis')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Contenu'), { target: { value: 'ecritures' } })
+  expect((screen.getByRole('button', { name: 'Télécharger' }) as HTMLButtonElement).disabled).toBe(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter un modèle' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Descendre la colonne 1' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  await waitFor(() => expect(sentTo('/export-templates').some(([, init]) => init?.method === 'POST')).toBe(true))
+  const [, init] = sentTo('/export-templates').find(([, i]) => i?.method === 'POST')!
+  expect(JSON.parse(String(init?.body)).columns.map((c: { field: string }) => c.field)).toEqual(['debit', 'journal_code'])
+})

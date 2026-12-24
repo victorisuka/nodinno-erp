@@ -4,14 +4,12 @@ Un état légal ne lit que les écritures validées ; le brouillard se montre à
 bilan cumulent les exercices précédents ; charges et produits repartent de zéro chaque année.
 """
 
-import hashlib
 from decimal import Decimal
 
 from django.db.models import Count, DecimalField, Exists, F, OuterRef, Q, Sum, Value, Window
 from django.db.models.functions import Coalesce
 
 from apps.core.errors_identity import Refused
-from apps.core.services import audit, csv_files
 
 from ..models import Account, Entry, EntryLine, FiscalYear, Journal, Period
 from . import chain, ledgers
@@ -247,7 +245,7 @@ def _day(value) -> str:
     return f"{value:%d/%m/%Y}" if value else ""
 
 
-def _checked(rows):
+def checked(rows):
     if rows.count() > MAX_EXPORT:
         raise Refused(
             f"Plus de {MAX_EXPORT} lignes : choisissez une période plus courte.",
@@ -261,7 +259,7 @@ def _party(line) -> tuple[str, str]:
 
 
 def journal_rows(ledger, start, end, sites, unit, before_inventory=None):
-    rows = _checked(
+    rows = checked(
         lines(ledger, sites, before_inventory)
         .filter(BOOKED, entry__entry_date__range=(start, end))
         .select_related(
@@ -286,7 +284,7 @@ def ledger_rows(ledger, start, end, sites, unit, before_inventory=None):
     """Les à-nouveaux du premier jour sont le solde d'ouverture : ils n'y reviennent pas."""
     found = balance(ledger, start=start, end=end, sites=sites, before_inventory=before_inventory)
     opening = {row["account_id"]: row for row in found["rows"]}
-    rows = _checked(
+    rows = checked(
         lines(ledger, sites, before_inventory)
         .filter(BOOKED & _during(start, end))
         .select_related(
@@ -340,32 +338,16 @@ def _aging_rows(ledger, side, on, sites, unit):
         yield (row["number"], row["code"], row["name"], *amounts)
 
 
-def export(ledger, kind, *, start, end, sites, decimals) -> tuple[bytes, str]:
-    """Fichier CSV et son empreinte ; écritures validées seulement. Chaque export est tracé."""
+def rows_of(ledger, kind, *, start, end, sites, unit):
+    """Les lignes d'un export, sous les titres de `HEAD` ; écritures validées seulement."""
     year_of(ledger, start, end)
-    unit = Decimal(1).scaleb(-decimals)
     if kind == "journal":
-        rows = journal_rows(ledger, start, end, sites, unit)
-    elif kind == "grand-livre":
-        rows = ledger_rows(ledger, start, end, sites, unit)
-    elif kind.startswith("balance-agee-"):  # À la date de fin.
-        rows = _aging_rows(ledger, kind.removeprefix("balance-agee-"), end, sites, unit)
-    else:
-        rows = balance_rows(ledger, start, end, sites, unit, kind == "balance-auxiliaire")
-    content = csv_files.build(HEAD[kind], rows)
-    fingerprint = hashlib.sha256(content).hexdigest()
-    audit.record(
-        "accounting_report.export",
-        ledger,
-        after={
-            "kind": kind,
-            "start": start.isoformat(),
-            "end": end.isoformat(),
-            "establishments": sorted(str(site) for site in sites),
-            "sha256": fingerprint,
-        },
-    )
-    return content, fingerprint
+        return journal_rows(ledger, start, end, sites, unit)
+    if kind == "grand-livre":
+        return ledger_rows(ledger, start, end, sites, unit)
+    if kind.startswith("balance-agee-"):  # À la date de fin.
+        return _aging_rows(ledger, kind.removeprefix("balance-agee-"), end, sites, unit)
+    return balance_rows(ledger, start, end, sites, unit, kind == "balance-auxiliaire")
 
 
 # Brouillard.

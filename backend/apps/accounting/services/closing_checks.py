@@ -8,14 +8,14 @@ from apps.pms.services import folios, rooms
 from apps.socle.services import cash, money
 
 from ..models import EntryLine, RuleLine, RuleVersion, SourceDocument
-from . import common, documents, ledgers, treasury
+from . import analytics, common, documents, ledgers, treasury
 
 ZERO = Decimal(0)
 
 
 def found(ledger, until) -> list[dict]:
-    """Points relevés jusqu'à ce jour ; tous bloquent, sauf l'écart de stock et un compte
-    de banque non rapproché, à justifier."""
+    """Points relevés jusqu'à ce jour ; tous bloquent, sauf l'écart de stock, un compte
+    de banque non rapproché et une charge non répartie, à justifier."""
     places = ledgers.covered(ledger.legal_entity_id)
     situation = modules.situation()
     hotels = [p for p in places if situation.state(p.pk, "pms") == modules.State.ACTIVE]
@@ -50,6 +50,8 @@ def found(ledger, until) -> list[dict]:
         rows.append(
             {"code": "BANQUE_NON_RAPPROCHEE", "blocking": False, "detail": ", ".join(apart)}
         )
+    if late := analytics.pending(ledger, until):
+        rows.append({"code": "REPARTITION_A_FAIRE", "blocking": False, "detail": ", ".join(late)})
     return rows
 
 

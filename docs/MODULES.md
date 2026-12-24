@@ -302,10 +302,10 @@ Approbations : `core/services/approvals.py` (`submit`, `decide`, `cancel`, `for_
 `approval.changed`, tâche `remind_approvals` (toutes les 15 minutes), écrans `/a-approuver` et `/circuits-approbation`.
 Écrans : `/suivi-achats`, `/rapports-achats`, `/historique-prix`, `/demandes-achat`, `/demandes-achat/:id`, `/demandes-a-commander`, `/commandes-achat`, `/commandes-achat/:id`, `/receptions`, `/receptions/:id`, `/factures-fournisseurs`, `/factures-fournisseurs/:id`, `/retours-fournisseurs`, `/retours-fournisseurs/:id`, `/retours-fournisseurs/avoirs/:id`, `/fournisseurs`, `/fournisseurs/:id`, `/prix-fournisseurs`, `/reglages-achats`.
 
-## Comptabilité (`apps/accounting`) — C-L1 à C-L7 livrés
+## Comptabilité (`apps/accounting`) — C-L1 à C-L8 livrés
 
 Module `accounting`, sans dépendance obligatoire. Un dossier par entité juridique, désigné par l'établissement actif.
-Routes sous `/api/v1/accounting/` (décisions 0070 à 0076).
+Routes sous `/api/v1/accounting/` (décisions 0070 à 0077).
 
 | Lot | Contenu | État |
 |---|---|---|
@@ -316,23 +316,24 @@ Routes sous `/api/v1/accounting/` (décisions 0070 à 0076).
 | C-L5 | Schémas des achats et du stock, nature des familles d'articles, factures de frais, règlements des fournisseurs, écart de stock à la clôture | Livré |
 | C-L6 | Bilan, compte de résultat, table de correspondance, livres en PDF, clôture informatique à deux, rappel de la date limite | Livré |
 | C-L7 | Relevés de banque et de monnaie électronique, pointage, versements de cartes, état de rapprochement, détail et déclarations de taxe | Livré |
-| C-L8 à C-L10 | La suite (spécifications, 19.4) | À venir |
+| C-L8 | Clés, répartitions et reclassements, résultat de l'hôtel par service, exports Excel et par modèle de colonnes, dossier de révision | Livré |
+| C-L9 et C-L10 | La suite (spécifications, 19.4) | À venir |
 
 Services : `ledgers` (`open_ledger`, `checks`, `activate`), `accounts` (`create`, `update`, `set_status`, `check_postable`),
 `chart_import`, `journals`, `periods` (`set_first_year`, `add_next_year`, `open_due`, `checks`, `close`,
 `request_reopening`, `confirm_reopening`), `entries` (`create`, `update`, `remove`, `attach`, `submit`, `send_back`,
 `validate`, `validate_many`, `correct`, `reverse_due`, `verify_chains`), `chain` (empreintes), `third_parties`,
-`departments`, `reports` (`balance`, `ledger_lines`, `export`, `visible`), `integration` (traduit les événements), `kinds` (cas et règles proposées),
+`departments`, `reports` (`balance`, `ledger_lines`, `rows_of`, `visible`), `integration` (traduit les événements), `kinds` (cas et règles proposées),
 `rules` (`propose`, `create`, `save`, `test`, `publish`), `posting` (calcule l'écriture), `documents` (`receive`, `replay`, `discard`,
 `group_due`, `catch_up`, `control`), `closing_checks`, `matchings` (`match`, `run`, `undo`, `proposals`, `waiting`, `aging`),
 `opening` (`run`, `situation`), `families` (natures), `expenses` (`create`, `submit`, `approve`, `refuse`, `cancel`),
 `payments` (`payables`, `create`, `submit`, `execute`, `take_file`, `confirm`, `reverse`),
 `statement_tables` (`propose`, `load`, `publish`, `uncovered`), `statements` (`compute`, `show`), `editions` (PDF), `seals` (`checks`, `request`, `confirm`, `cancel`, `deadline`, `remind`, `broken`),
-`bank_files` (lit un CSV), `treasury` (`overview`, `import_statement`, `point`, `proposals`, `undo`, `state`, `close`, `watch`), `bank_entries` (`create`, `settle`), `tax_returns` (`prepare`, `figures`, `close`). Socle : `taxes.issued`, `cash.tills`. Achats : `booked` et `settlement`. CORE : `services/books.py` garde la date de fermeture, lue par le Socle.
+`bank_files` (lit un CSV), `treasury` (`overview`, `import_statement`, `point`, `proposals`, `undo`, `state`, `close`, `watch`), `bank_entries` (`create`, `settle`), `tax_returns` (`prepare`, `figures`, `close`), `analytics` (`run`, `situation`, `reclassify`, `undo`, `before_correction`), `hotel_results` (`show`), `exports` (`run`, `keep`, `later`). Socle : `taxes.issued`, `cash.tills`. Achats : `booked` et `settlement`. CORE : `services/books.py` garde la date de fermeture, lue par le Socle.
 Permissions : `ledger.manage`, `account.view/create/edit/archive`, `journal.manage`, `period.view/close/reopen/seal`,
 `journal_entry.view/create/edit/validate/correct`, `third_party.view/manage/match/unmatch`, `accounting_report.view/export`,
 `posting_rule.view/edit/publish`, `source_document.replay/discard`, `expense_invoice.view/create/approve`,
-`payment_order.view/create/approve/execute`, `bank_statement.manage`, `tax_return.manage`. Approbation : type `payment_order`. Numérotation : `payment_order`.
+`payment_order.view/create/approve/execute`, `bank_statement.manage`, `tax_return.manage`, `analytic_entry.manage`, `management_report.view`. Approbation : type `payment_order`. Numérotation : `payment_order`.
 Paramètres : `accounting.self_validation_limit`, `accounting.attachment_threshold`, `accounting.draft_alert_days`,
 `accounting.settlement_tolerance`, `accounting.expense_approval_threshold`, `accounting.bank_auto_match`.
 Événements : `accounting.period_closed`, `accounting.period_reopened`, `accounting.entry_validated`, `accounting.document_rejected`, `accounting.supplier_invoice_paid`, `accounting.supplier_payment_reversed`. En direct : `accounting.changed`.
@@ -342,7 +343,7 @@ Notifications : `accounting_period.reopening`, `journal_entry.to_validate`, `jou
 Reçoit : factures, avoirs, paiements, affectations, remboursements, mouvements et sessions de caisse, charges de folio, commissions,
 réceptions, retours, factures et avoirs fournisseurs, mouvements de stock (version 2).
 Écrans : `/factures-frais`, `/factures-frais/:id`, `/reglements`, `/reglements/:id`, `/pieces-comptables`, `/regles-imputation`, `/ecritures`, `/balance`, `/grand-livre/:id`, `/balance-agee`, `/lettrage`, `/tiers`, `/services-comptables`, `/comptabilite`,
-`/plan-comptable`, `/journaux-comptables`, `/exercices`, `/rapprochement-bancaire`, `/rapprochement-bancaire/:id`, `/declarations-taxe`, `/declarations-taxe/:id`.
+`/plan-comptable`, `/journaux-comptables`, `/exercices`, `/rapprochement-bancaire`, `/rapprochement-bancaire/:id`, `/declarations-taxe`, `/declarations-taxe/:id`, `/resultat-hotel`, `/analytique`, `/exports-comptables`.
 
 ## Modules métier déclarés (pas encore développés)
 

@@ -162,6 +162,7 @@ class EntryCorrectInput(EntryReasonInput):
 
 
 class EntryLineSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
     account_id = serializers.UUIDField()
     account_number = serializers.CharField(source="account.number")
     account_label = serializers.CharField(source="account.label")

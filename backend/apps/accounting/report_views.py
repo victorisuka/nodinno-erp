@@ -1,6 +1,5 @@
-"""États comptables : balance, grand livre, contrôle des empreintes et exports (section 13)."""
+"""États comptables : balance, grand livre, contrôle des empreintes (section 13)."""
 
-from django.http import HttpResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
@@ -200,27 +199,3 @@ class ChainView(AccountingView):
         rows = Entry.objects.filter(ledger=found, status__in=Entry.BOOKED)
         broken = [chain.name(entry) for entry in chain.broken(rows)]
         return Response(ChainSerializer({"checked": rows.count(), "broken": broken}).data)
-
-
-@headers
-class ExportView(ReportsView):
-    required = {"GET": EXPORT}
-
-    @extend_schema(
-        parameters=[ReportFilters, OpenApiParameter("kind", str, enum=reports.KINDS)],
-        responses={(200, "text/csv"): OpenApiTypes.BINARY},
-    )
-    def get(self, request):
-        kind = serializers.ChoiceField(reports.KINDS).run_validation(
-            request.query_params.get("kind", "journal")
-        )
-        found, asked = self.scope(request.query_params)
-        if found is None:
-            return Response(status=204)
-        decimals = -unit(found.currency).as_tuple().exponent
-        content, fingerprint = reports.export(found, kind, decimals=decimals, **asked)
-        response = HttpResponse(content, content_type="text/csv; charset=utf-8")
-        name = f"{kind}-{asked['start']}-{asked['end']}.csv"
-        response["Content-Disposition"] = f'attachment; filename="{name}"'
-        response["X-Content-SHA256"] = fingerprint
-        return response

@@ -7,7 +7,6 @@ from django.utils import timezone
 
 from apps.core.context import current
 from apps.core.models import Organisation
-from apps.core.services import audit
 
 from .. import pdf
 from ..models import SealedBook
@@ -71,13 +70,13 @@ def render(ledger, kind, *, start, end, sites, unit, moment, final=False, places
 
 
 def export(ledger, kind, *, start, end, sites, unit, whole, places="") -> bytes:
-    """Édition à la demande : provisoire, et tracée comme tout export."""
+    """Édition à la demande, provisoire ; `exports.keep` la trace."""
     reports.year_of(ledger, start, end)
     options = {"start": start, "end": end, "sites": sites}
     found = None
     if kind == Kind.STATEMENTS:
         found = rounded(statements.show(ledger, whole=whole, **options), unit)
-    content = render(
+    return render(
         ledger,
         Kind(kind),
         unit=unit,
@@ -86,17 +85,6 @@ def export(ledger, kind, *, start, end, sites, unit, whole, places="") -> bytes:
         found=found,
         **options,
     )
-    audit.record(
-        "accounting_report.export",
-        ledger,
-        after={
-            "kind": f"{kind}-pdf",
-            "start": start.isoformat(),
-            "end": end.isoformat(),
-            "establishments": sorted(str(site) for site in sites),
-        },
-    )
-    return content
 
 
 def rounded(found, unit) -> dict:

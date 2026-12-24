@@ -92,6 +92,9 @@ MANIFEST = Manifest(
         # Lot C-L7.
         *declare(ACCOUNTING, ESTABLISHMENT, "bank_statement", "manage"),
         *declare(ACCOUNTING, ESTABLISHMENT, "tax_return", "manage", ("manage",)),
+        # Lot C-L8.
+        *declare(ACCOUNTING, ESTABLISHMENT, "analytic_entry", "manage"),
+        *declare(ACCOUNTING, ESTABLISHMENT, "management_report", "view"),
     ),
     settings=(
         # Montants en monnaie légale. Zéro : toute saisie manuelle est concernée.
@@ -183,9 +186,12 @@ MANIFEST = Manifest(
         Menu("menu.accounting.payments", "/reglements", "payment_order.view", 3),
         Menu("menu.accounting.bank", "/rapprochement-bancaire", "bank_statement.manage", 4),
         Menu("menu.accounting.entries", "/ecritures", "journal_entry.view", 4),
+        Menu("menu.accounting.hotel", "/resultat-hotel", "management_report.view", 5),
         Menu("menu.accounting.balance", "/balance", "accounting_report.view", 6),
         Menu("menu.accounting.statements", "/etats-financiers", "accounting_report.view", 7),
         Menu("menu.accounting.taxes", "/declarations-taxe", "tax_return.manage", 7),
+        Menu("menu.accounting.analytics", "/analytique", "analytic_entry.manage", 7),
+        Menu("menu.accounting.exports", "/exports-comptables", "accounting_report.export", 8),
         Menu("menu.accounting.aging", "/balance-agee", "third_party.view", 7),
         Menu("menu.accounting.matching", "/lettrage", "third_party.match", 8),
         Menu("menu.accounting.parties", "/tiers", "third_party.view", 9),

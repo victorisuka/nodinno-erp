@@ -379,16 +379,18 @@ class JournalView(AccountingView):
 class AccountingDepartmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Department
-        fields = ["id", "code", "label", "status", "version"]
+        fields = ["id", "code", "label", "section", "status", "version"]
 
 
 class AccountingDepartmentInput(serializers.Serializer):
     code = serializers.RegexField(r"^[A-Za-z0-9]{1,10}$")
     label = serializers.CharField(max_length=100)
+    section = serializers.ChoiceField(choices=Department.Section.choices)
 
 
 class AccountingDepartmentEdit(VersionInput):
     label = serializers.CharField(max_length=100, required=False)
+    section = serializers.ChoiceField(choices=Department.Section.choices, required=False)
     status = serializers.ChoiceField(choices=Department.Status.choices, required=False)
 
 

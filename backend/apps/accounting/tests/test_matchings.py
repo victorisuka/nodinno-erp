@@ -23,6 +23,7 @@ from apps.accounting.services import (
     chain,
     documents,
     entries,
+    exports,
     matchings,
     periods,
     reports,
@@ -491,13 +492,14 @@ def test_aging_sorts_what_is_due_by_delay(books, alpha, client_x):
     assert [row[key] for key in columns] == [3, 4, 24, 96, 128, -5, 250]
     assert row["total"] == sum(line.debit - line.credit for line in client_x.lines.all())
     assert matchings.aging(books, "fournisseurs", on=today, sites=sites)["rows"] == []
-    content, _ = reports.export(
+    content, *_ = exports.run(
         books,
         "balance-agee-clients",
+        "csv",
         start=today.replace(month=1, day=1),
         end=today,
         sites=sites,
-        decimals=2,
+        unit=D("0.01"),
     )
     assert "411;X;Société X;3,00;4,00;24,00;96,00;128,00;-5,00;250,00" in content.decode("utf-8")
 

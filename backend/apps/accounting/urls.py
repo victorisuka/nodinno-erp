@@ -1,9 +1,11 @@
 from django.urls import path
 
 from . import (
+    analytic_views,
     bank_views,
     document_views,
     entry_views,
+    export_views,
     matching_views,
     payable_views,
     report_views,
@@ -392,5 +394,54 @@ urlpatterns = [
         statement_views.SealedBookView.as_view(),
         name="accounting-seal-book",
     ),
-    path("exports", report_views.ExportView.as_view(), name="accounting-export"),
+    path("reports/hotel", analytic_views.HotelResultView.as_view(), name="accounting-hotel-result"),
+    path(
+        "allocation-keys",
+        analytic_views.AllocationKeyListView.as_view(),
+        name="accounting-allocation-key-list",
+    ),
+    path(
+        "allocation-keys/<uuid:pk>",
+        analytic_views.AllocationKeyView.as_view(),
+        name="accounting-allocation-key",
+    ),
+    path(
+        "allocations",
+        analytic_views.AllocationListView.as_view(),
+        name="accounting-allocation-list",
+    ),
+    path(
+        "allocations/<uuid:pk>",
+        analytic_views.AllocationView.as_view(),
+        name="accounting-allocation",
+    ),
+    path(
+        "periods/<uuid:pk>/allocations",
+        analytic_views.AllocationMonthView.as_view(),
+        name="accounting-allocation-month",
+    ),
+    path(
+        "analytic-entries",
+        analytic_views.AnalyticEntryListView.as_view(),
+        name="accounting-analytic-entry-list",
+    ),
+    path(
+        "analytic-entries/<uuid:pk>/undo",
+        analytic_views.AnalyticEntryUndoView.as_view(),
+        name="accounting-analytic-entry-undo",
+    ),
+    path(
+        "exports/files", export_views.ExportFilesView.as_view(), name="accounting-export-file-list"
+    ),
+    path(
+        "export-templates",
+        export_views.ExportTemplateListView.as_view(),
+        name="accounting-export-template-list",
+    ),
+    path(
+        "export-templates/<uuid:pk>",
+        export_views.ExportTemplateView.as_view(),
+        name="accounting-export-template",
+    ),
+    path("exports", export_views.ExportView.as_view(), name="accounting-export"),
 ]

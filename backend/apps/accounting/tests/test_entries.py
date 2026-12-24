@@ -2,6 +2,7 @@
 
 import csv
 import datetime
+import hashlib
 import io
 from decimal import Decimal
 
@@ -26,6 +27,7 @@ from apps.accounting.services import (
     chain,
     departments,
     entries,
+    exports,
     journals,
     ledgers,
     periods,
@@ -535,22 +537,23 @@ def test_exports_are_legal_traced_and_safe(books, alpha):
     book(books, alpha, label="=SOMME(A1)")
     write(books, alpha)
     scope = {"start": D(2026, 1, 1), "end": D(2026, 12, 31), "sites": {alpha.establishment.pk}}
-    made = {kind: reports.export(books, kind, decimals=2, **scope) for kind in reports.KINDS}
-    journal = read(made["journal"][0])
+    unit = Decimal("0.01")
+    made = {k: exports.run(books, k, "csv", unit=unit, **scope)[0] for k in reports.KINDS}
+    journal = read(made["journal"])
     assert len(journal) == 3 and journal[1][1] == "OD-2026-000001"
     assert journal[1][11:13] == ["'=SOMME(A1)", "100,00"]
-    whole = read(made["grand-livre"][0])
+    whole = read(made["grand-livre"])
     assert whole[1][-1] == "0,00" and whole[2][-1] == "-100,00"
-    assert read(made["balance"][0])[1][:4] == [
+    assert read(made["balance"])[1][:4] == [
         "401",
         "Fournisseurs, dettes en compte",
         "0,00",
         "0,00",
     ]
-    assert read(made["balance-auxiliaire"][0])[1][1] == "F1"
+    assert read(made["balance-auxiliaire"])[1][1] == "F1"
     trace = AuditLog.objects.filter(action="accounting_report.export")
     assert trace.count() == len(reports.KINDS)
-    assert made["journal"][1] in {row.after["sha256"] for row in trace}
+    assert hashlib.sha256(made["journal"]).hexdigest() in {r.after["sha256"] for r in trace}
 
 
 # API et droits.

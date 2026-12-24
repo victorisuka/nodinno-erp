@@ -1,6 +1,6 @@
 """Tables de la comptabilité (spécifications, section 17) : dossier, plan, journaux, exercices,
 services, tiers, écritures, règles, pièces reçues des modules, frais, règlements, postes des
-états, clôtures, relevés de banque et déclarations de taxe."""
+états, clôtures, relevés de banque, déclarations de taxe, analytique et exports."""
 
 from django.db import models
 from django.db.models import F, Q
@@ -280,9 +280,18 @@ class Department(TenantModel):
         ACTIVE = "actif"
         ARCHIVED = "archive"
 
+    class Section(models.TextChoices):
+        """Place du service dans le résultat de l'hôtel (11.2)."""
+
+        OPERATED = "exploite"  # Ses produits, moins ses coûts directs.
+        SHARED = "non_reparti"  # Charges communes, avant le résultat brut d'exploitation.
+        AFTER = "apres_rbe"  # Honoraires de gestion, loyers, assurances, impôts fonciers.
+
     ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="departments")
     code = models.CharField(max_length=10)
     label = models.CharField(max_length=100)
+    # Vide : pas encore classé ; le résultat de l'hôtel le montre à part.
+    section = models.CharField(max_length=20, choices=Section, blank=True)
     status = models.CharField(max_length=20, choices=Status, default=Status.ACTIVE)
     version = models.PositiveIntegerField(default=1)
 
@@ -1497,3 +1506,233 @@ class TaxReturnLine(TenantModel):
 
     def __str__(self):
         return str(self.line_id)
+
+
+class AllocationKey(TenantModel):
+    """Clé de répartition d'une charge commune (11.1). Ses parts se lisent dans `shares`."""
+
+    class Basis(models.TextChoices):
+        PERCENT = "pourcentage"
+        ROOMS = "chambres_occupees"  # Lues dans les journées clôturées de l'hôtel.
+        REVENUE = "chiffre_affaires"  # Lu dans les écritures validées du mois.
+        AREA = "surface"
+        STAFF = "effectif"
+
+    class Status(models.TextChoices):
+        ACTIVE = "actif"
+        ARCHIVED = "archive"
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="allocation_keys")
+    label = models.CharField(max_length=100)
+    basis = models.CharField(max_length=20, choices=Basis)
+    status = models.CharField(max_length=20, choices=Status, default=Status.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("allocation_key"),
+            models.UniqueConstraint(
+                fields=["organisation", "ledger", "label"], name="accounting_allocation_key_label"
+            ),
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class KeyShare(TenantModel):
+    key = models.ForeignKey(AllocationKey, on_delete=models.CASCADE, related_name="shares")
+    position = models.PositiveSmallIntegerField()
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    # Vide : la charge garde son service.
+    department = models.ForeignKey(
+        Department, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Pourcentage, surface ou effectif ; vide quand le poids se calcule chaque mois.
+    value = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True)
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            org_id("key_share"),
+            models.UniqueConstraint(
+                fields=["organisation", "key", "establishment", "department"],
+                name="accounting_key_share_once",
+                nulls_distinct=False,
+            ),
+            models.CheckConstraint(
+                condition=Q(value__isnull=True) | Q(value__gt=0), name="accounting_key_share_value"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.key_id} {self.position}"
+
+
+class Allocation(TenantModel):
+    """Charge commune à répartir chaque mois : d'où elle vient, et selon quelle clé."""
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="allocations")
+    label = models.CharField(max_length=100)
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    department = models.ForeignKey(Department, on_delete=models.PROTECT, related_name="+")
+    # Débuts de numéro ; vide : toutes les charges de ce service.
+    accounts = models.JSONField(default=list, blank=True)
+    key = models.ForeignKey(AllocationKey, on_delete=models.PROTECT, related_name="allocations")
+    status = models.CharField(
+        max_length=20, choices=AllocationKey.Status, default=AllocationKey.Status.ACTIVE
+    )
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("allocation"),
+            models.UniqueConstraint(
+                fields=["organisation", "ledger", "label"], name="accounting_allocation_label"
+            ),
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class AnalyticEntry(TenantModel):
+    """Écriture analytique : change le service ou l'établissement d'un montant, jamais la
+    comptabilité générale (RG-ANA-01 et 03). Figée ; elle s'annule avec un motif."""
+
+    class Kind(models.TextChoices):
+        ALLOCATION = "repartition"
+        RECLASS = "reclassement"
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="analytic_entries")
+    period = models.ForeignKey(Period, on_delete=models.PROTECT, related_name="analytic_entries")
+    kind = models.CharField(max_length=20, choices=Kind)
+    day = models.DateField()
+    label = models.CharField(max_length=200)
+    reason = models.CharField(max_length=300, blank=True)
+    allocation = models.ForeignKey(
+        Allocation, null=True, blank=True, on_delete=models.PROTECT, related_name="entries"
+    )
+    # La clé telle qu'elle a servi : [{establishment, department, weight}].
+    weights = models.JSONField(default=list, blank=True)
+    undone_at = models.DateTimeField(null=True, blank=True)
+    undone_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    undone_reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["organisation", "ledger", "day"], name="acc_analytic_day")]
+        constraints = [
+            org_id("analytic_entry"),
+            # Une charge ne se répartit qu'une fois par mois.
+            models.UniqueConstraint(
+                fields=["organisation", "allocation", "period"],
+                condition=Q(allocation__isnull=False, undone_at__isnull=True),
+                name="accounting_allocation_once",
+            ),
+            models.CheckConstraint(
+                condition=Q(kind="repartition", allocation__isnull=False)
+                | (Q(kind="reclassement", allocation__isnull=True) & ~Q(reason="")),
+                name="accounting_analytic_origin",
+            ),
+            models.CheckConstraint(
+                condition=Q(undone_at__isnull=True, undone_reason="")
+                | (Q(undone_at__isnull=False) & ~Q(undone_reason="")),
+                name="accounting_analytic_undone",
+            ),
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class AnalyticLine(TenantModel):
+    """Montant positif au débit. Total nul par compte, vérifié en fin de transaction."""
+
+    entry = models.ForeignKey(AnalyticEntry, on_delete=models.PROTECT, related_name="lines")
+    position = models.PositiveSmallIntegerField()
+    account = models.ForeignKey(Account, on_delete=models.PROTECT, related_name="+")
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    department = models.ForeignKey(Department, on_delete=models.PROTECT, related_name="+")
+    amount = models.DecimalField(max_digits=20, decimal_places=4)
+    # Ligne reclassée.
+    source = models.ForeignKey(
+        EntryLine, null=True, blank=True, on_delete=models.PROTECT, related_name="analytic_lines"
+    )
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            org_id("analytic_line"),
+            models.CheckConstraint(condition=~Q(amount=0), name="accounting_analytic_amount"),
+        ]
+
+    def __str__(self):
+        return f"{self.entry_id} {self.position}"
+
+
+class ExportTemplate(TenantModel):
+    """Colonnes d'un export d'écritures pour un autre logiciel (13.5)."""
+
+    class Delimiter(models.TextChoices):
+        SEMICOLON = "point_virgule"
+        COMMA = "virgule"
+        TAB = "tabulation"
+        PIPE = "barre"
+
+    class DateFormat(models.TextChoices):
+        SLASHED = "JJ/MM/AAAA"
+        COMPACT = "AAAAMMJJ"
+        SHORT = "JJMMAA"
+        ISO = "AAAA-MM-JJ"
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.CASCADE, related_name="export_templates")
+    name = models.CharField(max_length=100)
+    columns = models.JSONField()  # [{title, field}] ; `field` : voir services/exports.py.
+    delimiter = models.CharField(max_length=20, choices=Delimiter, default=Delimiter.SEMICOLON)
+    decimal_comma = models.BooleanField(default=True)
+    date_format = models.CharField(max_length=20, choices=DateFormat, default=DateFormat.SLASHED)
+    with_titles = models.BooleanField(default=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("export_template"),
+            models.UniqueConstraint(
+                fields=["organisation", "ledger", "name"], name="accounting_export_template_name"
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class AccountingExport(TenantModel):
+    """Trace d'un fichier remis : période, empreinte et dernier numéro de chaque journal, pour
+    dire plus tard ce qui a changé (13.5). Le fichier lui-même n'est pas gardé."""
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="exports")
+    kind = models.CharField(max_length=40)
+    format = models.CharField(max_length=10)
+    template = models.CharField(max_length=100, blank=True)  # Son nom, tel qu'il était.
+    starts_on = models.DateField()
+    ends_on = models.DateField()
+    # Vide : toute la société.
+    establishment = models.ForeignKey(
+        Establishment, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    sha256 = models.CharField(max_length=64)
+    size = models.PositiveIntegerField()
+    # Dernier numéro validé par journal et exercice au moment de l'export.
+    marks = models.JSONField(default=dict, blank=True)
+    note = models.CharField(max_length=1000, blank=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["organisation", "ledger", "-created_at"], name="acc_export_recent")
+        ]
+        constraints = [org_id("export")]
+
+    def __str__(self):
+        return f"{self.kind} {self.starts_on} {self.ends_on}"

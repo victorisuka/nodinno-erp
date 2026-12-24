@@ -218,6 +218,394 @@ paths:
                 items:
                   $ref: '#/components/schemas/AccountImportRow'
           description: ''
+  /api/v1/accounting/allocation-keys:
+    get:
+      operationId: accounting_allocation_keys_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AllocationKey'
+          description: ''
+    post:
+      operationId: accounting_allocation_keys_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationKeyInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AllocationKeyInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AllocationKeyInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AllocationKey'
+          description: ''
+  /api/v1/accounting/allocation-keys/{id}:
+    patch:
+      operationId: accounting_allocation_keys_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAllocationKeyEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAllocationKeyEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAllocationKeyEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AllocationKey'
+          description: ''
+  /api/v1/accounting/allocations:
+    get:
+      operationId: accounting_allocations_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CostAllocation'
+          description: ''
+    post:
+      operationId: accounting_allocations_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostAllocationInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CostAllocationInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CostAllocationInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CostAllocation'
+          description: ''
+  /api/v1/accounting/allocations/{id}:
+    patch:
+      operationId: accounting_allocations_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCostAllocationEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCostAllocationEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCostAllocationEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CostAllocation'
+          description: ''
+  /api/v1/accounting/analytic-entries:
+    get:
+      operationId: accounting_analytic_entries_retrieve
+      description: 'Les plus récentes d''abord ; `live` : sans les annulées.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: live
+        schema:
+          type: boolean
+      - in: query
+        name: page
+        schema:
+          type: integer
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticEntryPage'
+          description: ''
+    post:
+      operationId: accounting_analytic_entries_create
+      description: Reclasse une ligne validée, en tout ou partie.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReclassInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReclassInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReclassInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticEntry'
+          description: ''
+  /api/v1/accounting/analytic-entries/{id}/undo:
+    post:
+      operationId: accounting_analytic_entries_undo_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UndoAnalyticInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UndoAnalyticInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UndoAnalyticInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticEntry'
+          description: ''
   /api/v1/accounting/bank-pointings/{id}/undo:
     post:
       operationId: accounting_bank_pointings_undo_create
@@ -1918,9 +2306,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ExpenseSetup'
           description: ''
-  /api/v1/accounting/exports:
+  /api/v1/accounting/export-templates:
     get:
-      operationId: accounting_exports_retrieve
+      operationId: accounting_export_templates_retrieve
       description: |-
         Base de toute route cliente : une transaction et une organisation par requête.
 
@@ -1929,6 +2317,160 @@ paths:
 
         `module` désigne le module métier d'une route d'établissement : l'en-tête
         X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportTemplates'
+          description: ''
+    post:
+      operationId: accounting_export_templates_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExportTemplateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExportTemplateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExportTemplateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportTemplates'
+          description: ''
+  /api/v1/accounting/export-templates/{id}:
+    patch:
+      operationId: accounting_export_templates_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedExportTemplateEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedExportTemplateEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedExportTemplateEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportTemplates'
+          description: ''
+    delete:
+      operationId: accounting_export_templates_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/accounting/exports:
+    get:
+      operationId: accounting_exports_retrieve
+      description: Un livre en CSV, d'un clic.
       parameters:
       - in: header
         name: X-Establishment-Id
@@ -1981,6 +2523,83 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/v1/accounting/exports/files:
+    get:
+      operationId: accounting_exports_files_retrieve
+      description: Les fichiers déjà remis, et ce qui a changé depuis.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportPage'
+          description: ''
+    post:
+      operationId: accounting_exports_files_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExportInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExportInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExportInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '204':
+          description: No response body
   /api/v1/accounting/exports/pdf:
     get:
       operationId: accounting_exports_pdf_retrieve
@@ -3088,6 +3707,71 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaymentOrder'
           description: ''
+  /api/v1/accounting/periods/{id}/allocations:
+    get:
+      operationId: accounting_periods_allocations_retrieve
+      description: 'Les répartitions d''un mois : où elles en sont, puis les passer
+        toutes.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AllocationMonth'
+          description: ''
+    post:
+      operationId: accounting_periods_allocations_create
+      description: 'Les répartitions d''un mois : où elles en sont, puis les passer
+        toutes.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AllocationMonth'
+          description: ''
   /api/v1/accounting/periods/{id}/checks:
     get:
       operationId: accounting_periods_checks_list
@@ -3987,6 +4671,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Chain'
+          description: ''
+  /api/v1/accounting/reports/hotel:
+    get:
+      operationId: accounting_reports_hotel_retrieve
+      description: Le mois en cours, si aucune date n'est donnée.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        description: Aujourd'hui par défaut
+      - in: query
+        name: establishment
+        schema:
+          type: string
+          format: uuid
+        description: Un seul établissement ; sinon toute la société
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        description: Le 1er janvier par défaut
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HotelResult'
           description: ''
   /api/v1/accounting/reports/statements:
     get:
@@ -30075,6 +30803,10 @@ components:
         label:
           type: string
           maxLength: 100
+        section:
+          oneOf:
+          - $ref: '#/components/schemas/SectionEnum'
+          - $ref: '#/components/schemas/BlankEnum'
         status:
           $ref: '#/components/schemas/RecordStatusEnum'
         version:
@@ -30094,9 +30826,12 @@ components:
         label:
           type: string
           maxLength: 100
+        section:
+          $ref: '#/components/schemas/SectionEnum'
       required:
       - code
       - label
+      - section
     AccountingPeriod:
       type: object
       properties:
@@ -30582,6 +31317,72 @@ components:
           nullable: true
       required:
       - invoice_id
+    AllocationKey:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        label:
+          type: string
+          maxLength: 100
+        basis:
+          $ref: '#/components/schemas/BasisEnum'
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        shares:
+          type: array
+          items:
+            $ref: '#/components/schemas/KeyShare'
+      required:
+      - basis
+      - id
+      - label
+      - shares
+    AllocationKeyInput:
+      type: object
+      properties:
+        label:
+          type: string
+          maxLength: 100
+        basis:
+          $ref: '#/components/schemas/BasisEnum'
+        shares:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShareInput'
+      required:
+      - basis
+      - label
+      - shares
+    AllocationMonth:
+      type: object
+      properties:
+        currency:
+          type: string
+        period_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        open:
+          type: boolean
+          description: Un mois fermé ne se répartit plus
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/MonthAllocation'
+      required:
+      - currency
+      - name
+      - open
+      - period_id
+      - rows
     Amenity:
       type: object
       properties:
@@ -30611,6 +31412,119 @@ components:
       required:
       - code
       - name
+    AnalyticEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/AnalyticEntryKindEnum'
+        day:
+          type: string
+          format: date
+        label:
+          type: string
+          maxLength: 200
+        reason:
+          type: string
+          maxLength: 300
+        weights:
+          type: array
+          items:
+            $ref: '#/components/schemas/KeyWeight'
+          description: La clé telle qu'elle a servi
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnalyticLine'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_by:
+          type: string
+          readOnly: true
+        undone_at:
+          type: string
+          format: date-time
+          nullable: true
+        undone_by:
+          type: string
+          readOnly: true
+        undone_reason:
+          type: string
+          maxLength: 300
+      required:
+      - created_at
+      - created_by
+      - day
+      - id
+      - kind
+      - label
+      - lines
+      - undone_by
+      - weights
+    AnalyticEntryKindEnum:
+      enum:
+      - repartition
+      - reclassement
+      type: string
+      description: |-
+        * `repartition` - Allocation
+        * `reclassement` - Reclass
+    AnalyticEntryPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnalyticEntry'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    AnalyticLine:
+      type: object
+      properties:
+        account_number:
+          type: string
+        account_label:
+          type: string
+        establishment:
+          type: string
+        department:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Positif au débit
+        reference:
+          type: string
+          readOnly: true
+          description: Écriture reclassée
+        source_entry_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - account_label
+      - account_number
+      - amount
+      - department
+      - establishment
+      - reference
     AnnouncedReservation:
       type: object
       description: Table réservée dont l'heure approche (4.1).
@@ -31478,6 +32392,20 @@ components:
       - id
       - payment_id
       - position
+    BasisEnum:
+      enum:
+      - pourcentage
+      - chambres_occupees
+      - chiffre_affaires
+      - surface
+      - effectif
+      type: string
+      description: |-
+        * `pourcentage` - Percent
+        * `chambres_occupees` - Rooms
+        * `chiffre_affaires` - Revenue
+        * `surface` - Area
+        * `effectif` - Staff
     BatchCheckInInput:
       type: object
       properties:
@@ -32424,6 +33352,50 @@ components:
       - reference_prefix
       - service
       - terminal_name
+    Bridge:
+      type: object
+      properties:
+        books:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Résultat comptable
+        moves:
+          type: array
+          items:
+            $ref: '#/components/schemas/BridgeMove'
+          description: Reçu d'autres établissements, ou envoyé
+        net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+      required:
+      - books
+      - moves
+      - net
+    BridgeMove:
+      type: object
+      properties:
+        entry_id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        kind:
+          $ref: '#/components/schemas/AnalyticEntryKindEnum'
+        day:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+      required:
+      - amount
+      - day
+      - entry_id
+      - kind
+      - label
     Calculation:
       type: object
       properties:
@@ -34029,6 +35001,81 @@ components:
       required:
       - plan_id
       - source_id
+    CostAllocation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        label:
+          type: string
+          maxLength: 100
+        establishment_id:
+          type: string
+          format: uuid
+          readOnly: true
+        establishment:
+          type: string
+        department_id:
+          type: string
+          format: uuid
+          readOnly: true
+        department:
+          type: string
+        accounts:
+          type: array
+          items:
+            type: string
+          description: 'Vide : toutes'
+        key_id:
+          type: string
+          format: uuid
+          readOnly: true
+        key:
+          type: string
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - accounts
+      - department
+      - department_id
+      - establishment
+      - establishment_id
+      - id
+      - key
+      - key_id
+      - label
+    CostAllocationInput:
+      type: object
+      properties:
+        label:
+          type: string
+          maxLength: 100
+        establishment_id:
+          type: string
+          format: uuid
+        department_id:
+          type: string
+          format: uuid
+        accounts:
+          type: array
+          items:
+            type: string
+            pattern: ^\d{1,12}$
+          maxItems: 50
+        key_id:
+          type: string
+          format: uuid
+      required:
+      - department_id
+      - establishment_id
+      - key_id
+      - label
     CountCancelInput:
       type: object
       properties:
@@ -34687,6 +35734,18 @@ components:
         * `archive` - Archived
         * `fusionne` - Merged
         * `anonymise` - Anonymised
+    DateFormatEnum:
+      enum:
+      - JJ/MM/AAAA
+      - AAAAMMJJ
+      - JJMMAA
+      - AAAA-MM-JJ
+      type: string
+      description: |-
+        * `JJ/MM/AAAA` - Slashed
+        * `AAAAMMJJ` - Compact
+        * `JJMMAA` - Short
+        * `AAAA-MM-JJ` - Iso
     DayInput:
       type: object
       properties:
@@ -34870,6 +35929,18 @@ components:
       - candidates
       - delegations
       - today
+    DelimiterEnum:
+      enum:
+      - point_virgule
+      - virgule
+      - tabulation
+      - barre
+      type: string
+      description: |-
+        * `point_virgule` - Semicolon
+        * `virgule` - Comma
+        * `tabulation` - Tab
+        * `barre` - Pipe
     Delivery:
       type: object
       properties:
@@ -35785,6 +36856,9 @@ components:
     EntryLine:
       type: object
       properties:
+        id:
+          type: string
+          format: uuid
         account_id:
           type: string
           format: uuid
@@ -35852,6 +36926,7 @@ components:
       - due_on
       - establishment
       - establishment_id
+      - id
       - label
       - original_amount
       - rate
@@ -36903,6 +37978,221 @@ components:
       type: string
       description: "* `perime` - perime\n* `proche` - proche\n* `bon` - bon\n* ``
         - "
+    Export:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          type: string
+          maxLength: 40
+        format:
+          type: string
+          maxLength: 10
+        template:
+          type: string
+          maxLength: 100
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        establishment:
+          type: string
+          default: ''
+        sha256:
+          type: string
+          maxLength: 64
+        size:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        note:
+          type: string
+          maxLength: 1000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_by:
+          type: string
+          readOnly: true
+        later:
+          type: integer
+          readOnly: true
+          description: Écritures validées depuis, dans la même période
+      required:
+      - created_at
+      - created_by
+      - ends_on
+      - format
+      - id
+      - kind
+      - later
+      - sha256
+      - size
+      - starts_on
+    ExportColumn:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 60
+        field:
+          $ref: '#/components/schemas/FieldEnum'
+      required:
+      - field
+      - title
+    ExportInput:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+          description: Le 1er janvier par défaut
+        end:
+          type: string
+          format: date
+          description: Aujourd'hui par défaut
+        establishment:
+          type: string
+          format: uuid
+          description: Un seul établissement ; sinon toute la société
+        kind:
+          $ref: '#/components/schemas/ExportInputKindEnum'
+        format:
+          allOf:
+          - $ref: '#/components/schemas/FormatEnum'
+          default: csv
+        template:
+          type: string
+          format: uuid
+          description: Modèle de colonnes des écritures
+        note:
+          type: string
+          maxLength: 1000
+      required:
+      - kind
+    ExportInputKindEnum:
+      enum:
+      - journal
+      - grand-livre
+      - balance
+      - balance-auxiliaire
+      - balance-agee-clients
+      - balance-agee-fournisseurs
+      - ecritures
+      - resultat-hotel
+      - dossier-revision
+      type: string
+      description: |-
+        * `journal` - journal
+        * `grand-livre` - grand-livre
+        * `balance` - balance
+        * `balance-auxiliaire` - balance-auxiliaire
+        * `balance-agee-clients` - balance-agee-clients
+        * `balance-agee-fournisseurs` - balance-agee-fournisseurs
+        * `ecritures` - ecritures
+        * `resultat-hotel` - resultat-hotel
+        * `dossier-revision` - dossier-revision
+    ExportPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Export'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    ExportTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportColumn'
+        delimiter:
+          $ref: '#/components/schemas/DelimiterEnum'
+        decimal_comma:
+          type: boolean
+        date_format:
+          $ref: '#/components/schemas/DateFormatEnum'
+        with_titles:
+          type: boolean
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - columns
+      - id
+      - name
+    ExportTemplateInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportColumn'
+        delimiter:
+          $ref: '#/components/schemas/DelimiterEnum'
+        decimal_comma:
+          type: boolean
+        date_format:
+          $ref: '#/components/schemas/DateFormatEnum'
+        with_titles:
+          type: boolean
+      required:
+      - columns
+      - date_format
+      - decimal_comma
+      - delimiter
+      - name
+      - with_titles
+    ExportTemplates:
+      type: object
+      properties:
+        fields_known:
+          type: array
+          items:
+            type: string
+          description: Champs qu'une colonne peut porter
+        starter:
+          allOf:
+          - $ref: '#/components/schemas/ExportTemplateInput'
+          description: Point de départ d'un nouveau modèle
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportTemplate'
+      required:
+      - fields_known
+      - rows
+      - starter
     Family:
       type: object
       properties:
@@ -36998,6 +38288,68 @@ components:
       required:
       - account_id
       - department_id
+    FieldEnum:
+      enum:
+      - journal_code
+      - journal_label
+      - reference
+      - number
+      - position
+      - entry_date
+      - document_date
+      - document_number
+      - validated_on
+      - account
+      - account_label
+      - party_code
+      - party_name
+      - party_or_account
+      - label
+      - debit
+      - credit
+      - amount
+      - absolute
+      - side
+      - currency
+      - original_amount
+      - due_on
+      - letters
+      - lettered_on
+      - establishment
+      - establishment_code
+      - department_code
+      - department
+      type: string
+      description: |-
+        * `journal_code` - journal_code
+        * `journal_label` - journal_label
+        * `reference` - reference
+        * `number` - number
+        * `position` - position
+        * `entry_date` - entry_date
+        * `document_date` - document_date
+        * `document_number` - document_number
+        * `validated_on` - validated_on
+        * `account` - account
+        * `account_label` - account_label
+        * `party_code` - party_code
+        * `party_name` - party_name
+        * `party_or_account` - party_or_account
+        * `label` - label
+        * `debit` - debit
+        * `credit` - credit
+        * `amount` - amount
+        * `absolute` - absolute
+        * `side` - side
+        * `currency` - currency
+        * `original_amount` - original_amount
+        * `due_on` - due_on
+        * `letters` - letters
+        * `lettered_on` - lettered_on
+        * `establishment` - establishment
+        * `establishment_code` - establishment_code
+        * `department_code` - department_code
+        * `department` - department
     FirstYearInput:
       type: object
       properties:
@@ -37144,6 +38496,16 @@ components:
       - routes
       - sequence
       - status
+    FormatEnum:
+      enum:
+      - csv
+      - xlsx
+      - zip
+      type: string
+      description: |-
+        * `csv` - csv
+        * `xlsx` - xlsx
+        * `zip` - zip
     FreeRoom:
       type: object
       properties:
@@ -37592,6 +38954,95 @@ components:
       description: |-
         * `ok` - ok
         * `unavailable` - unavailable
+    HotelFigures:
+      type: object
+      description: Journées clôturées du PMS, telles quelles.
+      properties:
+        establishment:
+          type: string
+        currency:
+          type: string
+        days:
+          type: integer
+        missing_days:
+          type: integer
+          description: Journées passées, pas encore clôturées
+        available:
+          type: integer
+        occupied:
+          type: integer
+        occupancy:
+          type: string
+        adr:
+          type: string
+        revpar:
+          type: string
+      required:
+      - adr
+      - available
+      - currency
+      - days
+      - establishment
+      - missing_days
+      - occupancy
+      - occupied
+      - revpar
+    HotelResult:
+      type: object
+      properties:
+        company:
+          type: string
+        places:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultPlace'
+          description: Établissements que la personne peut lire
+        whole:
+          type: boolean
+          description: Elle peut lire la société entière
+        currency:
+          type: string
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        drafts:
+          type: integer
+          description: Écritures en brouillard, non comptées
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultService'
+        below:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultLine'
+        totals:
+          $ref: '#/components/schemas/ResultTotals'
+        bridge:
+          $ref: '#/components/schemas/Bridge'
+        hotels:
+          type: array
+          items:
+            $ref: '#/components/schemas/HotelFigures'
+        indicators:
+          $ref: '#/components/schemas/Indicators'
+      required:
+      - below
+      - bridge
+      - company
+      - currency
+      - drafts
+      - end
+      - hotels
+      - indicators
+      - places
+      - services
+      - start
+      - totals
+      - whole
     Housekeeper:
       type: object
       properties:
@@ -37662,6 +39113,42 @@ components:
       required:
       - line_id
       - quantity
+    Indicators:
+      type: object
+      description: 'Vide : la donnée manque.'
+      properties:
+        income_per_available:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          nullable: true
+        gross_per_available:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          nullable: true
+        cost_per_occupied:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          nullable: true
+        staff_share:
+          type: string
+          nullable: true
+          description: '0,3125 : 31,25 %'
+        food_cost:
+          type: string
+          nullable: true
+        drink_cost:
+          type: string
+          nullable: true
+      required:
+      - cost_per_occupied
+      - drink_cost
+      - food_cost
+      - gross_per_available
+      - income_per_available
+      - staff_share
     InspectInput:
       type: object
       properties:
@@ -38497,6 +39984,45 @@ components:
         * `immobilisations` - Assets
         * `operations_diverses` - General
         * `a_nouveaux` - Opening
+    KeyShare:
+      type: object
+      properties:
+        establishment_id:
+          type: string
+          format: uuid
+        establishment:
+          type: string
+        department_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Vide : garde son service'
+        department:
+          type: string
+          default: ''
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          nullable: true
+      required:
+      - department_id
+      - establishment
+      - establishment_id
+      - value
+    KeyWeight:
+      type: object
+      properties:
+        establishment:
+          type: string
+        department:
+          type: string
+        weight:
+          type: string
+      required:
+      - department
+      - establishment
+      - weight
     Ledger:
       type: object
       properties:
@@ -39811,6 +41337,49 @@ components:
       required:
       - amount
       - currency
+    MonthAllocation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        entry_id:
+          type: string
+          format: uuid
+          nullable: true
+        planned:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: À déplacer d'après les écritures de maintenant
+        written:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Déjà déplacé
+        problem:
+          type: string
+        state:
+          $ref: '#/components/schemas/MonthAllocationStateEnum'
+      required:
+      - id
+      - label
+      - planned
+      - problem
+      - state
+      - written
+    MonthAllocationStateEnum:
+      enum:
+      - a_faire
+      - a_refaire
+      - a_jour
+      type: string
+      description: |-
+        * `a_faire` - a_faire
+        * `a_refaire` - a_refaire
+        * `a_jour` - a_jour
     MoveInput:
       type: object
       properties:
@@ -42257,6 +43826,24 @@ components:
         label:
           type: string
           maxLength: 100
+        section:
+          $ref: '#/components/schemas/SectionEnum'
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+    PatchedAllocationKeyEdit:
+      type: object
+      properties:
+        version:
+          type: integer
+        label:
+          type: string
+          maxLength: 100
+        basis:
+          $ref: '#/components/schemas/BasisEnum'
+        shares:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShareInput'
         status:
           $ref: '#/components/schemas/RecordStatusEnum'
     PatchedCashRegisterEdit:
@@ -42299,6 +43886,31 @@ components:
           minimum: 0
         version:
           type: integer
+    PatchedCostAllocationEdit:
+      type: object
+      properties:
+        version:
+          type: integer
+        label:
+          type: string
+          maxLength: 100
+        establishment_id:
+          type: string
+          format: uuid
+        department_id:
+          type: string
+          format: uuid
+        accounts:
+          type: array
+          items:
+            type: string
+            pattern: ^\d{1,12}$
+          maxItems: 50
+        key_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
     PatchedCurrencyEdit:
       type: object
       properties:
@@ -42431,6 +44043,27 @@ components:
         cutover_time:
           type: string
           format: time
+        version:
+          type: integer
+    PatchedExportTemplateEdit:
+      type: object
+      description: Le modèle entier est remplacé.
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportColumn'
+        delimiter:
+          $ref: '#/components/schemas/DelimiterEnum'
+        decimal_comma:
+          type: boolean
+        date_format:
+          $ref: '#/components/schemas/DateFormatEnum'
+        with_titles:
+          type: boolean
         version:
           type: integer
     PatchedInvoiceEdit:
@@ -47857,6 +49490,31 @@ components:
       - name
       - unit
       - units
+    ReclassInput:
+      type: object
+      properties:
+        line_id:
+          type: string
+          format: uuid
+        establishment_id:
+          type: string
+          format: uuid
+        department_id:
+          type: string
+          format: uuid
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          description: 'Vide : le reste'
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - department_id
+      - establishment_id
+      - line_id
+      - reason
     Reconciliation:
       type: object
       description: |-
@@ -49729,6 +51387,153 @@ components:
       required:
       - end_date
       - start_date
+    ResultAccount:
+      type: object
+      properties:
+        account_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        label:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+      required:
+      - account_id
+      - amount
+      - label
+      - number
+    ResultLine:
+      type: object
+      properties:
+        code:
+          type: string
+          description: produits, achats, personnel, autres… ou hors service
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        previous:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          nullable: true
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultAccount'
+      required:
+      - accounts
+      - amount
+      - code
+      - previous
+    ResultPlace:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    ResultService:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        code:
+          type: string
+        label:
+          type: string
+        section:
+          description: |-
+            Vide : à classer
+
+            * `exploite` - Operated
+            * `non_reparti` - Shared
+            * `apres_rbe` - After
+          oneOf:
+          - $ref: '#/components/schemas/SectionEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultLine'
+        result:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        previous:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          nullable: true
+      required:
+      - code
+      - id
+      - label
+      - lines
+      - previous
+      - result
+      - section
+    ResultTotal:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        previous:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          nullable: true
+      required:
+      - amount
+      - previous
+    ResultTotals:
+      type: object
+      properties:
+        income:
+          allOf:
+          - $ref: '#/components/schemas/ResultTotal'
+          description: Produits des services exploités
+        operated:
+          $ref: '#/components/schemas/ResultTotal'
+        shared:
+          $ref: '#/components/schemas/ResultTotal'
+        gross:
+          allOf:
+          - $ref: '#/components/schemas/ResultTotal'
+          description: Résultat brut d'exploitation
+        after:
+          $ref: '#/components/schemas/ResultTotal'
+        below:
+          allOf:
+          - $ref: '#/components/schemas/ResultTotal'
+          description: Comptes hors exploitation
+        unsorted:
+          allOf:
+          - $ref: '#/components/schemas/ResultTotal'
+          description: Services à classer
+        net:
+          $ref: '#/components/schemas/ResultTotal'
+      required:
+      - after
+      - below
+      - gross
+      - income
+      - net
+      - operated
+      - shared
+      - unsorted
     ReturnCredit:
       type: object
       description: Avoir attendu sur une facture, pour ce retour.
@@ -51127,6 +52932,16 @@ components:
       required:
       - name
       - periods
+    SectionEnum:
+      enum:
+      - exploite
+      - non_reparti
+      - apres_rbe
+      type: string
+      description: |-
+        * `exploite` - Operated
+        * `non_reparti` - Shared
+        * `apres_rbe` - After
     SelectionInput:
       type: object
       properties:
@@ -51509,6 +53324,23 @@ components:
         * `carree` - Square
         * `ronde` - Round
         * `longue` - Long
+    ShareInput:
+      type: object
+      properties:
+        establishment_id:
+          type: string
+          format: uuid
+        department_id:
+          type: string
+          format: uuid
+          nullable: true
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          nullable: true
+      required:
+      - establishment_id
     Source:
       type: object
       properties:
@@ -57003,6 +58835,14 @@ components:
       - room_type_code
       - valid_from
       - valid_to
+    UndoAnalyticInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
     User:
       type: object
       properties:

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, ErrorMessage, Field, Form } from '@/components/ui'
 import { useOrganisation, useOrgMutation } from '@/features/admin/api'
-import { useDepartments, type Department } from './model'
+import { Select } from '@/features/admin/shared'
+import { SECTIONS, useDepartments, type Department } from './model'
 import { LedgerFrame } from './shared'
 
 /** Services : l'axe exigé sur chaque charge et chaque produit (Comptabilité, 11.1). */
@@ -27,12 +28,24 @@ export function DepartmentsPage() {
               <Form pending={add.isPending} error={add.error} submit={t('accounting.department.add')} onSubmit={add.mutate}>
                 <Field name="code" label={t('accounting.department.code')} pattern="[A-Za-z0-9]{1,10}" maxLength={10} required />
                 <Field name="label" label={t('accounting.department.label')} maxLength={100} required />
+                <SectionField />
               </Form>
             </section>
           )}
         </>
       )}
     </LedgerFrame>
+  )
+}
+
+/** Où le service se place dans le résultat de l'hôtel (11.2). */
+function SectionField({ value = '' }: { value?: string }) {
+  const { t } = useTranslation()
+  return (
+    <Select name="section" label={t('accounting.department.section')} defaultValue={value} required>
+      <option value="" />
+      {SECTIONS.map((s) => <option key={s} value={s}>{t(`accounting.department.sections.${s}`)}</option>)}
+    </Select>
   )
 }
 
@@ -45,7 +58,7 @@ function Line({ row }: { row: Department }) {
   return (
     <li className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex flex-wrap items-center gap-2"><strong>{row.code}</strong> <span>{row.label}</span> {!live && <Badge>{t('accounting.journal.archived')}</Badge>}</p>
+        <p className="flex flex-wrap items-center gap-2"><strong>{row.code}</strong> <span>{row.label}</span> {live && <Badge tone={row.section ? 'neutral' : 'warning'}>{t(`accounting.department.sections.${row.section || 'a_classer'}`)}</Badge>} {!live && <Badge>{t('accounting.journal.archived')}</Badge>}</p>
         {canHere('journal.manage') && (
           <div className="flex gap-2">
             {live && <Button aria-label={t('accounting.party.editNamed', { name: row.label })} onClick={() => setEditing(!editing)}>{t('accounting.edit')}</Button>}
@@ -54,7 +67,7 @@ function Line({ row }: { row: Department }) {
         )}
       </div>
       {editing
-        ? <Form pending={save.isPending} error={save.error} submit={t('accounting.save')} onSubmit={(v) => save.mutate({ label: v.label })}><Field name="label" label={t('accounting.department.label')} defaultValue={row.label} maxLength={100} required /></Form>
+        ? <Form pending={save.isPending} error={save.error} submit={t('accounting.save')} onSubmit={(v) => save.mutate(v)}><Field name="label" label={t('accounting.department.label')} defaultValue={row.label} maxLength={100} required /><SectionField value={row.section} /></Form>
         : <ErrorMessage error={save.error} />}
     </li>
   )

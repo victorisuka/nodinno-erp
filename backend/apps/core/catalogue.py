@@ -325,6 +325,7 @@ RISKY_PAIRS = [
 NEEDS_APPROVAL = 0
 
 _DIRECTOR = [
+    "management_report.view",
     "establishment.edit",
     "payment.create",
     "payment_method.manage",
@@ -452,6 +453,8 @@ _ACCOUNTANT = [
     "payment_order.create",
     "payment_order.execute",
     "bank_statement.manage",
+    "analytic_entry.manage",
+    "management_report.view",
     "audit.view",
     "report.view",
     "pos_report.view",
@@ -524,8 +527,10 @@ _ACCOUNTANT = [
 # 44 : factures de frais et règlements (Comptable ; accord et approbation par le Directeur et le
 # Chef comptable, dans leur plafond) ;
 # 45 : clôture informatique (Chef comptable) ;
-# 46 : relevés de banque (Comptable) et déclarations de taxe (Chef comptable).
-TEMPLATE_VERSION = 46
+# 46 : relevés de banque (Comptable) et déclarations de taxe (Chef comptable) ;
+# 47 : résultat de l'hôtel (Directeur, Comptable, Expert-comptable externe) et analytique
+# (Comptable).
+TEMPLATE_VERSION = 47
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -597,6 +602,7 @@ TEMPLATES = {
             "third_party.view",
             "accounting_report.view",
             "accounting_report.export",
+            "management_report.view",
         ],
     ),
     "magasinier": (

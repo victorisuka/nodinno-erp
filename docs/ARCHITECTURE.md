@@ -34,7 +34,7 @@ nodinno-erp/
 │   │   ├── pms/           PMS, la réception : parc, tarifs, réservations, planning, séjour, folio, ménage, clôture, agences, groupes, vigilance (lots P-L1 à P-L10)
 │   │   ├── inventory/     Stock : articles, dépôts, mouvements, coût moyen, inventaire physique, rapports
 │   │   ├── purchasing/    Achats : fournisseurs, coordonnées bancaires, articles fournis, prix convenus, commandes, réceptions
-│   │   ├── accounting/    Comptabilité : dossier par société, plan de comptes, journaux, écritures, règles d'imputation, lettrage, frais et règlements, banque, taxes, états et clôtures
+│   │   ├── accounting/    Comptabilité : dossier par société, plan de comptes, journaux, écritures, règles d'imputation, lettrage, frais et règlements, banque, taxes, analytique, états, exports et clôtures
 │   │   └── pos/           Point de vente : lieux, terminaux, carte, salle, commandes, préparation, PIN, additions, fin de service, rapports, chambre du client, remises, menus, à emporter, réservations de tables, hors ligne, recettes (V-L1 à V-L10)
 │   ├── conftest.py        Fixtures pytest (organisations de test « alpha » et « beta »)
 │   ├── schema.yml         Schéma OpenAPI versionné (généré)

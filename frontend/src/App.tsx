@@ -73,6 +73,9 @@ import { TableReservationsPage } from '@/features/pos/TableReservationsPage'
 import { OfflineLink } from '@/features/pos/offline/OfflineLink'
 import { SyncPage } from '@/features/pos/offline/SyncPage'
 import { AccountsPage } from '@/features/accounting/AccountsPage'
+import { AnalyticsPage } from '@/features/accounting/AnalyticsPage'
+import { ExportsPage } from '@/features/accounting/ExportsPage'
+import { HotelResultPage } from '@/features/accounting/HotelResultPage'
 import { AgingPage } from '@/features/accounting/AgingPage'
 import { AccountLedgerPage, BalancePage } from '@/features/accounting/BalancePage'
 import { FinancialStatementsPage } from '@/features/accounting/FinancialStatementsPage'
@@ -250,6 +253,9 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/ecritures', EntriesPage],
   ['/ecritures/nouvelle', NewEntryPage],
   ['/ecritures/:id', EntryDetailPage],
+  ['/resultat-hotel', HotelResultPage],
+  ['/analytique', AnalyticsPage],
+  ['/exports-comptables', ExportsPage],
   ['/balance', BalancePage],
   ['/etats-financiers', FinancialStatementsPage],
   ['/grand-livre/:id', AccountLedgerPage],
