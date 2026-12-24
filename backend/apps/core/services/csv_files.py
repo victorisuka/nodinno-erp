@@ -6,14 +6,16 @@ import io
 from decimal import Decimal, InvalidOperation
 
 
-def rows(content: bytes) -> list[list[str]]:
-    """Toutes les lignes, en-tête compris ; UTF-8 ou latin-1, « ; », « , » ou tabulation."""
+def rows(content: bytes, header: int = 0) -> list[list[str]]:
+    """Toutes les lignes, en-tête compris ; UTF-8 ou latin-1, « ; », « , » ou tabulation.
+    `header` : rang des titres, quand d'autres lignes les précèdent."""
     try:
         text = content.decode("utf-8-sig")
     except UnicodeDecodeError:
         text = content.decode("latin-1")
     try:
-        dialect = csv.Sniffer().sniff(text.splitlines()[0] if text else "", delimiters=";,\t")
+        found = text.splitlines()[header : header + 1]
+        dialect = csv.Sniffer().sniff(found[0] if found else "", delimiters=";,\t")
     except csv.Error:
         dialect = csv.excel
     return list(csv.reader(io.StringIO(text), dialect))

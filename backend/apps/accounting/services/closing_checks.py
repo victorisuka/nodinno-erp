@@ -8,13 +8,14 @@ from apps.pms.services import folios, rooms
 from apps.socle.services import cash, money
 
 from ..models import EntryLine, RuleLine, RuleVersion, SourceDocument
-from . import common, documents, ledgers
+from . import common, documents, ledgers, treasury
 
 ZERO = Decimal(0)
 
 
 def found(ledger, until) -> list[dict]:
-    """Points relevés jusqu'à ce jour ; tous bloquent, sauf l'écart de stock, à justifier."""
+    """Points relevés jusqu'à ce jour ; tous bloquent, sauf l'écart de stock et un compte
+    de banque non rapproché, à justifier."""
     places = ledgers.covered(ledger.legal_entity_id)
     situation = modules.situation()
     hotels = [p for p in places if situation.state(p.pk, "pms") == modules.State.ACTIVE]
@@ -45,6 +46,10 @@ def found(ledger, until) -> list[dict]:
     stores = [p for p in places if situation.state(p.pk, "inventory") == modules.State.ACTIVE]
     if gap := _stock_gap(ledger, stores, until):
         rows.append({"code": "ECART_STOCK", "blocking": False, "detail": gap})
+    if apart := treasury.unreconciled(ledger, until):
+        rows.append(
+            {"code": "BANQUE_NON_RAPPROCHEE", "blocking": False, "detail": ", ".join(apart)}
+        )
     return rows
 
 

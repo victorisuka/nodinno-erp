@@ -125,3 +125,26 @@ export function useRange(today: string) {
   return { params, start, end, place, query, change }
 }
 export type Range = ReturnType<typeof useRange>
+
+// Banque et taxes (lot C-L7).
+export type Treasury = Schemas['Treasury']
+export type TreasuryAccount = Schemas['TreasuryAccount']
+export type StatementRead = Schemas['StatementRead']
+export type BankStatementRow = Schemas['TreasuryStatementRow']
+export type BankStatement = Schemas['TreasuryStatement']
+export type BankLine = Schemas['TreasuryLine']
+export type BankBookLine = Schemas['BankBookLine']
+export type Pointing = Schemas['Pointing']
+export type ClearingLine = Schemas['ClearingLine']
+export type TaxReturn = Schemas['TaxReturn']
+export type TaxReturnList = Schemas['TaxReturnList']
+export type TaxAmount = Schemas['TaxAmount']
+export type TaxLinePage = Schemas['TaxLinePage']
+
+export const BANK_FIELDS = ['date', 'amount', 'debit', 'credit', 'fee', 'balance', 'reference', 'label'] as const
+export const BANK_TONES: Record<string, Tone> = { a_rapprocher: 'warning', arrete: 'good' }
+export const RETURN_TONES: Record<string, Tone> = { preparee: 'warning', arretee: 'good' }
+export const CONFIDENCE_TONES: Record<string, Tone> = { forte: 'good', moyenne: 'info', faible: 'neutral' }
+export const TAX_BLOCKS = ['facturee', 'recuperable', 'autre'] as const
+/** Journaux qui ont un relevé ; une caisse se compte, elle ne se rapproche pas. */
+export const hasStatement = (account: { type: string }) => account.type !== 'caisse'

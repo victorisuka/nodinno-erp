@@ -1,6 +1,6 @@
 """Tables de la comptabilité (spécifications, section 17) : dossier, plan, journaux, exercices,
 services, tiers, écritures, règles, pièces reçues des modules, frais, règlements, postes des
-états et clôtures."""
+états, clôtures, relevés de banque et déclarations de taxe."""
 
 from django.db import models
 from django.db.models import F, Q
@@ -522,6 +522,25 @@ class EntryLine(TenantModel):
 
     def __str__(self):
         return f"{self.entry_id} {self.position}"
+
+
+class EntryTax(TenantModel):
+    """Taxe d'une ligne, par code et par taux, avec sa base (6.1) ; figée avec l'écriture."""
+
+    line = models.ForeignKey(EntryLine, on_delete=models.CASCADE, related_name="taxes")
+    code = models.CharField(max_length=60)
+    # Copiés de la pièce, jamais saisis ici (RG-FIS-03). Vides : taxe d'un montant fixe.
+    rate = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    base = models.DecimalField(max_digits=20, decimal_places=4, null=True, blank=True)
+    # En monnaie légale, dans le sens de la ligne.
+    amount = models.DecimalField(max_digits=20, decimal_places=4)
+
+    class Meta:
+        ordering = ["code", "rate", "id"]
+        constraints = [org_id("entry_tax")]
+
+    def __str__(self):
+        return f"{self.code} {self.amount}"
 
 
 class Matching(TenantModel):
@@ -1221,3 +1240,260 @@ class SealedBook(TenantModel):
 
     def __str__(self):
         return self.kind
+
+
+class BankAccount(TenantModel):
+    """Compte d'une banque ou d'un opérateur : ses coordonnées et le modèle de ses relevés (9.1)."""
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="bank_accounts")
+    journal = models.ForeignKey(Journal, on_delete=models.PROTECT, related_name="bank_accounts")
+    bank = models.CharField(max_length=100, blank=True)
+    number_encrypted = models.TextField(blank=True)
+    hint = models.CharField(max_length=4, blank=True)  # Derniers caractères, seuls affichés.
+    # {"columns": {champ: titre}, "header_row": rang, "month_first": faux}
+    template = models.JSONField(default=dict, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("bank_account"),
+            models.UniqueConstraint(
+                fields=["organisation", "journal"], name="accounting_bank_account_journal"
+            ),
+        ]
+
+    def __str__(self):
+        return self.bank or str(self.journal_id)
+
+
+class TreasuryStatement(TenantModel):
+    """Relevé d'une banque ou d'un opérateur, dans la devise de son compte (9.2)."""
+
+    class Status(models.TextChoices):
+        OPEN = "a_rapprocher"
+        CLOSED = "arrete"
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="statements")
+    journal = models.ForeignKey(Journal, on_delete=models.PROTECT, related_name="statements")
+    name = models.CharField(max_length=200)
+    currency = models.CharField(max_length=3)
+    starts_on = models.DateField()
+    ends_on = models.DateField()
+    opening_balance = models.DecimalField(max_digits=20, decimal_places=4)
+    closing_balance = models.DecimalField(max_digits=20, decimal_places=4)
+    file_hash = models.CharField(max_length=64)
+    status = models.CharField(max_length=20, choices=Status, default=Status.OPEN)
+    # État de rapprochement, figé à l'arrêt : soldes et opérations en suspens.
+    state = models.JSONField(null=True, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    closed_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("treasury_statement"),
+            # RG-TRE-01.
+            models.UniqueConstraint(
+                fields=["organisation", "journal", "file_hash"], name="accounting_statement_file"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "journal", "starts_on"], name="accounting_statement_start"
+            ),
+            models.CheckConstraint(
+                condition=Q(ends_on__gte=F("starts_on")), name="accounting_statement_dates"
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    status="a_rapprocher",
+                    closed_at__isnull=True,
+                    closed_by__isnull=True,
+                    state__isnull=True,
+                )
+                | Q(
+                    status="arrete",
+                    closed_at__isnull=False,
+                    closed_by__isnull=False,
+                    state__isnull=False,
+                ),
+                name="accounting_statement_closing",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class TreasuryLine(TenantModel):
+    """Une opération du relevé : positive, elle entre sur le compte ; négative, elle en sort.
+
+    Au rang zéro, le premier relevé d'un compte porte son solde de départ : il se pointe avec les
+    écritures d'avant.
+    """
+
+    statement = models.ForeignKey(TreasuryStatement, on_delete=models.CASCADE, related_name="lines")
+    position = models.PositiveIntegerField()
+    date = models.DateField()
+    amount = models.DecimalField(max_digits=20, decimal_places=4)
+    reference = models.CharField(max_length=200, blank=True)
+    label = models.CharField(max_length=300, blank=True)
+    # Pourquoi elle reste en suspens ; exigé pour arrêter l'état.
+    note = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            org_id("treasury_line"),
+            models.UniqueConstraint(
+                fields=["organisation", "statement", "position"],
+                name="accounting_treasury_line_position",
+            ),
+            models.CheckConstraint(condition=~Q(amount=0), name="accounting_treasury_line_amount"),
+        ]
+
+    def __str__(self):
+        return f"{self.date} {self.amount}"
+
+
+class Pointing(TenantModel):
+    """Pointage : des lignes du relevé et des lignes du compte qui font le même montant."""
+
+    class Origin(models.TextChoices):
+        AUTOMATIC = "automatique"  # Exact et unique.
+        MANUAL = "manuel"
+        ENTRY = "ecriture"  # Avec l'écriture créée depuis le relevé.
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="pointings")
+    journal = models.ForeignKey(Journal, on_delete=models.PROTECT, related_name="pointings")
+    origin = models.CharField(max_length=20, choices=Origin)
+    entry = models.ForeignKey(
+        Entry, null=True, blank=True, on_delete=models.PROTECT, related_name="pointings"
+    )
+    # Lignes d'un compte de passage (513, 515, 585) que l'écriture soldera à sa validation.
+    settles = models.JSONField(default=list, blank=True)
+    # Relevé dont l'état l'a retenu : il ne se défait plus.
+    closed_with = models.ForeignKey(
+        TreasuryStatement, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    class Meta:
+        constraints = [org_id("pointing")]
+
+    def __str__(self):
+        return f"{self.journal_id} {self.origin}"
+
+
+class PointedStatementLine(TenantModel):
+    """RG-TRE-02 : défaire un pointage supprime ses lignes, et le journal d'audit en garde trace."""
+
+    pointing = models.ForeignKey(Pointing, on_delete=models.CASCADE, related_name="bank_lines")
+    line = models.ForeignKey(TreasuryLine, on_delete=models.PROTECT, related_name="pointed")
+
+    class Meta:
+        constraints = [
+            org_id("pointed_statement_line"),
+            models.UniqueConstraint(
+                fields=["organisation", "line"], name="accounting_statement_line_once"
+            ),
+        ]
+
+    def __str__(self):
+        return str(self.line_id)
+
+
+class PointedEntryLine(TenantModel):
+    pointing = models.ForeignKey(Pointing, on_delete=models.CASCADE, related_name="book_lines")
+    line = models.ForeignKey(EntryLine, on_delete=models.PROTECT, related_name="pointed")
+
+    class Meta:
+        constraints = [
+            org_id("pointed_entry_line"),
+            models.UniqueConstraint(
+                fields=["organisation", "line"], name="accounting_entry_line_once"
+            ),
+        ]
+
+    def __str__(self):
+        return str(self.line_id)
+
+
+class TaxReturn(TenantModel):
+    """Déclaration préparatoire (10.1) : elle se dépose hors de Nodinno."""
+
+    class Status(models.TextChoices):
+        PREPARED = "preparee"  # Recalculée à chaque lecture.
+        CLOSED = "arretee"
+
+    ledger = models.ForeignKey(Ledger, on_delete=models.PROTECT, related_name="tax_returns")
+    starts_on = models.DateField()
+    ends_on = models.DateField()
+    status = models.CharField(max_length=20, choices=Status, default=Status.PREPARED)
+    # Montants arrêtés, tels qu'ils ont été vus.
+    figures = models.JSONField(null=True, blank=True)
+    # Positif : à payer ; négatif : crédit à reporter.
+    due = models.DecimalField(max_digits=20, decimal_places=4, null=True, blank=True)
+    # Centralisation ; vide quand il n'y avait rien à déclarer.
+    entry = models.ForeignKey(
+        Entry, null=True, blank=True, on_delete=models.PROTECT, related_name="tax_returns"
+    )
+    note = models.CharField(max_length=500, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    closed_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("tax_return"),
+            models.UniqueConstraint(
+                fields=["organisation", "ledger", "starts_on"], name="accounting_return_start"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "ledger"],
+                condition=Q(status="preparee"),
+                name="accounting_return_one_prepared",
+            ),
+            models.CheckConstraint(
+                condition=Q(ends_on__gt=F("starts_on")), name="accounting_return_dates"
+            ),
+            models.CheckConstraint(
+                condition=Q(status="preparee", closed_at__isnull=True)
+                | Q(
+                    status="arretee",
+                    closed_at__isnull=False,
+                    closed_by__isnull=False,
+                    figures__isnull=False,
+                    due__isnull=False,
+                ),
+                name="accounting_return_closing",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.starts_on} – {self.ends_on}"
+
+
+class TaxReturnLine(TenantModel):
+    """RG-FIS-02 : une ligne de taxe ne figure que dans une déclaration arrêtée."""
+
+    class Block(models.TextChoices):
+        COLLECTED = "facturee"
+        DEDUCTIBLE = "recuperable"
+        OTHER = "autre"
+
+    tax_return = models.ForeignKey(TaxReturn, on_delete=models.PROTECT, related_name="lines")
+    line = models.ForeignKey(EntryLine, on_delete=models.PROTECT, related_name="tax_return_lines")
+    block = models.CharField(max_length=20, choices=Block)
+
+    class Meta:
+        constraints = [
+            org_id("tax_return_line"),
+            models.UniqueConstraint(
+                fields=["organisation", "line"], name="accounting_return_line_once"
+            ),
+        ]
+
+    def __str__(self):
+        return str(self.line_id)

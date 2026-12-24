@@ -451,6 +451,7 @@ _ACCOUNTANT = [
     "expense_invoice.create",
     "payment_order.create",
     "payment_order.execute",
+    "bank_statement.manage",
     "audit.view",
     "report.view",
     "pos_report.view",
@@ -522,8 +523,9 @@ _ACCOUNTANT = [
 # Chef comptable ; lecture et export pour l'Expert-comptable externe) ;
 # 44 : factures de frais et règlements (Comptable ; accord et approbation par le Directeur et le
 # Chef comptable, dans leur plafond) ;
-# 45 : clôture informatique (Chef comptable).
-TEMPLATE_VERSION = 45
+# 45 : clôture informatique (Chef comptable) ;
+# 46 : relevés de banque (Comptable) et déclarations de taxe (Chef comptable).
+TEMPLATE_VERSION = 46
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -577,6 +579,7 @@ TEMPLATES = {
             "journal_entry.validate",
             "journal_entry.correct",
             "posting_rule.publish",
+            "tax_return.manage",
             "source_document.discard",
             "accounting_report.export",
             # Zéro : chaque organisation fixe son plafond sur le rôle.

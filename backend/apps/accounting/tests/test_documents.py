@@ -57,6 +57,8 @@ PLAN = """numéro;intitulé
 4431;TVA sur ventes
 4432;TVA sur services
 4435;TVA sur factures à établir
+4441;TVA due
+4449;Crédit de TVA
 447;Autres impôts
 513;Chèques
 515;Cartes
@@ -66,6 +68,7 @@ PLAN = """numéro;intitulé
 585;Virements internes
 605;Achats
 6322;Commissions
+631;Frais bancaires
 658;Charges diverses
 701;Marchandises
 702;Produits finis

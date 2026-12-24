@@ -385,7 +385,9 @@ def test_correcting_an_entry_reopens_what_it_settled(books, alpha):
     entry = paid[0].entry
     entry.refresh_from_db()
     entries.correct(books.pk, entry.pk, expected_version=entry.version, reason="Doublon")
-    first, second = Matching.objects.order_by("number")
+    # Le compte 515 se lettre aussi : sa ligne et celle qui l'annule.
+    assert Matching.objects.get(account__number="515").origin == "correction"
+    first, second = Matching.objects.filter(account__number="411").order_by("number")
     assert first.undone_reason == "Écriture corrigée : Doublon"
     assert (second.origin, second.undone_at) == ("correction", None)
     assert left(books) == [116]

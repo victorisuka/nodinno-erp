@@ -14,7 +14,7 @@ from django.utils import timezone
 from apps.core.services import domain_events, sequences
 
 from ..models import InvoiceLineTax, PaymentAllocation, PaymentMethod
-from . import money
+from . import money, taxes
 
 PRODUCER = "socle"
 # Contenu complété pour la Comptabilité (lot C-L3) : taxes par famille, client, date, affectations.
@@ -66,20 +66,33 @@ def customer_merged(kept, merged):
 
 
 def _sales(invoice) -> list[dict]:
-    """Par famille de vente : hors taxe, et chaque taxe."""
+    """Par famille de vente : hors taxe, et chaque taxe avec son taux et sa base."""
     code, sales = invoice.currency, {}
-    for line in invoice.lines.prefetch_related("taxes"):
+    lines = list(invoice.lines.prefetch_related("taxes"))
+    known = taxes.known(tax.tax_code for line in lines for tax in line.taxes.all())
+    for line in lines:
         row = sales.setdefault(line.family, {"total_ht": Decimal(0), "taxes": {}})
         row["total_ht"] += line.total_ht
+        amounts = {tax.tax_code: tax.amount for tax in line.taxes.all()}
         for tax in line.taxes.all():
-            row["taxes"][tax.tax_code] = row["taxes"].get(tax.tax_code, Decimal(0)) + tax.amount
+            base = taxes.base_of(line.total_ht, tax.tax_code, amounts, known)
+            amount, before = row["taxes"].get((tax.tax_code, tax.rate), (Decimal(0), Decimal(0)))
+            row["taxes"][tax.tax_code, tax.rate] = (
+                amount + tax.amount,
+                None if base is None else before + base,
+            )
     return [
         {
             "family": family,
             "total_ht": _amount(row["total_ht"], code),
             "taxes": [
-                {"code": tax, "amount": _amount(value, code)}
-                for tax, value in sorted(row["taxes"].items())
+                {
+                    "code": tax,
+                    "rate": str(rate),
+                    "base": None if base is None else _amount(base, code),
+                    "amount": _amount(value, code),
+                }
+                for (tax, rate), (value, base) in sorted(row["taxes"].items())
             ],
         }
         for family, row in sorted(sales.items())
@@ -91,7 +104,7 @@ def _piece(invoice) -> dict:
     families = defaultdict(Decimal)
     for row in invoice.lines.values("family").annotate(total=Sum("total_ht")):
         families[row["family"] or ""] += row["total"] or 0
-    taxes = (
+    rates = (
         InvoiceLineTax.objects.filter(line__invoice=invoice)
         .values("tax_code", "tax_name", "rate", "mode")
         .annotate(amount=Sum("amount"))
@@ -132,7 +145,7 @@ def _piece(invoice) -> dict:
                 "mode": t["mode"],
                 "amount": _amount(t["amount"], code),
             }
-            for t in taxes
+            for t in rates
         ],
     }
 
@@ -182,7 +195,7 @@ def credit_note_issued(note, released, rows=()):
     )
 
 
-def _cash_account(establishment_id, currency) -> str:
+def cash_account(establishment_id, currency) -> str:
     """Compte réglé sur le moyen « espèces » de cette devise, s'il l'est."""
     rows = PaymentMethod.objects.filter(
         establishment_id=establishment_id,
@@ -202,7 +215,7 @@ def _payment(payment, at=None) -> dict:
             "tendered": details["tendered"],
             "amount": details["change"],
             "currency": details["change_currency"],
-            "accounting_account": _cash_account(
+            "accounting_account": cash_account(
                 payment.establishment_id, details["change_currency"]
             ),
         }
@@ -218,6 +231,8 @@ def _payment(payment, at=None) -> dict:
         "method": method.code,
         "method_kind": method.kind,
         "accounting_account": method.accounting_account,
+        # Celle de la banque ou de l'opérateur : elle se retrouve sur le relevé.
+        "reference": payment.reference,
         "amount": _amount(payment.amount, payment.currency),
         "tip": _amount(payment.tip, payment.currency),
         "currency": payment.currency,
@@ -298,7 +313,7 @@ def cash_moved(movement, origin=None):
             "kind": movement.kind,
             "amount": _amount(movement.amount, movement.currency),
             "currency": movement.currency,
-            "accounting_account": _cash_account(session.establishment_id, movement.currency),
+            "accounting_account": cash_account(session.establishment_id, movement.currency),
             "reason": movement.reason,
             "reference": movement.reference,
             "business_date": sequences.operating_date(session.establishment).isoformat(),
@@ -329,7 +344,7 @@ def cash_session_validated(session):
                     "expected": _amount(c.expected, c.currency),
                     "counted": _amount(c.counted, c.currency),
                     "difference": _amount(c.difference, c.currency),
-                    "accounting_account": _cash_account(session.establishment_id, c.currency),
+                    "accounting_account": cash_account(session.establishment_id, c.currency),
                 }
                 for c in session.counts.order_by("currency")
             ],

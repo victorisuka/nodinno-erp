@@ -87,6 +87,9 @@ import { EntryDetailPage, NewEntryPage } from '@/features/accounting/EntryPage'
 import { JournalsPage } from '@/features/accounting/JournalsPage'
 import { LedgerPage } from '@/features/accounting/LedgerPage'
 import { MatchingPage } from '@/features/accounting/MatchingPage'
+import { BankPage } from '@/features/accounting/BankPage'
+import { BankStatementPage } from '@/features/accounting/BankStatementPage'
+import { TaxReturnPage, TaxReturnsPage } from '@/features/accounting/TaxReturnsPage'
 import { PartiesPage } from '@/features/accounting/PartiesPage'
 import { PeriodsPage } from '@/features/accounting/PeriodsPage'
 import { RulesPage } from '@/features/accounting/RulesPage'
@@ -252,6 +255,10 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/grand-livre/:id', AccountLedgerPage],
   ['/balance-agee', AgingPage],
   ['/lettrage', MatchingPage],
+  ['/rapprochement-bancaire', BankPage],
+  ['/rapprochement-bancaire/:id', BankStatementPage],
+  ['/declarations-taxe', TaxReturnsPage],
+  ['/declarations-taxe/:id', TaxReturnPage],
   ['/tiers', PartiesPage],
   ['/services-comptables', DepartmentsPage],
   ['/points-de-vente', OutletsPage],

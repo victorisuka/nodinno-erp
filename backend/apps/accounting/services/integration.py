@@ -73,6 +73,19 @@ class Element:
     # Pièces suivies par le lettrage : celle du montant, et celle de sa contrepartie.
     piece: UUID | None = None
     counter_piece: UUID | None = None
+    # Taux et base de la taxe, copiés de la pièce ; vides pour un montant fixe.
+    tax_rate: Decimal | None = None
+    tax_base: Decimal | None = None
+
+
+@dataclass(frozen=True)
+class TaxPart:
+    """Part d'une taxe récupérable, dans la devise de la pièce."""
+
+    code: str
+    rate: Decimal | None
+    base: Decimal | None
+    amount: Decimal
 
 
 @dataclass(frozen=True)
@@ -92,6 +105,8 @@ class Fact:
     # Facture d'origine d'un avoir : elle doit être arrivée avant lui (18.3).
     original_id: str = ""
     original_day: datetime.date | None = None
+    # Taxe récupérable d'un achat, par taux.
+    taxes: tuple = ()
 
 
 def _day(text) -> datetime.date:
@@ -126,6 +141,27 @@ def _end_of(day) -> datetime.datetime:
 # Ventes.
 
 
+def _rated(tax, net, sign=1) -> tuple:
+    """(taux, base) d'une taxe. Une pièce d'avant le lot C-L7 ne donne pas de base : c'est le hors
+    taxe de la famille."""
+    base = tax.get("base", net)
+    if base is None:  # Montant fixe.
+        return None, None
+    return Decimal(tax["rate"]) if "rate" in tax else None, sign * Decimal(base)
+
+
+def _parts(data, sign=1) -> tuple:
+    return tuple(
+        TaxPart(
+            row["code"],
+            Decimal(row["rate"]),
+            sign * Decimal(row["base"]),
+            sign * Decimal(row["amount"]),
+        )
+        for row in data.get("taxes", ())
+    )
+
+
 def _sales(data, sign, at) -> list[Element]:
     """Vente et taxes par famille ; la facture d'un folio solde ses charges déjà comptées."""
     party = _party(data)
@@ -151,9 +187,12 @@ def _sales(data, sign, at) -> list[Element]:
     found = []
     for sale in data["sales"]:
         family = sale["family"]
-        taxes = [(tax["code"], Decimal(tax["amount"])) for tax in sale["taxes"]]
+        taxes = [
+            (tax["code"], Decimal(tax["amount"]), *_rated(tax, sale["total_ht"], sign))
+            for tax in sale["taxes"]
+        ]
         if posted:
-            total = Decimal(sale["total_ht"]) + sum((amount for _, amount in taxes), ZERO)
+            total = Decimal(sale["total_ht"]) + sum((row[1] for row in taxes), ZERO)
             found.append(Element("folio_invoice", value(total), family, party=party, piece=piece))
         else:
             net = value(sale["total_ht"])
@@ -166,8 +205,10 @@ def _sales(data, sign, at) -> list[Element]:
                 code,
                 party=party,
                 piece=piece,
+                tax_rate=rate,
+                tax_base=base,
             )
-            for code, amount in taxes
+            for code, amount, rate, base in taxes
         ]
     booked = sum((e.value.amount for e in found if e.kind != "folio_invoice_tax"), ZERO)
     if booked != sign * Decimal(data["total"]):
@@ -445,12 +486,15 @@ def charge_posted(event) -> Fact:
     data = event.payload
     party = _party(data)
 
-    def element(kind, amount, tax=""):
+    def element(kind, amount, tax="", rate=None, base=None):
         value = Value(Decimal(amount), data["currency"], at=_moment(data["rate_at"]))
-        return Element(kind, value, data["family"], tax, party=party)
+        return Element(kind, value, data["family"], tax, party=party, tax_rate=rate, tax_base=base)
 
     elements = [element("folio_sale", data["total_ht"])]
-    elements += [element("folio_tax", tax["amount"], tax["code"]) for tax in data["taxes"]]
+    elements += [
+        element("folio_tax", tax["amount"], tax["code"], *_rated(tax, data["total_ht"]))
+        for tax in data["taxes"]
+    ]
     total = Decimal(data["total"])
     if sum((e.value.amount for e in elements), ZERO) != total:
         raise Refused("Les taxes de cette charge ne font pas son total.", code="CONTENU_INCOHERENT")
@@ -523,7 +567,9 @@ def _goods(rows, currency, sign, default) -> list[Element]:
     return found
 
 
-def _bought(data, *, number, label, day, amount, elements, object_id, due_on=None) -> Fact:
+def _bought(
+    data, *, number, label, day, amount, elements, object_id, due_on=None, taxes=()
+) -> Fact:
     return Fact(
         object_id=object_id,
         number=number[:60],
@@ -535,6 +581,7 @@ def _bought(data, *, number, label, day, amount, elements, object_id, due_on=Non
         journal=PURCHASES,
         elements=elements,
         due_on=due_on,
+        taxes=taxes,
     )
 
 
@@ -559,6 +606,7 @@ def _receipt(event, sign, label) -> Fact:
         elements=elements,
         object_id=data["receipt_id"],
         due_on=received if data["direct_purchase"] else None,
+        taxes=_parts(data, sign),
     )
 
 
@@ -587,6 +635,10 @@ def _direct(data, own, sign) -> list[Element]:
 
 # Ces faits soldent une réception au taux de son jour : l'écart est un écart de change.
 CLEARING = ("supplier_invoice", "supplier_invoice_tax")
+
+
+# Et ceux-ci portent la taxe à récupérer.
+DEDUCTED = ("supplier_invoice_tax", "purchase_tax")
 
 
 def goods_received(event) -> Fact:
@@ -669,6 +721,7 @@ def supplier_invoice_approved(event) -> Fact:
         elements=elements,
         object_id=data["invoice_id"],
         due_on=_day(data["due_on"]),
+        taxes=_parts(data),
     )
 
 
@@ -708,6 +761,7 @@ def supplier_credit_note_approved(event) -> Fact:
         amount=-Decimal(data["total"]),
         elements=elements,
         object_id=data["credit_note_id"],
+        taxes=_parts(data, -1),
     )
 
 

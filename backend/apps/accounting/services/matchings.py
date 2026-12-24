@@ -36,7 +36,7 @@ from apps.core.services import audit, parameters
 from apps.socle.services import money
 
 from ..models import Entry, EntryLine, Journal, Ledger, Matching, MatchingLine, Period
-from . import common, documents, entries, periods, posting
+from . import accounts, common, documents, entries, periods, posting
 
 Origin = Matching.Origin
 ZERO = Decimal(0)
@@ -48,6 +48,15 @@ MODES = (EXACT, PARTIAL, WRITE_OFF)
 MAX_LINES, MAX_PROPOSALS, MAX_SUMS, MAX_LOOKED_AT = 200, 50, 4000, 30
 HEAD = Coalesce("third_party__merged_into_id", "third_party_id")
 logger = logging.getLogger(__name__)
+
+
+def followed(path="account__") -> Q:
+    """Comptes dont les lignes se compensent. Les comptes de passage en font partie, même dans un
+    plan importé avant qu'ils se lettrent."""
+    found = Q(**{f"{path}is_matchable": True})
+    for prefix in accounts.CLEARING:
+        found |= Q(**{f"{path}number__startswith": prefix})
+    return found
 
 
 def letters(number) -> str:
@@ -86,7 +95,7 @@ def with_left(lines, on=None):
 def open_lines(ledger):
     """Lignes validées des comptes lettrables qu'aucun groupe ne couvre en entier."""
     lines = EntryLine.objects.filter(
-        entry__ledger=ledger, entry__status__in=Entry.BOOKED, account__is_matchable=True
+        followed(), entry__ledger=ledger, entry__status__in=Entry.BOOKED
     )
     return (
         with_left(lines)
@@ -397,6 +406,9 @@ def after_booking(ledger, entry) -> None:
         _, message = _tried(_follow, rules, account_id, piece_id)
         if message:
             logger.info("Lettrage laissé au comptable : %s", message)
+    from . import bank_entries
+
+    bank_entries.settle(rules, entry)
 
 
 def run(ledger_id) -> dict:

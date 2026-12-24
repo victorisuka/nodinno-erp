@@ -21,7 +21,10 @@ NUMBER = re.compile(r"[1-8][0-9]{1,11}")
 CONTROL = ("401", "411", "4162", "421", "422", "481")
 # Suivis par pièce sans être tenus par tiers : une avance se solde à son affectation, une facture
 # à recevoir quand elle arrive.
-MATCHABLE = (*CONTROL, "4191", "4091", "408")
+# Comptes de passage : chèques et cartes à encaisser, virements internes ; ils reviennent à
+# zéro (9.1).
+CLEARING = ("513", "515", "585")
+MATCHABLE = (*CONTROL, "4191", "4091", "408", *CLEARING)
 RECONCILABLE = ("521", "552")
 FLAGS = ("is_control", "is_matchable", "is_reconcilable", "is_reserved")
 

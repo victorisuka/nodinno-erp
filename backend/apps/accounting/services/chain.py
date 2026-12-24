@@ -66,6 +66,12 @@ def digest(entry, lines, files) -> str:
         content["late"] = True
     if any(line.piece_id for line in lines):
         content["pieces"] = [_id(line.piece_id) for line in lines]
+    if taxes := [
+        [line.position, tax.code, _amount(tax.rate), _amount(tax.base), _amount(tax.amount)]
+        for line in lines
+        for tax in line.taxes.all()
+    ]:
+        content["taxes"] = sorted(taxes, key=str)
     text = json.dumps(content, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()
 
@@ -86,7 +92,7 @@ def broken(entries) -> list[Entry]:
     rows = (
         entries.filter(status__in=Entry.BOOKED)
         .select_related("journal", "year")
-        .prefetch_related("lines", "files__file")
+        .prefetch_related("lines__taxes", "files__file")
         .order_by("journal_id", "year_id", "number")
     )
     found, previous = [], None

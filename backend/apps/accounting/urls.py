@@ -1,12 +1,14 @@
 from django.urls import path
 
 from . import (
+    bank_views,
     document_views,
     entry_views,
     matching_views,
     payable_views,
     report_views,
     statement_views,
+    tax_views,
     views,
 )
 
@@ -265,6 +267,69 @@ urlpatterns = [
         "payment-orders/<uuid:pk>/reverse",
         payable_views.PaymentOrderReverseView.as_view(),
         name="accounting-payment-order-reverse",
+    ),
+    path("treasury", bank_views.TreasuryView.as_view(), name="accounting-treasury"),
+    path(
+        "treasury/accounts/<uuid:pk>",
+        bank_views.TreasuryAccountView.as_view(),
+        name="accounting-treasury-account",
+    ),
+    path(
+        "treasury/accounts/<uuid:pk>/read",
+        bank_views.TreasuryReadView.as_view(),
+        name="accounting-treasury-read",
+    ),
+    path(
+        "bank-statements",
+        bank_views.TreasuryStatementListView.as_view(),
+        name="accounting-bank-statement-list",
+    ),
+    path(
+        "bank-statements/<uuid:pk>",
+        bank_views.TreasuryStatementView.as_view(),
+        name="accounting-bank-statement",
+    ),
+    path(
+        "bank-statements/<uuid:pk>/match",
+        bank_views.TreasuryMatchView.as_view(),
+        name="accounting-bank-statement-match",
+    ),
+    path(
+        "bank-statements/<uuid:pk>/match-exact",
+        bank_views.TreasuryMatchExactView.as_view(),
+        name="accounting-bank-statement-match-exact",
+    ),
+    path(
+        "bank-statements/<uuid:pk>/entries",
+        bank_views.TreasuryEntryView.as_view(),
+        name="accounting-bank-statement-entry",
+    ),
+    path(
+        "bank-statements/<uuid:pk>/clearing",
+        bank_views.TreasuryClearingView.as_view(),
+        name="accounting-bank-statement-clearing",
+    ),
+    path(
+        "bank-statements/<uuid:pk>/close",
+        bank_views.TreasuryCloseView.as_view(),
+        name="accounting-bank-statement-close",
+    ),
+    path(
+        "bank-pointings/<uuid:pk>/undo",
+        bank_views.PointingUndoView.as_view(),
+        name="accounting-bank-pointing-undo",
+    ),
+    path("tax-returns", tax_views.TaxReturnListView.as_view(), name="accounting-tax-return-list"),
+    path("tax-returns/<uuid:pk>", tax_views.TaxReturnView.as_view(), name="accounting-tax-return"),
+    path(
+        "tax-returns/<uuid:pk>/lines",
+        tax_views.TaxReturnLinesView.as_view(),
+        name="accounting-tax-return-lines",
+    ),
+    path(
+        "tax-returns/<uuid:pk>/close",
+        tax_views.TaxReturnCloseView.as_view(),
+        name="accounting-tax-return-close",
     ),
     path("opening", matching_views.OpeningView.as_view(), name="accounting-opening"),
     path("reports/aging", matching_views.AgingView.as_view(), name="accounting-aging"),

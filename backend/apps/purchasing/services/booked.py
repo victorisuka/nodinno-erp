@@ -125,6 +125,32 @@ class Lines:
         ]
 
 
+class Taxes:
+    """Taxe récupérable d'un document, par taxe et par taux, avec sa base."""
+
+    def __init__(self):
+        self.rows = {}
+
+    def add(self, line, net, tax) -> None:
+        if line.tax_recoverable and tax:
+            key = (line.tax_name, line.tax_rate)
+            base, amount = self.rows.get(key, (ZERO, ZERO))
+            self.rows[key] = (base + net, amount + tax)
+
+    def shown(self) -> list[dict]:
+        return [
+            {"code": name, "rate": str(rate), "base": str(base), "amount": str(amount)}
+            for (name, rate), (base, amount) in sorted(self.rows.items())
+        ]
+
+
+def _billed_taxes(row) -> Taxes:
+    found = Taxes()
+    for line in row.lines.all():
+        found.add(line, line.total_ht, line.total_tax)
+    return found
+
+
 # Frais d'approche : comptés avec les livraisons, facturés à leur rythme.
 
 
@@ -182,8 +208,11 @@ def receipt(kind, row, order) -> None:
     currency, goods = order.currency, Lines()
     lines = list(row.lines.filter(accepted__gt=0).select_related("stock_item").order_by("position"))
     sources = _sources(row)
+    taxes = Taxes()
     for line in lines:
-        goods.add(_upto(line, sources[line.line_key], _whole(line), currency), **_nature(line))
+        value = _upto(line, sources[line.line_key], _whole(line), currency)
+        goods.add(value, **_nature(line))
+        taxes.add(sources[line.line_key], value.net, value.tax)
     fees = sum((line.fees for line in lines), ZERO)
     validated = row.status == PurchaseReceipt.Status.VALIDATED
     change = abs(_fees_waiting(order) - _fees_waiting(order, -fees if validated else fees))
@@ -192,6 +221,8 @@ def receipt(kind, row, order) -> None:
     direct_tax = ZERO
     if order.direct:
         direct_tax = _direct_fees(row, goods, fees, currency)
+        for fee in row.order_version.fees.all():
+            taxes.add(fee, fee.total_ht, fee.total_tax)
     found = goods.shown()
     total = sum((Decimal(r["net"]) + Decimal(r["tax"]) for r in found), direct_tax)
     paid = money.quantize(row.order_version.total, currency) if order.direct else total
@@ -214,6 +245,8 @@ def receipt(kind, row, order) -> None:
             "base_currency": row.base_currency,
             "lines": found,
             "direct_tax": str(direct_tax),
+            # Le reçu vaut facture : sa taxe se déclare.
+            "taxes": taxes.shown() if order.direct else [],
             "total": str(paid),
             # Coût d'entrée du stock, dans la devise de l'établissement.
             "value": str(
@@ -355,6 +388,7 @@ def invoice(row, checks, facts) -> None:
             "direct_tax": str(direct_tax),
             "awaited": str(waiting),
             "awaited_tax": str(waiting_tax),
+            "taxes": _billed_taxes(row).shown(),
             "rounding": str(money.quantize(rounding, currency)),
         },
     )
@@ -507,6 +541,16 @@ def _expected(note) -> tuple:
     return entry, whole.gross, whole.tax, sum((tax for _, tax in found), ZERO)
 
 
+def _credited_taxes(row, tax) -> list[dict]:
+    """Un avoir ne donne que sa taxe totale : son taux n'est sûr que si la facture n'en a qu'un."""
+    found = _billed_taxes(row).rows
+    if len(found) != 1 or not tax:
+        return []
+    ((name, rate), _) = next(iter(found.items()))
+    base = money.quantize(tax * HUNDRED / rate, row.currency)
+    return [{"code": name, "rate": str(rate), "base": str(base), "amount": str(tax)}]
+
+
 def credit_note(note) -> dict:
     """Ce qu'un avoir solde, à demander avant de l'enregistrer comme contrôlé : ce qui était
     attendu, puis une remise pour ce qui dépasse."""
@@ -541,6 +585,7 @@ def credit_note(note) -> dict:
         "direct_tax": str(gap),
         "variance": str(ZERO if beyond else gap),
         "rounding": str(money.quantize(rounding, currency)),
+        "taxes": _credited_taxes(row, written),
         "invoice_rate": str(row.exchange_rate),
         "invoiced_on": row.invoiced_on.isoformat(),
         "invoice_number": row.supplier_number,

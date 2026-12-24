@@ -382,6 +382,15 @@ prix et quantité restante jamais négatifs.
 | `accounting_statementtable` | Table de correspondance : numéro, état, postes en JSON ; un brouillon et une publiée au plus, deux personnes ; figée une fois publiée (déclencheur) | → ledger, → core_user |
 | `accounting_bookseal` | Clôture informatique : dernier mois, contenu, états gardés, empreinte enchaînée ; une demande à la fois, deux personnes ; figée une fois prononcée (déclencheur) | → ledger, → period, → statementtable, → core_user |
 | `accounting_sealedbook` | Livre conservé, un par sorte et par clôture ; figé (déclencheur) | → bookseal, → core_storedfile |
+| `accounting_entrytax` | Taxe d'une ligne : code, taux, base et montant copiés de la pièce ; figée avec l'écriture (déclencheur) | → entryline |
+| `accounting_bankaccount` | Coordonnées d'un compte : numéro chiffré, quatre derniers signes, modèle de colonnes ; une par journal | → ledger, → journal |
+| `accounting_treasurystatement` | Relevé : période, soldes, empreinte du fichier unique par journal, état gardé en JSON ; figé une fois arrêté (déclencheur) | → ledger, → journal, → core_user |
+| `accounting_treasuryline` | Ligne de relevé : date, montant signé, référence, explication ; rang 0 : solde de départ du premier relevé | → treasurystatement |
+| `accounting_pointing` | Pointage : origine, écriture créée, encaissements à lettrer ; mêmes montants des deux côtés, vérifiés en fin de transaction (déclencheur différé) ; figé avec l'état | → ledger, → journal, → entry, → treasurystatement |
+| `accounting_pointedstatementline` | Ligne de relevé pointée, une seule fois | → pointing, → treasuryline |
+| `accounting_pointedentryline` | Ligne d'écriture pointée, une seule fois | → pointing, → entryline |
+| `accounting_taxreturn` | Déclaration de taxe : période, montants en JSON, solde ; une seule en préparation, figée une fois arrêtée (déclencheur) | → ledger, → entry, → core_user |
+| `accounting_taxreturnline` | Ligne retenue par une déclaration arrêtée, une seule fois ; figée (déclencheur) | → taxreturn, → entryline |
 
 ## Migrations
 

@@ -32,6 +32,8 @@ PLAN = """numéro;intitulé
 4452;TVA récupérable sur achats
 4454;TVA récupérable sur services
 4455;TVA sur factures non parvenues
+4441;TVA due
+4449;Crédit de TVA
 447;Retenues à la source
 521;Banques
 552;Monnaie électronique
@@ -46,6 +48,7 @@ PLAN = """numéro;intitulé
 61;Transports
 622;Loyers
 656;Pertes de change
+631;Frais bancaires
 658;Charges diverses
 706;Services
 756;Gains de change

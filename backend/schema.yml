@@ -218,6 +218,382 @@ paths:
                 items:
                   $ref: '#/components/schemas/AccountImportRow'
           description: ''
+  /api/v1/accounting/bank-pointings/{id}/undo:
+    post:
+      operationId: accounting_bank_pointings_undo_create
+      description: 'Un compte de banque est à toute la société : il faut le droit
+        partout (K9).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PointingReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PointingReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PointingReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/accounting/bank-statements:
+    get:
+      operationId: accounting_bank_statements_list
+      description: 'Un compte de banque est à toute la société : il faut le droit
+        partout (K9).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: journal
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TreasuryStatementRow'
+          description: ''
+    post:
+      operationId: accounting_bank_statements_create
+      description: 'Un compte de banque est à toute la société : il faut le droit
+        partout (K9).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TreasuryImportInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreasuryStatement'
+          description: ''
+  /api/v1/accounting/bank-statements/{id}:
+    get:
+      operationId: accounting_bank_statements_retrieve
+      description: 'Un compte de banque est à toute la société : il faut le droit
+        partout (K9).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreasuryStatement'
+          description: ''
+    delete:
+      operationId: accounting_bank_statements_destroy
+      description: 'Un compte de banque est à toute la société : il faut le droit
+        partout (K9).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/accounting/bank-statements/{id}/clearing:
+    get:
+      operationId: accounting_bank_statements_clearing_list
+      description: Chèques, cartes et virements internes en attente, dans la devise
+        du relevé.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: account
+        schema:
+          type: string
+        description: Un seul compte de passage
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClearingLine'
+          description: ''
+  /api/v1/accounting/bank-statements/{id}/close:
+    post:
+      operationId: accounting_bank_statements_close_create
+      description: 'Un compte de banque est à toute la société : il faut le droit
+        partout (K9).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatementCloseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StatementCloseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StatementCloseInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreasuryStatement'
+          description: ''
+  /api/v1/accounting/bank-statements/{id}/entries:
+    post:
+      operationId: accounting_bank_statements_entries_create
+      description: Écriture depuis une ligne du relevé ; elle s'impute à l'établissement
+        de l'en-tête.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BankEntryInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BankEntryInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BankEntryInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreasuryStatement'
+          description: ''
+  /api/v1/accounting/bank-statements/{id}/match:
+    post:
+      operationId: accounting_bank_statements_match_create
+      description: 'Un compte de banque est à toute la société : il faut le droit
+        partout (K9).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatchInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MatchInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MatchInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreasuryStatement'
+          description: ''
+  /api/v1/accounting/bank-statements/{id}/match-exact:
+    post:
+      operationId: accounting_bank_statements_match_exact_create
+      description: Pointe d'un geste tout ce qui a la même référence et le même montant.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchedCount'
+          description: ''
   /api/v1/accounting/creditors:
     get:
       operationId: accounting_creditors_list
@@ -4458,6 +4834,216 @@ paths:
                 items:
                   $ref: '#/components/schemas/FamilyNature'
           description: ''
+  /api/v1/accounting/tax-returns:
+    get:
+      operationId: accounting_tax_returns_list
+      description: 'Une déclaration couvre la société : il faut le droit partout (K9).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxReturnList'
+          description: ''
+    post:
+      operationId: accounting_tax_returns_create
+      description: 'Une déclaration couvre la société : il faut le droit partout (K9).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaxReturnInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TaxReturnInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TaxReturnInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxReturn'
+          description: ''
+  /api/v1/accounting/tax-returns/{id}:
+    get:
+      operationId: accounting_tax_returns_retrieve
+      description: 'Une déclaration couvre la société : il faut le droit partout (K9).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxReturn'
+          description: ''
+    delete:
+      operationId: accounting_tax_returns_destroy
+      description: 'Une déclaration couvre la société : il faut le droit partout (K9).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/accounting/tax-returns/{id}/close:
+    post:
+      operationId: accounting_tax_returns_close_create
+      description: 'Une déclaration couvre la société : il faut le droit partout (K9).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaxReturnCloseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TaxReturnCloseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TaxReturnCloseInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxReturn'
+          description: ''
+  /api/v1/accounting/tax-returns/{id}/lines:
+    get:
+      operationId: accounting_tax_returns_lines_retrieve
+      description: 'Une déclaration couvre la société : il faut le droit partout (K9).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: block
+        schema:
+          type: string
+          enum:
+          - autre
+          - facturee
+          - recuperable
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxLinePage'
+          description: ''
   /api/v1/accounting/third-parties:
     get:
       operationId: accounting_third_parties_retrieve
@@ -4612,6 +5198,117 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ThirdParty'
+          description: ''
+  /api/v1/accounting/treasury:
+    get:
+      operationId: accounting_treasury_retrieve
+      description: 'Un compte de banque est à toute la société : il faut le droit
+        partout (K9).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - accounting
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Treasury'
+          description: ''
+  /api/v1/accounting/treasury/accounts/{id}:
+    put:
+      operationId: accounting_treasury_accounts_update
+      description: 'Un compte de banque est à toute la société : il faut le droit
+        partout (K9).'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TreasuryAccountInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TreasuryAccountInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TreasuryAccountInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreasuryAccountDetail'
+          description: ''
+  /api/v1/accounting/treasury/accounts/{id}/read:
+    post:
+      operationId: accounting_treasury_accounts_read_create
+      description: Titres et premières lignes d'un fichier, avant son import. Rien
+        n'est enregistré.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounting
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StatementReadInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatementRead'
           description: ''
   /api/v1/approval-delegations:
     get:
@@ -30555,6 +31252,39 @@ components:
       - id
       - mine
       - proposed_by
+    BankBookLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entry_id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        reference:
+          type: string
+          readOnly: true
+        document_number:
+          type: string
+        label:
+          type: string
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Positif au débit, dans la devise du compte
+      required:
+      - amount
+      - date
+      - document_number
+      - entry_id
+      - id
+      - label
+      - reference
     BankDetails:
       type: object
       properties:
@@ -30574,6 +31304,23 @@ components:
       - account
       - bank
       - holder
+    BankEntryInput:
+      type: object
+      properties:
+        line_id:
+          type: string
+          format: uuid
+        label:
+          type: string
+          default: ''
+          maxLength: 200
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/CounterpartInput'
+      required:
+      - line_id
+      - parts
     BankEnum:
       enum:
       - absentes
@@ -32631,6 +33378,63 @@ components:
           maxLength: 200
       required:
       - state
+    ClearingBalance:
+      type: object
+      properties:
+        account_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        label:
+          type: string
+        balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+      required:
+      - account_id
+      - balance
+      - label
+      - number
+    ClearingLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        account_id:
+          type: string
+          format: uuid
+        account_number:
+          type: string
+        account_label:
+          type: string
+        date:
+          type: string
+          format: date
+        reference:
+          type: string
+          readOnly: true
+        document_number:
+          type: string
+        label:
+          type: string
+          readOnly: true
+        amount:
+          type: string
+          readOnly: true
+          description: Reste, devise du relevé
+      required:
+      - account_id
+      - account_label
+      - account_number
+      - amount
+      - date
+      - document_number
+      - id
+      - label
+      - reference
     CloseInput:
       type: object
       properties:
@@ -33461,6 +34265,42 @@ components:
           type: integer
       required:
       - version
+    CounterpartInput:
+      type: object
+      properties:
+        account_id:
+          type: string
+          format: uuid
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          description: 'Dans le sens du relevé : une commission retenue est négative'
+        department_id:
+          type: string
+          format: uuid
+          nullable: true
+        third_party_id:
+          type: string
+          format: uuid
+          nullable: true
+        tax:
+          type: string
+          maxLength: 40
+        tax_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+        line_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Encaissements en attente que cette somme solde
+          maxItems: 200
+      required:
+      - account_id
+      - amount
     Credit:
       type: object
       properties:
@@ -36145,6 +36985,19 @@ components:
       required:
       - name
       - nature
+    FeeAccount:
+      type: object
+      properties:
+        account_id:
+          type: string
+          format: uuid
+        department_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - account_id
+      - department_id
     FirstYearInput:
       type: object
       properties:
@@ -36311,6 +37164,59 @@ components:
       - id
       - number
       - occupied
+    FrozenBankLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        reference:
+          type: string
+        label:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        note:
+          type: string
+      required:
+      - amount
+      - date
+      - id
+      - label
+      - note
+      - reference
+    FrozenBookLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entry_id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        reference:
+          type: string
+        label:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+      required:
+      - amount
+      - date
+      - entry_id
+      - id
+      - label
+      - reference
     GiftCard:
       type: object
       properties:
@@ -38288,6 +39194,31 @@ components:
       required:
       - id
       - supplier
+    MatchInput:
+      type: object
+      properties:
+        line_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+        entry_line_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+      required:
+      - entry_line_ids
+      - line_ids
+    MatchedCount:
+      type: object
+      properties:
+        count:
+          type: integer
+      required:
+      - count
     MatchedPart:
       type: object
       properties:
@@ -44081,6 +45012,90 @@ components:
       required:
       - code
       - label
+    Pointing:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        origin:
+          $ref: '#/components/schemas/PointingOriginEnum'
+        created_at:
+          type: string
+          format: date-time
+        created_by:
+          type: string
+        entry_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Écriture créée depuis la ligne
+        draft:
+          type: boolean
+          description: Cette écriture reste à valider
+        closed:
+          type: boolean
+          description: Retenu par un état arrêté
+        bank_lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/TreasuryLine'
+        book_lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/BankBookLine'
+      required:
+      - bank_lines
+      - book_lines
+      - closed
+      - created_at
+      - created_by
+      - draft
+      - entry_id
+      - id
+      - origin
+    PointingOriginEnum:
+      enum:
+      - automatique
+      - manuel
+      - ecriture
+      type: string
+      description: |-
+        * `automatique` - Automatic
+        * `manuel` - Manual
+        * `ecriture` - Entry
+    PointingProposal:
+      type: object
+      properties:
+        reason:
+          type: string
+          description: reference, depart, montant, journee ou annulation
+        confidence:
+          type: string
+          description: forte, moyenne ou faible
+        line_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        entry_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - confidence
+      - entry_ids
+      - line_ids
+      - reason
+    PointingReasonInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
     PosCourseEnum:
       enum:
       - entree
@@ -46842,6 +47857,44 @@ components:
       - name
       - unit
       - units
+    Reconciliation:
+      type: object
+      description: |-
+        État à la fin du relevé : solde de la banque et solde comptable, expliqués l'un par
+        l'autre. Arrêté, il est rendu tel qu'il a été gardé.
+      properties:
+        bank:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        book:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        gap:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        drafts:
+          type: integer
+          description: Écritures créées d'ici, à valider
+        bank_lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/FrozenBankLine'
+          description: Au relevé, pas dans les livres
+        book_lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/FrozenBookLine'
+          description: Dans les livres, pas au relevé
+      required:
+      - bank
+      - bank_lines
+      - book
+      - book_lines
+      - drafts
+      - gap
     RecordStatusEnum:
       enum:
       - actif
@@ -50962,6 +52015,17 @@ components:
       - customer_id
       - done
       - message
+    StatementCloseInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatementNote'
+      required:
+      - version
     StatementEnum:
       enum:
       - actif
@@ -51046,6 +52110,18 @@ components:
         * `non_pointe` - Open
         * `pointe` - Matched
         * `ecart` - Gap
+    StatementNote:
+      type: object
+      properties:
+        line_id:
+          type: string
+          format: uuid
+        note:
+          type: string
+          maxLength: 300
+      required:
+      - line_id
+      - note
     StatementOwing:
       type: object
       properties:
@@ -51086,6 +52162,50 @@ components:
       required:
       - code
       - detail
+    StatementRead:
+      type: object
+      properties:
+        header_row:
+          type: integer
+        header:
+          type: array
+          items:
+            type: string
+        sample:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+        columns:
+          type: object
+          additionalProperties:
+            type: string
+          description: Colonnes reconnues
+        template:
+          allOf:
+          - $ref: '#/components/schemas/StatementTemplate'
+          nullable: true
+          description: Modèle du dernier import
+      required:
+      - columns
+      - header
+      - header_row
+      - sample
+      - template
+    StatementReadInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+        header_row:
+          type: integer
+          maximum: 30
+          minimum: 1
+          description: Rang des titres
+      required:
+      - file
     StatementRow:
       type: object
       properties:
@@ -51327,6 +52447,27 @@ components:
       required:
       - draft
       - published
+    StatementTemplate:
+      type: object
+      properties:
+        columns:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 200
+          description: 'Titre de la colonne de chaque champ : date, amount, debit,
+            credit, fee, balance, reference, label'
+        header_row:
+          type: integer
+          maximum: 30
+          minimum: 1
+          default: 1
+        month_first:
+          type: boolean
+          default: false
+          description: Dates en mois/jour/année
+      required:
+      - columns
     Statements:
       type: object
       properties:
@@ -54363,6 +55504,157 @@ components:
       - kind
       - name
       - rates
+    TaxAmount:
+      type: object
+      properties:
+        account_number:
+          type: string
+        account_label:
+          type: string
+        code:
+          type: string
+          description: 'Vide : ligne sans détail de taxe'
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          nullable: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+      required:
+      - account_label
+      - account_number
+      - amount
+      - base
+      - code
+      - rate
+    TaxBlocks:
+      type: object
+      properties:
+        facturee:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxAmount'
+        recuperable:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxAmount'
+        autre:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxAmount'
+      required:
+      - autre
+      - facturee
+      - recuperable
+    TaxCheck:
+      type: object
+      properties:
+        code:
+          type: string
+        booked:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Comptée depuis les pièces de la période
+        issued:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Des pièces émises de la période
+        gap:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        agrees:
+          type: boolean
+          description: Aux arrondis près
+      required:
+      - agrees
+      - booked
+      - code
+      - gap
+      - issued
+    TaxChecks:
+      type: object
+      properties:
+        taxes:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxCheck'
+        base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Base de la taxe facturée
+        turnover:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Chiffre d'affaires de la période (comptes 70)
+        base_gap:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+      required:
+      - base
+      - base_gap
+      - taxes
+      - turnover
+    TaxFigures:
+      type: object
+      properties:
+        blocks:
+          $ref: '#/components/schemas/TaxBlocks'
+        collected:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        deductible:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        other:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        carried:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: Crédit reporté d'avant
+        due:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: 'Négatif : crédit à reporter'
+        waiting:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxWaiting'
+          description: Taxe qui attend sa facture, non déclarée
+        checks:
+          $ref: '#/components/schemas/TaxChecks'
+        drafts:
+          type: integer
+          description: Écritures de taxe à valider avant d'arrêter
+      required:
+      - blocks
+      - carried
+      - checks
+      - collected
+      - deductible
+      - drafts
+      - due
+      - other
+      - waiting
     TaxIdentifier:
       type: object
       properties:
@@ -54427,6 +55719,70 @@ components:
       description: |-
         * `pourcentage` - Percent
         * `montant_fixe` - Fixed
+    TaxLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entry_id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+          readOnly: true
+        entry_date:
+          type: string
+          format: date
+        document_date:
+          type: string
+          format: date
+        document_number:
+          type: string
+        label:
+          type: string
+          readOnly: true
+        account_number:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+        earlier:
+          type: boolean
+          readOnly: true
+          description: Oubliée d'une période d'avant (RG-FIS-01)
+      required:
+      - account_number
+      - amount
+      - document_date
+      - document_number
+      - earlier
+      - entry_date
+      - entry_id
+      - id
+      - label
+      - reference
+    TaxLinePage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxLine'
+      required:
+      - count
+      - next
+      - previous
+      - results
     TaxModeEnum:
       enum:
       - incluse
@@ -54456,6 +55812,149 @@ components:
       - valid_from
       - valid_to
       - value
+    TaxReturn:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/TaxReturnStatusEnum'
+        due:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          nullable: true
+          description: Vide tant qu'elle n'est pas arrêtée
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        version:
+          type: integer
+        currency:
+          type: string
+        figures:
+          allOf:
+          - $ref: '#/components/schemas/TaxFigures'
+          readOnly: true
+        entry_id:
+          type: string
+          format: uuid
+          nullable: true
+        entry_reference:
+          type: string
+          readOnly: true
+        note:
+          type: string
+        closed_by:
+          type: string
+          readOnly: true
+      required:
+      - closed_at
+      - closed_by
+      - currency
+      - due
+      - ends_on
+      - entry_id
+      - entry_reference
+      - figures
+      - id
+      - note
+      - starts_on
+      - status
+      - version
+    TaxReturnCloseInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        note:
+          type: string
+          maxLength: 500
+      required:
+      - version
+    TaxReturnInput:
+      type: object
+      properties:
+        starts_on:
+          type: string
+          format: date
+          description: Première déclaration seulement
+        ends_on:
+          type: string
+          format: date
+      required:
+      - ends_on
+    TaxReturnList:
+      type: object
+      properties:
+        currency:
+          type: string
+        next_start:
+          type: string
+          format: date
+          nullable: true
+        first:
+          type: boolean
+          description: 'Aucune déclaration encore : son début se choisit'
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxReturnRow'
+      required:
+      - currency
+      - first
+      - next_start
+      - rows
+    TaxReturnRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/TaxReturnStatusEnum'
+        due:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          nullable: true
+          description: Vide tant qu'elle n'est pas arrêtée
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        version:
+          type: integer
+      required:
+      - closed_at
+      - due
+      - ends_on
+      - id
+      - starts_on
+      - status
+      - version
+    TaxReturnStatusEnum:
+      enum:
+      - preparee
+      - arretee
+      type: string
+      description: |-
+        * `preparee` - Prepared
+        * `arretee` - Closed
     TaxTotal:
       type: object
       properties:
@@ -54477,6 +55976,18 @@ components:
       - code
       - name
       - rate
+    TaxWaiting:
+      type: object
+      properties:
+        account_number:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+      required:
+      - account_number
+      - amount
     Template:
       type: object
       properties:
@@ -54966,6 +56477,325 @@ components:
           type: integer
       required:
       - count
+    Treasury:
+      type: object
+      properties:
+        currency:
+          type: string
+          description: Monnaie légale des comptes de passage
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/TreasuryAccount'
+        clearing:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClearingBalance'
+          description: Comptes de passage qui ne sont pas à zéro
+      required:
+      - accounts
+      - clearing
+      - currency
+    TreasuryAccount:
+      type: object
+      properties:
+        journal_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        label:
+          type: string
+        type:
+          $ref: '#/components/schemas/JournalTypeEnum'
+        account_id:
+          type: string
+          format: uuid
+        account_number:
+          type: string
+        currency:
+          type: string
+        balance:
+          type: string
+          readOnly: true
+          description: Solde comptable validé
+        bank:
+          type: string
+        hint:
+          type: string
+          description: Quatre derniers signes du numéro
+        waiting:
+          type: integer
+          description: Lignes de relevé à pointer
+        statement:
+          allOf:
+          - $ref: '#/components/schemas/TreasuryStatementRow'
+          nullable: true
+          description: Dernier relevé importé
+        till:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Espèces des caisses, sessions validées
+        till_gap:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Solde comptable moins espèces
+      required:
+      - account_id
+      - account_number
+      - balance
+      - bank
+      - code
+      - currency
+      - hint
+      - journal_id
+      - label
+      - statement
+      - till
+      - till_gap
+      - type
+      - waiting
+    TreasuryAccountDetail:
+      type: object
+      properties:
+        bank:
+          type: string
+        hint:
+          type: string
+      required:
+      - bank
+      - hint
+    TreasuryAccountInput:
+      type: object
+      properties:
+        bank:
+          type: string
+          maxLength: 100
+        number:
+          type: string
+          description: 'Absent : inchangé'
+          maxLength: 60
+      required:
+      - bank
+    TreasuryImportInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+        journal_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          default: ''
+          maxLength: 200
+        template:
+          description: 'Modèle de colonnes : StatementTemplate en JSON'
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        opening:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          description: 'Absent : lu dans le fichier, ou le relevé précédent'
+        closing:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+      required:
+      - file
+      - journal_id
+      - template
+    TreasuryLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,20}(?:\.\d{0,4})?$
+          description: 'Positif : entré sur le compte'
+        reference:
+          type: string
+        label:
+          type: string
+        note:
+          type: string
+        opening:
+          type: boolean
+          readOnly: true
+          description: Solde de départ du premier relevé
+        earlier:
+          type: boolean
+          readOnly: true
+          description: Restée en suspens d'un relevé d'avant
+      required:
+      - amount
+      - date
+      - earlier
+      - id
+      - label
+      - note
+      - opening
+      - reference
+    TreasuryStatement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        journal_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        currency:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        opening_balance:
+          type: string
+          readOnly: true
+        closing_balance:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/TreasuryStatementStatusEnum'
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        version:
+          type: integer
+        journal_code:
+          type: string
+        journal_label:
+          type: string
+        closed_by:
+          type: string
+        last:
+          type: boolean
+          description: Aucun relevé ne le suit
+        reconciliation:
+          $ref: '#/components/schemas/Reconciliation'
+        bank_lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/TreasuryLine'
+          description: À pointer
+        book_lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/BankBookLine'
+          description: Écritures à pointer
+        truncated:
+          type: boolean
+          description: Seules les plus anciennes sont rendues
+        proposals:
+          type: array
+          items:
+            $ref: '#/components/schemas/PointingProposal'
+        pointings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pointing'
+        fee:
+          allOf:
+          - $ref: '#/components/schemas/FeeAccount'
+          nullable: true
+          description: Compte proposé pour une commission
+      required:
+      - bank_lines
+      - book_lines
+      - closed_at
+      - closed_by
+      - closing_balance
+      - currency
+      - ends_on
+      - fee
+      - id
+      - journal_code
+      - journal_id
+      - journal_label
+      - last
+      - name
+      - opening_balance
+      - pointings
+      - proposals
+      - reconciliation
+      - starts_on
+      - status
+      - truncated
+      - version
+    TreasuryStatementRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        journal_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        currency:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        opening_balance:
+          type: string
+          readOnly: true
+        closing_balance:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/TreasuryStatementStatusEnum'
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        version:
+          type: integer
+      required:
+      - closed_at
+      - closing_balance
+      - currency
+      - ends_on
+      - id
+      - journal_id
+      - name
+      - opening_balance
+      - starts_on
+      - status
+      - version
+    TreasuryStatementStatusEnum:
+      enum:
+      - a_rapprocher
+      - arrete
+      type: string
+      description: |-
+        * `a_rapprocher` - Open
+        * `arrete` - Closed
     TrialBalance:
       type: object
       properties:

@@ -23,6 +23,7 @@ from ..models import (
     Entry,
     EntryFile,
     EntryLine,
+    EntryTax,
     Journal,
     Ledger,
     Period,
@@ -176,19 +177,19 @@ def _lines(ledger, rows, *, reserved, automatic=False, maximum=MAX_LINES) -> lis
             raise _incomplete(rank, f"le service {service.label} est archivé.")
         if row.get("establishment_id") not in sites:
             raise _incomplete(rank, "choisissez un établissement.", "AXE_OBLIGATOIRE")
-        found.append(
-            EntryLine(
-                position=rank,
-                account=account,
-                third_party=party,
-                department=service,
-                establishment_id=row["establishment_id"],
-                label=(row.get("label") or "").strip(),
-                due_on=row.get("due_on") if party else None,
-                piece_id=row.get("piece_id"),
-                **_money(ledger, account, row, rank, automatic),
-            )
+        line = EntryLine(
+            position=rank,
+            account=account,
+            third_party=party,
+            department=service,
+            establishment_id=row["establishment_id"],
+            label=(row.get("label") or "").strip(),
+            due_on=row.get("due_on") if party else None,
+            piece_id=row.get("piece_id"),
+            **_money(ledger, account, row, rank, automatic),
         )
+        line.tax_parts = row.get("taxes") or []
+        found.append(line)
     _check_balance(ledger, found)
     return found
 
@@ -223,6 +224,17 @@ def _write(entry, lines) -> None:
         line.organisation_id = entry.organisation_id
         line.created_by_id = line.updated_by_id = user_id
     EntryLine.objects.bulk_create(lines, batch_size=500)
+    EntryTax.objects.bulk_create(
+        EntryTax(
+            organisation_id=entry.organisation_id,
+            created_by_id=user_id,
+            updated_by_id=user_id,
+            line=line,
+            **part,
+        )
+        for line in lines
+        for part in line.tax_parts
+    )
 
 
 def _new(ledger, *, journal, period, origin, source=None, **fields) -> Entry:
@@ -385,7 +397,35 @@ def post(ledger, *, journal, day, label, number, rows, book=False) -> Entry:
     _write(entry, lines)
     if book or journal.auto_validate:
         _book(ledger, entry)
+        _watch(ledger, [entry.pk])
     return entry
+
+
+def discard(entry) -> None:
+    """Retire un brouillard né d'un geste que l'on défait ; rien n'en a été compté."""
+    _draft(entry)
+    entry.lines.all().delete()
+    entry.delete()
+
+
+def _watch(ledger, entry_ids) -> None:
+    """RG-TRE-04 : une caisse passée sous zéro se signale aussitôt."""
+    from . import treasury
+
+    treasury.watch(ledger, entry_ids)
+
+
+def _parts(line, *, negative) -> list[dict]:
+    sign = -1 if negative else 1
+    return [
+        {
+            "code": part.code,
+            "rate": part.rate,
+            "base": part.base and sign * part.base,
+            "amount": sign * part.amount,
+        }
+        for part in line.taxes.all()
+    ]
 
 
 def negate(ledger, entry, *, day, label) -> Entry:
@@ -404,8 +444,9 @@ def negate(ledger, entry, *, day, label) -> Entry:
             "original_amount": line.original_amount and -line.original_amount,
             "rate": line.rate,
             "rate_date": line.rate_date,
+            "taxes": _parts(line, negative=True),
         }
-        for line in entry.lines.all()
+        for line in entry.lines.prefetch_related("taxes")
     ]
     return post(
         ledger,
@@ -531,7 +572,9 @@ def _book(ledger, entry) -> None:
     entry.validated_at, entry.validated_by_id = timezone.now(), current().user_id
     entry.version += 1
     entry.hash = chain.digest(
-        entry, list(entry.lines.all()), list(entry.files.select_related("file"))
+        entry,
+        list(entry.lines.prefetch_related("taxes")),
+        list(entry.files.select_related("file")),
     )
     entry.save()
     audit.record(
@@ -593,6 +636,7 @@ def validate(ledger_id, entry_id, *, expected_version, limit=None) -> Entry:
         entry = _locked(ledger, entry_id, expected_version)
         _check_validation(ledger, entry, limit)
         _book(ledger, entry)
+        _watch(ledger, [entry.pk])
         common.changed()
     return entry
 
@@ -620,6 +664,7 @@ def validate_many(ledger_id, entries, *, limit=None) -> list[dict]:
                 report.append(
                     {"id": entry.pk, "reference": reference, "message": str(error.detail)}
                 )
+        _watch(ledger, [row["id"] for row in report if not row["message"]])
         common.changed()
     return report
 
@@ -708,7 +753,7 @@ def _mirror(line, *, negative) -> EntryLine:
     """La même ligne en négatif, ou débit et crédit échangés."""
     debit, credit = (-line.debit, -line.credit) if negative else (line.credit, line.debit)
     original = line.original_amount
-    return EntryLine(
+    mirrored = EntryLine(
         position=line.position,
         account_id=line.account_id,
         third_party_id=line.third_party_id,
@@ -723,6 +768,8 @@ def _mirror(line, *, negative) -> EntryLine:
         rate_date=line.rate_date,
         due_on=line.due_on,
     )
+    mirrored.tax_parts = _parts(line, negative=negative)
+    return mirrored
 
 
 def correct(
@@ -770,8 +817,10 @@ def correct(
             )
         period = _period(ledger, day)
         reason = reason.strip()
-        from . import matchings
+        from . import matchings, tax_returns, treasury
 
+        treasury.before_correction(entry)
+        tax_returns.before_correction(entry)
         matchings.before_correction(entry, reason, day)
         for pending in entry.linked.filter(origin=Origin.REVERSAL, status__in=Entry.DRAFTS):
             pending.lines.all().delete()
@@ -789,7 +838,10 @@ def correct(
             reason=reason,
             edited_by_id=current().user_id,
         )
-        _write(negative, [_mirror(line, negative=True) for line in entry.lines.all()])
+        _write(
+            negative,
+            [_mirror(line, negative=True) for line in entry.lines.prefetch_related("taxes")],
+        )
         _book(ledger, negative)
         entry.status = Status.CORRECTED
         entry.version += 1
@@ -809,6 +861,7 @@ def correct(
             else:
                 _check_validation(ledger, replacement, limit)
                 _book(ledger, replacement)
+        _watch(ledger, [negative.pk, *([replacement.pk] if replacement else [])])
         common.changed()
     return negative, replacement
 
@@ -845,7 +898,7 @@ def _reverse(ledger, entry) -> Entry | None:
         document_number=entry.document_number,
         label=entry.label,
     )
-    _write(row, [_mirror(line, negative=False) for line in entry.lines.all()])
+    _write(row, [_mirror(line, negative=False) for line in entry.lines.prefetch_related("taxes")])
     return row
 
 

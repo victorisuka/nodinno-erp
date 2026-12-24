@@ -89,6 +89,9 @@ MANIFEST = Manifest(
             ("approve", "execute"),
             ("approve",),
         ),
+        # Lot C-L7.
+        *declare(ACCOUNTING, ESTABLISHMENT, "bank_statement", "manage"),
+        *declare(ACCOUNTING, ESTABLISHMENT, "tax_return", "manage", ("manage",)),
     ),
     settings=(
         # Montants en monnaie légale. Zéro : toute saisie manuelle est concernée.
@@ -144,6 +147,15 @@ MANIFEST = Manifest(
             minimum=0,
             maximum=1_000_000_000,
         ),
+        # Lot C-L7. Même référence et même montant, sans autre réponse : pointé à l'import (9.2).
+        Setting(
+            "accounting.bank_auto_match",
+            ACCOUNTING,
+            "settings.accountingBankAutoMatch",
+            "boolean",
+            False,
+            LEVELS,
+        ),
     ),
     sequences=(
         SequenceType(
@@ -169,9 +181,11 @@ MANIFEST = Manifest(
         Menu("menu.accounting.documents", "/pieces-comptables", "posting_rule.view", 2),
         Menu("menu.accounting.expenses", "/factures-frais", "expense_invoice.view", 3),
         Menu("menu.accounting.payments", "/reglements", "payment_order.view", 3),
+        Menu("menu.accounting.bank", "/rapprochement-bancaire", "bank_statement.manage", 4),
         Menu("menu.accounting.entries", "/ecritures", "journal_entry.view", 4),
         Menu("menu.accounting.balance", "/balance", "accounting_report.view", 6),
         Menu("menu.accounting.statements", "/etats-financiers", "accounting_report.view", 7),
+        Menu("menu.accounting.taxes", "/declarations-taxe", "tax_return.manage", 7),
         Menu("menu.accounting.aging", "/balance-agee", "third_party.view", 7),
         Menu("menu.accounting.matching", "/lettrage", "third_party.match", 8),
         Menu("menu.accounting.parties", "/tiers", "third_party.view", 9),

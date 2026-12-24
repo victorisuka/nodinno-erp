@@ -145,6 +145,7 @@ def _books(kind):
             Journal,
             Period,
             SealedBook,
+            TaxReturn,
         )
         from apps.accounting.services import (
             chart_import,
@@ -159,6 +160,7 @@ def _books(kind):
             rules,
             statement_tables,
             third_parties,
+            treasury,
         )
         from apps.core.services import domain_events, files
 
@@ -249,6 +251,31 @@ def _books(kind):
                     currency="USD",
                     planned_on=day,
                     lines=[{"kind": "avance", "third_party_id": party.pk, "amount": 5}],
+                )
+                return [made.pk]
+            if kind in ("bank", "statement", "pointing"):
+                bank = journals.create(
+                    ledger.pk, code="BQ", label="X", type="banque", account_id=numbers["521"]
+                )
+                if kind == "bank":
+                    return [bank.pk]
+                made = treasury.import_statement(
+                    ledger.pk,
+                    bank.pk,
+                    name="X",
+                    content=f"Date;Montant\n{day:%d/%m/%Y};5\n{day:%d/%m/%Y};-5\n".encode(),
+                    template={"columns": {"date": "Date", "amount": "Montant"}},
+                    opening=0,
+                    closing=0,
+                )
+                if kind == "statement":
+                    return [made.pk]
+                lines = made.lines.values_list("pk", flat=True)
+                made = treasury.point(ledger.pk, made.pk, line_ids=lines, entry_line_ids=[])
+                return [made.pk]
+            if kind == "tax_return":
+                made = TaxReturn.objects.create(
+                    ledger=ledger, starts_on=date(2020, 1, 1), ends_on=date(2020, 1, 31)
                 )
                 return [made.pk]
             if kind == "document":
@@ -1185,6 +1212,27 @@ CLIENT_ROUTES = {
         {"post": {"version": 1, "reason": "x"}},
     ),
     "accounting-balance": (None, {"get": None}),
+    "accounting-treasury": (None, {"get": None}),
+    "accounting-treasury-account": (_books("bank"), {"put": {"bank": "X"}}),
+    "accounting-treasury-read": (_books("bank"), {"post": None}),
+    "accounting-bank-statement-list": (None, {"get": None, "post": None}),
+    "accounting-bank-statement": (_books("statement"), {"get": None, "delete": None}),
+    "accounting-bank-statement-match": (
+        _books("statement"),
+        {"post": {"line_ids": [], "entry_line_ids": []}},
+    ),
+    "accounting-bank-statement-match-exact": (_books("statement"), {"post": None}),
+    "accounting-bank-statement-entry": (
+        _books("statement"),
+        {"post": {"line_id": str(uuid4()), "parts": []}},
+    ),
+    "accounting-bank-statement-clearing": (_books("statement"), {"get": None}),
+    "accounting-bank-statement-close": (_books("statement"), {"post": {"version": 1}}),
+    "accounting-bank-pointing-undo": (_books("pointing"), {"post": {"reason": "x"}}),
+    "accounting-tax-return-list": (None, {"get": None, "post": {"ends_on": "2020-01-31"}}),
+    "accounting-tax-return": (_books("tax_return"), {"get": None, "delete": None}),
+    "accounting-tax-return-lines": (_books("tax_return"), {"get": None}),
+    "accounting-tax-return-close": (_books("tax_return"), {"post": {"version": 1}}),
     "accounting-account-ledger": (_books("account"), {"get": None}),
     "accounting-chain": (None, {"get": None}),
     "accounting-export": (None, {"get": None}),
@@ -1724,6 +1772,7 @@ CLIENT_ROUTES = {
 FILTERS = {
     "accounting-matching-list": ("account", _books("account")),
     "accounting-matching-open-lines": ("account", _books("account")),
+    "accounting-bank-statement-list": ("journal", _books("bank")),
 }
 READS = [name for name, (_, methods) in CLIENT_ROUTES.items() if "get" in methods]
 FOREIGN = [

@@ -153,6 +153,7 @@ def _book(rules, pairs, label, number, group=None) -> None:
                 [element for _, item in pairs for element in item.elements],
                 establishment_id=fact.establishment_id,
                 day=fact.day,
+                parts=[part for _, item in pairs for part in item.taxes],
             )
             entry = None
             if made.rows:

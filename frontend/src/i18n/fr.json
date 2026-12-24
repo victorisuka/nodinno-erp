@@ -274,7 +274,9 @@
       "rules": "Règles d’imputation",
       "expenses": "Factures de frais",
       "payments": "Règlements",
-      "statements": "États financiers"
+      "statements": "États financiers",
+      "bank": "Banque",
+      "taxes": "Déclarations de taxe"
     }
   },
   "context": {
@@ -438,7 +440,8 @@
     "accountingAttachment": "Comptabilité : montant au-dessus duquel un justificatif est exigé (0 : toujours)",
     "accountingDraftAlert": "Comptabilité : jours avant de signaler un brouillard en attente",
     "accountingSettlementTolerance": "Comptabilité : plus grand écart de règlement soldé au lettrage, en monnaie légale (0 : aucun)",
-    "accountingExpenseApproval": "Comptabilité : montant au-dessus duquel une facture de frais demande un accord, en monnaie légale (0 : toujours)"
+    "accountingExpenseApproval": "Comptabilité : montant au-dessus duquel une facture de frais demande un accord, en monnaie légale (0 : toujours)",
+    "accountingBankAutoMatch": "Comptabilité : pointer seul, à l’import d’un relevé, ce qui a la même référence et le même montant"
   },
   "sequences": {
     "title": "Numérotation",
@@ -522,7 +525,8 @@
       "expense_invoice.approved": "La facture de frais {{number}} de {{name}} est acceptée : elle est à payer.",
       "expense_invoice.refused": "La facture de frais {{number}} de {{name}} est refusée.",
       "accounting_period.sealing": "Votre accord est attendu pour clôturer définitivement jusqu’à {{period}}.",
-      "accounting_period.seal_due": "Les livres de {{period}} doivent être clôturés définitivement au plus tard le {{due_on}}."
+      "accounting_period.seal_due": "Les livres de {{period}} doivent être clôturés définitivement au plus tard le {{due_on}}.",
+      "cash_account.negative": "Le compte de caisse {{account}} est passé sous zéro : {{amount}}. Vérifiez les dernières écritures."
     }
   },
   "organisationStatus": {
@@ -4370,7 +4374,8 @@
       "TABLE_ABSENTE": "Aucune table de correspondance publiée : préparez-la dans « États financiers ».",
       "PERIODE_NON_FERMEE": "Mois à fermer ou à recontrôler d’abord : {{detail}}.",
       "REOUVERTURE_DEMANDEE": "Une réouverture est demandée : {{detail}}. Accordez-la ou refusez-la d’abord.",
-      "EXERCICE_PRECEDENT": "Clôturez d’abord les mois de l’exercice précédent : {{detail}}."
+      "EXERCICE_PRECEDENT": "Clôturez d’abord les mois de l’exercice précédent : {{detail}}.",
+      "BANQUE_NON_RAPPROCHEE": "Comptes sans état de rapprochement arrêté jusqu’à la fin du mois : {{detail}}."
     },
     "classes": {
       "1": "Ressources durables",
@@ -5262,6 +5267,188 @@
         "etats": "États",
         "attestation": "Attestation"
       }
+    },
+    "bank": {
+      "help": "Importez le relevé de chaque compte, pointez ce que la banque et vos livres ont en commun, puis arrêtez l’état : l’écart doit être nul.",
+      "noJournal": "Aucun journal de banque, de monnaie électronique ou de caisse.",
+      "toJournals": "Créer un journal",
+      "clearing": "Sommes en attente",
+      "clearingHelp": "Chèques, cartes et virements internes que la banque n’a pas encore versés. Ces comptes reviennent à zéro.",
+      "bookBalance": "Solde comptable",
+      "bankBalance": "Solde du relevé",
+      "gap": "Écart",
+      "pending": "En suspens : {{bank}} au relevé, {{book}} en comptabilité.",
+      "gapHelp": "L’écart est ce qui reste une fois retirées les opérations en suspens de chaque côté.",
+      "tillAgrees": "Conforme aux caisses",
+      "tillGap": "Écart avec les caisses",
+      "tillGapDetail": "Les caisses contiennent {{till}} : écart de {{gap}}.",
+      "statuses": {
+        "a_rapprocher": "À rapprocher",
+        "arrete": "Arrêté"
+      },
+      "until": "jusqu’au {{end}}",
+      "period": "du {{start}} au {{end}}",
+      "waiting_one": "{{count}} opération à pointer",
+      "waiting_other": "{{count}} opérations à pointer",
+      "noStatement": "Aucun relevé importé.",
+      "import": "Importer un relevé",
+      "importNamed": "Importer un relevé de {{name}}",
+      "statements": "Tous les relevés",
+      "details": "Coordonnées",
+      "bank": "Banque ou opérateur",
+      "number": "Numéro de compte",
+      "numberHelp": "Le numéro est chiffré ; seuls ses quatre derniers signes s’affichent. Laissez vide pour le garder.",
+      "file": "Fichier du relevé (CSV)",
+      "fileHelp": "Demandez l’export CSV à votre banque ou à votre opérateur. Les colonnes choisies seront proposées la prochaine fois.",
+      "sample": "Premières lignes du fichier",
+      "headerRow": "Ligne des titres",
+      "noColumn": "Aucune",
+      "fields": {
+        "date": "Date",
+        "amount": "Montant signé",
+        "debit": "Débit (sortie)",
+        "credit": "Crédit (entrée)",
+        "fee": "Frais",
+        "balance": "Solde",
+        "reference": "Référence",
+        "label": "Libellé"
+      },
+      "monthFirst": "Les dates commencent par le mois (03/14/2026)",
+      "opening": "Solde de départ ({{currency}})",
+      "closing": "Solde final ({{currency}})",
+      "name": "Nom du relevé (facultatif)",
+      "startsOn": "Début de la période (facultatif)",
+      "endsOn": "Fin de la période (facultatif)",
+      "balanceRead": "Les soldes sont lus dans la colonne « Solde ». Remplissez-les seulement pour les corriger.",
+      "balanceTyped": "Recopiez les soldes du relevé. Sans solde de départ, celui du relevé précédent est repris.",
+      "importSubmit": "Importer",
+      "back": "Tous les comptes",
+      "drafts_one": "{{count}} écriture à valider",
+      "drafts_other": "{{count}} écritures à valider",
+      "draftsHelp": "L’état ne s’arrête qu’une fois ces écritures validées.",
+      "closedBy": "Arrêté par {{name}}.",
+      "toMatch": "À pointer",
+      "exact": "Pointer les correspondances sûres",
+      "exactDone_zero": "Aucune correspondance sûre.",
+      "exactDone_one": "{{count}} opération pointée.",
+      "exactDone_other": "{{count}} opérations pointées.",
+      "truncated": "Seules les 1 000 plus anciennes lignes sont affichées",
+      "reasons": {
+        "reference": "{{amount}} : même référence, {{label}}",
+        "montant": "{{amount}} : même montant, {{label}}",
+        "journee": "{{amount}} : total d’une journée ({{count}} écritures)",
+        "depart": "{{amount}} : solde de départ, avec les écritures d’avant ({{count}})",
+        "annulation": "Écriture annulée, absente du relevé"
+      },
+      "confidence": {
+        "forte": "Sûre",
+        "moyenne": "Probable",
+        "faible": "À vérifier"
+      },
+      "statementSide": "Relevé",
+      "bookSide": "Comptabilité",
+      "difference": "Différence",
+      "allPointed": "Tout est pointé.",
+      "pick": "Choisir {{label}}, {{amount}}",
+      "earlier": "Relevé précédent",
+      "point": "Pointer",
+      "create": "Créer l’écriture",
+      "outstanding": "Opérations en suspens",
+      "notInBooks": "Au relevé, pas dans les livres",
+      "notAtBank": "Dans les livres, pas au relevé",
+      "none": "Aucune.",
+      "remove": "Supprimer ce relevé",
+      "removeConfirm": "Supprimer le relevé « {{name}} » ?",
+      "closeTitle": "Arrêter l’état",
+      "closeHelp": "L’écart doit être nul, et chaque opération du relevé encore en suspens doit être expliquée. Un état arrêté ne change plus.",
+      "bookWaiting_one": "{{count}} écriture n’est pas encore au relevé ({{amount}}) : elle restera en suspens.",
+      "bookWaiting_other": "{{count}} écritures ne sont pas encore au relevé ({{amount}}) : elles resteront en suspens.",
+      "noteFor": "Explication : {{date}}, {{label}}, {{amount}}",
+      "close": "Arrêter l’état",
+      "closeConfirm": "Arrêter cet état ? Il ne pourra plus changer.",
+      "pointed_one": "{{count}} pointage",
+      "pointed_other": "{{count}} pointages",
+      "origins": {
+        "automatique": "Automatique",
+        "manuel": "Manuel",
+        "ecriture": "Écriture créée ici"
+      },
+      "toValidate": "Écriture à valider",
+      "undo": "Dépointer",
+      "undoNamed": "Dépointer {{name}}",
+      "undoSubmit": "Confirmer le dépointage",
+      "undoDraft": "L’écriture en brouillard créée avec ce pointage sera supprimée.",
+      "entryTitle": "Écriture du {{date}} : {{amount}}",
+      "entryHelp": "Dites à quoi correspond cette opération. Un règlement de client se saisit à la caisse ou sur sa facture, pas ici.",
+      "settles": "Encaissements que cette somme solde",
+      "counterpart": "Contrepartie {{number}}",
+      "partAmount": "Montant (négatif : payé ou retenu)",
+      "partTax": "Taxe récupérable comprise",
+      "addPart": "Ajouter une contrepartie",
+      "partsAgree": "Le total correspond au relevé.",
+      "partsGap": "Reste à répartir : {{gap}}",
+      "createSubmit": "Créer et pointer"
+    },
+    "taxes": {
+      "help": "Prépare le montant de la taxe à partir des écritures validées. Le dépôt officiel se fait hors de Nodinno.",
+      "none": "Aucune déclaration préparée.",
+      "period": "Du {{start}} au {{end}}",
+      "statuses": {
+        "preparee": "En préparation",
+        "arretee": "Arrêtée"
+      },
+      "creditOf": "Crédit de {{amount}}",
+      "dueOf": "Taxe due : {{amount}}",
+      "prepareTitle": "Préparer une déclaration",
+      "prepare": "Préparer",
+      "firstMonth": "Premier mois",
+      "lastMonth": "Dernier mois",
+      "follows": "Elle commence le {{start}}, à la suite de la précédente.",
+      "back": "Toutes les déclarations",
+      "collected": "Taxe facturée",
+      "deductible": "Taxe récupérable",
+      "carried": "Crédit reporté",
+      "due": "Taxe due",
+      "credit": "Crédit à reporter",
+      "notFiled": "Montants préparatoires : votre comptable les vérifie avant tout dépôt.",
+      "closedBy": "Arrêtée par {{name}}. Écriture :",
+      "noteShown": "Explication : {{note}}",
+      "blocks": {
+        "facturee": "Taxe facturée",
+        "recuperable": "Taxe récupérable",
+        "autre": "Autres impôts et taxes"
+      },
+      "lines": "Voir les lignes",
+      "linesOf": "Voir les lignes : {{name}}",
+      "columns": {
+        "account": "Compte",
+        "tax": "Taxe",
+        "rate": "Taux",
+        "base": "Base",
+        "amount": "Montant"
+      },
+      "noDetail": "Sans détail",
+      "checks": "Contrôles",
+      "agrees": "Conforme",
+      "differs": "Écart",
+      "checkTax": "{{code}} : {{booked}} comptés d’après les pièces, {{issued}} sur les factures émises.",
+      "checkGap": "Écart de {{gap}}.",
+      "checkBase": "Base taxée : {{base}}. Chiffre d’affaires : {{turnover}}. Différence : {{gap}} (ventes sans taxe, par exemple).",
+      "waiting": {
+        "4435": "{{amount}} de taxe attendent la facture du client : ils ne sont pas déclarés.",
+        "4455": "{{amount}} de taxe attendent la facture du fournisseur : ils ne sont pas déduits."
+      },
+      "drafts_one": "{{count}} écriture de taxe à valider avant d’arrêter",
+      "drafts_other": "{{count}} écritures de taxe à valider avant d’arrêter",
+      "earlier": "Pièce du {{date}}, d’une période précédente",
+      "closeTitle": "Arrêter la déclaration",
+      "closeHelp": "Les lignes et les montants sont figés, et une écriture solde les comptes de taxe. Un oubli passera dans la déclaration suivante.",
+      "close": "Arrêter la déclaration",
+      "closeConfirm": "Arrêter cette déclaration ? Elle ne pourra plus changer.",
+      "note": "Note (facultatif)",
+      "noteRequired": "Explication de l’écart",
+      "remove": "Supprimer cette préparation",
+      "removeConfirm": "Supprimer cette préparation ? Vos écritures ne changent pas."
     }
   }
 }

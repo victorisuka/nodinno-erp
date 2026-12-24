@@ -105,6 +105,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/accounting/bank-pointings/{id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un compte de banque est à toute la société : il faut le droit partout (K9). */
+        post: operations["accounting_bank_pointings_undo_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/bank-statements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un compte de banque est à toute la société : il faut le droit partout (K9). */
+        get: operations["accounting_bank_statements_list"];
+        put?: never;
+        /** @description Un compte de banque est à toute la société : il faut le droit partout (K9). */
+        post: operations["accounting_bank_statements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/bank-statements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un compte de banque est à toute la société : il faut le droit partout (K9). */
+        get: operations["accounting_bank_statements_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Un compte de banque est à toute la société : il faut le droit partout (K9). */
+        delete: operations["accounting_bank_statements_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/bank-statements/{id}/clearing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Chèques, cartes et virements internes en attente, dans la devise du relevé. */
+        get: operations["accounting_bank_statements_clearing_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/bank-statements/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un compte de banque est à toute la société : il faut le droit partout (K9). */
+        post: operations["accounting_bank_statements_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/bank-statements/{id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Écriture depuis une ligne du relevé ; elle s'impute à l'établissement de l'en-tête. */
+        post: operations["accounting_bank_statements_entries_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/bank-statements/{id}/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un compte de banque est à toute la société : il faut le droit partout (K9). */
+        post: operations["accounting_bank_statements_match_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/bank-statements/{id}/match-exact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Pointe d'un geste tout ce qui a la même référence et le même montant. */
+        post: operations["accounting_bank_statements_match_exact_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounting/creditors": {
         parameters: {
             query?: never;
@@ -1967,6 +2105,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/accounting/tax-returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Une déclaration couvre la société : il faut le droit partout (K9). */
+        get: operations["accounting_tax_returns_list"];
+        put?: never;
+        /** @description Une déclaration couvre la société : il faut le droit partout (K9). */
+        post: operations["accounting_tax_returns_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/tax-returns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Une déclaration couvre la société : il faut le droit partout (K9). */
+        get: operations["accounting_tax_returns_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Une déclaration couvre la société : il faut le droit partout (K9). */
+        delete: operations["accounting_tax_returns_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/tax-returns/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Une déclaration couvre la société : il faut le droit partout (K9). */
+        post: operations["accounting_tax_returns_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/tax-returns/{id}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Une déclaration couvre la société : il faut le droit partout (K9). */
+        get: operations["accounting_tax_returns_lines_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounting/third-parties": {
         parameters: {
             query?: never;
@@ -2024,6 +2232,57 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         patch: operations["accounting_third_parties_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/accounting/treasury": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un compte de banque est à toute la société : il faut le droit partout (K9). */
+        get: operations["accounting_treasury_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/treasury/accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Un compte de banque est à toute la société : il faut le droit partout (K9). */
+        put: operations["accounting_treasury_accounts_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounting/treasury/accounts/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Titres et premières lignes d'un fichier, avant son import. Rien n'est enregistré. */
+        post: operations["accounting_treasury_accounts_read_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/approval-delegations": {
@@ -13900,11 +14159,34 @@ export interface components {
             decided_at?: string | null;
             readonly mine: boolean;
         };
+        BankBookLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            entry_id: string;
+            /** Format: date */
+            date: string;
+            readonly reference: string;
+            document_number: string;
+            readonly label: string;
+            /**
+             * Format: decimal
+             * @description Positif au débit, dans la devise du compte
+             */
+            amount: string;
+        };
         BankDetails: {
             holder: string;
             bank: string;
             account: string;
             swift?: string;
+        };
+        BankEntryInput: {
+            /** Format: uuid */
+            line_id: string;
+            /** @default  */
+            label: string;
+            parts: components["schemas"]["CounterpartInput"][];
         };
         /**
          * @description * `absentes` - absentes
@@ -14738,6 +15020,29 @@ export interface components {
             state: components["schemas"]["RoomCleanlinessEnum"];
             reason?: string;
         };
+        ClearingBalance: {
+            /** Format: uuid */
+            account_id: string;
+            number: string;
+            label: string;
+            /** Format: decimal */
+            balance: string;
+        };
+        ClearingLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            account_id: string;
+            account_number: string;
+            account_label: string;
+            /** Format: date */
+            date: string;
+            readonly reference: string;
+            document_number: string;
+            readonly label: string;
+            /** @description Reste, devise du relevé */
+            readonly amount: string;
+        };
         CloseInput: {
             /** Format: date */
             on?: string;
@@ -15059,6 +15364,24 @@ export interface components {
         };
         CountVersionInput: {
             version: number;
+        };
+        CounterpartInput: {
+            /** Format: uuid */
+            account_id: string;
+            /**
+             * Format: decimal
+             * @description Dans le sens du relevé : une commission retenue est négative
+             */
+            amount: string;
+            /** Format: uuid */
+            department_id?: string | null;
+            /** Format: uuid */
+            third_party_id?: string | null;
+            tax?: string;
+            /** Format: decimal */
+            tax_amount?: string;
+            /** @description Encaissements en attente que cette somme solde */
+            line_ids?: string[];
         };
         Credit: {
             /** Format: uuid */
@@ -16176,6 +16499,12 @@ export interface components {
             name: string;
             nature: components["schemas"]["StockNatureEnum"];
         };
+        FeeAccount: {
+            /** Format: uuid */
+            account_id: string;
+            /** Format: uuid */
+            department_id: string | null;
+        };
         FirstYearInput: {
             /** Format: date */
             starts_on?: string;
@@ -16244,6 +16573,29 @@ export interface components {
             floor: string;
             cleanliness: string;
             occupied: boolean;
+        };
+        FrozenBankLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            date: string;
+            reference: string;
+            label: string;
+            /** Format: decimal */
+            amount: string;
+            note: string;
+        };
+        FrozenBookLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            entry_id: string;
+            /** Format: date */
+            date: string;
+            reference: string;
+            label: string;
+            /** Format: decimal */
+            amount: string;
         };
         GiftCard: {
             /** Format: uuid */
@@ -17043,6 +17395,13 @@ export interface components {
             /** Format: uuid */
             id: string;
             supplier: string;
+        };
+        MatchInput: {
+            line_ids: string[];
+            entry_line_ids: string[];
+        };
+        MatchedCount: {
+            count: number;
         };
         MatchedPart: {
             /** Format: uuid */
@@ -19413,6 +19772,43 @@ export interface components {
             code: string;
             label: string;
         };
+        Pointing: {
+            /** Format: uuid */
+            id: string;
+            origin: components["schemas"]["PointingOriginEnum"];
+            /** Format: date-time */
+            created_at: string;
+            created_by: string;
+            /**
+             * Format: uuid
+             * @description Écriture créée depuis la ligne
+             */
+            entry_id: string | null;
+            /** @description Cette écriture reste à valider */
+            draft: boolean;
+            /** @description Retenu par un état arrêté */
+            closed: boolean;
+            bank_lines: components["schemas"]["TreasuryLine"][];
+            book_lines: components["schemas"]["BankBookLine"][];
+        };
+        /**
+         * @description * `automatique` - Automatic
+         *     * `manuel` - Manual
+         *     * `ecriture` - Entry
+         * @enum {string}
+         */
+        PointingOriginEnum: "automatique" | "manuel" | "ecriture";
+        PointingProposal: {
+            /** @description reference, depart, montant, journee ou annulation */
+            reason: string;
+            /** @description forte, moyenne ou faible */
+            confidence: string;
+            line_ids: string[];
+            entry_ids: string[];
+        };
+        PointingReasonInput: {
+            reason: string;
+        };
         /**
          * @description * `entree` - Starter
          *     * `plat` - Main
@@ -20485,6 +20881,24 @@ export interface components {
             /** Format: decimal */
             average_cost: string | null;
             active: boolean;
+        };
+        /**
+         * @description État à la fin du relevé : solde de la banque et solde comptable, expliqués l'un par
+         *     l'autre. Arrêté, il est rendu tel qu'il a été gardé.
+         */
+        Reconciliation: {
+            /** Format: decimal */
+            bank: string;
+            /** Format: decimal */
+            book: string;
+            /** Format: decimal */
+            gap: string;
+            /** @description Écritures créées d'ici, à valider */
+            drafts: number;
+            /** @description Au relevé, pas dans les livres */
+            bank_lines: components["schemas"]["FrozenBankLine"][];
+            /** @description Dans les livres, pas au relevé */
+            book_lines: components["schemas"]["FrozenBookLine"][];
         };
         /**
          * @description * `actif` - Active
@@ -22130,6 +22544,10 @@ export interface components {
             code: string;
             message: string;
         };
+        StatementCloseInput: {
+            version: number;
+            notes?: components["schemas"]["StatementNote"][];
+        };
         /**
          * @description * `actif` - actif
          *     * `passif` - passif
@@ -22169,6 +22587,11 @@ export interface components {
          * @enum {string}
          */
         StatementLineStatusEnum: "non_pointe" | "pointe" | "ecart";
+        StatementNote: {
+            /** Format: uuid */
+            line_id: string;
+            note: string;
+        };
         StatementOwing: {
             /** Format: uuid */
             customer_id: string;
@@ -22182,6 +22605,23 @@ export interface components {
         StatementProblem: {
             code: string;
             detail: string;
+        };
+        StatementRead: {
+            header_row: number;
+            header: string[];
+            sample: string[][];
+            /** @description Colonnes reconnues */
+            columns: {
+                [key: string]: string;
+            };
+            /** @description Modèle du dernier import */
+            template: components["schemas"]["StatementTemplate"] | null;
+        };
+        StatementReadInput: {
+            /** Format: uri */
+            file: string;
+            /** @description Rang des titres */
+            header_row?: number;
         };
         StatementRow: {
             code: string;
@@ -22285,6 +22725,19 @@ export interface components {
         StatementTables: {
             published: components["schemas"]["StatementTable"] | null;
             draft: components["schemas"]["StatementTable"] | null;
+        };
+        StatementTemplate: {
+            /** @description Titre de la colonne de chaque champ : date, amount, debit, credit, fee, balance, reference, label */
+            columns: {
+                [key: string]: string;
+            };
+            /** @default 1 */
+            header_row: number;
+            /**
+             * @description Dates en mois/jour/année
+             * @default false
+             */
+            month_first: boolean;
         };
         Statements: {
             currency: string;
@@ -23517,6 +23970,79 @@ export interface components {
             readonly current: string | null;
             readonly rates: components["schemas"]["TaxRate"][];
         };
+        TaxAmount: {
+            account_number: string;
+            account_label: string;
+            /** @description Vide : ligne sans détail de taxe */
+            code: string;
+            /** Format: decimal */
+            rate: string | null;
+            /** Format: decimal */
+            base: string | null;
+            /** Format: decimal */
+            amount: string;
+        };
+        TaxBlocks: {
+            facturee: components["schemas"]["TaxAmount"][];
+            recuperable: components["schemas"]["TaxAmount"][];
+            autre: components["schemas"]["TaxAmount"][];
+        };
+        TaxCheck: {
+            code: string;
+            /**
+             * Format: decimal
+             * @description Comptée depuis les pièces de la période
+             */
+            booked: string;
+            /**
+             * Format: decimal
+             * @description Des pièces émises de la période
+             */
+            issued: string;
+            /** Format: decimal */
+            gap: string;
+            /** @description Aux arrondis près */
+            agrees: boolean;
+        };
+        TaxChecks: {
+            taxes: components["schemas"]["TaxCheck"][];
+            /**
+             * Format: decimal
+             * @description Base de la taxe facturée
+             */
+            base: string;
+            /**
+             * Format: decimal
+             * @description Chiffre d'affaires de la période (comptes 70)
+             */
+            turnover: string;
+            /** Format: decimal */
+            base_gap: string;
+        };
+        TaxFigures: {
+            blocks: components["schemas"]["TaxBlocks"];
+            /** Format: decimal */
+            collected: string;
+            /** Format: decimal */
+            deductible: string;
+            /** Format: decimal */
+            other: string;
+            /**
+             * Format: decimal
+             * @description Crédit reporté d'avant
+             */
+            carried: string;
+            /**
+             * Format: decimal
+             * @description Négatif : crédit à reporter
+             */
+            due: string;
+            /** @description Taxe qui attend sa facture, non déclarée */
+            waiting: components["schemas"]["TaxWaiting"][];
+            checks: components["schemas"]["TaxChecks"];
+            /** @description Écritures de taxe à valider avant d'arrêter */
+            drafts: number;
+        };
         TaxIdentifier: {
             type: string;
             value: string;
@@ -23542,6 +24068,30 @@ export interface components {
          * @enum {string}
          */
         TaxKindEnum: "pourcentage" | "montant_fixe";
+        TaxLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            entry_id: string;
+            readonly reference: string;
+            /** Format: date */
+            entry_date: string;
+            /** Format: date */
+            document_date: string;
+            document_number: string;
+            readonly label: string;
+            account_number: string;
+            /** Format: decimal */
+            amount: string;
+            /** @description Oubliée d'une période d'avant (RG-FIS-01) */
+            readonly earlier: boolean;
+        };
+        TaxLinePage: {
+            count: number;
+            next: string | null;
+            previous: string | null;
+            results: components["schemas"]["TaxLine"][];
+        };
         /**
          * @description * `incluse` - Included
          *     * `ajoutee` - Added
@@ -23557,12 +24107,85 @@ export interface components {
             /** Format: date */
             valid_to: string | null;
         };
+        TaxReturn: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            status: components["schemas"]["TaxReturnStatusEnum"];
+            /**
+             * Format: decimal
+             * @description Vide tant qu'elle n'est pas arrêtée
+             */
+            due: string | null;
+            /** Format: date-time */
+            closed_at: string | null;
+            version: number;
+            currency: string;
+            readonly figures: components["schemas"]["TaxFigures"];
+            /** Format: uuid */
+            entry_id: string | null;
+            readonly entry_reference: string;
+            note: string;
+            readonly closed_by: string;
+        };
+        TaxReturnCloseInput: {
+            version: number;
+            note?: string;
+        };
+        TaxReturnInput: {
+            /**
+             * Format: date
+             * @description Première déclaration seulement
+             */
+            starts_on?: string;
+            /** Format: date */
+            ends_on: string;
+        };
+        TaxReturnList: {
+            currency: string;
+            /** Format: date */
+            next_start: string | null;
+            /** @description Aucune déclaration encore : son début se choisit */
+            first: boolean;
+            rows: components["schemas"]["TaxReturnRow"][];
+        };
+        TaxReturnRow: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            status: components["schemas"]["TaxReturnStatusEnum"];
+            /**
+             * Format: decimal
+             * @description Vide tant qu'elle n'est pas arrêtée
+             */
+            due: string | null;
+            /** Format: date-time */
+            closed_at: string | null;
+            version: number;
+        };
+        /**
+         * @description * `preparee` - Prepared
+         *     * `arretee` - Closed
+         * @enum {string}
+         */
+        TaxReturnStatusEnum: "preparee" | "arretee";
         TaxTotal: {
             code: string;
             name: string;
             /** Format: decimal */
             rate: string;
             base: string;
+            amount: string;
+        };
+        TaxWaiting: {
+            account_number: string;
+            /** Format: decimal */
             amount: string;
         };
         Template: {
@@ -23755,6 +24378,143 @@ export interface components {
         Transferred: {
             count: number;
         };
+        Treasury: {
+            /** @description Monnaie légale des comptes de passage */
+            currency: string;
+            accounts: components["schemas"]["TreasuryAccount"][];
+            /** @description Comptes de passage qui ne sont pas à zéro */
+            clearing: components["schemas"]["ClearingBalance"][];
+        };
+        TreasuryAccount: {
+            /** Format: uuid */
+            journal_id: string;
+            code: string;
+            label: string;
+            type: components["schemas"]["JournalTypeEnum"];
+            /** Format: uuid */
+            account_id: string;
+            account_number: string;
+            currency: string;
+            /** @description Solde comptable validé */
+            readonly balance: string;
+            bank: string;
+            /** @description Quatre derniers signes du numéro */
+            hint: string;
+            /** @description Lignes de relevé à pointer */
+            waiting: number;
+            /** @description Dernier relevé importé */
+            statement: components["schemas"]["TreasuryStatementRow"] | null;
+            /** @description Espèces des caisses, sessions validées */
+            readonly till: string | null;
+            /** @description Solde comptable moins espèces */
+            readonly till_gap: string | null;
+        };
+        TreasuryAccountDetail: {
+            bank: string;
+            hint: string;
+        };
+        TreasuryAccountInput: {
+            bank: string;
+            /** @description Absent : inchangé */
+            number?: string;
+        };
+        TreasuryImportInput: {
+            /** Format: uri */
+            file: string;
+            /** Format: uuid */
+            journal_id: string;
+            /** @default  */
+            name: string;
+            /** @description Modèle de colonnes : StatementTemplate en JSON */
+            template: unknown;
+            /** Format: date */
+            starts_on?: string;
+            /** Format: date */
+            ends_on?: string;
+            /**
+             * Format: decimal
+             * @description Absent : lu dans le fichier, ou le relevé précédent
+             */
+            opening?: string;
+            /** Format: decimal */
+            closing?: string;
+        };
+        TreasuryLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            date: string;
+            /**
+             * Format: decimal
+             * @description Positif : entré sur le compte
+             */
+            amount: string;
+            reference: string;
+            label: string;
+            note: string;
+            /** @description Solde de départ du premier relevé */
+            readonly opening: boolean;
+            /** @description Restée en suspens d'un relevé d'avant */
+            readonly earlier: boolean;
+        };
+        TreasuryStatement: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            journal_id: string;
+            name: string;
+            currency: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            readonly opening_balance: string;
+            readonly closing_balance: string;
+            status: components["schemas"]["TreasuryStatementStatusEnum"];
+            /** Format: date-time */
+            closed_at: string | null;
+            version: number;
+            journal_code: string;
+            journal_label: string;
+            closed_by: string;
+            /** @description Aucun relevé ne le suit */
+            last: boolean;
+            reconciliation: components["schemas"]["Reconciliation"];
+            /** @description À pointer */
+            bank_lines: components["schemas"]["TreasuryLine"][];
+            /** @description Écritures à pointer */
+            book_lines: components["schemas"]["BankBookLine"][];
+            /** @description Seules les plus anciennes sont rendues */
+            truncated: boolean;
+            proposals: components["schemas"]["PointingProposal"][];
+            pointings: components["schemas"]["Pointing"][];
+            /** @description Compte proposé pour une commission */
+            fee: components["schemas"]["FeeAccount"] | null;
+        };
+        TreasuryStatementRow: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            journal_id: string;
+            name: string;
+            currency: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            readonly opening_balance: string;
+            readonly closing_balance: string;
+            status: components["schemas"]["TreasuryStatementStatusEnum"];
+            /** Format: date-time */
+            closed_at: string | null;
+            version: number;
+        };
+        /**
+         * @description * `a_rapprocher` - Open
+         *     * `arrete` - Closed
+         * @enum {string}
+         */
+        TreasuryStatementStatusEnum: "a_rapprocher" | "arrete";
         TrialBalance: {
             currency: string;
             rows: components["schemas"]["TrialBalanceRow"][];
@@ -24151,6 +24911,273 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountImportRow"][];
+                };
+            };
+        };
+    };
+    accounting_bank_pointings_undo_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PointingReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PointingReasonInput"];
+                "multipart/form-data": components["schemas"]["PointingReasonInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_bank_statements_list: {
+        parameters: {
+            query: {
+                journal: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryStatementRow"][];
+                };
+            };
+        };
+    };
+    accounting_bank_statements_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["TreasuryImportInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryStatement"];
+                };
+            };
+        };
+    };
+    accounting_bank_statements_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryStatement"];
+                };
+            };
+        };
+    };
+    accounting_bank_statements_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_bank_statements_clearing_list: {
+        parameters: {
+            query?: {
+                /** @description Un seul compte de passage */
+                account?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClearingLine"][];
+                };
+            };
+        };
+    };
+    accounting_bank_statements_close_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatementCloseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["StatementCloseInput"];
+                "multipart/form-data": components["schemas"]["StatementCloseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryStatement"];
+                };
+            };
+        };
+    };
+    accounting_bank_statements_entries_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankEntryInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["BankEntryInput"];
+                "multipart/form-data": components["schemas"]["BankEntryInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryStatement"];
+                };
+            };
+        };
+    };
+    accounting_bank_statements_match_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["MatchInput"];
+                "multipart/form-data": components["schemas"]["MatchInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryStatement"];
+                };
+            };
+        };
+    };
+    accounting_bank_statements_match_exact_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchedCount"];
                 };
             };
         };
@@ -26885,6 +27912,160 @@ export interface operations {
             };
         };
     };
+    accounting_tax_returns_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxReturnList"];
+                };
+            };
+        };
+    };
+    accounting_tax_returns_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaxReturnInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TaxReturnInput"];
+                "multipart/form-data": components["schemas"]["TaxReturnInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxReturn"];
+                };
+            };
+        };
+    };
+    accounting_tax_returns_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxReturn"];
+                };
+            };
+        };
+    };
+    accounting_tax_returns_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accounting_tax_returns_close_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaxReturnCloseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TaxReturnCloseInput"];
+                "multipart/form-data": components["schemas"]["TaxReturnCloseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxReturn"];
+                };
+            };
+        };
+    };
+    accounting_tax_returns_lines_retrieve: {
+        parameters: {
+            query?: {
+                block?: "autre" | "facturee" | "recuperable";
+                page?: number;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxLinePage"];
+                };
+            };
+        };
+    };
     accounting_third_parties_retrieve: {
         parameters: {
             query?: {
@@ -26971,6 +28152,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ThirdParty"];
+                };
+            };
+        };
+    };
+    accounting_treasury_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Treasury"];
+                };
+            };
+        };
+    };
+    accounting_treasury_accounts_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TreasuryAccountInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TreasuryAccountInput"];
+                "multipart/form-data": components["schemas"]["TreasuryAccountInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreasuryAccountDetail"];
+                };
+            };
+        };
+    };
+    accounting_treasury_accounts_read_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["StatementReadInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementRead"];
                 };
             };
         };

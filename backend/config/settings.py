@@ -310,6 +310,8 @@ SPECTACULAR_SETTINGS = {
         "PosLineStatusEnum": "apps.pos.models.OrderLine.Status",
         "PosCourseEnum": "apps.pos.models.OrderLine.Course",
         "PosTicketStatusEnum": "apps.pos.models.PreparationTicket.Status",
+        "TreasuryStatementStatusEnum": "apps.accounting.models.TreasuryStatement.Status",
+        "TaxReturnStatusEnum": "apps.accounting.models.TaxReturn.Status",
         "LedgerStatusEnum": "apps.accounting.models.Ledger.Status",
         "AccountStatusEnum": "apps.accounting.models.Account.Status",
         "AccountNatureEnum": "apps.accounting.models.Account.Nature",

@@ -156,6 +156,8 @@ def _stay(reservation_id, *, open_only=True) -> Stay:
 def _payload(charge, folio) -> dict:
     """La charge complète : la Comptabilité en tire le produit et la taxe (décision C7)."""
     stay, payer = charge.stay, folio.payer
+    known = taxes.known(tax["code"] for tax in charge.taxes)
+    amounts = {tax["code"]: Decimal(tax["amount"]) for tax in charge.taxes}
     return {
         "charge_id": str(charge.pk),
         "folio_id": str(folio.pk),
@@ -173,8 +175,15 @@ def _payload(charge, folio) -> dict:
         "total_ht": str(charge.total_ht),
         "total": str(charge.total),
         "taxes": [
-            {"code": tax["code"], "name": tax["name"], "amount": str(tax["amount"])}
+            {
+                "code": tax["code"],
+                "name": tax["name"],
+                "rate": str(tax["rate"]),
+                "base": None if base is None else str(base),
+                "amount": str(tax["amount"]),
+            }
             for tax in charge.taxes
+            for base in [taxes.base_of(charge.total_ht, tax["code"], amounts, known)]
         ],
         "operating_date": charge.operating_date.isoformat(),
         # Une charge inverse se convertit au taux de celle qu'elle annule.

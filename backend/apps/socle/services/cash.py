@@ -302,6 +302,30 @@ def unvalidated(establishment_ids) -> list[CashSession]:
     )
 
 
+def tills(establishment_ids) -> list[dict]:
+    """Ce que chaque caisse contient depuis sa dernière session, par devise (interface de la
+    Comptabilité, RG-TRE-05). `settled` : cette session est validée."""
+    sessions = (
+        CashSession.objects.filter(establishment_id__in=establishment_ids, register__active=True)
+        .select_related("establishment", "register")
+        .prefetch_related("counts")
+        .order_by("register_id", "-opened_at")
+        .distinct("register_id")
+    )
+    return [
+        {
+            "establishment_id": session.establishment_id,
+            "register": session.register.name,
+            "currency": count.currency,
+            "amount": count.counted,
+            "settled": session.status == Status.VALIDATED,
+            "accounting_account": published.cash_account(session.establishment_id, count.currency),
+        }
+        for session in sessions
+        for count in session.counts.all()
+    ]
+
+
 def expected(session) -> dict[str, Decimal]:
     """Fonds + espèces reçues − monnaie rendue − remboursements − retraits + dépôts (7.3)."""
     totals = {c.currency: c.opening_float for c in session.counts.all()}

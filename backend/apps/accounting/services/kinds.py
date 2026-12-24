@@ -100,6 +100,10 @@ KINDS = {
         Kind("exchange_gain", "Écart de change au règlement, gain", single=True),
         Kind("settlement_loss", "Petit écart de règlement, perte", single=True),
         Kind("settlement_gain", "Petit écart de règlement, gain", single=True),
+        # Banque et taxes (9.2 et 10.4).
+        Kind("bank_fee", "Commission de banque ou d'opérateur", single=True),
+        Kind("tax_due", "Taxe due, d'une déclaration arrêtée", single=True),
+        Kind("tax_credit", "Crédit de taxe à reporter", single=True),
     )
 }
 
@@ -214,5 +218,8 @@ def proposals(families, vat, others) -> list[Proposal]:
         Proposal("exchange_gain", (Line(CREDIT, "756", "ADM"),)),
         Proposal("settlement_loss", (Line(DEBIT, "658", "ADM"),)),
         Proposal("settlement_gain", (Line(CREDIT, "758", "ADM"),)),
+        Proposal("bank_fee", (Line(DEBIT, "631", "ADM"),)),
+        Proposal("tax_due", (Line(CREDIT, "4441"),)),
+        Proposal("tax_credit", (Line(DEBIT, "4449"),)),
     ]
     return found

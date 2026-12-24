@@ -10,14 +10,22 @@ from decimal import Decimal
 from types import SimpleNamespace
 
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Case, Count, F, Q, Sum, When
 from django.utils import timezone
 
 from apps.core.errors_identity import Refused
 from apps.core.models import Establishment
 from apps.core.services import audit
 
-from ..models import SalesFamily, Tax, TaxEstablishment, TaxExemption, TaxRate
+from ..models import (
+    Invoice,
+    InvoiceLineTax,
+    SalesFamily,
+    Tax,
+    TaxEstablishment,
+    TaxExemption,
+    TaxRate,
+)
 from . import money
 
 Kind = Tax.Kind
@@ -282,6 +290,52 @@ def applicable(*, establishment_id, family, on_date, customer_id=None):
             continue
         result.append((tax, rate))
     return sorted(result, key=lambda pair: (pair[0].sequence, pair[0].code))
+
+
+def known(codes) -> dict:
+    """{code: taxe} : sa nature, son rang et sa cascade ne changent jamais."""
+    return {tax.code: tax for tax in Tax.objects.filter(code__in=set(codes))}
+
+
+def base_of(net, code, amounts, found):
+    """Base d'une taxe en pourcentage, dont les montants d'une ligne sont `amounts` ({code:
+    montant}) : le hors taxe, plus les taxes d'avant si elle s'applique en cascade. Vide pour un
+    montant fixe. `found` : voir `known`."""
+    tax = found.get(code)
+    if tax is None:
+        return net
+    if tax.kind != Kind.PERCENT:
+        return None
+    if tax.compound:
+        for other, amount in amounts.items():
+            row = found.get(other)
+            if row and (row.sequence, row.code) < (tax.sequence, tax.code):
+                net += amount
+    return net
+
+
+def issued(establishment_ids, start, end) -> list[dict]:
+    """Taxes des factures et avoirs émis entre deux dates, par code et par taux de change
+    (interface de la Comptabilité) ; un avoir est négatif."""
+    sign = Case(
+        When(line__invoice__kind=Invoice.Kind.CREDIT_NOTE, then=-F("amount")), default=F("amount")
+    )
+    return list(
+        InvoiceLineTax.objects.filter(
+            line__invoice__establishment__in=establishment_ids,
+            line__invoice__issue_date__range=(start, end),
+        )
+        .exclude(line__invoice__number="")
+        .values(
+            code=F("tax_code"),
+            currency=F("line__invoice__currency"),
+            main_currency=F("line__invoice__main_currency"),
+            exchange_rate=F("line__invoice__exchange_rate"),
+            day=F("line__invoice__issue_date"),
+        )
+        .annotate(total=Sum(sign), pieces=Count("line__invoice", distinct=True))
+        .order_by("code", "day")
+    )
 
 
 def _amounts(base, quantity, pairs, currency, on_date, preset=None):

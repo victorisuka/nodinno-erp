@@ -16,7 +16,7 @@ from apps.core.errors_identity import Refused
 from apps.core.services import audit, files, notifications, parameters, uploads
 from apps.purchasing.models import Supplier
 from apps.purchasing.services import settlement
-from apps.socle.models import Tax
+from apps.socle.models import Tax, TaxRate
 from apps.socle.services import money
 
 from ..models import (
@@ -341,13 +341,19 @@ def _value(invoice) -> integration.Value:
     return integration.Value(invoice.total, invoice.currency, at=at)
 
 
+def rate_of(code, day) -> Decimal | None:
+    """Taux du Socle à cette date (RG-FIS-03)."""
+    rows = TaxRate.objects.filter(tax__code=code, valid_from__lte=day).exclude(valid_to__lte=day)
+    return rows.values_list("value", flat=True).first()
+
+
 def _book(ledger, invoice):
     """Charge et taxe récupérable, contre le fournisseur ; sa facture suit le lettrage."""
     rules = posting.Rules(ledger)
     rate = _value(invoice).rate(ledger.currency)
     day, site, rows = invoice.invoiced_on, invoice.establishment_id, []
 
-    def add(side, account, amount, *, department=None, third_party=None, piece=None):
+    def add(side, account, amount, *, department=None, third_party=None, piece=None, taxes=()):
         if amount:
             rows.append(
                 posting.Row(
@@ -360,6 +366,7 @@ def _book(ledger, invoice):
                     rate=rate,
                     piece=piece,
                     original=amount,
+                    taxes=list(taxes),
                 )
             )
 
@@ -368,10 +375,18 @@ def _book(ledger, invoice):
         lost = ZERO if line.recoverable else line.tax_amount
         add(Side.DEBIT, line.account, line.net + lost, department=line.department)
         if line.recoverable:
-            taxes[line.tax] = taxes.get(line.tax, ZERO) + line.tax_amount
-    for tax, amount in taxes.items():
+            base, amount = taxes.get(line.tax, (ZERO, ZERO))
+            taxes[line.tax] = (base + line.net, amount + line.tax_amount)
+    for tax, (base, amount) in taxes.items():
         rule = rules.find("expense_tax", day, site, tax=tax).lines.all()[0]
-        add(Side.DEBIT, posting.account_of(rule), amount, third_party=rule.third_party)
+        part = integration.TaxPart(tax, rate_of(tax, day), base, amount)
+        add(
+            Side.DEBIT,
+            posting.account_of(rule),
+            amount,
+            third_party=rule.third_party,
+            taxes=[part],
+        )
     party = invoice.third_party
     add(Side.CREDIT, party.account, invoice.total, third_party=party, piece=invoice.pk)
     return entries.post(

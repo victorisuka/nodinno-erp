@@ -15,12 +15,14 @@ from apps.socle.services import money
 
 from ..models import Account, RuleLine, RuleVersion, StockFamily, ThirdParty
 from . import accounts, third_parties
-from .integration import CLEARING, Element
+from .integration import CLEARING, DEDUCTED, Element, TaxPart
 from .kinds import KINDS, UNSTOCKED
 
 ZERO = Decimal(0)
 PRECISION = Decimal(1).scaleb(-10)
+MAX_ROUNDING = 10  # Unités de la devise, sur la taxe d'un document.
 Side, Source, Amount = RuleLine.Side, RuleLine.Source, RuleLine.Amount
+STATE = "44"  # Comptes de l'État, dont les lignes de taxe portent un taux et une base.
 CONDITIONS = ("tax", "method", "family", "establishment")
 
 
@@ -39,6 +41,8 @@ class Row:
     original: Decimal = ZERO
     legal: Decimal = ZERO
     from_method: bool = False
+    taxes: list = field(default_factory=list)  # `TaxPart`
+    deducted: bool = False
 
 
 @dataclass
@@ -147,8 +151,35 @@ def account_of(line) -> Account:
     return line.account
 
 
-def compute(rules: Rules, elements: list[Element], *, establishment_id, day) -> Posting:
-    """Lignes cumulées par compte, tiers, service, devise et taux ; l'arrondi reste visible."""
+def _add_tax(row, element) -> None:
+    """Cumule par code et par taux ; une base inconnue le reste."""
+    part = TaxPart(element.tax, element.tax_rate, element.tax_base, element.value.amount)
+    for rank, known in enumerate(row.taxes):
+        if (known.code, known.rate) == (part.code, part.rate):
+            unknown = known.base is None or part.base is None
+            base = None if unknown else known.base + part.base
+            row.taxes[rank] = TaxPart(part.code, part.rate, base, known.amount + part.amount)
+            return
+    row.taxes.append(part)
+
+
+def _detail(rows, parts) -> None:
+    """Répartit par taux la taxe récupérable d'un achat. Son total comptabilisé fait foi : le
+    document en diffère d'un arrondi. Au-delà, la ligne reste sans détail."""
+    found = [row for row in rows if row.deducted]
+    if not parts or len(found) != 1:
+        return
+    row = found[0]
+    gap = row.original - sum((part.amount for part in parts), ZERO)
+    unit = Decimal(1).scaleb(-money.currency(row.currency).decimals)
+    if abs(gap) <= MAX_ROUNDING * unit:
+        last = parts[-1]
+        row.taxes = [*parts[:-1], TaxPart(last.code, last.rate, last.base, last.amount + gap)]
+
+
+def compute(rules: Rules, elements: list[Element], *, establishment_id, day, parts=()) -> Posting:
+    """Lignes cumulées par compte, tiers, service, devise et taux ; l'arrondi reste visible.
+    `parts` : taxe récupérable d'un achat, par taux."""
     legal_currency = rules.ledger.currency
     rows, versions = {}, []
 
@@ -212,11 +243,16 @@ def compute(rules: Rules, elements: list[Element], *, establishment_id, day) -> 
                     piece=piece,
                 )
             row.original += value.amount
+            if not counter and account.number.startswith(STATE):
+                row.deducted = row.deducted or element.kind in DEDUCTED
+                if element.tax:
+                    _add_tax(row, element)
             row.from_method = row.from_method or from_method
             if rate is None:
                 main = element.value
                 row.legal += money.quantize(main.amount * main.rate(legal_currency), legal_currency)
     found = [row for row in rows.values() if row.original]
+    _detail(found, parts)
     _legal(rules, found, establishment_id, day, len(elements), exchanged, used, cleared)
     return Posting([row for row in found if row.legal], versions)
 
@@ -287,6 +323,27 @@ def _agree(rows) -> bool:
     return not any(totals.values())
 
 
+def _taxes(row, currency) -> list[dict]:
+    """Les parts en monnaie légale : leur somme fait la ligne, au centime près."""
+    rate, left, found = row.legal / row.original, row.legal, []
+    for part in row.taxes[:-1]:
+        amount = money.quantize(part.amount * rate, currency)
+        left -= amount
+        found.append((part, amount))
+    if row.taxes:
+        found.append((row.taxes[-1], left))
+    return [
+        {
+            "code": part.code,
+            "rate": part.rate,
+            "base": None if part.base is None else money.quantize(part.base * rate, currency),
+            "amount": amount,
+        }
+        for part, amount in found
+        if amount
+    ]
+
+
 def contents(ledger, rows, *, establishment_id, day, due_on=None) -> list[dict]:
     """Lignes prêtes pour l'écriture ; l'auxiliaire du client ou de l'agence naît ici."""
     ready = []
@@ -302,6 +359,7 @@ def contents(ledger, rows, *, establishment_id, day, due_on=None) -> list[dict]:
             row.side: row.legal,
             "due_on": due_on if third_party else None,
             "piece_id": row.piece,
+            "taxes": _taxes(row, ledger.currency),
         }
         if row.currency != ledger.currency:
             item |= {

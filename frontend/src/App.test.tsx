@@ -2819,6 +2819,112 @@ test('le lettrage automatique dit ce qui l’a empêché', async () => {
   expect(screen.getByText('1 lettrage en attente : Aucune règle publiée.')).toBeTruthy()
 })
 
+const bankLines = [
+  { id: 'b1', date: '2026-03-02', amount: '30.00', reference: 'VIR-42', label: 'Client X', note: '', opening: false, earlier: false },
+  { id: 'b2', date: '2026-03-03', amount: '-3.00', reference: 'F1', label: 'Frais', note: '', opening: false, earlier: false },
+]
+const bankStatement = {
+  id: 'r1', journal_id: 'j1', journal_code: 'BQ', journal_label: 'Banque', name: 'Relevé de mars', currency: 'USD', starts_on: '2026-03-01', ends_on: '2026-03-05',
+  opening_balance: '0.00', closing_balance: '27.00', status: 'a_rapprocher', closed_at: null, closed_by: '', version: 1, last: true, truncated: false,
+  reconciliation: { bank: '27.00', book: '30.00', gap: '0.00', drafts: 0, bank_lines: [{ ...bankLines[1] }], book_lines: [] },
+  bank_lines: bankLines,
+  book_lines: [{ id: 'k1', entry_id: 'w1', date: '2026-03-02', reference: 'BQ-2026-000001', document_number: 'VIR-42', label: 'Virement', amount: '30.00' }],
+  proposals: [{ reason: 'reference', confidence: 'forte', line_ids: ['b1'], entry_ids: ['k1'] }], pointings: [], fee: { account_id: 'a9', department_id: 's1' },
+}
+const bankReplies = {
+  ...writing, 'GET /api/v1/accounting/bank-statements/r1 @e1': [200, bankStatement],
+  'GET /api/v1/accounting/bank-statements/r1/clearing @e1': [200, []],
+  'GET /api/v1/accounting/accounts @e1': [200, [{ id: 'a9', number: '631', label: 'Frais bancaires', status: 'actif', subdivided: false, is_control: false }]],
+  'GET /api/v1/accounting/departments @e1': [200, [{ id: 's1', code: 'ADM', label: 'Administration', status: 'actif' }]],
+} as Record<string, Reply>
+
+test('une proposition coche les deux côtés du relevé, puis se pointe', async () => {
+  pointOfSale('/rapprochement-bancaire/r1', ['accounting_report.view', 'bank_statement.manage'], {
+    ...bankReplies, 'POST /api/v1/accounting/bank-statements/r1/match @e1': [200, bankStatement],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: /30,00.USD : même référence, Client X/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'Pointer' }))
+  await waitFor(() => expect(sentTo('/match').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/match')[0][1]?.body))).toEqual({ line_ids: ['b1'], entry_line_ids: ['k1'] })
+})
+
+test('un frais du relevé donne son écriture, avec le compte de la règle', async () => {
+  pointOfSale('/rapprochement-bancaire/r1', ['accounting_report.view', 'bank_statement.manage'], {
+    ...bankReplies, 'POST /api/v1/accounting/bank-statements/r1/entries @e1': [200, bankStatement],
+  })
+  fireEvent.click(await screen.findByRole('checkbox', { name: /Choisir Frais/ }))
+  expect(screen.queryByRole('button', { name: 'Pointer' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Créer l’écriture' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Créer et pointer' }))
+  await waitFor(() => expect(sentTo('/entries').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/entries')[0][1]?.body))).toEqual({
+    line_id: 'b2', label: 'Frais', parts: [{ account_id: 'a9', department_id: 's1', amount: '-3' }],
+  })
+})
+
+test('arrêter un état demande une explication par opération en suspens', async () => {
+  pointOfSale('/rapprochement-bancaire/r1', ['accounting_report.view', 'bank_statement.manage'], {
+    ...bankReplies, 'POST /api/v1/accounting/bank-statements/r1/close @e1': [200, bankStatement],
+  })
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  fireEvent.change(await screen.findByLabelText(/^Explication :/), { target: { value: 'À réclamer' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Arrêter l’état' }))
+  await waitFor(() => expect(sentTo('/close').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/close')[0][1]?.body))).toEqual({ version: 1, notes: [{ line_id: 'b2', note: 'À réclamer' }] })
+})
+
+test('sans le droit de rapprocher, le relevé se lit seulement', async () => {
+  pointOfSale('/rapprochement-bancaire/r1', ['accounting_report.view'], bankReplies)
+  expect(await screen.findByText('Client X')).toBeTruthy()
+  expect(screen.queryByRole('checkbox')).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Arrêter l’état' })).toBeNull()
+})
+
+test('un relevé s’importe avec ses colonnes, le modèle gardé d’abord', async () => {
+  const account = { journal_id: 'j1', code: 'BQ', label: 'Banque', type: 'banque', account_id: 'a5', account_number: '521', currency: 'USD', balance: '30.00', bank: '', hint: '', waiting: 0, statement: null, till: null, till_gap: null }
+  pointOfSale('/rapprochement-bancaire', ['accounting_report.view', 'bank_statement.manage'], {
+    ...bankReplies,
+    'GET /api/v1/accounting/treasury @e1': [200, { currency: 'USD', accounts: [account], clearing: [{ account_id: 'a6', number: '515', label: 'Cartes', balance: '91.20' }] }],
+    'POST /api/v1/accounting/treasury/accounts/j1/read @e1': [200, { header_row: 1, header: ['Jour', 'Montant'], sample: [['02/03/2026', '30']], columns: { amount: 'Montant' }, template: { columns: { date: 'Jour', amount: 'Montant' }, header_row: 1, month_first: false } }],
+    'POST /api/v1/accounting/bank-statements @e1': [201, bankStatement],
+  })
+  expect(await screen.findByRole('link', { name: '515 Cartes' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Importer un relevé de Banque' }))
+  fireEvent.change(screen.getByLabelText('Fichier du relevé (CSV)'), { target: { files: [new File(['x'], 'r.csv')] } })
+  expect(((await screen.findByLabelText('Date')) as HTMLSelectElement).value).toBe('Jour')
+  fireEvent.change(screen.getByLabelText('Solde final (USD)'), { target: { value: '27,50' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Importer' }))
+  expect(await screen.findByText('Client X')).toBeTruthy()
+  const form = sentTo('/bank-statements').find(([, init]) => init?.method === 'POST')![1]!.body as FormData
+  expect(form.get('closing')).toBe('27.5')
+  expect(form.get('opening')).toBeNull()
+  expect(JSON.parse(String(form.get('template')))).toEqual({ columns: { date: 'Jour', amount: 'Montant' }, header_row: 1, month_first: false })
+})
+
+test('la déclaration de taxe demande l’explication d’un écart avant de s’arrêter', async () => {
+  const line = { account_number: '4431', account_label: 'TVA', code: 'TVA16', rate: '16.0000', base: '100.00', amount: '16.00' }
+  const declared = {
+    id: 'x1', starts_on: '2026-02-01', ends_on: '2026-02-28', status: 'preparee', due: null, closed_at: null, version: 1, currency: 'USD', entry_id: null, entry_reference: '', note: '', closed_by: '',
+    figures: {
+      blocks: { facturee: [line], recuperable: [], autre: [] }, collected: '16.00', deductible: '0.00', other: '0.00', carried: '0.00', due: '16.00', waiting: [], drafts: 0,
+      checks: { taxes: [{ code: 'TVA16', booked: '16.00', issued: '20.00', gap: '-4.00', agrees: false }], base: '100.00', turnover: '100.00', base_gap: '0.00' },
+    },
+  }
+  pointOfSale('/declarations-taxe', ['accounting_report.view', 'tax_return.manage'], {
+    ...writing, 'GET /api/v1/accounting/tax-returns @e1': [200, { currency: 'USD', next_start: '2026-02-01', first: true, rows: [] }],
+    'POST /api/v1/accounting/tax-returns @e1': [201, declared], 'GET /api/v1/accounting/tax-returns/x1 @e1': [200, declared],
+    'POST /api/v1/accounting/tax-returns/x1/close @e1': [200, declared],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Préparer' }))
+  expect(await screen.findByText(/Écart de -4,00.USD/)).toBeTruthy()
+  expect(JSON.parse(String(sentTo('/tax-returns').find(([, init]) => init?.method === 'POST')![1]!.body))).toEqual({ starts_on: '2026-02-01', ends_on: '2026-02-28' })
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  fireEvent.change(screen.getByLabelText('Explication de l’écart'), { target: { value: 'Relu' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Arrêter la déclaration' }))
+  await waitFor(() => expect(sentTo('/close').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/close')[0][1]!.body))).toEqual({ version: 1, note: 'Relu' })
+})
+
 test('la balance âgée classe les retards et mène au lettrage', async () => {
   const amounts = { not_due: '10.00', days_30: '20.00', days_60: '0.00', days_90: '0.00', older: '5.00', unallocated: '-3.00', total: '32.00' }
   pointOfSale('/balance-agee', ['third_party.view'], {
