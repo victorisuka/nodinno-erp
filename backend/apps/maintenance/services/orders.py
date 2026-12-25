@@ -164,7 +164,7 @@ def originate(order, changes) -> None:
     )
 
 
-def _open(order_id, expected_version=None, *, within=WorkOrder.LIVE) -> WorkOrder:
+def opened(order_id, expected_version=None, *, within=WorkOrder.LIVE) -> WorkOrder:
     order = common.locked(WorkOrder, order_id, expected_version)
     if order.status in within:
         return order
@@ -176,7 +176,7 @@ def _open(order_id, expected_version=None, *, within=WorkOrder.LIVE) -> WorkOrde
 def update(order_id, *, expected_version, title, tasks=None, **values) -> WorkOrder:
     """Modifie la description et les consignes. Une consigne déjà cochée garde son état."""
     with transaction.atomic():
-        order = _open(order_id, expected_version)
+        order = opened(order_id, expected_version)
         title = common.needed(title, "Dites ce qu'il y a à faire.", "TITRE_OBLIGATOIRE")
         changes = {
             "title": title[:150],
@@ -270,7 +270,7 @@ def plan(
 ) -> WorkOrder:
     """Fixe l'exécutant et la date. Avec les deux, l'ordre est planifié."""
     with transaction.atomic():
-        order = _open(order_id, expected_version)
+        order = opened(order_id, expected_version)
         before = workers(order)
         changes = _assignee(
             order,
@@ -318,7 +318,7 @@ def plan(
 # Travailler.
 
 
-def _worker(order, manager) -> bool:
+def worker(order, manager) -> bool:
     """Vrai : la personne compte son temps. Un responsable agit pour un prestataire ou un absent."""
     if current().user_id in workers(order):
         return True
@@ -351,6 +351,13 @@ def _free_from(user_id, at):
     return over.aggregate(end=Max("ended_at"))["end"] or at
 
 
+def _waited(order, since, until) -> int:
+    """Attente cumulée ; l'heure d'un appareil peut précéder celle du serveur."""
+    if since is None:
+        return order.waited_seconds
+    return order.waited_seconds + max(round((until - since).total_seconds()), 0)
+
+
 def start(order_id, *, at=None, manager=False) -> WorkOrder:
     """Commence ou reprend. Dans une équipe, chacun démarre son propre temps.
 
@@ -358,10 +365,10 @@ def start(order_id, *, at=None, manager=False) -> WorkOrder:
     """
     now, user_id = at or timezone.now(), current().user_id
     with transaction.atomic():
-        order = _open(order_id)
+        order = opened(order_id)
         if not order.assignee_kind:  # RG-ODT-01
             raise Refused("Désignez d'abord un exécutant.", code="ORDRE_SANS_EXECUTANT")
-        counted = _worker(order, manager)
+        counted = worker(order, manager)
         running = order.status == Status.RUNNING
         if counted:
             busy = WorkTime.objects.filter(user_id=user_id, ended_at=None).first()
@@ -383,6 +390,8 @@ def start(order_id, *, at=None, manager=False) -> WorkOrder:
                     "wait_reason": "",
                     "wait_note": "",
                     "resume_on": None,
+                    "waiting_since": None,
+                    "waited_seconds": _waited(order, order.waiting_since, now),
                 },
                 action="work_order.start",
             )
@@ -400,8 +409,8 @@ def start(order_id, *, at=None, manager=False) -> WorkOrder:
 def pause(order_id, *, reason, note="", resume_on=None, at=None, manager=False) -> WorkOrder:
     """Met en attente : motif et date de reprise, sauf pour une simple pause (4.5)."""
     with transaction.atomic():
-        order = _open(order_id, within=(Status.RUNNING,))
-        _worker(order, manager)
+        order = opened(order_id, within=(Status.RUNNING,))
+        worker(order, manager)
         if reason != WorkOrder.Wait.BREAK:
             if resume_on is None:
                 raise Refused("Indiquez la date de reprise prévue.", code="DATE_OBLIGATOIRE")
@@ -418,6 +427,7 @@ def pause(order_id, *, reason, note="", resume_on=None, at=None, manager=False) 
                 "wait_reason": reason,
                 "wait_note": common.text(note)[:300],
                 "resume_on": resume_on,
+                "waiting_since": at or timezone.now(),
             },
             action="work_order.pause",
         )
@@ -426,8 +436,8 @@ def pause(order_id, *, reason, note="", resume_on=None, at=None, manager=False) 
 
 def set_task(order_id, task_id, state, *, at=None, manager=False) -> WorkOrderTask:
     with transaction.atomic():
-        order = _open(order_id, within=(Status.RUNNING, Status.WAITING))
-        _worker(order, manager)
+        order = opened(order_id, within=(Status.RUNNING, Status.WAITING))
+        worker(order, manager)
         task = order.tasks.select_for_update().get(pk=task_id)
         settled = state != Task.TO_DO
         task.state = state
@@ -459,8 +469,8 @@ def must_be_checked(order, always=None) -> bool:
 
 def finish(order_id, *, cause="", solution="", at=None, manager=False) -> WorkOrder:
     with transaction.atomic():
-        order = _open(order_id, within=(Status.RUNNING,))
-        _worker(order, manager)
+        order = opened(order_id, within=(Status.RUNNING,))
+        worker(order, manager)
         if order.tasks.filter(state=Task.TO_DO).exists():
             raise Refused(
                 "Il reste des consignes à cocher ou à marquer sans objet.",
@@ -501,8 +511,8 @@ def finish(order_id, *, cause="", solution="", at=None, manager=False) -> WorkOr
 def add_time(order_id, *, started_at, ended_at, user_id=None, note="", manager=False) -> WorkTime:
     user_id = user_id or current().user_id
     with transaction.atomic():
-        order = _open(order_id, within=(Status.RUNNING, Status.WAITING, Status.DONE))
-        _worker(order, manager)
+        order = opened(order_id, within=(Status.RUNNING, Status.WAITING, Status.DONE))
+        worker(order, manager)
         if user_id != current().user_id and not manager:
             raise PermissionRefused
         if user_id not in workers(order) | lists.technician_ids(order.establishment_id):
@@ -539,7 +549,7 @@ def add_time(order_id, *, started_at, ended_at, user_id=None, note="", manager=F
 def remove_time(order_id, time_id, *, manager=False) -> None:
     """Une saisie erronée se retire tant que l'ordre n'est pas clos, avec sa trace."""
     with transaction.atomic():
-        order = _open(order_id, within=(Status.RUNNING, Status.WAITING, Status.DONE))
+        order = opened(order_id, within=(Status.RUNNING, Status.WAITING, Status.DONE))
         time = order.times.select_for_update().get(pk=time_id)
         if time.user_id != current().user_id and not manager:
             raise PermissionRefused
@@ -561,8 +571,8 @@ def remove_time(order_id, time_id, *, manager=False) -> None:
 def add_photo(order_id, moment, content, *, manager=False) -> Photo:
     body, content_type, extension = common.photo(content)
     with transaction.atomic():
-        order = _open(order_id, within=(*WorkOrder.LIVE, Status.DONE))
-        _worker(order, manager)
+        order = opened(order_id, within=(*WorkOrder.LIVE, Status.DONE))
+        worker(order, manager)
         if order.photos.count() >= MAX_PHOTOS:
             raise Refused(f"Un ordre porte au plus {MAX_PHOTOS} photos.", code="TROP_DE_DOCUMENTS")
         stored = files.store(body, name=f"{order.number}.{extension}", content_type=content_type)
@@ -585,7 +595,7 @@ def _worked(order) -> bool:
 def check(order_id, *, expected_version, accepted, reason="") -> WorkOrder:
     """Travail conforme, ou renvoyé en cours avec un motif (RG-ODT-05)."""
     with transaction.atomic():
-        order = _open(order_id, expected_version, within=(Status.DONE,))
+        order = opened(order_id, expected_version, within=(Status.DONE,))
         own = _worked(order)
         if accepted and own and must_be_checked(order):
             if not parameters.get("maintenance.self_check", order.establishment_id):
@@ -605,6 +615,7 @@ def check(order_id, *, expected_version, accepted, reason="") -> WorkOrder:
             {
                 "status": Status.RUNNING,
                 "return_reason": reason[:300],
+                "waited_seconds": _waited(order, order.finished_at, timezone.now()),
                 "finished_at": None,
                 "finished_by_id": None,
                 "checked_at": None,
@@ -626,12 +637,12 @@ def needs_report(order) -> bool:
     return order.inspection_id is not None and not order.reports.exists()
 
 
-def close(order_id, *, expected_version) -> WorkOrder:
-    """Dernier geste : l'ordre se fige, ses demandes sont résolues."""
-    from . import plans
+def close(order_id, *, expected_version, to_capitalise=False) -> WorkOrder:
+    """Dernier geste : l'ordre et ses coûts se figent, ses demandes sont résolues."""
+    from . import costs, plans
 
     with transaction.atomic():
-        order = _open(order_id, expected_version, within=(Status.DONE,))
+        order = opened(order_id, expected_version, within=(Status.DONE,))
         _reported(order, order.solution)
         if must_be_checked(order) and order.checked_at is None:
             raise Refused("Cet ordre se contrôle avant de se clôturer.", code="CONTROLE_REQUIS")
@@ -646,6 +657,8 @@ def close(order_id, *, expected_version) -> WorkOrder:
                 "status": Status.CLOSED,
                 "closed_at": timezone.now(),
                 "closed_by_id": current().user_id,
+                "to_capitalise": to_capitalise,
+                **costs.settled(order),
             },
             action="work_order.close",
         )
@@ -654,6 +667,7 @@ def close(order_id, *, expected_version) -> WorkOrder:
         if order.equipment is not None and order.kind == WorkOrder.Kind.CORRECTIVE:
             equipment.repaired(order.equipment)
         plans.done(order)
+        costs.tell_accountant(order)
         domain_events.publish(
             "maintenance.work_order_closed",
             {
@@ -663,16 +677,21 @@ def close(order_id, *, expected_version) -> WorkOrder:
                 "location_id": str(order.location_id),
                 "equipment_id": str(order.equipment_id) if order.equipment_id else None,
                 "kind": order.kind,
+                "costs": costs.published(order),
+                "to_capitalise": order.to_capitalise,
             },
             producer="maintenance",
+            version=2,
         )
     return order
 
 
 def cancel(order_id, *, expected_version, reason) -> WorkOrder:
+    from . import parts
+
     reason = common.needed(reason, "Dites pourquoi l'ordre est annulé.", "MOTIF_OBLIGATOIRE")
     with transaction.atomic():
-        order = _open(
+        order = opened(
             order_id, expected_version, within=(Status.TO_PLAN, Status.PLANNED, Status.WAITING)
         )
         if needs_report(order) and order.inspection.status == ListStatus.ACTIVE:
@@ -680,6 +699,12 @@ def cancel(order_id, *, expected_version, reason) -> WorkOrder:
                 "Un contrôle obligatoire ne se saute pas. S'il ne s'applique plus, arrêtez-le"
                 " d'abord dans les contrôles.",
                 code="CONTROLE_OBLIGATOIRE",
+            )
+        if parts.kept(order):
+            raise Refused(
+                "Des pièces du stock sont encore sur cet ordre : rendez-les d'abord, ou terminez"
+                " l'ordre si elles ont servi.",
+                code="PIECES_A_RENDRE",
             )
         told = workers(order) - {current().user_id}
         requests.release(order)

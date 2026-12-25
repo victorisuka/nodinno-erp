@@ -16,6 +16,8 @@ from .models import (
     DeadlineWarning,
     Equipment,
     Gesture,
+    OrderPart,
+    OrderPurchase,
     Photo,
     Priority,
     Request,
@@ -25,7 +27,7 @@ from .models import (
     WorkOrderTask,
     WorkTime,
 )
-from .services import common, deadlines, equipment, gestures, orders, requests, room_blocks
+from .services import common, deadlines, equipment, gestures, orders, parts, requests, room_blocks
 from .views import (
     MaintenanceFileInput,
     MaintenancePersonSerializer,
@@ -472,6 +474,33 @@ class WorkOrderOriginSerializer(serializers.Serializer):
     name = serializers.CharField()
 
 
+class OrderPartSerializer(serializers.Serializer):
+    """Sans coût : un technicien ne le voit pas."""
+
+    id = serializers.UUIDField()
+    label = serializers.CharField()
+    unit = serializers.CharField()
+    quantity = serializers.DecimalField(max_digits=18, decimal_places=6)
+    used = serializers.DecimalField(max_digits=18, decimal_places=6)
+    in_stock = serializers.SerializerMethodField(help_text="Sortie d'un dépôt")
+    warehouse = serializers.CharField(source="warehouse_name")
+
+    def get_in_stock(self, row) -> bool:
+        return row.item_ref is not None
+
+
+class OrderPurchaseSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    request_id = serializers.UUIDField(source="request_ref")
+    number = serializers.CharField()
+    label = serializers.CharField()
+    status = serializers.SerializerMethodField(help_text="Dans les Achats ; vide : module arrêté")
+    arrived_at = serializers.DateTimeField(allow_null=True)
+
+    def get_status(self, row) -> str:
+        return self.context["purchases"].get(row.request_ref, "")
+
+
 class WorkOrderSerializer(WorkOrderRowSerializer):
     plan = WorkOrderOriginSerializer(allow_null=True)
     inspection = WorkOrderOriginSerializer(allow_null=True)
@@ -507,6 +536,9 @@ class WorkOrderSerializer(WorkOrderRowSerializer):
     tasks = OrderTaskSerializer(many=True)
     times = OrderTimeSerializer(many=True)
     photos = OrderPhotoSerializer(many=True)
+    parts = OrderPartSerializer(many=True)
+    purchases = OrderPurchaseSerializer(many=True)
+    to_capitalise = serializers.BooleanField(help_text="À étudier comme immobilisation")
     requests = OrderRequestSerializer(many=True)
     previous = LinkedOrderSerializer(allow_null=True)
     following = LinkedOrderSerializer(many=True)
@@ -621,6 +653,12 @@ class WorkOrderCheckInput(MaintenanceVersionInput):
     reason = serializers.CharField(max_length=300, required=False, allow_blank=True)
 
 
+class WorkOrderCloseInput(MaintenanceVersionInput):
+    to_capitalise = serializers.BooleanField(
+        required=False, default=False, help_text="Grosse réparation à montrer au comptable"
+    )
+
+
 class WorkOrderTaskInput(serializers.Serializer):
     state = serializers.ChoiceField(choices=WorkOrderTask.State.choices)
 
@@ -716,6 +754,8 @@ class OrderBase(MaintenanceView):
                 Prefetch("times", WorkTime.objects.order_by("started_at")),
                 Prefetch("tasks", WorkOrderTask.objects.order_by("position")),
                 Prefetch("photos", Photo.objects.order_by("created_at")),
+                Prefetch("parts", OrderPart.objects.order_by("created_at")),
+                Prefetch("purchases", OrderPurchase.objects.order_by("created_at")),
             )
         )
         people = {
@@ -730,6 +770,8 @@ class OrderBase(MaintenanceView):
         }
         context = self.context(rows, *people)
         context["always_checked"] = orders.always_checked(self.establishment_id)
+        asked_for = [row for order in rows for row in order.purchases.all()]
+        context["purchases"] = parts.statuses(self.establishment_id, asked_for)
         return WorkOrderSerializer(rows, many=True, context=context).data
 
     def shown(self, pk, status=200):
@@ -853,9 +895,9 @@ class WorkOrderCheckView(OrderAction):
 class WorkOrderCloseView(OrderAction):
     required = {"POST": CLOSE}
 
-    @extend_schema(request=MaintenanceVersionInput, responses=WorkOrderSerializer)
+    @extend_schema(request=WorkOrderCloseInput, responses=WorkOrderSerializer)
     def post(self, request, pk):
-        return self.done(pk, orders.close, MaintenanceVersionInput)
+        return self.done(pk, orders.close, WorkOrderCloseInput)
 
 
 @headers

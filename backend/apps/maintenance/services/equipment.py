@@ -131,7 +131,7 @@ def _clean(establishment_id, values, row=None) -> dict:
     clean["name"] = common.needed(
         values.get("name"), "Donnez un nom à l'équipement.", "NOM_OBLIGATOIRE"
     )
-    clean.update({key: values.get(key) for key in DATES})
+    clean.update({key: values.get(key) for key in (*DATES, "purchase_value")})
     since, until = clean["warranty_from"], clean["warranty_until"]
     if since and until and until < since:
         raise Refused("La garantie finit avant de commencer.", code="DATES_INVALIDES")

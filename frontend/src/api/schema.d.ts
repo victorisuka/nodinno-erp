@@ -5816,6 +5816,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/maintenance/parts/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["maintenance_parts_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/maintenance/photos/{id}": {
         parameters: {
             query?: never;
@@ -6037,6 +6062,48 @@ export interface paths {
         put?: never;
         /** @description Crée tout de suite ce que la tâche planifiée créerait ; sans effet la seconde fois. */
         post: operations["maintenance_plans_run_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/provider-invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Factures à rattacher ; vide sans le module Achats. */
+        get: operations["maintenance_provider_invoices_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["maintenance_reports_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6442,6 +6509,73 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/maintenance/work-orders/{id}/costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["maintenance_work_orders_costs_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Geste sur un ordre de cet établissement ; `worked` : un geste de l'exécutant. */
+        post: operations["maintenance_work_orders_expenses_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/expenses/{expense_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["maintenance_work_orders_expenses_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/maintenance/work-orders/{id}/finish": {
         parameters: {
             query?: never;
@@ -6470,6 +6604,65 @@ export interface paths {
         put?: never;
         /** @description Un geste, avec l'heure de l'appareil ; renvoyé, il ne compte qu'une fois. */
         post: operations["maintenance_work_orders_gestures_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/part-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Demande d'achat pour cet ordre : il faut aussi le droit d'en créer une. */
+        post: operations["maintenance_work_orders_part_requests_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Geste sur un ordre de cet établissement ; `worked` : un geste de l'exécutant. */
+        post: operations["maintenance_work_orders_parts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/parts/{part_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["maintenance_work_orders_parts_update"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6529,6 +6722,23 @@ export interface paths {
         put?: never;
         /** @description Geste sur un ordre de cet établissement ; `worked` : un geste de l'exécutant. */
         post: operations["maintenance_work_orders_plan_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/work-orders/{id}/slip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Bon d'intervention du prestataire, sans prix ni nom de client. */
+        get: operations["maintenance_work_orders_slip_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -18321,6 +18531,13 @@ export interface components {
             name: string;
             reasons: string[];
         };
+        Capitalise: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            title: string;
+            readonly total: string | null;
+        };
         CashAccount: {
             /** Format: uuid */
             account_id: string;
@@ -19283,6 +19500,43 @@ export interface components {
             accounts?: string[];
             /** Format: uuid */
             key_id: string;
+        };
+        CostExpense: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            readonly amount: string | null;
+            /** @description Part d'une facture des Achats */
+            invoiced: boolean;
+        };
+        CostKind: {
+            readonly labour: string | null;
+            readonly parts: string | null;
+            readonly provider: string | null;
+            readonly total: string | null;
+            orders: number;
+            /** @description Ordres dont une part n'a pas de prix */
+            incomplete: number;
+            kind: components["schemas"]["WorkOrderKindEnum"];
+        };
+        CostPart: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            unit: string;
+            /** Format: decimal */
+            used: string;
+            readonly unit_cost: string | null;
+            readonly total: string | null;
+        };
+        CostTotal: {
+            readonly labour: string | null;
+            readonly parts: string | null;
+            readonly provider: string | null;
+            readonly total: string | null;
+            orders: number;
+            /** @description Ordres dont une part n'a pas de prix */
+            incomplete: number;
         };
         CountCancelInput: {
             reason: string;
@@ -20344,6 +20598,8 @@ export interface components {
             readonly has_manual: boolean;
             /** Format: date */
             purchased_on: string | null;
+            /** @description Devise de l'établissement ; vide sans le droit de modifier la fiche */
+            readonly purchase_value: string | null;
             /** Format: date */
             in_service_on: string | null;
             /** Format: date */
@@ -20384,6 +20640,19 @@ export interface components {
             /** Format: date */
             ends_on: string | null;
         };
+        EquipmentCost: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            orders: number;
+            /** @description Dans la période */
+            readonly cost: string | null;
+            /** @description Depuis le début */
+            readonly total: string | null;
+            readonly purchase_value: string | null;
+            incomplete: number;
+        };
         /** @description Un lieu, ou un autre équipement qui le contient. */
         EquipmentCreate: {
             name: string;
@@ -20394,6 +20663,8 @@ export interface components {
             serial_number?: string;
             /** Format: date */
             purchased_on?: string | null;
+            /** Format: decimal */
+            purchase_value?: string | null;
             /** Format: date */
             in_service_on?: string | null;
             /** Format: date */
@@ -20433,6 +20704,8 @@ export interface components {
             serial_number?: string;
             /** Format: date */
             purchased_on?: string | null;
+            /** Format: decimal */
+            purchase_value?: string | null;
             /** Format: date */
             in_service_on?: string | null;
             /** Format: date */
@@ -22299,6 +22572,10 @@ export interface components {
          * @enum {string}
          */
         LostItemStatusEnum: "garde" | "restitue" | "jete";
+        LostNights: {
+            name: string;
+            nights: number;
+        };
         MadeOrder: {
             /** Format: uuid */
             id: string;
@@ -22555,6 +22832,32 @@ export interface components {
          * @enum {string}
          */
         MaintenancePriorityEnum: "urgente" | "haute" | "normale" | "basse";
+        MaintenanceReport: {
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            currency: string;
+            /** @description Moyenne du signalement au début du travail ; vide : aucun */
+            takeup_minutes: number | null;
+            takeup_count: number;
+            /** @description Moyenne du début à la fin, hors attente */
+            repair_minutes: number | null;
+            repair_count: number;
+            preventive_due: number;
+            preventive_on_time: number;
+            /** @description Sautés avec un motif, à part */
+            preventive_skipped: number;
+            lost_nights: number;
+            rooms: components["schemas"]["LostNights"][];
+            /** @description Ordres clôturés dans la période */
+            costs: components["schemas"]["CostTotal"];
+            kinds: components["schemas"]["CostKind"][];
+            equipment: components["schemas"]["EquipmentCost"][];
+            /** @description Trois pannes ou plus dans les 90 jours avant la fin */
+            repeated: components["schemas"]["RepeatedFailure"][];
+            to_capitalise: components["schemas"]["Capitalise"][];
+        };
         MaintenanceRequest: {
             /** Format: uuid */
             id: string;
@@ -22864,6 +23167,13 @@ export interface components {
             uri?: string;
             recovery_codes?: string[];
         };
+        /**
+         * @description * `main_d_oeuvre` - main_d_oeuvre
+         *     * `pieces` - pieces
+         *     * `prestataire` - prestataire
+         * @enum {string}
+         */
+        MissingEnum: "main_d_oeuvre" | "pieces" | "prestataire";
         Module: {
             code: string;
             name: string;
@@ -23508,6 +23818,13 @@ export interface components {
             /** @description Version de la fiche lue par l'écran */
             version: number;
         };
+        OrderExpenseInput: {
+            /** Format: decimal */
+            amount: string;
+            label?: string;
+            /** Format: uuid */
+            invoice_id?: string | null;
+        };
         /** @description `context["priced"]` : la personne voit les prix ; `priced` : les champs à cacher sinon. */
         OrderFee: {
             kind: components["schemas"]["PurchaseFeeKindEnum"];
@@ -23651,10 +23968,36 @@ export interface components {
             previous: string | null;
             results: components["schemas"]["OrderRow"][];
         };
+        /** @description Sans coût : un technicien ne le voit pas. */
+        OrderPart: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            unit: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            used: string;
+            /** @description Sortie d'un dépôt */
+            readonly in_stock: boolean;
+            warehouse: string;
+        };
         OrderPhoto: {
             /** Format: uuid */
             id: string;
             moment: components["schemas"]["MaintenanceMomentEnum"];
+        };
+        OrderPurchase: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            request_id: string;
+            number: string;
+            label: string;
+            /** @description Dans les Achats ; vide : module arrêté */
+            readonly status: string;
+            /** Format: date-time */
+            arrived_at: string | null;
         };
         OrderReasonInput: {
             /** @description Version de la fiche lue par l'écran */
@@ -24007,6 +24350,78 @@ export interface components {
         };
         PairInput: {
             code: string;
+        };
+        PartDepartment: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        PartInput: {
+            /**
+             * Format: uuid
+             * @description Donné par l'appareil : renvoyée, la pièce ne sort qu'une fois
+             */
+            operation_id: string;
+            /** Format: decimal */
+            quantity: string;
+            /**
+             * Format: uuid
+             * @description Vide : hors stock
+             */
+            item_id?: string | null;
+            /** Format: uuid */
+            warehouse_id?: string | null;
+            label?: string;
+            /** Format: decimal */
+            unit_cost?: string | null;
+        };
+        PartItem: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            unit: string;
+            /** @description Dépôts où il en reste */
+            places: components["schemas"]["PartPlace"][];
+        };
+        PartOptions: {
+            /** @description Vide sans le module Stock */
+            items: components["schemas"]["PartItem"][];
+            /** @description Services des Achats ; vide sans ce module, ou sans le droit */
+            departments: components["schemas"]["PartDepartment"][];
+        };
+        PartPlace: {
+            /** Format: uuid */
+            warehouse_id: string;
+            name: string;
+            /** Format: decimal */
+            quantity: string;
+        };
+        PartRequestInput: {
+            /** Format: uuid */
+            operation_id: string;
+            /** Format: uuid */
+            department_id: string;
+            /** Format: date */
+            needed_on: string;
+            /** @default false */
+            urgent: boolean;
+            urgency_reason?: string;
+            lines: components["schemas"]["PartRequestLine"][];
+        };
+        PartRequestLine: {
+            /** Format: uuid */
+            item_id?: string | null;
+            label?: string;
+            /** Format: decimal */
+            quantity: string;
+        };
+        PartUsedInput: {
+            /**
+             * Format: decimal
+             * @description Le reste revient au dépôt ; zéro : tout
+             */
+            used: string;
         };
         Password: {
             provisional_password: string;
@@ -25735,6 +26150,19 @@ export interface components {
             date?: string;
             member_ids: string[];
         };
+        ProviderInvoice: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            supplier: string;
+            /** Format: date */
+            invoiced_on: string;
+            currency: string;
+            /** @description Hors taxe récupérable, dans la devise de l'établissement */
+            readonly amount: string | null;
+            /** @description Encore sur aucun ordre */
+            readonly left: string | null;
+        };
         PublicPreRegistration: {
             hotel: string;
             /** Format: date */
@@ -26564,6 +26992,13 @@ export interface components {
         ReminderStatusEnum: "en_attente" | "envoye" | "echec" | "remise";
         ReopenInput: {
             reason: string;
+        };
+        RepeatedFailure: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            failures: number;
         };
         ReplayReport: {
             replayed: number;
@@ -30663,6 +31098,10 @@ export interface components {
             tasks: components["schemas"]["OrderTask"][];
             times: components["schemas"]["OrderTime"][];
             photos: components["schemas"]["OrderPhoto"][];
+            parts: components["schemas"]["OrderPart"][];
+            purchases: components["schemas"]["OrderPurchase"][];
+            /** @description À étudier comme immobilisation */
+            to_capitalise: boolean;
             requests: components["schemas"]["OrderRequest"][];
             previous: components["schemas"]["LinkedOrder"] | null;
             following: components["schemas"]["LinkedOrder"][];
@@ -30678,6 +31117,29 @@ export interface components {
             version: number;
             accepted: boolean;
             reason?: string;
+        };
+        WorkOrderCloseInput: {
+            version: number;
+            /**
+             * @description Grosse réparation à montrer au comptable
+             * @default false
+             */
+            to_capitalise: boolean;
+        };
+        WorkOrderCost: {
+            currency: string;
+            /** @description Arrêté à la clôture */
+            final: boolean;
+            minutes: number;
+            readonly hourly_rate: string | null;
+            readonly labour: string | null;
+            readonly parts: string | null;
+            readonly provider: string | null;
+            readonly total: string | null;
+            /** @description Parts sans prix : le total est alors incomplet */
+            missing: components["schemas"]["MissingEnum"][];
+            part_lines: components["schemas"]["CostPart"][];
+            expenses: components["schemas"]["CostExpense"][];
         };
         WorkOrderCreate: {
             title: string;
@@ -39715,6 +40177,28 @@ export interface operations {
             };
         };
     };
+    maintenance_parts_options_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartOptions"];
+                };
+            };
+        };
+    };
     maintenance_photos_retrieve: {
         parameters: {
             query?: never;
@@ -39992,6 +40476,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanRun"];
+                };
+            };
+        };
+    };
+    maintenance_provider_invoices_list: {
+        parameters: {
+            query?: {
+                search?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderInvoice"][];
+                };
+            };
+        };
+    };
+    maintenance_reports_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Vide : aujourd'hui */
+                end?: string;
+                /** @description Vide : 90 jours jusqu'à la fin */
+                start?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceReport"];
                 };
             };
         };
@@ -40634,9 +41169,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MaintenanceVersionInput"];
-                "application/x-www-form-urlencoded": components["schemas"]["MaintenanceVersionInput"];
-                "multipart/form-data": components["schemas"]["MaintenanceVersionInput"];
+                "application/json": components["schemas"]["WorkOrderCloseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WorkOrderCloseInput"];
+                "multipart/form-data": components["schemas"]["WorkOrderCloseInput"];
             };
         };
         responses: {
@@ -40647,6 +41182,84 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["WorkOrder"];
                 };
+            };
+        };
+    };
+    maintenance_work_orders_costs_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderCost"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_expenses_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderExpenseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderExpenseInput"];
+                "multipart/form-data": components["schemas"]["OrderExpenseInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_expenses_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                expense_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -40697,6 +41310,97 @@ export interface operations {
                 "application/json": components["schemas"]["WorkGestureInput"];
                 "application/x-www-form-urlencoded": components["schemas"]["WorkGestureInput"];
                 "multipart/form-data": components["schemas"]["WorkGestureInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_part_requests_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartRequestInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PartRequestInput"];
+                "multipart/form-data": components["schemas"]["PartRequestInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_parts_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PartInput"];
+                "multipart/form-data": components["schemas"]["PartInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_parts_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+                part_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartUsedInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PartUsedInput"];
+                "multipart/form-data": components["schemas"]["PartUsedInput"];
             };
         };
         responses: {
@@ -40794,6 +41498,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkOrder"];
+                };
+            };
+        };
+    };
+    maintenance_work_orders_slip_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
         };

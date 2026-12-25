@@ -5,6 +5,8 @@ La valeur la plus proche gagne (RG-PAR-01), sauf si un niveau supérieur l'a ver
 """
 
 import hashlib
+import re
+from decimal import Decimal
 
 from django.db import transaction
 
@@ -29,6 +31,20 @@ def _stricter(setting, first, second):
     return max(first, second) if setting.stricter == "higher" else min(first, second)
 
 
+def _decimal(setting, value, invalid) -> None:
+    """Nombre gardé en texte, sans arrondi binaire ; vide : personne ne l'a fixé."""
+    if not isinstance(value, str):
+        raise invalid("nombre attendu.")
+    if value == "":
+        return
+    if not re.fullmatch(r"\d{1,14}(\.\d{1,4})?", value, re.ASCII):
+        raise invalid("nombre attendu, avec un point et quatre décimales au plus.")
+    if setting.minimum is not None and Decimal(value) < setting.minimum:
+        raise invalid(f"au moins {setting.minimum}.")
+    if setting.maximum is not None and Decimal(value) > setting.maximum:
+        raise invalid(f"au plus {setting.maximum}.")
+
+
 def validate(setting, value):
     """Valeur du bon type et dans les bornes (RG-PAR-03)."""
 
@@ -42,6 +58,8 @@ def validate(setting, value):
             raise invalid(f"au moins {setting.minimum}.")
         if setting.maximum is not None and value > setting.maximum:
             raise invalid(f"au plus {setting.maximum}.")
+    elif setting.type == "decimal":
+        _decimal(setting, value, invalid)
     elif setting.type == "boolean":
         if not isinstance(value, bool):
             raise invalid("oui ou non attendu.")

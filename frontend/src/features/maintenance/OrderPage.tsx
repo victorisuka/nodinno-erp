@@ -4,11 +4,14 @@ import { Link, useParams } from 'react-router'
 import { Badge, Button, CardTitle, ErrorMessage, Field, Form, LinkButton, Loading } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
+import { openPdf } from '@/features/socle/billing'
 import { showDates } from '@/lib/dates'
 import { LIVE, ORDER_TONES, REQUEST_TONES, WAITS, addDays, dayOf, duration, moment, monday, photoMissing, type Order, type Planning } from './model'
+import { OrderCosts } from './OrderCosts'
+import { OrderParts } from './OrderParts'
 import { OrderForm } from './OrdersPages'
 import { PlaceBadges, RoomSection } from './RoomBlock'
-import { Area, FileButton, Picture, PriorityBadge } from './shared'
+import { Area, FileButton, Picture, PriorityBadge, Tick } from './shared'
 
 type Act = { action: string; method?: string; body?: Record<string, unknown> }
 type Panel = '' | 'edit' | 'plan' | 'pause' | 'finish' | 'return' | 'cancel' | 'time'
@@ -27,14 +30,17 @@ export function OrderPage() {
 
 function Sheet({ order }: { order: Order }) {
   const { t } = useTranslation()
-  const { canHere } = useOrganisation()
+  const { canHere, organisationId, establishmentId } = useOrganisation()
   const [panel, setPanel] = useState<Panel>('')
+  const [big, setBig] = useState(false)
+  const [failure, setFailure] = useState<unknown>(null)
   const act = useOrgMutation<Order, Act>(({ action, method, body }) => ({ path: `maintenance/work-orders/${order.id}${action}`, here: true, method, body: body ?? {} }), () => setPanel(''))
   const manager = canHere('work_order.plan')
   const works = canHere('work_order.execute') && (order.mine || manager)
   const live = LIVE.includes(order.status)
   const running = order.status === 'en_cours'
   const done = order.status === 'termine'
+  const closes = done && canHere('work_order.close') && (!!order.checked_at || !order.must_check) && !order.needs_report
   const version = { version: order.version }
   const toggle = (name: Panel) => { act.reset(); setPanel(panel === name ? '' : name) }
   // En cours sans que son propre temps coure : on reprend, ou l'on rejoint l'équipe.
@@ -73,17 +79,19 @@ function Sheet({ order }: { order: Order }) {
           {works && running && <Button className="min-h-11" variant={canStart ? 'secondary' : 'primary'} onClick={() => toggle('finish')}>{t('maintenance.finish')}</Button>}
           {works && running && <Button className="min-h-11" onClick={() => toggle('pause')}>{t('maintenance.pause')}</Button>}
           {done && canHere('work_order.check') && !order.checked_at && <Button variant={order.must_check ? 'primary' : 'secondary'} disabled={act.isPending} onClick={() => act.mutate({ action: '/check', body: { ...version, accepted: true } })}>{t('maintenance.accept')}</Button>}
-          {done && canHere('work_order.close') && (order.checked_at || !order.must_check) && !order.needs_report && <Button variant="primary" disabled={act.isPending} onClick={() => act.mutate({ action: '/close', body: version })}>{t('maintenance.close')}</Button>}
+          {closes && <Button variant="primary" disabled={act.isPending} onClick={() => act.mutate({ action: '/close', body: { ...version, to_capitalise: big } })}>{t('maintenance.close')}</Button>}
           {done && canHere('work_order.check') && <Button onClick={() => toggle('return')}>{t('maintenance.sendBack')}</Button>}
           {manager && live && <Button variant={!canStart && !order.assignee_kind ? 'primary' : 'secondary'} onClick={() => toggle('plan')}>{t('maintenance.plan')}</Button>}
           {works && (running || done || order.status === 'en_attente') && <Button onClick={() => toggle('time')}>{t('maintenance.addTime')}</Button>}
           {canHere('work_order.create') && live && <Button onClick={() => toggle('edit')}>{t('maintenance.edit')}</Button>}
           {manager && live && !running && <Button onClick={() => toggle('cancel')}>{t('maintenance.cancelOrder')}</Button>}
+          {manager && order.assignee_kind === 'prestataire' && order.status !== 'annule' && <Button onClick={() => { setFailure(null); openPdf(`maintenance/work-orders/${order.id}/slip`, { organisationId, establishmentId }).catch(setFailure) }}>{t('maintenance.slip')}</Button>}
           {canHere('work_order.create') && !live && !done && <LinkButton to={`/ordres-de-travail/nouveau?previous=${order.id}`}>{t('maintenance.nextOrder')}</LinkButton>}
         </div>
+        {closes && canHere('maintenance_report.view') && <Tick label={t('maintenance.costs.capitalise')} checked={big} onChange={setBig} />}
         {done && order.must_check && !order.checked_at && <p className="text-sm text-neutral-600">{t('maintenance.checkFirst')}</p>}
         {order.working && <p role="status">{t('maintenance.timeRuns')}</p>}
-        <ErrorMessage error={act.error} />
+        <ErrorMessage error={act.error ?? failure} />
       </section>
       <RoomSection order={order} />
       {panel === 'edit' && <OrderForm order={order} pending={act.isPending} error={null} submit={t('maintenance.save')} onCancel={() => setPanel('')} onSubmit={(body) => act.mutate({ action: '', method: 'PUT', body })} />}
@@ -111,6 +119,7 @@ function Sheet({ order }: { order: Order }) {
           </ul>
         </section>
       )}
+      <OrderParts order={order} works={works} />
       {(order.cause || order.solution) && (
         <section className="space-y-2">
           <CardTitle>{t('maintenance.report')}</CardTitle>
@@ -148,6 +157,7 @@ function Sheet({ order }: { order: Order }) {
           </ul>
         </section>
       )}
+      <OrderCosts order={order} />
       {order.requests.length > 0 && (
         <section>
           <CardTitle>{t('maintenance.requestsOfOrder')}</CardTitle>

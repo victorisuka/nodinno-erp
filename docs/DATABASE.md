@@ -425,10 +425,10 @@ prix et quantité restante jamais négatifs.
 | `maintenance_location` | Lieu de l'arbre ; `source_module` et `source_ref` désignent la chambre ou l'étage du PMS | → core_establishment, → location |
 | `maintenance_family` | Famille d'équipements et type de problème, unique par nom | → core_establishment |
 | `maintenance_team`, `maintenance_teammember` | Équipe technique et ses membres | → core_establishment, → core_user |
-| `maintenance_equipment` | Équipement : code unique, lieu ou équipement qui le contient, importance, garantie, état, compteur | → location, → family, → equipment, → core_storedfile |
+| `maintenance_equipment` | Équipement : code unique, lieu ou équipement qui le contient, importance, garantie, valeur d'achat, état, compteur | → location, → family, → equipment, → core_storedfile |
 | `maintenance_equipmentmove` | Déplacement d'un équipement | → equipment, → location |
 | `maintenance_meterreading` | Relevé de compteur ; figé (déclencheur) | → equipment |
-| `maintenance_workorder` | Ordre de travail : nature, priorité, exécutant, date, état, contrôle ; plan ou contrôle d'origine, un seul par passage (`due_key`) ; figé une fois clos (déclencheur) | → location, → equipment, → team, → core_user, → workorder |
+| `maintenance_workorder` | Ordre de travail : nature, priorité, exécutant, date, état, contrôle ; plan ou contrôle d'origine, un seul par passage (`due_key`) ; attente cumulée, coûts copiés à la clôture ; figé une fois clos (déclencheur) | → location, → equipment, → team, → core_user, → workorder |
 | `maintenance_workordertask` | Point à vérifier ; figé avec l'ordre (déclencheur) | → workorder |
 | `maintenance_worktime` | Temps d'une personne, un seul ouvert à la fois ; `offline` : heure du téléphone ; figé avec l'ordre (déclencheur) | → workorder, → core_user |
 | `maintenance_gesture` | Geste reçu du téléphone d'un technicien : identifiant unique par personne, heure du geste et heure de réception | → workorder, → core_user |
@@ -442,6 +442,10 @@ prix et quantité restante jamais négatifs.
 | `maintenance_contract`, `maintenance_contractequipment` | Contrat d'entretien : prestataire, dates, montant, délai, document ; équipements couverts | → core_storedfile, → equipment |
 | `maintenance_inspection` | Contrôle obligatoire saisi par l'établissement : fréquence, organisme, échéance | → equipment, → location |
 | `maintenance_inspectionreport` | Rapport de contrôle ; figé (déclencheur) | → inspection, → workorder, → core_storedfile |
+| `maintenance_orderpart` | Pièce d'un ordre : article et dépôt du stock, ou saisie ; quantité, retour, coût de sortie ; clé unique de l'envoi ; figée avec l'ordre (déclencheur) | → workorder, → core_user |
+| `maintenance_orderexpense` | Montant du prestataire, saisi ou part d'une facture des Achats ; figé avec l'ordre (déclencheur) | → workorder, → core_user |
+| `maintenance_orderpurchase` | Demande d'achat née d'un ordre, et sa dernière livraison | → workorder, → core_user |
+| `maintenance_blockedperiod` | Période vraiment bloquée d'une chambre, une seule ouverte par blocage : nuits perdues | → roomblock |
 | `maintenance_deadlinewarning` | Alerte déjà envoyée, unique par objet, échéance et palier | — |
 
 ## Migrations

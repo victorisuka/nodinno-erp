@@ -13214,6 +13214,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/MyWork'
           description: ''
+  /api/v1/maintenance/parts/options:
+    get:
+      operationId: maintenance_parts_options_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartOptions'
+          description: ''
   /api/v1/maintenance/photos/{id}:
     get:
       operationId: maintenance_photos_retrieve
@@ -13660,6 +13693,83 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PlanRun'
+          description: ''
+  /api/v1/maintenance/provider-invoices:
+    get:
+      operationId: maintenance_provider_invoices_list
+      description: Factures à rattacher ; vide sans le module Achats.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: search
+        schema:
+          type: string
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProviderInvoice'
+          description: ''
+  /api/v1/maintenance/reports:
+    get:
+      operationId: maintenance_reports_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        description: 'Vide : aujourd''hui'
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        description: 'Vide : 90 jours jusqu''à la fin'
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenanceReport'
           description: ''
   /api/v1/maintenance/requests:
     get:
@@ -14663,13 +14773,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/MaintenanceVersionInput'
+              $ref: '#/components/schemas/WorkOrderCloseInput'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/MaintenanceVersionInput'
+              $ref: '#/components/schemas/WorkOrderCloseInput'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/MaintenanceVersionInput'
+              $ref: '#/components/schemas/WorkOrderCloseInput'
         required: true
       security:
       - cookieAuth: []
@@ -14680,6 +14790,131 @@ paths:
               schema:
                 $ref: '#/components/schemas/WorkOrder'
           description: ''
+  /api/v1/maintenance/work-orders/{id}/costs:
+    get:
+      operationId: maintenance_work_orders_costs_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkOrderCost'
+          description: ''
+  /api/v1/maintenance/work-orders/{id}/expenses:
+    post:
+      operationId: maintenance_work_orders_expenses_create
+      description: 'Geste sur un ordre de cet établissement ; `worked` : un geste
+        de l''exécutant.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderExpenseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderExpenseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderExpenseInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkOrder'
+          description: ''
+  /api/v1/maintenance/work-orders/{id}/expenses/{expense_id}:
+    delete:
+      operationId: maintenance_work_orders_expenses_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: expense_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/maintenance/work-orders/{id}/finish:
     post:
       operationId: maintenance_work_orders_finish_create
@@ -14759,6 +14994,153 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/WorkGestureInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkOrder'
+          description: ''
+  /api/v1/maintenance/work-orders/{id}/part-requests:
+    post:
+      operationId: maintenance_work_orders_part_requests_create
+      description: 'Demande d''achat pour cet ordre : il faut aussi le droit d''en
+        créer une.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartRequestInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PartRequestInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PartRequestInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkOrder'
+          description: ''
+  /api/v1/maintenance/work-orders/{id}/parts:
+    post:
+      operationId: maintenance_work_orders_parts_create
+      description: 'Geste sur un ordre de cet établissement ; `worked` : un geste
+        de l''exécutant.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PartInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PartInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkOrder'
+          description: ''
+  /api/v1/maintenance/work-orders/{id}/parts/{part_id}:
+    put:
+      operationId: maintenance_work_orders_parts_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: part_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartUsedInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PartUsedInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PartUsedInput'
         required: true
       security:
       - cookieAuth: []
@@ -14903,6 +15285,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkOrder'
+          description: ''
+  /api/v1/maintenance/work-orders/{id}/slip:
+    get:
+      operationId: maintenance_work_orders_slip_retrieve
+      description: Bon d'intervention du prestataire, sans prix ni nom de client.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/v1/maintenance/work-orders/{id}/start:
     post:
@@ -41196,6 +41611,25 @@ components:
       - name
       - number
       - reasons
+    Capitalise:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        title:
+          type: string
+        total:
+          type: string
+          readOnly: true
+          nullable: true
+      required:
+      - id
+      - number
+      - title
+      - total
     CashAccount:
       type: object
       properties:
@@ -43590,6 +44024,120 @@ components:
       - establishment_id
       - key_id
       - label
+    CostExpense:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        amount:
+          type: string
+          readOnly: true
+          nullable: true
+        invoiced:
+          type: boolean
+          description: Part d'une facture des Achats
+      required:
+      - amount
+      - id
+      - invoiced
+      - label
+    CostKind:
+      type: object
+      properties:
+        labour:
+          type: string
+          readOnly: true
+          nullable: true
+        parts:
+          type: string
+          readOnly: true
+          nullable: true
+        provider:
+          type: string
+          readOnly: true
+          nullable: true
+        total:
+          type: string
+          readOnly: true
+          nullable: true
+        orders:
+          type: integer
+        incomplete:
+          type: integer
+          description: Ordres dont une part n'a pas de prix
+        kind:
+          $ref: '#/components/schemas/WorkOrderKindEnum'
+      required:
+      - incomplete
+      - kind
+      - labour
+      - orders
+      - parts
+      - provider
+      - total
+    CostPart:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        unit:
+          type: string
+        used:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        unit_cost:
+          type: string
+          readOnly: true
+          nullable: true
+        total:
+          type: string
+          readOnly: true
+          nullable: true
+      required:
+      - id
+      - label
+      - total
+      - unit
+      - unit_cost
+      - used
+    CostTotal:
+      type: object
+      properties:
+        labour:
+          type: string
+          readOnly: true
+          nullable: true
+        parts:
+          type: string
+          readOnly: true
+          nullable: true
+        provider:
+          type: string
+          readOnly: true
+          nullable: true
+        total:
+          type: string
+          readOnly: true
+          nullable: true
+        orders:
+          type: integer
+        incomplete:
+          type: integer
+          description: Ordres dont une part n'a pas de prix
+      required:
+      - incomplete
+      - labour
+      - orders
+      - parts
+      - provider
+      - total
     CountCancelInput:
       type: object
       properties:
@@ -46069,6 +46617,12 @@ components:
           type: string
           format: date
           nullable: true
+        purchase_value:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Devise de l'établissement ; vide sans le droit de modifier
+            la fiche
         in_service_on:
           type: string
           format: date
@@ -46132,6 +46686,7 @@ components:
       - note
       - parent
       - parts
+      - purchase_value
       - purchased_on
       - serial_number
       - status
@@ -46192,6 +46747,43 @@ components:
       - name
       - response_hours
       - supplier_name
+    EquipmentCost:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        orders:
+          type: integer
+        cost:
+          type: string
+          readOnly: true
+          nullable: true
+          description: Dans la période
+        total:
+          type: string
+          readOnly: true
+          nullable: true
+          description: Depuis le début
+        purchase_value:
+          type: string
+          readOnly: true
+          nullable: true
+        incomplete:
+          type: integer
+      required:
+      - code
+      - cost
+      - id
+      - incomplete
+      - name
+      - orders
+      - purchase_value
+      - total
     EquipmentCreate:
       type: object
       description: Un lieu, ou un autre équipement qui le contient.
@@ -46214,6 +46806,11 @@ components:
         purchased_on:
           type: string
           format: date
+          nullable: true
+        purchase_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
           nullable: true
         in_service_on:
           type: string
@@ -46300,6 +46897,11 @@ components:
         purchased_on:
           type: string
           format: date
+          nullable: true
+        purchase_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
           nullable: true
         in_service_on:
           type: string
@@ -50834,6 +51436,16 @@ components:
         * `garde` - Kept
         * `restitue` - Returned
         * `jete` - Discarded
+    LostNights:
+      type: object
+      properties:
+        name:
+          type: string
+        nights:
+          type: integer
+      required:
+      - name
+      - nights
     MadeOrder:
       type: object
       properties:
@@ -51505,6 +52117,81 @@ components:
         * `haute` - High
         * `normale` - Normal
         * `basse` - Low
+    MaintenanceReport:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        currency:
+          type: string
+        takeup_minutes:
+          type: integer
+          nullable: true
+          description: 'Moyenne du signalement au début du travail ; vide : aucun'
+        takeup_count:
+          type: integer
+        repair_minutes:
+          type: integer
+          nullable: true
+          description: Moyenne du début à la fin, hors attente
+        repair_count:
+          type: integer
+        preventive_due:
+          type: integer
+        preventive_on_time:
+          type: integer
+        preventive_skipped:
+          type: integer
+          description: Sautés avec un motif, à part
+        lost_nights:
+          type: integer
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/LostNights'
+        costs:
+          allOf:
+          - $ref: '#/components/schemas/CostTotal'
+          description: Ordres clôturés dans la période
+        kinds:
+          type: array
+          items:
+            $ref: '#/components/schemas/CostKind'
+        equipment:
+          type: array
+          items:
+            $ref: '#/components/schemas/EquipmentCost'
+        repeated:
+          type: array
+          items:
+            $ref: '#/components/schemas/RepeatedFailure'
+          description: Trois pannes ou plus dans les 90 jours avant la fin
+        to_capitalise:
+          type: array
+          items:
+            $ref: '#/components/schemas/Capitalise'
+      required:
+      - costs
+      - currency
+      - end
+      - equipment
+      - kinds
+      - lost_nights
+      - preventive_due
+      - preventive_on_time
+      - preventive_skipped
+      - repair_count
+      - repair_minutes
+      - repeated
+      - rooms
+      - start
+      - takeup_count
+      - takeup_minutes
+      - to_capitalise
     MaintenanceRequest:
       type: object
       properties:
@@ -52278,6 +52965,16 @@ components:
           type: array
           items:
             type: string
+    MissingEnum:
+      enum:
+      - main_d_oeuvre
+      - pieces
+      - prestataire
+      type: string
+      description: |-
+        * `main_d_oeuvre` - main_d_oeuvre
+        * `pieces` - pieces
+        * `prestataire` - prestataire
     Module:
       type: object
       properties:
@@ -53823,6 +54520,22 @@ components:
           description: Version de la fiche lue par l'écran
       required:
       - version
+    OrderExpenseInput:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        label:
+          type: string
+          maxLength: 200
+        invoice_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - amount
     OrderFee:
       type: object
       description: '`context["priced"]` : la personne voit les prix ; `priced` : les
@@ -54173,6 +54886,39 @@ components:
       - next
       - previous
       - results
+    OrderPart:
+      type: object
+      description: 'Sans coût : un technicien ne le voit pas.'
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        unit:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        used:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        in_stock:
+          type: boolean
+          readOnly: true
+          description: Sortie d'un dépôt
+        warehouse:
+          type: string
+      required:
+      - id
+      - in_stock
+      - label
+      - quantity
+      - unit
+      - used
+      - warehouse
     OrderPhoto:
       type: object
       properties:
@@ -54184,6 +54930,34 @@ components:
       required:
       - id
       - moment
+    OrderPurchase:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        request_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        label:
+          type: string
+        status:
+          type: string
+          readOnly: true
+          description: 'Dans les Achats ; vide : module arrêté'
+        arrived_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - arrived_at
+      - id
+      - label
+      - number
+      - request_id
+      - status
     OrderReasonInput:
       type: object
       properties:
@@ -55073,6 +55847,157 @@ components:
           maxLength: 20
       required:
       - code
+    PartDepartment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    PartInput:
+      type: object
+      properties:
+        operation_id:
+          type: string
+          format: uuid
+          description: 'Donné par l''appareil : renvoyée, la pièce ne sort qu''une
+            fois'
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+        item_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Vide : hors stock'
+        warehouse_id:
+          type: string
+          format: uuid
+          nullable: true
+        label:
+          type: string
+          maxLength: 150
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+      required:
+      - operation_id
+      - quantity
+    PartItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        unit:
+          type: string
+        places:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartPlace'
+          description: Dépôts où il en reste
+      required:
+      - code
+      - id
+      - name
+      - places
+      - unit
+    PartOptions:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartItem'
+          description: Vide sans le module Stock
+        departments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartDepartment'
+          description: Services des Achats ; vide sans ce module, ou sans le droit
+      required:
+      - departments
+      - items
+    PartPlace:
+      type: object
+      properties:
+        warehouse_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+      required:
+      - name
+      - quantity
+      - warehouse_id
+    PartRequestInput:
+      type: object
+      properties:
+        operation_id:
+          type: string
+          format: uuid
+        department_id:
+          type: string
+          format: uuid
+        needed_on:
+          type: string
+          format: date
+        urgent:
+          type: boolean
+          default: false
+        urgency_reason:
+          type: string
+          maxLength: 300
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartRequestLine'
+      required:
+      - department_id
+      - lines
+      - needed_on
+      - operation_id
+    PartRequestLine:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+          nullable: true
+        label:
+          type: string
+          maxLength: 150
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+      required:
+      - quantity
+    PartUsedInput:
+      type: object
+      properties:
+        used:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,6})?$
+          description: 'Le reste revient au dépôt ; zéro : tout'
+      required:
+      - used
     Password:
       type: object
       properties:
@@ -59404,6 +60329,39 @@ components:
             format: uuid
       required:
       - member_ids
+    ProviderInvoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        supplier:
+          type: string
+        invoiced_on:
+          type: string
+          format: date
+        currency:
+          type: string
+        amount:
+          type: string
+          readOnly: true
+          nullable: true
+          description: Hors taxe récupérable, dans la devise de l'établissement
+        left:
+          type: string
+          readOnly: true
+          nullable: true
+          description: Encore sur aucun ordre
+      required:
+      - amount
+      - currency
+      - id
+      - invoiced_on
+      - left
+      - number
+      - supplier
     PublicPreRegistration:
       type: object
       properties:
@@ -61388,6 +62346,23 @@ components:
           maxLength: 300
       required:
       - reason
+    RepeatedFailure:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        failures:
+          type: integer
+      required:
+      - code
+      - failures
+      - id
+      - name
     ReplayReport:
       type: object
       properties:
@@ -71383,6 +72358,17 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OrderPhoto'
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderPart'
+        purchases:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderPurchase'
+        to_capitalise:
+          type: boolean
+          description: À étudier comme immobilisation
         requests:
           type: array
           items:
@@ -71426,12 +72412,14 @@ components:
       - must_check
       - needs_report
       - number
+      - parts
       - photos
       - plan
       - planned_on
       - previous
       - priority
       - provider_id
+      - purchases
       - requests
       - resume_on
       - return_reason
@@ -71445,6 +72433,7 @@ components:
       - team_id
       - times
       - title
+      - to_capitalise
       - version
       - wait_note
       - wait_reason
@@ -71474,6 +72463,72 @@ components:
       required:
       - accepted
       - version
+    WorkOrderCloseInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        to_capitalise:
+          type: boolean
+          default: false
+          description: Grosse réparation à montrer au comptable
+      required:
+      - version
+    WorkOrderCost:
+      type: object
+      properties:
+        currency:
+          type: string
+        final:
+          type: boolean
+          description: Arrêté à la clôture
+        minutes:
+          type: integer
+        hourly_rate:
+          type: string
+          readOnly: true
+          nullable: true
+        labour:
+          type: string
+          readOnly: true
+          nullable: true
+        parts:
+          type: string
+          readOnly: true
+          nullable: true
+        provider:
+          type: string
+          readOnly: true
+          nullable: true
+        total:
+          type: string
+          readOnly: true
+          nullable: true
+        missing:
+          type: array
+          items:
+            $ref: '#/components/schemas/MissingEnum'
+          description: 'Parts sans prix : le total est alors incomplet'
+        part_lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CostPart'
+        expenses:
+          type: array
+          items:
+            $ref: '#/components/schemas/CostExpense'
+      required:
+      - currency
+      - expenses
+      - final
+      - hourly_rate
+      - labour
+      - minutes
+      - missing
+      - part_lines
+      - parts
+      - provider
+      - total
     WorkOrderCreate:
       type: object
       properties:

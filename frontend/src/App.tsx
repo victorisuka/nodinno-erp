@@ -73,6 +73,7 @@ import { TableReservationsPage } from '@/features/pos/TableReservationsPage'
 import { OfflineLink } from '@/features/pos/offline/OfflineLink'
 import { SyncPage } from '@/features/pos/offline/SyncPage'
 import { BoardPage as TechnicalBoardPage } from '@/features/maintenance/BoardPage'
+import { CostsPage as MaintenanceCostsPage } from '@/features/maintenance/CostsPage'
 import { MaintenanceConfigPage } from '@/features/maintenance/ConfigPage'
 import { EquipmentCardPage, EquipmentLabelsPage, EquipmentPage, NewEquipmentPage, ScannedEquipmentPage } from '@/features/maintenance/EquipmentPages'
 import { ContractsPage as MaintenanceContractsPage } from '@/features/maintenance/ContractsPage'
@@ -296,6 +297,7 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/controles', MaintenanceContractsPage],
   ['/mes-ordres', MyOrdersPage],
   ['/mes-ordres/:id', MyOrderPage],
+  ['/couts-maintenance', MaintenanceCostsPage],
   ['/reglages-maintenance', MaintenanceConfigPage],
   ['/budgets', BudgetsPage],
   ['/budgets/:id', BudgetPage],

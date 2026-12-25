@@ -11,6 +11,7 @@ from apps.core.models import User
 from apps.core.pagination import DefaultPagination
 from apps.core.services import files, uploads
 from apps.core.tenant import ESTABLISHMENT_HEADER, HEADER, TenantAPIView
+from apps.socle.services import money
 
 from .models import Equipment, Family, ListStatus, Location, Team
 from .services import common, contracts, equipment, lists, locations
@@ -487,6 +488,9 @@ class EquipmentSerializer(EquipmentRowSerializer):
     has_photo = serializers.SerializerMethodField()
     has_manual = serializers.SerializerMethodField()
     purchased_on = serializers.DateField(allow_null=True)
+    purchase_value = serializers.SerializerMethodField(
+        help_text="Devise de l'établissement ; vide sans le droit de modifier la fiche"
+    )
     in_service_on = serializers.DateField(allow_null=True)
     warranty_from = serializers.DateField(allow_null=True)
     warranty_scope = serializers.CharField()
@@ -499,6 +503,11 @@ class EquipmentSerializer(EquipmentRowSerializer):
     asset_code = serializers.CharField()
     note = serializers.CharField()
     contracts = serializers.SerializerMethodField(help_text="Contrats en cours qui le couvrent")
+
+    def get_purchase_value(self, row) -> str | None:
+        if row.purchase_value is None or not self.context["edits"]:
+            return None
+        return str(money.quantize(row.purchase_value, row.establishment.main_currency))
 
     @extend_schema_field(EquipmentContractSerializer(many=True))
     def get_contracts(self, row):
@@ -535,6 +544,9 @@ class EquipmentInput(serializers.Serializer):
     model = serializers.CharField(max_length=60, required=False, allow_blank=True)
     serial_number = serializers.CharField(max_length=100, required=False, allow_blank=True)
     purchased_on = serializers.DateField(required=False, allow_null=True)
+    purchase_value = serializers.DecimalField(
+        max_digits=18, decimal_places=4, min_value=0, required=False, allow_null=True
+    )
     in_service_on = serializers.DateField(required=False, allow_null=True)
     warranty_from = serializers.DateField(required=False, allow_null=True)
     warranty_until = serializers.DateField(required=False, allow_null=True)
@@ -596,10 +608,14 @@ class EquipmentHistorySerializer(serializers.Serializer):
 
 class EquipmentBase(MaintenanceView):
     def context(self) -> dict:
-        return {"paths": self.paths(), "today": common.today(self.establishment_id)}
+        return {
+            "paths": self.paths(),
+            "today": common.today(self.establishment_id),
+            "edits": self.rights.has(EDIT, self.establishment_id),
+        }
 
     def shown(self, pk, status=200):
-        row = Equipment.objects.select_related("family", "parent").get(
+        row = Equipment.objects.select_related("family", "parent", "establishment").get(
             pk=pk, establishment_id=self.establishment_id
         )
         data = EquipmentSerializer(row, context=self.context()).data

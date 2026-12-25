@@ -396,8 +396,8 @@ class StockMovementSerializer(serializers.ModelSerializer):
         return worth(row.quantity, row.unit_cost)
 
     def get_by(self, row) -> str | None:
-        # Demandé par un autre module : automatique, même si clore un inventaire l'a libéré.
-        if row.source_type and row.kind not in (StockMovement.Kind.COUNT, StockMovement.Kind.ENTRY):
+        # Sorti par une vente : automatique, même si clore un inventaire l'a libéré.
+        if row.source_type and row.kind in (StockMovement.Kind.SALE, StockMovement.Kind.LOSS):
             return None
         return self.context["names"].get(row.created_by_id)
 

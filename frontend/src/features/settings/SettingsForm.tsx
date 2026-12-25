@@ -26,6 +26,9 @@ export function SettingsForm({
   const [values, setValues] = useState<Record<string, unknown>>({})
   const [locks, setLocks] = useState<Record<string, boolean>>({})
 
+  /** Un nombre que personne n'a fixé se dit. */
+  const effective = (row: Setting) => (row.type === 'decimal' && row.value === '' ? t('settings.notSet') : String(row.value))
+
   function input(row: Setting) {
     const current = row.key in values ? values[row.key] : row.own
     const set = (value: unknown) => setValues({ ...values, [row.key]: value })
@@ -55,11 +58,12 @@ export function SettingsForm({
         type={row.type === 'integer' ? 'number' : row.type === 'secret' ? 'password' : 'text'}
         min={row.minimum ?? undefined}
         max={row.type === 'integer' ? (row.maximum ?? undefined) : undefined}
-        placeholder={row.type === 'secret' ? '' : t('settings.inherit', { value: String(row.value) })}
+        placeholder={row.type === 'secret' ? '' : t('settings.inherit', { value: effective(row) })}
+        inputMode={row.type === 'decimal' ? 'decimal' : undefined}
         value={row.type === 'secret' && !(row.key in values) ? '' : String(current ?? '')}
         onChange={(e) => {
           const text = e.target.value
-          set(text === '' ? null : row.type === 'integer' ? Number(text) : text)
+          set(text === '' ? null : row.type === 'integer' ? Number(text) : row.type === 'decimal' ? text.replace(',', '.') : text)
         }}
         className="w-40 rounded border border-neutral-400 px-2 py-1"
       />
@@ -85,7 +89,7 @@ export function SettingsForm({
             </div>
             <div className="text-sm text-neutral-600">
               {t('settings.effective', {
-                value: row.type === 'secret' ? (row.value ? '••••' : '—') : String(row.value),
+                value: row.type === 'secret' ? (row.value ? '••••' : '—') : effective(row),
                 origin: t(`settings.origin.${row.origin}`),
               })}
               {row.locked_above && ` · ${t('settings.lockedAbove')}`}

@@ -63,6 +63,7 @@ work_order.execute      oo....o
 work_order.close        oo.....
 maintenance_plan.manage o......
 maintenance_contract.edit oo.....
+maintenance_report.view oo.....
 """
 CELLS = [
     (code, role, mark)
@@ -116,7 +117,7 @@ def director(alpha, name="dir"):
 
 
 def test_matrix_covers_every_cell():
-    assert len(CELLS) == 26 * 7
+    assert len(CELLS) == 27 * 7
 
 
 @pytest.mark.parametrize(("code", "template", "mark"), CELLS)

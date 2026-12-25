@@ -205,7 +205,10 @@ def _upkeep(kind):
             order = orders.create(here, title="Purger", location_id=place.pk, tasks=["Couper"])
             if kind == "task":
                 return [order.pk, order.tasks.get().pk]
-            if kind == "time":
+            if kind == "slip":
+                chosen = {"assignee_kind": "prestataire", "provider_name": "Froid"}
+                return [orders.plan(order.pk, expected_version=order.version, **chosen).pk]
+            if kind in ("time", "part", "expense"):
                 return [order.pk, uuid4()]
             return [order.pk]
 
@@ -1388,6 +1391,29 @@ CLIENT_ROUTES = {
     "maintenance-order-photos": (_upkeep("order"), {"post": {}}),
     "maintenance-order-task": (_upkeep("task"), {"put": {"state": "faite"}}),
     "maintenance-order-time": (_upkeep("time"), {"delete": {}}),
+    "maintenance-part-options": (None, {"get": None}),
+    "maintenance-provider-invoices": (None, {"get": None}),
+    "maintenance-reports": (None, {"get": None}),
+    "maintenance-order-parts": (
+        _upkeep("order"),
+        {"post": {"operation_id": str(uuid4()), "quantity": "1", "label": "x"}},
+    ),
+    "maintenance-order-part": (_upkeep("part"), {"put": {"used": "0"}}),
+    "maintenance-order-part-requests": (
+        _upkeep("order"),
+        {
+            "post": {
+                "operation_id": str(uuid4()),
+                "department_id": str(uuid4()),
+                "needed_on": "2026-01-05",
+                "lines": [{"label": "x", "quantity": "1"}],
+            }
+        },
+    ),
+    "maintenance-order-costs": (_upkeep("order"), {"get": None}),
+    "maintenance-order-expenses": (_upkeep("order"), {"post": {"amount": "1", "label": "x"}}),
+    "maintenance-order-expense": (_upkeep("expense"), {"delete": {}}),
+    "maintenance-order-slip": (_upkeep("slip"), {"get": None}),
     "inventory-item-list": (None, {"get": None, "post": None}),
     "inventory-item": (_stock("item"), {"patch": {"version": 1, "name": "x"}}),
     "inventory-item-archive": (_stock("item"), {"post": {}}),

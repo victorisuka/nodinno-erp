@@ -3730,3 +3730,97 @@ test('ordre d’un contrôle obligatoire : pas de clôture sans rapport ; une co
   fireEvent.click(await screen.findByRole('button', { name: 'Terminer' }))
   expect(screen.getByRole('alert').textContent).toContain('demande une photo')
 })
+
+const underway = {
+  ...job, status: 'en_cours', working: true, started_at: '2026-03-10T08:00:00Z', plan: null, inspection: null, due_on: null, needs_report: false, missed: 0, expected_minutes: null, tasks: [], to_capitalise: false, purchases: [],
+  parts: [{ id: 'k1', label: 'Joint', unit: 'piece', quantity: '3.000000', used: '3.000000', in_stock: true, warehouse: 'Réserve' }],
+}
+
+test('une pièce sort du dépôt choisi, puis le reste y revient', async () => {
+  pointOfSale('/ordres-de-travail/o1', ['work_order.view', 'work_order.execute'], {
+    'GET /api/v1/maintenance/work-orders/o1 @e1': [200, underway],
+    'GET /api/v1/maintenance/parts/options @e1': [200, { departments: [], items: [{ id: 's1', code: 'VIS', name: 'Vis', unit: 'piece', places: [{ warehouse_id: 'd1', name: 'Réserve', quantity: '8.000000' }] }] }],
+    'POST /api/v1/maintenance/work-orders/o1/parts @e1': [201, underway],
+    'PUT /api/v1/maintenance/work-orders/o1/parts/k1 @e1': [200, underway],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Ajouter une pièce' }))
+  fireEvent.change(await screen.findByLabelText('Article'), { target: { value: 'Vis (VIS)' } })
+  expect(screen.getByRole('option', { name: 'Réserve (reste 8 pièce(s))' })).toBeTruthy()
+  fill('Quantité (pièce(s))', '2,5')
+  fireEvent.click(screen.getByRole('button', { name: 'Sortir du stock' }))
+  await waitFor(() => expect(sentTo('/work-orders/o1/parts').length).toBe(1))
+  const body = JSON.parse(String(sentTo('/work-orders/o1/parts')[0][1]?.body))
+  expect(body).toMatchObject({ item_id: 's1', warehouse_id: 'd1', quantity: '2.5' })
+  expect(body.operation_id).toBeTruthy()
+  // Le technicien ne voit ni coût, ni demande d'achat sans le droit d'en créer.
+  expect(screen.queryByText('Coût de l’intervention')).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Demander une pièce aux achats' })).toBeNull()
+  // Le formulaire se referme quand la pièce est sortie.
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Sortir du stock' })).toBeNull())
+  fireEvent.click(screen.getByRole('button', { name: 'Pas tout utilisé : Joint' }))
+  fill('Quantité vraiment utilisée', '1')
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  const returned = () => vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith('/parts/k1'))?.[1]
+  await waitFor(() => expect(returned()).toBeTruthy())
+  expect(returned()?.method).toBe('PUT')
+  expect(JSON.parse(String(returned()?.body))).toEqual({ used: '1' })
+})
+
+test('une pièce absente se demande aux achats', async () => {
+  pointOfSale('/ordres-de-travail/o1', ['work_order.view', 'work_order.execute', 'purchase_request.create'], {
+    'GET /api/v1/maintenance/work-orders/o1 @e1': [200, { ...underway, purchases: [{ id: 'p1', request_id: 'r1', number: 'DA-1', label: 'Courroie', status: 'soumise', arrived_at: null }] }],
+    'GET /api/v1/maintenance/parts/options @e1': [200, { items: [], departments: [{ id: 'g1', name: 'Technique' }] }],
+    'POST /api/v1/maintenance/work-orders/o1/part-requests @e1': [201, underway],
+  })
+  expect(await screen.findByText('À valider')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Demander une pièce aux achats' }))
+  fireEvent.change(await screen.findByLabelText('Nom de la pièce'), { target: { value: 'Filtre' } })
+  fill('Date de besoin', '2099-01-05')
+  fireEvent.click(screen.getByRole('button', { name: 'Envoyer la demande d’achat' }))
+  await waitFor(() => expect(sentTo('/part-requests').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/part-requests')[0][1]?.body))).toMatchObject({ department_id: 'g1', needed_on: '2099-01-05', urgent: false, lines: [{ label: 'Filtre', quantity: '1' }] })
+})
+
+test('le coût dit ce qui n’a pas de prix, et la clôture signale une grosse réparation', async () => {
+  const over = { ...underway, status: 'termine', working: false, must_check: false }
+  pointOfSale('/ordres-de-travail/o1', ['work_order.view', 'work_order.close', 'maintenance_report.view'], {
+    'GET /api/v1/maintenance/work-orders/o1 @e1': [200, over],
+    'GET /api/v1/maintenance/work-orders/o1/costs @e1': [200, {
+      currency: 'USD', final: false, minutes: 90, hourly_rate: null, labour: null, parts: '54.00', provider: null, total: '54.00', missing: ['main_d_oeuvre'],
+      part_lines: [{ id: 'k1', label: 'Joint', unit: 'piece', used: '3.000000', unit_cost: '18.00', total: '54.00' }], expenses: [],
+    }],
+    'GET /api/v1/maintenance/provider-invoices @e1': [200, [{ id: 'v1', number: 'F-1', supplier: 'Froid', invoiced_on: '2026-03-01', currency: 'USD', amount: '116.00', left: '50.00' }]],
+    'POST /api/v1/maintenance/work-orders/o1/expenses @e1': [201, over],
+    'POST /api/v1/maintenance/work-orders/o1/close @e1': [200, over],
+  })
+  expect(await screen.findByText(/Le taux horaire de l’établissement n’est pas fixé/)).toBeTruthy()
+  expect(screen.getByText('Sans prix')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter un montant du prestataire' }))
+  fireEvent.change(await screen.findByLabelText('Origine du montant'), { target: { value: 'v1' } })
+  expect((screen.getByLabelText('Montant (USD)') as HTMLInputElement).value).toBe('50.00')
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  await waitFor(() => expect(sentTo('/expenses').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/expenses')[0][1]?.body))).toEqual({ amount: '50.00', label: '', invoice_id: 'v1' })
+  fireEvent.click(screen.getByLabelText(/étudier comme immobilisation/))
+  fireEvent.click(screen.getByRole('button', { name: 'Clôturer' }))
+  await waitFor(() => expect(sentTo('/close').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/close')[0][1]?.body))).toEqual({ version: 3, to_capitalise: true })
+})
+
+test('les indicateurs disent « aucune mesure » plutôt que zéro', async () => {
+  const sums = { labour: '9.00', parts: '18.00', provider: '40.00', total: '67.00', orders: 1, incomplete: 1 }
+  pointOfSale('/couts-maintenance', ['maintenance_report.view'], {
+    'GET /api/v1/maintenance/reports @e1': [200, {
+      start: '2026-01-01', end: '2026-03-31', currency: 'USD', takeup_minutes: null, takeup_count: 0, repair_minutes: 95, repair_count: 2, preventive_due: 300, preventive_on_time: 299, preventive_skipped: 1, lost_nights: 4,
+      rooms: [{ name: '101', nights: 4 }], costs: sums, kinds: [{ kind: 'correctif', ...sums }], repeated: [], to_capitalise: [],
+      equipment: [{ id: 'q1', code: 'EQ-1', name: 'Chaudière', orders: 1, cost: '67.00', total: '250.00', purchase_value: '500.00', incomplete: 0 }],
+    }],
+  })
+  expect(await screen.findByText('Aucune mesure')).toBeTruthy()
+  expect(screen.getByText('1 h 35')).toBeTruthy()
+  // 299 sur 300 : pas encore 100 %.
+  expect(screen.getByText('99 %')).toBeTruthy()
+  expect(screen.getByText('50 %')).toBeTruthy()
+  expect(screen.getByText(/1 ordre a une part sans prix/)).toBeTruthy()
+  expect((screen.getByLabelText('Du') as HTMLInputElement).value).toBe('2026-01-01')
+})

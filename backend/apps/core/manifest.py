@@ -55,7 +55,8 @@ class Setting:
     key: str
     module: str
     label: str
-    type: str  # integer, boolean, text, choice, secret
+    # integer, decimal (en texte, vide : non fixé), boolean, text, choice, secret
+    type: str
     default: object
     levels: tuple
     minimum: int | None = None

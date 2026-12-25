@@ -31,6 +31,10 @@ export type Contract = Schemas['MaintenanceContract']
 export type ContractOptions = Schemas['ContractOptions']
 export type Inspection = Schemas['Inspection']
 export type Deadline = Schemas['Deadline']
+export type PartOptions = Schemas['PartOptions']
+export type Costs = Schemas['WorkOrderCost']
+export type ProviderInvoice = Schemas['ProviderInvoice']
+export type MaintenanceReport = Schemas['MaintenanceReport']
 
 export type Priority = RequestRow['priority']
 export type OrderStatus = OrderRow['status']
@@ -84,4 +88,6 @@ export const monthName = (month: number) => new Date(2026, month - 1, 1).toLocal
 export const deadlineTone = (days: number): Tone => (days < 0 ? 'critical' : days <= 30 ? 'warning' : 'info')
 /** Une consigne faite demandait une photo, et l'ordre n'en a aucune. */
 export const photoMissing = (order: Pick<Order, 'tasks' | 'photos'>, kept = false) => !kept && order.photos.length === 0 && order.tasks.some((x) => x.needs_photo && x.state === 'faite')
+/** Part entière en pour cent ; jamais 100 % tant qu'il en manque une. */
+export const share = (part: number, whole: number) => `${part < whole ? Math.min(Math.round((100 * part) / whole), 99) : Math.round((100 * part) / whole)} %`
 export const duration = (minutes: number) => (minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${two(minutes % 60)}`)

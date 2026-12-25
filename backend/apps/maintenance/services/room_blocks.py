@@ -12,7 +12,7 @@ from apps.core.context import current
 from apps.core.errors_identity import Refused
 from apps.core.services import audit, modules, notifications
 
-from ..models import Location, RoomBlock, WorkOrder
+from ..models import BlockedPeriod, Location, RoomBlock, WorkOrder
 from . import common
 
 PMS = "pms"
@@ -44,7 +44,7 @@ def pending(establishment_id) -> list[str]:
     return [f"{r.order.location.name} hors service pour {r.order.number}" for r in rows]
 
 
-def _today(establishment_id):
+def day_of(establishment_id):
     """Journée de l'hébergement : elle n'avance qu'à sa clôture, et décide des nuits vendues."""
     from apps.pms.services import rooms
 
@@ -68,7 +68,7 @@ def ask(order_id, *, start_date=None, end_date=None) -> WorkOrder:
                 "Ce lieu n'est pas une chambre de l'hébergement : cochez « lieu indisponible ».",
                 code="PAS_UNE_CHAMBRE",
             )
-        today = _today(order.establishment_id)
+        today = day_of(order.establishment_id)
         row = of_order(order)
         begun = row is not None and row.status == Status.BLOCKED and row.start_date <= today
         start = row.start_date if begun else max(start_date or today, today)
@@ -90,6 +90,7 @@ def ask(order_id, *, start_date=None, end_date=None) -> WorkOrder:
             row.start_date, row.end_date = old_period
             raise Refused(answer.detail, code=_CODES[answer.status])
         row.save()
+        _count(row)
         if not order.is_blocking:
             common.apply(order, {"is_blocking": True}, action="work_order.edit")
         audit.record("work_order.block_room", order, before=before, after=_state(row))
@@ -131,6 +132,23 @@ def _submit(row):
     return answer
 
 
+def _count(row) -> None:
+    """Tient la période vraiment bloquée, d'où viennent les nuits perdues (5.4)."""
+    today = day_of(row.order.establishment_id)
+    period = row.periods.filter(end_date=None).first()
+    if row.status == Status.BLOCKED:
+        starts = max(row.start_date, today)
+        if period is None:
+            BlockedPeriod.objects.create(block=row, start_date=starts)
+        elif period.start_date > today:
+            period.start_date = starts
+            period.save()
+    elif period is not None:
+        ended = min(row.end_date or today, today)
+        period.end_date = max(ended, period.start_date)
+        period.save()
+
+
 def _warn(row) -> None:
     place = row.order.establishment_id
     kind = "conflict" if row.status == Status.CONFLICT else "occupied"
@@ -166,6 +184,7 @@ def drop(order) -> None:
     rooms.free(row.room_ref, holder=holder(order), user_id=current().user_id)
     row.status, row.answer, row.lifted_at = Status.LIFTED, "", timezone.now()
     row.save()
+    _count(row)
     audit.record("work_order.release_room", order, before=before, after=_state(row))
 
 
@@ -186,12 +205,13 @@ def follow() -> int:
 
 
 def _expire(row) -> int:
-    if row.end_date is None or row.end_date > _today(row.order.establishment_id):
+    if row.end_date is None or row.end_date > day_of(row.order.establishment_id):
         return 0
     before = _state(row)
     blocked = row.status == Status.BLOCKED
     row.status, row.answer = Status.EXPIRED, ""
     row.save()
+    _count(row)
     audit.record("work_order.room_block_expired", row.order, before=before, after=_state(row))
     if blocked:
         _tell(row, "room_back")
@@ -216,6 +236,7 @@ def _replay(row) -> int:
     if (row.status, row.answer) == known:
         return 0
     row.save()
+    _count(row)
     audit.record("work_order.block_room", row.order, before=before, after=_state(row))
     if row.status == Status.BLOCKED:
         _tell(row, "room_blocked")

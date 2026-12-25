@@ -94,6 +94,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0081](decisions/0081-technicien-hors-ligne.md) | Maintenance : téléphone du technicien, hors ligne | Tout geste s'écrit d'abord sur le téléphone, puis part une seule fois ; heure du téléphone corrigée et marquée ; un refus garde la saisie |
 | [0082](decisions/0082-blocage-chambre-et-signalements.md) | Maintenance : blocage des chambres, pannes du ménage | L'hébergement garde la liste de ceux qui retiennent une chambre ; elle revient à la vente avec le dernier. Une demande sans accord repart seule ; une panne du ménage devient une demande |
 | [0083](decisions/0083-preventif-controles-contrats.md) | Maintenance : préventif, contrôles obligatoires, contrats | Un passage et un ordre par équipement suivi ; calendrier ou compteur, le premier atteint gagne ; seul le rapport fait avancer un contrôle ; aucun contrôle réglementaire n'est prérempli |
+| [0084](decisions/0084-pieces-couts-indicateurs.md) | Maintenance : pièces, prestataires, coûts, indicateurs | Une pièce sort du stock une fois et revient à son coût ; pas de taux horaire par défaut : ce qui n'a pas de prix se dit ; coûts figés à la clôture, sans écriture ; nuits perdues comptées sur les blocages acceptés |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

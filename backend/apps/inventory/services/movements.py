@@ -459,6 +459,86 @@ def sourced(source_type, source_id) -> bool:
     return any(m.objects.filter(**source).exists() for m in (StockMovement, PendingSettlement))
 
 
+def issue(
+    *,
+    establishment_id,
+    source_type,
+    source_id,
+    item_id,
+    warehouse_id,
+    quantity,
+    reason,
+    reference="",
+) -> StockMovement:
+    """Sortie d'un article pour un autre module, au coût du moment, que le mouvement rendu porte.
+
+    Une seule par source : rejouée, elle ne sort rien de plus. Refusée si le stock manque ou si le
+    dépôt est en inventaire, comme un geste du magasinier.
+    """
+    with transaction.atomic():
+        warehouse = warehouses.known(establishment_id, warehouse_id)
+        items.known(establishment_id, [item_id])
+        item = _locked([str(item_id)])[str(item_id)]
+        source = {"source_type": source_type, "source_id": source_id}
+        done = StockMovement.objects.filter(
+            establishment_id=establishment_id, kind=Kind.EXIT, **source
+        ).first()
+        if done is not None:
+            return done
+        quantity = _quantity(item, {"quantity": quantity})
+        before = items.total(item)
+        book = Book(
+            establishment_id,
+            Kind.EXIT,
+            {
+                "reason": reason[:300],
+                "reference": reference,
+                "business_date": day_of(establishment_id),
+                "created_by_id": current().user_id,
+                **source,
+            },
+        )
+        row = book.write(item, warehouse, -quantity)
+        _warn(item, before)
+        _done([row])
+        return row
+
+
+def give_back(*, establishment_id, source_type, source_id, quantity, reason) -> StockMovement:
+    """Rend au dépôt une part de ce qu'`issue` a sorti, au même coût et avec les mêmes lots."""
+    with transaction.atomic():
+        past = StockMovement.objects.filter(
+            establishment_id=establishment_id, source_type=source_type, source_id=source_id
+        )
+        out = past.select_related("warehouse").get(kind=Kind.EXIT)
+        item = _locked([str(out.item_id)])[str(out.item_id)]
+        quantity = _quantity(item, {"quantity": quantity})
+        if quantity > -past.aggregate(n=Sum("quantity"))["n"]:
+            raise Refused("On ne rend pas plus que ce qui est sorti.", code="QUANTITE_INVALIDE")
+        book = Book(
+            establishment_id,
+            Kind.RETURN,
+            {
+                "reason": reason[:300],
+                "reference": out.reference,
+                "business_date": day_of(establishment_id),
+                "created_by_id": current().user_id,
+                "source_type": source_type,
+                "source_id": source_id,
+            },
+        )
+        row = book.write(
+            item,
+            out.warehouse,
+            quantity,
+            cost=out.unit_cost,
+            revalue=out.unit_cost is not None,
+            dated=batches.given_back(past, item, out.warehouse, quantity),
+        )
+        _done([row])
+        return row
+
+
 def settle(
     *, establishment_id, source_type, source_id, wanted, kind=Kind.SALE, reason="", at=None
 ) -> list[StockMovement]:

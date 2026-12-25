@@ -296,7 +296,8 @@
       "equipment": "Équipements et lieux",
       "plans": "Plans d’entretien",
       "contracts": "Contrôles et contrats",
-      "config": "Réglages de la maintenance"
+      "config": "Réglages de la maintenance",
+      "reports": "Coûts et indicateurs"
     }
   },
   "context": {
@@ -472,7 +473,9 @@
     "maintenancePlanLeadDays": "Entretien : jours d’avance pour créer les ordres des plans et des contrôles",
     "maintenanceAlertFirst": "Contrats, contrôles et garanties : première alerte (jours avant)",
     "maintenanceAlertSecond": "Contrats, contrôles et garanties : deuxième alerte (jours avant)",
-    "maintenanceAlertLast": "Contrats, contrôles et garanties : dernière alerte (jours avant)"
+    "maintenanceAlertLast": "Contrats, contrôles et garanties : dernière alerte (jours avant)",
+    "maintenanceHourlyRate": "Coût d’une heure de travail d’un technicien, dans la devise de l’établissement (vide : le temps passé reste sans prix)",
+    "notSet": "non fixé"
   },
   "sequences": {
     "title": "Numérotation",
@@ -582,7 +585,9 @@
       "maintenance.inspection_overdue": "CONTRÔLE OBLIGATOIRE DÉPASSÉ : {{name}}, attendu le {{day}}. Déposez son rapport.",
       "maintenance.deadline_controle": "Contrôle obligatoire à faire : {{name}}, au plus tard le {{day}}.",
       "maintenance.deadline_contrat": "Le contrat {{name}} se termine le {{day}}.",
-      "maintenance.deadline_garantie": "La garantie de {{name}} se termine le {{day}}."
+      "maintenance.deadline_garantie": "La garantie de {{name}} se termine le {{day}}.",
+      "maintenance.part_arrived": "La pièce de l’ordre {{number}} ({{title}}) est arrivée : {{items}}.",
+      "maintenance.to_capitalise": "Grosse réparation à étudier comme immobilisation : ordre {{number}} ({{title}}), {{amount}}."
     }
   },
   "organisationStatus": {
@@ -6534,7 +6539,8 @@
       "purchased_on": "Acheté le",
       "in_service_on": "Mis en service le",
       "warranty_from": "Garantie du",
-      "warranty_until": "Garantie jusqu’au"
+      "warranty_until": "Garantie jusqu’au",
+      "purchase_value": "Valeur d’achat (devise de l’établissement)"
     },
     "supplier": "Fournisseur",
     "otherSupplier": "Hors de la liste",
@@ -6844,6 +6850,108 @@
       "changeFile": "Remplacer le document signé",
       "addFile": "Ajouter le document signé",
       "editOrRenew": "Modifier ou renouveler"
+    },
+    "slip": "Bon d’intervention (PDF)",
+    "parts": {
+      "title": "Pièces",
+      "none": "Aucune pièce sur cet ordre.",
+      "outside": "Hors stock",
+      "givenBack": "{{quantity}} rendu(s) au dépôt",
+      "notUsed": "{{quantity}} non utilisé(s)",
+      "return": "Pas tout utilisé",
+      "returnNamed": "Pas tout utilisé : {{name}}",
+      "reallyUsed": "Quantité vraiment utilisée",
+      "zeroForAll": "0 : rien n’a servi",
+      "asked": "Demandé aux achats : {{items}} ({{number}})",
+      "arrived": "Arrivé le {{date}}",
+      "add": "Ajouter une pièce",
+      "ask": "Demander une pièce aux achats",
+      "freePart": "Pièce qui ne vient pas du stock",
+      "confirm": "Ajouter la pièce",
+      "takeOut": "Sortir du stock",
+      "name": "Nom de la pièce",
+      "unitCost": "Coût d’une unité, s’il est connu",
+      "item": "Article",
+      "outOfStock": "Il n’en reste dans aucun dépôt : demandez-la aux achats.",
+      "warehouse": "Dépôt",
+      "left": "{{name}} (reste {{quantity}})",
+      "quantity": "Quantité",
+      "quantityIn": "Quantité ({{unit}})",
+      "noPurchasing": "Les achats ne sont pas actifs ici : prévenez votre responsable.",
+      "sendAsk": "Envoyer la demande d’achat",
+      "unknownItem": "Article absent de la liste",
+      "department": "Service",
+      "neededOn": "Date de besoin",
+      "urgent": "C’est urgent",
+      "urgencyReason": "Pourquoi c’est urgent",
+      "needsNetwork": "Pièces : disponibles dès que vos derniers gestes sont envoyés. Une pièce sort du stock tout de suite, il faut le réseau."
+    },
+    "costs": {
+      "title": "Coût de l’intervention",
+      "labour": "Main-d’œuvre",
+      "parts": "Pièces",
+      "provider": "Prestataire",
+      "rate": "{{rate}} de l’heure",
+      "unpriced": "Sans prix",
+      "total": "Total",
+      "totalFinal": "Total, arrêté à la clôture",
+      "incomplete": "Total incomplet.",
+      "missing": {
+        "main_d_oeuvre": "Le taux horaire de l’établissement n’est pas fixé (Paramètres).",
+        "pieces": "Une pièce n’a pas de coût connu.",
+        "prestataire": "Le montant du prestataire n’est pas saisi."
+      },
+      "add": "Ajouter un montant du prestataire",
+      "removeNamed": "Retirer : {{name}}",
+      "source": "Origine du montant",
+      "typed": "Montant saisi",
+      "invoice": "{{supplier}}, facture {{number}} du {{date}} (reste {{left}})",
+      "label": "À quoi correspond ce montant",
+      "amount": "Montant ({{currency}})",
+      "capitalise": "Grosse réparation : à étudier comme immobilisation par le comptable",
+      "capitalised": "Signalé au comptable : à étudier comme immobilisation."
+    },
+    "reports": {
+      "help": "Coûts des ordres clôturés et qualité du service. Une donnée de gestion, sans écriture comptable.",
+      "noMeasure": "Aucune mesure",
+      "takeup": "Délai de prise en charge",
+      "takeupNote_one": "Du signalement au début du travail, sur {{count}} demande",
+      "takeupNote_other": "Du signalement au début du travail, sur {{count}} demandes",
+      "repair": "Durée de réparation",
+      "repairNote_one": "Hors attente, sur {{count}} réparation",
+      "repairNote_other": "Hors attente, sur {{count}} réparations",
+      "preventive": "Respect du préventif",
+      "preventiveNote_one": "{{done}} à temps sur {{count}} passage dû.",
+      "preventiveNote_other": "{{done}} à temps sur {{count}} passages dus.",
+      "skipped_one": "{{count}} passage sauté avec un motif, à part.",
+      "skipped_other": "{{count}} passages sautés avec un motif, à part.",
+      "nights": "Nuits perdues",
+      "nightsNote": "Nuits de chambre hors service pour un ordre",
+      "total": "Coût total",
+      "totalNote_one": "{{count}} ordre clôturé",
+      "totalNote_other": "{{count}} ordres clôturés",
+      "incomplete_one": "{{count}} ordre a une part sans prix : le coût réel est plus élevé.",
+      "incomplete_other": "{{count}} ordres ont une part sans prix : le coût réel est plus élevé.",
+      "byKind": "Coûts par sorte de travail",
+      "orders": "Ordres",
+      "noOrder": "Aucun ordre clôturé dans la période.",
+      "byEquipment": "Coûts par équipement",
+      "byEquipmentNote": "Équipements réparés dans la période, du plus coûteux au moins coûteux depuis le début.",
+      "noEquipment": "Aucun ordre clôturé sur un équipement.",
+      "inPeriod": "Dans la période",
+      "ever": "Depuis le début",
+      "value": "Valeur d’achat",
+      "share": "Part de la valeur",
+      "partly_one": "{{count}} ordre avec une part sans prix",
+      "partly_other": "{{count}} ordres avec une part sans prix",
+      "repeated": "Pannes répétées",
+      "failures": "Pannes en 90 jours",
+      "noRepeated": "Aucun équipement n’a eu trois pannes en 90 jours.",
+      "rooms": "Nuits perdues par chambre",
+      "nightsHead": "Nuits",
+      "noRoom": "Aucune nuit perdue.",
+      "capitalise": "À étudier comme immobilisation",
+      "capitaliseNote": "Grosses réparations signalées au comptable, qui décide."
     }
   }
 }

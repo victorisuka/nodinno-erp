@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import plan_views, views, work_views
+from . import cost_views, plan_views, views, work_views
 
 urlpatterns = [
     path("board", work_views.BoardView.as_view(), name="maintenance-board"),
@@ -172,4 +172,32 @@ urlpatterns = [
         work_views.WorkOrderTimeView.as_view(),
         name="maintenance-order-time",
     ),
+    # Pièces et coûts.
+    path("parts/options", cost_views.PartOptionsView.as_view(), name="maintenance-part-options"),
+    path(
+        "provider-invoices",
+        cost_views.ProviderInvoiceView.as_view(),
+        name="maintenance-provider-invoices",
+    ),
+    *(
+        path(f"work-orders/<uuid:pk>/{action}", view.as_view(), name=f"maintenance-order-{action}")
+        for action, view in {
+            "parts": cost_views.WorkOrderPartListView,
+            "part-requests": cost_views.WorkOrderPartRequestView,
+            "costs": cost_views.WorkOrderCostView,
+            "expenses": cost_views.WorkOrderExpenseListView,
+            "slip": cost_views.WorkOrderSlipView,
+        }.items()
+    ),
+    path(
+        "work-orders/<uuid:pk>/parts/<uuid:part_id>",
+        cost_views.WorkOrderPartView.as_view(),
+        name="maintenance-order-part",
+    ),
+    path(
+        "work-orders/<uuid:pk>/expenses/<uuid:expense_id>",
+        cost_views.WorkOrderExpenseView.as_view(),
+        name="maintenance-order-expense",
+    ),
+    path("reports", cost_views.MaintenanceReportView.as_view(), name="maintenance-reports"),
 ]

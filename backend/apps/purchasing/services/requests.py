@@ -28,6 +28,7 @@ from ..models import (
     PurchaseOrder,
     PurchaseOrderLine,
     PurchaseOrderVersion,
+    PurchaseReceipt,
     PurchaseRequest,
     PurchaseRequestFile,
     PurchaseRequestLine,
@@ -638,8 +639,8 @@ def release(order) -> None:
     _refresh(requests)
 
 
-def arrived(order, receipt_lines) -> None:
-    """Prévient chaque demandeur servi par cette réception (4.4)."""
+def _served(order, receipt_lines) -> dict:
+    """{demande: [libellés]} de ce que cette réception a apporté."""
     accepted = defaultdict(Decimal)
     for row in receipt_lines:
         if row.accepted:
@@ -651,15 +652,44 @@ def arrived(order, receipt_lines) -> None:
         ).select_related("request_line__request__department")
     }
     if not lines:
-        return
+        return {}
     now = figures(lines.values())
     before = figures(lines.values(), minus=accepted)
     served = defaultdict(list)
     for pk, line in lines.items():
         if now[pk].received > before[pk].received:
             served[line.request].append(line.label)
-    for request, labels in served.items():
+    return served
+
+
+def arrived(order, receipt_lines) -> None:
+    """Prévient chaque demandeur servi par cette réception (4.4)."""
+    for request, labels in _served(order, receipt_lines).items():
         _tell(request, "request.arrived", items=", ".join(labels)[:200])
+
+
+# Pour un module qui a fait la demande (Maintenance, 4.4).
+
+
+def departments(establishment_id) -> list[dict]:
+    rows = Department.objects.filter(establishment_id=establishment_id, status=ListStatus.ACTIVE)
+    return list(rows.order_by("name").values("id", "name"))
+
+
+def statuses(establishment_id, request_ids) -> dict:
+    rows = PurchaseRequest.objects.filter(establishment_id=establishment_id, pk__in=request_ids)
+    return dict(rows.values_list("pk", "status"))
+
+
+def served(receipt_id) -> dict:
+    """{identifiant de demande: [libellés]} d'une réception encore valide."""
+    receipt = PurchaseReceipt.objects.filter(
+        pk=receipt_id, status=PurchaseReceipt.Status.VALIDATED
+    ).first()
+    if receipt is None:
+        return {}
+    found = _served(receipt.order, receipt.lines.all())
+    return {request.pk: labels for request, labels in found.items()}
 
 
 # Transformer en commandes (4.4).

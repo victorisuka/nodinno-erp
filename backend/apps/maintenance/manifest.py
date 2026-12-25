@@ -65,6 +65,7 @@ MANIFEST = Manifest(
         *declare(MAINTENANCE, ESTABLISHMENT, "equipment", "view edit"),
         *declare(MAINTENANCE, ESTABLISHMENT, "maintenance_plan", "manage"),
         *declare(MAINTENANCE, ESTABLISHMENT, "maintenance_contract", "view edit"),
+        *declare(MAINTENANCE, ESTABLISHMENT, "maintenance_report", "view"),
         *declare(MAINTENANCE, ESTABLISHMENT, "maintenance_config", "manage"),
     ),
     menus=(
@@ -77,6 +78,7 @@ MANIFEST = Manifest(
         Menu("menu.maintenance.equipment", "/equipements", "equipment.view", 35),
         Menu("menu.maintenance.plans", "/plans-entretien", "maintenance_plan.manage", 36),
         Menu("menu.maintenance.contracts", "/controles", "maintenance_contract.view", 37),
+        Menu("menu.maintenance.reports", "/couts-maintenance", "maintenance_report.view", 38),
         Menu("menu.maintenance.config", "/reglages-maintenance", "maintenance_config.manage", 60),
     ),
     settings=(
@@ -90,6 +92,18 @@ MANIFEST = Manifest(
         _delay("maintenance.alert_first_days", "settings.maintenanceAlertFirst", 60, 365),
         _delay("maintenance.alert_second_days", "settings.maintenanceAlertSecond", 30, 365),
         _delay("maintenance.alert_last_days", "settings.maintenanceAlertLast", 7, 365),
+        # Heure de travail d'un technicien, dans la devise de l'établissement. Vide : le temps passé
+        # reste sans prix (décision N8). Copié sur l'ordre à sa clôture (RG-MPR-04).
+        Setting(
+            "maintenance.hourly_rate",
+            MAINTENANCE,
+            "settings.maintenanceHourlyRate",
+            "decimal",
+            "",
+            (ESTABLISHMENT_LEVEL,),
+            minimum=0,
+            maximum=1_000_000,
+        ),
         # Un ordre urgent ou bloquant se contrôle toujours, quel que soit ce choix (4.5).
         Setting(
             "maintenance.check_before_close",
@@ -123,6 +137,12 @@ MANIFEST = Manifest(
         ),
     ),
     subscriptions=(
+        # La pièce demandée est arrivée (14.4).
+        Subscription(
+            "purchasing.goods_received",
+            "maintenance.parts",
+            "apps.maintenance.services.parts:on_goods",
+        ),
         Subscription(
             "room.saved", "maintenance.locations", "apps.maintenance.services.locations:on_room"
         ),

@@ -348,7 +348,7 @@ réceptions, retours, factures et avoirs fournisseurs, mouvements de stock (vers
 `/plan-comptable`, `/journaux-comptables`, `/exercices`, `/cloture-annuelle`, `/etats-financiers`, `/rapprochement-bancaire`, `/rapprochement-bancaire/:id`, `/declarations-taxe`, `/declarations-taxe/:id`, `/resultat-hotel`, `/analytique`, `/exports-comptables`,
 `/immobilisations`, `/immobilisations/:id`, `/immobilisations/inventaire`, `/immobilisations/etiquettes`, `/budgets`, `/budgets/:id`, `/prevision-tresorerie`, `/consolidation`, `/consolidation/:id`.
 
-## Maintenance (`apps/maintenance`) — MT-L1 à MT-L4 livrés
+## Maintenance (`apps/maintenance`) — MT-L1 à MT-L5 livrés
 
 | Lot | Contenu | État |
 |---|---|---|
@@ -356,7 +356,7 @@ réceptions, retours, factures et avoirs fournisseurs, mouvements de stock (vers
 | MT-L2 | Téléphone du technicien (`/mes-ordres`) : temps, photos, travail sans réseau | Livré |
 | MT-L3 | Blocage des chambres, signalements de l'hébergement | Livré |
 | MT-L4 | Plans d'entretien, contrôles obligatoires, contrats, alertes d'échéance | Livré |
-| MT-L5 | Pièces, coûts, indicateurs | À faire |
+| MT-L5 | Pièces du stock, demandes aux Achats, prestataires, coûts, indicateurs | Livré |
 
 Dépendances facultatives : `pms` (chambres), `purchasing` (fournisseurs), `accounting` (immobilisations), `inventory`.
 Services : `lists` (familles, équipes, techniciens), `locations` (arbre, `follow_rooms`, `on_room`), `equipment` (fiche, déplacement,
@@ -364,19 +364,24 @@ Services : `lists` (familles, équipes, techniciens), `locations` (arbre, `follo
 `plan`, `start`, `pause`, `finish`, `check`, `close`, `cancel`, temps, points, photos), `gestures` (`receive` : geste du téléphone, une seule fois).
 `plans` (`create`, `update`, `archive`, `skip`, `run`, `load`), `inspections` (contrôles, `report`, `run`), `contracts`, `deadlines` (`upcoming`,
 `warn`) : décision 0083.
+`parts` (`take`, `set_used`, `ask`, `on_goods`), `costs` (`of`, `settled` à la clôture, `add_expense`, `remove_expense`), `slips` (bon du
+prestataire), `reports` (`of_period`) : décision 0084.
 Site : `features/maintenance/field/` garde les ordres et les gestes sur le téléphone, puis les envoie (décision 0081).
 Permissions : `maintenance_request.view/create`, `work_order.view/create/plan/execute/check/close/block_room`, `equipment.view/edit`,
-`maintenance_plan.manage`, `maintenance_contract.view/edit`, `maintenance_config.manage`. Numérotations : `maintenance_request`, `work_order`, `equipment`.
+`maintenance_plan.manage`, `maintenance_contract.view/edit`, `maintenance_report.view`, `maintenance_config.manage`. Numérotations : `maintenance_request`, `work_order`, `equipment`.
 Paramètres : `maintenance.urgent_minutes`, `maintenance.high_hours`, `maintenance.normal_days`, `maintenance.check_before_close`,
-`maintenance.self_check`, `maintenance.plan_lead_days` (14), `maintenance.alert_first_days`, `alert_second_days`, `alert_last_days` (60, 30, 7).
+`maintenance.self_check`, `maintenance.plan_lead_days` (14), `maintenance.alert_first_days`, `alert_second_days`, `alert_last_days` (60, 30, 7),
+`maintenance.hourly_rate` (établissement, vide par défaut).
 Événements : `maintenance.request_created`, `maintenance.request_resolved`, `maintenance.work_order_closed`, `maintenance.inspection_overdue`. Reçoit : `room.saved`
-et `room.issue_reported` (publiés par le PMS). Notifications : `maintenance.request_*`, `maintenance.order_*`, `maintenance.room_*`,
+et `room.issue_reported` (publiés par le PMS), `purchasing.goods_received`. Notifications : `maintenance.request_*`, `maintenance.order_*`, `maintenance.room_*`,
 `maintenance.deadline_*`.
 Tâches, toutes les 5 minutes : `warn_late_requests`, `follow_room_blocks`. Toutes les heures : `prepare_work`, `warn_deadlines`.
 Service appelé dans le PMS : `rooms.hold`, `rooms.free`, `rooms.situation`, `rooms.free_days` ; `housekeeping.unfollowed`, `follow`, `settled` (décision 0082).
+Dans le Stock : `movements.issue`, `movements.give_back`. Dans les Achats : `requests.create`, `submit`, `departments`, `statuses`, `served` ;
+`charges.listing`, `charges.locked` (coût net d'une facture).
 Écrans : `/tableau-technique`, `/mes-ordres`, `/mes-ordres/:id`, `/signaler-une-panne`, `/demandes-intervention`, `/demandes-intervention/:id`, `/ordres-de-travail`,
 `/ordres-de-travail/:id`, `/planning-technique`, `/equipements`, `/equipements/:id`, `/equipements/etiquettes`, `/equipements/scan`,
-`/plans-entretien`, `/plans-entretien/:id`, `/controles`, `/reglages-maintenance`.
+`/plans-entretien`, `/plans-entretien/:id`, `/controles`, `/couts-maintenance`, `/reglages-maintenance`.
 
 ## Modules métier déclarés (pas encore développés)
 

@@ -181,6 +181,8 @@ class Equipment(TenantModel):
         StoredFile, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
     purchased_on = models.DateField(null=True, blank=True)
+    # Dans la devise de l'établissement : à comparer à ce que coûte l'entretien (5.4).
+    purchase_value = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
     in_service_on = models.DateField(null=True, blank=True)
     warranty_from = models.DateField(null=True, blank=True)
     warranty_until = models.DateField(null=True, blank=True)
@@ -212,6 +214,10 @@ class Equipment(TenantModel):
             models.CheckConstraint(
                 condition=models.Q(meter_value=None) | models.Q(meter_value__gte=0),
                 name="maintenance_equipment_meter",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(purchase_value=None) | models.Q(purchase_value__gte=0),
+                name="maintenance_equipment_value",
             ),
         ]
 
@@ -575,6 +581,9 @@ class WorkOrder(TenantModel):
     wait_reason = models.CharField(max_length=20, choices=Wait, blank=True)
     wait_note = models.CharField(max_length=300, blank=True)
     resume_on = models.DateField(null=True, blank=True)
+    # Temps sans travail entre le début et la fin : attentes, et contrôle avant un renvoi (5.4).
+    waiting_since = models.DateTimeField(null=True, blank=True)
+    waited_seconds = models.PositiveIntegerField(default=0)
     cause = models.TextField(blank=True)
     solution = models.TextField(blank=True)
     # Dernier renvoi en cours par le contrôleur.
@@ -603,6 +612,18 @@ class WorkOrder(TenantModel):
     # Passages arrivés pendant que cet ordre était encore ouvert (5.2).
     missed = models.PositiveSmallIntegerField(default=0)
     expected_minutes = models.PositiveIntegerField(null=True, blank=True)
+    # Coûts arrêtés à la clôture, taux horaire compris (RG-MPR-04). Un montant vide n'a pas de prix
+    # connu : `cost_missing` dit lesquels manquent au total.
+    cost_currency = models.CharField(max_length=3, blank=True)
+    worked_minutes = models.PositiveIntegerField(null=True, blank=True)
+    hourly_rate = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    labour_cost = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    parts_cost = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    provider_cost = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    total_cost = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    cost_missing = models.JSONField(default=list, blank=True)
+    # « À étudier comme immobilisation » : une mention pour le comptable, sans écriture (5.3).
+    to_capitalise = models.BooleanField(default=False)
     created_by = person(null=True)
     version = models.PositiveIntegerField(default=1)
 
@@ -718,6 +739,104 @@ class WorkTime(TenantModel):
 
     def __str__(self):
         return f"{self.started_at:%d/%m/%Y %H:%M}"
+
+
+class OrderPart(TenantModel):
+    """Pièce d'un ordre, sortie du stock ou saisie à la main (RG-ODT-06)."""
+
+    order = models.ForeignKey(WorkOrder, on_delete=models.PROTECT, related_name="parts")
+    operation_id = models.UUIDField()  # Donné par l'appareil : renvoyée, elle ne sort qu'une fois.
+    # Article et dépôt du module Stock ; vides pour une pièce hors stock.
+    item_ref = models.UUIDField(null=True, blank=True)
+    warehouse_ref = models.UUIDField(null=True, blank=True)
+    warehouse_name = models.CharField(max_length=100, blank=True)
+    label = models.CharField(max_length=150)
+    unit = models.CharField(max_length=10, blank=True)
+    quantity = models.DecimalField(max_digits=18, decimal_places=6)
+    # Non utilisée, revenue au dépôt.
+    returned = models.DecimalField(max_digits=18, decimal_places=6, default=0)
+    # Coût de sortie ; vide : inconnu.
+    unit_cost = models.DecimalField(max_digits=18, decimal_places=6, null=True, blank=True)
+    added_by = person(null=True)
+
+    class Meta:
+        constraints = [
+            org_id("orderpart"),
+            models.UniqueConstraint(
+                fields=["organisation", "operation_id"], name="maintenance_part_once"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0, returned__gte=0)
+                & models.Q(returned__lte=models.F("quantity"))
+                & (models.Q(unit_cost=None) | models.Q(unit_cost__gte=0)),
+                name="maintenance_part_figures",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(item_ref=None, warehouse_ref=None)
+                | models.Q(item_ref__isnull=False, warehouse_ref__isnull=False),
+                name="maintenance_part_source",
+            ),
+        ]
+
+    def __str__(self):
+        return self.label
+
+    @property
+    def used(self):
+        return self.quantity - self.returned
+
+
+class OrderExpense(TenantModel):
+    """Ce que coûte le prestataire : un montant saisi, ou une part de facture des Achats."""
+
+    order = models.ForeignKey(WorkOrder, on_delete=models.PROTECT, related_name="expenses")
+    label = models.CharField(max_length=200)
+    amount = models.DecimalField(max_digits=18, decimal_places=4)
+    invoice_ref = models.UUIDField(null=True, blank=True)
+    added_by = person(null=True)
+
+    class Meta:
+        constraints = [
+            org_id("orderexpense"),
+            models.UniqueConstraint(
+                fields=["organisation", "order", "invoice_ref"],
+                condition=models.Q(invoice_ref__isnull=False),
+                name="maintenance_expense_invoice",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(amount__gte=0), name="maintenance_expense_amount"
+            ),
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class OrderPurchase(TenantModel):
+    """Demande d'achat née d'un ordre : la pièce manque. Son état se lit dans les Achats."""
+
+    order = models.ForeignKey(WorkOrder, on_delete=models.PROTECT, related_name="purchases")
+    operation_id = models.UUIDField()
+    request_ref = models.UUIDField()
+    number = models.CharField(max_length=40)
+    label = models.CharField(max_length=200)
+    asked_by = person(null=True)
+    # Dernière livraison qui l'a servie, même en partie.
+    arrived_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("orderpurchase"),
+            models.UniqueConstraint(
+                fields=["organisation", "operation_id"], name="maintenance_purchase_once"
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "request_ref"], name="maintenance_purchase_ref")
+        ]
+
+    def __str__(self):
+        return self.number
 
 
 class Gesture(TenantModel):
@@ -911,6 +1030,31 @@ class RoomBlock(TenantModel):
 
     def __str__(self):
         return f"{self.order_id} : {self.status}"
+
+
+class BlockedPeriod(TenantModel):
+    """Période où l'hébergement a vraiment gardé la chambre hors service : ses nuits perdues."""
+
+    block = models.ForeignKey(RoomBlock, on_delete=models.PROTECT, related_name="periods")
+    start_date = models.DateField()
+    # Exclue ; vide : encore bloquée.
+    end_date = models.DateField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "block"],
+                condition=models.Q(end_date=None),
+                name="maintenance_period_one_open",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(end_date=None) | models.Q(end_date__gte=models.F("start_date")),
+                name="maintenance_period_dates",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.start_date} -> {self.end_date}"
 
 
 class InspectionReport(TenantModel):

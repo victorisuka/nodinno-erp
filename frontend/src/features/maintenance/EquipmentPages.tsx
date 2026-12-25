@@ -6,6 +6,7 @@ import { QrCode } from '@/features/account/QrCode'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { imageUrl } from '@/features/socle/billing'
+import { NUMBER, decimal } from '@/features/inventory/model'
 import { showDates } from '@/lib/dates'
 import { CRITICALITIES, EQUIPMENT_STATUSES, EQUIPMENT_TONES, moment, type Equipment, type EquipmentOptions, type EquipmentPage as EquipmentList, type History, type Place } from './model'
 import { Places } from './Places'
@@ -125,7 +126,7 @@ function EquipmentForm({ row, pending, error, onSubmit, onCancel }: { row?: Equi
       ...Object.fromEntries(TEXTS.map((k) => [k, v[k] ?? ''])),
       ...Object.fromEntries(DATES.map((k) => [k, v[k] || null])),
       name: v.name, family_id: v.family_id, criticality: v.criticality, meter_unit: v.meter_unit,
-      supplier_id: supplier || null, supplier_name: v.supplier_name ?? '', asset_id: v.asset_id || null,
+      purchase_value: v.purchase_value ? decimal(v.purchase_value) : null, supplier_id: supplier || null, supplier_name: v.supplier_name ?? '', asset_id: v.asset_id || null,
       ...(row ? { version: row.version } : { code: v.code, location_id: parent ? null : place, parent_id: parent || null }),
     })}>
       <Field name="name" label={t('maintenance.name')} defaultValue={row?.name} maxLength={120} required />
@@ -143,6 +144,7 @@ function EquipmentForm({ row, pending, error, onSubmit, onCancel }: { row?: Equi
       </Select>
       {TEXTS.slice(0, 3).map((k) => <Field key={k} name={k} label={t(`maintenance.fields.${k}`)} defaultValue={row?.[k]} maxLength={k === 'serial_number' ? 100 : 60} />)}
       {DATES.map((k) => <Field key={k} name={k} type="date" label={t(`maintenance.fields.${k}`)} defaultValue={row?.[k] ?? ''} />)}
+      <Field name="purchase_value" inputMode="decimal" pattern={NUMBER} label={t('maintenance.fields.purchase_value')} defaultValue={row?.purchase_value ?? ''} />
       <Field name="warranty_scope" label={t('maintenance.fields.warranty_scope')} defaultValue={row?.warranty_scope} maxLength={300} />
       <Field name="warranty_contact" label={t('maintenance.fields.warranty_contact')} defaultValue={row?.warranty_contact} maxLength={200} />
       {(suppliers.length > 0 || row?.supplier_id) && (
@@ -194,6 +196,7 @@ function Card({ row }: { row: Equipment }) {
     [t('maintenance.fields.brand'), [row.brand, row.model].filter(Boolean).join(' ')],
     [t('maintenance.fields.serial_number'), row.serial_number],
     [t('maintenance.fields.purchased_on'), row.purchased_on && showDates(row.purchased_on)],
+    [t('maintenance.fields.purchase_value'), row.purchase_value && Number(row.purchase_value).toLocaleString('fr-FR', { minimumFractionDigits: 2 })],
     [t('maintenance.fields.in_service_on'), row.in_service_on && showDates(row.in_service_on)],
     [t('maintenance.supplier'), row.supplier_name],
     [t('maintenance.asset'), row.asset_code],

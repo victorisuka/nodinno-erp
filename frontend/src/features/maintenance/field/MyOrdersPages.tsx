@@ -6,6 +6,7 @@ import { useOrganisation } from '@/features/admin/api'
 import { AdminPage } from '@/features/admin/shared'
 import { showDates } from '@/lib/dates'
 import { ORDER_TONES, duration, moment, type Order } from '../model'
+import { OrderParts } from '../OrderParts'
 import { Finish, Pause } from '../OrderPage'
 import { PlaceBadges, RoomWarning } from '../RoomBlock'
 import { Picture, PriorityBadge } from '../shared'
@@ -133,6 +134,8 @@ function Sheet({ order, own, other }: { order: Order; own: Gesture[]; other?: Or
           </ul>
         </section>
       )}
+      {/* Une pièce sort du stock tout de suite : il faut le réseau, et que le début du travail soit parti. */}
+      {own.length === 0 ? <OrderParts order={order} works={!refused} /> : free && <p className="text-sm text-neutral-600">{t('maintenance.parts.needsNetwork')}</p>}
       <section className="space-y-3">
         <CardTitle>{t('maintenance.photos')}</CardTitle>
         <Photos order={order} own={own} />
