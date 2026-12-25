@@ -431,6 +431,7 @@ _DIRECTOR = [
     "work_order.close",
     "work_order.block_room",
     "equipment.edit",
+    "maintenance_contract.edit",
     "customer.create",
     "customer.edit",
     "customer.sensitive",
@@ -539,7 +540,9 @@ _ACCOUNTANT = [
 # 50 : maintenance. Le Technicien termine ses ordres sans les clôturer, le Responsable technique
 # (nouveau) planifie, contrôle et clôture, les autres employés signalent une panne.
 # 51 : blocage d'une chambre par un ordre de travail (Directeur, Responsable technique).
-TEMPLATE_VERSION = 51
+# 52 : plans d'entretien (Responsable technique), contrats et contrôles obligatoires (Directeur,
+# Responsable technique).
+TEMPLATE_VERSION = 52
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -758,6 +761,8 @@ TEMPLATES = {
             "work_order.close",
             "work_order.block_room",
             "equipment.edit",
+            "maintenance_plan.manage",
+            "maintenance_contract.edit",
             "maintenance_config.manage",
             "room_issue.resolve",
             "purchase_request.create",

@@ -18,6 +18,11 @@ def today(establishment_id):
     return sequences.operating_date(Establishment.objects.get(pk=establishment_id))
 
 
+def local_day(establishment_id, at):
+    """Journée de l'établissement à cet instant."""
+    return sequences.operating_date(Establishment.objects.get(pk=establishment_id), at)
+
+
 def save(row, duplicate: str) -> None:
     """Un nom ou un code déjà pris donne un refus lisible, pas une erreur de base."""
     try:

@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import views, work_views
+from . import plan_views, views, work_views
 
 urlpatterns = [
     path("board", work_views.BoardView.as_view(), name="maintenance-board"),
@@ -63,6 +63,59 @@ urlpatterns = [
         "equipment/<uuid:pk>/manual",
         views.EquipmentManualView.as_view(),
         name="maintenance-equipment-manual",
+    ),
+    # Préventif.
+    path("plans", plan_views.PlanListView.as_view(), name="maintenance-plan-list"),
+    path("plans/options", plan_views.PlanOptionsView.as_view(), name="maintenance-plan-options"),
+    path("plans/load", plan_views.PlanLoadView.as_view(), name="maintenance-plan-load"),
+    path("plans/run", plan_views.PlanRunView.as_view(), name="maintenance-plan-run"),
+    path("plans/<uuid:pk>", plan_views.PlanView.as_view(), name="maintenance-plan"),
+    path(
+        "plans/<uuid:pk>/archive",
+        plan_views.PlanArchiveView.as_view(),
+        name="maintenance-plan-archive",
+    ),
+    path("plans/<uuid:pk>/skip", plan_views.PlanSkipView.as_view(), name="maintenance-plan-skip"),
+    # Contrats et contrôles obligatoires.
+    path("contracts", plan_views.ContractListView.as_view(), name="maintenance-contract-list"),
+    path(
+        "contracts/options",
+        plan_views.ContractOptionsView.as_view(),
+        name="maintenance-contract-options",
+    ),
+    path("contracts/<uuid:pk>", plan_views.ContractView.as_view(), name="maintenance-contract"),
+    path(
+        "contracts/<uuid:pk>/archive",
+        plan_views.ContractArchiveView.as_view(),
+        name="maintenance-contract-archive",
+    ),
+    path(
+        "contracts/<uuid:pk>/file",
+        plan_views.ContractFileView.as_view(),
+        name="maintenance-contract-file",
+    ),
+    path(
+        "inspections", plan_views.InspectionListView.as_view(), name="maintenance-inspection-list"
+    ),
+    path(
+        "inspections/<uuid:pk>",
+        plan_views.InspectionView.as_view(),
+        name="maintenance-inspection",
+    ),
+    path(
+        "inspections/<uuid:pk>/archive",
+        plan_views.InspectionArchiveView.as_view(),
+        name="maintenance-inspection-archive",
+    ),
+    path(
+        "inspections/<uuid:pk>/reports",
+        plan_views.InspectionReportsView.as_view(),
+        name="maintenance-inspection-reports",
+    ),
+    path(
+        "inspection-reports/<uuid:pk>",
+        plan_views.InspectionReportView.as_view(),
+        name="maintenance-inspection-report",
     ),
     # Demandes.
     path("requests", work_views.RequestListView.as_view(), name="maintenance-request-list"),

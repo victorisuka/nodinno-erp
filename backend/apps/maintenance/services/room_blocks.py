@@ -12,7 +12,7 @@ from apps.core.context import current
 from apps.core.errors_identity import Refused
 from apps.core.services import audit, modules, notifications
 
-from ..models import RoomBlock, WorkOrder
+from ..models import Location, RoomBlock, WorkOrder
 from . import common
 
 PMS = "pms"
@@ -63,7 +63,7 @@ def ask(order_id, *, start_date=None, end_date=None) -> WorkOrder:
             raise Refused("Cet ordre est clos : créez un nouvel ordre lié.", code="ORDRE_FERME")
         place = order.location
         state = modules.situation().state(order.establishment_id, PMS)
-        if place.source_module != PMS or state == modules.State.INACTIVE:
+        if not _is_room(place) or state == modules.State.INACTIVE:
             raise Refused(
                 "Ce lieu n'est pas une chambre de l'hébergement : cochez « lieu indisponible ».",
                 code="PAS_UNE_CHAMBRE",
@@ -235,9 +235,14 @@ def _tell(row, kind) -> None:
     common.tell(told, f"maintenance.{kind}", **_facts(row))
 
 
+def _is_room(place) -> bool:
+    """Les bâtiments et les étages viennent aussi de l'hébergement, sans être des chambres."""
+    return place.source_module == PMS and place.kind == Location.Kind.ROOM
+
+
 def situation(establishment_id, locations) -> dict:
     """{lieu: ce qu'il faut savoir avant d'entrer}, pour les chambres de l'hébergement actif."""
-    refs = {row.pk: row.source_ref for row in locations if row.source_module == PMS}
+    refs = {row.pk: row.source_ref for row in locations if _is_room(row)}
     if not refs or not common.active(establishment_id, PMS):
         return {}
     from apps.pms.services import rooms

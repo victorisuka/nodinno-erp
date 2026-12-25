@@ -5,7 +5,7 @@ import { Badge, Button, CardTitle, ErrorMessage, Field, Form, LinkButton, Loadin
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { showDates } from '@/lib/dates'
-import { LIVE, ORDER_TONES, REQUEST_TONES, WAITS, addDays, dayOf, duration, moment, monday, type Order, type Planning } from './model'
+import { LIVE, ORDER_TONES, REQUEST_TONES, WAITS, addDays, dayOf, duration, moment, monday, photoMissing, type Order, type Planning } from './model'
 import { OrderForm } from './OrdersPages'
 import { PlaceBadges, RoomSection } from './RoomBlock'
 import { Area, FileButton, Picture, PriorityBadge } from './shared'
@@ -51,6 +51,16 @@ function Sheet({ order }: { order: Order }) {
         </p>
         <p><strong>{order.location}</strong>{order.equipment && <> · {canHere('equipment.view') ? <Link className="underline" to={`/equipements/${order.equipment.id}`}>{order.equipment.name}</Link> : order.equipment.name} ({order.equipment.code})</>}</p>
         <p>{order.assignee || t('maintenance.noAssignee')}{order.planned_on && ` · ${t('maintenance.plannedOn', { date: showDates(order.planned_on) })}`}</p>
+        {(order.plan || order.inspection) && (
+          <p className="text-sm">
+            {t(order.plan ? 'maintenance.fromPlan' : 'maintenance.fromCheck')}{' '}
+            {canHere(order.plan ? 'maintenance_plan.manage' : 'maintenance_contract.view') ? <Link className="underline" to={order.plan ? `/plans-entretien/${order.plan.id}` : '/controles'}>{(order.plan ?? order.inspection)!.name}</Link> : (order.plan ?? order.inspection)!.name}
+            {order.due_on && ` · ${t('maintenance.plans.dueOn', { date: showDates(order.due_on) })}`}
+            {order.expected_minutes ? ` · ${t('maintenance.plans.expectedShort', { time: duration(order.expected_minutes) })}` : ''}
+          </p>
+        )}
+        {order.missed > 0 && live && <p role="note" className="rounded border border-red-200 bg-red-50 p-3">{t('maintenance.plans.missedLong', { count: order.missed })}</p>}
+        {order.needs_report && (live || done) && <p role="note" className="rounded border border-amber-300 bg-amber-50 p-3">{t('maintenance.needsReport')} {canHere('maintenance_contract.edit') && <Link className="underline" to="/controles">{t('maintenance.contracts.deposit')}</Link>}</p>}
         {order.description && order.description !== order.title && <p className="whitespace-pre-line">{order.description}</p>}
         {order.warranty_until && live && <p role="note" className="rounded border border-amber-300 bg-amber-50 p-3">{t('maintenance.warrantyWarning', { date: showDates(order.warranty_until) })} {order.warranty_contact}</p>}
         {order.warranty_reason && <p className="text-sm">{t('maintenance.warrantyReasonIs', { reason: order.warranty_reason })}</p>}
@@ -63,7 +73,7 @@ function Sheet({ order }: { order: Order }) {
           {works && running && <Button className="min-h-11" variant={canStart ? 'secondary' : 'primary'} onClick={() => toggle('finish')}>{t('maintenance.finish')}</Button>}
           {works && running && <Button className="min-h-11" onClick={() => toggle('pause')}>{t('maintenance.pause')}</Button>}
           {done && canHere('work_order.check') && !order.checked_at && <Button variant={order.must_check ? 'primary' : 'secondary'} disabled={act.isPending} onClick={() => act.mutate({ action: '/check', body: { ...version, accepted: true } })}>{t('maintenance.accept')}</Button>}
-          {done && canHere('work_order.close') && (order.checked_at || !order.must_check) && <Button variant="primary" disabled={act.isPending} onClick={() => act.mutate({ action: '/close', body: version })}>{t('maintenance.close')}</Button>}
+          {done && canHere('work_order.close') && (order.checked_at || !order.must_check) && !order.needs_report && <Button variant="primary" disabled={act.isPending} onClick={() => act.mutate({ action: '/close', body: version })}>{t('maintenance.close')}</Button>}
           {done && canHere('work_order.check') && <Button onClick={() => toggle('return')}>{t('maintenance.sendBack')}</Button>}
           {manager && live && <Button variant={!canStart && !order.assignee_kind ? 'primary' : 'secondary'} onClick={() => toggle('plan')}>{t('maintenance.plan')}</Button>}
           {works && (running || done || order.status === 'en_attente') && <Button onClick={() => toggle('time')}>{t('maintenance.addTime')}</Button>}
@@ -93,6 +103,7 @@ function Sheet({ order }: { order: Order }) {
                   <input type="checkbox" className="size-5" checked={task.state === 'faite'} disabled={!works || !live || !order.started_at || act.isPending} onChange={(e) => act.mutate({ action: `/tasks/${task.id}`, method: 'PUT', body: { state: e.target.checked ? 'faite' : 'a_faire' } })} />
                   <span className={task.state === 'sans_objet' ? 'text-neutral-500 line-through' : undefined}>{task.label}</span>
                 </label>
+                {task.needs_photo && <Badge tone="info">{t('maintenance.photoNeeded')}</Badge>}
                 {task.state === 'sans_objet' && <Badge>{t('maintenance.skipped')}</Badge>}
                 {works && live && order.started_at && task.state !== 'faite' && <Button aria-label={t(task.state === 'sans_objet' ? 'maintenance.unskipNamed' : 'maintenance.skipNamed', { name: task.label })} disabled={act.isPending} onClick={() => act.mutate({ action: `/tasks/${task.id}`, method: 'PUT', body: { state: task.state === 'sans_objet' ? 'a_faire' : 'sans_objet' } })}>{t(task.state === 'sans_objet' ? 'maintenance.unskip' : 'maintenance.skip')}</Button>}
               </li>
@@ -223,12 +234,14 @@ export function Pause({ pending, onSubmit }: Submit<{ reason: (typeof WAITS)[num
   )
 }
 
-export function Finish({ order, pending, onSubmit }: Submit<{ cause: string; solution: string }> & { order: Order }) {
+export function Finish({ order, pending, photoKept, onSubmit }: Submit<{ cause: string; solution: string }> & { order: Order; /** Photo encore sur le téléphone. */ photoKept?: boolean }) {
   const { t } = useTranslation()
   const left = order.tasks.filter((x) => x.state === 'a_faire').length
+  const missing = photoMissing(order, photoKept)
   return (
-    <Form pending={pending || left > 0} error={null} submit={t('maintenance.confirmFinish')} onSubmit={(v) => onSubmit({ cause: v.cause, solution: v.solution })}>
+    <Form pending={pending || left > 0 || missing} error={null} submit={t('maintenance.confirmFinish')} onSubmit={(v) => onSubmit({ cause: v.cause, solution: v.solution })}>
       {left > 0 && <p role="alert">{t('maintenance.tasksLeft', { count: left })}</p>}
+      {missing && <p role="alert">{t('maintenance.photoFirst')}</p>}
       <Area name="cause" label={t('maintenance.causeAsk')} defaultValue={order.cause} maxLength={2000} />
       <Area name="solution" label={t(order.is_blocking ? 'maintenance.solutionNeeded' : 'maintenance.solutionAsk')} defaultValue={order.solution} maxLength={2000} required={order.is_blocking} />
     </Form>

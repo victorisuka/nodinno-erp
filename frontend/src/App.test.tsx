@@ -3630,3 +3630,103 @@ test('l’étiquette scannée mène au signalement sans droit sur les équipemen
   expect(((await screen.findByLabelText('Lieu')) as HTMLInputElement).value).toBe('Étage 1 / 101')
   expect((screen.getByLabelText('Équipement (facultatif)') as HTMLSelectElement).value).toBe('q1')
 })
+
+const filters = {
+  id: 'p1', name: 'Nettoyer les filtres', scope: 'famille', subject: 'Climatisation · Étage 2', interval: 3, unit: 'mois', meter_step: '250.00', assignee: 'Froid SA', next_due_on: '2026-04-10', followed: 2, late: 1,
+  status: 'actif', version: 4, equipment_id: null, family_id: 'f1', location_id: 'l1', starts_on: '2026-01-10', anchor: 'prevue', lead_days: null, avoided_months: [7], priority: 'normale', expected_minutes: 45,
+  parts: '', safety: '', assignee_kind: 'prestataire', user_id: null, team_id: null, contract_id: 'c1', provider_id: null, provider_name: '', tasks: [{ label: 'Laver', needs_photo: true }],
+  targets: [
+    { id: 'x1', name: 'Clim 201 (EQ-1)', location: 'Étage 2 / 201', next_due_on: '2026-04-10', meter_used: '120', meter_unit: 'heures', order: { id: 'o1', number: 'OT-1', status: 'planifie', missed: 2 } },
+    { id: 'x2', name: 'Clim 202 (EQ-2)', location: 'Étage 2 / 202', next_due_on: '2026-04-10', meter_used: null, meter_unit: '', order: null },
+  ],
+  skips: [],
+}
+const foreseen: Reply = [200, {
+  locations: [{ id: 'l1', path: 'Étage 2' }], families: [{ id: 'f1', name: 'Climatisation' }], equipment: [{ id: 'q1', name: 'Clim 201', code: 'EQ-1', location_id: 'l1', family_id: 'f1' }],
+  technicians: [{ id: 'u1', name: 'Jean' }], teams: [], suppliers: [], contracts: [{ id: 'c1', name: 'Froid', supplier_name: 'Froid SA' }], currency: 'USD',
+}]
+
+test('plan d’entretien : passages, retard, et saut avec un motif', async () => {
+  pointOfSale('/plans-entretien/p1', ['maintenance_plan.manage', 'work_order.view'], {
+    'GET /api/v1/maintenance/plans/p1 @e1': [200, filters],
+    'POST /api/v1/maintenance/plans/p1/skip @e1': [200, filters],
+  })
+  expect(await screen.findByText('tous les 3 mois ou toutes les 250 unités du compteur')).toBeTruthy()
+  expect(screen.getByText('2 passages manqués')).toBeTruthy()
+  expect(screen.getByText(/Compteur : 120 sur 250/)).toBeTruthy()
+  expect(screen.getByText(/Aucun relevé de compteur/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Sauter un passage' }))
+  fireEvent.change(screen.getByLabelText('Passage à sauter'), { target: { value: 'x2' } })
+  fill('Motif', 'Hôtel complet')
+  fireEvent.click(screen.getAllByRole('button', { name: 'Sauter un passage' })[1])
+  await waitFor(() => expect(sentTo('/skip').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/skip')[0][1]?.body))).toEqual({ version: 4, reason: 'Hôtel complet', target_ids: ['x2'] })
+})
+
+test('nouveau plan : le rythme, les consignes et le prestataire du contrat', async () => {
+  pointOfSale('/plans-entretien/nouveau', ['maintenance_plan.manage'], {
+    'GET /api/v1/maintenance/plans/options @e1': foreseen,
+    'POST /api/v1/maintenance/plans @e1': [201, filters],
+    'GET /api/v1/maintenance/plans/p1 @e1': [200, filters],
+  })
+  fireEvent.change(await screen.findByLabelText('Travail à faire'), { target: { value: 'Laver les filtres' } })
+  fireEvent.change(screen.getByLabelText('Équipement'), { target: { value: 'Clim 201 (EQ-1)' } })
+  fill('Premier passage', '2026-04-10')
+  fireEvent.click(screen.getByLabelText('juillet'))
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter une consigne' }))
+  fill('Consigne 1', 'Laver')
+  fireEvent.change(screen.getByLabelText('Exécutant'), { target: { value: 'contrat:c1' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Créer' }))
+  await waitFor(() => expect(sentTo('/maintenance/plans').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/maintenance/plans')[0][1]?.body))).toMatchObject({
+    name: 'Laver les filtres', scope: 'equipement', equipment_id: 'q1', interval: 3, unit: 'mois', starts_on: '2026-04-10', meter_step: null, lead_days: null,
+    avoided_months: [7], assignee_kind: 'prestataire', contract_id: 'c1', provider_id: null, tasks: [{ label: 'Laver', needs_photo: false }],
+  })
+})
+
+test('contrôle obligatoire dépassé : le rapport se dépose avec ses réponses', async () => {
+  const gas = {
+    id: 'i1', name: 'Installation de gaz', equipment: '', equipment_out: false, location: 'Cuisine', body_id: null, body_name: 'Bureau Sûr', interval_months: 12, next_due_on: '2026-03-01', days_left: -9,
+    note: '', order: null, reports: [], status: 'actif', archive_reason: '', version: 2,
+  }
+  pointOfSale('/controles', ['maintenance_contract.view', 'maintenance_contract.edit'], {
+    'GET /api/v1/maintenance/inspections @e1': [200, [gas]],
+    'POST /api/v1/maintenance/inspections/i1/reports @e1': [201, gas],
+  })
+  expect(await screen.findByText('Dépassé de 9 jours')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Déposer le rapport : Installation de gaz' }))
+  const send = screen.getByRole('button', { name: 'Déposer le rapport' })
+  expect(send.hasAttribute('disabled')).toBe(true)
+  fireEvent.change(screen.getByLabelText('Rapport (PDF ou photo)'), { target: { files: [new File(['%PDF-'], 'gaz.pdf', { type: 'application/pdf' })] } })
+  fill('Contrôle fait le', '2026-03-08')
+  fireEvent.submit(send.closest('form')!)
+  await waitFor(() => expect(sentTo('/reports').length).toBe(1))
+  const body = sentTo('/reports')[0][1]?.body as FormData
+  expect([body.get('version'), body.get('done_on'), body.get('outcome'), body.get('body_name'), body.has('next_due_on')]).toEqual(['2', '2026-03-08', 'conforme', 'Bureau Sûr', false])
+})
+
+test('tableau technique : un contrôle dépassé reste en tête', async () => {
+  pointOfSale('/tableau-technique', ['work_order.view'], {
+    'GET /api/v1/maintenance/board @e1': [200, {
+      overdue_inspections: [{ kind: 'controle', id: 'i1', name: 'Gaz', due_on: '2026-03-01', days: -9 }], deadlines: [],
+      new_requests: 0, late_requests: 0, late_orders: 0, blocked_places: 0, to_check: 0, broken_equipment: 0, requests: [], orders: [], checks: [], rooms: [], working: [],
+    }],
+  })
+  const alert = await screen.findByRole('alert')
+  expect(alert.textContent).toContain('Un contrôle obligatoire est dépassé')
+  // Sans le droit de voir les contrôles, pas de lien.
+  expect(within(alert).queryByRole('link')).toBeNull()
+})
+
+test('ordre d’un contrôle obligatoire : pas de clôture sans rapport ; une consigne attend sa photo', async () => {
+  const check = { ...job, kind: 'controle', status: 'termine', must_check: false, inspection: { id: 'i1', name: 'Gaz' }, plan: null, due_on: '2026-03-10', needs_report: true, missed: 0, expected_minutes: null }
+  const rights = ['work_order.view', 'work_order.close', 'work_order.plan', 'work_order.execute', 'maintenance_contract.edit', 'maintenance_contract.view']
+  pointOfSale('/ordres-de-travail/o1', rights, { 'GET /api/v1/maintenance/work-orders/o1 @e1': [200, check] })
+  expect(await screen.findByText(/ne se clôture pas sans le rapport/)).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Clôturer' })).toBeNull()
+  cleanup()
+  const running = { ...check, status: 'en_cours', working: true, tasks: [{ id: 't1', label: 'Filtre propre', state: 'faite', needs_photo: true }] }
+  pointOfSale('/ordres-de-travail/o1', rights, { 'GET /api/v1/maintenance/work-orders/o1 @e1': [200, running] })
+  fireEvent.click(await screen.findByRole('button', { name: 'Terminer' }))
+  expect(screen.getByRole('alert').textContent).toContain('demande une photo')
+})

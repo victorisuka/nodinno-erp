@@ -797,6 +797,27 @@ def situation(establishment_id, room_ids) -> dict[str, dict]:
     }
 
 
+def free_days(room_id, start, end) -> list[datetime.date]:
+    """Jours sans client prévu ni mise hors service, bornes comprises : pour un travail prévu."""
+    from . import availability
+
+    stays = list(
+        availability.room_claims()
+        .filter(room_id=room_id, claim__lte=end, departure__gt=start)
+        .values_list("claim", "departure")
+    )
+    closed = RoomBlock.objects.filter(room_id=room_id, start_date__lte=end).values_list(
+        "start_date", "end_date"
+    )
+    taken = [*stays, *closed]
+    days = (start + datetime.timedelta(days=i) for i in range((end - start).days + 1))
+    return [
+        day
+        for day in days
+        if not any(since <= day and (until is None or day < until) for since, until in taken)
+    ]
+
+
 def set_cleanliness(room, state, *, reason="") -> Room:
     """Change la propreté d'une chambre, tracée et publiée (10.1, RG-HSK-03)."""
     if state not in Room.Cleanliness.values:

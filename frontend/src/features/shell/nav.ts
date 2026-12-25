@@ -61,6 +61,8 @@ const LOOK: Record<string, [IconName, string?]> = {
   '/ordres-de-travail': ['wrench', 'upkeep'],
   '/planning-technique': ['calendar', 'upkeep'],
   '/equipements': ['box', 'upkeep'],
+  '/plans-entretien': ['calendar', 'upkeep'],
+  '/controles': ['check', 'upkeep'],
   '/reglages-maintenance': ['settings', 'setup'],
   '/circuits-approbation': ['checklist', 'setup'],
   '/reglages-achats': ['settings', 'setup'],

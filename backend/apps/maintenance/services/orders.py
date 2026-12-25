@@ -12,6 +12,7 @@ from apps.core.services import audit, domain_events, files, notifications, param
 
 from ..models import (
     Equipment,
+    ListStatus,
     Location,
     Photo,
     Priority,
@@ -49,6 +50,8 @@ def late(rows, today):
     return rows.filter(
         Q(status__in=(Status.TO_PLAN, Status.PLANNED), planned_on__lt=today)
         | Q(status=Status.WAITING, resume_on__lt=today)
+        # Un passage suivant du plan est arrivé avant la fin de celui-ci (5.2).
+        | Q(status__in=WorkOrder.LIVE, missed__gt=0)
     )
 
 
@@ -148,6 +151,19 @@ def create(
     return order
 
 
+def originate(order, changes) -> None:
+    """Rattache l'ordre au passage d'un plan ou d'un contrôle, avec son exécutant et sa date."""
+    if changes.get("assignee_kind"):
+        changes["status"] = Status.PLANNED
+    common.apply(order, changes, action="work_order.plan")
+    common.tell(
+        workers(order) - {current().user_id},
+        "maintenance.order_assigned",
+        **_facts(order),
+        day=order.planned_on.isoformat(),
+    )
+
+
 def _open(order_id, expected_version=None, *, within=WorkOrder.LIVE) -> WorkOrder:
     order = common.locked(WorkOrder, order_id, expected_version)
     if order.status in within:
@@ -166,7 +182,10 @@ def update(order_id, *, expected_version, title, tasks=None, **values) -> WorkOr
             "title": title[:150],
             "description": common.text(values.get("description")),
             "safety": common.text(values.get("safety")),
-            "kind": values.get("kind", order.kind),
+            # Créé par un plan ou pour un contrôle obligatoire, il garde sa sorte.
+            "kind": order.kind
+            if order.plan_id or order.inspection_id
+            else values.get("kind", order.kind),
             "priority": values.get("priority", order.priority),
             "is_blocking": values.get("is_blocking", order.is_blocking),
         }
@@ -188,6 +207,7 @@ def update(order_id, *, expected_version, title, tasks=None, **values) -> WorkOr
                     state=old.state if old else Task.TO_DO,
                     done_at=old.done_at if old else None,
                     done_by_id=old.done_by_id if old else None,
+                    needs_photo=old.needs_photo if old else False,
                 )
     return order
 
@@ -446,6 +466,13 @@ def finish(order_id, *, cause="", solution="", at=None, manager=False) -> WorkOr
                 "Il reste des consignes à cocher ou à marquer sans objet.",
                 code="CONSIGNES_RESTANTES",
             )
+        if order.tasks.filter(state=Task.DONE, needs_photo=True).exists() and not (
+            order.photos.exists()
+        ):
+            raise Refused(
+                "Une consigne demande une photo : ajoutez-la avant de terminer.",
+                code="PHOTO_OBLIGATOIRE",
+            )
         solution = common.text(solution)
         _reported(order, solution)
         _stop(order, at)
@@ -594,13 +621,25 @@ def check(order_id, *, expected_version, accepted, reason="") -> WorkOrder:
     return order
 
 
+def needs_report(order) -> bool:
+    """Contrôle obligatoire dont le rapport manque encore."""
+    return order.inspection_id is not None and not order.reports.exists()
+
+
 def close(order_id, *, expected_version) -> WorkOrder:
     """Dernier geste : l'ordre se fige, ses demandes sont résolues."""
+    from . import plans
+
     with transaction.atomic():
         order = _open(order_id, expected_version, within=(Status.DONE,))
         _reported(order, order.solution)
         if must_be_checked(order) and order.checked_at is None:
             raise Refused("Cet ordre se contrôle avant de se clôturer.", code="CONTROLE_REQUIS")
+        if needs_report(order):  # RG-MPR-03
+            raise Refused(
+                "Déposez d'abord le rapport de ce contrôle obligatoire.",
+                code="RAPPORT_OBLIGATOIRE",
+            )
         common.apply(
             order,
             {
@@ -614,6 +653,7 @@ def close(order_id, *, expected_version) -> WorkOrder:
         room_blocks.drop(order)
         if order.equipment is not None and order.kind == WorkOrder.Kind.CORRECTIVE:
             equipment.repaired(order.equipment)
+        plans.done(order)
         domain_events.publish(
             "maintenance.work_order_closed",
             {
@@ -635,6 +675,12 @@ def cancel(order_id, *, expected_version, reason) -> WorkOrder:
         order = _open(
             order_id, expected_version, within=(Status.TO_PLAN, Status.PLANNED, Status.WAITING)
         )
+        if needs_report(order) and order.inspection.status == ListStatus.ACTIVE:
+            raise Refused(
+                "Un contrôle obligatoire ne se saute pas. S'il ne s'applique plus, arrêtez-le"
+                " d'abord dans les contrôles.",
+                code="CONTROLE_OBLIGATOIRE",
+            )
         told = workers(order) - {current().user_id}
         requests.release(order)
         room_blocks.drop(order)

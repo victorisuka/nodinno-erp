@@ -131,6 +131,14 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.maintenance.tasks.follow_room_blocks",
         "schedule": 300.0,
     },
+    "maintenance-prepare-work": {
+        "task": "apps.maintenance.tasks.prepare_work",
+        "schedule": 3600.0,
+    },
+    "maintenance-warn-deadlines": {
+        "task": "apps.maintenance.tasks.warn_deadlines",
+        "schedule": 3600.0,
+    },
     "accounting-open-months": {
         "task": "apps.accounting.tasks.open_months",
         "schedule": 3600.0,
@@ -372,7 +380,12 @@ SPECTACULAR_SETTINGS = {
         "EquipmentMeterEnum": "apps.maintenance.models.Equipment.Meter",
         "WorkOrderKindEnum": "apps.maintenance.models.WorkOrder.Kind",
         "WorkOrderStatusEnum": "apps.maintenance.models.WorkOrder.Status",
-        "WorkOrderAssigneeEnum": "apps.maintenance.models.WorkOrder.Assignee",
+        "WorkOrderAssigneeEnum": "apps.maintenance.models.Worker",
+        "PlanScopeEnum": "apps.maintenance.models.Plan.Scope",
+        "PlanUnitEnum": "apps.maintenance.models.Plan.Unit",
+        "PlanAnchorEnum": "apps.maintenance.models.Plan.Anchor",
+        "InspectionOutcomeEnum": "apps.maintenance.models.InspectionReport.Outcome",
+        "DeadlineKindEnum": "apps.maintenance.models.DeadlineWarning.Kind",
         "WorkOrderWaitEnum": "apps.maintenance.models.WorkOrder.Wait",
         "WorkGestureKindEnum": [
             ("commencer", "Start"),

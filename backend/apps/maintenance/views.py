@@ -2,7 +2,7 @@
 
 from django.http import HttpResponse
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_field
 from rest_framework import serializers
 from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
@@ -13,7 +13,7 @@ from apps.core.services import files, uploads
 from apps.core.tenant import ESTABLISHMENT_HEADER, HEADER, TenantAPIView
 
 from .models import Equipment, Family, ListStatus, Location, Team
-from .services import common, equipment, lists, locations
+from .services import common, contracts, equipment, lists, locations
 
 headers = extend_schema(
     parameters=[
@@ -467,6 +467,17 @@ class ContainedSerializer(serializers.Serializer):
     name = serializers.CharField()
 
 
+class EquipmentContractSerializer(serializers.Serializer):
+    """Qui appeler, et sous quel délai ; le montant reste avec le contrat."""
+
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    supplier_name = serializers.CharField()
+    contact = serializers.CharField()
+    response_hours = serializers.IntegerField(allow_null=True)
+    ends_on = serializers.DateField(allow_null=True)
+
+
 class EquipmentSerializer(EquipmentRowSerializer):
     parent = ContainedSerializer(allow_null=True)
     parts = ContainedSerializer(many=True)
@@ -487,6 +498,11 @@ class EquipmentSerializer(EquipmentRowSerializer):
     asset_id = serializers.UUIDField(source="asset_ref", allow_null=True)
     asset_code = serializers.CharField()
     note = serializers.CharField()
+    contracts = serializers.SerializerMethodField(help_text="Contrats en cours qui le couvrent")
+
+    @extend_schema_field(EquipmentContractSerializer(many=True))
+    def get_contracts(self, row):
+        return EquipmentContractSerializer(contracts.covering(row), many=True).data
 
     def get_has_photo(self, row) -> bool:
         return row.photo_id is not None

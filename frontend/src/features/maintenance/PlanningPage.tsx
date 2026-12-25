@@ -6,7 +6,7 @@ import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/
 import { AdminPage } from '@/features/admin/shared'
 import { showDates } from '@/lib/dates'
 import { cn } from '@/lib/utils'
-import { LIVE, addDays, dayOf, monday, type Order, type OrderRow, type Planning } from './model'
+import { LIVE, addDays, dayOf, duration, monday, type Order, type OrderRow, type Planning } from './model'
 import { OrderLine } from './shared'
 
 type Row = { key: string; name: string; target: Record<string, unknown> }
@@ -77,7 +77,7 @@ export function PlanningPage() {
                 <tbody>
                   {rows.map((row) => (
                     <tr key={row.key} className="border-t border-neutral-200 align-top">
-                      <th scope="row" className="p-2 text-left font-semibold">{row.name}</th>
+                      <th scope="row" className="p-2 text-left font-semibold">{row.name}<Expected orders={data.planned.filter((o) => rowOf(o) === row.key)} /></th>
                       {days.map((day) => {
                         const cell = `${row.key}|${day}`
                         return (
@@ -112,6 +112,13 @@ export function PlanningPage() {
       )}
     </AdminPage>
   )
+}
+
+/** Charge de la semaine : durées prévues par les plans d'entretien. */
+function Expected({ orders }: { orders: OrderRow[] }) {
+  const { t } = useTranslation()
+  const minutes = orders.reduce((sum, o) => sum + (o.expected_minutes ?? 0), 0)
+  return minutes > 0 ? <span className="block text-sm font-normal text-neutral-600">{t('maintenance.plans.expectedShort', { time: duration(minutes) })}</span> : null
 }
 
 function weekday(day: string) {

@@ -22,6 +22,16 @@ export type Family = Schemas['MaintenanceFamily']
 export type Teams = Schemas['MaintenanceTeams']
 export type Team = Schemas['MaintenanceTeam']
 
+export type PlanRow = Schemas['PlanRow']
+export type Plan = Schemas['MaintenancePlan']
+export type PlanOptions = Schemas['PlanOptions']
+export type PlanLoad = Schemas['PlanLoad']
+export type ForeseenOrder = Schemas['ForeseenOrder']
+export type Contract = Schemas['MaintenanceContract']
+export type ContractOptions = Schemas['ContractOptions']
+export type Inspection = Schemas['Inspection']
+export type Deadline = Schemas['Deadline']
+
 export type Priority = RequestRow['priority']
 export type OrderStatus = OrderRow['status']
 export const PRIORITIES: Priority[] = ['urgente', 'haute', 'normale', 'basse']
@@ -69,4 +79,9 @@ export function monday(day: string) {
   const [y, m, d] = day.split('-').map(Number)
   return addDays(day, -((new Date(y, m - 1, d).getDay() + 6) % 7))
 }
+export const monthName = (month: number) => new Date(2026, month - 1, 1).toLocaleDateString('fr-FR', { month: 'long' })
+/** Une échéance passée ou à moins de sept jours se voit de loin. */
+export const deadlineTone = (days: number): Tone => (days < 0 ? 'critical' : days <= 30 ? 'warning' : 'info')
+/** Une consigne faite demandait une photo, et l'ordre n'en a aucune. */
+export const photoMissing = (order: Pick<Order, 'tasks' | 'photos'>, kept = false) => !kept && order.photos.length === 0 && order.tasks.some((x) => x.needs_photo && x.state === 'faite')
 export const duration = (minutes: number) => (minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${two(minutes % 60)}`)

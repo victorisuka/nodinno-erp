@@ -7,7 +7,7 @@ import pytest
 from apps.core.models import AuditLog, Notification
 from apps.core.services import domain_events, modules
 from apps.maintenance.models import Location, Request, RoomBlock
-from apps.maintenance.services import issues, orders, requests, room_blocks
+from apps.maintenance.services import issues, locations, orders, requests, room_blocks
 from apps.pms.models import Room, RoomIssue, Stay
 from apps.pms.models import RoomBlock as OutOfService
 from apps.pms.services import housekeeping, reservations, rooms, stays
@@ -89,6 +89,19 @@ def test_only_a_room_of_the_pms_is_blocked(site, h):
     refused("DEJA_LEVE", room_blocks.withdraw, order.pk)
     ended = closed(site, room_order(site, h, site.tech))
     refused("ORDRE_FERME", room_blocks.ask, ended.pk)
+
+
+def test_order_on_a_whole_building(api, site, h):  # noqa: F811
+    """Un bâtiment et un étage viennent de l'hébergement, mais ne sont pas des chambres."""
+    room = place(h)
+    Room.objects.filter(pk=h["rooms"][0].pk).update(building="A", floor="1")
+    locations.follow_rooms(room.establishment_id)
+    floor = place(h).parent
+    for item in (floor, floor.parent):
+        order = order_for(site, site.tech, location_id=item.pk)
+        refused("PAS_UNE_CHAMBRE", room_blocks.ask, order.pk)
+    found = api(site.head)("get", "order-list")
+    assert found.status_code == 200 and len(found.json()["results"]) == 2
 
 
 def test_conflict_waits_for_reception_then_goes_through(site, h):

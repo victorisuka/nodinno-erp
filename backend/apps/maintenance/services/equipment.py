@@ -289,6 +289,9 @@ def remove(equipment_id) -> None:
             or row.requests.exists()
             or row.readings.exists()
             or row.parts.exists()
+            or row.plans.exists()
+            or row.inspections.exists()
+            or row.contracts.exists()
         ):
             raise Refused(
                 f"« {row.name} » a un historique : passez-le à « sorti ».",
@@ -353,6 +356,9 @@ def read_meter(equipment_id, *, value, replaced=False, read_at=None, note="") ->
         row.meter_value = value
         row.save(update_fields=["meter_value", "updated_at"])
         if replaced:
+            from . import plans
+
+            plans.meter_replaced(row, last.value if last else Decimal(0), Decimal(value))
             audit.record("equipment.meter_replaced", row, after={"value": str(value)})
         common.changed()
     return reading

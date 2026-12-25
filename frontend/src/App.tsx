@@ -75,11 +75,13 @@ import { SyncPage } from '@/features/pos/offline/SyncPage'
 import { BoardPage as TechnicalBoardPage } from '@/features/maintenance/BoardPage'
 import { MaintenanceConfigPage } from '@/features/maintenance/ConfigPage'
 import { EquipmentCardPage, EquipmentLabelsPage, EquipmentPage, NewEquipmentPage, ScannedEquipmentPage } from '@/features/maintenance/EquipmentPages'
+import { ContractsPage as MaintenanceContractsPage } from '@/features/maintenance/ContractsPage'
 import { MyOrderPage, MyOrdersPage } from '@/features/maintenance/field/MyOrdersPages'
 import { WorkLink } from '@/features/maintenance/field/WorkLink'
 import { OrderPage as WorkOrderPage } from '@/features/maintenance/OrderPage'
 import { NewOrderPage as NewWorkOrderPage, OrdersPage as WorkOrdersPage } from '@/features/maintenance/OrdersPages'
 import { PlanningPage as TechnicalPlanningPage } from '@/features/maintenance/PlanningPage'
+import { NewPlanPage as NewUpkeepPlanPage, PlanPage as UpkeepPlanPage, PlansPage as UpkeepPlansPage } from '@/features/maintenance/PlansPages'
 import { ReportPage as ReportProblemPage } from '@/features/maintenance/ReportPage'
 import { RequestPage as InterventionPage, RequestsPage as InterventionsPage } from '@/features/maintenance/RequestsPages'
 import { AccountsPage } from '@/features/accounting/AccountsPage'
@@ -288,6 +290,10 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/equipements/etiquettes', EquipmentLabelsPage],
   ['/equipements/scan', ScannedEquipmentPage],
   ['/equipements/:id', EquipmentCardPage],
+  ['/plans-entretien', UpkeepPlansPage],
+  ['/plans-entretien/nouveau', NewUpkeepPlanPage],
+  ['/plans-entretien/:id', UpkeepPlanPage],
+  ['/controles', MaintenanceContractsPage],
   ['/mes-ordres', MyOrdersPage],
   ['/mes-ordres/:id', MyOrderPage],
   ['/reglages-maintenance', MaintenanceConfigPage],

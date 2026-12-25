@@ -428,7 +428,7 @@ prix et quantité restante jamais négatifs.
 | `maintenance_equipment` | Équipement : code unique, lieu ou équipement qui le contient, importance, garantie, état, compteur | → location, → family, → equipment, → core_storedfile |
 | `maintenance_equipmentmove` | Déplacement d'un équipement | → equipment, → location |
 | `maintenance_meterreading` | Relevé de compteur ; figé (déclencheur) | → equipment |
-| `maintenance_workorder` | Ordre de travail : nature, priorité, exécutant, date, état, contrôle ; figé une fois clos (déclencheur) | → location, → equipment, → team, → core_user, → workorder |
+| `maintenance_workorder` | Ordre de travail : nature, priorité, exécutant, date, état, contrôle ; plan ou contrôle d'origine, un seul par passage (`due_key`) ; figé une fois clos (déclencheur) | → location, → equipment, → team, → core_user, → workorder |
 | `maintenance_workordertask` | Point à vérifier ; figé avec l'ordre (déclencheur) | → workorder |
 | `maintenance_worktime` | Temps d'une personne, un seul ouvert à la fois ; `offline` : heure du téléphone ; figé avec l'ordre (déclencheur) | → workorder, → core_user |
 | `maintenance_gesture` | Geste reçu du téléphone d'un technicien : identifiant unique par personne, heure du geste et heure de réception | → workorder, → core_user |
@@ -436,6 +436,13 @@ prix et quantité restante jamais négatifs.
 | `maintenance_request` | Demande d'intervention : lieu, type, priorité, délai, état | → location, → equipment, → family, → workorder, → core_user |
 | `maintenance_requestfollower` | Personne qui a signalé le même problème | → request, → core_user |
 | `maintenance_photo` | Photo d'une demande ou d'un ordre (avant, après) ; figée avec l'ordre (déclencheur) | → request, → workorder, → core_storedfile |
+| `maintenance_plan`, `maintenance_plantask` | Plan d'entretien : portée, rythme (calendrier, compteur), exécutant ; ses consignes | → equipment, → family, → location, → team, → contract, → core_user |
+| `maintenance_plantarget` | Équipement ou lieu suivi par un plan : prochain passage, compteur de départ, nombre de passages | → plan, → equipment, → location |
+| `maintenance_planskip` | Passage sauté, avec son motif | → plantarget, → core_user |
+| `maintenance_contract`, `maintenance_contractequipment` | Contrat d'entretien : prestataire, dates, montant, délai, document ; équipements couverts | → core_storedfile, → equipment |
+| `maintenance_inspection` | Contrôle obligatoire saisi par l'établissement : fréquence, organisme, échéance | → equipment, → location |
+| `maintenance_inspectionreport` | Rapport de contrôle ; figé (déclencheur) | → inspection, → workorder, → core_storedfile |
+| `maintenance_deadlinewarning` | Alerte déjà envoyée, unique par objet, échéance et palier | — |
 
 ## Migrations
 

@@ -63,6 +63,8 @@ MANIFEST = Manifest(
         # Retire une chambre de la vente, par l'hébergement (4.6).
         *declare(MAINTENANCE, ESTABLISHMENT, "work_order", "block_room", ("block_room",)),
         *declare(MAINTENANCE, ESTABLISHMENT, "equipment", "view edit"),
+        *declare(MAINTENANCE, ESTABLISHMENT, "maintenance_plan", "manage"),
+        *declare(MAINTENANCE, ESTABLISHMENT, "maintenance_contract", "view edit"),
         *declare(MAINTENANCE, ESTABLISHMENT, "maintenance_config", "manage"),
     ),
     menus=(
@@ -73,6 +75,8 @@ MANIFEST = Manifest(
         Menu("menu.maintenance.orders", "/ordres-de-travail", "work_order.view", 33),
         Menu("menu.maintenance.planning", "/planning-technique", "work_order.plan", 34),
         Menu("menu.maintenance.equipment", "/equipements", "equipment.view", 35),
+        Menu("menu.maintenance.plans", "/plans-entretien", "maintenance_plan.manage", 36),
+        Menu("menu.maintenance.contracts", "/controles", "maintenance_contract.view", 37),
         Menu("menu.maintenance.config", "/reglages-maintenance", "maintenance_config.manage", 60),
     ),
     settings=(
@@ -80,6 +84,12 @@ MANIFEST = Manifest(
         _delay("maintenance.urgent_minutes", "settings.maintenanceUrgentMinutes", 30, 1440),
         _delay("maintenance.high_hours", "settings.maintenanceHighHours", 4, 168),
         _delay("maintenance.normal_days", "settings.maintenanceNormalDays", 2, 60),
+        # Avance de création des ordres du préventif et des contrôles (5.1).
+        _delay("maintenance.plan_lead_days", "settings.maintenancePlanLeadDays", 14, 90),
+        # Alertes avant la fin d'un contrat, d'une garantie, ou avant un contrôle (3.3).
+        _delay("maintenance.alert_first_days", "settings.maintenanceAlertFirst", 60, 365),
+        _delay("maintenance.alert_second_days", "settings.maintenanceAlertSecond", 30, 365),
+        _delay("maintenance.alert_last_days", "settings.maintenanceAlertLast", 7, 365),
         # Un ordre urgent ou bloquant se contrôle toujours, quel que soit ce choix (4.5).
         Setting(
             "maintenance.check_before_close",

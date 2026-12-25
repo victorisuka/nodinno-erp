@@ -1,4 +1,4 @@
-"""Tâches planifiées de la maintenance : demandes en retard, blocages de chambre en attente."""
+"""Tâches planifiées de la maintenance : retards, blocages de chambre, préventif et échéances."""
 
 from celery import shared_task
 
@@ -30,3 +30,19 @@ def follow_room_blocks() -> int:
     from .services import issues, room_blocks
 
     return _everywhere(lambda: issues.catch_up() + room_blocks.follow())
+
+
+@shared_task
+def prepare_work() -> int:
+    """Chaque heure : les ordres à venir se créent dès le changement de jour de chaque lieu."""
+    from .services import inspections, plans
+
+    return _everywhere(lambda: plans.run() + inspections.run())
+
+
+@shared_task
+def warn_deadlines() -> int:
+    """Chaque heure : contrats, contrôles et garanties, une alerte par palier."""
+    from .services import deadlines
+
+    return _everywhere(deadlines.warn_all)

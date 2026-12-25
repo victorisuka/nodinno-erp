@@ -24,6 +24,14 @@ class Priority(models.TextChoices):
     LOW = "basse"
 
 
+class Worker(models.TextChoices):
+    """À qui un travail se confie."""
+
+    PERSON = "technicien"
+    TEAM = "equipe"
+    PROVIDER = "prestataire"
+
+
 def org_id(name):
     """Unicité (organisation, id) : elle porte les clés étrangères composées (A7)."""
     return models.UniqueConstraint(fields=["organisation", "id"], name=f"maintenance_{name}_org_id")
@@ -245,6 +253,266 @@ class MeterReading(TenantModel):
         return str(self.value)
 
 
+class Contract(TenantModel):
+    """Contrat d'entretien avec un prestataire (EF-MNT-07)."""
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    name = models.CharField(max_length=120)
+    reference = models.CharField(max_length=60, blank=True)
+    # Fiche des Achats, ou seulement un nom quand ce module est inactif.
+    supplier_ref = models.UUIDField(null=True, blank=True)
+    supplier_name = models.CharField(max_length=150)
+    contact = models.CharField(max_length=200, blank=True)
+    starts_on = models.DateField()
+    # Vide : durée indéterminée, sans échéance à surveiller.
+    ends_on = models.DateField(null=True, blank=True)
+    tacit_renewal = models.BooleanField(default=False)
+    visits_per_year = models.PositiveSmallIntegerField(null=True, blank=True)
+    response_hours = models.PositiveSmallIntegerField(null=True, blank=True)
+    amount = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    currency = models.CharField(max_length=3, blank=True)
+    note = models.CharField(max_length=500, blank=True)
+    file = models.ForeignKey(
+        StoredFile, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("contract"),
+            models.CheckConstraint(
+                condition=models.Q(ends_on=None) | models.Q(ends_on__gte=models.F("starts_on")),
+                name="maintenance_contract_dates",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(amount=None, currency="")
+                | (models.Q(amount__gte=0) & ~models.Q(currency="")),
+                name="maintenance_contract_amount",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class ContractEquipment(TenantModel):
+    """Équipement couvert par un contrat."""
+
+    contract = models.ForeignKey(Contract, on_delete=models.CASCADE, related_name="covered")
+    equipment = models.ForeignKey(Equipment, on_delete=models.PROTECT, related_name="contracts")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "contract", "equipment"], name="maintenance_contract_covers"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.contract_id} {self.equipment_id}"
+
+
+class Inspection(TenantModel):
+    """Contrôle obligatoire : vérification périodique d'un équipement ou d'un lieu (3.3).
+
+    La liste, les fréquences et les organismes sont ceux que l'établissement saisit.
+    """
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    name = models.CharField(max_length=120)
+    equipment = models.ForeignKey(
+        Equipment, null=True, blank=True, on_delete=models.PROTECT, related_name="inspections"
+    )
+    location = models.ForeignKey(
+        Location, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Organisme qui vérifie ; peut n'être pas encore choisi.
+    body_ref = models.UUIDField(null=True, blank=True)
+    body_name = models.CharField(max_length=150, blank=True)
+    interval_months = models.PositiveSmallIntegerField()
+    next_due_on = models.DateField()
+    note = models.CharField(max_length=500, blank=True)
+    status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
+    archive_reason = models.CharField(max_length=300, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("inspection"),
+            models.CheckConstraint(
+                condition=models.Q(equipment__isnull=False, location=None)
+                | models.Q(equipment=None, location__isnull=False),
+                name="maintenance_inspection_object",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(interval_months__gte=1), name="maintenance_inspection_interval"
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class Plan(TenantModel):
+    """Plan d'entretien : ce qu'il faut faire, où, et à quel rythme (EF-MNT-04)."""
+
+    class Scope(models.TextChoices):
+        EQUIPMENT = "equipement"
+        # Tous les équipements de la famille, partout ou dans un lieu et ce qu'il contient.
+        FAMILY = "famille"
+        LOCATION = "lieu"
+
+    class Unit(models.TextChoices):
+        DAY = "jour"
+        WEEK = "semaine"
+        MONTH = "mois"
+
+    class Anchor(models.TextChoices):
+        PLANNED = "prevue"
+        DONE = "realisation"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    name = models.CharField(max_length=120)
+    scope = models.CharField(max_length=20, choices=Scope)
+    equipment = models.ForeignKey(
+        Equipment, null=True, blank=True, on_delete=models.PROTECT, related_name="plans"
+    )
+    family = models.ForeignKey(
+        Family, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    location = models.ForeignKey(
+        Location, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Au calendrier, au compteur ou les deux : le premier atteint gagne.
+    interval = models.PositiveSmallIntegerField(null=True, blank=True)
+    unit = models.CharField(max_length=10, choices=Unit, blank=True)
+    starts_on = models.DateField(null=True, blank=True)
+    meter_step = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
+    anchor = models.CharField(max_length=20, choices=Anchor, default=Anchor.PLANNED)
+    # Vide : l'avance réglée pour l'établissement.
+    lead_days = models.PositiveSmallIntegerField(null=True, blank=True)
+    # Mois à éviter, de 1 à 12.
+    avoided_months = models.JSONField(default=list, blank=True)
+    priority = models.CharField(max_length=10, choices=Priority, default=Priority.NORMAL)
+    expected_minutes = models.PositiveIntegerField(null=True, blank=True)
+    parts = models.CharField(max_length=500, blank=True)
+    safety = models.TextField(blank=True)
+    assignee_kind = models.CharField(max_length=20, choices=Worker, blank=True)
+    assignee = person(null=True, blank=True)
+    team = models.ForeignKey(
+        Team, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Le prestataire est celui du contrat, ou celui nommé ici.
+    contract = models.ForeignKey(
+        Contract, null=True, blank=True, on_delete=models.PROTECT, related_name="plans"
+    )
+    provider_ref = models.UUIDField(null=True, blank=True)
+    provider_name = models.CharField(max_length=150, blank=True)
+    status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("plan"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "name"], name="maintenance_plan_name"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    scope="equipement", equipment__isnull=False, family=None, location=None
+                )
+                | models.Q(scope="famille", equipment=None, family__isnull=False)
+                | models.Q(scope="lieu", equipment=None, family=None, location__isnull=False),
+                name="maintenance_plan_scope",
+            ),
+            models.CheckConstraint(
+                condition=(models.Q(interval__gte=1, starts_on__isnull=False) & ~models.Q(unit=""))
+                | models.Q(interval=None, unit="", starts_on=None, meter_step__isnull=False),
+                name="maintenance_plan_trigger",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(meter_step=None) | models.Q(meter_step__gt=0),
+                name="maintenance_plan_meter",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class PlanTask(TenantModel):
+    """Consigne de la gamme, copiée sur chaque ordre."""
+
+    plan = models.ForeignKey(Plan, on_delete=models.CASCADE, related_name="tasks")
+    position = models.PositiveSmallIntegerField()
+    label = models.CharField(max_length=200)
+    needs_photo = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "plan", "position"], name="maintenance_plan_task_position"
+            )
+        ]
+
+    def __str__(self):
+        return self.label
+
+
+class PlanTarget(TenantModel):
+    """Un équipement ou un lieu suivi par un plan, avec son prochain passage."""
+
+    plan = models.ForeignKey(Plan, on_delete=models.CASCADE, related_name="targets")
+    equipment = models.ForeignKey(
+        Equipment, null=True, blank=True, on_delete=models.CASCADE, related_name="+"
+    )
+    location = models.ForeignKey(
+        Location, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Faux : équipement sorti, déplacé ou d'une autre famille ; ses passages s'arrêtent.
+    active = models.BooleanField(default=True)
+    # Date d'où se comptent les passages : premier passage, ou dernière réalisation.
+    counted_from = models.DateField(null=True, blank=True)
+    next_due_on = models.DateField(null=True, blank=True)
+    last_due_on = models.DateField(null=True, blank=True)
+    # Compteur au dernier passage ; négatif possible après un remplacement de compteur.
+    meter_base = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
+    # Passages déjà créés, sautés ou manqués : le numéro du suivant fait la clé de son ordre.
+    passages = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            org_id("plantarget"),
+            models.UniqueConstraint(
+                fields=["organisation", "plan", "equipment"],
+                condition=models.Q(equipment__isnull=False),
+                name="maintenance_target_equipment",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "plan", "location"],
+                condition=models.Q(location__isnull=False),
+                name="maintenance_target_location",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.plan_id} {self.next_due_on}"
+
+
+class PlanSkip(TenantModel):
+    """Passage sauté par un responsable, avec son motif (5.2)."""
+
+    target = models.ForeignKey(PlanTarget, on_delete=models.CASCADE, related_name="skips")
+    # Vide : passage dû au compteur.
+    due_on = models.DateField(null=True, blank=True)
+    reason = models.CharField(max_length=300)
+    skipped_by = person(null=True)
+
+    def __str__(self):
+        return self.reason
+
+
 class WorkOrder(TenantModel):
     """Travail confié à un technicien, une équipe ou un prestataire (EF-MNT-03)."""
 
@@ -254,10 +522,7 @@ class WorkOrder(TenantModel):
         IMPROVEMENT = "amelioration"
         INSPECTION = "controle"
 
-    class Assignee(models.TextChoices):
-        PERSON = "technicien"
-        TEAM = "equipe"
-        PROVIDER = "prestataire"
+    Assignee = Worker
 
     class Status(models.TextChoices):
         TO_PLAN = "a_planifier"
@@ -293,7 +558,7 @@ class WorkOrder(TenantModel):
     # « Lieu indisponible » ; une chambre ne sort de la vente que par l'hébergement (RoomBlock).
     is_blocking = models.BooleanField(default=False)
     safety = models.TextField(blank=True)
-    assignee_kind = models.CharField(max_length=20, choices=Assignee, blank=True)
+    assignee_kind = models.CharField(max_length=20, choices=Worker, blank=True)
     assignee = person(null=True, blank=True)
     team = models.ForeignKey(
         Team, null=True, blank=True, on_delete=models.PROTECT, related_name="orders"
@@ -323,12 +588,43 @@ class WorkOrder(TenantModel):
     previous = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.PROTECT, related_name="following"
     )
+    # Ordre créé d'avance par un plan ou pour un contrôle obligatoire, une fois par passage.
+    plan = models.ForeignKey(
+        Plan, null=True, blank=True, on_delete=models.PROTECT, related_name="orders"
+    )
+    target = models.ForeignKey(
+        PlanTarget, null=True, blank=True, on_delete=models.PROTECT, related_name="orders"
+    )
+    inspection = models.ForeignKey(
+        Inspection, null=True, blank=True, on_delete=models.PROTECT, related_name="orders"
+    )
+    due_key = models.CharField(max_length=60, blank=True)
+    due_on = models.DateField(null=True, blank=True)
+    # Passages arrivés pendant que cet ordre était encore ouvert (5.2).
+    missed = models.PositiveSmallIntegerField(default=0)
+    expected_minutes = models.PositiveIntegerField(null=True, blank=True)
     created_by = person(null=True)
     version = models.PositiveIntegerField(default=1)
 
     class Meta:
         constraints = [
             org_id("workorder"),
+            # RG-MPR-01 : un passage prévu ne crée qu'un ordre.
+            models.UniqueConstraint(
+                fields=["organisation", "plan", "due_key"],
+                condition=models.Q(plan__isnull=False),
+                name="maintenance_order_plan_once",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "inspection", "due_key"],
+                condition=models.Q(inspection__isnull=False),
+                name="maintenance_order_check_once",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(plan=None, target=None)
+                | models.Q(plan__isnull=False, target__isnull=False, inspection=None),
+                name="maintenance_order_origin",
+            ),
             models.UniqueConstraint(
                 fields=["organisation", "establishment", "number"], name="maintenance_order_number"
             ),
@@ -379,6 +675,7 @@ class WorkOrderTask(TenantModel):
     position = models.PositiveSmallIntegerField()
     label = models.CharField(max_length=200)
     state = models.CharField(max_length=20, choices=State, default=State.TO_DO)
+    needs_photo = models.BooleanField(default=False)
     done_at = models.DateTimeField(null=True, blank=True)
     done_by = person(null=True, blank=True)
 
@@ -614,3 +911,64 @@ class RoomBlock(TenantModel):
 
     def __str__(self):
         return f"{self.order_id} : {self.status}"
+
+
+class InspectionReport(TenantModel):
+    """Rapport d'un contrôle obligatoire : lui seul fait avancer l'échéance."""
+
+    class Outcome(models.TextChoices):
+        PASSED = "conforme"
+        RESERVATIONS = "avec_reserves"
+        FAILED = "non_conforme"
+
+    inspection = models.ForeignKey(Inspection, on_delete=models.PROTECT, related_name="reports")
+    order = models.ForeignKey(
+        WorkOrder, null=True, blank=True, on_delete=models.PROTECT, related_name="reports"
+    )
+    # Échéance à laquelle il répond.
+    due_on = models.DateField()
+    done_on = models.DateField()
+    next_due_on = models.DateField()
+    body_name = models.CharField(max_length=150)
+    outcome = models.CharField(max_length=20, choices=Outcome)
+    remarks = models.TextField(blank=True)
+    file = models.ForeignKey(StoredFile, on_delete=models.PROTECT, related_name="+")
+    added_by = person(null=True)
+
+    class Meta:
+        constraints = [
+            org_id("inspectionreport"),
+            models.CheckConstraint(
+                condition=models.Q(next_due_on__gt=models.F("done_on")),
+                name="maintenance_report_dates",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.inspection_id} {self.done_on}"
+
+
+class DeadlineWarning(TenantModel):
+    """Alerte déjà envoyée pour une échéance : contrat, contrôle ou garantie."""
+
+    class Kind(models.TextChoices):
+        CONTRACT = "contrat"
+        INSPECTION = "controle"
+        WARRANTY = "garantie"
+
+    kind = models.CharField(max_length=20, choices=Kind)
+    object_id = models.UUIDField()
+    due_on = models.DateField()
+    # Jours d'avance de l'alerte ; -1 : échéance dépassée.
+    days = models.SmallIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organisation", "kind", "object_id", "due_on", "days"],
+                name="maintenance_warning_once",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.kind} {self.due_on}"

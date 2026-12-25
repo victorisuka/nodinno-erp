@@ -136,6 +136,36 @@ def _stock(kind):
     return build
 
 
+def _foreseen(kind, here, place):
+    """Plan d'entretien, contrat ou contrôle obligatoire, avec son rapport."""
+    from apps.maintenance.services import contracts, inspections, plans
+
+    if kind == "plan":
+        rhythm = {"interval": 3, "unit": "mois", "starts_on": date(2030, 1, 1)}
+        return plans.create(here, name="Purge", scope="lieu", location_id=place.pk, **rhythm)
+    if kind == "contract":
+        return contracts.create(
+            here, name="Entretien", supplier_name="Froid SA", starts_on=date(2026, 1, 1)
+        )
+    row = inspections.create(
+        here,
+        name="Extincteurs",
+        location_id=place.pk,
+        interval_months=12,
+        next_due_on=date(2030, 1, 1),
+    )
+    if kind == "inspection":
+        return row
+    return inspections.report(
+        row.pk,
+        b"%PDF-1.4",
+        expected_version=1,
+        done_on=date(2026, 1, 1),
+        outcome="conforme",
+        body_name="Bureau",
+    )
+
+
 def _upkeep(kind):
     """Argument d'une route de la maintenance : lieu, équipement, demande, ordre…"""
 
@@ -170,6 +200,8 @@ def _upkeep(kind):
                 picture = io.BytesIO()
                 Image.new("RGB", (4, 4)).save(picture, "JPEG")
                 return [requests.add_photo(row.pk, picture.getvalue()).pk]
+            if kind in ("plan", "contract", "inspection", "report"):
+                return [_foreseen(kind, here, place).pk]
             order = orders.create(here, title="Purger", location_id=place.pk, tasks=["Couper"])
             if kind == "task":
                 return [order.pk, order.tasks.get().pk]
@@ -1264,6 +1296,46 @@ CLIENT_ROUTES = {
     "maintenance-equipment-readings": (_upkeep("equipment"), {"post": {"value": "1"}}),
     "maintenance-equipment-photo": (_upkeep("equipment"), {"get": None, "post": {}}),
     "maintenance-equipment-manual": (_upkeep("equipment"), {"get": None, "post": {}}),
+    "maintenance-plan-list": (None, {"get": None, "post": None}),
+    "maintenance-plan-options": (None, {"get": None}),
+    "maintenance-plan-load": (None, {"get": None}),
+    "maintenance-plan-run": (None, {"post": {}}),
+    "maintenance-plan": (
+        _upkeep("plan"),
+        {"get": None, "put": {"version": 1, "name": "x", "scope": "lieu"}},
+    ),
+    "maintenance-plan-archive": (_upkeep("plan"), {"post": {"version": 1, "archived": True}}),
+    "maintenance-plan-skip": (_upkeep("plan"), {"post": {"version": 1, "reason": "x"}}),
+    "maintenance-contract-list": (None, {"get": None, "post": None}),
+    "maintenance-contract-options": (None, {"get": None}),
+    "maintenance-contract": (
+        _upkeep("contract"),
+        {"get": None, "put": {"version": 1, "name": "x", "starts_on": "2026-01-01"}},
+    ),
+    "maintenance-contract-archive": (
+        _upkeep("contract"),
+        {"post": {"version": 1, "archived": True}},
+    ),
+    "maintenance-contract-file": (_upkeep("contract"), {"get": None, "post": {}}),
+    "maintenance-inspection-list": (None, {"get": None, "post": None}),
+    "maintenance-inspection": (
+        _upkeep("inspection"),
+        {
+            "get": None,
+            "put": {
+                "version": 1,
+                "name": "x",
+                "interval_months": 12,
+                "next_due_on": "2030-01-01",
+            },
+        },
+    ),
+    "maintenance-inspection-archive": (
+        _upkeep("inspection"),
+        {"post": {"version": 1, "archived": True, "reason": "x"}},
+    ),
+    "maintenance-inspection-reports": (_upkeep("inspection"), {"post": {}}),
+    "maintenance-inspection-report": (_upkeep("report"), {"get": None}),
     "maintenance-request-list": (None, {"get": None, "post": None}),
     "maintenance-request-options": (None, {"get": None}),
     "maintenance-request-similar": (None, {"get": None}),

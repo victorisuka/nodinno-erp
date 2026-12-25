@@ -125,7 +125,7 @@ function Sheet({ order, own, other }: { order: Order; own: Gesture[]; other?: Or
               <li key={task.id} className="flex items-center justify-between gap-2">
                 <label className="flex min-h-11 items-center gap-3">
                   <input type="checkbox" className="size-6" checked={task.state === 'faite'} disabled={!canCheck} onChange={(e) => move({ order_id: order.id, kind: 'point', task_id: task.id, state: e.target.checked ? 'faite' : 'a_faire' })} />
-                  <span className={task.state === 'sans_objet' ? 'text-neutral-500 line-through' : undefined}>{task.label}</span>
+                  <span className={task.state === 'sans_objet' ? 'text-neutral-500 line-through' : undefined}>{task.label} {task.needs_photo && <Badge tone="info">{t('maintenance.photoNeeded')}</Badge>}</span>
                 </label>
                 {canCheck && task.state !== 'faite' && <Button className="min-h-11" aria-label={t(task.state === 'sans_objet' ? 'maintenance.unskipNamed' : 'maintenance.skipNamed', { name: task.label })} onClick={() => move({ order_id: order.id, kind: 'point', task_id: task.id, state: task.state === 'sans_objet' ? 'a_faire' : 'sans_objet' })}>{t(task.state === 'sans_objet' ? 'maintenance.unskip' : 'maintenance.skip')}</Button>}
               </li>
@@ -151,7 +151,7 @@ function Sheet({ order, own, other }: { order: Order; own: Gesture[]; other?: Or
       {panel === 'finish' && free && (
         <section ref={reveal} className="space-y-3">
           <Camera order={order.id} moment="apres" />
-          <Finish order={order} pending={false} onSubmit={(finish) => move({ order_id: order.id, kind: 'terminer', finish })} />
+          <Finish order={order} pending={false} photoKept={own.some((g) => g.kind === 'photo')} onSubmit={(finish) => move({ order_id: order.id, kind: 'terminer', finish })} />
         </section>
       )}
       {panel === 'pause' && free && <section ref={reveal}><Pause pending={false} onSubmit={(pause) => move({ order_id: order.id, kind: 'suspendre', pause })} /></section>}

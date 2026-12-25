@@ -213,6 +213,7 @@ function Card({ row }: { row: Equipment }) {
           {row.parent && <p>{t('maintenance.insideOf')} <Link className="underline" to={`/equipements/${row.parent.id}`}>{row.parent.name}</Link></p>}
           {row.parts.length > 0 && <p>{t('maintenance.contains')} {row.parts.map((p, i) => <span key={p.id}>{i > 0 && ', '}<Link className="underline" to={`/equipements/${p.id}`}>{p.name}</Link></span>)}</p>}
           {(row.warranty_scope || row.warranty_contact) && <p className="text-sm">{t('maintenance.warranty')} : {[row.warranty_scope, row.warranty_contact].filter(Boolean).join(' · ')}</p>}
+          {row.contracts.map((c) => <p key={c.id} className="text-sm">{t('maintenance.contracts.coveredBy')} {[c.name, c.supplier_name, c.contact, c.response_hours !== null && t('maintenance.contracts.response', { count: c.response_hours })].filter(Boolean).join(' · ')}</p>)}
           <div className="flex flex-wrap gap-2">
             {!out && canHere('maintenance_request.create') && <LinkButton variant="primary" to={`/signaler-une-panne?code=${encodeURIComponent(row.code)}`}>{t('maintenance.reportIt')}</LinkButton>}
             {!out && canHere('work_order.create') && <LinkButton to={`/ordres-de-travail/nouveau?equipment=${row.id}`}>{t('maintenance.newOrder')}</LinkButton>}

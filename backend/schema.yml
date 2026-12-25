@@ -11507,6 +11507,342 @@ paths:
               schema:
                 $ref: '#/components/schemas/TechnicalBoard'
           description: ''
+  /api/v1/maintenance/contracts:
+    get:
+      operationId: maintenance_contracts_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+          default: false
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MaintenanceContract'
+          description: ''
+    post:
+      operationId: maintenance_contracts_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaintenanceContractInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MaintenanceContractInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MaintenanceContractInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenanceContract'
+          description: ''
+  /api/v1/maintenance/contracts/{id}:
+    get:
+      operationId: maintenance_contracts_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenanceContract'
+          description: ''
+    put:
+      operationId: maintenance_contracts_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaintenanceContractEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MaintenanceContractEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MaintenanceContractEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenanceContract'
+          description: ''
+  /api/v1/maintenance/contracts/{id}/archive:
+    post:
+      operationId: maintenance_contracts_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaintenanceArchiveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MaintenanceArchiveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MaintenanceArchiveInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenanceContract'
+          description: ''
+  /api/v1/maintenance/contracts/{id}/file:
+    get:
+      operationId: maintenance_contracts_file_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '204':
+          description: No response body
+    post:
+      operationId: maintenance_contracts_file_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MaintenanceFileInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenanceContract'
+          description: ''
+  /api/v1/maintenance/contracts/options:
+    get:
+      operationId: maintenance_contracts_options_retrieve
+      description: Lieux, équipements et prestataires, pour un contrat ou un contrôle.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractOptions'
+          description: ''
   /api/v1/maintenance/equipment:
     get:
       operationId: maintenance_equipment_list
@@ -12270,6 +12606,315 @@ paths:
               schema:
                 $ref: '#/components/schemas/MaintenanceFamily'
           description: ''
+  /api/v1/maintenance/inspection-reports/{id}:
+    get:
+      operationId: maintenance_inspection_reports_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/maintenance/inspections:
+    get:
+      operationId: maintenance_inspections_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+          default: false
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Inspection'
+          description: ''
+    post:
+      operationId: maintenance_inspections_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InspectionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InspectionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InspectionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inspection'
+          description: ''
+  /api/v1/maintenance/inspections/{id}:
+    get:
+      operationId: maintenance_inspections_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inspection'
+          description: ''
+    put:
+      operationId: maintenance_inspections_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InspectionEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InspectionEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InspectionEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inspection'
+          description: ''
+  /api/v1/maintenance/inspections/{id}/archive:
+    post:
+      operationId: maintenance_inspections_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InspectionArchiveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InspectionArchiveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InspectionArchiveInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inspection'
+          description: ''
+  /api/v1/maintenance/inspections/{id}/reports:
+    post:
+      operationId: maintenance_inspections_reports_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InspectionReportInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inspection'
+          description: ''
   /api/v1/maintenance/locations:
     get:
       operationId: maintenance_locations_list
@@ -12647,6 +13292,374 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TechnicalPlanning'
+          description: ''
+  /api/v1/maintenance/plans:
+    get:
+      operationId: maintenance_plans_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+          default: false
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlanRow'
+          description: ''
+    post:
+      operationId: maintenance_plans_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaintenancePlanInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MaintenancePlanInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MaintenancePlanInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenancePlan'
+          description: ''
+  /api/v1/maintenance/plans/{id}:
+    get:
+      operationId: maintenance_plans_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenancePlan'
+          description: ''
+    put:
+      operationId: maintenance_plans_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaintenancePlanEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MaintenancePlanEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MaintenancePlanEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenancePlan'
+          description: ''
+  /api/v1/maintenance/plans/{id}/archive:
+    post:
+      operationId: maintenance_plans_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaintenanceArchiveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MaintenanceArchiveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MaintenanceArchiveInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenancePlan'
+          description: ''
+  /api/v1/maintenance/plans/{id}/skip:
+    post:
+      operationId: maintenance_plans_skip_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - maintenance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanSkipInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlanSkipInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlanSkipInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenancePlan'
+          description: ''
+  /api/v1/maintenance/plans/load:
+    get:
+      operationId: maintenance_plans_load_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanLoad'
+          description: ''
+  /api/v1/maintenance/plans/options:
+    get:
+      operationId: maintenance_plans_options_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanOptions'
+          description: ''
+  /api/v1/maintenance/plans/run:
+    post:
+      operationId: maintenance_plans_run_create
+      description: Crée tout de suite ce que la tâche planifiée créerait ; sans effet
+        la seconde fois.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - maintenance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanRun'
           description: ''
   /api/v1/maintenance/requests:
     get:
@@ -38294,7 +39307,7 @@ components:
           type: string
           format: uuid
         scope:
-          $ref: '#/components/schemas/ScopeEnum'
+          $ref: '#/components/schemas/AssignmentInputScopeEnum'
         establishment_ids:
           type: array
           items:
@@ -38313,6 +39326,14 @@ components:
       required:
       - role_id
       - scope
+    AssignmentInputScopeEnum:
+      enum:
+      - organisation
+      - etablissements
+      type: string
+      description: |-
+        * `organisation` - organisation
+        * `etablissements` - etablissements
     AttachInput:
       type: object
       properties:
@@ -42348,6 +43369,47 @@ components:
       - last
       - missing
       - period
+    ContractChoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        supplier_name:
+          type: string
+      required:
+      - id
+      - name
+      - supplier_name
+    ContractOptions:
+      type: object
+      properties:
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlaceChoice'
+        families:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaintenancePerson'
+        equipment:
+          type: array
+          items:
+            $ref: '#/components/schemas/EquipmentChoice'
+        suppliers:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaintenancePerson'
+        currency:
+          type: string
+      required:
+      - currency
+      - equipment
+      - families
+      - locations
+      - suppliers
     Conversion:
       type: object
       properties:
@@ -42831,6 +43893,20 @@ components:
       required:
       - account_id
       - amount
+    Covered:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+      required:
+      - code
+      - id
+      - name
     Credit:
       type: object
       properties:
@@ -43323,6 +44399,38 @@ components:
       - revpar
       - room_revenue
       - rooms
+    Deadline:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/DeadlineKindEnum'
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        due_on:
+          type: string
+          format: date
+        days:
+          type: integer
+          description: 'Négatif : la date est passée'
+      required:
+      - days
+      - due_on
+      - id
+      - kind
+      - name
+    DeadlineKindEnum:
+      enum:
+      - contrat
+      - controle
+      - garantie
+      type: string
+      description: |-
+        * `contrat` - Contract
+        * `controle` - Inspection
+        * `garantie` - Warranty
     DecisionInput:
       type: object
       properties:
@@ -44996,11 +46104,18 @@ components:
           type: string
         note:
           type: string
+        contracts:
+          type: array
+          items:
+            $ref: '#/components/schemas/EquipmentContract'
+          readOnly: true
+          description: Contrats en cours qui le couvrent
       required:
       - asset_code
       - asset_id
       - brand
       - code
+      - contracts
       - criticality
       - family
       - family_id
@@ -45050,6 +46165,33 @@ components:
       - id
       - location_id
       - name
+    EquipmentContract:
+      type: object
+      description: Qui appeler, et sous quel délai ; le montant reste avec le contrat.
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        supplier_name:
+          type: string
+        contact:
+          type: string
+        response_hours:
+          type: integer
+          nullable: true
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - contact
+      - ends_on
+      - id
+      - name
+      - response_hours
+      - supplier_name
     EquipmentCreate:
       type: object
       description: Un lieu, ou un autre équipement qui le contient.
@@ -46977,6 +48119,24 @@ components:
       - tables
       - today
       - weeks
+    ForeseenOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/WorkOrderStatusEnum'
+        missed:
+          type: integer
+          description: Passages manqués depuis sa création
+      required:
+      - id
+      - missed
+      - number
+      - status
     FormEnum:
       enum:
       - montant
@@ -47710,6 +48870,228 @@ components:
           maxLength: 200
       required:
       - passed
+    Inspection:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        equipment:
+          type: string
+          readOnly: true
+        equipment_out:
+          type: boolean
+          readOnly: true
+          description: 'Équipement sorti du parc : le contrôle ne compte plus'
+        location:
+          type: string
+          readOnly: true
+        body_id:
+          type: string
+          format: uuid
+          nullable: true
+        body_name:
+          type: string
+        interval_months:
+          type: integer
+        next_due_on:
+          type: string
+          format: date
+        days_left:
+          type: integer
+          readOnly: true
+          description: 'Négatif : contrôle dépassé'
+        note:
+          type: string
+        order:
+          allOf:
+          - $ref: '#/components/schemas/ForeseenOrder'
+          nullable: true
+          readOnly: true
+          description: Ordre ouvert pour ce contrôle
+        reports:
+          type: array
+          items:
+            $ref: '#/components/schemas/InspectionReport'
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        archive_reason:
+          type: string
+        version:
+          type: integer
+      required:
+      - archive_reason
+      - body_id
+      - body_name
+      - days_left
+      - equipment
+      - equipment_out
+      - id
+      - interval_months
+      - location
+      - name
+      - next_due_on
+      - note
+      - order
+      - reports
+      - status
+      - version
+    InspectionArchiveInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        archived:
+          type: boolean
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - archived
+      - version
+    InspectionEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        interval_months:
+          type: integer
+          maximum: 240
+          minimum: 1
+        next_due_on:
+          type: string
+          format: date
+        body_id:
+          type: string
+          format: uuid
+          nullable: true
+        body_name:
+          type: string
+          maxLength: 150
+        note:
+          type: string
+          maxLength: 500
+        version:
+          type: integer
+      required:
+      - interval_months
+      - name
+      - next_due_on
+      - version
+    InspectionInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        interval_months:
+          type: integer
+          maximum: 240
+          minimum: 1
+        next_due_on:
+          type: string
+          format: date
+        body_id:
+          type: string
+          format: uuid
+          nullable: true
+        body_name:
+          type: string
+          maxLength: 150
+        note:
+          type: string
+          maxLength: 500
+        equipment_id:
+          type: string
+          format: uuid
+          nullable: true
+        location_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - interval_months
+      - name
+      - next_due_on
+    InspectionOutcomeEnum:
+      enum:
+      - conforme
+      - avec_reserves
+      - non_conforme
+      type: string
+      description: |-
+        * `conforme` - Passed
+        * `avec_reserves` - Reservations
+        * `non_conforme` - Failed
+    InspectionReport:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        due_on:
+          type: string
+          format: date
+        done_on:
+          type: string
+          format: date
+        next_due_on:
+          type: string
+          format: date
+        body_name:
+          type: string
+        outcome:
+          $ref: '#/components/schemas/InspectionOutcomeEnum'
+        remarks:
+          type: string
+        added_by:
+          type: string
+          readOnly: true
+        added_at:
+          type: string
+          format: date-time
+      required:
+      - added_at
+      - added_by
+      - body_name
+      - done_on
+      - due_on
+      - id
+      - next_due_on
+      - outcome
+      - remarks
+    InspectionReportInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        file:
+          type: string
+          format: uri
+        done_on:
+          type: string
+          format: date
+        outcome:
+          $ref: '#/components/schemas/InspectionOutcomeEnum'
+        body_name:
+          type: string
+          maxLength: 150
+        next_due_on:
+          type: string
+          format: date
+          description: 'Vide : la date du contrôle plus la fréquence'
+        remarks:
+          type: string
+          maxLength: 2000
+      required:
+      - done_on
+      - file
+      - outcome
+      - version
     InventoryWork:
       type: object
       properties:
@@ -49194,6 +50576,28 @@ components:
       - id
       - number
       - status
+    LoadRow:
+      type: object
+      properties:
+        assignee_kind:
+          oneOf:
+          - $ref: '#/components/schemas/WorkOrderAssigneeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        name:
+          type: string
+        minutes:
+          type: array
+          items:
+            type: integer
+        orders:
+          type: array
+          items:
+            type: integer
+      required:
+      - assignee_kind
+      - minutes
+      - name
+      - orders
     Location:
       type: object
       properties:
@@ -49441,6 +50845,206 @@ components:
       required:
       - id
       - supplier
+    MaintenanceArchiveInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        archived:
+          type: boolean
+      required:
+      - archived
+      - version
+    MaintenanceContract:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        reference:
+          type: string
+        supplier_id:
+          type: string
+          format: uuid
+          nullable: true
+        supplier_name:
+          type: string
+        contact:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        days_left:
+          type: integer
+          nullable: true
+          readOnly: true
+          description: 'Négatif : la fin est passée'
+        tacit_renewal:
+          type: boolean
+        visits_per_year:
+          type: integer
+          nullable: true
+        response_hours:
+          type: integer
+          nullable: true
+        amount:
+          type: string
+          nullable: true
+          readOnly: true
+        currency:
+          type: string
+        note:
+          type: string
+        has_file:
+          type: boolean
+          readOnly: true
+        equipment:
+          type: array
+          items:
+            $ref: '#/components/schemas/Covered'
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+      required:
+      - amount
+      - contact
+      - currency
+      - days_left
+      - ends_on
+      - equipment
+      - has_file
+      - id
+      - name
+      - note
+      - reference
+      - response_hours
+      - starts_on
+      - status
+      - supplier_id
+      - supplier_name
+      - tacit_renewal
+      - version
+      - visits_per_year
+    MaintenanceContractEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        reference:
+          type: string
+          maxLength: 60
+        supplier_id:
+          type: string
+          format: uuid
+          nullable: true
+        supplier_name:
+          type: string
+          maxLength: 150
+        contact:
+          type: string
+          maxLength: 200
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        tacit_renewal:
+          type: boolean
+          default: false
+        visits_per_year:
+          type: integer
+          maximum: 366
+          minimum: 0
+          nullable: true
+        response_hours:
+          type: integer
+          maximum: 8784
+          minimum: 0
+          nullable: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        note:
+          type: string
+          maxLength: 500
+        equipment_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        version:
+          type: integer
+      required:
+      - name
+      - starts_on
+      - version
+    MaintenanceContractInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        reference:
+          type: string
+          maxLength: 60
+        supplier_id:
+          type: string
+          format: uuid
+          nullable: true
+        supplier_name:
+          type: string
+          maxLength: 150
+        contact:
+          type: string
+          maxLength: 200
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        tacit_renewal:
+          type: boolean
+          default: false
+        visits_per_year:
+          type: integer
+          maximum: 366
+          minimum: 0
+          nullable: true
+        response_hours:
+          type: integer
+          maximum: 8784
+          minimum: 0
+          nullable: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        note:
+          type: string
+          maxLength: 500
+        equipment_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - name
+      - starts_on
     MaintenanceFamily:
       type: object
       properties:
@@ -49544,6 +51148,351 @@ components:
       required:
       - id
       - name
+    MaintenancePlan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        scope:
+          $ref: '#/components/schemas/PlanScopeEnum'
+        subject:
+          type: string
+          readOnly: true
+          description: Équipement, famille ou lieu suivi
+        interval:
+          type: integer
+          nullable: true
+        unit:
+          oneOf:
+          - $ref: '#/components/schemas/PlanUnitEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        meter_step:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+        assignee:
+          type: string
+          readOnly: true
+        next_due_on:
+          type: string
+          format: date
+          nullable: true
+          readOnly: true
+        followed:
+          type: integer
+          readOnly: true
+          description: Équipements ou lieux suivis
+        late:
+          type: integer
+          readOnly: true
+          description: Ordres ouverts avec un passage manqué
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+        equipment_id:
+          type: string
+          format: uuid
+          nullable: true
+        family_id:
+          type: string
+          format: uuid
+          nullable: true
+        location_id:
+          type: string
+          format: uuid
+          nullable: true
+        starts_on:
+          type: string
+          format: date
+          nullable: true
+        anchor:
+          $ref: '#/components/schemas/PlanAnchorEnum'
+        lead_days:
+          type: integer
+          nullable: true
+        avoided_months:
+          type: array
+          items:
+            type: integer
+        priority:
+          $ref: '#/components/schemas/MaintenancePriorityEnum'
+        expected_minutes:
+          type: integer
+          nullable: true
+        parts:
+          type: string
+        safety:
+          type: string
+        assignee_kind:
+          oneOf:
+          - $ref: '#/components/schemas/WorkOrderAssigneeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        user_id:
+          type: string
+          format: uuid
+          nullable: true
+        team_id:
+          type: string
+          format: uuid
+          nullable: true
+        contract_id:
+          type: string
+          format: uuid
+          nullable: true
+        provider_id:
+          type: string
+          format: uuid
+          nullable: true
+        provider_name:
+          type: string
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanTask'
+        targets:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanTarget'
+          readOnly: true
+        skips:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanSkip'
+          readOnly: true
+      required:
+      - anchor
+      - assignee
+      - assignee_kind
+      - avoided_months
+      - contract_id
+      - equipment_id
+      - expected_minutes
+      - family_id
+      - followed
+      - id
+      - interval
+      - late
+      - lead_days
+      - location_id
+      - meter_step
+      - name
+      - next_due_on
+      - parts
+      - priority
+      - provider_id
+      - provider_name
+      - safety
+      - scope
+      - skips
+      - starts_on
+      - status
+      - subject
+      - targets
+      - tasks
+      - team_id
+      - unit
+      - user_id
+      - version
+    MaintenancePlanEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        scope:
+          $ref: '#/components/schemas/PlanScopeEnum'
+        equipment_id:
+          type: string
+          format: uuid
+          nullable: true
+        family_id:
+          type: string
+          format: uuid
+          nullable: true
+        location_id:
+          type: string
+          format: uuid
+          nullable: true
+        interval:
+          type: integer
+          maximum: 1000
+          minimum: 1
+          nullable: true
+        unit:
+          oneOf:
+          - $ref: '#/components/schemas/PlanUnitEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        starts_on:
+          type: string
+          format: date
+          nullable: true
+          description: Premier passage ; le rythme se compte de là
+        meter_step:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+        anchor:
+          $ref: '#/components/schemas/PlanAnchorEnum'
+        lead_days:
+          type: integer
+          maximum: 90
+          minimum: 0
+          nullable: true
+          description: 'Vide : l''avance réglée pour l''établissement'
+        avoided_months:
+          type: array
+          items:
+            type: integer
+            maximum: 12
+            minimum: 1
+        priority:
+          $ref: '#/components/schemas/MaintenancePriorityEnum'
+        expected_minutes:
+          type: integer
+          maximum: 60000
+          minimum: 0
+          nullable: true
+        parts:
+          type: string
+          maxLength: 500
+        safety:
+          type: string
+          maxLength: 2000
+        assignee_kind:
+          oneOf:
+          - $ref: '#/components/schemas/WorkOrderAssigneeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        user_id:
+          type: string
+          format: uuid
+          nullable: true
+        team_id:
+          type: string
+          format: uuid
+          nullable: true
+        contract_id:
+          type: string
+          format: uuid
+          nullable: true
+        provider_id:
+          type: string
+          format: uuid
+          nullable: true
+        provider_name:
+          type: string
+          maxLength: 150
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanTask'
+        version:
+          type: integer
+      required:
+      - name
+      - scope
+      - version
+    MaintenancePlanInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        scope:
+          $ref: '#/components/schemas/PlanScopeEnum'
+        equipment_id:
+          type: string
+          format: uuid
+          nullable: true
+        family_id:
+          type: string
+          format: uuid
+          nullable: true
+        location_id:
+          type: string
+          format: uuid
+          nullable: true
+        interval:
+          type: integer
+          maximum: 1000
+          minimum: 1
+          nullable: true
+        unit:
+          oneOf:
+          - $ref: '#/components/schemas/PlanUnitEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        starts_on:
+          type: string
+          format: date
+          nullable: true
+          description: Premier passage ; le rythme se compte de là
+        meter_step:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+        anchor:
+          $ref: '#/components/schemas/PlanAnchorEnum'
+        lead_days:
+          type: integer
+          maximum: 90
+          minimum: 0
+          nullable: true
+          description: 'Vide : l''avance réglée pour l''établissement'
+        avoided_months:
+          type: array
+          items:
+            type: integer
+            maximum: 12
+            minimum: 1
+        priority:
+          $ref: '#/components/schemas/MaintenancePriorityEnum'
+        expected_minutes:
+          type: integer
+          maximum: 60000
+          minimum: 0
+          nullable: true
+        parts:
+          type: string
+          maxLength: 500
+        safety:
+          type: string
+          maxLength: 2000
+        assignee_kind:
+          oneOf:
+          - $ref: '#/components/schemas/WorkOrderAssigneeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        user_id:
+          type: string
+          format: uuid
+          nullable: true
+        team_id:
+          type: string
+          format: uuid
+          nullable: true
+        contract_id:
+          type: string
+          format: uuid
+          nullable: true
+        provider_id:
+          type: string
+          format: uuid
+          nullable: true
+        provider_name:
+          type: string
+          maxLength: 150
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanTask'
+      required:
+      - name
+      - scope
     MaintenancePriorityEnum:
       enum:
       - urgente
@@ -52520,9 +54469,12 @@ components:
           type: string
         state:
           $ref: '#/components/schemas/WorkOrderTaskStateEnum'
+        needs_photo:
+          type: boolean
       required:
       - id
       - label
+      - needs_photo
       - state
     OrderTicket:
       type: object
@@ -55703,6 +57655,14 @@ components:
       - id
       - kind
       - path
+    PlanAnchorEnum:
+      enum:
+      - prevue
+      - realisation
+      type: string
+      description: |-
+        * `prevue` - Planned
+        * `realisation` - Done
     PlanArea:
       type: object
       properties:
@@ -55736,6 +57696,180 @@ components:
       required:
       - name
       - tables
+    PlanLoad:
+      type: object
+      properties:
+        weeks:
+          type: array
+          items:
+            type: string
+            format: date
+          description: Lundis
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoadRow'
+      required:
+      - rows
+      - weeks
+    PlanOptions:
+      type: object
+      properties:
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlaceChoice'
+        families:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaintenancePerson'
+        equipment:
+          type: array
+          items:
+            $ref: '#/components/schemas/EquipmentChoice'
+        technicians:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaintenancePerson'
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaintenanceTeam'
+        suppliers:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaintenancePerson'
+        contracts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContractChoice'
+      required:
+      - contracts
+      - equipment
+      - families
+      - locations
+      - suppliers
+      - teams
+      - technicians
+    PlanRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        scope:
+          $ref: '#/components/schemas/PlanScopeEnum'
+        subject:
+          type: string
+          readOnly: true
+          description: Équipement, famille ou lieu suivi
+        interval:
+          type: integer
+          nullable: true
+        unit:
+          oneOf:
+          - $ref: '#/components/schemas/PlanUnitEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        meter_step:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+        assignee:
+          type: string
+          readOnly: true
+        next_due_on:
+          type: string
+          format: date
+          nullable: true
+          readOnly: true
+        followed:
+          type: integer
+          readOnly: true
+          description: Équipements ou lieux suivis
+        late:
+          type: integer
+          readOnly: true
+          description: Ordres ouverts avec un passage manqué
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+      required:
+      - assignee
+      - followed
+      - id
+      - interval
+      - late
+      - meter_step
+      - name
+      - next_due_on
+      - scope
+      - status
+      - subject
+      - unit
+      - version
+    PlanRun:
+      type: object
+      properties:
+        created:
+          type: integer
+          description: Ordres créés
+      required:
+      - created
+    PlanScopeEnum:
+      enum:
+      - equipement
+      - famille
+      - lieu
+      type: string
+      description: |-
+        * `equipement` - Equipment
+        * `famille` - Family
+        * `lieu` - Location
+    PlanSkip:
+      type: object
+      properties:
+        due_on:
+          type: string
+          format: date
+          nullable: true
+        reason:
+          type: string
+        name:
+          type: string
+          readOnly: true
+        by:
+          type: string
+          readOnly: true
+        at:
+          type: string
+          format: date-time
+      required:
+      - at
+      - by
+      - due_on
+      - name
+      - reason
+    PlanSkipInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        reason:
+          type: string
+          maxLength: 300
+        target_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: 'Vide : tout ce que le plan suit'
+      required:
+      - reason
+      - version
     PlanTable:
       type: object
       properties:
@@ -55793,6 +57927,64 @@ components:
       - shape
       - x
       - y
+    PlanTarget:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          readOnly: true
+        location:
+          type: string
+          readOnly: true
+        next_due_on:
+          type: string
+          format: date
+          nullable: true
+        meter_used:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'Compteur parcouru depuis le dernier passage ; vide : aucun
+            relevé'
+        meter_unit:
+          type: string
+          default: ''
+        order:
+          allOf:
+          - $ref: '#/components/schemas/ForeseenOrder'
+          nullable: true
+          readOnly: true
+      required:
+      - id
+      - location
+      - meter_used
+      - name
+      - next_due_on
+      - order
+    PlanTask:
+      type: object
+      properties:
+        label:
+          type: string
+          maxLength: 200
+        needs_photo:
+          type: boolean
+          default: false
+      required:
+      - label
+    PlanUnitEnum:
+      enum:
+      - jour
+      - semaine
+      - mois
+      type: string
+      description: |-
+        * `jour` - Day
+        * `semaine` - Week
+        * `mois` - Month
     PlannedLine:
       type: object
       properties:
@@ -62415,14 +64607,6 @@ components:
       - amount
       - currency
       - late
-    ScopeEnum:
-      enum:
-      - organisation
-      - etablissements
-      type: string
-      description: |-
-        * `organisation` - organisation
-        * `etablissements` - etablissements
     SealDeadline:
       type: object
       properties:
@@ -67408,6 +69592,17 @@ components:
     TechnicalBoard:
       type: object
       properties:
+        overdue_inspections:
+          type: array
+          items:
+            $ref: '#/components/schemas/Deadline'
+          description: Contrôles obligatoires dépassés, jusqu'au dépôt de leur rapport
+        deadlines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Deadline'
+          description: Contrats, contrôles et garanties ; vide sans le droit de les
+            voir
         new_requests:
           type: integer
         late_requests:
@@ -67449,10 +69644,12 @@ components:
       - blocked_places
       - broken_equipment
       - checks
+      - deadlines
       - late_orders
       - late_requests
       - new_requests
       - orders
+      - overdue_inspections
       - requests
       - rooms
       - to_check
@@ -69066,6 +71263,12 @@ components:
         late:
           type: boolean
           readOnly: true
+        missed:
+          type: integer
+          description: Passages du plan arrivés pendant qu'il est ouvert
+        expected_minutes:
+          type: integer
+          nullable: true
         room:
           allOf:
           - $ref: '#/components/schemas/RoomSituation'
@@ -69080,6 +71283,22 @@ components:
           description: Blocage demandé par cet ordre
         version:
           type: integer
+        plan:
+          allOf:
+          - $ref: '#/components/schemas/WorkOrderOrigin'
+          nullable: true
+        inspection:
+          allOf:
+          - $ref: '#/components/schemas/WorkOrderOrigin'
+          nullable: true
+        due_on:
+          type: string
+          format: date
+          nullable: true
+        needs_report:
+          type: boolean
+          readOnly: true
+          description: 'Contrôle obligatoire : pas de clôture sans son rapport'
         description:
           type: string
         safety:
@@ -69188,11 +71407,14 @@ components:
       - closed_by
       - created_at
       - description
+      - due_on
       - equipment
+      - expected_minutes
       - finished_at
       - finished_by
       - following
       - id
+      - inspection
       - is_blocking
       - kind
       - late
@@ -69200,9 +71422,12 @@ components:
       - location_id
       - mine
       - minutes
+      - missed
       - must_check
+      - needs_report
       - number
       - photos
+      - plan
       - planned_on
       - previous
       - priority
@@ -69345,6 +71570,17 @@ components:
         * `preventif` - Preventive
         * `amelioration` - Improvement
         * `controle` - Inspection
+    WorkOrderOrigin:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
     WorkOrderPage:
       type: object
       properties:
@@ -69472,6 +71708,12 @@ components:
         late:
           type: boolean
           readOnly: true
+        missed:
+          type: integer
+          description: Passages du plan arrivés pendant qu'il est ouvert
+        expected_minutes:
+          type: integer
+          nullable: true
         room:
           allOf:
           - $ref: '#/components/schemas/RoomSituation'
@@ -69491,12 +71733,14 @@ components:
       - assignee_id
       - assignee_kind
       - equipment
+      - expected_minutes
       - id
       - is_blocking
       - kind
       - late
       - location
       - location_id
+      - missed
       - number
       - planned_on
       - priority

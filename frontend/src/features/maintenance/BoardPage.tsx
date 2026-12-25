@@ -1,13 +1,29 @@
 import { useTranslation } from 'react-i18next'
-import { CardTitle, LinkButton } from '@/components/ui'
+import { Link } from 'react-router'
+import { Badge, CardTitle, LinkButton } from '@/components/ui'
 import { useHereQuery, useOrganisation } from '@/features/admin/api'
 import { AdminPage } from '@/features/admin/shared'
+import { showDates } from '@/lib/dates'
 import { cn } from '@/lib/utils'
-import type { Board } from './model'
+import { deadlineTone, type Board, type Deadline } from './model'
 import { OrderLine, RequestLine } from './shared'
 
 const FIGURES = ['new_requests', 'late_requests', 'late_orders', 'blocked_places', 'to_check', 'broken_equipment'] as const
 const ALARMS = new Set<string>(['late_requests', 'late_orders'])
+
+function DeadlineLine({ row }: { row: Deadline }) {
+  const { t } = useTranslation()
+  const { canHere } = useOrganisation()
+  const open = canHere(row.kind === 'garantie' ? 'equipment.view' : 'maintenance_contract.view')
+  const to = row.kind === 'garantie' ? `/equipements/${row.id}` : row.kind === 'contrat' ? '/controles?view=contrats' : '/controles'
+  return (
+    <li className="flex flex-wrap items-center gap-2">
+      {open ? <Link className="underline" to={to}>{row.name}</Link> : row.name}
+      <Badge tone={deadlineTone(row.days)}>{t(row.days < 0 ? 'maintenance.contracts.overdue' : 'maintenance.contracts.daysLeft', { count: Math.abs(row.days) })}</Badge>
+      <span className="text-sm text-neutral-600">{t(`maintenance.contracts.kinds.${row.kind}`)} · {showDates(row.due_on)}</span>
+    </li>
+  )
+}
 
 /** E180 : urgences, retards, lieux indisponibles, travaux à contrôler. */
 export function BoardPage() {
@@ -27,6 +43,13 @@ export function BoardPage() {
       )}>
       {data && (
         <>
+          {data.overdue_inspections.length > 0 && (
+            <section role="alert" className="space-y-2 rounded border border-red-300 bg-red-50 p-4">
+              <p className="font-semibold text-red-900">{t('maintenance.contracts.overdueTitle', { count: data.overdue_inspections.length })}</p>
+              <ul className="space-y-1">{data.overdue_inspections.map((d) => <DeadlineLine key={d.id} row={d} />)}</ul>
+              <p className="text-sm">{t('maintenance.contracts.overdueHelp')}</p>
+            </section>
+          )}
           <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {FIGURES.map((name) => (
               <div key={name}>
@@ -48,6 +71,12 @@ export function BoardPage() {
             <section>
               <CardTitle>{t('maintenance.blockedRooms')}</CardTitle>
               <ul className="space-y-4">{data.rooms.map((o) => <OrderLine key={o.id} row={o} />)}</ul>
+            </section>
+          )}
+          {data.deadlines.length > 0 && (
+            <section>
+              <CardTitle action={<LinkButton to="/controles">{t('maintenance.seeAll')}</LinkButton>}>{t('maintenance.contracts.deadlines')}</CardTitle>
+              <ul className="space-y-2">{data.deadlines.map((d) => <DeadlineLine key={`${d.kind}${d.id}`} row={d} />)}</ul>
             </section>
           )}
           <section>

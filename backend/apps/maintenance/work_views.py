@@ -13,6 +13,7 @@ from rest_framework.response import Response
 from apps.core.errors import NotFound
 
 from .models import (
+    DeadlineWarning,
     Equipment,
     Gesture,
     Photo,
@@ -24,7 +25,7 @@ from .models import (
     WorkOrderTask,
     WorkTime,
 )
-from .services import common, equipment, gestures, orders, requests, room_blocks
+from .services import common, deadlines, equipment, gestures, orders, requests, room_blocks
 from .views import (
     MaintenanceFileInput,
     MaintenancePersonSerializer,
@@ -395,6 +396,8 @@ class WorkOrderRowSerializer(serializers.Serializer):
     resume_on = serializers.DateField(allow_null=True)
     status = serializers.ChoiceField(choices=WorkOrder.Status.choices)
     late = serializers.SerializerMethodField()
+    missed = serializers.IntegerField(help_text="Passages du plan arrivés pendant qu'il est ouvert")
+    expected_minutes = serializers.IntegerField(allow_null=True)
     room = serializers.SerializerMethodField(help_text="Vide : pas une chambre de l'hébergement")
     room_block = serializers.SerializerMethodField(help_text="Blocage demandé par cet ordre")
     version = serializers.IntegerField()
@@ -419,6 +422,8 @@ class WorkOrderRowSerializer(serializers.Serializer):
 
     def get_late(self, row) -> bool:
         today = self.context["today"]
+        if row.missed and row.status in WorkOrder.LIVE:
+            return True
         if row.status == WorkOrder.Status.WAITING:
             return bool(row.resume_on and row.resume_on < today)
         waiting = row.status in (WorkOrder.Status.TO_PLAN, WorkOrder.Status.PLANNED)
@@ -429,6 +434,7 @@ class OrderTaskSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     label = serializers.CharField()
     state = serializers.ChoiceField(choices=WorkOrderTask.State.choices)
+    needs_photo = serializers.BooleanField()
 
 
 class OrderTimeSerializer(serializers.Serializer):
@@ -461,7 +467,18 @@ class OrderRequestSerializer(serializers.Serializer):
         return [str(photo.pk) for photo in row.photos.all()]
 
 
+class WorkOrderOriginSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+
+
 class WorkOrderSerializer(WorkOrderRowSerializer):
+    plan = WorkOrderOriginSerializer(allow_null=True)
+    inspection = WorkOrderOriginSerializer(allow_null=True)
+    due_on = serializers.DateField(allow_null=True)
+    needs_report = serializers.SerializerMethodField(
+        help_text="Contrôle obligatoire : pas de clôture sans son rapport"
+    )
     description = serializers.CharField()
     safety = serializers.CharField()
     warranty_until = serializers.SerializerMethodField(
@@ -496,6 +513,9 @@ class WorkOrderSerializer(WorkOrderRowSerializer):
 
     def _name(self, user_id) -> str:
         return self.context["names"].get(user_id, "")
+
+    def get_needs_report(self, row) -> bool:
+        return row.inspection_id is not None and not row.reports.all()
 
     def get_warranty_until(self, row) -> str | None:
         item = row.equipment
@@ -687,8 +707,9 @@ class OrderBase(MaintenanceView):
         """Fiches complètes, avec leurs points, temps, photos et demandes."""
         rows = list(
             self.loaded(rows)
-            .select_related("previous")
+            .select_related("previous", "plan", "inspection")
             .prefetch_related(
+                "reports",
                 "requests__photos",
                 "following",
                 "team__members",
@@ -1003,7 +1024,21 @@ class PlanningView(OrderBase):
         return Response(shown)
 
 
+class DeadlineSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(choices=DeadlineWarning.Kind.choices)
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    due_on = serializers.DateField()
+    days = serializers.IntegerField(help_text="Négatif : la date est passée")
+
+
 class TechnicalBoardSerializer(serializers.Serializer):
+    overdue_inspections = DeadlineSerializer(
+        many=True, help_text="Contrôles obligatoires dépassés, jusqu'au dépôt de leur rapport"
+    )
+    deadlines = DeadlineSerializer(
+        many=True, help_text="Contrats, contrôles et garanties ; vide sans le droit de les voir"
+    )
     new_requests = serializers.IntegerField()
     late_requests = serializers.IntegerField()
     late_orders = serializers.IntegerField()
@@ -1047,8 +1082,14 @@ class BoardView(OrderBase):
         listed.request, listed.rights = request, self.rights
         listed.establishment_id = place
         broken = equipment.of_place(place).filter(status=Equipment.Status.BROKEN)
+        due = deadlines.upcoming(place, today)
+        overdue = [d for d in due if d["kind"] == DeadlineWarning.Kind.INSPECTION and d["days"] < 0]
+        coming = [d for d in due if d not in overdue]
+        allowed = self.rights.has(deadlines.READS, place)
         return Response(
             {
+                "overdue_inspections": DeadlineSerializer(overdue, many=True).data,
+                "deadlines": DeadlineSerializer(coming if allowed else [], many=True).data,
                 "new_requests": fresh.count(),
                 "late_requests": requests.late(fresh).count(),
                 "late_orders": late.count(),

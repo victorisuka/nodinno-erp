@@ -8,7 +8,17 @@ from django.db import transaction
 from apps.core.errors_identity import Refused
 from apps.core.services import audit
 
-from ..models import Equipment, EquipmentMove, ListStatus, Location, Request, WorkOrder
+from ..models import (
+    Equipment,
+    EquipmentMove,
+    Inspection,
+    ListStatus,
+    Location,
+    Plan,
+    PlanTarget,
+    Request,
+    WorkOrder,
+)
 from . import common
 
 Kind = Location.Kind
@@ -125,6 +135,9 @@ def _used(row) -> bool:
         or Request.objects.filter(location=row).exists()
         or EquipmentMove.objects.filter(from_location=row).exists()
         or EquipmentMove.objects.filter(to_location=row).exists()
+        or Plan.objects.filter(location=row).exists()
+        or PlanTarget.objects.filter(location=row).exists()
+        or Inspection.objects.filter(location=row).exists()
     )
 
 
