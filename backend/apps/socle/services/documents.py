@@ -12,6 +12,7 @@ REGISTRATION = "fiche_enregistrement"
 STATEMENT = "releve"
 GIFT_CARD = "bon_cadeau"
 PURCHASE_ORDER = "bon_commande"
+EVENT_QUOTE = "devis"  # Le contrat d'un événement suit le même modèle.
 GOODS_RECEIPT = "bon_reception"  # Document interne, comme le rapport de caisse.
 SUPPLIER_RETURN = "bon_retour"  # Interne aussi : aucun prix n'y figure.
 CASH_REPORT = "rapport_caisse"  # Document interne : pas de modèle, seulement la couleur.
@@ -22,6 +23,7 @@ MODULE_TYPES = [
     (STATEMENT, "Relevé de compte"),
     (GIFT_CARD, "Bon cadeau"),
     (PURCHASE_ORDER, "Bon de commande"),
+    (EVENT_QUOTE, "Devis et contrat d'événement"),
 ]
 
 

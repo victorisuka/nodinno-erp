@@ -10,6 +10,7 @@ from apps.core.manifest import (
     HOTEL,
     ORGANISATION_LEVEL,
     PLATFORM_LEVEL,
+    ApprovalKind,
     Manifest,
     Menu,
     SequenceType,
@@ -28,6 +29,14 @@ def blockers(establishment_id):
     return bookings.pending(establishment_id)
 
 
+def discount_decided(approval):
+    from .services import quotes
+
+    quotes.decided(approval)
+
+
+LEVELS = (PLATFORM_LEVEL, ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL)
+
 MANIFEST = Manifest(
     code=EVENTS,
     name="Événements",
@@ -38,11 +47,24 @@ MANIFEST = Manifest(
     permissions=(
         *declare(EVENTS, ESTABLISHMENT, "event", "view create edit"),
         *declare(EVENTS, ESTABLISHMENT, "event_space", "manage"),
+        # Le plafond d'une remise est un montant, comme celui des circuits d'approbation.
+        *declare(
+            EVENTS,
+            ESTABLISHMENT,
+            "event_quote",
+            "create send discount view_margin",
+            (),
+            ("discount",),
+        ),
+        *declare(EVENTS, ESTABLISHMENT, "event_config", "manage"),
     ),
     menus=(
         Menu("menu.banquets.calendar", "/banquets", "event.view", 40),
         Menu("menu.banquets.bookings", "/banquets/dossiers", "event.view", 41),
         Menu("menu.banquets.spaces", "/banquets/espaces", "event_space.manage", 61),
+        Menu("menu.banquets.offers", "/banquets/offres", "event_config.manage", 62),
+        Menu("menu.approvals.inbox", "/a-approuver", "event_quote.discount", 42),
+        Menu("menu.approvals.circuits", "/circuits-approbation", "event_config.manage", 63),
     ),
     settings=(
         Setting(
@@ -51,13 +73,34 @@ MANIFEST = Manifest(
             "settings.eventsOptionDays",
             "integer",
             7,
-            (PLATFORM_LEVEL, ORGANISATION_LEVEL, ESTABLISHMENT_LEVEL),
+            LEVELS,
             minimum=1,
             maximum=90,
+        ),
+        Setting(
+            "events.quote_days",
+            EVENTS,
+            "settings.eventsQuoteDays",
+            "integer",
+            15,
+            LEVELS,
+            minimum=1,
+            maximum=365,
         ),
     ),
     sequences=(
         SequenceType("event_booking", EVENTS, "sequences.eventBooking", "EV-{ETB}-{YYYY}-{N}", 5),
+    ),
+    approvals=(
+        ApprovalKind(
+            "event_discount",
+            EVENTS,
+            "approvals.kinds.event_discount",
+            "event_quote.discount",
+            "event_config.manage",
+            route="/banquets/devis",
+            decided=discount_decided,
+        ),
     ),
     blockers=blockers,
 )

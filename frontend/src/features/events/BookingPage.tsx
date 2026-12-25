@@ -1,18 +1,20 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { Badge, Button, CardTitle, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage } from '@/features/admin/shared'
 import { Tick } from '@/features/maintenance/shared'
+import { amount } from '@/features/socle/billing'
 import { BookingFields, type Fields } from './BookingsPages'
 import { STATUS_TONES, draftOf, emptySlot, period, ready, shown, slotBody, span, type Booking, type Options, type Slot, type SlotDraft } from './model'
+import { QUOTE_TONES, type Quote } from './quote'
 import { SlotFields, Warnings } from './SlotFields'
 
 type Act = { path?: string; method?: string; body?: Record<string, unknown> }
 const useAct = (id: string, onDone?: () => void) => useOrgMutation<Booking, Act>(({ path = '', method, body }) => ({ path: `events/bookings/${id}${path}`, here: true, method, body }), onDone)
 
-/** E202 : le dossier. Ses devis, acomptes et fiches viendront avec leurs lots. */
+/** E202 : le dossier. Ses acomptes et fiches viendront avec leurs lots. */
 export function BookingPage() {
   const { t } = useTranslation()
   const { id = '' } = useParams()
@@ -29,6 +31,7 @@ export function BookingPage() {
         <>
           {editing ? <EditForm row={row} onDone={() => setEditing(false)} /> : <Summary row={row} />}
           <SlotsCard row={row} editable={editable && row.status !== 'perdu'} />
+          <QuotesCard row={row} />
           {editable && row.status !== 'perdu' && <OptionCard row={row} />}
           {editable && <OutcomeCard row={row} />}
         </>
@@ -144,6 +147,31 @@ function SlotForm({ row, slot, onDone }: { row: Booking; slot?: Slot; onDone: ()
       <ErrorMessage error={save.error} />
       <Button type="submit" variant="primary" disabled={save.isPending || !ready(draft)}>{t('banquets.save')}</Button>
     </form>
+  )
+}
+
+function QuotesCard({ row }: { row: Booking }) {
+  const { t } = useTranslation()
+  const { canHere } = useOrganisation()
+  const navigate = useNavigate()
+  const create = useOrgMutation<Quote>(() => ({ path: `events/bookings/${row.id}/quotes`, here: true }), (made) => navigate(`/banquets/devis/${made.id}`))
+  const first = row.quotes.length === 0
+  return (
+    <section className="space-y-3">
+      <CardTitle>{t('banquets.quote.all')}</CardTitle>
+      {first && <p>{t('banquets.quote.none')}</p>}
+      <ul className="divide-y">
+        {row.quotes.map((q) => (
+          <li key={q.id} className="py-2">
+            <Link className="flex min-h-11 flex-wrap items-center gap-2 underline" to={`/banquets/devis/${q.id}`}>
+              {t('banquets.quote.version', { number: q.number })} · {amount(q.total, q.currency)} <Badge tone={QUOTE_TONES[q.status]}>{t(`banquets.quote.statuses.${q.status}`)}</Badge>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <ErrorMessage error={create.error} />
+      {first && row.status !== 'perdu' && canHere('event_quote.create') && <Button variant="primary" disabled={create.isPending} onClick={() => create.mutate(undefined)}>{t('banquets.quote.prepare')}</Button>}
+    </section>
   )
 }
 

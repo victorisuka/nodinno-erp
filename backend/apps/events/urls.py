@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import quote_views, views
 
 urlpatterns = [
     path("spaces", views.SpaceListView.as_view(), name="events-space-list"),
@@ -30,5 +30,68 @@ urlpatterns = [
         "bookings/<uuid:pk>/slots/<uuid:slot_id>",
         views.BookingSlotView.as_view(),
         name="events-booking-slot",
+    ),
+    path("offers", quote_views.OffersView.as_view(), name="events-offers"),
+    path("services", quote_views.ServiceListView.as_view(), name="events-service-list"),
+    path("services/<uuid:pk>", quote_views.ServiceView.as_view(), name="events-service"),
+    path(
+        "services/<uuid:pk>/archive",
+        quote_views.ServiceArchiveView.as_view(),
+        name="events-service-archive",
+    ),
+    path("packages", quote_views.PackageListView.as_view(), name="events-package-list"),
+    path("packages/<uuid:pk>", quote_views.PackageView.as_view(), name="events-package"),
+    path(
+        "packages/<uuid:pk>/archive",
+        quote_views.PackageArchiveView.as_view(),
+        name="events-package-archive",
+    ),
+    path("terms", quote_views.TermsListView.as_view(), name="events-terms-list"),
+    path("terms/<uuid:pk>", quote_views.TermsView.as_view(), name="events-terms"),
+    path(
+        "terms/<uuid:pk>/archive",
+        quote_views.TermsArchiveView.as_view(),
+        name="events-terms-archive",
+    ),
+    path(
+        "bookings/<uuid:pk>/quotes",
+        quote_views.BookingQuotesView.as_view(),
+        name="events-booking-quotes",
+    ),
+    path(
+        "bookings/<uuid:pk>/room-prices",
+        quote_views.RoomPricesView.as_view(),
+        name="events-booking-room-prices",
+    ),
+    path("quotes/<uuid:pk>", quote_views.QuoteView.as_view(), name="events-quote"),
+    path("quotes/<uuid:pk>/send", quote_views.QuoteSendView.as_view(), name="events-quote-send"),
+    path(
+        "quotes/<uuid:pk>/accept", quote_views.QuoteAcceptView.as_view(), name="events-quote-accept"
+    ),
+    path(
+        "quotes/<uuid:pk>/refuse", quote_views.QuoteRefuseView.as_view(), name="events-quote-refuse"
+    ),
+    path(
+        "quotes/<uuid:pk>/revise", quote_views.QuoteReviseView.as_view(), name="events-quote-revise"
+    ),
+    path(
+        "quotes/<uuid:pk>/approval",
+        quote_views.QuoteApprovalView.as_view(),
+        name="events-quote-approval",
+    ),
+    path(
+        "quotes/<uuid:pk>/document",
+        quote_views.QuoteDocumentView.as_view(),
+        name="events-quote-document",
+    ),
+    path(
+        "quotes/<uuid:pk>/contract",
+        quote_views.QuoteContractView.as_view(),
+        name="events-quote-contract",
+    ),
+    path(
+        "quotes/<uuid:pk>/agreement",
+        quote_views.QuoteAgreementView.as_view(),
+        name="events-quote-agreement",
     ),
 ]

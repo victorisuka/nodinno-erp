@@ -462,6 +462,12 @@ prix et quantité restante jamais négatifs.
 | `events_slot` | Créneau d'un espace : événement d'un dossier, usage interne ou travaux ; date d'exploitation du début | → booking, → space, → core_user |
 | `events_occupation` | Une ligne par espace simple occupé, montage et démontage compris ; **deux lignes qui bloquent ne se chevauchent jamais** (`events_no_overlap`, exclusion GiST) | → slot, → space |
 | `events_resourceuse` | Quantité de matériel demandée par un créneau | → slot, → resource |
+| `events_service` | Prestation réutilisable : type, prix et coût habituels, famille de vente | → core_establishment |
+| `events_package`, `events_packageline` | Forfait et ses prestations, avec un prix propre facultatif | → core_establishment ; → package, → service |
+| `events_terms` | Échéancier, barème d'annulation, règles et conditions ; une seule proposée d'office | → core_establishment |
+| `events_quote` | Version d'un devis ; **figée une fois envoyée** (déclencheur `events_quote_frozen`), un seul brouillon et une seule acceptée par dossier | → booking, → terms, → core_storedfile (devis, accord, contrat) |
+| `events_quoteline` | Ligne d'une version : quantité, prix, remise, famille de vente, coût ; figée avec elle (`events_quote_line_frozen`) | → quote, → service |
+| `events_quotesending` | Remise d'une version au client : moyen, adresse, état | → quote, → core_user |
 
 ## Migrations
 

@@ -3836,7 +3836,7 @@ const feastSlot = {
 const feast = {
   id: 'b1', number: 'EV-H-2027-00001', title: 'Mariage Kabeya', type: 'mariage', customer: 'Aline Kabeya', customer_id: 'c1', starts_on: '2027-03-10', ends_on: '2027-03-10',
   expected: 80, owner: 'Lise T', owner_id: 'u9', spaces: ['Salle A'], status: 'demande', option_until: null, second_rank: false, contact_name: '', contact_phone: '',
-  source: '', notes: '', lost_reason: '', created_at: '2027-03-01T09:00', created_by: 'Lise T', slots: [feastSlot], default_until: '2027-03-08T09:00', version: 2,
+  source: '', notes: '', lost_reason: '', created_at: '2027-03-01T09:00', created_by: 'Lise T', slots: [feastSlot], default_until: '2027-03-08T09:00', version: 2, quotes: [],
 }
 const availableAt = (start: string, end: string) => `GET /api/v1/events/availability?${new URLSearchParams({ starts_at: start, ends_at: end, layout: 'banquet', guests: '80' })} @e1`
 
@@ -3932,5 +3932,107 @@ test('une réunion de salles se crée avec ses parties, ses capacités et ses pr
   expect(JSON.parse(String(sentTo('/events/spaces')[0][1]?.body))).toMatchObject({
     code: 'AB', is_composite: true, part_ids: ['a', 'b'], layouts: [{ layout: 'banquet', capacity: 220, setup_minutes: 90, teardown_minutes: 0 }],
     rates: [{ unit: 'journee', price: '500.5', weekdays: [6], starts_on: null }],
+  })
+})
+
+const feastDish = { id: 's1', family: 'restauration', label: 'Menu Fleuve', per_person: true, unit_price: '45.00', cost: '18.00', sales_family: 'restauration', status: 'actif', version: 1 }
+const feastSound = { id: 's2', family: 'materiel', label: 'Sonorisation', per_person: false, unit_price: '300.00', cost: null, sales_family: 'services', status: 'actif', version: 1 }
+const feastOffers = {
+  currency: 'USD', quote_days: 15, today: '2027-03-01', sales_families: [{ code: 'restauration', name: 'Restauration' }, { code: 'services', name: 'Services' }],
+  services: [feastDish, feastSound], terms: [{ id: 't1', name: 'Mariages', schedule: [], cancellation: [], rules: '', conditions: '', is_default: true, status: 'actif', version: 1 }],
+  packages: [{ id: 'p1', name: 'Journée', status: 'actif', version: 1, lines: [{ id: 'l1', service_id: 's1', label: 'Menu Fleuve', quantity: '1.000', unit_price: '40.00' }, { id: 'l2', service_id: 's2', label: 'Sonorisation', quantity: '1.000', unit_price: null }] }],
+}
+const feastQuote = {
+  id: 'q1', number: 1, status: 'brouillon', currency: 'USD', total: '0.00', valid_until: null, sent_at: null, accepted_at: null, booking_id: 'b1', booking_number: 'EV-H-2027-00001',
+  booking_title: 'Mariage Kabeya', booking_status: 'option', customer: 'Aline Kabeya', customer_email: '', guests: 80, note: '', terms_id: 't1', terms_name: 'Mariages', lines: [],
+  total_ht: '0.00', total_discount: '0.00', total_lodging: '0.00', taxes: [], margin: null, changes: [], needs_approval: false, discount_approved: false, approval_note: '', outdated: false,
+  has_open_version: true, has_document: false, has_contract: false, has_agreement: false, closed_reason: '', accepted_name: '', agreement_kind: '', document_sha256: '', sendings: [], version: 3,
+}
+const feastRoom = { space: 'Salle A', starts_at: '2027-03-10T18:00', ends_at: '2027-03-10T23:00', on_date: '2027-03-10', unit: 'soiree', season: '', quantity: '1', unit_price: '500.00' }
+
+test('un devis se remplit d’une salle et d’un forfait, puis s’enregistre', async () => {
+  const replies = pointOfSale('/banquets/dossiers/b1', ['event.view', 'event_quote.create', 'event_quote.send'], {
+    'GET /api/v1/events/options @e1': [200, feastOptions],
+    'GET /api/v1/events/bookings/b1 @e1': [200, { ...feast, status: 'option' }],
+    'POST /api/v1/events/bookings/b1/quotes @e1': [201, feastQuote],
+    'GET /api/v1/events/quotes/q1 @e1': [200, feastQuote],
+    'GET /api/v1/events/offers @e1': [200, feastOffers],
+    'GET /api/v1/events/bookings/b1/room-prices @e1': [200, [feastRoom]],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Préparer un devis' }))
+  fireEvent.change(await screen.findByLabelText('Ajouter une salle du dossier'), { target: { value: '0' } })
+  fill('Ajouter un forfait', 'p1')
+  // 500 pour la salle, 80 repas à 40 et la sonorisation à 300.
+  expect(screen.getByText(/Total hors taxe estimé/).textContent!.replace(/\s/g, ' ')).toContain('4 000,00 USD')
+  const dish = within(screen.getByRole('group', { name: 'Menu Fleuve' }))
+  // Sans le droit de voir les marges, aucun coût n'est demandé.
+  expect(dish.queryByLabelText('Coût unitaire (USD)')).toBeNull()
+  fireEvent.change(dish.getByLabelText('Remise (%)'), { target: { value: '12,5' } })
+  expect(screen.getByText('Enregistrez d’abord vos modifications.')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Figer et envoyer' }).hasAttribute('disabled')).toBe(true)
+  const saved = { ...feastQuote, needs_approval: true, total: '4176.00', version: 4 }
+  replies['PATCH /api/v1/events/quotes/q1 @e1'] = [200, saved]
+  replies['GET /api/v1/events/quotes/q1 @e1'] = [200, saved]
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le brouillon' }))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Demander l’accord' }).hasAttribute('disabled')).toBe(false))
+  const body = JSON.parse(String(vi.mocked(fetch).mock.calls.find(([, init]) => init?.method === 'PATCH')![1]?.body))
+  expect(body).toMatchObject({ version: 3, guests: 80, valid_until: null, terms_id: 't1' })
+  expect(body.lines).toMatchObject([
+    { service_id: null, family: 'salle', on_date: '2027-03-10', quantity: '1', unit_price: '500', sales_family: 'services', discount_percent: '0' },
+    { service_id: 's1', package: 'Journée', per_person: true, unit_price: '40', discount_percent: '12.5' },
+    { service_id: 's2', package: 'Journée', unit_price: '300' },
+  ])
+  expect('cost' in body.lines[1]).toBe(false)
+})
+
+test('un devis envoyé se compare, puis reçoit l’accord écrit du client', async () => {
+  const side = (unit_price: string, total_ht: string) => ({ label: 'Menu Fleuve', count: '80.000', unit_price, discount_percent: '0.00', on_date: null, total_ht })
+  const sent = {
+    ...feastQuote, id: 'q2', number: 2, status: 'envoye', has_open_version: false, has_document: true, sent_at: '2027-03-01T10:00', valid_until: '2027-03-16', total: '4176.00',
+    total_ht: '3600.00', taxes: [{ name: 'TVA 16 %', amount: '576.00' }], margin: { cost: '1440.00', margin: '2160.00', percent: '60.00', unknown: 1 },
+    changes: [{ change: 'changee', before: side('40.00', '3200.00'), after: side('45.00', '3600.00') }],
+    sendings: [{ id: 'z1', channel: 'email', email: 'aline@exemple.test', status: 'echec', sent_at: null, created_at: '2027-03-01T10:00', sent_by: 'Lise T' }],
+  }
+  const replies = pointOfSale('/banquets/devis/q2', ['event.view', 'event_quote.create', 'event_quote.send', 'event_quote.view_margin'], {
+    'GET /api/v1/events/quotes/q2 @e1': [200, sent],
+    'POST /api/v1/events/quotes/q2/accept @e1': [409, { code: 'ESPACE_OCCUPE', message: 'La salle est prise.', fields: {} }],
+  })
+  expect(await screen.findByText('Changements depuis la version 1')).toBeTruthy()
+  expect(screen.getByText(/Avant/).textContent!.replace(/\s/g, ' ')).toContain('40,00 USD')
+  expect(screen.getByText('Échec')).toBeTruthy()
+  expect(screen.getByText(/1 ligne sans coût/)).toBeTruthy()
+  const accept = screen.getByRole('button', { name: 'Enregistrer l’accord' })
+  expect(accept.hasAttribute('disabled')).toBe(true)
+  fill('Forme de l’accord', 'accord_joint')
+  fill('Nom de la personne qui donne son accord', 'Aline Kabeya')
+  fireEvent.change(screen.getByLabelText('Accord du client (PDF ou photo)'), { target: { files: [new File(['%PDF'], 'accord.pdf', { type: 'application/pdf' })] } })
+  fireEvent.click(accept)
+  expect(await screen.findByText('La salle est prise.')).toBeTruthy()
+  const form = sentTo('/accept')[0][1]!.body as FormData
+  expect([form.get('version'), form.get('kind'), form.get('name'), (form.get('file') as File).name]).toEqual(['3', 'accord_joint', 'Aline Kabeya', 'accord.pdf'])
+  const signed = { ...sent, status: 'accepte', accepted_at: '2027-03-02T10:00', accepted_name: 'Aline Kabeya', agreement_kind: 'accord_joint', has_contract: true, has_agreement: true, version: 4 }
+  replies['POST /api/v1/events/quotes/q2/accept @e1'] = [200, signed]
+  replies['GET /api/v1/events/quotes/q2 @e1'] = [200, signed]
+  fireEvent.click(accept)
+  expect(await screen.findByRole('button', { name: 'Ouvrir le contrat' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Enregistrer l’accord' })).toBeNull()
+  expect(screen.getByRole('button', { name: 'Préparer la version suivante' })).toBeTruthy()
+})
+
+test('les premières conditions partent d’un exemple à régler', async () => {
+  const replies = pointOfSale('/banquets/offres?view=conditions', ['event.view', 'event_config.manage'], { 'GET /api/v1/events/offers @e1': [200, { ...feastOffers, terms: [] }] })
+  fireEvent.click(await screen.findByRole('button', { name: 'Nouvelles conditions' }))
+  expect(screen.getByText(/sont des exemples/)).toBeTruthy()
+  fill('Nom', 'Mariages')
+  const second = within(screen.getByRole('group', { name: 'Acompte 2' }))
+  fireEvent.change(second.getByLabelText('Jours avant l’événement'), { target: { value: '45' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Retirer : Tranche 2' }))
+  replies['POST /api/v1/events/terms @e1'] = [201, feastOffers]
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  await waitFor(() => expect(sentTo('/events/terms').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/events/terms')[0][1]?.body))).toEqual({
+    name: 'Mariages', is_default: true, rules: '', conditions: '',
+    schedule: [{ percent: '40', moment: 'signature', days: null }, { percent: '40', moment: 'avant', days: 45 }],
+    cancellation: [{ from_days: 61, kind: 'acompte', percent: null }, { from_days: 0, kind: 'pourcentage', percent: '100' }],
   })
 })

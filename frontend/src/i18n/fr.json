@@ -302,7 +302,8 @@
     "banquets": {
       "calendar": "Calendrier des espaces",
       "bookings": "Dossiers d’événements",
-      "spaces": "Espaces et matériel"
+      "spaces": "Espaces et matériel",
+      "offers": "Forfaits et conditions"
     }
   },
   "context": {
@@ -481,7 +482,8 @@
     "maintenanceAlertLast": "Contrats, contrôles et garanties : dernière alerte (jours avant)",
     "maintenanceHourlyRate": "Coût d’une heure de travail d’un technicien, dans la devise de l’établissement (vide : le temps passé reste sans prix)",
     "notSet": "non fixé",
-    "eventsOptionDays": "Événements : durée d’une option sur un espace (jours)"
+    "eventsOptionDays": "Événements : durée d’une option sur un espace (jours)",
+    "eventsQuoteDays": "Événements : durée de validité d’un devis (jours)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -597,7 +599,9 @@
       "maintenance.to_capitalise": "Grosse réparation à étudier comme immobilisation : ordre {{number}} ({{title}}), {{amount}}.",
       "events.option_ending": "L’option du dossier {{number}} ({{title}}) se termine le {{until}} : prolongez-la ou laissez l’espace se libérer.",
       "events.option_released": "L’option du dossier {{number}} ({{title}}) est échue : l’espace est libéré, le dossier redevient une demande.",
-      "events.option_promoted": "Dossier {{number}} ({{title}}) : {{space}} s’est libéré, votre option passe au premier rang."
+      "events.option_promoted": "Dossier {{number}} ({{title}}) : {{space}} s’est libéré, votre option passe au premier rang.",
+      "events.quote_expired": "Le devis version {{version}} du dossier {{number}} ({{title}}) n’est plus valable : relancez le client ou préparez une nouvelle version.",
+      "events.quote_not_sent": "Le devis version {{version}} du dossier {{number}} ({{title}}) n’est pas parti par e-mail : vérifiez l’adresse."
     }
   },
   "organisationStatus": {
@@ -916,7 +920,8 @@
     "refuse": "Refuser",
     "kinds": {
       "purchase_order": "Commande",
-      "payment_order": "Règlement"
+      "payment_order": "Règlement",
+      "event_discount": "Remise sur devis"
     }
   },
   "languages": {
@@ -949,7 +954,8 @@
       "releve": "Relevé de compte",
       "fiche_enregistrement": "Fiche d'enregistrement",
       "bon_cadeau": "Bon cadeau",
-      "bon_commande": "Bon de commande"
+      "bon_commande": "Bon de commande",
+      "devis": "Devis et contrat d’événement"
     }
   },
   "payments": {
@@ -7175,6 +7181,205 @@
     "noResource": "Aucun matériel.",
     "resourceName": "Nom",
     "quantity": "Quantité possédée",
-    "archivedResource": "Archivé : ne plus le proposer"
+    "archivedResource": "Archivé : ne plus le proposer",
+    "quote": {
+      "title": "Devis",
+      "named": "Devis version {{number}} – {{title}}",
+      "all": "Devis",
+      "none": "Aucun devis pour ce dossier.",
+      "prepare": "Préparer un devis",
+      "version": "Version {{number}}",
+      "statuses": {
+        "brouillon": "Brouillon",
+        "en_accord": "En attente d’accord",
+        "envoye": "Envoyé",
+        "accepte": "Accepté",
+        "refuse": "Refusé",
+        "expire": "Expiré",
+        "remplace": "Remplacé"
+      },
+      "validShown": "valable jusqu’au {{date}}",
+      "termsShown": "conditions « {{name}} »",
+      "accepted": {
+        "signature": "Signé par {{name}} le {{date}}.",
+        "accord_joint": "Accord écrit de {{name}}, enregistré le {{date}}."
+      },
+      "fingerprint": "Empreinte du document accepté : {{value}}",
+      "closedBecause": "Motif : {{reason}}",
+      "outdated": "Les créneaux du dossier ont changé depuis l’envoi de ce devis : préparez une nouvelle version.",
+      "preview": "Voir le projet en PDF",
+      "openPdf": "Ouvrir le devis",
+      "openContract": "Ouvrir le contrat",
+      "openAgreement": "Voir l’accord du client",
+      "heading": "Conditions du devis",
+      "guests": "Nombre de personnes",
+      "validUntil": "Valable jusqu’au",
+      "validHelp_one": "Sans date, le devis sera valable {{count}} jour à partir de l’envoi.",
+      "validHelp_many": "Sans date, le devis sera valable {{count}} jours à partir de l’envoi.",
+      "validHelp_other": "Sans date, le devis sera valable {{count}} jours à partir de l’envoi.",
+      "terms": "Échéancier et annulation",
+      "noTerms": "À choisir avant l’envoi",
+      "termsMissing": "Aucune condition n’est encore réglée : un administrateur doit saisir l’échéancier et le barème d’annulation avant le premier envoi.",
+      "note": "Texte pour le client (facultatif)",
+      "lines": "Prestations",
+      "noLine": "Aucune ligne pour l’instant.",
+      "freeLine": "Ligne sans nom",
+      "addRoom": "Ajouter une salle du dossier",
+      "noRoomPrice": "Aucun prix de location ne correspond aux salles du dossier : ajoutez la salle en ligne libre, ou saisissez ses prix dans « Espaces et matériel ».",
+      "addService": "Ajouter une prestation",
+      "addPackage": "Ajouter un forfait",
+      "addFree": "Ajouter une ligne libre",
+      "estimate": "Total hors taxe estimé, sans l’hébergement : {{amount}}",
+      "save": "Enregistrer le brouillon",
+      "changedElsewhere": "Ce brouillon a été modifié ailleurs depuis son ouverture.",
+      "reload": "Reprendre la version enregistrée",
+      "label": "Désignation",
+      "family": "Type",
+      "families": {
+        "salle": "Salle",
+        "restauration": "Restauration",
+        "materiel": "Matériel et services",
+        "hebergement": "Hébergement",
+        "prestataire": "Prestataire externe"
+      },
+      "salesFamily": "Famille de vente (taxes)",
+      "quantity": "Quantité",
+      "quantityEach": "Quantité par personne",
+      "price": "Prix unitaire ({{currency}})",
+      "discount": "Remise (%)",
+      "onDate": "Date",
+      "cost": "Coût unitaire ({{currency}})",
+      "perPerson": "Par personne",
+      "lodgingHelp": "pour information : l’hôtel facture les chambres à part",
+      "eachShown": "par personne",
+      "discountShown": "remise {{value}} %",
+      "costShown": "coût {{amount}}",
+      "totals": "Montants",
+      "dirty": "Ces montants datent du dernier enregistrement.",
+      "totalDiscount": "Remises, déjà déduites",
+      "totalHt": "Total hors taxe",
+      "total": "Total",
+      "lodgingTotal": "Hébergement, à part : {{amount}}",
+      "margin": "Marge prévue : {{amount}}",
+      "marginHelp": "Hors taxe, pour un coût de {{cost}}.",
+      "marginUnknown_one": "{{count}} ligne sans coût n’est pas comptée.",
+      "marginUnknown_many": "{{count}} lignes sans coût ne sont pas comptées.",
+      "marginUnknown_other": "{{count}} lignes sans coût ne sont pas comptées.",
+      "changes": "Changements depuis la version {{number}}",
+      "change": {
+        "ajoutee": "Ajoutée",
+        "retiree": "Retirée",
+        "changee": "Changée"
+      },
+      "was": "Avant : {{value}}",
+      "now": "Maintenant : {{value}}",
+      "approval": "Accord sur la remise",
+      "approvalWaiting": "La remise attend la réponse d’un responsable. Le devis ne se modifie pas pendant ce temps.",
+      "approvalGiven": "La remise est accordée pour ce contenu exact. Une modification demandera un nouvel accord.",
+      "approvalNeeded": "La remise dépasse votre plafond : un responsable doit l’accorder avant l’envoi.",
+      "approvalNone": "Votre plafond couvre la remise actuelle.",
+      "approvalNote": "Dernière réponse : {{note}}",
+      "askApproval": "Demander l’accord",
+      "withdraw": "Retirer la demande",
+      "send": "Envoyer au client",
+      "sendings": "Envois",
+      "sendHelp": "Une fois envoyé, le devis ne se modifie plus : un changement crée la version suivante.",
+      "saveFirst": "Enregistrez d’abord vos modifications.",
+      "channel": "Moyen",
+      "channels": {
+        "email": "E-mail",
+        "main_propre": "Remis en main propre",
+        "messagerie": "Messagerie (WhatsApp…)"
+      },
+      "sendingStatuses": {
+        "en_attente": "En cours d’envoi",
+        "envoye": "Parti",
+        "echec": "Échec"
+      },
+      "email": "E-mail du client",
+      "message": "Message (facultatif)",
+      "sendNow": "Figer et envoyer",
+      "sendAgain": "Remettre encore",
+      "answer": "Réponse du client",
+      "answerHelp": "L’accord contrôle à nouveau la salle, la garde en option et établit le contrat.",
+      "agreement": "Forme de l’accord",
+      "agreements": {
+        "signature": "Signature à l’écran",
+        "accord_joint": "Accord écrit joint"
+      },
+      "signer": "Nom de la personne qui donne son accord",
+      "signHere": "Zone de signature",
+      "clearSignature": "Effacer la signature",
+      "agreementFile": "Accord du client (PDF ou photo)",
+      "accept": "Enregistrer l’accord",
+      "refuse": "Le client refuse",
+      "refuseReason": "Motif du refus",
+      "discard": "Supprimer le brouillon",
+      "discardHelp": "Un brouillon jamais envoyé disparaît complètement.",
+      "nextVersion": "Version suivante",
+      "nextHelp": "La nouvelle version reprend ces lignes. Celle-ci reste valable jusqu’à l’envoi de l’autre.",
+      "alreadyOpen": "Une nouvelle version est déjà en préparation : ouvrez-la depuis le dossier.",
+      "prepareNext": "Préparer la version suivante"
+    },
+    "offers": {
+      "tabs": {
+        "prestations": "Prestations",
+        "forfaits": "Forfaits",
+        "conditions": "Conditions"
+      },
+      "archived": "Archivé",
+      "showArchived": "Montrer les éléments archivés",
+      "archive": "Archiver",
+      "archiveNamed": "Archiver : {{name}}",
+      "restore": "Reprendre",
+      "restoreNamed": "Reprendre : {{name}}",
+      "newService": "Nouvelle prestation",
+      "noService": "Aucune prestation. Elles servent à remplir un devis en un geste.",
+      "usualPrice": "Prix habituel ({{currency}})",
+      "usualCost": "Coût habituel ({{currency}})",
+      "newPackage": "Nouveau forfait",
+      "noPackage": "Aucun forfait. Un forfait ajoute plusieurs prestations d’un coup ; chacune garde sa taxe.",
+      "packageNeedsService": "Créez d’abord des prestations.",
+      "service": "Prestation",
+      "packagePrice": "Prix dans ce forfait ({{currency}})",
+      "packagePriceHelp": "Prix vide : celui de la prestation.",
+      "addToPackage": "Ajouter une prestation",
+      "lineNamed": "Prestation {{position}}",
+      "newTerms": "Nouvelles conditions",
+      "noTerms": "Aucune condition. Il en faut au moins une pour envoyer un devis.",
+      "exampleHelp": "L’échéancier et le barème proposés sont des exemples : réglez-les avec votre conseil local avant de les utiliser.",
+      "default": "Conditions proposées d’office",
+      "isDefault": "Proposer d’office dans les nouveaux devis",
+      "schedule": "Acomptes",
+      "percent": "Part (%)",
+      "moment": "À payer",
+      "moments": {
+        "signature": "À la signature",
+        "avant": "Avant l’événement"
+      },
+      "days": "Jours avant l’événement",
+      "addDeposit": "Ajouter un acompte",
+      "balanceHelp": "Le reste se règle après l’événement.",
+      "depositNamed": "Acompte {{position}}",
+      "cancellation": "Barème d’annulation",
+      "fromDays": "À partir de … jours avant",
+      "penalty": "Ce qui est dû",
+      "penalties": {
+        "acompte": "Le premier acompte",
+        "pourcentage": "Une part du devis"
+      },
+      "addStep": "Ajouter une tranche",
+      "cancellationHelp": "De la tranche la plus lointaine à la plus proche ; la dernière commence à 0 jour.",
+      "stepNamed": "Tranche {{position}}",
+      "rules": "Règles de la salle",
+      "conditions": "Autres conditions du contrat",
+      "depositShown": "{{percent}} % à la signature",
+      "depositBefore": "{{percent}} % {{days}} jours avant",
+      "stepShown": "à {{days}} jours ou plus : {{cost}}",
+      "penaltyShown": "{{percent}} % du devis",
+      "copyHelp": "Un devis déjà envoyé garde les conditions de son envoi."
+    },
+    "choose": "Choisir…",
+    "name": "Nom"
   }
 }

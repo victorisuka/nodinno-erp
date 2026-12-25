@@ -20,7 +20,7 @@ from apps.core.services import approvals, files, parameters, sequences, uploads
 from apps.core.tenant import ESTABLISHMENT_HEADER, HEADER, TenantAPIView
 from apps.socle.services import money
 
-from .models import Booking, Layout, ListStatus, Resource, Slot, Space, SpacePhoto, SpaceRate
+from .models import Booking, Layout, ListStatus, Quote, Resource, Slot, Space, SpacePhoto, SpaceRate
 from .services import bookings, common, options, slots, spaces
 
 headers = extend_schema(
@@ -630,6 +630,20 @@ class EventBookingRowSerializer(serializers.Serializer):
         return row.status == Booking.Status.OPTION and waiting
 
 
+class EventQuoteRowSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.IntegerField()
+    status = serializers.ChoiceField(choices=Quote.Status.choices)
+    currency = serializers.CharField()
+    total = serializers.SerializerMethodField()
+    valid_until = serializers.DateField(allow_null=True)
+    sent_at = LocalMoment(allow_null=True)
+    accepted_at = LocalMoment(allow_null=True)
+
+    def get_total(self, row) -> str:
+        return str(money.quantize(row.total, row.currency))
+
+
 class EventBookingSerializer(EventBookingRowSerializer):
     customer_id = serializers.UUIDField()
     contact_name = serializers.CharField(allow_blank=True)
@@ -641,6 +655,7 @@ class EventBookingSerializer(EventBookingRowSerializer):
     created_at = LocalMoment()
     created_by = serializers.SerializerMethodField()
     slots = EventSlotSerializer(many=True)
+    quotes = serializers.SerializerMethodField(help_text="La version la plus récente d'abord")
     default_until = serializers.SerializerMethodField(
         help_text="Échéance proposée pour une nouvelle option"
     )
@@ -648,6 +663,11 @@ class EventBookingSerializer(EventBookingRowSerializer):
 
     def get_created_by(self, row) -> str:
         return self.context["names"].get(row.created_by_id, "")
+
+    @extend_schema_field(EventQuoteRowSerializer(many=True))
+    def get_quotes(self, row):
+        rows = row.quotes.order_by("-number")
+        return EventQuoteRowSerializer(rows, many=True, context=self.context).data
 
     def get_default_until(self, row) -> str:
         return options.default_until(row).astimezone(self.context["zone"]).strftime(LOCAL)

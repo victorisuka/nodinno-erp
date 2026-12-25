@@ -8,7 +8,7 @@ from apps.core.services import audit, notifications, sequences
 from apps.socle.services import customers
 
 from ..models import Booking
-from . import common, options, slots
+from . import common, options, quotes, slots
 
 Status = Booking.Status
 EDIT = "event.edit"
@@ -143,6 +143,7 @@ def lose(booking_id, *, expected_version, reason) -> Booking:
         if row.status not in slots.OPEN:
             raise Refused("Ce dossier est déjà perdu.", code="DOSSIER_FERME")
         reason = common.needed(reason, "Dites pourquoi le client renonce.", "MOTIF_OBLIGATOIRE")
+        quotes.booking_lost(row, reason)
         options.drop(row, action="event.lose", status=Status.LOST, lost_reason=reason)
     return row
 
@@ -175,3 +176,4 @@ def customer_anonymised(customer) -> None:
     Booking.objects.filter(customer=customer).update(
         title="Événement", contact_name="", contact_phone="", notes=""
     )
+    quotes.forget(customer)

@@ -10656,6 +10656,38 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/events/bookings/{id}/quotes:
+    post:
+      operationId: events_bookings_quotes_create
+      description: Première version du devis d'un dossier.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventQuote'
+          description: ''
   /api/v1/events/bookings/{id}/reopen:
     post:
       operationId: events_bookings_reopen_create
@@ -10706,6 +10738,40 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EventBooking'
+          description: ''
+  /api/v1/events/bookings/{id}/room-prices:
+    get:
+      operationId: events_bookings_room_prices_list
+      description: Prix des salles du dossier, à reprendre dans le devis.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoomPrice'
           description: ''
   /api/v1/events/bookings/{id}/slots:
     post:
@@ -10906,6 +10972,37 @@ paths:
               schema:
                 $ref: '#/components/schemas/EventCalendar'
           description: ''
+  /api/v1/events/offers:
+    get:
+      operationId: events_offers_retrieve
+      description: Tout ce qui sert à préparer un devis, en une lecture.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+          default: false
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventOffers'
+          description: ''
   /api/v1/events/options:
     get:
       operationId: events_options_retrieve
@@ -10938,6 +11035,153 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EventOptions'
+          description: ''
+  /api/v1/events/packages:
+    post:
+      operationId: events_packages_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventPackageInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventPackageInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventPackageInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventOffers'
+          description: ''
+  /api/v1/events/packages/{id}:
+    put:
+      operationId: events_packages_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventPackageEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventPackageEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventPackageEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventOffers'
+          description: ''
+  /api/v1/events/packages/{id}/archive:
+    post:
+      operationId: events_packages_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventArchiveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventArchiveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventArchiveInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventOffers'
           description: ''
   /api/v1/events/photos/{id}:
     get:
@@ -11013,6 +11257,511 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/events/quotes/{id}:
+    get:
+      operationId: events_quotes_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventQuote'
+          description: ''
+    patch:
+      operationId: events_quotes_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEventQuoteEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEventQuoteEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEventQuoteEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventQuote'
+          description: ''
+    delete:
+      operationId: events_quotes_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: version
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/events/quotes/{id}/accept:
+    post:
+      operationId: events_quotes_accept_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QuoteAcceptInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventQuote'
+          description: ''
+  /api/v1/events/quotes/{id}/agreement:
+    get:
+      operationId: events_quotes_agreement_retrieve
+      description: 'Signature ou accord joint : identité du client, réservée à qui
+        suit les devis.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '204':
+          description: No response body
+  /api/v1/events/quotes/{id}/approval:
+    post:
+      operationId: events_quotes_approval_create
+      description: Demande d'accord sur la remise, ou son retrait.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventQuote'
+          description: ''
+    delete:
+      operationId: events_quotes_approval_destroy
+      description: Demande d'accord sur la remise, ou son retrait.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: version
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/events/quotes/{id}/contract:
+    get:
+      operationId: events_quotes_contract_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '204':
+          description: No response body
+  /api/v1/events/quotes/{id}/document:
+    get:
+      operationId: events_quotes_document_retrieve
+      description: Le PDF remis au client, ou un projet tant que le devis n'est pas
+        envoyé.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/events/quotes/{id}/refuse:
+    post:
+      operationId: events_quotes_refuse_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteRefuseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QuoteRefuseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QuoteRefuseInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventQuote'
+          description: ''
+  /api/v1/events/quotes/{id}/revise:
+    post:
+      operationId: events_quotes_revise_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventQuote'
+          description: ''
+  /api/v1/events/quotes/{id}/send:
+    post:
+      operationId: events_quotes_send_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteSendInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QuoteSendInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QuoteSendInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventQuote'
+          description: ''
   /api/v1/events/resources:
     get:
       operationId: event_resources_list
@@ -11147,6 +11896,153 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EventResource'
+          description: ''
+  /api/v1/events/services:
+    post:
+      operationId: events_services_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventServiceInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventServiceInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventServiceInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventOffers'
+          description: ''
+  /api/v1/events/services/{id}:
+    put:
+      operationId: events_services_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventServiceEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventServiceEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventServiceEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventOffers'
+          description: ''
+  /api/v1/events/services/{id}/archive:
+    post:
+      operationId: events_services_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventArchiveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventArchiveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventArchiveInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventOffers'
           description: ''
   /api/v1/events/spaces:
     get:
@@ -11502,6 +12398,153 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EventSpace'
+          description: ''
+  /api/v1/events/terms:
+    post:
+      operationId: events_terms_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventTermsInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventTermsInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventTermsInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventOffers'
+          description: ''
+  /api/v1/events/terms/{id}:
+    put:
+      operationId: events_terms_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventTermsEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventTermsEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventTermsEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventOffers'
+          description: ''
+  /api/v1/events/terms/{id}/archive:
+    post:
+      operationId: events_terms_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventArchiveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventArchiveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventArchiveInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventOffers'
           description: ''
   /api/v1/health/:
     get:
@@ -43131,6 +44174,31 @@ components:
       - quantity
       - reason
       - requested_by_name
+    CancellationStep:
+      type: object
+      properties:
+        from_days:
+          type: integer
+          maximum: 3650
+          minimum: 0
+        kind:
+          $ref: '#/components/schemas/CancellationStepKindEnum'
+        percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - from_days
+      - kind
+    CancellationStepKindEnum:
+      enum:
+      - acompte
+      - pourcentage
+      type: string
+      description: |-
+        * `acompte` - Le premier acompte
+        * `pourcentage` - Un pourcentage du devis
     Candidate:
       type: object
       properties:
@@ -44016,6 +45084,16 @@ components:
           default: false
       required:
       - departure
+    ChangeEnum:
+      enum:
+      - ajoutee
+      - retiree
+      - changee
+      type: string
+      description: |-
+        * `ajoutee` - Ajoutée
+        * `retiree` - Retirée
+        * `changee` - Changée
     ChangeRoomInput:
       type: object
       properties:
@@ -46706,6 +47784,31 @@ components:
         * `aucun` - None
         * `montant` - Amount
         * `pourcentage` - Percent
+    DepositStep:
+      type: object
+      properties:
+        percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        moment:
+          $ref: '#/components/schemas/DepositStepMomentEnum'
+        days:
+          type: integer
+          maximum: 3650
+          minimum: 0
+          nullable: true
+      required:
+      - moment
+      - percent
+    DepositStepMomentEnum:
+      enum:
+      - signature
+      - avant
+      type: string
+      description: |-
+        * `signature` - À la signature
+        * `avant` - Avant l'événement
     DepreciationEntry:
       type: object
       properties:
@@ -47075,6 +48178,7 @@ components:
       - releve
       - bon_cadeau
       - bon_commande
+      - devis
       type: string
       description: |-
         * `facture` - Invoice
@@ -47085,6 +48189,7 @@ components:
         * `releve` - Relevé de compte
         * `bon_cadeau` - Bon cadeau
         * `bon_commande` - Bon de commande
+        * `devis` - Devis et contrat d'événement
     Document:
       type: object
       properties:
@@ -48886,6 +49991,24 @@ components:
         * `actif` - Active
         * `suspendu` - Suspended
         * `ferme` - Closed
+    EventAgreementEnum:
+      enum:
+      - signature
+      - accord_joint
+      type: string
+      description: |-
+        * `signature` - Signature
+        * `accord_joint` - Attached
+    EventArchiveInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        archived:
+          type: boolean
+      required:
+      - archived
+      - version
     EventAvailability:
       type: object
       properties:
@@ -48967,6 +50090,12 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/EventSlot'
+        quotes:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventQuoteRow'
+          readOnly: true
+          description: La version la plus récente d'abord
         default_until:
           type: string
           readOnly: true
@@ -48990,6 +50119,7 @@ components:
       - option_until
       - owner
       - owner_id
+      - quotes
       - second_rank
       - slots
       - source
@@ -49204,6 +50334,20 @@ components:
           format: uri
       required:
       - file
+    EventLineFamilyEnum:
+      enum:
+      - salle
+      - restauration
+      - materiel
+      - hebergement
+      - prestataire
+      type: string
+      description: |-
+        * `salle` - Room
+        * `restauration` - Catering
+        * `materiel` - Equipment
+        * `hebergement` - Lodging
+        * `prestataire` - Provider
     EventLoseInput:
       type: object
       properties:
@@ -49215,6 +50359,40 @@ components:
       required:
       - reason
       - version
+    EventOffers:
+      type: object
+      properties:
+        currency:
+          type: string
+        quote_days:
+          type: integer
+        today:
+          type: string
+          format: date
+        sales_families:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalesFamily'
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventService'
+        packages:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventPackage'
+        terms:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventTerms'
+      required:
+      - currency
+      - packages
+      - quote_days
+      - sales_families
+      - services
+      - terms
+      - today
     EventOptionExtendInput:
       type: object
       properties:
@@ -49260,6 +50438,58 @@ components:
       - option_days
       - owners
       - today
+    EventPackage:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PackageLine'
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+      required:
+      - id
+      - lines
+      - name
+      - status
+      - version
+    EventPackageEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PackageLineInput'
+        version:
+          type: integer
+      required:
+      - lines
+      - name
+      - version
+    EventPackageInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PackageLineInput'
+      required:
+      - lines
+      - name
     EventPerson:
       type: object
       properties:
@@ -49271,6 +50501,227 @@ components:
       required:
       - id
       - name
+    EventQuote:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        status:
+          $ref: '#/components/schemas/EventQuoteStatusEnum'
+        currency:
+          type: string
+        total:
+          type: string
+          readOnly: true
+        valid_until:
+          type: string
+          format: date
+          nullable: true
+        sent_at:
+          type: string
+          example: 2027-03-10T18:00
+          nullable: true
+        accepted_at:
+          type: string
+          example: 2027-03-10T18:00
+          nullable: true
+        booking_id:
+          type: string
+          format: uuid
+        booking_number:
+          type: string
+        booking_title:
+          type: string
+        booking_status:
+          $ref: '#/components/schemas/EventBookingStatusEnum'
+        customer:
+          type: string
+        customer_email:
+          type: string
+          readOnly: true
+        guests:
+          type: integer
+        note:
+          type: string
+        terms_id:
+          type: string
+          format: uuid
+          nullable: true
+        terms_name:
+          type: string
+          readOnly: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteLine'
+          readOnly: true
+        total_ht:
+          type: string
+          readOnly: true
+        total_discount:
+          type: string
+          readOnly: true
+        total_lodging:
+          type: string
+          readOnly: true
+        taxes:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteTax'
+          readOnly: true
+        margin:
+          allOf:
+          - $ref: '#/components/schemas/QuoteMargin'
+          nullable: true
+          readOnly: true
+          description: Vide sans le droit de la voir
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteChange'
+          readOnly: true
+          description: Depuis la version précédente
+        needs_approval:
+          type: boolean
+          readOnly: true
+          description: La remise dépasse le plafond de la personne connectée
+        discount_approved:
+          type: boolean
+          readOnly: true
+        approval_note:
+          type: string
+          readOnly: true
+          description: Réponse à la dernière demande
+        outdated:
+          type: boolean
+          readOnly: true
+          description: Les créneaux du dossier ont changé depuis l'envoi
+        has_open_version:
+          type: boolean
+          readOnly: true
+        has_document:
+          type: boolean
+          readOnly: true
+        has_contract:
+          type: boolean
+          readOnly: true
+        has_agreement:
+          type: boolean
+          readOnly: true
+        closed_reason:
+          type: string
+        accepted_name:
+          type: string
+        agreement_kind:
+          oneOf:
+          - $ref: '#/components/schemas/EventAgreementEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        document_sha256:
+          type: string
+        sendings:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteSending'
+          readOnly: true
+        version:
+          type: integer
+      required:
+      - accepted_at
+      - accepted_name
+      - agreement_kind
+      - approval_note
+      - booking_id
+      - booking_number
+      - booking_status
+      - booking_title
+      - changes
+      - closed_reason
+      - currency
+      - customer
+      - customer_email
+      - discount_approved
+      - document_sha256
+      - guests
+      - has_agreement
+      - has_contract
+      - has_document
+      - has_open_version
+      - id
+      - lines
+      - margin
+      - needs_approval
+      - note
+      - number
+      - outdated
+      - sendings
+      - sent_at
+      - status
+      - taxes
+      - terms_id
+      - terms_name
+      - total
+      - total_discount
+      - total_ht
+      - total_lodging
+      - valid_until
+      - version
+    EventQuoteRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        status:
+          $ref: '#/components/schemas/EventQuoteStatusEnum'
+        currency:
+          type: string
+        total:
+          type: string
+          readOnly: true
+        valid_until:
+          type: string
+          format: date
+          nullable: true
+        sent_at:
+          type: string
+          example: 2027-03-10T18:00
+          nullable: true
+        accepted_at:
+          type: string
+          example: 2027-03-10T18:00
+          nullable: true
+      required:
+      - accepted_at
+      - currency
+      - id
+      - number
+      - sent_at
+      - status
+      - total
+      - valid_until
+    EventQuoteStatusEnum:
+      enum:
+      - brouillon
+      - en_accord
+      - envoye
+      - accepte
+      - refuse
+      - expire
+      - remplace
+      type: string
+      description: |-
+        * `brouillon` - Draft
+        * `en_accord` - Pending
+        * `envoye` - Sent
+        * `accepte` - Accepted
+        * `refuse` - Refused
+        * `expire` - Expired
+        * `remplace` - Replaced
     EventRateUnitEnum:
       enum:
       - heure
@@ -49335,6 +50786,111 @@ components:
       required:
       - name
       - quantity
+    EventSendingChannelEnum:
+      enum:
+      - email
+      - main_propre
+      - messagerie
+      type: string
+      description: |-
+        * `email` - Email
+        * `main_propre` - Hand
+        * `messagerie` - Message
+    EventService:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        family:
+          $ref: '#/components/schemas/EventLineFamilyEnum'
+        label:
+          type: string
+        per_person:
+          type: boolean
+        unit_price:
+          type: string
+          readOnly: true
+        sales_family:
+          type: string
+        cost:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Vide sans le droit de voir la marge
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+      required:
+      - cost
+      - family
+      - id
+      - label
+      - per_person
+      - sales_family
+      - status
+      - unit_price
+      - version
+    EventServiceEdit:
+      type: object
+      properties:
+        family:
+          $ref: '#/components/schemas/EventLineFamilyEnum'
+        label:
+          type: string
+          maxLength: 200
+        per_person:
+          type: boolean
+          default: false
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        sales_family:
+          type: string
+          maxLength: 40
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        version:
+          type: integer
+      required:
+      - family
+      - label
+      - sales_family
+      - unit_price
+      - version
+    EventServiceInput:
+      type: object
+      properties:
+        family:
+          $ref: '#/components/schemas/EventLineFamilyEnum'
+        label:
+          type: string
+          maxLength: 200
+        per_person:
+          type: boolean
+          default: false
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        sales_family:
+          type: string
+          maxLength: 40
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+      required:
+      - family
+      - label
+      - sales_family
+      - unit_price
     EventSlot:
       type: object
       properties:
@@ -49694,6 +51250,100 @@ components:
       required:
       - status
       - version
+    EventTerms:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        is_default:
+          type: boolean
+          default: false
+        schedule:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepositStep'
+        cancellation:
+          type: array
+          items:
+            $ref: '#/components/schemas/CancellationStep'
+        rules:
+          type: string
+          maxLength: 10000
+        conditions:
+          type: string
+          maxLength: 10000
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+      required:
+      - cancellation
+      - id
+      - name
+      - schedule
+      - status
+      - version
+    EventTermsEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        is_default:
+          type: boolean
+          default: false
+        schedule:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepositStep'
+        cancellation:
+          type: array
+          items:
+            $ref: '#/components/schemas/CancellationStep'
+        rules:
+          type: string
+          maxLength: 10000
+        conditions:
+          type: string
+          maxLength: 10000
+        version:
+          type: integer
+      required:
+      - cancellation
+      - name
+      - schedule
+      - version
+    EventTermsInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        is_default:
+          type: boolean
+          default: false
+        schedule:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepositStep'
+        cancellation:
+          type: array
+          items:
+            $ref: '#/components/schemas/CancellationStep'
+        rules:
+          type: string
+          maxLength: 10000
+        conditions:
+          type: string
+          maxLength: 10000
+      required:
+      - cancellation
+      - name
+      - schedule
     EventTypeEnum:
       enum:
       - mariage
@@ -58166,6 +59816,45 @@ components:
       - pause
       - ready
       - reminders
+    PackageLine:
+      type: object
+      properties:
+        service_id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        quantity:
+          type: string
+          readOnly: true
+        unit_price:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - label
+      - quantity
+      - service_id
+      - unit_price
+    PackageLineInput:
+      type: object
+      properties:
+        service_id:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+          description: 'Vide : le prix habituel'
+      required:
+      - quantity
+      - service_id
     PaginatedLegalEntityList:
       type: object
       required:
@@ -58672,6 +60361,30 @@ components:
           format: time
         version:
           type: integer
+    PatchedEventQuoteEdit:
+      type: object
+      properties:
+        version:
+          type: integer
+        guests:
+          type: integer
+          maximum: 1000000
+          minimum: 1
+        valid_until:
+          type: string
+          format: date
+          nullable: true
+        note:
+          type: string
+          maxLength: 2000
+        terms_id:
+          type: string
+          format: uuid
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteLineInput'
     PatchedExportTemplateEdit:
       type: object
       description: Le modèle entier est remplacé.
@@ -63689,6 +65402,42 @@ components:
       - total_ht
       - total_tax
       - violations
+    QuoteAcceptInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        kind:
+          $ref: '#/components/schemas/EventAgreementEnum'
+        name:
+          type: string
+          maxLength: 150
+        file:
+          type: string
+          format: uri
+          description: Signature, ou accord du client en PDF ou en photo
+      required:
+      - file
+      - kind
+      - name
+      - version
+    QuoteChange:
+      type: object
+      properties:
+        change:
+          $ref: '#/components/schemas/ChangeEnum'
+        before:
+          allOf:
+          - $ref: '#/components/schemas/QuoteSide'
+          nullable: true
+        after:
+          allOf:
+          - $ref: '#/components/schemas/QuoteSide'
+          nullable: true
+      required:
+      - after
+      - before
+      - change
     QuoteInput:
       type: object
       properties:
@@ -63728,6 +65477,244 @@ components:
       - departure
       - plan_id
       - room_type_id
+    QuoteLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        service_id:
+          type: string
+          format: uuid
+          nullable: true
+        package:
+          type: string
+        family:
+          $ref: '#/components/schemas/EventLineFamilyEnum'
+        label:
+          type: string
+        on_date:
+          type: string
+          format: date
+          nullable: true
+        per_person:
+          type: boolean
+        quantity:
+          type: string
+          readOnly: true
+        count:
+          type: string
+          readOnly: true
+          description: Quantité × personnes, s'il y a lieu
+        unit_price:
+          type: string
+          readOnly: true
+        discount_percent:
+          type: string
+          readOnly: true
+        sales_family:
+          type: string
+        cost:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Prestataires, ou avec le droit de voir la marge
+        total_ht:
+          type: string
+          readOnly: true
+        total:
+          type: string
+          readOnly: true
+      required:
+      - cost
+      - count
+      - discount_percent
+      - family
+      - id
+      - label
+      - on_date
+      - package
+      - per_person
+      - quantity
+      - sales_family
+      - service_id
+      - total
+      - total_ht
+      - unit_price
+    QuoteLineInput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Ligne déjà enregistrée
+        service_id:
+          type: string
+          format: uuid
+          nullable: true
+        package:
+          type: string
+          maxLength: 120
+        family:
+          $ref: '#/components/schemas/EventLineFamilyEnum'
+        label:
+          type: string
+          maxLength: 200
+        on_date:
+          type: string
+          format: date
+          nullable: true
+        per_person:
+          type: boolean
+          default: false
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        discount_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,4})?$
+        sales_family:
+          type: string
+          maxLength: 40
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+          description: Ignoré sans le droit requis
+      required:
+      - family
+      - label
+      - quantity
+      - sales_family
+      - unit_price
+    QuoteMargin:
+      type: object
+      properties:
+        cost:
+          type: string
+        margin:
+          type: string
+        percent:
+          type: string
+          nullable: true
+        unknown:
+          type: integer
+          description: Lignes sans coût connu, hors calcul
+      required:
+      - cost
+      - margin
+      - percent
+      - unknown
+    QuoteRefuseInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
+      - version
+    QuoteSendInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        channel:
+          $ref: '#/components/schemas/EventSendingChannelEnum'
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        message:
+          type: string
+          maxLength: 2000
+      required:
+      - channel
+      - version
+    QuoteSending:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        channel:
+          $ref: '#/components/schemas/EventSendingChannelEnum'
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        status:
+          $ref: '#/components/schemas/StatementSendingStatusEnum'
+        attempts:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        created_at:
+          type: string
+          example: 2027-03-10T18:00
+        sent_at:
+          type: string
+          example: 2027-03-10T18:00
+          nullable: true
+        sent_by:
+          type: string
+          readOnly: true
+      required:
+      - channel
+      - created_at
+      - id
+      - sent_at
+      - sent_by
+    QuoteSide:
+      type: object
+      properties:
+        label:
+          type: string
+        on_date:
+          type: string
+          format: date
+          nullable: true
+        count:
+          type: string
+        unit_price:
+          type: string
+        discount_percent:
+          type: string
+        total_ht:
+          type: string
+      required:
+      - count
+      - discount_percent
+      - label
+      - on_date
+      - total_ht
+      - unit_price
+    QuoteTax:
+      type: object
+      properties:
+        name:
+          type: string
+        amount:
+          type: string
+      required:
+      - amount
+      - name
     Rate:
       type: object
       properties:
@@ -67150,6 +69137,43 @@ components:
           default: false
       required:
       - description
+    RoomPrice:
+      type: object
+      properties:
+        slot_id:
+          type: string
+          format: uuid
+        space:
+          type: string
+        on_date:
+          type: string
+          format: date
+        starts_at:
+          type: string
+          example: 2027-03-10T18:00
+        ends_at:
+          type: string
+          example: 2027-03-10T18:00
+        unit:
+          $ref: '#/components/schemas/EventRateUnitEnum'
+        season:
+          type: string
+        quantity:
+          type: string
+          readOnly: true
+        unit_price:
+          type: string
+          readOnly: true
+      required:
+      - ends_at
+      - on_date
+      - quantity
+      - season
+      - slot_id
+      - space
+      - starts_at
+      - unit
+      - unit_price
     RoomRate:
       type: object
       properties:
@@ -67823,6 +69847,16 @@ components:
       - groups
       - items
       - popular
+    SalesFamily:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+      required:
+      - code
+      - name
     SameNote:
       type: object
       properties:

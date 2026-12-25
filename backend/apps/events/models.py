@@ -297,3 +297,280 @@ class ResourceUse(TenantModel):
             models.UniqueConstraint(fields=["slot", "resource"], name="events_use_unique"),
             models.CheckConstraint(condition=models.Q(quantity__gt=0), name="events_use_quantity"),
         ]
+
+
+# Devis (9.2) : prestations, forfaits, conditions, versions.
+
+
+class LineFamily(models.TextChoices):
+    ROOM = "salle"
+    CATERING = "restauration"
+    EQUIPMENT = "materiel"
+    # Information seulement : le PMS facture les chambres.
+    LODGING = "hebergement"
+    PROVIDER = "prestataire"
+
+
+def money_field(**options):
+    return models.DecimalField(max_digits=20, decimal_places=4, **options)
+
+
+class Service(TenantModel):
+    """Prestation proposée dans les devis, avec son prix et son coût habituels (E210)."""
+
+    establishment = place()
+    family = models.CharField(max_length=20, choices=LineFamily)
+    label = models.CharField(max_length=200)
+    per_person = models.BooleanField(default=False)
+    unit_price = money_field()
+    # Famille de vente du Socle : elle décide des taxes.
+    sales_family = models.CharField(max_length=40)
+    cost = money_field(null=True, blank=True)
+    status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("service"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "label"],
+                condition=models.Q(status="actif"),
+                name="events_service_label",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(unit_price__gte=0)
+                & (models.Q(cost__isnull=True) | models.Q(cost__gte=0)),
+                name="events_service_amounts",
+            ),
+        ]
+
+
+class Package(TenantModel):
+    """Forfait : des prestations ajoutées ensemble, chacune avec sa taxe."""
+
+    establishment = place()
+    name = models.CharField(max_length=120)
+    status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("package"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "name"],
+                condition=models.Q(status="actif"),
+                name="events_package_name",
+            ),
+        ]
+
+
+class PackageLine(TenantModel):
+    package = models.ForeignKey(Package, on_delete=models.CASCADE, related_name="lines")
+    service = models.ForeignKey(Service, on_delete=models.PROTECT, related_name="+")
+    position = models.PositiveSmallIntegerField()
+    quantity = models.DecimalField(max_digits=12, decimal_places=3)
+    # Vide : le prix de la prestation.
+    unit_price = money_field(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("packageline"),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0)
+                & (models.Q(unit_price__isnull=True) | models.Q(unit_price__gte=0)),
+                name="events_packageline_amounts",
+            ),
+        ]
+
+
+class Terms(TenantModel):
+    """Conditions d'un contrat : échéancier, barème d'annulation, règles de la salle.
+
+    Tout est saisi par l'établissement ; le devis envoyé en garde une copie (RG-DVS-06).
+    """
+
+    establishment = place()
+    name = models.CharField(max_length=120)
+    is_default = models.BooleanField(default=False)
+    # [{percent, moment: signature | avant, days}] ; le reste se règle après l'événement.
+    schedule = models.JSONField(default=list)
+    # [{from_days, kind: acompte | pourcentage, percent}], du plus loin au plus près.
+    cancellation = models.JSONField(default=list)
+    rules = models.TextField(blank=True)
+    conditions = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("terms"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "name"],
+                condition=models.Q(status="actif"),
+                name="events_terms_name",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment"],
+                condition=models.Q(is_default=True),
+                name="events_terms_default",
+            ),
+        ]
+
+
+class Quote(TenantModel):
+    """Une version du devis. Envoyée, elle ne change plus ; la base le garantit (RG-DVS-01)."""
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillon"
+        # Remise au-dessus du plafond : un responsable doit répondre.
+        PENDING = "en_accord"
+        SENT = "envoye"
+        ACCEPTED = "accepte"
+        REFUSED = "refuse"
+        EXPIRED = "expire"
+        REPLACED = "remplace"
+
+    class Agreement(models.TextChoices):
+        SIGNATURE = "signature"
+        ATTACHED = "accord_joint"
+
+    booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name="quotes")
+    number = models.PositiveIntegerField()
+    status = models.CharField(max_length=20, choices=Status, default=Status.DRAFT)
+    currency = models.CharField(max_length=3)
+    # Nombre de personnes des lignes « par personne ».
+    guests = models.PositiveIntegerField()
+    # Vide jusqu'à l'envoi : la durée réglée s'applique.
+    valid_until = models.DateField(null=True, blank=True)
+    note = models.TextField(blank=True)
+    terms = models.ForeignKey(
+        Terms, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Copies prises à l'envoi : conditions, créneaux, client (effacé à l'anonymisation).
+    terms_copy = models.JSONField(default=dict, blank=True)
+    facts = models.JSONField(default=dict, blank=True)
+    client = models.JSONField(default=dict, blank=True)
+    # Sans l'hébergement, facturé à part par l'hôtel.
+    total_ht = money_field(default=0)
+    total_tax = money_field(default=0)
+    total = money_field(default=0)
+    total_discount = money_field(default=0)
+    total_lodging = money_field(default=0)
+    taxes = models.JSONField(default=list, blank=True)
+    # Remise accordée par un responsable, pour ce contenu exact.
+    discount_approved = money_field(null=True, blank=True)
+    authors = models.JSONField(default=list, blank=True)
+    created_by = person(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    document = models.ForeignKey(
+        StoredFile, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    closed_reason = models.CharField(max_length=300, blank=True)
+    # Accord du client : qui, quand, comment, sur quel document (16.5).
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    accepted_name = models.CharField(max_length=150, blank=True)
+    accepted_by = person(null=True, blank=True)
+    agreement_kind = models.CharField(max_length=20, choices=Agreement, blank=True)
+    agreement = models.ForeignKey(
+        StoredFile, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    agreement_device = models.CharField(max_length=300, blank=True)
+    document_sha256 = models.CharField(max_length=64, blank=True)
+    contract = models.ForeignKey(
+        StoredFile, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("quote"),
+            models.UniqueConstraint(
+                fields=["organisation", "booking", "number"], name="events_quote_number"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "booking"],
+                condition=models.Q(status="accepte"),
+                name="events_quote_one_accepted",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "booking"],
+                condition=models.Q(status__in=["brouillon", "en_accord"]),
+                name="events_quote_one_draft",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "status"], name="events_quote_status"),
+        ]
+
+    def __str__(self):
+        return f"{self.booking.number} v{self.number}"
+
+
+class QuoteLine(TenantModel):
+    quote = models.ForeignKey(Quote, on_delete=models.CASCADE, related_name="lines")
+    position = models.PositiveSmallIntegerField()
+    # La même d'une version à l'autre : elle dit ce qui a été ajouté, retiré ou changé.
+    key = models.UUIDField()
+    service = models.ForeignKey(
+        Service, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    package = models.CharField(max_length=120, blank=True)
+    family = models.CharField(max_length=20, choices=LineFamily)
+    label = models.CharField(max_length=200)
+    on_date = models.DateField(null=True, blank=True)
+    per_person = models.BooleanField(default=False)
+    quantity = models.DecimalField(max_digits=12, decimal_places=3)
+    unit_price = money_field()
+    discount_percent = models.DecimalField(max_digits=7, decimal_places=4, default=0)
+    sales_family = models.CharField(max_length=40)
+    cost = money_field(null=True, blank=True)
+    total_ht = money_field(default=0)
+    total = money_field(default=0)
+
+    class Meta:
+        constraints = [
+            org_id("quoteline"),
+            models.UniqueConstraint(
+                fields=["organisation", "quote", "key"], name="events_quoteline_key"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0)
+                & models.Q(unit_price__gte=0)
+                & models.Q(discount_percent__gte=0)
+                & models.Q(discount_percent__lte=100)
+                & (models.Q(cost__isnull=True) | models.Q(cost__gte=0)),
+                name="events_quoteline_amounts",
+            ),
+        ]
+
+    @property
+    def count(self):
+        """Quantité vendue : une ligne par personne suit le nombre de personnes du devis."""
+        return self.quantity * self.quote.guests if self.per_person else self.quantity
+
+
+class QuoteSending(TenantModel):
+    """Remise d'un devis au client ; un e-mail se rejoue seul (services/outgoing du CORE)."""
+
+    class Channel(models.TextChoices):
+        EMAIL = "email"
+        HAND = "main_propre"
+        MESSAGE = "messagerie"
+
+    class Status(models.TextChoices):
+        PENDING = "en_attente"
+        SENT = "envoye"
+        FAILED = "echec"
+
+    quote = models.ForeignKey(Quote, on_delete=models.PROTECT, related_name="sendings")
+    channel = models.CharField(max_length=20, choices=Channel)
+    email = models.EmailField(blank=True)
+    message = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=Status, default=Status.PENDING)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    sent_by = person(null=True, blank=True)
+
+    class Meta:
+        constraints = [org_id("quotesending")]

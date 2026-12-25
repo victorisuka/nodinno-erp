@@ -168,6 +168,29 @@ def _foreseen(kind, here, place):
     )
 
 
+def _offer(here, kind):
+    """Prestation, forfait ou conditions d'un devis."""
+    from apps.events.services import offers
+
+    if kind == "terms":
+        steps = [{"from_days": 0, "kind": "pourcentage", "percent": 100}]
+        return offers.save_terms(
+            here, name="Conditions", is_default=True, schedule=[], cancellation=steps
+        )
+    service = offers.save_service(
+        here,
+        family="materiel",
+        label="Sono",
+        per_person=False,
+        unit_price=1,
+        sales_family="services",
+    )
+    if kind == "service":
+        return service
+    lines = [{"service_id": service.pk, "quantity": 1}]
+    return offers.save_package(here, name="Forfait", lines=lines)
+
+
 def _feast(kind):
     """Argument d'une route des événements : espace, matériel, dossier, créneau, blocage…"""
 
@@ -179,6 +202,8 @@ def _feast(kind):
 
         here = tenant.establishment.pk
         with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            if kind in ("service", "package", "terms"):
+                return [_offer(here, kind).pk]
             if kind == "resource":
                 return [spaces.save_resource(here, name="Chaises", quantity=10).pk]
             room = spaces.create(
@@ -207,6 +232,10 @@ def _feast(kind):
                 expected=40,
                 slot={"space_id": room.pk, "layout": "banquet", "guests": 40, **when},
             )
+            if kind == "quote":
+                from apps.events.services import quotes
+
+                return [quotes.create(row.pk).pk]
             return [row.pk, row.slots.get().pk] if kind == "slot" else [row.pk]
 
     return build
@@ -219,6 +248,12 @@ FEAST = {
     "starts_on": "2090-03-08",
     "ends_on": "2090-03-08",
     "expected": 1,
+}
+FEAST_SERVICE = {"family": "materiel", "label": "x", "unit_price": "1", "sales_family": "services"}
+FEAST_TERMS = {
+    "name": "x",
+    "schedule": [],
+    "cancellation": [{"from_days": 0, "kind": "pourcentage", "percent": "10"}],
 }
 FEAST_SLOT = {
     "space_id": str(uuid4()),
@@ -1355,6 +1390,30 @@ CLIENT_ROUTES = {
     "events-booking-lose": (_feast("booking"), {"post": {"version": 1, "reason": "x"}}),
     "events-booking-reopen": (_feast("booking"), {"post": {"version": 1}}),
     "events-booking-slots": (_feast("booking"), {"post": FEAST_SLOT}),
+    "events-offers": (None, {"get": None}),
+    "events-service-list": (None, {"post": None}),
+    "events-service": (_feast("service"), {"put": {"version": 1, **FEAST_SERVICE}}),
+    "events-service-archive": (_feast("service"), {"post": {"version": 1, "archived": True}}),
+    "events-package-list": (None, {"post": None}),
+    "events-package": (_feast("package"), {"put": {"version": 1, "name": "x", "lines": []}}),
+    "events-package-archive": (_feast("package"), {"post": {"version": 1, "archived": True}}),
+    "events-terms-list": (None, {"post": None}),
+    "events-terms": (_feast("terms"), {"put": {"version": 1, **FEAST_TERMS}}),
+    "events-terms-archive": (_feast("terms"), {"post": {"version": 1, "archived": True}}),
+    "events-booking-quotes": (_feast("booking"), {"post": {}}),
+    "events-booking-room-prices": (_feast("booking"), {"get": None}),
+    "events-quote": (
+        _feast("quote"),
+        {"get": None, "patch": {"version": 1, "guests": 1, "lines": []}, "delete": None},
+    ),
+    "events-quote-send": (_feast("quote"), {"post": {"version": 1, "channel": "main_propre"}}),
+    "events-quote-accept": (_feast("quote"), {"post": {}}),
+    "events-quote-refuse": (_feast("quote"), {"post": {"version": 1, "reason": "x"}}),
+    "events-quote-revise": (_feast("quote"), {"post": {}}),
+    "events-quote-approval": (_feast("quote"), {"post": {"version": 1}, "delete": None}),
+    "events-quote-document": (_feast("quote"), {"get": None}),
+    "events-quote-contract": (_feast("quote"), {"get": None}),
+    "events-quote-agreement": (_feast("quote"), {"get": None}),
     "events-booking-slot": (
         _feast("slot"),
         {"put": {"version": 1, **FEAST_SLOT}, "delete": None},

@@ -426,6 +426,10 @@ _DIRECTOR = [
     "maintenance_report.view",
     "event.create",
     "event.edit",
+    "event_quote.create",
+    "event_quote.send",
+    "event_quote.discount",
+    "event_quote.view_margin",
     "customer.create",
     "customer.edit",
     "customer.sensitive",
@@ -537,7 +541,7 @@ _ACCOUNTANT = [
 # 52 : plans d'entretien (Responsable technique), contrats et contrôles obligatoires (Directeur,
 # Responsable technique).
 # 53 : coûts et indicateurs de la maintenance (Directeur, Responsable technique).
-TEMPLATE_VERSION = 54
+TEMPLATE_VERSION = 55
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -768,7 +772,14 @@ TEMPLATES = {
     # Ses devis, acomptes et confirmations viendront avec leurs lots.
     "commercial_evenementiel": (
         "Commercial événementiel",
-        ["event.create", "event.edit", "customer.create", "customer.edit"],
+        [
+            "event.create",
+            "event.edit",
+            "event_quote.create",
+            "event_quote.send",
+            "customer.create",
+            "customer.edit",
+        ],
     ),
     "gouvernante": (
         "Gouvernante",
