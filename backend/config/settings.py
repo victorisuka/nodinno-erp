@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "apps.pos",
     "apps.accounting",
     "apps.maintenance",
+    "apps.events",
 ]
 
 MIDDLEWARE = [
@@ -138,6 +139,10 @@ CELERY_BEAT_SCHEDULE = {
     "maintenance-warn-deadlines": {
         "task": "apps.maintenance.tasks.warn_deadlines",
         "schedule": 3600.0,
+    },
+    "events-follow-options": {
+        "task": "apps.events.tasks.follow_options",
+        "schedule": 60.0,
     },
     "accounting-open-months": {
         "task": "apps.accounting.tasks.open_months",
@@ -378,6 +383,12 @@ SPECTACULAR_SETTINGS = {
         "EquipmentStatusEnum": "apps.maintenance.models.Equipment.Status",
         "EquipmentCriticalityEnum": "apps.maintenance.models.Equipment.Criticality",
         "EquipmentMeterEnum": "apps.maintenance.models.Equipment.Meter",
+        "EventSpaceStatusEnum": "apps.events.models.Space.Status",
+        "EventRateUnitEnum": "apps.events.models.SpaceRate.Unit",
+        "EventBookingStatusEnum": "apps.events.models.Booking.Status",
+        "EventTypeEnum": "apps.events.models.Booking.Type",
+        "EventSlotStateEnum": "apps.events.views.STATES",
+        "SpaceAvailabilityStateEnum": "apps.events.views.AVAILABILITY",
         "WorkOrderKindEnum": "apps.maintenance.models.WorkOrder.Kind",
         "WorkOrderStatusEnum": "apps.maintenance.models.WorkOrder.Status",
         "WorkOrderAssigneeEnum": "apps.maintenance.models.Worker",

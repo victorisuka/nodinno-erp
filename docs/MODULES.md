@@ -383,13 +383,33 @@ Dans le Stock : `movements.issue`, `movements.give_back`. Dans les Achats : `req
 `/ordres-de-travail/:id`, `/planning-technique`, `/equipements`, `/equipements/:id`, `/equipements/etiquettes`, `/equipements/scan`,
 `/plans-entretien`, `/plans-entretien/:id`, `/controles`, `/couts-maintenance`, `/reglages-maintenance`.
 
+## Événements (`apps/events`) — EV-L1 livré
+
+| Lot | Contenu | État |
+|---|---|---|
+| EV-L1 | Espaces et réunions d'espaces, matériel, dossiers, options, calendrier | Livré |
+| EV-L2 | Devis, versions, contrat | À venir |
+| EV-L3 | Acomptes, confirmation, annulation, facture | À venir |
+| EV-L4 | Fiche d'exécution, jour J | À venir |
+| EV-L5 | Bloc de chambres | À venir |
+| EV-L6 | Consommations du point de vente, bilan, rapports | À venir |
+
+Dépendances facultatives : `pms`, `pos` ; aucune n'est utilisée par EV-L1. Proposé aux centres événementiels et aux hôtels.
+Services : `spaces` (espaces, réunions, capacités, prix, photos, plan, matériel), `occupancy` (`hold`, `release`, `promote`, `peak`, `nearest`),
+`slots` (créneaux, `block`, `unblock`, `availability`, `between`), `options` (`take`, `extend`, `release`, `release_due`, `warn`),
+`bookings` (`create`, `update`, `lose`, `reopen`) : décision 0085.
+Permissions : `event.view/create/edit`, `event_space.manage`. Numérotation : `event_booking`. Paramètre : `events.option_days` (7).
+Notifications : `events.option_ending`, `events.option_released`, `events.option_promoted`. Tâche, chaque minute : `follow_options`.
+Fiches clients : le module suit les fusions, et refuse d'anonymiser un client dont un dossier est ouvert. Une option en cours empêche
+la désactivation du module.
+Écrans : `/banquets` (calendrier), `/banquets/dossiers`, `/banquets/dossiers/nouveau`, `/banquets/dossiers/:id`, `/banquets/espaces`.
+
 ## Modules métier déclarés (pas encore développés)
 
 Déclarés dans `apps/core/catalogue.py` (permissions et dépendances), sans application Django :
 
 | Code | Nom | Obligatoire | Facultatif | Facture |
 |---|---|---|---|---|
-| `events` | Événements | — | pms, pos | oui |
 | `laundry` | Blanchisserie | — | pms, inventory | oui |
 | `hr` | Ressources humaines | — | accounting | non |
 | `crm` | Relation client | — | pms, pos, events | non |

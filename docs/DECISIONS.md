@@ -95,6 +95,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0082](decisions/0082-blocage-chambre-et-signalements.md) | Maintenance : blocage des chambres, pannes du ménage | L'hébergement garde la liste de ceux qui retiennent une chambre ; elle revient à la vente avec le dernier. Une demande sans accord repart seule ; une panne du ménage devient une demande |
 | [0083](decisions/0083-preventif-controles-contrats.md) | Maintenance : préventif, contrôles obligatoires, contrats | Un passage et un ordre par équipement suivi ; calendrier ou compteur, le premier atteint gagne ; seul le rapport fait avancer un contrôle ; aucun contrôle réglementaire n'est prérempli |
 | [0084](decisions/0084-pieces-couts-indicateurs.md) | Maintenance : pièces, prestataires, coûts, indicateurs | Une pièce sort du stock une fois et revient à son coût ; pas de taux horaire par défaut : ce qui n'a pas de prix se dit ; coûts figés à la clôture, sans écriture ; nuits perdues comptées sur les blocages acceptés |
+| [0085](decisions/0085-espaces-options-calendrier.md) | Événements : espaces, options, calendrier | Zéro chevauchement garanti par la base, montage et démontage compris, réunions de salles comprises ; option à échéance obligatoire, second rang qui passe devant ; capacité sans dérogation ; écrans sous `/banquets` |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

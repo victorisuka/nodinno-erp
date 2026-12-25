@@ -3824,3 +3824,113 @@ test('les indicateurs disent « aucune mesure » plutôt que zéro', async () =>
   expect(screen.getByText(/1 ordre a une part sans prix/)).toBeTruthy()
   expect((screen.getByLabelText('Du') as HTMLInputElement).value).toBe('2026-01-01')
 })
+
+// Événements (EV-L1).
+
+const hall = { space_id: 's1', name: 'Salle A', state: 'libre', capacity: 100, setup_minutes: 60, teardown_minutes: 30, conflicts: [], nearest: [], warnings: [] }
+const feastOptions = { today: '2027-03-01', currency: 'USD', option_days: 7, owners: [{ id: 'u9', name: 'Lise T' }] }
+const feastSlot = {
+  id: 'k1', space_id: 's1', space: 'Salle A', layout: 'banquet', guests: 80, starts_at: '2027-03-10T18:00', ends_at: '2027-03-10T23:00', setup_minutes: 60,
+  teardown_minutes: 30, business_date: '2027-03-10', state: 'demande', resources: [], warnings: ['bruit'], version: 1,
+}
+const feast = {
+  id: 'b1', number: 'EV-H-2027-00001', title: 'Mariage Kabeya', type: 'mariage', customer: 'Aline Kabeya', customer_id: 'c1', starts_on: '2027-03-10', ends_on: '2027-03-10',
+  expected: 80, owner: 'Lise T', owner_id: 'u9', spaces: ['Salle A'], status: 'demande', option_until: null, second_rank: false, contact_name: '', contact_phone: '',
+  source: '', notes: '', lost_reason: '', created_at: '2027-03-01T09:00', created_by: 'Lise T', slots: [feastSlot], default_until: '2027-03-08T09:00', version: 2,
+}
+const availableAt = (start: string, end: string) => `GET /api/v1/events/availability?${new URLSearchParams({ starts_at: start, ends_at: end, layout: 'banquet', guests: '80' })} @e1`
+
+test('un créneau tracé ouvre un dossier, qui propose l’heure libre la plus proche', async () => {
+  const taken = { ...hall, state: 'occupe', conflicts: [{ label: 'Gala', kind: 'evenement', starts_at: '2027-03-10T15:00', ends_at: '2027-03-10T20:00' }], nearest: [{ starts_at: '2027-03-10T21:00', ends_at: '2027-03-11T02:00' }] }
+  pointOfSale('/banquets/dossiers/nouveau?space=s1&start=2027-03-10T18%3A00&end=2027-03-10T23%3A00', ['event.view', 'event.create', 'event.edit'], {
+    'GET /api/v1/events/options @e1': [200, feastOptions],
+    [availableAt('2027-03-10T18:00', '2027-03-10T23:00')]: [200, { spaces: [taken], resources: [{ id: 'r1', name: 'Chaises', quantity: 100, left: 90 }] }],
+    [availableAt('2027-03-10T21:00', '2027-03-11T02:00')]: [200, { spaces: [hall], resources: [{ id: 'r1', name: 'Chaises', quantity: 100, left: 100 }] }],
+    'GET /api/v1/socle/customers?q=kab @e1': [200, { results: [{ id: 'c1', name: 'Aline Kabeya', number: 'C-1' }] }],
+    'POST /api/v1/events/bookings @e1': [201, feast],
+    'GET /api/v1/events/bookings/b1 @e1': [200, feast],
+  })
+  fireEvent.change(await screen.findByLabelText('Client'), { target: { value: 'kab' } })
+  fireEvent.click(await screen.findByRole('button', { name: /Aline Kabeya/ }))
+  fill('Nom de l’événement', 'Mariage Kabeya')
+  fill('Personnes attendues', '80')
+  expect(await screen.findByText(/Gala/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: '10/03/2027 21:00' }))
+  expect(await screen.findByText('Libre')).toBeTruthy()
+  fill('Chaises (reste 100)', '80')
+  fireEvent.click(screen.getByRole('button', { name: 'Créer' }))
+  expect(await screen.findByRole('button', { name: 'Poser l’option' })).toBeTruthy()
+  const body = JSON.parse(String(sentTo('/events/bookings')[0][1]?.body))
+  expect(body).toMatchObject({ customer_id: 'c1', expected: 80, starts_on: '2027-03-10', slot: { space_id: 's1', guests: 80, starts_at: '2027-03-10T21:00', ends_at: '2027-03-11T02:00', setup_minutes: null, resources: [{ resource_id: 'r1', quantity: 80 }] } })
+})
+
+test('un dossier prend une option, au second rang si on l’accepte', async () => {
+  const replies = pointOfSale('/banquets/dossiers/b1', ['event.view', 'event.edit'], {
+    'GET /api/v1/events/options @e1': [200, feastOptions],
+    'GET /api/v1/events/bookings/b1 @e1': [200, feast],
+    'POST /api/v1/events/bookings/b1/option @e1': [409, { code: 'ESPACE_OCCUPE', message: '« Salle A » est prise.', fields: {} }],
+  })
+  expect(await screen.findByText('Se termine après l’heure limite de bruit.')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Poser l’option' }))
+  expect(await screen.findByText('« Salle A » est prise.')).toBeTruthy()
+  const waiting = { ...feast, status: 'option', second_rank: true, option_until: '2027-03-08T09:00', version: 3, slots: [{ ...feastSlot, state: 'second_rang' }] }
+  replies['POST /api/v1/events/bookings/b1/option @e1'] = [200, waiting]
+  replies['GET /api/v1/events/bookings/b1 @e1'] = [200, waiting]
+  fireEvent.click(screen.getByLabelText('Si l’espace est pris, se mettre au second rang'))
+  fireEvent.click(screen.getByRole('button', { name: 'Poser l’option' }))
+  expect(await screen.findByText('Option jusqu’au 08/03/2027 09:00')).toBeTruthy()
+  expect(screen.getAllByText('Second rang').length).toBe(2)
+  expect(JSON.parse(String(sentTo('/option').at(-1)![1]?.body))).toEqual({ version: 2, until: '2027-03-08T09:00', second_rank: true })
+})
+
+test('le calendrier montre une grande salle prise sur la ligne de ses moitiés', async () => {
+  const space = (id: string, name: string, part_ids: string[] = []) => ({ id, code: id, name, is_composite: part_ids.length > 0, part_ids, status: 'actif', sellable: true })
+  const slot = {
+    id: 'k1', booking_id: 'b1', number: 'EV-1', title: 'Gala', customer: 'Aline Kabeya', state: 'option', space_id: 'ab', space_ids: ['a', 'b'], starts_at: '2027-03-10T18:00',
+    ends_at: '2027-03-11T00:00', held_from: '2027-03-10T17:00', held_to: '2027-03-11T01:00', guests: 80, option_until: '2027-03-08T09:00', version: 1,
+  }
+  const data = { now: '2027-03-10T09:00', spaces: [space('a', 'Salle A'), space('b', 'Salle B'), space('c', 'Jardin'), space('ab', 'Grande salle', ['a', 'b'])], slots: [slot] }
+  pointOfSale('/banquets?vue=semaine&jour=2027-03-10', ['event.view'], {
+    'GET /api/v1/events/calendar?start=2027-03-08&end=2027-03-14 @e1': [200, data],
+    'GET /api/v1/events/calendar?start=2027-03-10&end=2027-03-11 @e1': [200, data],
+  })
+  // Finir à minuit n'occupe pas le jour suivant.
+  expect((await screen.findAllByRole('button', { name: /Gala, Option/ })).length).toBe(3)
+  fireEvent.click(screen.getByRole('button', { name: 'Voir le 10/03/2027' }))
+  const garden = await screen.findByRole('group', { name: 'Jardin' })
+  expect(within(garden).queryByRole('button')).toBeNull()
+  fireEvent.click(within(screen.getByRole('group', { name: 'Salle B' })).getByRole('button', { name: /Gala/ }))
+  expect(screen.getByRole('link', { name: 'Ouvrir le dossier' }).getAttribute('href')).toBe('/banquets/dossiers/b1')
+  expect(screen.getByText('Occupé, montage et démontage compris : 10/03/2027 17:00 – 11/03/2027 01:00')).toBeTruthy()
+})
+
+test('une réunion de salles se crée avec ses parties, ses capacités et ses prix', async () => {
+  const room = (id: string, name: string) => ({
+    id, code: id, name, is_composite: false, part_ids: [], area: null, features: '', opens_at: null, closes_at: null, quiet_from: null, layouts: [], rates: [], photos: [],
+    has_plan: false, status: 'actif', sellable: true, version: 1,
+  })
+  pointOfSale('/banquets/espaces', ['event.view', 'event_space.manage'], {
+    'GET /api/v1/events/options @e1': [200, feastOptions],
+    'GET /api/v1/events/spaces @e1': [200, [room('a', 'Salle A'), room('b', 'Salle B')]],
+    'POST /api/v1/events/spaces @e1': [201, room('ab', 'Grande salle')],
+  })
+  expect((await screen.findAllByText('Aucune capacité : cet espace ne peut pas encore être réservé.')).length).toBe(2)
+  fireEvent.click(screen.getByRole('button', { name: 'Nouvel espace' }))
+  fill('Code', 'AB')
+  fill('Nom', 'Grande salle')
+  fireEvent.click(screen.getByLabelText('C’est la réunion de plusieurs espaces'))
+  fireEvent.click(screen.getByLabelText('Salle A'))
+  fireEvent.click(screen.getByLabelText('Salle B'))
+  const banquet = within(screen.getByRole('group', { name: 'Banquet' }))
+  fireEvent.change(banquet.getByLabelText('Banquet : places'), { target: { value: '220' } })
+  fireEvent.change(banquet.getByLabelText('Montage (minutes)'), { target: { value: '90' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter un prix' }))
+  fill('Prix (USD)', '500,5')
+  fireEvent.click(screen.getByLabelText('samedi'))
+  fireEvent.click(screen.getByRole('button', { name: 'Créer' }))
+  await waitFor(() => expect(sentTo('/events/spaces').length).toBe(1))
+  expect(JSON.parse(String(sentTo('/events/spaces')[0][1]?.body))).toMatchObject({
+    code: 'AB', is_composite: true, part_ids: ['a', 'b'], layouts: [{ layout: 'banquet', capacity: 220, setup_minutes: 90, teardown_minutes: 0 }],
+    rates: [{ unit: 'journee', price: '500.5', weekdays: [6], starts_on: null }],
+  })
+})

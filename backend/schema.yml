@@ -10091,6 +10091,1418 @@ paths:
               schema:
                 $ref: '#/components/schemas/DomainEvent'
           description: ''
+  /api/v1/events/availability:
+    get:
+      operationId: events_availability_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: ends_at
+        schema:
+          type: string
+          example: 2027-03-10T18:00
+        required: true
+      - in: query
+        name: guests
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - in: query
+        name: layout
+        schema:
+          enum:
+          - theatre
+          - classe
+          - u
+          - banquet
+          - cocktail
+          - ''
+          type: string
+        description: |-
+          * `theatre` - Theatre
+          * `classe` - Classroom
+          * `u` - U Shape
+          * `banquet` - Banquet
+          * `cocktail` - Cocktail
+      - in: query
+        name: setup_minutes
+        schema:
+          type: integer
+          maximum: 10080
+          minimum: 0
+      - in: query
+        name: slot_id
+        schema:
+          type: string
+          format: uuid
+        description: Créneau que l'on modifie
+      - in: query
+        name: starts_at
+        schema:
+          type: string
+          example: 2027-03-10T18:00
+        required: true
+      - in: query
+        name: teardown_minutes
+        schema:
+          type: integer
+          maximum: 10080
+          minimum: 0
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventAvailability'
+          description: ''
+  /api/v1/events/blocks:
+    post:
+      operationId: events_blocks_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpaceBlockInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SpaceBlockInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SpaceBlockInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarSlot'
+          description: ''
+  /api/v1/events/blocks/{id}:
+    delete:
+      operationId: events_blocks_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: version
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/events/bookings:
+    get:
+      operationId: event_bookings_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: owner
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+          maxLength: 100
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: status
+        schema:
+          enum:
+          - demande
+          - option
+          - perdu
+          - ''
+          type: string
+        description: |-
+          * `demande` - Request
+          * `option` - Option
+          * `perdu` - Lost
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventBookingPage'
+          description: ''
+    post:
+      operationId: events_bookings_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventBookingInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventBookingInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventBookingInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventBooking'
+          description: ''
+  /api/v1/events/bookings/{id}:
+    get:
+      operationId: events_bookings_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventBooking'
+          description: ''
+    put:
+      operationId: events_bookings_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventBookingEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventBookingEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventBookingEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventBooking'
+          description: ''
+  /api/v1/events/bookings/{id}/lose:
+    post:
+      operationId: events_bookings_lose_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventLoseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventLoseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventLoseInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventBooking'
+          description: ''
+  /api/v1/events/bookings/{id}/option:
+    post:
+      operationId: events_bookings_option_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventOptionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventOptionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventOptionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventBooking'
+          description: ''
+    put:
+      operationId: events_bookings_option_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventOptionExtendInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventOptionExtendInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventOptionExtendInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventBooking'
+          description: ''
+    delete:
+      operationId: events_bookings_option_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: version
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/events/bookings/{id}/reopen:
+    post:
+      operationId: events_bookings_reopen_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventBooking'
+          description: ''
+  /api/v1/events/bookings/{id}/slots:
+    post:
+      operationId: events_bookings_slots_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventSlotInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventSlotInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventSlotInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventBooking'
+          description: ''
+  /api/v1/events/bookings/{id}/slots/{slot_id}:
+    put:
+      operationId: events_bookings_slots_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: slot_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventSlotEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventSlotEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventSlotEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventBooking'
+          description: ''
+    delete:
+      operationId: events_bookings_slots_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: slot_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: version
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/events/calendar:
+    get:
+      operationId: events_calendar_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        description: Dernier jour montré
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventCalendar'
+          description: ''
+  /api/v1/events/options:
+    get:
+      operationId: events_options_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventOptions'
+          description: ''
+  /api/v1/events/photos/{id}:
+    get:
+      operationId: events_photos_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
+    delete:
+      operationId: events_photos_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/events/resources:
+    get:
+      operationId: event_resources_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+          default: false
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventResource'
+          description: ''
+    post:
+      operationId: events_resources_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventResourceInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventResourceInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventResourceInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventResource'
+          description: ''
+  /api/v1/events/resources/{id}:
+    put:
+      operationId: events_resources_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventResourceEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventResourceEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventResourceEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventResource'
+          description: ''
+  /api/v1/events/spaces:
+    get:
+      operationId: event_spaces_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+          default: false
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventSpace'
+          description: ''
+    post:
+      operationId: events_spaces_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventSpaceInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventSpaceInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventSpaceInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventSpace'
+          description: ''
+  /api/v1/events/spaces/{id}:
+    get:
+      operationId: events_spaces_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventSpace'
+          description: ''
+    put:
+      operationId: events_spaces_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventSpaceEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventSpaceEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventSpaceEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventSpace'
+          description: ''
+  /api/v1/events/spaces/{id}/photos:
+    post:
+      operationId: events_spaces_photos_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventFileInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventSpace'
+          description: ''
+  /api/v1/events/spaces/{id}/plan:
+    get:
+      operationId: events_spaces_plan_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '204':
+          description: No response body
+    post:
+      operationId: events_spaces_plan_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventFileInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventSpace'
+          description: ''
+  /api/v1/events/spaces/{id}/status:
+    post:
+      operationId: events_spaces_status_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventSpaceStatusInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventSpaceStatusInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventSpaceStatusInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventSpace'
+          description: ''
   /api/v1/health/:
     get:
       operationId: health_retrieve
@@ -39891,6 +41303,34 @@ components:
       - room_type_code
       - room_type_id
       - room_type_name
+    AvailabilityConflict:
+      type: object
+      properties:
+        label:
+          type: string
+        kind:
+          $ref: '#/components/schemas/AvailabilityConflictKindEnum'
+        starts_at:
+          type: string
+          example: 2027-03-10T18:00
+        ends_at:
+          type: string
+          example: 2027-03-10T18:00
+      required:
+      - ends_at
+      - kind
+      - label
+      - starts_at
+    AvailabilityConflictKindEnum:
+      enum:
+      - evenement
+      - interne
+      - travaux
+      type: string
+      description: |-
+        * `evenement` - Event
+        * `interne` - Internal
+        * `travaux` - Works
     AvailabilityInput:
       type: object
       properties:
@@ -41547,6 +42987,105 @@ components:
       required:
       - currency
       - lines
+    CalendarSlot:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        booking_id:
+          type: string
+          format: uuid
+          nullable: true
+        number:
+          type: string
+          default: ''
+        title:
+          type: string
+          readOnly: true
+        customer:
+          type: string
+          default: ''
+        state:
+          allOf:
+          - $ref: '#/components/schemas/EventSlotStateEnum'
+          readOnly: true
+        space_id:
+          type: string
+          format: uuid
+        space_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          readOnly: true
+          description: Espaces simples occupés
+        starts_at:
+          type: string
+          example: 2027-03-10T18:00
+        ends_at:
+          type: string
+          example: 2027-03-10T18:00
+        held_from:
+          type: string
+          readOnly: true
+          description: Début du montage
+        held_to:
+          type: string
+          readOnly: true
+          description: Fin du démontage
+        guests:
+          type: integer
+        option_until:
+          type: string
+          example: 2027-03-10T18:00
+          nullable: true
+        version:
+          type: integer
+      required:
+      - booking_id
+      - ends_at
+      - guests
+      - held_from
+      - held_to
+      - id
+      - space_id
+      - space_ids
+      - starts_at
+      - state
+      - title
+      - version
+    CalendarSpace:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        is_composite:
+          type: boolean
+        part_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/EventSpaceStatusEnum'
+        sellable:
+          type: boolean
+          readOnly: true
+      required:
+      - code
+      - id
+      - is_composite
+      - name
+      - part_ids
+      - sellable
+      - status
     CancelRoomsInput:
       type: object
       properties:
@@ -47347,6 +48886,835 @@ components:
         * `actif` - Active
         * `suspendu` - Suspended
         * `ferme` - Closed
+    EventAvailability:
+      type: object
+      properties:
+        spaces:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceAvailability'
+        resources:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResourceLeft'
+      required:
+      - resources
+      - spaces
+    EventBooking:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        title:
+          type: string
+        type:
+          $ref: '#/components/schemas/EventTypeEnum'
+        customer:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        expected:
+          type: integer
+        owner:
+          type: string
+          readOnly: true
+        spaces:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/EventBookingStatusEnum'
+        option_until:
+          type: string
+          example: 2027-03-10T18:00
+          nullable: true
+        second_rank:
+          type: boolean
+          readOnly: true
+          description: Au moins un créneau attend
+        customer_id:
+          type: string
+          format: uuid
+        contact_name:
+          type: string
+        contact_phone:
+          type: string
+        owner_id:
+          type: string
+          format: uuid
+          nullable: true
+        source:
+          type: string
+        notes:
+          type: string
+        lost_reason:
+          type: string
+        created_at:
+          type: string
+          example: 2027-03-10T18:00
+        created_by:
+          type: string
+          readOnly: true
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventSlot'
+        default_until:
+          type: string
+          readOnly: true
+          description: Échéance proposée pour une nouvelle option
+        version:
+          type: integer
+      required:
+      - contact_name
+      - contact_phone
+      - created_at
+      - created_by
+      - customer
+      - customer_id
+      - default_until
+      - ends_on
+      - expected
+      - id
+      - lost_reason
+      - notes
+      - number
+      - option_until
+      - owner
+      - owner_id
+      - second_rank
+      - slots
+      - source
+      - spaces
+      - starts_on
+      - status
+      - title
+      - type
+      - version
+    EventBookingEdit:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 150
+        type:
+          $ref: '#/components/schemas/EventTypeEnum'
+        customer_id:
+          type: string
+          format: uuid
+        contact_name:
+          type: string
+          maxLength: 150
+        contact_phone:
+          type: string
+          maxLength: 30
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        expected:
+          type: integer
+          maximum: 100000
+          minimum: 1
+        owner_id:
+          type: string
+          format: uuid
+          nullable: true
+        source:
+          type: string
+          maxLength: 80
+        notes:
+          type: string
+          maxLength: 4000
+        version:
+          type: integer
+      required:
+      - customer_id
+      - ends_on
+      - expected
+      - starts_on
+      - title
+      - type
+      - version
+    EventBookingInput:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 150
+        type:
+          $ref: '#/components/schemas/EventTypeEnum'
+        customer_id:
+          type: string
+          format: uuid
+        contact_name:
+          type: string
+          maxLength: 150
+        contact_phone:
+          type: string
+          maxLength: 30
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        expected:
+          type: integer
+          maximum: 100000
+          minimum: 1
+        owner_id:
+          type: string
+          format: uuid
+          nullable: true
+        source:
+          type: string
+          maxLength: 80
+        notes:
+          type: string
+          maxLength: 4000
+        slot:
+          allOf:
+          - $ref: '#/components/schemas/EventSlotInput'
+          nullable: true
+      required:
+      - customer_id
+      - ends_on
+      - expected
+      - starts_on
+      - title
+      - type
+    EventBookingPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventBookingRow'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    EventBookingRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        title:
+          type: string
+        type:
+          $ref: '#/components/schemas/EventTypeEnum'
+        customer:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        expected:
+          type: integer
+        owner:
+          type: string
+          readOnly: true
+        spaces:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/EventBookingStatusEnum'
+        option_until:
+          type: string
+          example: 2027-03-10T18:00
+          nullable: true
+        second_rank:
+          type: boolean
+          readOnly: true
+          description: Au moins un créneau attend
+      required:
+      - customer
+      - ends_on
+      - expected
+      - id
+      - number
+      - option_until
+      - owner
+      - second_rank
+      - spaces
+      - starts_on
+      - status
+      - title
+      - type
+    EventBookingStatusEnum:
+      enum:
+      - demande
+      - option
+      - perdu
+      type: string
+      description: |-
+        * `demande` - Request
+        * `option` - Option
+        * `perdu` - Lost
+    EventCalendar:
+      type: object
+      properties:
+        now:
+          type: string
+          example: 2027-03-10T18:00
+        spaces:
+          type: array
+          items:
+            $ref: '#/components/schemas/CalendarSpace'
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/CalendarSlot'
+      required:
+      - now
+      - slots
+      - spaces
+    EventFileInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+      required:
+      - file
+    EventLoseInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
+      - version
+    EventOptionExtendInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        until:
+          type: string
+          example: 2027-03-10T18:00
+      required:
+      - until
+      - version
+    EventOptionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        until:
+          type: string
+          example: 2027-03-10T18:00
+          nullable: true
+        second_rank:
+          type: boolean
+          default: false
+      required:
+      - version
+    EventOptions:
+      type: object
+      properties:
+        today:
+          type: string
+          format: date
+          description: Date d'exploitation
+        currency:
+          type: string
+        option_days:
+          type: integer
+        owners:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventPerson'
+      required:
+      - currency
+      - option_days
+      - owners
+      - today
+    EventPerson:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    EventRateUnitEnum:
+      enum:
+      - heure
+      - demi_journee
+      - journee
+      - soiree
+      type: string
+      description: |-
+        * `heure` - Hour
+        * `demi_journee` - Half Day
+        * `journee` - Day
+        * `soiree` - Evening
+    EventResource:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        quantity:
+          type: integer
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+      required:
+      - id
+      - name
+      - quantity
+      - status
+      - version
+    EventResourceEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        quantity:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+        version:
+          type: integer
+        archived:
+          type: boolean
+          default: false
+      required:
+      - name
+      - quantity
+      - version
+    EventResourceInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        quantity:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+      required:
+      - name
+      - quantity
+    EventSlot:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        space_id:
+          type: string
+          format: uuid
+        space:
+          type: string
+        layout:
+          $ref: '#/components/schemas/LayoutEnum'
+        guests:
+          type: integer
+        starts_at:
+          type: string
+          example: 2027-03-10T18:00
+        ends_at:
+          type: string
+          example: 2027-03-10T18:00
+        setup_minutes:
+          type: integer
+        teardown_minutes:
+          type: integer
+        business_date:
+          type: string
+          format: date
+        state:
+          allOf:
+          - $ref: '#/components/schemas/EventSlotStateEnum'
+          readOnly: true
+        resources:
+          type: array
+          items:
+            $ref: '#/components/schemas/SlotResourceRow'
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/WarningsEnum'
+          readOnly: true
+        version:
+          type: integer
+      required:
+      - business_date
+      - ends_at
+      - guests
+      - id
+      - layout
+      - resources
+      - setup_minutes
+      - space
+      - space_id
+      - starts_at
+      - state
+      - teardown_minutes
+      - version
+      - warnings
+    EventSlotEdit:
+      type: object
+      properties:
+        space_id:
+          type: string
+          format: uuid
+        layout:
+          $ref: '#/components/schemas/LayoutEnum'
+        guests:
+          type: integer
+          maximum: 100000
+          minimum: 1
+        starts_at:
+          type: string
+          example: 2027-03-10T18:00
+        ends_at:
+          type: string
+          example: 2027-03-10T18:00
+        setup_minutes:
+          type: integer
+          maximum: 10080
+          minimum: 0
+          nullable: true
+          description: 'Vide : la durée réglée pour la disposition'
+        teardown_minutes:
+          type: integer
+          maximum: 10080
+          minimum: 0
+          nullable: true
+        resources:
+          type: array
+          items:
+            $ref: '#/components/schemas/SlotResource'
+        second_rank:
+          type: boolean
+          default: false
+          description: Se mettre derrière si l'espace est pris
+        version:
+          type: integer
+      required:
+      - ends_at
+      - guests
+      - layout
+      - space_id
+      - starts_at
+      - version
+    EventSlotInput:
+      type: object
+      properties:
+        space_id:
+          type: string
+          format: uuid
+        layout:
+          $ref: '#/components/schemas/LayoutEnum'
+        guests:
+          type: integer
+          maximum: 100000
+          minimum: 1
+        starts_at:
+          type: string
+          example: 2027-03-10T18:00
+        ends_at:
+          type: string
+          example: 2027-03-10T18:00
+        setup_minutes:
+          type: integer
+          maximum: 10080
+          minimum: 0
+          nullable: true
+          description: 'Vide : la durée réglée pour la disposition'
+        teardown_minutes:
+          type: integer
+          maximum: 10080
+          minimum: 0
+          nullable: true
+        resources:
+          type: array
+          items:
+            $ref: '#/components/schemas/SlotResource'
+        second_rank:
+          type: boolean
+          default: false
+          description: Se mettre derrière si l'espace est pris
+      required:
+      - ends_at
+      - guests
+      - layout
+      - space_id
+      - starts_at
+    EventSlotStateEnum:
+      enum:
+      - demande
+      - option
+      - second_rang
+      - interne
+      - travaux
+      type: string
+      description: |-
+        * `demande` - Demande
+        * `option` - Option
+        * `second_rang` - Option de second rang
+        * `interne` - Usage interne
+        * `travaux` - Travaux
+    EventSpace:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        is_composite:
+          type: boolean
+        part_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          readOnly: true
+        area:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        features:
+          type: string
+        opens_at:
+          type: string
+          format: time
+          nullable: true
+        closes_at:
+          type: string
+          format: time
+          nullable: true
+        quiet_from:
+          type: string
+          format: time
+          nullable: true
+        layouts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceLayout'
+        rates:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceRate'
+        photos:
+          type: array
+          items:
+            type: string
+            format: uuid
+          readOnly: true
+        has_plan:
+          type: boolean
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/EventSpaceStatusEnum'
+        sellable:
+          type: boolean
+          readOnly: true
+          description: Actif, et chacune de ses parties aussi
+        version:
+          type: integer
+      required:
+      - area
+      - closes_at
+      - code
+      - features
+      - has_plan
+      - id
+      - is_composite
+      - layouts
+      - name
+      - opens_at
+      - part_ids
+      - photos
+      - quiet_from
+      - rates
+      - sellable
+      - status
+      - version
+    EventSpaceEdit:
+      type: object
+      properties:
+        version:
+          type: integer
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 80
+        part_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Espaces simples d'une réunion
+        area:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        features:
+          type: string
+          maxLength: 500
+        opens_at:
+          type: string
+          format: time
+          nullable: true
+        closes_at:
+          type: string
+          format: time
+          nullable: true
+        quiet_from:
+          type: string
+          format: time
+          nullable: true
+        layouts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceLayout'
+        rates:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceRateInput'
+      required:
+      - code
+      - name
+      - version
+    EventSpaceInput:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 80
+        part_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Espaces simples d'une réunion
+        area:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        features:
+          type: string
+          maxLength: 500
+        opens_at:
+          type: string
+          format: time
+          nullable: true
+        closes_at:
+          type: string
+          format: time
+          nullable: true
+        quiet_from:
+          type: string
+          format: time
+          nullable: true
+        layouts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceLayout'
+        rates:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceRateInput'
+        is_composite:
+          type: boolean
+          default: false
+      required:
+      - code
+      - name
+    EventSpaceStatusEnum:
+      enum:
+      - actif
+      - indisponible
+      - archive
+      type: string
+      description: |-
+        * `actif` - Active
+        * `indisponible` - Unavailable
+        * `archive` - Archived
+    EventSpaceStatusInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        status:
+          $ref: '#/components/schemas/EventSpaceStatusEnum'
+      required:
+      - status
+      - version
+    EventTypeEnum:
+      enum:
+      - mariage
+      - seminaire
+      - conference
+      - banquet
+      - autre
+      type: string
+      description: |-
+        * `mariage` - Wedding
+        * `seminaire` - Seminar
+        * `conference` - Conference
+        * `banquet` - Banquet
+        * `autre` - Other
+    EventVersionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+      required:
+      - version
     Exemption:
       type: object
       properties:
@@ -48761,6 +51129,18 @@ components:
         * `csv` - csv
         * `xlsx` - xlsx
         * `zip` - zip
+    FreePeriod:
+      type: object
+      properties:
+        starts_at:
+          type: string
+          example: 2027-03-10T18:00
+        ends_at:
+          type: string
+          example: 2027-03-10T18:00
+      required:
+      - ends_at
+      - starts_at
     FreeRoom:
       type: object
       properties:
@@ -50616,6 +52996,20 @@ components:
       - department
       - establishment
       - weight
+    LayoutEnum:
+      enum:
+      - theatre
+      - classe
+      - u
+      - banquet
+      - cocktail
+      type: string
+      description: |-
+        * `theatre` - Theatre
+        * `classe` - Classroom
+        * `u` - U Shape
+        * `banquet` - Banquet
+        * `cocktail` - Cocktail
     Ledger:
       type: object
       properties:
@@ -63941,6 +66335,24 @@ components:
         resolution:
           type: string
           maxLength: 200
+    ResourceLeft:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        quantity:
+          type: integer
+        left:
+          type: integer
+          description: Encore libres pendant tout le créneau
+      required:
+      - id
+      - left
+      - name
+      - quantity
     Restriction:
       type: object
       properties:
@@ -66085,6 +68497,35 @@ components:
       required:
       - code
       - state
+    SlotResource:
+      type: object
+      properties:
+        resource_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          maximum: 1000000
+          minimum: 1
+      required:
+      - quantity
+      - resource_id
+    SlotResourceRow:
+      type: object
+      properties:
+        resource_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          maximum: 1000000
+          minimum: 1
+        name:
+          type: string
+      required:
+      - name
+      - quantity
+      - resource_id
     Source:
       type: object
       properties:
@@ -66278,6 +68719,174 @@ components:
       required:
       - code
       - revenue
+    SpaceAvailability:
+      type: object
+      properties:
+        space_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        state:
+          $ref: '#/components/schemas/SpaceAvailabilityStateEnum'
+        capacity:
+          type: integer
+          nullable: true
+        setup_minutes:
+          type: integer
+        teardown_minutes:
+          type: integer
+        conflicts:
+          type: array
+          items:
+            $ref: '#/components/schemas/AvailabilityConflict'
+        nearest:
+          type: array
+          items:
+            $ref: '#/components/schemas/FreePeriod'
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/WarningsEnum'
+      required:
+      - capacity
+      - conflicts
+      - name
+      - nearest
+      - setup_minutes
+      - space_id
+      - state
+      - teardown_minutes
+      - warnings
+    SpaceAvailabilityStateEnum:
+      enum:
+      - libre
+      - occupe
+      - trop_petit
+      - sans_disposition
+      - indisponible
+      type: string
+      description: |-
+        * `libre` - Libre
+        * `occupe` - Occupé
+        * `trop_petit` - Capacité dépassée
+        * `sans_disposition` - Disposition non prévue
+        * `indisponible` - Indisponible
+    SpaceBlockInput:
+      type: object
+      properties:
+        space_id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/SpaceBlockInputKindEnum'
+        label:
+          type: string
+          maxLength: 150
+        starts_at:
+          type: string
+          example: 2027-03-10T18:00
+        ends_at:
+          type: string
+          example: 2027-03-10T18:00
+      required:
+      - ends_at
+      - kind
+      - label
+      - space_id
+      - starts_at
+    SpaceBlockInputKindEnum:
+      enum:
+      - interne
+      - travaux
+      type: string
+      description: |-
+        * `interne` - Usage interne
+        * `travaux` - Travaux
+    SpaceLayout:
+      type: object
+      properties:
+        layout:
+          $ref: '#/components/schemas/LayoutEnum'
+        capacity:
+          type: integer
+          maximum: 100000
+          minimum: 1
+        setup_minutes:
+          type: integer
+          maximum: 10080
+          minimum: 0
+          default: 0
+        teardown_minutes:
+          type: integer
+          maximum: 10080
+          minimum: 0
+          default: 0
+      required:
+      - capacity
+      - layout
+    SpaceRate:
+      type: object
+      properties:
+        unit:
+          $ref: '#/components/schemas/EventRateUnitEnum'
+        season:
+          type: string
+        starts_on:
+          type: string
+          format: date
+          nullable: true
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        weekdays:
+          type: array
+          items:
+            type: integer
+        price:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+      required:
+      - currency
+      - ends_on
+      - price
+      - season
+      - starts_on
+      - unit
+      - weekdays
+    SpaceRateInput:
+      type: object
+      properties:
+        unit:
+          $ref: '#/components/schemas/EventRateUnitEnum'
+        season:
+          type: string
+          maxLength: 60
+        starts_on:
+          type: string
+          format: date
+          nullable: true
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        weekdays:
+          type: array
+          items:
+            type: integer
+            maximum: 7
+            minimum: 1
+          description: '1 : lundi … 7 : dimanche. Vide : tous les jours'
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+      required:
+      - price
+      - unit
     Spent:
       type: object
       description: 'Valeur entrée : frais et taxes non récupérables compris.'
@@ -71992,6 +74601,14 @@ components:
           maxLength: 100
       required:
       - name
+    WarningsEnum:
+      enum:
+      - hors_horaires
+      - bruit
+      type: string
+      description: |-
+        * `hors_horaires` - Hors horaires
+        * `bruit` - Heure limite de bruit
     WatchDecisionInput:
       type: object
       properties:

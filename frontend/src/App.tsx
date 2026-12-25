@@ -72,6 +72,10 @@ import { PreparationPage } from '@/features/pos/PreparationPage'
 import { TableReservationsPage } from '@/features/pos/TableReservationsPage'
 import { OfflineLink } from '@/features/pos/offline/OfflineLink'
 import { SyncPage } from '@/features/pos/offline/SyncPage'
+import { BookingPage as EventBookingPage } from '@/features/events/BookingPage'
+import { BookingsPage as EventBookingsPage, NewBookingPage as NewEventBookingPage } from '@/features/events/BookingsPages'
+import { CalendarPage as EventCalendarPage } from '@/features/events/CalendarPage'
+import { SpacesPage as EventSpacesPage } from '@/features/events/SpacesPage'
 import { BoardPage as TechnicalBoardPage } from '@/features/maintenance/BoardPage'
 import { CostsPage as MaintenanceCostsPage } from '@/features/maintenance/CostsPage'
 import { MaintenanceConfigPage } from '@/features/maintenance/ConfigPage'
@@ -278,6 +282,11 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/immobilisations/inventaire', ScannedAssetPage],
   ['/immobilisations/inventaire/:id', AssetCountPage],
   ['/immobilisations/:id', AssetDetailPage],
+  ['/banquets', EventCalendarPage],
+  ['/banquets/dossiers', EventBookingsPage],
+  ['/banquets/dossiers/nouveau', NewEventBookingPage],
+  ['/banquets/dossiers/:id', EventBookingPage],
+  ['/banquets/espaces', EventSpacesPage],
   ['/tableau-technique', TechnicalBoardPage],
   ['/signaler-une-panne', ReportProblemPage],
   ['/demandes-intervention', InterventionsPage],

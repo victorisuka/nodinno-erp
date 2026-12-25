@@ -14,7 +14,6 @@ from django.conf import settings
 from .manifest import (
     ESTABLISHMENT,
     ESTABLISHMENT_LEVEL,
-    EVENTS,
     HOTEL,
     ORGANISATION,
     ORGANISATION_LEVEL,
@@ -137,14 +136,6 @@ CORE_MENUS = [
 
 E = ESTABLISHMENT
 _BUILT_IN = [
-    Manifest(
-        "events",
-        "Événements",
-        "0.1.0",
-        optional=("pms", "pos"),
-        suggested_for=(EVENTS,),
-        bills=True,
-    ),
     Manifest(
         "laundry",
         "Blanchisserie",
@@ -433,6 +424,8 @@ _DIRECTOR = [
     "equipment.edit",
     "maintenance_contract.edit",
     "maintenance_report.view",
+    "event.create",
+    "event.edit",
     "customer.create",
     "customer.edit",
     "customer.sensitive",
@@ -544,7 +537,7 @@ _ACCOUNTANT = [
 # 52 : plans d'entretien (Responsable technique), contrats et contrôles obligatoires (Directeur,
 # Responsable technique).
 # 53 : coûts et indicateurs de la maintenance (Directeur, Responsable technique).
-TEMPLATE_VERSION = 53
+TEMPLATE_VERSION = 54
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -771,6 +764,11 @@ TEMPLATES = {
             "purchase_request.create",
             "purchase_request.cancel",
         ],
+    ),
+    # Ses devis, acomptes et confirmations viendront avec leurs lots.
+    "commercial_evenementiel": (
+        "Commercial événementiel",
+        ["event.create", "event.edit", "customer.create", "customer.edit"],
     ),
     "gouvernante": (
         "Gouvernante",

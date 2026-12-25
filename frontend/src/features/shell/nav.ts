@@ -54,6 +54,9 @@ const LOOK: Record<string, [IconName, string?]> = {
   '/prix-fournisseurs': ['tag', 'buying'],
   '/a-approuver': ['check', 'buying'],
   '/rapports-achats': ['chart', 'buying'],
+  '/banquets': ['calendar', 'events'],
+  '/banquets/dossiers': ['briefcase', 'events'],
+  '/banquets/espaces': ['building', 'setup'],
   '/tableau-technique': ['chart', 'upkeep'],
   '/mes-ordres': ['checklist', 'upkeep'],
   '/signaler-une-panne': ['alert', 'upkeep'],
@@ -117,7 +120,7 @@ const LOOK: Record<string, [IconName, string?]> = {
   '/console/parametres': ['settings'],
   '/console/audit': ['history'],
 }
-const SECTIONS = ['reception', 'floors', 'steering', 'service', 'store', 'buying', 'upkeep', 'customers', 'billing', 'money', 'setup']
+const SECTIONS = ['reception', 'floors', 'steering', 'service', 'events', 'store', 'buying', 'upkeep', 'customers', 'billing', 'money', 'setup']
 
 export const iconOf = (route: string): IconName => LOOK[route]?.[0] ?? 'document'
 

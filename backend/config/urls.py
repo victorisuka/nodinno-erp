@@ -14,6 +14,8 @@ urlpatterns = [
     path("api/v1/accounting/", include("apps.accounting.urls")),
     path("api/v1/pos/", include("apps.pos.urls")),
     path("api/v1/maintenance/", include("apps.maintenance.urls")),
+    # Après le CORE, qui garde `events` et `events/<id>` pour le journal des messages.
+    path("api/v1/events/", include("apps.events.urls")),
 ]
 
 if settings.DEBUG:

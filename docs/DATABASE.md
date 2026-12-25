@@ -448,6 +448,21 @@ prix et quantité restante jamais négatifs.
 | `maintenance_blockedperiod` | Période vraiment bloquée d'une chambre, une seule ouverte par blocage : nuits perdues | → roomblock |
 | `maintenance_deadlinewarning` | Alerte déjà envoyée, unique par objet, échéance et palier | — |
 
+### Événements (`apps/events`)
+
+| Table | Rôle | Relations |
+|---|---|---|
+| `events_space` | Espace simple ou réunion : code unique, équipements, horaires, heure limite de bruit, état | → core_establishment, → core_storedfile |
+| `events_spacepart` | Espace simple contenu dans une réunion | → space (réunion), → space (simple) |
+| `events_spacelayout` | Capacité, montage et démontage d'une disposition, unique par espace | → space |
+| `events_spacerate` | Prix de location saisi : unité, saison, jours, devise | → space |
+| `events_spacephoto` | Photo d'un espace | → space, → core_storedfile |
+| `events_resource` | Matériel mobile compté en quantité | → core_establishment |
+| `events_booking` | Dossier : numéro, client, type, dates, personnes attendues, état ; une option a toujours une échéance (contrainte) | → core_establishment, → socle_customer, → core_user |
+| `events_slot` | Créneau d'un espace : événement d'un dossier, usage interne ou travaux ; date d'exploitation du début | → booking, → space, → core_user |
+| `events_occupation` | Une ligne par espace simple occupé, montage et démontage compris ; **deux lignes qui bloquent ne se chevauchent jamais** (`events_no_overlap`, exclusion GiST) | → slot, → space |
+| `events_resourceuse` | Quantité de matériel demandée par un créneau | → slot, → resource |
+
 ## Migrations
 
 - Ordre : migration générée (`00xx_<sujet>.py`), puis migration SQL d'isolation

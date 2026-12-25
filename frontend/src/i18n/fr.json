@@ -298,6 +298,11 @@
       "contracts": "Contrôles et contrats",
       "config": "Réglages de la maintenance",
       "reports": "Coûts et indicateurs"
+    },
+    "banquets": {
+      "calendar": "Calendrier des espaces",
+      "bookings": "Dossiers d’événements",
+      "spaces": "Espaces et matériel"
     }
   },
   "context": {
@@ -475,7 +480,8 @@
     "maintenanceAlertSecond": "Contrats, contrôles et garanties : deuxième alerte (jours avant)",
     "maintenanceAlertLast": "Contrats, contrôles et garanties : dernière alerte (jours avant)",
     "maintenanceHourlyRate": "Coût d’une heure de travail d’un technicien, dans la devise de l’établissement (vide : le temps passé reste sans prix)",
-    "notSet": "non fixé"
+    "notSet": "non fixé",
+    "eventsOptionDays": "Événements : durée d’une option sur un espace (jours)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -498,7 +504,8 @@
     "fixedAsset": "Immobilisations",
     "maintenanceRequest": "Demandes d’intervention",
     "workOrder": "Ordres de travail",
-    "equipment": "Équipements"
+    "equipment": "Équipements",
+    "eventBooking": "Dossiers d’événements"
   },
   "notifications": {
     "title": "Notifications",
@@ -587,7 +594,10 @@
       "maintenance.deadline_contrat": "Le contrat {{name}} se termine le {{day}}.",
       "maintenance.deadline_garantie": "La garantie de {{name}} se termine le {{day}}.",
       "maintenance.part_arrived": "La pièce de l’ordre {{number}} ({{title}}) est arrivée : {{items}}.",
-      "maintenance.to_capitalise": "Grosse réparation à étudier comme immobilisation : ordre {{number}} ({{title}}), {{amount}}."
+      "maintenance.to_capitalise": "Grosse réparation à étudier comme immobilisation : ordre {{number}} ({{title}}), {{amount}}.",
+      "events.option_ending": "L’option du dossier {{number}} ({{title}}) se termine le {{until}} : prolongez-la ou laissez l’espace se libérer.",
+      "events.option_released": "L’option du dossier {{number}} ({{title}}) est échue : l’espace est libéré, le dossier redevient une demande.",
+      "events.option_promoted": "Dossier {{number}} ({{title}}) : {{space}} s’est libéré, votre option passe au premier rang."
     }
   },
   "organisationStatus": {
@@ -2064,7 +2074,8 @@
       "service": "Restaurant et bar",
       "store": "Stock",
       "buying": "Achats",
-      "upkeep": "Interventions"
+      "upkeep": "Interventions",
+      "events": "Événements"
     }
   },
   "dashboard": {
@@ -6953,5 +6964,217 @@
       "capitalise": "À étudier comme immobilisation",
       "capitaliseNote": "Grosses réparations signalées au comptable, qui décide."
     }
+  },
+  "banquets": {
+    "new": "Nouveau dossier",
+    "today": "Aujourd’hui",
+    "goTo": "Aller au",
+    "view": "Vue",
+    "views": {
+      "jour": "Jour",
+      "semaine": "Semaine",
+      "mois": "4 semaines"
+    },
+    "states": {
+      "demande": "Demande",
+      "option": "Option",
+      "second_rang": "Second rang",
+      "interne": "Usage interne",
+      "travaux": "Travaux"
+    },
+    "statuses": {
+      "demande": "Demande",
+      "option": "Option",
+      "perdu": "Perdu"
+    },
+    "tabs": {
+      "demande": "Demandes",
+      "option": "Échéances des options",
+      "perdu": "Perdus"
+    },
+    "setupLegend": "Montage et démontage",
+    "traceHelp": "Tracez un créneau à la souris sur la ligne d’un espace pour ouvrir un dossier.",
+    "slotTitle": "{{title}}, {{state}}, {{span}}",
+    "openDay": "Voir le {{day}}",
+    "open": "Ouvrir le dossier",
+    "heldWith": "Occupé, montage et démontage compris : {{span}}",
+    "optionUntil": "Option jusqu’au {{date}}",
+    "block": "Bloquer un espace",
+    "blockHelp": "Pour un usage interne ou des travaux, sans client.",
+    "blockKind": "Raison",
+    "blockLabel": "Précisez",
+    "unblock": "Libérer l’espace",
+    "noSpace": "Aucun espace à montrer. Ils se créent dans « Espaces et matériel ».",
+    "space": "Espace",
+    "startsAt": "Début",
+    "endsAt": "Fin",
+    "layout": "Disposition",
+    "layouts": {
+      "theatre": "Théâtre",
+      "classe": "Classe",
+      "u": "En U",
+      "banquet": "Banquet",
+      "cocktail": "Cocktail"
+    },
+    "guests": "Nombre de personnes",
+    "setup": "Montage (minutes)",
+    "teardown": "Démontage (minutes)",
+    "asSet": "Selon l’espace",
+    "hoursFirst": "Donnez le début et la fin pour voir les espaces libres.",
+    "resources": "Matériel",
+    "resourceLeft": "{{name}} (reste {{left}})",
+    "takenHelp": "Cet espace est pris. Vous pouvez garder la demande : une option de second rang passera devant si le premier client renonce.",
+    "availability": {
+      "libre": "Libre",
+      "occupe": "Pris",
+      "trop_petit": "Trop petit",
+      "sans_disposition": "Disposition non prévue",
+      "indisponible": "Indisponible"
+    },
+    "capacity_one": "{{count}} place",
+    "capacity_many": "{{count}} places",
+    "capacity_other": "{{count}} places",
+    "heldBy": "{{label}} : {{span}}, montage et démontage compris",
+    "nearest": "Libre à partir de :",
+    "warnings": {
+      "hors_horaires": "En dehors des horaires de l’espace.",
+      "bruit": "Se termine après l’heure limite de bruit."
+    },
+    "people_one": "{{count}} personne",
+    "people_many": "{{count}} personnes",
+    "people_other": "{{count}} personnes",
+    "search": "Nom, numéro ou client",
+    "from": "À partir du",
+    "owner": "Commercial",
+    "none": "Aucun dossier.",
+    "customer": "Client",
+    "newCustomer": "Créer la fiche du client",
+    "title": "Nom de l’événement",
+    "type": "Type",
+    "types": {
+      "mariage": "Mariage",
+      "seminaire": "Séminaire",
+      "conference": "Conférence",
+      "banquet": "Banquet",
+      "autre": "Autre"
+    },
+    "expected": "Personnes attendues",
+    "startsOn": "Premier jour",
+    "endsOn": "Dernier jour",
+    "dates": "Dates",
+    "contactName": "Personne à joindre",
+    "contactPhone": "Son téléphone",
+    "noOwner": "Sans responsable",
+    "formerOwner": "Ancien commercial",
+    "source": "D’où vient la demande",
+    "notes": "Notes",
+    "withSlot": "Choisir l’espace et l’heure maintenant",
+    "requestHelp": "Une demande ne bloque rien. Posez ensuite une option pour retenir l’espace.",
+    "create": "Créer",
+    "edit": "Modifier",
+    "save": "Enregistrer",
+    "expectedHelp": "Le nouveau nombre de personnes suit dans les créneaux qui reprenaient l’ancien.",
+    "lostBecause": "Perdu : {{reason}}",
+    "createdBy": "Créé le {{date}} {{name}}",
+    "slots": "Espaces et créneaux",
+    "addSlot": "Ajouter un créneau",
+    "noSlot": "Aucun créneau.",
+    "setupAndTeardown": "montage {{setup}} min, démontage {{teardown}} min",
+    "moveNamed": "Modifier : {{name}}",
+    "removeNamed": "Retirer : {{name}}",
+    "remove": "Retirer",
+    "option": "Option",
+    "optionHelp": "L’option retient l’espace jusqu’à son échéance. Passé ce moment, il se libère tout seul.",
+    "optionRunning": "L’espace se libère tout seul à l’échéance. Le commercial est prévenu 24 heures avant.",
+    "optionNeedsSlot": "Ajoutez un créneau pour poser une option.",
+    "until": "Échéance",
+    "takeOption": "Poser l’option",
+    "extend": "Changer l’échéance",
+    "release": "Libérer l’option",
+    "acceptSecond": "Si l’espace est pris, se mettre au second rang",
+    "outcome": "Suite donnée",
+    "loseHelp": "Le client renonce : l’espace se libère et le dossier est gardé.",
+    "loseReason": "Pourquoi le client renonce",
+    "lose": "Marquer comme perdu",
+    "reopenHelp": "Le client revient : le dossier redevient une demande, sans rien retenir.",
+    "reopen": "Reprendre le dossier",
+    "setupTabs": {
+      "espaces": "Espaces",
+      "materiel": "Matériel"
+    },
+    "newSpace": "Nouvel espace",
+    "showArchived": "Montrer aussi les archives",
+    "noSpaceYet": "Aucun espace. Créez d’abord les salles, puis leurs réunions.",
+    "spaceStatuses": {
+      "actif": "En service",
+      "indisponible": "Indisponible",
+      "archive": "Archivé"
+    },
+    "partUnavailable": "Une partie est indisponible",
+    "union": "Réunion de {{names}}",
+    "areaShown": "{{area}} m²",
+    "openShown": "ouvert de {{from}} à {{to}}",
+    "quietShown": "bruit limité à partir de {{at}}",
+    "noLayout": "Aucune capacité : cet espace ne peut pas encore être réservé.",
+    "fromDate": "du {{date}}",
+    "toDate": "au {{date}}",
+    "weekdays": {
+      "1": "lundi",
+      "2": "mardi",
+      "3": "mercredi",
+      "4": "jeudi",
+      "5": "vendredi",
+      "6": "samedi",
+      "7": "dimanche"
+    },
+    "units": {
+      "heure": "Heure",
+      "demi_journee": "Demi-journée",
+      "journee": "Journée",
+      "soiree": "Soirée"
+    },
+    "editNamed": "Modifier {{name}}",
+    "files": "Photos et plan",
+    "filesNamed": "Photos et plan de {{name}}",
+    "makeUnavailable": "Rendre indisponible",
+    "closeNamed": "Rendre {{name}} indisponible",
+    "reactivate": "Remettre en service",
+    "reactivateNamed": "Remettre {{name}} en service",
+    "archive": "Archiver",
+    "archiveNamed": "Archiver {{name}}",
+    "photoOf": "{{name}}, photo {{rank}}",
+    "removePhoto": "Retirer la photo {{rank}}",
+    "addPhoto": "Ajouter une photo",
+    "openPlan": "Voir le plan",
+    "addPlan": "Ajouter un plan (PDF ou image)",
+    "replacePlan": "Remplacer le plan (PDF ou image)",
+    "code": "Code",
+    "spaceName": "Nom",
+    "isUnion": "C’est la réunion de plusieurs espaces",
+    "parts": "Espaces réunis",
+    "area": "Surface (m²)",
+    "features": "Équipements fixes",
+    "opensAt": "Ouvre à",
+    "closesAt": "Ferme à",
+    "quietFrom": "Bruit limité à partir de",
+    "layoutsTitle": "Dispositions",
+    "layoutsHelp": "Laissez la capacité vide pour une disposition qui n’est pas possible. Aucune réservation ne dépasse ces capacités.",
+    "capacityOf": "{{layout}} : places",
+    "ratesTitle": "Prix de location",
+    "ratesHelp": "Ils serviront aux devis. Sans date ni jour, le prix vaut toute l’année.",
+    "rateNumber": "Prix {{rank}}",
+    "unit": "Pour",
+    "price": "Prix ({{currency}})",
+    "season": "Saison",
+    "seasonStart": "Du",
+    "seasonEnd": "Au",
+    "removeRate": "Retirer le prix {{rank}}",
+    "addRate": "Ajouter un prix",
+    "newResource": "Nouveau matériel",
+    "resourcesHelp": "Matériel mobile partagé entre les espaces : projecteurs, chaises, nappes. Une option le retient avec l’espace.",
+    "noResource": "Aucun matériel.",
+    "resourceName": "Nom",
+    "quantity": "Quantité possédée",
+    "archivedResource": "Archivé : ne plus le proposer"
   }
 }

@@ -2,7 +2,7 @@
 
 import io
 import zipfile
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from uuid import uuid4
 
 import pytest
@@ -38,6 +38,8 @@ def tenants(tenants):
             modules.activate(tenant.establishment.pk, "accounting")
             modules.subscribe("maintenance", starts_on=date(2020, 1, 1))
             modules.activate(tenant.establishment.pk, "maintenance")
+            modules.subscribe("events", starts_on=date(2020, 1, 1))
+            modules.activate(tenant.establishment.pk, "events")
     return tenants
 
 
@@ -164,6 +166,67 @@ def _foreseen(kind, here, place):
         outcome="conforme",
         body_name="Bureau",
     )
+
+
+def _feast(kind):
+    """Argument d'une route des événements : espace, matériel, dossier, créneau, blocage…"""
+
+    def build(tenant):
+        from PIL import Image
+
+        from apps.events.services import bookings, slots, spaces
+        from apps.socle.services import customers
+
+        here = tenant.establishment.pk
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            if kind == "resource":
+                return [spaces.save_resource(here, name="Chaises", quantity=10).pk]
+            room = spaces.create(
+                here, code="A", name="Salle", layouts=[{"layout": "banquet", "capacity": 50}]
+            )
+            if kind == "space":
+                return [room.pk]
+            if kind == "photo":
+                picture = io.BytesIO()
+                Image.new("RGB", (4, 4)).save(picture, "JPEG")
+                return [spaces.add_photo(room.pk, picture.getvalue()).pk]
+            when = {"starts_at": datetime(2090, 3, 8, 18), "ends_at": datetime(2090, 3, 8, 23)}
+            if kind == "block":
+                made = slots.block(
+                    here, space_id=room.pk, kind="interne", label="Formation", **when
+                )
+                return [made.pk]
+            client = customers.create(kind="personne", first_name="Aline", last_name="Kabeya")
+            row = bookings.create(
+                here,
+                title="Mariage",
+                type="mariage",
+                customer_id=client.pk,
+                starts_on=date(2090, 3, 8),
+                ends_on=date(2090, 3, 8),
+                expected=40,
+                slot={"space_id": room.pk, "layout": "banquet", "guests": 40, **when},
+            )
+            return [row.pk, row.slots.get().pk] if kind == "slot" else [row.pk]
+
+    return build
+
+
+FEAST = {
+    "title": "x",
+    "type": "autre",
+    "customer_id": str(uuid4()),
+    "starts_on": "2090-03-08",
+    "ends_on": "2090-03-08",
+    "expected": 1,
+}
+FEAST_SLOT = {
+    "space_id": str(uuid4()),
+    "layout": "banquet",
+    "guests": 1,
+    "starts_at": "2090-03-08T18:00",
+    "ends_at": "2090-03-08T23:00",
+}
 
 
 def _upkeep(kind):
@@ -1260,6 +1323,42 @@ CLIENT_ROUTES = {
     "socle-unmatched-payments": (None, {"get": None}),
     "event-list": (None, {"get": None}),
     "event-detail": (DOMAIN_EVENT, {"get": None}),
+    "events-space-list": (None, {"get": None, "post": None}),
+    "events-space": (
+        _feast("space"),
+        {"get": None, "put": {"version": 1, "code": "X", "name": "x"}},
+    ),
+    "events-space-status": (_feast("space"), {"post": {"version": 1, "status": "archive"}}),
+    "events-space-plan": (_feast("space"), {"get": None, "post": {}}),
+    "events-space-photos": (_feast("space"), {"post": {}}),
+    "events-photo": (_feast("photo"), {"get": None, "delete": None}),
+    "events-resource-list": (None, {"get": None, "post": None}),
+    "events-resource": (
+        _feast("resource"),
+        {"put": {"version": 1, "name": "x", "quantity": 1}},
+    ),
+    "events-calendar": (None, {"get": None}),
+    "events-availability": (None, {"get": None}),
+    "events-options": (None, {"get": None}),
+    "events-block-list": (None, {"post": None}),
+    "events-block": (_feast("block"), {"delete": None}),
+    "events-booking-list": (None, {"get": None, "post": None}),
+    "events-booking": (_feast("booking"), {"get": None, "put": {"version": 1, **FEAST}}),
+    "events-booking-option": (
+        _feast("booking"),
+        {
+            "post": {"version": 1},
+            "put": {"version": 1, "until": "2090-03-01T12:00"},
+            "delete": None,
+        },
+    ),
+    "events-booking-lose": (_feast("booking"), {"post": {"version": 1, "reason": "x"}}),
+    "events-booking-reopen": (_feast("booking"), {"post": {"version": 1}}),
+    "events-booking-slots": (_feast("booking"), {"post": FEAST_SLOT}),
+    "events-booking-slot": (
+        _feast("slot"),
+        {"put": {"version": 1, **FEAST_SLOT}, "delete": None},
+    ),
     "maintenance-board": (None, {"get": None}),
     "maintenance-planning": (None, {"get": None}),
     "maintenance-photo": (_upkeep("photo"), {"get": None}),
@@ -2170,6 +2269,8 @@ FILTERS = {
 }
 # Filtres obligatoires sans objet propre à l'organisation.
 QUERIES = {
+    "events-calendar": {"start": "2090-03-08", "end": "2090-03-08"},
+    "events-availability": {"starts_at": "2090-03-08T18:00", "ends_at": "2090-03-08T23:00"},
     "maintenance-planning": {"start": "2026-01-05", "end": "2026-01-11"},
     "maintenance-request-similar": {"location": str(uuid4()), "family": str(uuid4())},
 }
