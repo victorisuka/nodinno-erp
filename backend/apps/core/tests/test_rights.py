@@ -75,6 +75,9 @@ event_quote.send        oo.....
 event_quote.discount    oo.....
 event_quote.view_margin oo.....
 event_config.manage     o......
+event_sheet.view        ooo..oo
+event_sheet.edit        oo.....
+event_sheet.execute     oo.....
 """
 CELLS = [
     (code, role, mark)
@@ -128,7 +131,7 @@ def director(alpha, name="dir"):
 
 
 def test_matrix_covers_every_cell():
-    assert len(CELLS) == 38 * 7
+    assert len(CELLS) == 41 * 7
 
 
 @pytest.mark.parametrize(("code", "template", "mark"), CELLS)
@@ -295,6 +298,7 @@ def test_impact_is_announced_and_change_audited(alpha):
         "gained": ["room.edit", "room.view"],
         "lost": [
             "equipment.view",
+            "event_sheet.view",
             "maintenance_request.create",
             "maintenance_request.view",
             "purchase_request.cancel",

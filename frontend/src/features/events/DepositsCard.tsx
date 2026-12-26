@@ -14,7 +14,7 @@ export function DepositsCard({ row, contract }: { row: Booking; contract: Contra
   const { t } = useTranslation()
   const { canHere } = useOrganisation()
   const [paying, setPaying] = useState(false)
-  const open = OPEN.includes(row.status)
+  const open = OPEN.includes(row.status) || row.status === 'en_cours'
   const next = contract.instalments.find((i) => Number(i.left) > 0 && i.due_on)
   const showForm = open && canHere('payment.create')
   return (

@@ -58,11 +58,16 @@ MANIFEST = Manifest(
             ("discount",),
         ),
         *declare(EVENTS, ESTABLISHMENT, "event_config", "manage"),
+        # Lire sa partie de la fiche ; la préparer et la diffuser ; conduire le jour J.
+        *declare(EVENTS, ESTABLISHMENT, "event_sheet", "view edit execute"),
     ),
     menus=(
         Menu("menu.banquets.calendar", "/banquets", "event.view", 40),
         Menu("menu.banquets.bookings", "/banquets/dossiers", "event.view", 41),
         Menu("menu.banquets.due", "/banquets/echeances", "event.view", 42),
+        Menu("menu.banquets.sheets", "/banquets/fiches", "event_sheet.view", 43),
+        Menu("menu.banquets.today", "/banquets/jour-j", "event_sheet.execute", 44),
+        Menu("menu.banquets.teams", "/banquets/equipes", "event_sheet.edit", 60),
         Menu("menu.banquets.spaces", "/banquets/espaces", "event_space.manage", 61),
         Menu("menu.banquets.offers", "/banquets/offres", "event_config.manage", 62),
         Menu("menu.approvals.inbox", "/a-approuver", "event_quote.discount", 42),
@@ -109,6 +114,17 @@ MANIFEST = Manifest(
             LEVELS,
             minimum=0,
             maximum=100,
+        ),
+        # Une allergie est une donnée de santé : son texte s'efface après l'événement (16.5).
+        Setting(
+            "events.allergy_days",
+            EVENTS,
+            "settings.eventsAllergyDays",
+            "integer",
+            30,
+            LEVELS,
+            minimum=0,
+            maximum=365,
         ),
     ),
     sequences=(

@@ -4,11 +4,16 @@ import datetime
 from zoneinfo import ZoneInfo
 
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 
 from apps.core.errors_identity import Refused
 from apps.core.models import Establishment, Membership, Organisation
 from apps.core.services import audit, events, notifications
 from apps.core.services.legal_entities import VersionConflict
+
+
+def now() -> datetime.datetime:
+    return timezone.now()
 
 
 def changed() -> None:
@@ -53,6 +58,7 @@ def closed(booking) -> Refused:
     text = {
         "perdu": "Ce dossier est perdu : reprenez-le d'abord.",
         "annule": "Ce dossier est annulé : il ne change plus.",
+        "en_cours": "L'événement est en cours : ses changements passent par le jour J.",
         "termine": "L'événement est terminé : il ne reste que son compte.",
         "clos": "Ce dossier est clos : il ne change plus.",
     }[booking.status]

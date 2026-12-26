@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import account_views, quote_views, views
+from . import account_views, quote_views, sheet_views, views
 
 urlpatterns = [
     path("spaces", views.SpaceListView.as_view(), name="events-space-list"),
@@ -77,6 +77,43 @@ urlpatterns = [
         account_views.DepositRemindView.as_view(),
         name="events-instalment-remind",
     ),
+    path("teams", sheet_views.TeamsView.as_view(), name="events-team-list"),
+    path("sheets", sheet_views.SheetListView.as_view(), name="events-sheet-list"),
+    path("bookings/<uuid:pk>/sheet", sheet_views.SheetView.as_view(), name="events-sheet"),
+    path(
+        "bookings/<uuid:pk>/sheet/publish",
+        sheet_views.SheetPublishView.as_view(),
+        name="events-sheet-publish",
+    ),
+    path(
+        "bookings/<uuid:pk>/sheet/acknowledge",
+        sheet_views.SheetAcknowledgeView.as_view(),
+        name="events-sheet-acknowledge",
+    ),
+    path(
+        "bookings/<uuid:pk>/sheet/steps",
+        sheet_views.SheetStepView.as_view(),
+        name="events-sheet-step",
+    ),
+    path(
+        "bookings/<uuid:pk>/sheet/pdf", sheet_views.SheetPdfView.as_view(), name="events-sheet-pdf"
+    ),
+    path(
+        "bookings/<uuid:pk>/sheet/plans/<uuid:space_id>",
+        sheet_views.SheetPlanView.as_view(),
+        name="events-sheet-plan",
+    ),
+    path("today", sheet_views.TodayView.as_view(), name="events-today"),
+    path("bookings/<uuid:pk>/start", sheet_views.StartView.as_view(), name="events-booking-start"),
+    path(
+        "bookings/<uuid:pk>/extend", sheet_views.ExtendView.as_view(), name="events-booking-extend"
+    ),
+    path(
+        "bookings/<uuid:pk>/consumptions",
+        sheet_views.ConsumeView.as_view(),
+        name="events-booking-consume",
+    ),
+    path("bookings/<uuid:pk>/end", sheet_views.EndView.as_view(), name="events-booking-end"),
     path("offers", quote_views.OffersView.as_view(), name="events-offers"),
     path("services", quote_views.ServiceListView.as_view(), name="events-service-list"),
     path("services/<uuid:pk>", quote_views.ServiceView.as_view(), name="events-service"),

@@ -304,7 +304,10 @@
       "bookings": "Dossiers d’événements",
       "spaces": "Espaces et matériel",
       "offers": "Forfaits et conditions",
-      "due": "Échéances des événements"
+      "due": "Échéances des événements",
+      "sheets": "Fiches d’exécution",
+      "today": "Jour J",
+      "teams": "Équipes des événements"
     }
   },
   "context": {
@@ -486,7 +489,8 @@
     "eventsOptionDays": "Événements : durée d’une option sur un espace (jours)",
     "eventsQuoteDays": "Événements : durée de validité d’un devis (jours)",
     "eventsGuaranteedDays": "Événements : date limite du nombre garanti (jours avant)",
-    "eventsDecreasePercent": "Événements : baisse d’un devis confirmé sans accord (%)"
+    "eventsDecreasePercent": "Événements : baisse d’un devis confirmé sans accord (%)",
+    "eventsAllergyDays": "Événements : effacement des allergies après l’événement (jours)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -608,6 +612,9 @@
       "events.deposit_paid": "Acompte de {{amount}} {{currency}} reçu pour le dossier {{number}} ({{title}}).",
       "events.deposit_reversed": "L’acompte de {{amount}} {{currency}} du dossier {{number}} ({{title}}) est annulé ou impayé : l’échéance est à nouveau attendue.",
       "events.deposit_late": "Dossier {{number}} ({{title}}) : {{amount}} {{currency}} attendus le {{due}} ne sont pas reçus. Relancez le client.",
+      "events.sheet_published": "Fiche d’exécution version {{version}} du dossier {{number}} ({{title}}) : lisez votre partie et confirmez votre lecture.",
+      "events.sheet_outdated": "Le dossier {{number}} ({{title}}) a changé depuis la diffusion de sa fiche : préparez une nouvelle version.",
+      "events.sheet_cancelled": "L’événement {{title}} ({{number}}) est annulé : n’en préparez plus rien.",
       "events.reminder_not_sent": "La relance d’acompte du dossier {{number}} ({{title}}) n’est pas partie par e-mail : vérifiez l’adresse."
     }
   },
@@ -6995,6 +7002,7 @@
       "interne": "Usage interne",
       "travaux": "Travaux",
       "confirme": "Confirmé",
+      "en_cours": "En cours",
       "termine": "Terminé",
       "clos": "Clos"
     },
@@ -7002,6 +7010,7 @@
       "demande": "Demande",
       "option": "Option",
       "confirme": "Confirmé",
+      "en_cours": "En cours",
       "termine": "Terminé",
       "clos": "Clos",
       "annule": "Annulé",
@@ -7011,6 +7020,7 @@
       "demande": "Demandes",
       "option": "Échéances des options",
       "confirme": "Confirmés",
+      "en_cours": "En cours",
       "termine": "À facturer",
       "clos": "Clos",
       "annule": "Annulés",
@@ -7496,7 +7506,120 @@
       "reopenHelp": "Un avoir a annulé la facture : rouvrez le compte pour le corriger et facturer à nouveau.",
       "present_one": "{{count}} personne est venue.",
       "present_many": "{{count}} personnes sont venues.",
-      "present_other": "{{count}} personnes sont venues."
+      "present_other": "{{count}} personnes sont venues.",
+      "returnFirst": "Notez d’abord que le matériel est revenu, dans « Fin de l’événement »."
+    },
+    "sheet": {
+      "title": "Fiche d’exécution",
+      "noneSold": "Aucun événement confirmé à venir.",
+      "noneMine": "Aucune fiche pour vous. Vous voyez celles de l’équipe où le responsable vous a inscrit.",
+      "never": "Jamais diffusée",
+      "neverHelp": "Aucune version n’a encore été diffusée aux équipes.",
+      "version": "Version {{number}}",
+      "toRead": "À lire",
+      "stale": "À remettre à jour",
+      "draftOpen": "Brouillon ouvert",
+      "waiting": "Lecture attendue : {{teams}}.",
+      "prepare": "Préparer la fiche",
+      "prepareNext": "Préparer une nouvelle version",
+      "contact": "Sur place : {{name}}",
+      "published": "Diffusée le {{date}} par {{name}}",
+      "staleHelp": "Le dossier a changé depuis la diffusion : préparez une nouvelle version.",
+      "billing": "Total {{total}}, reçu {{paid}}, reste {{left}}.",
+      "teams": {
+        "salle": "Salle et accueil",
+        "cuisine": "Cuisine et bar",
+        "technique": "Technique",
+        "hebergement": "Hébergement"
+      },
+      "allTeams": "Toutes les équipes concernées",
+      "kinds": {
+        "allergie": "Allergies",
+        "personnes": "Personnes",
+        "espace": "Espaces",
+        "prestation": "Prestations",
+        "materiel": "Matériel",
+        "consigne": "Consignes",
+        "etape": "Déroulé"
+      },
+      "one": {
+        "allergie": "allergie",
+        "consigne": "consigne",
+        "etape": "étape"
+      },
+      "guests_one": "{{count}} personne garantie",
+      "guests_many": "{{count}} personnes garanties",
+      "guests_other": "{{count}} personnes garanties",
+      "changed": "Modifié",
+      "changes": "Depuis la version que l’équipe avait lue",
+      "added": "Ajouté :",
+      "removed": "Retiré :",
+      "emptied": "Plus rien ne regarde cette équipe.",
+      "doneBy": "Fait : {{name}}, {{date}}",
+      "noPlan": "Pas de plan pour cet espace.",
+      "planOf": "Voir le plan : {{name}}",
+      "print": "Imprimer",
+      "printNamed": "Imprimer la partie {{name}}",
+      "readBy": "Lu par {{list}}.",
+      "unread": "Pas encore lu. Équipe : {{names}}.",
+      "noMember": "Personne dans cette équipe : ajoutez quelqu’un dans « Équipes des événements ».",
+      "acknowledge": "J’ai lu la version {{number}}",
+      "draft": "Brouillon de la version {{number}}",
+      "discard": "Jeter le brouillon",
+      "save": "Enregistrer le brouillon",
+      "saveFirst": "Enregistrez le brouillon avant de le diffuser.",
+      "help": {
+        "allergie": "Montrées en premier, seulement à la cuisine et à la salle. N’écrivez pas de nom : le texte s’efface {{count}} jours après l’événement.",
+        "consigne": "Ce que l’équipe doit savoir. N’y écrivez aucune allergie.",
+        "etape": "Heure par heure, avec l’équipe qui s’en charge."
+      },
+      "add": {
+        "allergie": "Ajouter une allergie",
+        "consigne": "Ajouter une consigne",
+        "etape": "Ajouter une étape"
+      },
+      "rowField": "{{field}}, {{kind}} {{rank}}",
+      "at": "Heure",
+      "text": "Texte",
+      "team": "Équipe",
+      "facts": "Ce qui vient du dossier",
+      "factsHelp": "Copié du devis accepté et des créneaux au moment de la diffusion. Pour le changer, modifiez le dossier.",
+      "willTell": "À la diffusion, ces équipes sont prévenues et confirment leur lecture : {{teams}}.",
+      "nothingNew": "Rien n’a changé depuis la dernière version.",
+      "confirmFirst": "La fiche se diffuse une fois l’événement confirmé.",
+      "publish": "Diffuser la version {{number}}",
+      "frozen": "Une version diffusée ne se modifie plus : tout changement passe par la version suivante.",
+      "staleReader": "Le dossier a changé depuis cette version. Une nouvelle version suivra : vérifiez auprès du responsable avant de vous y fier."
+    },
+    "dayJ": {
+      "none": "Aucun événement ce jour.",
+      "readAt": "Relu à {{time}}",
+      "noSheet": "Aucune fiche d’exécution n’est diffusée.",
+      "start": "Commencer l’événement",
+      "over": "Heure dépassée",
+      "next": "Montage suivant dans cet espace : {{date}}",
+      "threatened": "Le montage suivant commence le {{date}} : il ne reste plus le temps de démonter.",
+      "extend": "Prolonger",
+      "extendNamed": "Prolonger : {{name}}",
+      "newEnd": "Nouvelle fin",
+      "late": "En retard",
+      "extras": "Consommations en plus du devis",
+      "extrasHelp": "Notées ici, elles s’ajoutent au compte au prix habituel.",
+      "noService": "Aucune prestation : elles se créent dans « Forfaits et conditions ».",
+      "service": "Prestation",
+      "consume": "Noter",
+      "returned": "Tout le matériel est compté et rentré",
+      "returnNote": "Manquant ou abîmé"
+    },
+    "teams": {
+      "help": "Chaque équipe reçoit sa partie des fiches et confirme sa lecture. Une personne peut être dans plusieurs équipes.",
+      "nobody": "Personne n’a encore le droit de lire les fiches ici.",
+      "reads": {
+        "salle": "Lit les espaces, les prestations servies, le matériel et les allergies.",
+        "cuisine": "Lit les prestations de restauration et les allergies.",
+        "technique": "Lit le matériel et les prestataires, sans les allergies.",
+        "hebergement": "Lit les chambres du devis, sans les allergies."
+      }
     }
   }
 }

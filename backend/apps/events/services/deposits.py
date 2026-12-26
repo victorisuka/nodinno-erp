@@ -23,7 +23,7 @@ from . import common, quote_documents
 ORIGIN = "event_booking"
 Status, Kind = Booking.Status, Instalment.Kind
 # Tant que l'argent est attendu sous forme d'acompte.
-AWAITED = (Status.REQUEST, Status.OPTION, Status.CONFIRMED)
+AWAITED = (Status.REQUEST, Status.OPTION, Status.CONFIRMED, Status.RUNNING)
 RECEIVED, PARTIAL, LATE, COMING, FINAL = "recue", "partielle", "depassee", "a_venir", "solde"
 
 

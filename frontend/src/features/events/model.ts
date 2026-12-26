@@ -25,12 +25,12 @@ export type AccountLine = Schemas['AccountLine']
 
 export const LAYOUTS: Layout[] = ['banquet', 'cocktail', 'theatre', 'classe', 'u']
 export const TYPES: BookingRow['type'][] = ['mariage', 'seminaire', 'conference', 'banquet', 'autre']
-export const STATUSES: BookingRow['status'][] = ['demande', 'option', 'confirme', 'termine', 'clos', 'annule', 'perdu']
+export const STATUSES: BookingRow['status'][] = ['demande', 'option', 'confirme', 'en_cours', 'termine', 'clos', 'annule', 'perdu']
 /** Le dossier se modifie encore : créneaux, devis, acomptes. */
 export const OPEN: BookingRow['status'][] = ['demande', 'option', 'confirme']
 export const UNITS: Schemas['SpaceRate']['unit'][] = ['heure', 'demi_journee', 'journee', 'soiree']
 export const STATUS_TONES: Record<BookingRow['status'], Tone> = {
-  demande: 'warning', option: 'info', confirme: 'good', termine: 'warning', clos: 'neutral', annule: 'critical', perdu: 'neutral',
+  demande: 'warning', option: 'info', confirme: 'good', en_cours: 'info', termine: 'warning', clos: 'neutral', annule: 'critical', perdu: 'neutral',
 }
 export const INSTALMENT_TONES: Record<Instalment['state'], Tone> = { recue: 'good', partielle: 'warning', a_venir: 'info', depassee: 'critical', solde: 'neutral' }
 export const SPACE_TONES: Record<Space['status'], Tone> = { actif: 'good', indisponible: 'warning', archive: 'neutral' }

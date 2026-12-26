@@ -32,9 +32,10 @@ export async function openPdf(path: string, context: Context, body?: unknown) {
   window.open(URL.createObjectURL(await response.blob()), '_blank')
 }
 
-/** Image servie par l'API, à montrer dans une page. */
+/** Image servie par l'API, à montrer dans une page. Vide quand l'API n'a rien à montrer (204). */
 export async function imageUrl(path: string, context: Context) {
   const response = await fetchFile(path, context)
+  if (response.status === 204) return ''
   return URL.createObjectURL(await response.blob())
 }
 

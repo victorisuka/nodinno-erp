@@ -98,6 +98,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0085](decisions/0085-espaces-options-calendrier.md) | Événements : espaces, options, calendrier | Zéro chevauchement garanti par la base, montage et démontage compris, réunions de salles comprises ; option à échéance obligatoire, second rang qui passe devant ; capacité sans dérogation ; écrans sous `/banquets` |
 | [0086](decisions/0086-evenements-devis-contrat.md) | Événements : devis, versions et contrat | Version figée à l'envoi, accord sur la remise pour le contenu exact, conditions obligatoires et jamais livrées, contrat établi à l'accord |
 | [0087](decisions/0087-evenements-acomptes-facture.md) | Événements : acomptes, confirmation, annulation et facture | Acompte = encaissement du Socle, état des échéances calculé ; confirmation sans acompte et pénalité levée réservées au responsable ; barème du contrat signé, taxes comprises ; facture au plus grand du garanti et du réel |
+| [0088](decisions/0088-evenements-fiche-jour-j.md) | Événements : fiche d'exécution et jour J | Fiche copiée du dossier à la diffusion, figée et versionnée ; seules les équipes dont la partie change confirment à nouveau ; allergies réservées à la cuisine et à la salle, effacées après un délai ; matériel rendu avant la facture |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 

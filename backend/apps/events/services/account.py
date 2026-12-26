@@ -13,17 +13,24 @@ from apps.core.errors_identity import Refused
 from apps.core.services import audit
 from apps.socle.services import invoices, payments, taxes
 
-from ..models import Booking, LineFamily, Supplement
+from ..models import Booking, LineFamily, ResourceUse, Supplement
 from . import common, deposits, offers, outcome, quotes
 
 Status = Booking.Status
 ORIGIN = "event_invoice"
-OPEN = (Status.CONFIRMED, Status.FINISHED)
+OPEN = (Status.CONFIRMED, Status.RUNNING, Status.FINISHED)
 ZERO = Decimal(0)
 
 
 def billed_guests(booking) -> int:
     return max(booking.guaranteed or 0, booking.present or 0)
+
+
+def needs_return(booking) -> bool:
+    """Du matériel est sorti et personne n'a dit qu'il est revenu (10.6)."""
+    if booking.returned_at:
+        return False
+    return ResourceUse.objects.filter(slot__booking=booking).exists()
 
 
 def _open(booking_id) -> Booking:
@@ -153,7 +160,7 @@ def _trace(row) -> dict:
     }
 
 
-def correct(booking_id, *, expected_version, present) -> Booking:
+def correct(booking_id, *, expected_version, present, returned=None, return_note="") -> Booking:
     """Personnes venues, recomptées avant la facture."""
     with transaction.atomic():
         booking = common.locked(Booking, booking_id, expected_version)
@@ -161,7 +168,8 @@ def correct(booking_id, *, expected_version, present) -> Booking:
             raise Refused(
                 "Les personnes venues se corrigent entre la fin et la facture.", code="COMPTE_FERME"
             )
-        common.apply(booking, {"present": present}, action="event.present")
+        changes = outcome.with_return({"present": present}, returned, return_note)
+        common.apply(booking, changes, action="event.present")
     return booking
 
 
@@ -179,6 +187,11 @@ def invoice(booking_id, *, expected_version, expected_total) -> Booking:
         if booking.status != Status.FINISHED:
             raise Refused(
                 "La facture finale s'émet une fois l'événement terminé.", code="FACTURE_IMPOSSIBLE"
+            )
+        if needs_return(booking):
+            raise Refused(
+                "Le matériel de l'événement n'est pas noté comme rendu : comptez-le d'abord.",
+                code="MATERIEL_NON_RENDU",
             )
         found = view(booking)
         if found["total"] != expected_total:

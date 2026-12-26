@@ -2,7 +2,7 @@
 
 import io
 import zipfile
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from uuid import uuid4
 
 import pytest
@@ -248,6 +248,21 @@ def _feast(kind):
                 from apps.events.services import quotes
 
                 return [quotes.create(row.pk).pk]
+            if kind == "sheet":
+                from apps.events.models import Booking, Sheet, SheetItem
+                from apps.events.services import sheets
+
+                Booking.objects.filter(pk=row.pk).update(
+                    status="confirme", guaranteed=40, confirmed_at=datetime(2090, 1, 1, tzinfo=UTC)
+                )
+                sheet = Sheet.objects.create(booking=row, number=1)
+                SheetItem.objects.create(
+                    sheet=sheet, position=1, key=uuid4(), kind="consigne", label="Nappes"
+                )
+                sheets.publish(row.pk, expected_version=sheet.version)
+                return [row.pk]
+            if kind == "plan":
+                return [row.pk, room.pk]
             return [row.pk, row.slots.get().pk] if kind == "slot" else [row.pk]
 
     return build
@@ -1412,6 +1427,28 @@ CLIENT_ROUTES = {
     "events-booking-invoice": (_feast("booking"), {"post": {"version": 1, "total": "1"}}),
     "events-instalment-remind": (_feast("instalment"), {"post": {}}),
     "events-due": (None, {"get": None}),
+    "events-team-list": (None, {"get": None, "put": None}),
+    "events-sheet-list": (None, {"get": None}),
+    "events-sheet": (
+        _feast("booking"),
+        {"get": None, "post": {}, "put": {"version": 1, "items": []}, "delete": None},
+    ),
+    "events-sheet-publish": (_feast("booking"), {"post": {"version": 1}}),
+    "events-sheet-acknowledge": (_feast("booking"), {"post": {"number": 1, "team": "salle"}}),
+    "events-sheet-step": (_feast("booking"), {"post": {"key": str(uuid4()), "done": True}}),
+    "events-sheet-pdf": (_feast("sheet"), {"get": None}),
+    "events-sheet-plan": (_feast("plan"), {"get": None}),
+    "events-today": (None, {"get": None}),
+    "events-booking-start": (_feast("booking"), {"post": {"version": 1}}),
+    "events-booking-extend": (
+        _feast("booking"),
+        {"post": {"version": 1, "slot_id": str(uuid4()), "ends_at": "2090-03-08T23:30"}},
+    ),
+    "events-booking-consume": (
+        _feast("booking"),
+        {"post": {"service_id": str(uuid4()), "quantity": "1"}},
+    ),
+    "events-booking-end": (_feast("booking"), {"post": {"version": 1, "present": 1}}),
     "events-booking-slots": (_feast("booking"), {"post": FEAST_SLOT}),
     "events-offers": (None, {"get": None}),
     "events-service-list": (None, {"post": None}),
@@ -2354,6 +2391,7 @@ QUERIES = {
     "events-calendar": {"start": "2090-03-08", "end": "2090-03-08"},
     "events-availability": {"starts_at": "2090-03-08T18:00", "ends_at": "2090-03-08T23:00"},
     "maintenance-planning": {"start": "2026-01-05", "end": "2026-01-11"},
+    "events-sheet-pdf": {"team": "salle"},
     "maintenance-request-similar": {"location": str(uuid4()), "family": str(uuid4())},
 }
 READS = [name for name, (_, methods) in CLIENT_ROUTES.items() if "get" in methods]

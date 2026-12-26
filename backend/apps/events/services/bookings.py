@@ -8,12 +8,12 @@ from apps.core.services import audit, notifications, sequences
 from apps.socle.services import customers
 
 from ..models import Booking, DepositReminder
-from . import account, common, deposits, options, quotes, slots
+from . import account, common, deposits, options, quotes, sheets, slots
 
 Status = Booking.Status
 EDIT = "event.edit"
 # Vendu et pas encore facturé.
-SOLD = (Status.CONFIRMED, Status.FINISHED)
+SOLD = (Status.CONFIRMED, Status.RUNNING, Status.FINISHED)
 
 
 def of_place(establishment_id):
@@ -25,6 +25,7 @@ def pending(establishment_id) -> list[str]:
     label = {
         Status.OPTION: "option en cours",
         Status.CONFIRMED: "événement confirmé",
+        Status.RUNNING: "événement en cours",
         Status.FINISHED: "événement à facturer",
     }
     found = of_place(establishment_id).filter(status__in=(*slots.OPEN, *SOLD)).order_by("number")
@@ -150,6 +151,7 @@ def update(booking_id, *, expected_version, **values) -> Booking:
                 found.version += 1
                 found.save()
         common.apply(row, changes, action="event.edit")
+        sheets.follow_booking(row)
     return row
 
 
@@ -159,7 +161,7 @@ def lose(booking_id, *, expected_version, reason) -> Booking:
         if row.status not in slots.OPEN:
             raise Refused(
                 "Un événement confirmé ne se perd pas : annulez-le."
-                if row.status == Status.CONFIRMED
+                if row.status in (Status.CONFIRMED, Status.RUNNING)
                 else "Ce dossier est déjà fermé.",
                 code="DOSSIER_FERME",
             )
@@ -207,7 +209,13 @@ def anonymisation_blockers(customer) -> list[str]:
 def customer_anonymised(customer) -> None:
     """Efface les copies de l'identité et les textes libres."""
     Booking.objects.filter(customer=customer).update(
-        title="Événement", contact_name="", contact_phone="", notes="", unpaid_reason=""
+        title="Événement",
+        contact_name="",
+        contact_phone="",
+        notes="",
+        unpaid_reason="",
+        return_note="",
     )
     DepositReminder.objects.filter(booking__customer=customer).update(email="", message="")
     quotes.forget(customer)
+    sheets.forget(customer)

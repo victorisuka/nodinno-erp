@@ -47,6 +47,10 @@ class EventGuaranteeInput(EventVersionInput):
 
 class EventPresentInput(EventVersionInput):
     present = serializers.IntegerField(min_value=0, max_value=100_000)
+    returned = serializers.BooleanField(
+        required=False, allow_null=True, default=None, help_text="Matériel compté au retour"
+    )
+    return_note = serializers.CharField(max_length=500, required=False, allow_blank=True)
 
 
 class DepositRemindInput(serializers.Serializer):
@@ -124,6 +128,9 @@ class EventAccountSerializer(serializers.Serializer):
     guaranteed = serializers.IntegerField(source="booking.guaranteed", allow_null=True)
     present = serializers.IntegerField(source="booking.present", allow_null=True)
     guests = serializers.IntegerField(help_text="Nombre facturé")
+    needs_return = serializers.BooleanField(help_text="Matériel sorti, pas encore noté rendu")
+    returned = serializers.SerializerMethodField()
+    return_note = serializers.CharField(source="booking.return_note", allow_blank=True)
     currency = serializers.CharField(source="quote.currency")
     quote_total = serializers.SerializerMethodField()
     lines = AccountLineSerializer(many=True)
@@ -137,6 +144,9 @@ class EventAccountSerializer(serializers.Serializer):
 
     def _money(self, value) -> str:
         return money_in(value, self.context["currency"])
+
+    def get_returned(self, data) -> bool:
+        return data["booking"].returned_at is not None
 
     def get_quote_total(self, data) -> str:
         return self._money(data["quote"].total)
@@ -259,7 +269,12 @@ class AccountBase(EventsView):
         if found is None:
             return Response(status=204)
         began = quotes.today(self.establishment_id) >= booking.starts_on
-        data = {**found, "booking": booking, "can_finish": began}
+        data = {
+            **found,
+            "booking": booking,
+            "can_finish": began,
+            "needs_return": account.needs_return(booking),
+        }
         context = {"zone": self.zone(), "currency": found["quote"].currency}
         return Response(EventAccountSerializer(data, context=context).data, status=status)
 
@@ -275,6 +290,19 @@ class BookingAccountView(AccountBase):
         return self.shown(pk)
 
 
+def end_of(booking, values) -> None:
+    """Fin de l'événement ; rappelée avant la facture, elle corrige ce qui a été compté."""
+    done = booking.status == Booking.Status.FINISHED
+    act = account.correct if done else outcome.finish
+    act(
+        booking.pk,
+        expected_version=values["version"],
+        present=values["present"],
+        returned=values["returned"],
+        return_note=values.get("return_note", ""),
+    )
+
+
 @headers
 class BookingFinishView(AccountBase):
     """L'événement est terminé : personnes venues. Rappelée, elle les corrige."""
@@ -283,11 +311,7 @@ class BookingFinishView(AccountBase):
 
     @extend_schema(request=EventPresentInput, responses=EventAccountSerializer)
     def post(self, request, pk):
-        booking = self.here(Booking, pk)
-        values = valid(EventPresentInput, request)
-        done = booking.status == Booking.Status.FINISHED
-        act = account.correct if done else outcome.finish
-        act(pk, expected_version=values["version"], present=values["present"])
+        end_of(self.here(Booking, pk), valid(EventPresentInput, request))
         return self.shown(pk)
 
 

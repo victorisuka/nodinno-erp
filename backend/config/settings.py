@@ -152,6 +152,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.events.tasks.follow_quotes",
         "schedule": 60.0,
     },
+    "events-forget-allergies": {
+        "task": "apps.events.tasks.forget_allergies",
+        "schedule": 86400.0,
+    },
     "accounting-open-months": {
         "task": "apps.accounting.tasks.open_months",
         "schedule": 3600.0,
@@ -401,6 +405,10 @@ SPECTACULAR_SETTINGS = {
         "EventSendingChannelEnum": "apps.events.models.QuoteSending.Channel",
         "EventInstalmentKindEnum": "apps.events.models.Instalment.Kind",
         "EventInstalmentStateEnum": "apps.events.views.INSTALMENTS",
+        "EventTeamEnum": "apps.events.models.Team",
+        "EventSheetItemKindEnum": "apps.events.models.SheetItem.Kind",
+        "EventSheetEntryKindEnum": "apps.events.sheet_views.ENTRY_KINDS",
+        "EventSheetChangeEnum": "apps.events.sheet_views.CHANGES",
         "EventSlotStateEnum": "apps.events.views.STATES",
         "SpaceAvailabilityStateEnum": "apps.events.views.AVAILABILITY",
         "WorkOrderKindEnum": "apps.maintenance.models.WorkOrder.Kind",

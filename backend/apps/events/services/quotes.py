@@ -632,7 +632,7 @@ def _proof(kind, content):
 def accept(quote_id, *, expected_version, kind, name, content, device="", user_id=None) -> Quote:
     """Accord du client. L'espace se contrôle à nouveau (RG-DVS-03), les autres versions
     n'ont plus cours (RG-DVS-02), et le contrat s'établit sur cette version."""
-    from . import deposits, quote_documents
+    from . import deposits, quote_documents, sheets
 
     # Avant tout verrou : libère les options échues, la nôtre comprise.
     options.release_due()
@@ -668,6 +668,7 @@ def accept(quote_id, *, expected_version, kind, name, content, device="", user_i
         deposits.plan(booking, quote, day)
         if booking.status == Booking.Status.CONFIRMED:  # Avenant : le minimum suit le contrat.
             _guarantee(booking, quote, day)
+        sheets.follow_booking(booking)
         audit.record(
             "event_quote.accept",
             quote,

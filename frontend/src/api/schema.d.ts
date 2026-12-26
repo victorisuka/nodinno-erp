@@ -4651,6 +4651,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/bookings/{id}/consumptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["events_bookings_consumptions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Fin et personnes venues, sans ouvrir le compte ; rappelée, elle les corrige. */
+        post: operations["events_bookings_end_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description La salle se garde plus longtemps ; `version` est celle du créneau. */
+        post: operations["events_bookings_extend_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/bookings/{id}/finish": {
         parameters: {
             query?: never;
@@ -4837,6 +4896,135 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/bookings/{id}/sheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Lire ; ouvrir, enregistrer ou jeter le brouillon. */
+        get: operations["events_bookings_sheet_retrieve"];
+        /** @description Lire ; ouvrir, enregistrer ou jeter le brouillon. */
+        put: operations["events_bookings_sheet_update"];
+        /** @description Lire ; ouvrir, enregistrer ou jeter le brouillon. */
+        post: operations["events_bookings_sheet_create"];
+        /** @description Lire ; ouvrir, enregistrer ou jeter le brouillon. */
+        delete: operations["events_bookings_sheet_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/sheet/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["events_bookings_sheet_acknowledge_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/sheet/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description La partie d'une équipe, à imprimer. */
+        get: operations["events_bookings_sheet_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/sheet/plans/{space_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Plan d'une salle de l'événement, sans droit sur les espaces. 204 : pas de plan. */
+        get: operations["events_bookings_sheet_plans_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/sheet/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["events_bookings_sheet_publish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/sheet/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["events_bookings_sheet_steps_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/bookings/{id}/slots": {
         parameters: {
             query?: never;
@@ -4891,6 +5079,31 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         delete: operations["events_bookings_slots_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["events_bookings_start_create"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5468,6 +5681,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/sheets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["event_sheets_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/spaces": {
         parameters: {
             query?: never;
@@ -5620,6 +5858,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["events_teams_retrieve"];
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["events_teams_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/terms": {
         parameters: {
             query?: never;
@@ -5689,6 +5961,31 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["events_terms_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["events_today_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -20260,13 +20557,6 @@ export interface components {
             /** @default false */
             preview: boolean;
         };
-        /**
-         * @description * `ajoutee` - Ajoutée
-         *     * `retiree` - Retirée
-         *     * `changee` - Changée
-         * @enum {string}
-         */
-        ChangeEnum: "ajoutee" | "retiree" | "changee";
         ChangeRoomInput: {
             /** Format: uuid */
             room_id: string;
@@ -21622,6 +21912,10 @@ export interface components {
              */
             older: string;
         };
+        DraftPart: {
+            team: components["schemas"]["EventTeamEnum"];
+            entries: components["schemas"]["SheetEntry"][];
+        };
         Due: {
             /** Format: uuid */
             invoice_id: string;
@@ -22323,6 +22617,10 @@ export interface components {
             present: number | null;
             /** @description Nombre facturé */
             guests: number;
+            /** @description Matériel sorti, pas encore noté rendu */
+            needs_return: boolean;
+            readonly returned: boolean;
+            return_note: string;
             currency: string;
             readonly quote_total: string;
             lines: components["schemas"]["AccountLine"][];
@@ -22390,6 +22688,8 @@ export interface components {
              * @description Après cette date, le nombre garanti ne baisse plus
              */
             readonly guaranteed_until: string;
+            /** @example 2027-03-10T18:00 */
+            started_at: string | null;
             present: number | null;
             /** @example 2027-03-10T18:00 */
             cancelled_at: string | null;
@@ -22472,13 +22772,14 @@ export interface components {
          * @description * `demande` - Request
          *     * `option` - Option
          *     * `confirme` - Confirmed
+         *     * `en_cours` - Running
          *     * `termine` - Finished
          *     * `clos` - Closed
          *     * `perdu` - Lost
          *     * `annule` - Cancelled
          * @enum {string}
          */
-        EventBookingStatusEnum: "demande" | "option" | "confirme" | "termine" | "clos" | "perdu" | "annule";
+        EventBookingStatusEnum: "demande" | "option" | "confirme" | "en_cours" | "termine" | "clos" | "perdu" | "annule";
         EventCalendar: {
             /** @example 2027-03-10T18:00 */
             now: string;
@@ -22508,6 +22809,12 @@ export interface components {
             version: number;
             /** @description Pour confirmer sans l'acompte demandé */
             reason?: string;
+        };
+        EventConsumeInput: {
+            /** Format: uuid */
+            service_id: string;
+            /** Format: decimal */
+            quantity: string;
         };
         EventContract: {
             /** Format: uuid */
@@ -22544,6 +22851,13 @@ export interface components {
         EventDue: {
             options: components["schemas"]["EventBookingRow"][];
             instalments: components["schemas"]["DueInstalment"][];
+        };
+        EventExtendInput: {
+            version: number;
+            /** Format: uuid */
+            slot_id: string;
+            /** @example 2027-03-10T18:00 */
+            ends_at: string;
         };
         EventFileInput: {
             /** Format: uri */
@@ -22677,6 +22991,9 @@ export interface components {
         EventPresentInput: {
             version: number;
             present: number;
+            /** @description Matériel compté au retour */
+            returned?: boolean | null;
+            return_note?: string;
         };
         EventQuote: {
             /** Format: uuid */
@@ -22839,6 +23156,63 @@ export interface components {
             /** Format: decimal */
             cost?: string | null;
         };
+        /** @description En-tête du dossier, partie de chaque équipe lisible par la personne, brouillon (E204). */
+        EventSheet: {
+            /** Format: uuid */
+            booking_id: string;
+            booking_number: string;
+            title: string;
+            type: components["schemas"]["EventTypeEnum"];
+            status: components["schemas"]["EventBookingStatusEnum"];
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            customer: string;
+            contact_name: string;
+            contact_phone: string;
+            /** @description Commercial qui suit le dossier */
+            readonly owner: string;
+            /** @description Vide : jamais diffusée */
+            number?: number | null;
+            /** @example 2027-03-10T18:00 */
+            published_at?: string | null;
+            readonly published_by: string;
+            /** @description Le dossier a changé depuis la diffusion */
+            stale: boolean;
+            parts: components["schemas"]["SheetPart"][];
+            draft: components["schemas"]["SheetDraft"] | null;
+            /** @description Le devis est accepté, l'événement ouvert */
+            can_prepare: boolean;
+            /** @description Délai d'effacement des allergies */
+            allergy_days: number;
+            billing: components["schemas"]["SheetBilling"] | null;
+        };
+        /**
+         * @description * `ajoutee` - Ajoutée
+         *     * `retiree` - Retirée
+         *     * `changee` - Changée
+         * @enum {string}
+         */
+        EventSheetChangeEnum: "ajoutee" | "retiree" | "changee";
+        /**
+         * @description * `allergie` - Allergie
+         *     * `personnes` - Personnes
+         *     * `espace` - Espace
+         *     * `prestation` - Prestation
+         *     * `materiel` - Matériel
+         *     * `consigne` - Consigne
+         *     * `etape` - Étape
+         * @enum {string}
+         */
+        EventSheetEntryKindEnum: "allergie" | "personnes" | "espace" | "prestation" | "materiel" | "consigne" | "etape";
+        /**
+         * @description * `etape` - Step
+         *     * `consigne` - Note
+         *     * `allergie` - Allergy
+         * @enum {string}
+         */
+        EventSheetItemKindEnum: "etape" | "consigne" | "allergie";
         EventSlot: {
             /** Format: uuid */
             id: string;
@@ -22904,13 +23278,14 @@ export interface components {
          *     * `option` - Option
          *     * `second_rang` - Option de second rang
          *     * `confirme` - Confirmé
+         *     * `en_cours` - En cours
          *     * `termine` - Terminé
          *     * `clos` - Clos
          *     * `interne` - Usage interne
          *     * `travaux` - Travaux
          * @enum {string}
          */
-        EventSlotStateEnum: "demande" | "option" | "second_rang" | "confirme" | "termine" | "clos" | "interne" | "travaux";
+        EventSlotStateEnum: "demande" | "option" | "second_rang" | "confirme" | "en_cours" | "termine" | "clos" | "interne" | "travaux";
         EventSpace: {
             /** Format: uuid */
             id: string;
@@ -22984,6 +23359,27 @@ export interface components {
             version: number;
             status: components["schemas"]["EventSpaceStatusEnum"];
         };
+        EventTeam: {
+            team: components["schemas"]["EventTeamEnum"];
+            members: components["schemas"]["PersonName"][];
+        };
+        /**
+         * @description * `salle` - Room
+         *     * `cuisine` - Kitchen
+         *     * `technique` - Technical
+         *     * `hebergement` - Lodging
+         * @enum {string}
+         */
+        EventTeamEnum: "salle" | "cuisine" | "technique" | "hebergement";
+        EventTeamInput: {
+            team: components["schemas"]["EventTeamEnum"];
+            user_ids: string[];
+        };
+        EventTeams: {
+            teams: components["schemas"]["EventTeam"][];
+            /** @description Personnes qui peuvent lire une fiche */
+            people: components["schemas"]["PersonName"][];
+        };
         EventTerms: {
             name: string;
             /** @default false */
@@ -23015,6 +23411,17 @@ export interface components {
             cancellation: components["schemas"]["CancellationStep"][];
             rules?: string;
             conditions?: string;
+        };
+        EventToday: {
+            /** Format: date */
+            day: string;
+            /** Format: date */
+            today: string;
+            /** @example 2027-03-10T18:00 */
+            now: string;
+            events: components["schemas"]["TodayEvent"][];
+            /** @description Prestations à compter, sans leur prix */
+            services: components["schemas"]["TodayService"][];
         };
         /**
          * @description * `mariage` - Wedding
@@ -27657,6 +28064,11 @@ export interface components {
             discounts: boolean;
             offers: boolean;
         };
+        PersonName: {
+            /** Format: uuid */
+            id: string;
+            readonly name: string;
+        };
         PhotoInput: {
             /** Format: uri */
             file: string;
@@ -28750,7 +29162,7 @@ export interface components {
             file: string;
         };
         QuoteChange: {
-            change: components["schemas"]["ChangeEnum"];
+            change: components["schemas"]["EventSheetChangeEnum"];
             before: components["schemas"]["QuoteSide"] | null;
             after: components["schemas"]["QuoteSide"] | null;
         };
@@ -30827,6 +31239,121 @@ export interface components {
             /** Format: decimal */
             value?: string | null;
         };
+        SheetAck: {
+            readonly by: string;
+            /** @example 2027-03-10T18:00 */
+            at: string;
+        };
+        SheetAcknowledgeInput: {
+            /** @description Version affichée */
+            number: number;
+            team: components["schemas"]["EventTeamEnum"];
+        };
+        SheetBilling: {
+            currency: string;
+            total: string;
+            paid: string;
+            left: string;
+        };
+        SheetChange: {
+            change: components["schemas"]["EventSheetChangeEnum"];
+            before: components["schemas"]["SheetEntry"] | null;
+            after: components["schemas"]["SheetEntry"] | null;
+        };
+        SheetDraft: {
+            number: number;
+            version: number;
+            items: components["schemas"]["SheetItem"][];
+            /** @description Ce qui vient du dossier, par équipe */
+            readonly facts: components["schemas"]["DraftPart"][];
+            /** @description Équipes que la diffusion prévient */
+            teams: components["schemas"]["EventTeamEnum"][];
+        };
+        /** @description Ligne d'une fiche ; chaque nature remplit les champs qui la concernent. */
+        SheetEntry: {
+            kind: components["schemas"]["EventSheetEntryKindEnum"];
+            key: string;
+            /** @description Vide : toutes les équipes */
+            team: string;
+            label: string;
+            quantity: string | null;
+            space: string;
+            /** Format: uuid */
+            space_id: string | null;
+            layout: components["schemas"]["LayoutEnum"] | components["schemas"]["BlankEnum"];
+            starts_at: string | null;
+            ends_at: string | null;
+            /** @description Début du montage */
+            held_from: string | null;
+            /** @description Fin du démontage */
+            held_to: string | null;
+            /** Format: date */
+            on_date: string | null;
+            done?: components["schemas"]["StepDone"] | null;
+        };
+        SheetItem: {
+            /** Format: uuid */
+            key: string;
+            kind: components["schemas"]["EventSheetItemKindEnum"];
+            team: string;
+            /** @example 2027-03-10T18:00 */
+            starts_at: string | null;
+            label: string;
+            guests: number | null;
+        };
+        SheetItemInput: {
+            /** Format: uuid */
+            key?: string | null;
+            kind: components["schemas"]["EventSheetItemKindEnum"];
+            team?: components["schemas"]["EventTeamEnum"] | components["schemas"]["BlankEnum"];
+            /** @example 2027-03-10T18:00 */
+            starts_at?: string | null;
+            label: string;
+            guests?: number | null;
+        };
+        SheetPart: {
+            team: components["schemas"]["EventTeamEnum"];
+            entries: components["schemas"]["SheetEntry"][];
+            /** @description Depuis la dernière version que l'équipe a confirmée */
+            changes: components["schemas"]["SheetChange"][];
+            /** @description Version à confirmer */
+            number: number;
+            members: components["schemas"]["PersonName"][];
+            acks: components["schemas"]["SheetAck"][];
+            /** @description La personne est de cette équipe */
+            readonly mine: boolean;
+            /** @description Elle a déjà confirmé cette version */
+            readonly read: boolean;
+        };
+        SheetRow: {
+            /** Format: uuid */
+            booking_id: string;
+            booking_number: string;
+            title: string;
+            type: components["schemas"]["EventTypeEnum"];
+            status: components["schemas"]["EventBookingStatusEnum"];
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            guests: number;
+            readonly spaces: string[];
+            number: number | null;
+            has_draft: boolean;
+            stale: boolean;
+            waiting: components["schemas"]["EventTeamEnum"][];
+            /** @description Équipes de la personne qui n'ont pas encore confirmé */
+            to_read: components["schemas"]["EventTeamEnum"][];
+        };
+        SheetSaveInput: {
+            version: number;
+            items: components["schemas"]["SheetItemInput"][];
+        };
+        SheetStepInput: {
+            /** Format: uuid */
+            key: string;
+            done: boolean;
+        };
         SightingInput: {
             code: string;
             state: components["schemas"]["AssetStateEnum"];
@@ -31358,6 +31885,11 @@ export interface components {
         Step: {
             code: string;
             done: boolean;
+        };
+        StepDone: {
+            /** @example 2027-03-10T18:00 */
+            at: string;
+            readonly by: string;
         };
         StockBatchInput: {
             /** Format: uuid */
@@ -32920,6 +33452,37 @@ export interface components {
             /** Format: uuid */
             folio_id?: string | null;
         };
+        TodayEvent: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            number: string;
+            title: string;
+            customer: string;
+            contact_name: string;
+            contact_phone: string;
+            status: components["schemas"]["EventBookingStatusEnum"];
+            /** Format: date */
+            starts_on: string;
+            guaranteed: number;
+            present: number | null;
+            /** @description Matériel sorti, pas encore noté rendu */
+            needs_return: boolean;
+            readonly returned: boolean;
+            return_note: string;
+            slots: components["schemas"]["TodaySlot"][];
+            sheet_number: number | null;
+            stale: boolean;
+            waiting: components["schemas"]["EventTeamEnum"][];
+            steps: components["schemas"]["TodayStep"][];
+            extras: components["schemas"]["TodayExtra"][];
+        };
+        TodayExtra: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            readonly quantity: string;
+        };
         TodayRow: {
             /** Format: uuid */
             readonly id: string;
@@ -32961,6 +33524,40 @@ export interface components {
             readonly watchlist: string;
             /** @description Une saisie du client attend d'être vérifiée. */
             readonly pre_registered: boolean;
+        };
+        TodayService: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+        };
+        TodaySlot: {
+            /** Format: uuid */
+            id: string;
+            space: string;
+            /** @example 2027-03-10T18:00 */
+            starts_at: string;
+            /** @example 2027-03-10T18:00 */
+            ends_at: string;
+            version: number;
+            /** @description L'heure de fin est passée */
+            over: boolean;
+            /**
+             * @description Montage suivant dans cette salle
+             * @example 2027-03-10T18:00
+             */
+            next_at: string | null;
+            /** @description Le démontage mordrait sur ce montage */
+            threatened: boolean;
+        };
+        TodayStep: {
+            /** Format: uuid */
+            key: string;
+            team: string;
+            /** @example 2027-03-10T18:00 */
+            starts_at: string;
+            label: string;
+            late: boolean;
+            done: components["schemas"]["StepDone"] | null;
         };
         TransferInput: {
             reason?: string;
@@ -40716,12 +41313,13 @@ export interface operations {
                  * @description * `demande` - Request
                  *     * `option` - Option
                  *     * `confirme` - Confirmed
+                 *     * `en_cours` - Running
                  *     * `termine` - Finished
                  *     * `clos` - Closed
                  *     * `perdu` - Lost
                  *     * `annule` - Cancelled
                  */
-                status?: "demande" | "option" | "confirme" | "termine" | "clos" | "perdu" | "annule" | "";
+                status?: "demande" | "option" | "confirme" | "en_cours" | "termine" | "clos" | "perdu" | "annule" | "";
             };
             header: {
                 "X-Establishment-Id": string;
@@ -40966,6 +41564,93 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EventBooking"];
                 };
+            };
+        };
+    };
+    events_bookings_consumptions_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventConsumeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventConsumeInput"];
+                "multipart/form-data": components["schemas"]["EventConsumeInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    events_bookings_end_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventPresentInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventPresentInput"];
+                "multipart/form-data": components["schemas"]["EventPresentInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    events_bookings_extend_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventExtendInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventExtendInput"];
+                "multipart/form-data": components["schemas"]["EventExtendInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -41252,6 +41937,262 @@ export interface operations {
             };
         };
     };
+    events_bookings_sheet_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSheet"];
+                };
+            };
+        };
+    };
+    events_bookings_sheet_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SheetSaveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SheetSaveInput"];
+                "multipart/form-data": components["schemas"]["SheetSaveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSheet"];
+                };
+            };
+        };
+    };
+    events_bookings_sheet_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSheet"];
+                };
+            };
+        };
+    };
+    events_bookings_sheet_destroy: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    events_bookings_sheet_acknowledge_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SheetAcknowledgeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SheetAcknowledgeInput"];
+                "multipart/form-data": components["schemas"]["SheetAcknowledgeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSheet"];
+                };
+            };
+        };
+    };
+    events_bookings_sheet_pdf_retrieve: {
+        parameters: {
+            query: {
+                /**
+                 * @description * `salle` - Room
+                 *     * `cuisine` - Kitchen
+                 *     * `technique` - Technical
+                 *     * `hebergement` - Lodging
+                 */
+                team: "salle" | "cuisine" | "technique" | "hebergement";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    events_bookings_sheet_plans_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+                space_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    events_bookings_sheet_publish_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventVersionInput"];
+                "multipart/form-data": components["schemas"]["EventVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSheet"];
+                };
+            };
+        };
+    };
+    events_bookings_sheet_steps_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SheetStepInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SheetStepInput"];
+                "multipart/form-data": components["schemas"]["SheetStepInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     events_bookings_slots_create: {
         parameters: {
             query?: never;
@@ -41329,6 +42270,35 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    events_bookings_start_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventVersionInput"];
+                "multipart/form-data": components["schemas"]["EventVersionInput"];
+            };
+        };
         responses: {
             /** @description No response body */
             204: {
@@ -42100,6 +43070,28 @@ export interface operations {
             };
         };
     };
+    event_sheets_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SheetRow"][];
+                };
+            };
+        };
+    };
     event_spaces_list: {
         parameters: {
             query?: {
@@ -42323,6 +43315,56 @@ export interface operations {
             };
         };
     };
+    events_teams_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventTeams"];
+                };
+            };
+        };
+    };
+    events_teams_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventTeamInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventTeamInput"];
+                "multipart/form-data": components["schemas"]["EventTeamInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventTeams"];
+                };
+            };
+        };
+    };
     events_terms_create: {
         parameters: {
             query?: never;
@@ -42407,6 +43449,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EventOffers"];
+                };
+            };
+        };
+    };
+    events_today_retrieve: {
+        parameters: {
+            query?: {
+                day?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventToday"];
                 };
             };
         };

@@ -10,6 +10,7 @@ import { DepositList } from './DepositsCard'
 import { STATUS_TONES, type Account, type AccountLine } from './model'
 import { decimal, type Offers } from './quote'
 import { SalesFamily } from './QuoteEditor'
+import { ReturnFields } from './ReturnFields'
 
 type Act = { path: string; method?: string; body?: Record<string, unknown> }
 const useAct = (id: string, onDone?: () => void) => useOrgMutation<Account, Act>(({ path, method, body }) => ({ path: `events/bookings/${id}${path}`, here: true, method, body }), onDone)
@@ -22,7 +23,7 @@ export function AccountPage() {
   const found = useHereQuery<Account | null>(`events/bookings/${id}/account`)
   if (!establishmentId) return <AdminPage title={t('banquets.account.title')}><p>{t('context.chooseEstablishment')}</p></AdminPage>
   const data = found.data
-  const open = data?.status === 'confirme' || data?.status === 'termine'
+  const open = data?.status === 'confirme' || data?.status === 'en_cours' || data?.status === 'termine'
   return (
     <AdminPage title={data ? t('banquets.account.named', { title: data.title }) : t('banquets.account.title')} back={`/banquets/dossiers/${id}`} loading={found.isPending} error={found.error}>
       {data === null && <p>{t('banquets.account.none')}</p>}
@@ -116,13 +117,16 @@ function PresentCard({ id, data }: { id: string; data: Account }) {
   const { t } = useTranslation()
   const act = useAct(id)
   const done = data.status === 'termine'
+  const [back, setBack] = useState({ returned: data.returned, note: data.return_note })
+  const asks = data.needs_return || data.returned
   return (
     <section>
       <CardTitle>{t('banquets.account.end')}</CardTitle>
       {!done && !data.can_finish ? <p>{t('banquets.account.notYet', { date: showDates(data.starts_on) })}</p> : (
-        <Form pending={act.isPending} error={act.error} submit={t(done ? 'banquets.account.correct' : 'banquets.account.finish')} onSubmit={(v) => act.mutate({ path: '/finish', body: { version: data.version, present: Number(v.present) } })}>
+        <Form pending={act.isPending} error={act.error} submit={t(done ? 'banquets.account.correct' : 'banquets.account.finish')} onSubmit={(v) => act.mutate({ path: '/finish', body: { version: data.version, present: Number(v.present), ...(asks && { returned: back.returned, return_note: back.note }) } })}>
           <p className="text-sm text-neutral-600">{t('banquets.account.presentHelp')}</p>
           <Field name="present" type="number" min={0} label={t('banquets.account.presentLabel')} defaultValue={data.present ?? data.guaranteed ?? ''} required />
+          {asks && <ReturnFields value={back} onChange={setBack} />}
         </Form>
       )}
     </section>
@@ -138,7 +142,8 @@ function InvoiceCard({ id, data }: { id: string; data: Account }) {
       <CardTitle>{t('banquets.account.invoice')}</CardTitle>
       <p>{t('banquets.account.invoiceHelp')}</p>
       <ErrorMessage error={act.error} />
-      <Button variant="primary" disabled={act.isPending} onClick={() => act.mutate({ path: '/invoice', body: { version: data.version, total: data.total } })}>{t('banquets.account.issue', { value: amount(data.total, data.currency) })}</Button>
+      {data.needs_return && <p className="text-sm text-amber-800">{t('banquets.account.returnFirst')}</p>}
+      <Button variant="primary" disabled={act.isPending || data.needs_return} onClick={() => act.mutate({ path: '/invoice', body: { version: data.version, total: data.total } })}>{t('banquets.account.issue', { value: amount(data.total, data.currency) })}</Button>
     </section>
   )
 }

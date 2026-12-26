@@ -50,6 +50,14 @@ def follow_deposits() -> int:
     return _each_organisation(lambda: deposits.warn() + deposits.deliver())
 
 
+@shared_task
+def forget_allergies() -> int:
+    """Chaque jour : le texte des allergies s'efface après le délai réglé."""
+    from .services import sheets
+
+    return _each_organisation(sheets.forget_allergies)
+
+
 @shared_task(base=TenantTask)
 def deliver_reminders() -> int:
     """Envoie aussitôt les relances demandées dans l'organisation."""

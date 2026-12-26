@@ -93,6 +93,13 @@ def _stretch(booking) -> None:
     booking.save()
 
 
+def _told(booking) -> None:
+    from . import sheets
+
+    sheets.follow_booking(booking)
+    common.changed()
+
+
 def _summary(slot) -> dict:
     return {
         "space": slot.space.name,
@@ -141,7 +148,7 @@ def add(booking_id, *, second_rank=False, resources=(), created_by=None, **value
         _place(slot, booking, second_rank)
         _stretch(booking)
         audit.record("event.slot_added", booking, after=_summary(slot))
-        common.changed()
+        _told(booking)
     return slot
 
 
@@ -161,7 +168,7 @@ def update(slot_id, *, expected_version, second_rank=False, resources=(), **valu
         _place(slot, booking, second_rank)
         _stretch(booking)
         audit.record("event.slot_edited", booking, before=before, after=_summary(slot))
-        common.changed()
+        _told(booking)
         occupancy.promote(freed)
     return slot
 
@@ -184,7 +191,7 @@ def remove(slot_id, *, expected_version) -> None:
         booking.version += 1
         booking.save()
         audit.record("event.slot_removed", booking, before=before)
-        common.changed()
+        _told(booking)
         occupancy.promote(freed)
 
 

@@ -168,6 +168,7 @@ class Booking(TenantModel):
         REQUEST = "demande"
         OPTION = "option"
         CONFIRMED = "confirme"
+        RUNNING = "en_cours"
         FINISHED = "termine"
         CLOSED = "clos"
         LOST = "perdu"
@@ -207,6 +208,10 @@ class Booking(TenantModel):
     # Minimum facturé, annoncé par le client (10.2) ; puis les personnes venues.
     guaranteed = models.PositiveIntegerField(null=True, blank=True)
     present = models.PositiveIntegerField(null=True, blank=True)
+    started_at = models.DateTimeField(null=True, blank=True)
+    # Matériel compté au retour ; ce qui manque se note (10.6).
+    returned_at = models.DateTimeField(null=True, blank=True)
+    return_note = models.CharField(max_length=500, blank=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
     cancel_reason = models.CharField(max_length=300, blank=True)
     # Pénalité facturée, taxes comprises ; zéro si elle a été levée.
@@ -235,7 +240,7 @@ class Booking(TenantModel):
                 name="events_option_has_deadline",
             ),
             models.CheckConstraint(
-                condition=~models.Q(status__in=["confirme", "termine", "clos"])
+                condition=~models.Q(status__in=["confirme", "en_cours", "termine", "clos"])
                 | models.Q(confirmed_at__isnull=False, guaranteed__isnull=False),
                 name="events_confirmed_has_guests",
             ),
@@ -674,5 +679,142 @@ class Supplement(TenantModel):
             models.CheckConstraint(
                 condition=models.Q(quantity__gt=0) & models.Q(unit_price__gte=0),
                 name="events_supplement_amounts",
+            ),
+        ]
+
+
+# Fiche d'exécution (10.1) : consignes par équipe, versions, lectures.
+
+
+class Team(models.TextChoices):
+    ROOM = "salle"
+    KITCHEN = "cuisine"
+    TECHNICAL = "technique"
+    LODGING = "hebergement"
+
+
+class TeamMember(TenantModel):
+    """Personne prévenue quand la partie de son équipe change, et qui en confirme la lecture."""
+
+    establishment = place()
+    team = models.CharField(max_length=20, choices=Team)
+    user = person()
+
+    class Meta:
+        constraints = [
+            org_id("teammember"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "team", "user"],
+                name="events_teammember_unique",
+            ),
+        ]
+
+
+class Sheet(TenantModel):
+    """Version de la fiche d'un événement ; figée par la base une fois diffusée."""
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillon"
+        PUBLISHED = "diffusee"
+        REPLACED = "remplacee"
+
+    booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name="sheets")
+    number = models.PositiveIntegerField()
+    status = models.CharField(max_length=20, choices=Status, default=Status.DRAFT)
+    # Copie, à la diffusion, de ce qui vient du dossier : personnes, espaces, matériel,
+    # prestations. Ni prix, ni identité.
+    facts = models.JSONField(default=dict, blank=True)
+    # Équipes dont la partie change avec cette version : elles seules confirment à nouveau.
+    teams = models.JSONField(default=list, blank=True)
+    published_at = models.DateTimeField(null=True, blank=True)
+    published_by = person(null=True, blank=True)
+    # L'auteur est prévenu une seule fois que le dossier a changé depuis.
+    stale_told = models.BooleanField(default=False)
+    created_by = person(null=True, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("sheet"),
+            models.UniqueConstraint(
+                fields=["organisation", "booking", "number"], name="events_sheet_number"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "booking"],
+                condition=models.Q(status="brouillon"),
+                name="events_sheet_one_draft",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "booking"],
+                condition=models.Q(status="diffusee"),
+                name="events_sheet_one_published",
+            ),
+        ]
+
+
+class SheetItem(TenantModel):
+    """Étape du déroulé, consigne ou allergie. Le reste de la fiche vient du dossier."""
+
+    class Kind(models.TextChoices):
+        STEP = "etape"
+        NOTE = "consigne"
+        ALLERGY = "allergie"
+
+    sheet = models.ForeignKey(Sheet, on_delete=models.CASCADE, related_name="items")
+    position = models.PositiveSmallIntegerField()
+    # La même d'une version à l'autre : elle dit ce qui a changé, et garde les étapes faites.
+    key = models.UUIDField()
+    kind = models.CharField(max_length=20, choices=Kind)
+    # Vide : toutes les équipes.
+    team = models.CharField(max_length=20, choices=Team, blank=True)
+    starts_at = models.DateTimeField(null=True, blank=True)
+    # Vide une fois effacé : délai des données de santé, ou client anonymisé.
+    label = models.CharField(max_length=500, blank=True)
+    # Personnes concernées par une allergie ; jamais leur nom (16.5).
+    guests = models.PositiveIntegerField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("sheetitem"),
+            models.UniqueConstraint(
+                fields=["organisation", "sheet", "key"], name="events_sheetitem_key"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(kind="etape", starts_at__isnull=False, guests__isnull=True)
+                | models.Q(kind="consigne", starts_at__isnull=True, guests__isnull=True)
+                | models.Q(kind="allergie", starts_at__isnull=True, guests__gt=0),
+                name="events_sheetitem_kind",
+            ),
+        ]
+
+
+class SheetAck(TenantModel):
+    """Lecture confirmée d'une version, au nom d'une équipe."""
+
+    sheet = models.ForeignKey(Sheet, on_delete=models.PROTECT, related_name="acks")
+    team = models.CharField(max_length=20, choices=Team)
+    read_by = person()
+
+    class Meta:
+        constraints = [
+            org_id("sheetack"),
+            models.UniqueConstraint(
+                fields=["organisation", "sheet", "team", "read_by"], name="events_sheetack_unique"
+            ),
+        ]
+
+
+class StepDone(TenantModel):
+    """Étape faite le jour J ; elle le reste quand une nouvelle version sort."""
+
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="steps_done")
+    key = models.UUIDField()
+    done_by = person(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("stepdone"),
+            models.UniqueConstraint(
+                fields=["organisation", "booking", "key"], name="events_stepdone_unique"
             ),
         ]

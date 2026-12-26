@@ -434,6 +434,8 @@ _DIRECTOR = [
     "event_quote.send",
     "event_quote.discount",
     "event_quote.view_margin",
+    "event_sheet.edit",
+    "event_sheet.execute",
     "customer.create",
     "customer.edit",
     "customer.sensitive",
@@ -548,7 +550,9 @@ _ACCOUNTANT = [
 # 53 : coûts et indicateurs de la maintenance (Directeur, Responsable technique).
 # 56 : confirmation, annulation et facture des événements (Directeur, Commercial), compte
 # d'un événement (Comptable), acomptes encaissés par le commercial.
-TEMPLATE_VERSION = 56
+# 57 : fiche d'exécution lue par les équipes, préparée par le Commercial, conduite par le nouveau
+# Responsable de banquet.
+TEMPLATE_VERSION = 57
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -587,6 +591,7 @@ TEMPLATES = {
             "health_note.manage",
             # Prend aussi les réservations du restaurant.
             "table_reservation.manage",
+            "event_sheet.view",
         ],
     ),
     "comptable": ("Comptable", _ACCOUNTANT),
@@ -684,6 +689,7 @@ TEMPLATES = {
             "cash.use",
             "maintenance_request.create",
             "customer.create",
+            "event_sheet.view",
         ],
     ),
     "chef_de_salle": (
@@ -712,6 +718,7 @@ TEMPLATES = {
             "purchase_request.cancel",
             "maintenance_request.create",
             "customer.create",
+            "event_sheet.view",
         ],
     ),
     # Vend au comptoir et encaisse les commandes de la salle.
@@ -741,6 +748,7 @@ TEMPLATES = {
             "menu_item.set_availability",
             "purchase_request.create",
             "maintenance_request.create",
+            "event_sheet.view",
         ],
     ),
     "technicien": (
@@ -754,6 +762,7 @@ TEMPLATES = {
             "room_issue.resolve",
             "purchase_request.create",
             "purchase_request.cancel",
+            "event_sheet.view",
         ],
     ),
     "responsable_technique": (
@@ -774,6 +783,7 @@ TEMPLATES = {
             "room_issue.resolve",
             "purchase_request.create",
             "purchase_request.cancel",
+            "event_sheet.view",
         ],
     ),
     # Encaisse les acomptes hors espèces : une caisse a son propre droit.
@@ -787,10 +797,20 @@ TEMPLATES = {
             "event.bill",
             "event_quote.create",
             "event_quote.send",
+            "event_sheet.edit",
             "invoice.view",
             "payment.create",
             "customer.create",
             "customer.edit",
+        ],
+    ),
+    # Prépare la fiche, conduit le jour J, compte le réel ; ni prix ni facture.
+    "responsable_banquet": (
+        "Responsable de banquet",
+        [
+            "event_sheet.edit",
+            "event_sheet.execute",
+            "maintenance_request.create",
         ],
     ),
     "gouvernante": (
@@ -807,6 +827,7 @@ TEMPLATES = {
             "lost_item.manage",
             "room.view",
             "room.block",
+            "event_sheet.view",
         ],
     ),
     # Ni folio ni identité du client (RG-HSK-04).

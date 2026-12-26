@@ -79,6 +79,10 @@ import { AccountPage as EventAccountPage } from '@/features/events/AccountPage'
 import { DuePage as EventDuePage } from '@/features/events/DuePage'
 import { OffersPage as EventOffersPage } from '@/features/events/OffersPage'
 import { QuotePage as EventQuotePage } from '@/features/events/QuotePage'
+import { SheetPage as EventSheetPage } from '@/features/events/SheetPage'
+import { SheetsPage as EventSheetsPage } from '@/features/events/SheetsPage'
+import { TeamsPage as EventTeamsPage } from '@/features/events/TeamsPage'
+import { TodayPage as EventTodayPage } from '@/features/events/TodayPage'
 import { SpacesPage as EventSpacesPage } from '@/features/events/SpacesPage'
 import { BoardPage as TechnicalBoardPage } from '@/features/maintenance/BoardPage'
 import { CostsPage as MaintenanceCostsPage } from '@/features/maintenance/CostsPage'
@@ -292,6 +296,10 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/banquets/dossiers/:id', EventBookingPage],
   ['/banquets/dossiers/:id/compte', EventAccountPage],
   ['/banquets/echeances', EventDuePage],
+  ['/banquets/fiches', EventSheetsPage],
+  ['/banquets/fiches/:id', EventSheetPage],
+  ['/banquets/jour-j', EventTodayPage],
+  ['/banquets/equipes', EventTeamsPage],
   ['/banquets/devis/:id', EventQuotePage],
   ['/banquets/espaces', EventSpacesPage],
   ['/banquets/offres', EventOffersPage],

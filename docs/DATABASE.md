@@ -458,7 +458,7 @@ prix et quantité restante jamais négatifs.
 | `events_spacerate` | Prix de location saisi : unité, saison, jours, devise | → space |
 | `events_spacephoto` | Photo d'un espace | → space, → core_storedfile |
 | `events_resource` | Matériel mobile compté en quantité | → core_establishment |
-| `events_booking` | Dossier : numéro, client, type, dates, personnes attendues, garanties et venues, état, confirmation, annulation ; une option a toujours une échéance, un événement confirmé un nombre garanti (contraintes) | → core_establishment, → socle_customer, → core_user, → socle_invoice (pénalité, facture finale) |
+| `events_booking` | Dossier : numéro, client, type, dates, personnes attendues, garanties et venues, état, confirmation, début, retour du matériel, annulation ; une option a toujours une échéance, un événement confirmé un nombre garanti (contraintes) | → core_establishment, → socle_customer, → core_user, → socle_invoice (pénalité, facture finale) |
 | `events_slot` | Créneau d'un espace : événement d'un dossier, usage interne ou travaux ; date d'exploitation du début | → booking, → space, → core_user |
 | `events_occupation` | Une ligne par espace simple occupé, montage et démontage compris ; **deux lignes qui bloquent ne se chevauchent jamais** (`events_no_overlap`, exclusion GiST) | → slot, → space |
 | `events_resourceuse` | Quantité de matériel demandée par un créneau | → slot, → resource |
@@ -471,6 +471,11 @@ prix et quantité restante jamais négatifs.
 | `events_instalment` | Échéance du contrat signé : montant, date, retard signalé ; ce qui est reçu se lit sur les encaissements | → booking |
 | `events_depositreminder` | Relance d'acompte par e-mail, avec copie du montant et de la date | → booking, → core_user |
 | `events_supplement` | Prestation ajoutée au compte, hors devis | → booking, → core_user |
+| `events_teammember` | Personne d'une équipe (salle, cuisine, technique, hébergement) d'un établissement | → core_establishment, → core_user |
+| `events_sheet` | Version d'une fiche d'exécution : copie du dossier, équipes concernées ; **figée une fois diffusée** (`events_sheet_frozen`), un seul brouillon et une seule diffusée par dossier | → booking, → core_user |
+| `events_sheetitem` | Étape, consigne ou allergie d'une version ; ensuite, seul son texte peut s'effacer (`events_sheet_item_frozen`) | → sheet |
+| `events_sheetack` | Lecture d'une version confirmée par une personne pour son équipe | → sheet, → core_user |
+| `events_stepdone` | Étape faite, gardée d'une version à l'autre | → booking, → core_user |
 
 ## Migrations
 

@@ -119,6 +119,8 @@ def guaranteed_until(booking) -> datetime.date:
 
 def guarantee(booking_id, *, expected_version, guests) -> Booking:
     """Minimum facturé. Passé la date limite, il monte encore dans la capacité, sans baisser."""
+    from . import sheets
+
     with transaction.atomic():
         booking = common.locked(Booking, booking_id, expected_version)
         if booking.status != Status.CONFIRMED:
@@ -133,6 +135,7 @@ def guarantee(booking_id, *, expected_version, guests) -> Booking:
         for slot in booking.slots.select_related("space").filter(guests__gte=booking.expected):
             slots.layout_of(slot.space, slot.layout, guests)
         common.apply(booking, {"guaranteed": guests}, action="event.guaranteed")
+        sheets.follow_booking(booking)
     return booking
 
 
@@ -226,6 +229,8 @@ def settle(booking, invoice) -> None:
 
 def cancel(booking_id, *, expected_version, reason, waive=False, may_override=False) -> Booking:
     """Le client renonce à un contrat signé : l'espace se libère, la pénalité se facture."""
+    from . import sheets
+
     with transaction.atomic():
         booking = common.locked(Booking, booking_id, expected_version)
         quote = deposits.contract(booking)
@@ -266,6 +271,7 @@ def cancel(booking_id, *, expected_version, reason, waive=False, may_override=Fa
             penalty=amount,
             penalty_invoice_id=invoice and invoice.pk,
         )
+        sheets.called_off(booking)
         publish("booking_cancelled", booking, reason=reason, penalty=str(amount))
     return booking
 
@@ -273,16 +279,28 @@ def cancel(booking_id, *, expected_version, reason, waive=False, may_override=Fa
 # Fin de l'événement.
 
 
-def finish(booking_id, *, expected_version, present) -> Booking:
+def with_return(changes, returned, note) -> dict:
+    """Matériel compté au retour ; sans réponse, ce qui était noté reste."""
+    if returned is None:
+        return changes
+    return {
+        **changes,
+        "returned_at": timezone.now() if returned else None,
+        "return_note": common.text(note)[:500],
+    }
+
+
+def finish(booking_id, *, expected_version, present, returned=None, return_note="") -> Booking:
     with transaction.atomic():
         booking = common.locked(Booking, booking_id, expected_version)
-        if booking.status != Status.CONFIRMED:
+        if booking.status not in (Status.CONFIRMED, Status.RUNNING):
             raise Refused("Seul un événement confirmé se termine.", code="FIN_IMPOSSIBLE")
         if quotes.today(booking.establishment_id) < booking.starts_on:
             raise Refused("L'événement n'a pas encore commencé.", code="FIN_IMPOSSIBLE")
         for quote in booking.quotes.filter(status=Quote.Status.PENDING):
             quotes.unsubmit(quote)
-        common.apply(
-            booking, {"status": Status.FINISHED, "present": present}, action="event.finish"
+        changes = with_return(
+            {"status": Status.FINISHED, "present": present}, returned, return_note
         )
+        common.apply(booking, changes, action="event.finish")
     return booking

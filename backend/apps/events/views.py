@@ -397,6 +397,7 @@ STATES = [
     ("option", "Option"),
     ("second_rang", "Option de second rang"),
     ("confirme", "Confirmé"),
+    ("en_cours", "En cours"),
     ("termine", "Terminé"),
     ("clos", "Clos"),
     ("interne", "Usage interne"),
@@ -808,6 +809,7 @@ class EventBookingSerializer(EventBookingRowSerializer):
     guaranteed_until = serializers.SerializerMethodField(
         help_text="Après cette date, le nombre garanti ne baisse plus"
     )
+    started_at = LocalMoment(allow_null=True)
     present = serializers.IntegerField(allow_null=True)
     cancelled_at = LocalMoment(allow_null=True)
     cancel_reason = serializers.CharField(allow_blank=True)

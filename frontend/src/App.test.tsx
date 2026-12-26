@@ -4099,12 +4099,12 @@ test('un acompte s’encaisse depuis le dossier, et une échéance se relance', 
 
 test('le compte compare le prévu et le réel, puis émet la facture relue', async () => {
   const account = {
-    status: 'confirme', version: 4, title: 'Mariage Kabeya', number: 'EV-H-2027-00001', starts_on: '2027-03-10', can_finish: true, guaranteed: 80, present: null, guests: 80,
+    status: 'confirme', version: 4, title: 'Mariage Kabeya', number: 'EV-H-2027-00001', starts_on: '2027-03-10', can_finish: true, guaranteed: 80, present: null, guests: 80, needs_return: true, returned: false, return_note: '',
     currency: 'USD', quote_total: '3132.00', lodging: [{ label: 'Chambres', on_date: null, count: '4' }], taxes: [{ name: 'TVA', amount: '432.00' }], total_ht: '2700.00', total: '3132.00',
     lines: [{ supplement_id: null, label: 'Menu', on_date: null, per_person: true, unit_price: '25.00', discount_percent: '0', planned: '80', planned_ht: '2000.00', count: '80', total_ht: '2000.00' }],
     deposits: [], paid: '1252.80', left: '1879.20',
   }
-  const done = { ...account, status: 'termine', version: 5, present: 86, guests: 86, total: '3306.00', left: '2053.20', lines: [{ ...account.lines[0], count: '86', total_ht: '2150.00' }] }
+  const done = { ...account, status: 'termine', version: 5, needs_return: false, returned: true, present: 86, guests: 86, total: '3306.00', left: '2053.20', lines: [{ ...account.lines[0], count: '86', total_ht: '2150.00' }] }
   const replies = pointOfSale('/banquets/dossiers/b1/compte', ['event.view', 'event.bill', 'invoice.view'], {
     'GET /api/v1/events/bookings/b1/account @e1': [200, account], 'GET /api/v1/events/offers @e1': [200, feastOffers],
     'POST /api/v1/events/bookings/b1/finish @e1': [200, done], 'POST /api/v1/events/bookings/b1/charges @e1': [201, account],
@@ -4122,7 +4122,9 @@ test('le compte compare le prévu et le réel, puis émet la facture relue', asy
   await vi.waitFor(() => expect(JSON.parse(String(sentTo('/charges')[0][1]?.body))).toMatchObject({ label: 'Heure de salle', quantity: '1.5', unit_price: '50', sales_family: 'services' }))
   replies['GET /api/v1/events/bookings/b1/account @e1'] = [200, done]
   fill('Personnes venues', '86')
+  fireEvent.click(screen.getByLabelText('Tout le matériel est compté et rentré'))
   fireEvent.click(screen.getByRole('button', { name: 'Terminer l’événement' }))
+  await vi.waitFor(() => expect(JSON.parse(String(sentTo('/finish')[0][1]?.body))).toEqual({ version: 4, present: 86, returned: true, return_note: '' }))
   fireEvent.click(await screen.findByRole('button', { name: /Émettre la facture de 3.306,00 USD/ }))
   expect(await screen.findByText(/reste 2.053,20 USD/)).toBeTruthy()
   expect(JSON.parse(String(sentTo('/invoice')[0][1]?.body))).toEqual({ version: 5, total: '3306.00' })
@@ -4135,4 +4137,117 @@ test('les échéances montrent les acomptes en retard et les options', async () 
   expect(await screen.findByText('En retard')).toBeTruthy()
   expect(screen.getByRole('link', { name: 'Gala' })).toBeTruthy()
   expect(screen.queryByRole('button', { name: /Relancer/ })).toBeNull()
+})
+
+const line = (values: object) => ({ kind: 'prestation', key: 'l1', team: '', label: 'Menu', quantity: '80', space: '', space_id: null, layout: '', starts_at: null, ends_at: null, held_from: null, held_to: null, on_date: null, done: null, ...values })
+const kitchen = {
+  team: 'cuisine', number: 2, mine: true, read: false, acks: [], members: [{ id: 'u1', name: 'Awa T' }],
+  entries: [line({ kind: 'allergie', key: 'a1', label: 'Arachides', quantity: '3' }), line({ kind: 'personnes', key: 'personnes', label: '', quantity: '86' }), line({ quantity: '86' }), line({ kind: 'etape', key: 's1', label: 'Envoi du dessert', quantity: null, starts_at: '2027-03-10T22:00' })],
+  changes: [{ change: 'changee', before: line({}), after: line({ quantity: '86' }) }, { change: 'retiree', before: line({ key: 'l2', label: 'Cocktail' }), after: null }],
+}
+const sheet = {
+  booking_id: 'b1', booking_number: 'EV-1', title: 'Mariage Kabeya', type: 'mariage', status: 'confirme', starts_on: '2027-03-10', ends_on: '2027-03-10', customer: 'Aline Kabeya', contact_name: 'Jean', contact_phone: '+243810000000',
+  owner: 'Lise T', number: 2, published_at: '2027-03-01T09:00', published_by: 'Bob T', stale: false, parts: [kitchen], draft: null, can_prepare: false, allergy_days: 30, billing: null,
+}
+
+test('une équipe lit sa partie, voit ce qui a changé et confirme sa lecture', async () => {
+  const read = { ...sheet, parts: [{ ...kitchen, read: true, acks: [{ by: 'Awa T', at: '2027-03-02T10:00' }] }] }
+  pointOfSale('/banquets/fiches/b1', ['event_sheet.view'], {
+    'GET /api/v1/events/bookings/b1/sheet @e1': [200, sheet],
+    'POST /api/v1/events/bookings/b1/sheet/steps @e1': [204, null],
+    'POST /api/v1/events/bookings/b1/sheet/acknowledge @e1': [200, read],
+  })
+  expect(await screen.findByText('Arachides')).toBeTruthy()
+  const heads = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
+  expect(heads[0]).toBe('Allergies')
+  expect(screen.getAllByText('Modifié')).toHaveLength(1)
+  expect(screen.getByText('80 × Menu').closest('s')).toBeTruthy()
+  expect(screen.getByText('80 × Cocktail').closest('s')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /Préparer/ })).toBeNull()
+  fireEvent.click(screen.getByLabelText('10/03/2027 22:00 Envoi du dessert'))
+  await vi.waitFor(() => expect(JSON.parse(String(sentTo('/sheet/steps')[0][1]?.body))).toEqual({ key: 's1', done: true }))
+  fireEvent.click(screen.getByRole('button', { name: 'J’ai lu la version 2' }))
+  await vi.waitFor(() => expect(JSON.parse(String(sentTo('/sheet/acknowledge')[0][1]?.body))).toEqual({ number: 2, team: 'cuisine' }))
+})
+
+test('le brouillon s’enregistre avant de se diffuser', async () => {
+  const draft = { number: 3, version: 1, teams: ['salle'], facts: [{ team: 'cuisine', entries: [line({})] }], items: [{ key: 's1', kind: 'etape', team: '', starts_at: '2027-03-10T22:00', label: 'Fin', guests: null }] }
+  const replies = pointOfSale('/banquets/fiches/b1', ['event.view', 'event_sheet.view', 'event_sheet.edit'], {
+    'GET /api/v1/events/bookings/b1/sheet @e1': [200, { ...sheet, can_prepare: true }],
+    'POST /api/v1/events/bookings/b1/sheet @e1': [201, sheet],
+    'PUT /api/v1/events/bookings/b1/sheet @e1': [200, sheet],
+    'POST /api/v1/events/bookings/b1/sheet/publish @e1': [200, sheet],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Préparer une nouvelle version' }))
+  replies['GET /api/v1/events/bookings/b1/sheet @e1'] = [200, { ...sheet, can_prepare: true, draft }]
+  const send = await screen.findByRole('button', { name: 'Diffuser la version 3' }) as HTMLButtonElement
+  expect(send.disabled).toBe(false)
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter une allergie' }))
+  fill('Nombre de personnes, allergie 1', '3')
+  fill('Texte, allergie 1', 'Arachides')
+  expect(send.disabled).toBe(true)
+  replies['GET /api/v1/events/bookings/b1/sheet @e1'] = [200, { ...sheet, can_prepare: true, draft: { ...draft, version: 2 } }]
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le brouillon' }))
+  const puts = () => vi.mocked(fetch).mock.calls.filter(([url, init]) => String(url).endsWith('/sheet') && init?.method === 'PUT')
+  await vi.waitFor(() => expect(puts()).toHaveLength(1))
+  expect(JSON.parse(String(puts()[0][1]?.body))).toEqual({ version: 1, items: [
+    { key: 's1', kind: 'etape', team: '', starts_at: '2027-03-10T22:00', label: 'Fin', guests: null },
+    { key: null, kind: 'allergie', team: '', starts_at: null, label: 'Arachides', guests: 3 },
+  ] })
+  await vi.waitFor(() => expect((screen.getByRole('button', { name: 'Diffuser la version 3' }) as HTMLButtonElement).disabled).toBe(false))
+  fireEvent.click(screen.getByRole('button', { name: 'Diffuser la version 3' }))
+  await vi.waitFor(() => expect(JSON.parse(String(sentTo('/sheet/publish')[0][1]?.body))).toEqual({ version: 2 }))
+})
+
+test('les fiches disent ce qui reste à lire et qui n’a pas confirmé', async () => {
+  const row = { booking_id: 'b1', booking_number: 'EV-1', title: 'Mariage Kabeya', type: 'mariage', status: 'confirme', starts_on: '2027-03-10', ends_on: '2027-03-10', guests: 86, spaces: ['Salle Congo'], number: 2, has_draft: false, stale: true, waiting: ['cuisine', 'salle'], to_read: ['cuisine'] }
+  pointOfSale('/banquets/fiches', ['event_sheet.view', 'event_sheet.edit'], { 'GET /api/v1/events/sheets @e1': [200, [row]] })
+  expect((await screen.findByRole('link', { name: 'Mariage Kabeya' })).getAttribute('href')).toBe('/banquets/fiches/b1')
+  expect(screen.getByText('À lire')).toBeTruthy()
+  expect(screen.getByText('À remettre à jour')).toBeTruthy()
+  expect(screen.getByText('Lecture attendue : Cuisine et bar, Salle et accueil.')).toBeTruthy()
+})
+
+test('le jour J se conduit sans voir un prix', async () => {
+  const event = {
+    id: 'b1', version: 4, number: 'EV-1', title: 'Mariage Kabeya', customer: 'Aline Kabeya', contact_name: '', contact_phone: '', status: 'confirme', starts_on: '2027-03-10', guaranteed: 86, present: null,
+    needs_return: true, returned: false, return_note: '', sheet_number: 2, stale: false, waiting: ['technique'], extras: [],
+    slots: [{ id: 's1', space: 'Salle Congo', starts_at: '2027-03-10T18:00', ends_at: '2027-03-10T23:00', version: 7, over: false, next_at: null, threatened: false }],
+    steps: [{ key: 'k1', team: 'salle', starts_at: '2027-03-10T17:00', label: 'Montage', late: true, done: null }],
+  }
+  const today = { day: '2027-03-10', today: '2027-03-10', now: '2027-03-10T17:30', events: [event], services: [{ id: 'v1', label: 'Boissons' }] }
+  const replies = pointOfSale('/banquets/jour-j', ['event_sheet.view', 'event_sheet.execute'], {
+    'GET /api/v1/events/today @e1': [200, today], 'POST /api/v1/events/bookings/b1/start @e1': [204, null], 'POST /api/v1/events/bookings/b1/extend @e1': [204, null],
+    'POST /api/v1/events/bookings/b1/consumptions @e1': [204, null], 'POST /api/v1/events/bookings/b1/end @e1': [204, null],
+  })
+  expect(await screen.findByText('En retard')).toBeTruthy()
+  expect(screen.getByText('Lecture attendue : Technique.')).toBeTruthy()
+  const over = { ...event, status: 'en_cours', version: 5, slots: [{ ...event.slots[0], over: true, next_at: '2027-03-10T23:30', threatened: true }] }
+  replies['GET /api/v1/events/today @e1'] = [200, { ...today, events: [over] }]
+  fireEvent.click(screen.getByRole('button', { name: 'Commencer l’événement' }))
+  expect(await screen.findByText(/il ne reste plus le temps de démonter/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Prolonger : Salle Congo' }))
+  fill('Nouvelle fin', '2027-03-10T23:30')
+  fireEvent.click(screen.getByRole('button', { name: 'Prolonger' }))
+  await vi.waitFor(() => expect(JSON.parse(String(sentTo('/extend')[0][1]?.body))).toEqual({ slot_id: 's1', version: 7, ends_at: '2027-03-10T23:30' }))
+  fill('Prestation', 'v1')
+  fill('Quantité', '2,5')
+  fireEvent.click(screen.getByRole('button', { name: 'Noter' }))
+  await vi.waitFor(() => expect(JSON.parse(String(sentTo('/consumptions')[0][1]?.body))).toEqual({ service_id: 'v1', quantity: '2.5' }))
+  fill('Personnes venues', '90')
+  fireEvent.click(screen.getByLabelText('Tout le matériel est compté et rentré'))
+  fill('Manquant ou abîmé', '2 chaises')
+  fireEvent.click(screen.getByRole('button', { name: 'Terminer l’événement' }))
+  await vi.waitFor(() => expect(JSON.parse(String(sentTo('/end')[0][1]?.body))).toEqual({ version: 5, present: 90, returned: true, return_note: '2 chaises' }))
+  expect(screen.queryByText(/USD/)).toBeNull()
+})
+
+test('une équipe se compose en cochant les personnes', async () => {
+  pointOfSale('/banquets/equipes', ['event_sheet.view', 'event_sheet.edit'], {
+    'GET /api/v1/events/teams @e1': [200, { people: [{ id: 'u1', name: 'Awa T' }], teams: [{ team: 'cuisine', members: [{ id: 'u9', name: 'Partie T' }] }] }],
+    'PUT /api/v1/events/teams @e1': [200, { people: [], teams: [] }],
+  })
+  fireEvent.click(await screen.findByLabelText('Awa T'))
+  const puts = () => vi.mocked(fetch).mock.calls.filter(([, init]) => init?.method === 'PUT')
+  await vi.waitFor(() => expect(JSON.parse(String(puts()[0][1]?.body))).toEqual({ team: 'cuisine', user_ids: ['u9', 'u1'] }))
 })
