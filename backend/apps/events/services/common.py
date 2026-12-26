@@ -48,6 +48,17 @@ def locked(model, pk, expected_version=None):
     return row
 
 
+def closed(booking) -> Refused:
+    """Pourquoi ce dossier ne change plus."""
+    text = {
+        "perdu": "Ce dossier est perdu : reprenez-le d'abord.",
+        "annule": "Ce dossier est annulé : il ne change plus.",
+        "termine": "L'événement est terminé : il ne reste que son compte.",
+        "clos": "Ce dossier est clos : il ne change plus.",
+    }[booking.status]
+    return Refused(text, code="DOSSIER_FERME")
+
+
 def plain(value):
     return value if isinstance(value, (bool, int, type(None))) else str(value)
 

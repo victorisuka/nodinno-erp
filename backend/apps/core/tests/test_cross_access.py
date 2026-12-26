@@ -232,6 +232,18 @@ def _feast(kind):
                 expected=40,
                 slot={"space_id": room.pk, "layout": "banquet", "guests": 40, **when},
             )
+            if kind in ("instalment", "supplement"):
+                from apps.events.models import Instalment, Supplement
+
+                if kind == "instalment":
+                    due = Instalment(kind="signature", due_on=date(2090, 1, 1), currency="USD")
+                    due.booking, due.position, due.amount = row, 1, 10
+                    due.save()
+                    return [due.pk]
+                extra = Supplement.objects.create(
+                    booking=row, label="Heure", quantity=1, unit_price=1, sales_family="services"
+                )
+                return [row.pk, extra.pk]
             if kind == "quote":
                 from apps.events.services import quotes
 
@@ -250,6 +262,7 @@ FEAST = {
     "expected": 1,
 }
 FEAST_SERVICE = {"family": "materiel", "label": "x", "unit_price": "1", "sales_family": "services"}
+FEAST_CHARGE = {"label": "x", "quantity": "1", "unit_price": "1", "sales_family": "services"}
 FEAST_TERMS = {
     "name": "x",
     "schedule": [],
@@ -1389,6 +1402,16 @@ CLIENT_ROUTES = {
     ),
     "events-booking-lose": (_feast("booking"), {"post": {"version": 1, "reason": "x"}}),
     "events-booking-reopen": (_feast("booking"), {"post": {"version": 1}}),
+    "events-booking-confirm": (_feast("booking"), {"post": {"version": 1}}),
+    "events-booking-cancel": (_feast("booking"), {"post": {"version": 1, "reason": "x"}}),
+    "events-booking-guaranteed": (_feast("booking"), {"post": {"version": 1, "guests": 1}}),
+    "events-booking-account": (_feast("booking"), {"get": None}),
+    "events-booking-finish": (_feast("booking"), {"post": {"version": 1, "present": 1}}),
+    "events-booking-charges": (_feast("booking"), {"post": FEAST_CHARGE}),
+    "events-booking-charge": (_feast("supplement"), {"delete": None}),
+    "events-booking-invoice": (_feast("booking"), {"post": {"version": 1, "total": "1"}}),
+    "events-instalment-remind": (_feast("instalment"), {"post": {}}),
+    "events-due": (None, {"get": None}),
     "events-booking-slots": (_feast("booking"), {"post": FEAST_SLOT}),
     "events-offers": (None, {"get": None}),
     "events-service-list": (None, {"post": None}),

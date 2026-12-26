@@ -426,6 +426,10 @@ _DIRECTOR = [
     "maintenance_report.view",
     "event.create",
     "event.edit",
+    "event.confirm",
+    "event.cancel",
+    "event.override",
+    "event.bill",
     "event_quote.create",
     "event_quote.send",
     "event_quote.discount",
@@ -487,6 +491,7 @@ _ACCOUNTANT = [
     "currency.manage",
     "invoice.issue",
     "invoice.backdate",
+    "event.bill",
     "payment.view",
     "payment_method.manage",
     "credit_note.create",
@@ -541,7 +546,9 @@ _ACCOUNTANT = [
 # 52 : plans d'entretien (Responsable technique), contrats et contrôles obligatoires (Directeur,
 # Responsable technique).
 # 53 : coûts et indicateurs de la maintenance (Directeur, Responsable technique).
-TEMPLATE_VERSION = 55
+# 56 : confirmation, annulation et facture des événements (Directeur, Commercial), compte
+# d'un événement (Comptable), acomptes encaissés par le commercial.
+TEMPLATE_VERSION = 56
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -769,14 +776,19 @@ TEMPLATES = {
             "purchase_request.cancel",
         ],
     ),
-    # Ses devis, acomptes et confirmations viendront avec leurs lots.
+    # Encaisse les acomptes hors espèces : une caisse a son propre droit.
     "commercial_evenementiel": (
         "Commercial événementiel",
         [
             "event.create",
             "event.edit",
+            "event.confirm",
+            "event.cancel",
+            "event.bill",
             "event_quote.create",
             "event_quote.send",
+            "invoice.view",
+            "payment.create",
             "customer.create",
             "customer.edit",
         ],

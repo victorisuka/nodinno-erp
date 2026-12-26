@@ -458,7 +458,7 @@ prix et quantité restante jamais négatifs.
 | `events_spacerate` | Prix de location saisi : unité, saison, jours, devise | → space |
 | `events_spacephoto` | Photo d'un espace | → space, → core_storedfile |
 | `events_resource` | Matériel mobile compté en quantité | → core_establishment |
-| `events_booking` | Dossier : numéro, client, type, dates, personnes attendues, état ; une option a toujours une échéance (contrainte) | → core_establishment, → socle_customer, → core_user |
+| `events_booking` | Dossier : numéro, client, type, dates, personnes attendues, garanties et venues, état, confirmation, annulation ; une option a toujours une échéance, un événement confirmé un nombre garanti (contraintes) | → core_establishment, → socle_customer, → core_user, → socle_invoice (pénalité, facture finale) |
 | `events_slot` | Créneau d'un espace : événement d'un dossier, usage interne ou travaux ; date d'exploitation du début | → booking, → space, → core_user |
 | `events_occupation` | Une ligne par espace simple occupé, montage et démontage compris ; **deux lignes qui bloquent ne se chevauchent jamais** (`events_no_overlap`, exclusion GiST) | → slot, → space |
 | `events_resourceuse` | Quantité de matériel demandée par un créneau | → slot, → resource |
@@ -468,6 +468,9 @@ prix et quantité restante jamais négatifs.
 | `events_quote` | Version d'un devis ; **figée une fois envoyée** (déclencheur `events_quote_frozen`), un seul brouillon et une seule acceptée par dossier | → booking, → terms, → core_storedfile (devis, accord, contrat) |
 | `events_quoteline` | Ligne d'une version : quantité, prix, remise, famille de vente, coût ; figée avec elle (`events_quote_line_frozen`) | → quote, → service |
 | `events_quotesending` | Remise d'une version au client : moyen, adresse, état | → quote, → core_user |
+| `events_instalment` | Échéance du contrat signé : montant, date, retard signalé ; ce qui est reçu se lit sur les encaissements | → booking |
+| `events_depositreminder` | Relance d'acompte par e-mail, avec copie du montant et de la date | → booking, → core_user |
+| `events_supplement` | Prestation ajoutée au compte, hors devis | → booking, → core_user |
 
 ## Migrations
 

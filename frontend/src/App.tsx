@@ -75,6 +75,8 @@ import { SyncPage } from '@/features/pos/offline/SyncPage'
 import { BookingPage as EventBookingPage } from '@/features/events/BookingPage'
 import { BookingsPage as EventBookingsPage, NewBookingPage as NewEventBookingPage } from '@/features/events/BookingsPages'
 import { CalendarPage as EventCalendarPage } from '@/features/events/CalendarPage'
+import { AccountPage as EventAccountPage } from '@/features/events/AccountPage'
+import { DuePage as EventDuePage } from '@/features/events/DuePage'
 import { OffersPage as EventOffersPage } from '@/features/events/OffersPage'
 import { QuotePage as EventQuotePage } from '@/features/events/QuotePage'
 import { SpacesPage as EventSpacesPage } from '@/features/events/SpacesPage'
@@ -288,6 +290,8 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/banquets/dossiers', EventBookingsPage],
   ['/banquets/dossiers/nouveau', NewEventBookingPage],
   ['/banquets/dossiers/:id', EventBookingPage],
+  ['/banquets/dossiers/:id/compte', EventAccountPage],
+  ['/banquets/echeances', EventDuePage],
   ['/banquets/devis/:id', EventQuotePage],
   ['/banquets/espaces', EventSpacesPage],
   ['/banquets/offres', EventOffersPage],

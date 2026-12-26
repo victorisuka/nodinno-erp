@@ -144,6 +144,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.events.tasks.follow_options",
         "schedule": 60.0,
     },
+    "events-follow-deposits": {
+        "task": "apps.events.tasks.follow_deposits",
+        "schedule": 60.0,
+    },
     "events-follow-quotes": {
         "task": "apps.events.tasks.follow_quotes",
         "schedule": 60.0,
@@ -395,6 +399,8 @@ SPECTACULAR_SETTINGS = {
         "EventQuoteStatusEnum": "apps.events.models.Quote.Status",
         "EventAgreementEnum": "apps.events.models.Quote.Agreement",
         "EventSendingChannelEnum": "apps.events.models.QuoteSending.Channel",
+        "EventInstalmentKindEnum": "apps.events.models.Instalment.Kind",
+        "EventInstalmentStateEnum": "apps.events.views.INSTALMENTS",
         "EventSlotStateEnum": "apps.events.views.STATES",
         "SpaceAvailabilityStateEnum": "apps.events.views.AVAILABILITY",
         "WorkOrderKindEnum": "apps.maintenance.models.WorkOrder.Kind",

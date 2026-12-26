@@ -452,6 +452,9 @@ class EventQuoteSerializer(EventQuoteRowSerializer):
     needs_approval = serializers.SerializerMethodField(
         help_text="La remise dépasse le plafond de la personne connectée"
     )
+    decrease = serializers.SerializerMethodField(
+        help_text="Baisse d'un événement confirmé, au-delà du seuil réglé"
+    )
     discount_approved = serializers.SerializerMethodField()
     approval_note = serializers.SerializerMethodField(help_text="Réponse à la dernière demande")
     outdated = serializers.SerializerMethodField(
@@ -531,8 +534,15 @@ class EventQuoteSerializer(EventQuoteRowSerializer):
             row, row.booking, self.context["held"]
         )
 
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_decrease(self, row):
+        if row.status not in quotes.OPEN:
+            return None
+        lost = quotes.decrease(row, row.booking)
+        return self._amount(row, lost) if lost else None
+
     def get_discount_approved(self, row) -> bool:
-        return row.discount_approved is not None and row.total_discount > 0
+        return row.discount_approved is not None
 
     def get_approval_note(self, row) -> str:
         last = approvals.for_object(quotes.KIND, row.pk).first()

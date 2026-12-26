@@ -3837,6 +3837,7 @@ const feast = {
   id: 'b1', number: 'EV-H-2027-00001', title: 'Mariage Kabeya', type: 'mariage', customer: 'Aline Kabeya', customer_id: 'c1', starts_on: '2027-03-10', ends_on: '2027-03-10',
   expected: 80, owner: 'Lise T', owner_id: 'u9', spaces: ['Salle A'], status: 'demande', option_until: null, second_rank: false, contact_name: '', contact_phone: '',
   source: '', notes: '', lost_reason: '', created_at: '2027-03-01T09:00', created_by: 'Lise T', slots: [feastSlot], default_until: '2027-03-08T09:00', version: 2, quotes: [],
+  contract: null, confirmed_at: null, confirmed_by: '', unpaid_reason: '', guaranteed: null, guaranteed_until: '2027-03-03', present: null, cancelled_at: null, cancel_reason: '', penalty_invoice: null, invoice: null,
 }
 const availableAt = (start: string, end: string) => `GET /api/v1/events/availability?${new URLSearchParams({ starts_at: start, ends_at: end, layout: 'banquet', guests: '80' })} @e1`
 
@@ -3945,7 +3946,7 @@ const feastOffers = {
 const feastQuote = {
   id: 'q1', number: 1, status: 'brouillon', currency: 'USD', total: '0.00', valid_until: null, sent_at: null, accepted_at: null, booking_id: 'b1', booking_number: 'EV-H-2027-00001',
   booking_title: 'Mariage Kabeya', booking_status: 'option', customer: 'Aline Kabeya', customer_email: '', guests: 80, note: '', terms_id: 't1', terms_name: 'Mariages', lines: [],
-  total_ht: '0.00', total_discount: '0.00', total_lodging: '0.00', taxes: [], margin: null, changes: [], needs_approval: false, discount_approved: false, approval_note: '', outdated: false,
+  total_ht: '0.00', total_discount: '0.00', total_lodging: '0.00', taxes: [], margin: null, changes: [], needs_approval: false, decrease: null, discount_approved: false, approval_note: '', outdated: false,
   has_open_version: true, has_document: false, has_contract: false, has_agreement: false, closed_reason: '', accepted_name: '', agreement_kind: '', document_sha256: '', sendings: [], version: 3,
 }
 const feastRoom = { space: 'Salle A', starts_at: '2027-03-10T18:00', ends_at: '2027-03-10T23:00', on_date: '2027-03-10', unit: 'soiree', season: '', quantity: '1', unit_price: '500.00' }
@@ -4035,4 +4036,103 @@ test('les premières conditions partent d’un exemple à régler', async () => 
     schedule: [{ percent: '40', moment: 'signature', days: null }, { percent: '40', moment: 'avant', days: 45 }],
     cancellation: [{ from_days: 61, kind: 'acompte', percent: null }, { from_days: 0, kind: 'pourcentage', percent: '100' }],
   })
+})
+
+// Événements : acomptes, confirmation, annulation, facture.
+
+const due = { id: 'i1', kind: 'signature', percent: '40', due_on: '2027-03-01', currency: 'USD', amount: '1252.80', left: '1252.80', state: 'a_venir' }
+const feastContract = {
+  quote_id: 'q1', number: 1, currency: 'USD', total: '3132.00', received: '0.00', missing: '1252.80', deposits: [], reminders: [],
+  instalments: [due, { ...due, id: 'i2', kind: 'apres', percent: null, due_on: null, amount: '1879.20', left: '1879.20', state: 'solde' }],
+  penalty: { days: 9, kind: 'pourcentage', percent: '100', amount: '3132.00' },
+}
+const signed = { ...feast, status: 'option', option_until: '2027-03-08T09:00', contract: feastContract }
+
+test('un dossier se confirme avec son acompte ; sans lui, seul un responsable le peut', async () => {
+  const rights = ['event.view', 'event.edit', 'event.confirm', 'event.cancel']
+  pointOfSale('/banquets/dossiers/b1', rights, { 'GET /api/v1/events/bookings/b1 @e1': [200, signed] })
+  expect(await screen.findByText(/Il manque 1.252,80 USD sur l’acompte demandé/)).toBeTruthy()
+  expect(screen.getByText(/demandez à un responsable/)).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /^Confirmer/ })).toBeNull()
+  // La pénalité se lit avant d'annuler ; la lever n'est pas proposé.
+  expect(screen.getByRole('button', { name: /Annuler et facturer 3.132,00 USD/ })).toBeTruthy()
+  expect(screen.queryByLabelText('Lever la pénalité')).toBeNull()
+  cleanup()
+  const confirmed = { ...signed, status: 'confirme', option_until: null, confirmed_at: '2027-03-01T10:00', confirmed_by: 'Max T', unpaid_reason: 'Ambassade', guaranteed: 80, version: 3 }
+  const replies = pointOfSale('/banquets/dossiers/b1', [...rights, 'event.override'], {
+    'GET /api/v1/events/bookings/b1 @e1': [200, signed], 'POST /api/v1/events/bookings/b1/confirm @e1': [200, confirmed],
+    'POST /api/v1/events/bookings/b1/cancel @e1': [200, confirmed],
+  })
+  fireEvent.change(await screen.findByLabelText('Pourquoi confirmer sans l’acompte'), { target: { value: 'Ambassade' } })
+  replies['GET /api/v1/events/bookings/b1 @e1'] = [200, confirmed]
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmer sans l’acompte' }))
+  expect(await screen.findByText('Confirmé sans l’acompte demandé : Ambassade')).toBeTruthy()
+  expect(JSON.parse(String(sentTo('/confirm').at(-1)![1]?.body))).toEqual({ version: 2, reason: 'Ambassade' })
+  // Confirmé : ni option ni « perdu », mais un nombre garanti.
+  expect(screen.queryByRole('button', { name: 'Marquer comme perdu' })).toBeNull()
+  expect(screen.getByRole('heading', { name: 'Nombre garanti' })).toBeTruthy()
+  fireEvent.click(screen.getByLabelText('Lever la pénalité'))
+  fill('Pourquoi l’événement s’annule', 'Report')
+  fireEvent.click(screen.getByRole('button', { name: 'Annuler l’événement' }))
+  await vi.waitFor(() => expect(JSON.parse(String(sentTo('/cancel').at(-1)![1]?.body))).toEqual({ version: 3, reason: 'Report', waive: true }))
+})
+
+test('un acompte s’encaisse depuis le dossier, et une échéance se relance', async () => {
+  pointOfSale('/banquets/dossiers/b1', ['event.view', 'event.edit', 'payment.create', 'payment.view'], {
+    'GET /api/v1/events/bookings/b1 @e1': [200, signed],
+    'GET /api/v1/socle/payment-methods @e1': [200, [{ id: 'm1', code: 'MM', name: 'Mobile money', kind: 'mobile_money', currency: 'USD', comment_required: false }]],
+    'POST /api/v1/socle/payments @e1': [201, { id: 'p1' }],
+    'POST /api/v1/events/instalments/i1/remind @e1': [204, null],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Enregistrer un acompte' }))
+  await screen.findByRole('option', { name: 'Mobile money (USD)' })
+  fireEvent.click(await screen.findByRole('button', { name: 'Enregistrer l\'encaissement' }))
+  await vi.waitFor(() => expect(sentTo('/socle/payments')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/socle/payments')[0][1]?.body))).toMatchObject({ customer_id: 'c1', amount: '1252.80', origin_type: 'event_booking', origin_id: 'b1' })
+  // Le solde se règle sur la facture : il ne se relance pas.
+  fireEvent.click(await screen.findByRole('button', { name: 'Relancer : À la signature, 01/03/2027' }))
+  fill('E-mail (vide : celui de la fiche du client)', 'aline@example.org')
+  fireEvent.click(screen.getByRole('button', { name: 'Envoyer la relance' }))
+  await vi.waitFor(() => expect(JSON.parse(String(sentTo('/instalments/i1/remind')[0][1]?.body))).toEqual({ email: 'aline@example.org', message: '' }))
+  expect(screen.queryByRole('button', { name: /Relancer : Solde/ })).toBeNull()
+})
+
+test('le compte compare le prévu et le réel, puis émet la facture relue', async () => {
+  const account = {
+    status: 'confirme', version: 4, title: 'Mariage Kabeya', number: 'EV-H-2027-00001', starts_on: '2027-03-10', can_finish: true, guaranteed: 80, present: null, guests: 80,
+    currency: 'USD', quote_total: '3132.00', lodging: [{ label: 'Chambres', on_date: null, count: '4' }], taxes: [{ name: 'TVA', amount: '432.00' }], total_ht: '2700.00', total: '3132.00',
+    lines: [{ supplement_id: null, label: 'Menu', on_date: null, per_person: true, unit_price: '25.00', discount_percent: '0', planned: '80', planned_ht: '2000.00', count: '80', total_ht: '2000.00' }],
+    deposits: [], paid: '1252.80', left: '1879.20',
+  }
+  const done = { ...account, status: 'termine', version: 5, present: 86, guests: 86, total: '3306.00', left: '2053.20', lines: [{ ...account.lines[0], count: '86', total_ht: '2150.00' }] }
+  const replies = pointOfSale('/banquets/dossiers/b1/compte', ['event.view', 'event.bill', 'invoice.view'], {
+    'GET /api/v1/events/bookings/b1/account @e1': [200, account], 'GET /api/v1/events/offers @e1': [200, feastOffers],
+    'POST /api/v1/events/bookings/b1/finish @e1': [200, done], 'POST /api/v1/events/bookings/b1/charges @e1': [201, account],
+    'POST /api/v1/events/bookings/b1/invoice @e1': [201, { ...done, status: 'clos' }],
+    'GET /api/v1/events/bookings/b1 @e1': [200, { ...signed, status: 'clos', invoice: { id: 'f1', number: 'F-1', status: 'partiellement_payee', currency: 'USD', total: '3306.00', left: '2053.20' } }],
+  })
+  expect(await screen.findByText('Pour information, facturé par l’hôtel : 4 × Chambres.')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /Émettre/ })).toBeNull()
+  await screen.findByLabelText('Famille de vente (taxes)')
+  fill('Désignation', 'Heure de salle')
+  fill('Quantité', '1,5')
+  fill('Prix unitaire (USD)', '50')
+  fill('Famille de vente (taxes)', 'services')
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter au compte' }))
+  await vi.waitFor(() => expect(JSON.parse(String(sentTo('/charges')[0][1]?.body))).toMatchObject({ label: 'Heure de salle', quantity: '1.5', unit_price: '50', sales_family: 'services' }))
+  replies['GET /api/v1/events/bookings/b1/account @e1'] = [200, done]
+  fill('Personnes venues', '86')
+  fireEvent.click(screen.getByRole('button', { name: 'Terminer l’événement' }))
+  fireEvent.click(await screen.findByRole('button', { name: /Émettre la facture de 3.306,00 USD/ }))
+  expect(await screen.findByText(/reste 2.053,20 USD/)).toBeTruthy()
+  expect(JSON.parse(String(sentTo('/invoice')[0][1]?.body))).toEqual({ version: 5, total: '3306.00' })
+  expect(screen.getByRole('link', { name: 'F-1' }).getAttribute('href')).toBe('/factures/f1')
+})
+
+test('les échéances montrent les acomptes en retard et les options', async () => {
+  const late = { ...due, state: 'depassee', booking_id: 'b1', number: 'EV-1', title: 'Mariage Kabeya', customer: 'Aline Kabeya' }
+  pointOfSale('/banquets/echeances', ['event.view'], { 'GET /api/v1/events/due @e1': [200, { instalments: [late], options: [{ ...signed, title: 'Gala' }] }] })
+  expect(await screen.findByText('En retard')).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Gala' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /Relancer/ })).toBeNull()
 })

@@ -23,6 +23,7 @@ Status, Channel = Quote.Status, QuoteSending.Channel
 KIND = "event_discount"
 DISCOUNT, MARGIN = "event_quote.discount", "event_quote.view_margin"
 DAYS = "events.quote_days"
+DECREASE = "events.decrease_percent"
 OPEN = (Status.DRAFT, Status.PENDING)
 MAX_LINES = 200
 LINE = (
@@ -47,8 +48,8 @@ def today(establishment_id) -> datetime.date:
 
 def _open_booking(booking_id) -> Booking:
     booking = common.locked(Booking, booking_id)
-    if booking.status not in slots.OPEN:
-        raise Refused("Ce dossier est perdu : reprenez-le d'abord.", code="DOSSIER_FERME")
+    if booking.status not in slots.EDITABLE:
+        raise common.closed(booking)
     return booking
 
 
@@ -389,18 +390,33 @@ def room_prices(booking) -> list[dict]:
 # Remise au-dessus du plafond : approbation commune du CORE.
 
 
+def decrease(quote, booking) -> Decimal:
+    """Ce qu'une version retire à un événement confirmé, si le seuil est dépassé (RG-DVS-07)."""
+    if booking.status != Booking.Status.CONFIRMED:
+        return Decimal(0)
+    sold = booking.quotes.filter(status=Status.ACCEPTED).first()
+    if sold is None or sold.currency != quote.currency:
+        return Decimal(0)
+    lost = sold.total - quote.total
+    allowed = sold.total * parameters.get(DECREASE, booking.establishment_id) / 100
+    return lost if lost > allowed else Decimal(0)
+
+
 def _in_main(quote, booking) -> tuple[Decimal, str]:
+    """Le plus grand des deux montants à accorder : la remise, ou la baisse après confirmation."""
+    amount = max(quote.total_discount, decrease(quote, booking))
     main = approvals.currency_of(booking.establishment_id)
     if main == quote.currency:
-        return quote.total_discount, main
-    return money.convert(quote.total_discount, quote.currency, main)["amount"], main
+        return amount, main
+    return money.convert(amount, quote.currency, main)["amount"], main
 
 
 def needs_approval(quote, booking, held) -> bool:
     """Le plafond est un montant de remise, dans la devise principale : le même que celui du
     circuit d'approbation."""
-    if not quote.total_discount:
+    if not quote.total_discount and not decrease(quote, booking):
         return False
+    # Un accord vaut pour ce contenu exact : la moindre modification l'efface.
     if quote.discount_approved is not None and quote.discount_approved >= quote.total_discount:
         return False
     try:
@@ -415,7 +431,7 @@ def ask_approval(quote_id, *, expected_version, held) -> Quote:
         booking, quote = _locked(quote_id, expected_version)
         _draft(quote)
         if not needs_approval(quote, booking, held):
-            raise Refused("Cette remise ne demande aucun accord.", code="ACCORD_INUTILE")
+            raise Refused("Ce devis ne demande aucun accord.", code="ACCORD_INUTILE")
         amount, currency = _in_main(quote, booking)
         approvals.submit(
             KIND,
@@ -535,7 +551,9 @@ def send(quote_id, *, expected_version, held, channel, email="", message="", use
             _price(quote, lines, booking)
             if needs_approval(quote, booking, held):
                 raise Refused(
-                    "Cette remise dépasse votre plafond : demandez l'accord d'un responsable.",
+                    "Ce devis baisse un événement confirmé : demandez l'accord d'un responsable."
+                    if decrease(quote, booking)
+                    else "Cette remise dépasse votre plafond : demandez l'accord d'un responsable.",
                     code="REMISE_A_APPROUVER",
                 )
             if quote.valid_until is None:
@@ -614,7 +632,7 @@ def _proof(kind, content):
 def accept(quote_id, *, expected_version, kind, name, content, device="", user_id=None) -> Quote:
     """Accord du client. L'espace se contrôle à nouveau (RG-DVS-03), les autres versions
     n'ont plus cours (RG-DVS-02), et le contrat s'établit sur cette version."""
-    from . import quote_documents
+    from . import deposits, quote_documents
 
     # Avant tout verrou : libère les options échues, la nôtre comprise.
     options.release_due()
@@ -646,12 +664,26 @@ def accept(quote_id, *, expected_version, kind, name, content, device="", user_i
         quote.document_sha256 = quote.document.sha256
         quote.contract = quote_documents.contract(quote)
         _touch(quote)
+        day = today(booking.establishment_id)
+        deposits.plan(booking, quote, day)
+        if booking.status == Booking.Status.CONFIRMED:  # Avenant : le minimum suit le contrat.
+            _guarantee(booking, quote, day)
         audit.record(
             "event_quote.accept",
             quote,
             after={**_trace(quote), "kind": kind, "document": quote.document_sha256},
         )
     return quote
+
+
+def _guarantee(booking, quote, day) -> None:
+    from . import outcome
+
+    if day > outcome.guaranteed_until(booking) and quote.guests < booking.guaranteed:
+        return
+    booking.guaranteed = quote.guests
+    booking.version += 1
+    booking.save(update_fields=["guaranteed", "version", "updated_at"])
 
 
 def _hold(booking) -> None:
@@ -677,15 +709,23 @@ def refuse(quote_id, *, expected_version, reason) -> Quote:
     return quote
 
 
-def booking_lost(booking, reason) -> None:
-    """Le client renonce : plus aucune version n'attend de réponse."""
+def booking_lost(booking, reason, *, keep_contract=False) -> None:
+    """Le client renonce : plus aucune version n'attend de réponse.
+
+    `keep_contract` : la version signée reste acceptée, elle fonde la pénalité.
+    """
     for quote in booking.quotes.filter(status__in=(Status.PENDING, Status.SENT, Status.ACCEPTED)):
         if quote.status == Status.PENDING:
-            approvals.cancel(KIND, quote.pk)
-            quote.status = Status.DRAFT
-            _touch(quote)
-        else:
+            unsubmit(quote)
+        elif quote.status == Status.SENT or not keep_contract:
             _end(quote, Status.REFUSED, reason)
+
+
+def unsubmit(quote) -> None:
+    """Le dossier n'attend plus l'accord demandé."""
+    approvals.cancel(KIND, quote.pk)
+    quote.status = Status.DRAFT
+    _touch(quote)
 
 
 def expire() -> int:

@@ -1,4 +1,4 @@
-"""Tâches planifiées des événements : options échues, validité et envoi des devis."""
+"""Tâches planifiées des événements : options, devis, acomptes en retard et envois."""
 
 from celery import shared_task
 
@@ -40,3 +40,19 @@ def deliver_quotes() -> int:
     from .services import quote_documents
 
     return quote_documents.deliver()
+
+
+@shared_task
+def follow_deposits() -> int:
+    """Chaque minute : un acompte en retard se signale, les relances en échec repartent."""
+    from .services import deposits
+
+    return _each_organisation(lambda: deposits.warn() + deposits.deliver())
+
+
+@shared_task(base=TenantTask)
+def deliver_reminders() -> int:
+    """Envoie aussitôt les relances demandées dans l'organisation."""
+    from .services import deposits
+
+    return deposits.deliver()

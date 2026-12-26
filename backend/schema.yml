@@ -10314,13 +10314,21 @@ paths:
           enum:
           - demande
           - option
+          - confirme
+          - termine
+          - clos
           - perdu
+          - annule
           - ''
           type: string
         description: |-
           * `demande` - Request
           * `option` - Option
+          * `confirme` - Confirmed
+          * `termine` - Finished
+          * `clos` - Closed
           * `perdu` - Lost
+          * `annule` - Cancelled
       tags:
       - events
       security:
@@ -10464,6 +10472,367 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EventBooking'
+          description: ''
+  /api/v1/events/bookings/{id}/account:
+    get:
+      operationId: events_bookings_account_retrieve
+      description: Compte de l'événement ; vide tant qu'aucun devis n'est accepté.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventAccount'
+          description: ''
+        '204':
+          description: No response body
+  /api/v1/events/bookings/{id}/cancel:
+    post:
+      operationId: events_bookings_cancel_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventCancelInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventCancelInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventCancelInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventBooking'
+          description: ''
+  /api/v1/events/bookings/{id}/charges:
+    post:
+      operationId: events_bookings_charges_create
+      description: Suppléments du compte.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventChargeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventChargeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventChargeInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventAccount'
+          description: ''
+  /api/v1/events/bookings/{id}/charges/{supplement_id}:
+    delete:
+      operationId: events_bookings_charges_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: supplement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/events/bookings/{id}/confirm:
+    post:
+      operationId: events_bookings_confirm_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventConfirmInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventConfirmInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventConfirmInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventBooking'
+          description: ''
+  /api/v1/events/bookings/{id}/finish:
+    post:
+      operationId: events_bookings_finish_create
+      description: 'L''événement est terminé : personnes venues. Rappelée, elle les
+        corrige.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventPresentInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventPresentInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventPresentInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventAccount'
+          description: ''
+  /api/v1/events/bookings/{id}/guaranteed:
+    post:
+      operationId: events_bookings_guaranteed_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventGuaranteeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventGuaranteeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventGuaranteeInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventBooking'
+          description: ''
+  /api/v1/events/bookings/{id}/invoice:
+    post:
+      operationId: events_bookings_invoice_create
+      description: 'Facture finale : acomptes affectés, dossier clos.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventInvoiceInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventInvoiceInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventInvoiceInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventAccount'
           description: ''
   /api/v1/events/bookings/{id}/lose:
     post:
@@ -10972,6 +11341,78 @@ paths:
               schema:
                 $ref: '#/components/schemas/EventCalendar'
           description: ''
+  /api/v1/events/due:
+    get:
+      operationId: events_due_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDue'
+          description: ''
+  /api/v1/events/instalments/{id}/remind:
+    post:
+      operationId: events_instalments_remind_create
+      description: Relance du client par e-mail sur une échéance.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepositRemindInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DepositRemindInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DepositRemindInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/events/offers:
     get:
       operationId: events_offers_retrieve
@@ -40060,6 +40501,67 @@ components:
       required:
       - label
       - number
+    AccountLine:
+      type: object
+      properties:
+        supplement_id:
+          type: string
+          format: uuid
+          nullable: true
+        label:
+          type: string
+        on_date:
+          type: string
+          format: date
+          nullable: true
+        per_person:
+          type: boolean
+        unit_price:
+          type: string
+          readOnly: true
+        discount_percent:
+          type: string
+          readOnly: true
+        planned:
+          type: string
+          readOnly: true
+          description: Quantité du devis
+        planned_ht:
+          type: string
+          readOnly: true
+        count:
+          type: string
+          readOnly: true
+          description: Quantité facturée
+        total_ht:
+          type: string
+          readOnly: true
+      required:
+      - count
+      - discount_percent
+      - label
+      - on_date
+      - per_person
+      - planned
+      - planned_ht
+      - total_ht
+      - unit_price
+    AccountLodging:
+      type: object
+      properties:
+        label:
+          type: string
+        on_date:
+          type: string
+          format: date
+          nullable: true
+        count:
+          type: string
+          readOnly: true
+      required:
+      - count
+      - label
+      - on_date
     AccountNatureEnum:
       enum:
       - bilan
@@ -47784,6 +48286,18 @@ components:
         * `aucun` - None
         * `montant` - Amount
         * `pourcentage` - Percent
+    DepositRemindInput:
+      type: object
+      properties:
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        message:
+          type: string
+          maxLength: 2000
     DepositStep:
       type: object
       properties:
@@ -48406,6 +48920,54 @@ components:
       - issue_date
       - number
       - total
+    DueInstalment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/EventInstalmentKindEnum'
+        percent:
+          type: string
+          nullable: true
+          readOnly: true
+        due_on:
+          type: string
+          format: date
+          nullable: true
+        currency:
+          type: string
+        amount:
+          type: string
+          readOnly: true
+        left:
+          type: string
+          readOnly: true
+        state:
+          $ref: '#/components/schemas/EventInstalmentStateEnum'
+        booking_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        title:
+          type: string
+        customer:
+          type: string
+      required:
+      - amount
+      - booking_id
+      - currency
+      - customer
+      - due_on
+      - id
+      - kind
+      - left
+      - number
+      - percent
+      - state
+      - title
     DuplicateCheckInput:
       type: object
       properties:
@@ -49991,6 +50553,89 @@ components:
         * `actif` - Active
         * `suspendu` - Suspended
         * `ferme` - Closed
+    EventAccount:
+      type: object
+      description: Prévu, réel, acomptes et reste (E207).
+      properties:
+        status:
+          $ref: '#/components/schemas/EventBookingStatusEnum'
+        version:
+          type: integer
+        title:
+          type: string
+        number:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        can_finish:
+          type: boolean
+          description: L'événement a commencé
+        guaranteed:
+          type: integer
+          nullable: true
+        present:
+          type: integer
+          nullable: true
+        guests:
+          type: integer
+          description: Nombre facturé
+        currency:
+          type: string
+        quote_total:
+          type: string
+          readOnly: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountLine'
+        lodging:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountLodging'
+          description: Facturé par l'hôtel
+        taxes:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteTax'
+          readOnly: true
+        total_ht:
+          type: string
+          readOnly: true
+        total:
+          type: string
+          readOnly: true
+        deposits:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventDeposit'
+        paid:
+          type: string
+          readOnly: true
+        left:
+          type: string
+          readOnly: true
+          description: 'Négatif : à rendre au client'
+      required:
+      - can_finish
+      - currency
+      - deposits
+      - guaranteed
+      - guests
+      - left
+      - lines
+      - lodging
+      - number
+      - paid
+      - present
+      - quote_total
+      - starts_on
+      - status
+      - taxes
+      - title
+      - total
+      - total_ht
+      - version
     EventAgreementEnum:
       enum:
       - signature
@@ -50080,6 +50725,46 @@ components:
           type: string
         lost_reason:
           type: string
+        contract:
+          allOf:
+          - $ref: '#/components/schemas/EventContract'
+          nullable: true
+          readOnly: true
+          description: Vide sans devis accepté
+        confirmed_at:
+          type: string
+          example: 2027-03-10T18:00
+          nullable: true
+        confirmed_by:
+          type: string
+          readOnly: true
+        unpaid_reason:
+          type: string
+        guaranteed:
+          type: integer
+          nullable: true
+        guaranteed_until:
+          type: string
+          format: date
+          readOnly: true
+          description: Après cette date, le nombre garanti ne baisse plus
+        present:
+          type: integer
+          nullable: true
+        cancelled_at:
+          type: string
+          example: 2027-03-10T18:00
+          nullable: true
+        cancel_reason:
+          type: string
+        penalty_invoice:
+          allOf:
+          - $ref: '#/components/schemas/EventInvoice'
+          nullable: true
+        invoice:
+          allOf:
+          - $ref: '#/components/schemas/EventInvoice'
+          nullable: true
         created_at:
           type: string
           example: 2027-03-10T18:00
@@ -50103,8 +50788,13 @@ components:
         version:
           type: integer
       required:
+      - cancel_reason
+      - cancelled_at
+      - confirmed_at
+      - confirmed_by
       - contact_name
       - contact_phone
+      - contract
       - created_at
       - created_by
       - customer
@@ -50112,13 +50802,18 @@ components:
       - default_until
       - ends_on
       - expected
+      - guaranteed
+      - guaranteed_until
       - id
+      - invoice
       - lost_reason
       - notes
       - number
       - option_until
       - owner
       - owner_id
+      - penalty_invoice
+      - present
       - quotes
       - second_rank
       - slots
@@ -50128,6 +50823,7 @@ components:
       - status
       - title
       - type
+      - unpaid_reason
       - version
     EventBookingEdit:
       type: object
@@ -50302,12 +50998,20 @@ components:
       enum:
       - demande
       - option
+      - confirme
+      - termine
+      - clos
       - perdu
+      - annule
       type: string
       description: |-
         * `demande` - Request
         * `option` - Option
+        * `confirme` - Confirmed
+        * `termine` - Finished
+        * `clos` - Closed
         * `perdu` - Lost
+        * `annule` - Cancelled
     EventCalendar:
       type: object
       properties:
@@ -50326,6 +51030,161 @@ components:
       - now
       - slots
       - spaces
+    EventCancelInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        reason:
+          type: string
+          maxLength: 300
+        waive:
+          type: boolean
+          default: false
+          description: Lever la pénalité
+      required:
+      - reason
+      - version
+    EventChargeInput:
+      type: object
+      properties:
+        label:
+          type: string
+          maxLength: 200
+        on_date:
+          type: string
+          format: date
+          nullable: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+        sales_family:
+          type: string
+          maxLength: 40
+      required:
+      - label
+      - quantity
+      - sales_family
+      - unit_price
+    EventConfirmInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        reason:
+          type: string
+          description: Pour confirmer sans l'acompte demandé
+          maxLength: 300
+      required:
+      - version
+    EventContract:
+      type: object
+      properties:
+        quote_id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        currency:
+          type: string
+        total:
+          type: string
+          readOnly: true
+        received:
+          type: string
+          readOnly: true
+        missing:
+          type: string
+          readOnly: true
+          description: Demandé à ce jour et pas encore reçu
+        instalments:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventInstalment'
+        deposits:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventDeposit'
+        reminders:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventReminder'
+        penalty:
+          allOf:
+          - $ref: '#/components/schemas/EventPenalty'
+          nullable: true
+      required:
+      - currency
+      - deposits
+      - instalments
+      - missing
+      - number
+      - penalty
+      - quote_id
+      - received
+      - reminders
+      - total
+    EventDeposit:
+      type: object
+      description: Encaissement du Socle rattaché au dossier.
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        method:
+          type: string
+        received_at:
+          type: string
+          example: 2027-03-10T18:00
+        currency:
+          type: string
+        amount:
+          type: string
+          readOnly: true
+        value:
+          type: string
+          description: Reçu, dans la devise du contrat
+          readOnly: true
+        available:
+          type: string
+          readOnly: true
+          description: Ni affecté, ni rendu
+        awaits_validation:
+          type: boolean
+          readOnly: true
+          description: Chèque ou virement à vérifier
+      required:
+      - amount
+      - available
+      - awaits_validation
+      - currency
+      - id
+      - method
+      - number
+      - received_at
+      - value
+    EventDue:
+      type: object
+      description: Options et acomptes, à venir ou dépassés (E208).
+      properties:
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventBookingRow'
+        instalments:
+          type: array
+          items:
+            $ref: '#/components/schemas/DueInstalment'
+      required:
+      - instalments
+      - options
     EventFileInput:
       type: object
       properties:
@@ -50334,6 +51193,116 @@ components:
           format: uri
       required:
       - file
+    EventGuaranteeInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        guests:
+          type: integer
+          maximum: 100000
+          minimum: 1
+      required:
+      - guests
+      - version
+    EventInstalment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/EventInstalmentKindEnum'
+        percent:
+          type: string
+          nullable: true
+          readOnly: true
+        due_on:
+          type: string
+          format: date
+          nullable: true
+        currency:
+          type: string
+        amount:
+          type: string
+          readOnly: true
+        left:
+          type: string
+          readOnly: true
+        state:
+          $ref: '#/components/schemas/EventInstalmentStateEnum'
+      required:
+      - amount
+      - currency
+      - due_on
+      - id
+      - kind
+      - left
+      - percent
+      - state
+    EventInstalmentKindEnum:
+      enum:
+      - signature
+      - avant
+      - apres
+      type: string
+      description: |-
+        * `signature` - Signature
+        * `avant` - Before
+        * `apres` - Balance
+    EventInstalmentStateEnum:
+      enum:
+      - recue
+      - partielle
+      - a_venir
+      - depassee
+      - solde
+      type: string
+      description: |-
+        * `recue` - Reçue
+        * `partielle` - Reçue en partie
+        * `a_venir` - À venir
+        * `depassee` - Dépassée
+        * `solde` - Solde, sur la facture
+    EventInvoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/InvoiceStatusEnum'
+        currency:
+          type: string
+        total:
+          type: string
+          readOnly: true
+        left:
+          type: string
+          readOnly: true
+          description: Reste à payer
+      required:
+      - currency
+      - id
+      - left
+      - number
+      - status
+      - total
+    EventInvoiceInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          description: Total relu sur le compte
+      required:
+      - total
+      - version
     EventLineFamilyEnum:
       enum:
       - salle
@@ -50490,6 +51459,27 @@ components:
       required:
       - lines
       - name
+    EventPenalty:
+      type: object
+      description: Ce que coûterait une annulation aujourd'hui, selon le contrat signé.
+      properties:
+        days:
+          type: integer
+          description: Jours avant l'événement
+        kind:
+          type: string
+        percent:
+          type: string
+          nullable: true
+          readOnly: true
+        amount:
+          type: string
+          readOnly: true
+      required:
+      - amount
+      - days
+      - kind
+      - percent
     EventPerson:
       type: object
       properties:
@@ -50501,6 +51491,18 @@ components:
       required:
       - id
       - name
+    EventPresentInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        present:
+          type: integer
+          maximum: 100000
+          minimum: 0
+      required:
+      - present
+      - version
     EventQuote:
       type: object
       properties:
@@ -50588,6 +51590,11 @@ components:
           type: boolean
           readOnly: true
           description: La remise dépasse le plafond de la personne connectée
+        decrease:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Baisse d'un événement confirmé, au-delà du seuil réglé
         discount_approved:
           type: boolean
           readOnly: true
@@ -50642,6 +51649,7 @@ components:
       - currency
       - customer
       - customer_email
+      - decrease
       - discount_approved
       - document_sha256
       - guests
@@ -50734,6 +51742,35 @@ components:
         * `demi_journee` - Half Day
         * `journee` - Day
         * `soiree` - Evening
+    EventReminder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        due_on:
+          type: string
+          format: date
+        amount:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+        email:
+          type: string
+        status:
+          $ref: '#/components/schemas/StatementSendingStatusEnum'
+        created_at:
+          type: string
+          example: 2027-03-10T18:00
+      required:
+      - amount
+      - created_at
+      - currency
+      - due_on
+      - email
+      - id
+      - status
     EventResource:
       type: object
       properties:
@@ -51043,6 +52080,9 @@ components:
       - demande
       - option
       - second_rang
+      - confirme
+      - termine
+      - clos
       - interne
       - travaux
       type: string
@@ -51050,6 +52090,9 @@ components:
         * `demande` - Demande
         * `option` - Option
         * `second_rang` - Option de second rang
+        * `confirme` - Confirmé
+        * `termine` - Terminé
+        * `clos` - Clos
         * `interne` - Usage interne
         * `travaux` - Travaux
     EventSpace:

@@ -487,11 +487,12 @@ def test_a_missing_rule_waits_then_replays(bare, alpha):
     assert waiting.status == "comptabilisee" and report["booked"] >= 1
 
 
-def test_a_penalty_is_left_to_the_accountant(books, alpha):
+@pytest.mark.parametrize("origin", ["reservation_penalty", "event_penalty"])
+def test_a_penalty_is_left_to_the_accountant(books, alpha, origin):
     draft = invoices.create_draft(
         establishment_id=alpha.establishment.pk,
         customer_id=alpha.customer.pk,
-        origin_type="reservation_penalty",
+        origin_type=origin,
         origin_id="x",
         lines=[{"label": "Pénalité", "quantity": 1, "unit_price": 40, "family": "hebergement"}],
     )

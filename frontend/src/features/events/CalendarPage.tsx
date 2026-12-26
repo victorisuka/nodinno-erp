@@ -18,6 +18,9 @@ const COLORS: Record<SlotState, string> = {
   demande: 'border-dashed border-neutral-500 bg-white',
   option: 'border-amber-500 bg-amber-200',
   second_rang: 'border-dashed border-amber-600 bg-amber-50',
+  confirme: 'border-emerald-700 bg-emerald-200',
+  termine: 'border-emerald-700 bg-emerald-50',
+  clos: 'border-neutral-400 bg-neutral-100',
   interne: 'border-sky-600 bg-sky-200',
   travaux: 'border-neutral-500 bg-neutral-300',
 }

@@ -7,11 +7,13 @@ from apps.core.errors_identity import Refused
 from apps.core.services import audit, notifications, sequences
 from apps.socle.services import customers
 
-from ..models import Booking
-from . import common, options, quotes, slots
+from ..models import Booking, DepositReminder
+from . import account, common, deposits, options, quotes, slots
 
 Status = Booking.Status
 EDIT = "event.edit"
+# Vendu et pas encore facturé.
+SOLD = (Status.CONFIRMED, Status.FINISHED)
 
 
 def of_place(establishment_id):
@@ -19,8 +21,18 @@ def of_place(establishment_id):
 
 
 def pending(establishment_id) -> list[str]:
-    found = of_place(establishment_id).filter(status=Status.OPTION).order_by("number")
-    return [f"option en cours : {row.number} ({row.title})" for row in found]
+    """Option, événement vendu, ou acompte qui attend sa facture (11.3)."""
+    label = {
+        Status.OPTION: "option en cours",
+        Status.CONFIRMED: "événement confirmé",
+        Status.FINISHED: "événement à facturer",
+    }
+    found = of_place(establishment_id).filter(status__in=(*slots.OPEN, *SOLD)).order_by("number")
+    return [
+        f"{label.get(row.status, 'acompte reçu')} : {row.number} ({row.title})"
+        for row in found
+        if row.status in label or deposits.held(row)
+    ]
 
 
 def owners(establishment_id) -> list:
@@ -117,8 +129,12 @@ def create(establishment_id, *, created_by=None, slot=None, second_rank=False, *
 def update(booking_id, *, expected_version, **values) -> Booking:
     with transaction.atomic():
         row = common.locked(Booking, booking_id, expected_version)
-        if row.status == Status.LOST:
-            raise Refused("Ce dossier est perdu : reprenez-le d'abord.", code="DOSSIER_FERME")
+        if row.status not in slots.EDITABLE:
+            raise common.closed(row)
+        if row.status == Status.CONFIRMED and values["customer_id"] != row.customer_id:
+            raise Refused(
+                "Le contrat est au nom de ce client : il ne change plus.", code="CLIENT_FIGE"
+            )
         changes = _clean(row.establishment_id, values, row)
         days = list(row.slots.values_list("business_date", flat=True))
         if days and (changes["starts_on"] > min(days) or changes["ends_on"] < max(days)):
@@ -141,7 +157,18 @@ def lose(booking_id, *, expected_version, reason) -> Booking:
     with transaction.atomic():
         row = common.locked(Booking, booking_id, expected_version)
         if row.status not in slots.OPEN:
-            raise Refused("Ce dossier est déjà perdu.", code="DOSSIER_FERME")
+            raise Refused(
+                "Un événement confirmé ne se perd pas : annulez-le."
+                if row.status == Status.CONFIRMED
+                else "Ce dossier est déjà fermé.",
+                code="DOSSIER_FERME",
+            )
+        if deposits.contract(row) and deposits.held(row):
+            raise Refused(
+                "Le contrat est signé et un acompte est reçu : annulez le dossier, son barème"
+                " s'applique.",
+                code="CONTRAT_SIGNE",
+            )
         reason = common.needed(reason, "Dites pourquoi le client renonce.", "MOTIF_OBLIGATOIRE")
         quotes.booking_lost(row, reason)
         options.drop(row, action="event.lose", status=Status.LOST, lost_reason=reason)
@@ -149,9 +176,15 @@ def lose(booking_id, *, expected_version, reason) -> Booking:
 
 
 def reopen(booking_id, *, expected_version) -> Booking:
-    """Le client revient : le dossier redevient une demande, sans rien bloquer."""
+    """Le client revient : le dossier redevient une demande, sans rien bloquer.
+
+    Un dossier clos se rouvre seulement si un avoir a annulé sa facture.
+    """
     with transaction.atomic():
         row = common.locked(Booking, booking_id, expected_version)
+        if row.status == Status.CLOSED:
+            account.reopen(row)
+            return row
         if row.status != Status.LOST:
             raise Refused("Ce dossier n'est pas perdu.", code="REPRISE_IMPOSSIBLE")
         common.apply(row, {"status": Status.REQUEST, "lost_reason": ""}, action="event.reopen")
@@ -166,7 +199,7 @@ def customer_merged(keep, drop) -> None:
 
 
 def anonymisation_blockers(customer) -> list[str]:
-    if Booking.objects.filter(customer=customer, status__in=slots.OPEN).exists():
+    if Booking.objects.filter(customer=customer, status__in=(*slots.OPEN, *SOLD)).exists():
         return ["événement en cours"]
     return []
 
@@ -174,6 +207,7 @@ def anonymisation_blockers(customer) -> list[str]:
 def customer_anonymised(customer) -> None:
     """Efface les copies de l'identité et les textes libres."""
     Booking.objects.filter(customer=customer).update(
-        title="Événement", contact_name="", contact_phone="", notes=""
+        title="Événement", contact_name="", contact_phone="", notes="", unpaid_reason=""
     )
+    DepositReminder.objects.filter(booking__customer=customer).update(email="", message="")
     quotes.forget(customer)

@@ -18,10 +18,23 @@ from apps.core.models import Establishment, User
 from apps.core.pagination import DefaultPagination
 from apps.core.services import approvals, files, parameters, sequences, uploads
 from apps.core.tenant import ESTABLISHMENT_HEADER, HEADER, TenantAPIView
-from apps.socle.services import money
+from apps.socle.models import Invoice
+from apps.socle.services import money, payments
 
-from .models import Booking, Layout, ListStatus, Quote, Resource, Slot, Space, SpacePhoto, SpaceRate
-from .services import bookings, common, options, slots, spaces
+from .models import (
+    Booking,
+    DepositReminder,
+    Instalment,
+    Layout,
+    ListStatus,
+    Quote,
+    Resource,
+    Slot,
+    Space,
+    SpacePhoto,
+    SpaceRate,
+)
+from .services import bookings, common, deposits, options, outcome, quotes, slots, spaces
 
 headers = extend_schema(
     parameters=[
@@ -383,6 +396,9 @@ STATES = [
     ("demande", "Demande"),
     ("option", "Option"),
     ("second_rang", "Option de second rang"),
+    ("confirme", "Confirmé"),
+    ("termine", "Terminé"),
+    ("clos", "Clos"),
     ("interne", "Usage interne"),
     ("travaux", "Travaux"),
 ]
@@ -400,9 +416,12 @@ AVAILABILITY = [
 def state_of(slot) -> str:
     if slot.kind != Slot.Kind.EVENT:
         return slot.kind
-    if slot.booking.status == Booking.Status.OPTION and not slot.is_blocking:
+    status = Booking.Status
+    if slot.booking.status == status.OPTION and not slot.is_blocking:
         return "second_rang"
-    return slot.booking.status if slot.booking.status != Booking.Status.LOST else "demande"
+    if slot.booking.status in (status.LOST, status.CANCELLED):
+        return "demande"
+    return slot.booking.status
 
 
 class CalendarSlotSerializer(serializers.Serializer):
@@ -644,6 +663,135 @@ class EventQuoteRowSerializer(serializers.Serializer):
         return str(money.quantize(row.total, row.currency))
 
 
+def money_in(value, currency) -> str:
+    return str(money.quantize(value, currency))
+
+
+class EventInvoiceSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.CharField()
+    status = serializers.ChoiceField(choices=Invoice.Status.choices)
+    currency = serializers.CharField()
+    total = serializers.SerializerMethodField()
+    left = serializers.SerializerMethodField(help_text="Reste à payer")
+
+    def get_total(self, row) -> str:
+        return money_in(row.total, row.currency)
+
+    def get_left(self, row) -> str:
+        return money_in(payments.balance_due(row), row.currency)
+
+
+class EventDepositSerializer(serializers.Serializer):
+    """Encaissement du Socle rattaché au dossier."""
+
+    id = serializers.UUIDField()
+    number = serializers.CharField()
+    method = serializers.CharField(source="method.name")
+    received_at = LocalMoment()
+    currency = serializers.CharField()
+    amount = serializers.SerializerMethodField()
+    value = serializers.SerializerMethodField(help_text="Reçu, dans la devise du contrat")
+    available = serializers.SerializerMethodField(help_text="Ni affecté, ni rendu")
+    awaits_validation = serializers.SerializerMethodField(help_text="Chèque ou virement à vérifier")
+
+    def get_amount(self, row) -> str:
+        return money_in(row.amount, row.currency)
+
+    def get_value(self, row) -> str:
+        currency = self.context["currency"]
+        return money_in(deposits.value(row, currency), currency)
+
+    def get_available(self, row) -> str:
+        return money_in(payments.available(row), row.currency)
+
+    def get_awaits_validation(self, row) -> bool:
+        return row.status == row.Status.RECORDED
+
+
+INSTALMENTS = [
+    ("recue", "Reçue"),
+    ("partielle", "Reçue en partie"),
+    ("a_venir", "À venir"),
+    ("depassee", "Dépassée"),
+    ("solde", "Solde, sur la facture"),
+]
+
+
+class EventInstalmentSerializer(serializers.Serializer):
+    id = serializers.UUIDField(source="row.pk")
+    kind = serializers.ChoiceField(choices=Instalment.Kind.choices, source="row.kind")
+    percent = serializers.SerializerMethodField()
+    due_on = serializers.DateField(source="row.due_on", allow_null=True)
+    currency = serializers.CharField(source="row.currency")
+    amount = serializers.SerializerMethodField()
+    left = serializers.SerializerMethodField()
+    state = serializers.ChoiceField(choices=INSTALMENTS)
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_percent(self, state):
+        percent = state["row"].percent
+        return None if percent is None else f"{percent.normalize():f}"
+
+    def get_amount(self, state) -> str:
+        return money_in(state["row"].amount, state["row"].currency)
+
+    def get_left(self, state) -> str:
+        return money_in(state["left"], state["row"].currency)
+
+
+class EventPenaltySerializer(serializers.Serializer):
+    """Ce que coûterait une annulation aujourd'hui, selon le contrat signé."""
+
+    days = serializers.IntegerField(help_text="Jours avant l'événement")
+    kind = serializers.CharField(allow_blank=True)
+    percent = serializers.SerializerMethodField()
+    amount = serializers.SerializerMethodField()
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_percent(self, found):
+        percent = found["percent"]
+        return None if percent is None else f"{percent.normalize():f}"
+
+    def get_amount(self, found) -> str:
+        return money_in(found["amount"], found["currency"])
+
+
+class EventReminderSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    due_on = serializers.DateField()
+    amount = serializers.SerializerMethodField()
+    currency = serializers.CharField()
+    email = serializers.CharField(allow_blank=True)
+    status = serializers.ChoiceField(choices=DepositReminder.Status.choices)
+    created_at = LocalMoment()
+
+    def get_amount(self, row) -> str:
+        return money_in(row.amount, row.currency)
+
+
+class EventContractSerializer(serializers.Serializer):
+    quote_id = serializers.UUIDField(source="quote.pk")
+    number = serializers.IntegerField(source="quote.number")
+    currency = serializers.CharField(source="quote.currency")
+    total = serializers.SerializerMethodField()
+    received = serializers.SerializerMethodField()
+    missing = serializers.SerializerMethodField(help_text="Demandé à ce jour et pas encore reçu")
+    instalments = EventInstalmentSerializer(many=True)
+    deposits = EventDepositSerializer(many=True)
+    reminders = EventReminderSerializer(many=True)
+    penalty = EventPenaltySerializer(allow_null=True)
+
+    def get_total(self, data) -> str:
+        return money_in(data["quote"].total, self.context["currency"])
+
+    def get_received(self, data) -> str:
+        return money_in(data["received"], self.context["currency"])
+
+    def get_missing(self, data) -> str:
+        return money_in(data["missing"], self.context["currency"])
+
+
 class EventBookingSerializer(EventBookingRowSerializer):
     customer_id = serializers.UUIDField()
     contact_name = serializers.CharField(allow_blank=True)
@@ -652,6 +800,19 @@ class EventBookingSerializer(EventBookingRowSerializer):
     source = serializers.CharField(allow_blank=True)
     notes = serializers.CharField(allow_blank=True)
     lost_reason = serializers.CharField(allow_blank=True)
+    contract = serializers.SerializerMethodField(help_text="Vide sans devis accepté")
+    confirmed_at = LocalMoment(allow_null=True)
+    confirmed_by = serializers.SerializerMethodField()
+    unpaid_reason = serializers.CharField(allow_blank=True)
+    guaranteed = serializers.IntegerField(allow_null=True)
+    guaranteed_until = serializers.SerializerMethodField(
+        help_text="Après cette date, le nombre garanti ne baisse plus"
+    )
+    present = serializers.IntegerField(allow_null=True)
+    cancelled_at = LocalMoment(allow_null=True)
+    cancel_reason = serializers.CharField(allow_blank=True)
+    penalty_invoice = EventInvoiceSerializer(allow_null=True)
+    invoice = EventInvoiceSerializer(allow_null=True)
     created_at = LocalMoment()
     created_by = serializers.SerializerMethodField()
     slots = EventSlotSerializer(many=True)
@@ -663,6 +824,33 @@ class EventBookingSerializer(EventBookingRowSerializer):
 
     def get_created_by(self, row) -> str:
         return self.context["names"].get(row.created_by_id, "")
+
+    def get_confirmed_by(self, row) -> str:
+        return self.context["names"].get(row.confirmed_by_id, "")
+
+    @extend_schema_field(serializers.DateField())
+    def get_guaranteed_until(self, row):
+        return outcome.guaranteed_until(row).isoformat()
+
+    @extend_schema_field(EventContractSerializer(allow_null=True))
+    def get_contract(self, row):
+        quote = deposits.contract(row)
+        if quote is None:
+            return None
+        day = quotes.today(row.establishment_id)
+        received = deposits.total(row, quote.currency)
+        instalments = deposits.states(row, day, received)
+        data = {
+            "quote": quote,
+            "received": received,
+            "missing": deposits.missing(row, day),
+            "instalments": instalments,
+            "deposits": deposits.of(row),
+            "reminders": row.reminders.order_by("-created_at"),
+            "penalty": outcome.penalty(row, quote, day) if row.status in outcome.SIGNED else None,
+        }
+        context = {**self.context, "currency": quote.currency}
+        return EventContractSerializer(data, context=context).data
 
     @extend_schema_field(EventQuoteRowSerializer(many=True))
     def get_quotes(self, row):
@@ -739,7 +927,11 @@ class EventBookingPageSerializer(serializers.Serializer):
 
 class BookingBase(EventsView):
     def context(self, rows) -> dict:
-        ids = {row.owner_id for row in rows} | {row.created_by_id for row in rows}
+        ids = {
+            person
+            for row in rows
+            for person in (row.owner_id, row.created_by_id, row.confirmed_by_id)
+        }
         people = User.objects.filter(pk__in=ids - {None})
         return {
             "zone": self.zone(),
@@ -749,7 +941,7 @@ class BookingBase(EventsView):
     def shown(self, pk, status=200):
         lines = Slot.objects.select_related("space", "booking").order_by("starts_at", "pk")
         row = (
-            Booking.objects.select_related("customer")
+            Booking.objects.select_related("customer", "invoice", "penalty_invoice")
             .prefetch_related(Prefetch("slots", lines.prefetch_related("resources__resource")))
             .get(pk=pk, establishment_id=self.establishment_id)
         )

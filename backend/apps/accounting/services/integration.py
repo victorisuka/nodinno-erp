@@ -16,7 +16,7 @@ from apps.socle.services import money
 ZERO = Decimal(0)
 # Avant cette version, l'événement ne portait ni taxes par famille ni client (15.8).
 COMPLETE = 2
-PENALTY_ORIGIN, GIFT_SALE = "reservation_penalty", "bon_cadeau"
+PENALTY_ORIGINS, GIFT_SALE = ("reservation_penalty", "event_penalty"), "bon_cadeau"
 SALES, PURCHASES, TREASURY, GENERAL = "ventes", "achats", "tresorerie", "operations_diverses"
 STOCK = "stocks"
 GROUP_SALES, GROUP_PAYMENTS, GROUP_STOCK = "ventes", "encaissements", "stocks"
@@ -166,7 +166,7 @@ def _sales(data, sign, at) -> list[Element]:
     """Vente et taxes par famille ; la facture d'un folio solde ses charges déjà comptées."""
     party = _party(data)
     posted = data["charges_posted"]
-    penalty = data["origin_type"] == PENALTY_ORIGIN
+    penalty = data["origin_type"] in PENALTY_ORIGINS
     names = ("penalty", "penalty_tax") if penalty else ("sale", "sale_tax")
     # Un avoir suit sa facture d'origine.
     piece = _invoice_piece(

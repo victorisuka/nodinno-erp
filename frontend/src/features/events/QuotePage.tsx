@@ -10,6 +10,7 @@ import { Area } from '@/features/maintenance/shared'
 import { amount, openPdf, upload } from '@/features/socle/billing'
 import { showDates } from '@/lib/dates'
 import { shown } from './model'
+import { OPEN } from './model'
 import { CHANGE_TONES, CHANNELS, FAMILIES, QUOTE_TONES, type Channel, type Quote } from './quote'
 import { QuoteEditor } from './QuoteEditor'
 import { SignaturePad } from './SignaturePad'
@@ -27,7 +28,7 @@ export function QuotePage() {
   const [round, setRound] = useState(0)
   if (!establishmentId) return <AdminPage title={t('banquets.quote.title')}><p>{t('context.chooseEstablishment')}</p></AdminPage>
   const quote = found.data
-  const open = quote !== undefined && quote.booking_status !== 'perdu'
+  const open = quote !== undefined && OPEN.includes(quote.booking_status)
   const draft = quote?.status === 'brouillon'
   const editing = open && draft && canHere('event_quote.create')
   return (
@@ -164,6 +165,7 @@ function ApprovalCard({ quote, dirty }: { quote: Quote; dirty: boolean }) {
     <section className="space-y-3">
       <CardTitle>{t('banquets.quote.approval')}</CardTitle>
       <p>{t(waiting ? 'banquets.quote.approvalWaiting' : quote.discount_approved ? 'banquets.quote.approvalGiven' : quote.needs_approval ? 'banquets.quote.approvalNeeded' : 'banquets.quote.approvalNone')}</p>
+      {quote.decrease && <p>{t('banquets.quote.decrease', { value: amount(quote.decrease, quote.currency) })}</p>}
       {quote.approval_note && <p>{t('banquets.quote.approvalNote', { note: quote.approval_note })}</p>}
       <ErrorMessage error={act.error} />
       {waiting

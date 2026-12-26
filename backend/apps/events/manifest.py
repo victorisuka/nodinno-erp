@@ -15,6 +15,7 @@ from apps.core.manifest import (
     Menu,
     SequenceType,
     Setting,
+    Subscription,
     declare,
 )
 from apps.core.manifest import EVENTS as EVENTS_PLACE
@@ -23,7 +24,7 @@ EVENTS = "events"
 
 
 def blockers(establishment_id):
-    """Une option en cours empêche la désactivation (11.3)."""
+    """Option, événement vendu ou acompte non imputé empêche la désactivation (11.3)."""
     from .services import bookings
 
     return bookings.pending(establishment_id)
@@ -45,7 +46,7 @@ MANIFEST = Manifest(
     suggested_for=(EVENTS_PLACE, HOTEL),
     bills=True,
     permissions=(
-        *declare(EVENTS, ESTABLISHMENT, "event", "view create edit"),
+        *declare(EVENTS, ESTABLISHMENT, "event", "view create edit confirm cancel override bill"),
         *declare(EVENTS, ESTABLISHMENT, "event_space", "manage"),
         # Le plafond d'une remise est un montant, comme celui des circuits d'approbation.
         *declare(
@@ -61,6 +62,7 @@ MANIFEST = Manifest(
     menus=(
         Menu("menu.banquets.calendar", "/banquets", "event.view", 40),
         Menu("menu.banquets.bookings", "/banquets/dossiers", "event.view", 41),
+        Menu("menu.banquets.due", "/banquets/echeances", "event.view", 42),
         Menu("menu.banquets.spaces", "/banquets/espaces", "event_space.manage", 61),
         Menu("menu.banquets.offers", "/banquets/offres", "event_config.manage", 62),
         Menu("menu.approvals.inbox", "/a-approuver", "event_quote.discount", 42),
@@ -87,6 +89,27 @@ MANIFEST = Manifest(
             minimum=1,
             maximum=365,
         ),
+        Setting(
+            "events.guaranteed_days",
+            EVENTS,
+            "settings.eventsGuaranteedDays",
+            "integer",
+            7,
+            LEVELS,
+            minimum=0,
+            maximum=90,
+        ),
+        # Zéro : toute baisse d'un événement confirmé demande un accord (RG-DVS-07).
+        Setting(
+            "events.decrease_percent",
+            EVENTS,
+            "settings.eventsDecreasePercent",
+            "integer",
+            0,
+            LEVELS,
+            minimum=0,
+            maximum=100,
+        ),
     ),
     sequences=(
         SequenceType("event_booking", EVENTS, "sequences.eventBooking", "EV-{ETB}-{YYYY}-{N}", 5),
@@ -101,6 +124,10 @@ MANIFEST = Manifest(
             route="/banquets/devis",
             decided=discount_decided,
         ),
+    ),
+    subscriptions=tuple(
+        Subscription(event, "events.deposits", "apps.events.services.deposits:on_payment")
+        for event in ("payment.validated", "payment.reversed")
     ),
     blockers=blockers,
 )

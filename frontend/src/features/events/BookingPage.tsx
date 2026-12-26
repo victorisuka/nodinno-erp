@@ -1,20 +1,23 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
-import { Badge, Button, CardTitle, ErrorMessage, Field, Form } from '@/components/ui'
+import { Badge, Button, CardTitle, ErrorMessage, Field, Form, LinkButton } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { AdminPage } from '@/features/admin/shared'
 import { Tick } from '@/features/maintenance/shared'
 import { amount } from '@/features/socle/billing'
+import { showDates } from '@/lib/dates'
 import { BookingFields, type Fields } from './BookingsPages'
-import { STATUS_TONES, draftOf, emptySlot, period, ready, shown, slotBody, span, type Booking, type Options, type Slot, type SlotDraft } from './model'
+import { InvoiceLink } from './AccountPage'
+import { DepositsCard } from './DepositsCard'
+import { OPEN, STATUS_TONES, draftOf, emptySlot, period, ready, shown, slotBody, span, type Booking, type Contract, type Options, type Slot, type SlotDraft } from './model'
 import { QUOTE_TONES, type Quote } from './quote'
 import { SlotFields, Warnings } from './SlotFields'
 
 type Act = { path?: string; method?: string; body?: Record<string, unknown> }
 const useAct = (id: string, onDone?: () => void) => useOrgMutation<Booking, Act>(({ path = '', method, body }) => ({ path: `events/bookings/${id}${path}`, here: true, method, body }), onDone)
 
-/** E202 : le dossier. Ses acomptes et fiches viendront avec leurs lots. */
+/** E202 : le dossier, de la demande à la facture. */
 export function BookingPage() {
   const { t } = useTranslation()
   const { id = '' } = useParams()
@@ -23,17 +26,28 @@ export function BookingPage() {
   const [editing, setEditing] = useState(false)
   if (!establishmentId) return <AdminPage title={t('menu.banquets.bookings')}><p>{t('context.chooseEstablishment')}</p></AdminPage>
   const row = found.data
-  const editable = canHere('event.edit') && row !== undefined
+  const open = row !== undefined && OPEN.includes(row.status)
+  const editable = canHere('event.edit') && open
   return (
     <AdminPage title={row?.title ?? t('menu.banquets.bookings')} back="/banquets/dossiers" loading={found.isPending} error={found.error}
-      actions={editable && row.status !== 'perdu' && <Button onClick={() => setEditing(!editing)}>{t(editing ? 'common.cancel' : 'banquets.edit')}</Button>}>
+      actions={(
+        <>
+          {row?.contract && row.status !== 'annule' && row.status !== 'perdu' && canHere('event.bill') && <LinkButton to={`/banquets/dossiers/${id}/compte`}>{t('banquets.account.title')}</LinkButton>}
+          {editable && <Button onClick={() => setEditing(!editing)}>{t(editing ? 'common.cancel' : 'banquets.edit')}</Button>}
+        </>
+      )}>
       {row && (
         <>
-          {editing ? <EditForm row={row} onDone={() => setEditing(false)} /> : <Summary row={row} />}
-          <SlotsCard row={row} editable={editable && row.status !== 'perdu'} />
+          {editing && editable ? <EditForm row={row} onDone={() => setEditing(false)} /> : <Summary row={row} />}
+          <SlotsCard row={row} editable={editable} />
           <QuotesCard row={row} />
-          {editable && row.status !== 'perdu' && <OptionCard row={row} />}
-          {editable && <OutcomeCard row={row} />}
+          {row.contract && <DepositsCard row={row} contract={row.contract} />}
+          {row.status === 'confirme' && editable && <GuaranteeCard key={`g${row.version}`} row={row} />}
+          {(row.status === 'demande' || row.status === 'option') && row.contract && canHere('event.confirm') && <ConfirmCard row={row} contract={row.contract} />}
+          {editable && row.status !== 'confirme' && <OptionCard row={row} />}
+          {open && row.contract?.penalty && canHere('event.cancel') && <CancelCard row={row} contract={row.contract} />}
+          {editable && row.status !== 'confirme' && <LoseCard row={row} />}
+          {canHere('event.edit') && (row.status === 'perdu' || (row.status === 'clos' && row.invoice?.status === 'annulee')) && <ReopenCard row={row} />}
         </>
       )}
     </AdminPage>
@@ -61,6 +75,11 @@ function Summary({ row }: { row: Booking }) {
         {row.second_rank && <Badge tone="warning">{t('banquets.states.second_rang')}</Badge>}
       </p>
       {row.option_until && <p>{t('banquets.optionUntil', { date: shown(row.option_until) })}</p>}
+      {row.confirmed_at && <p>{t('banquets.confirmed.by', { date: shown(row.confirmed_at), name: row.confirmed_by })} {t('banquets.confirmed.guests', { count: row.guaranteed ?? 0 })}</p>}
+      {row.unpaid_reason && <p>{t('banquets.confirmed.unpaid', { reason: row.unpaid_reason })}</p>}
+      {row.cancelled_at && <p>{t('banquets.cancelled.because', { date: shown(row.cancelled_at), reason: row.cancel_reason })}</p>}
+      {row.penalty_invoice && <InvoiceLink invoice={row.penalty_invoice} label={t('banquets.cancelled.penalty')} />}
+      {row.invoice && <InvoiceLink invoice={row.invoice} label={t('banquets.account.finalInvoice')} />}
       {row.lost_reason && <p>{t('banquets.lostBecause', { reason: row.lost_reason })}</p>}
       <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
         {lines.filter(([, value]) => value).map(([name, value]) => <div key={name}><dt className="text-sm text-neutral-600">{name}</dt><dd>{value}</dd></div>)}
@@ -170,7 +189,7 @@ function QuotesCard({ row }: { row: Booking }) {
         ))}
       </ul>
       <ErrorMessage error={create.error} />
-      {first && row.status !== 'perdu' && canHere('event_quote.create') && <Button variant="primary" disabled={create.isPending} onClick={() => create.mutate(undefined)}>{t('banquets.quote.prepare')}</Button>}
+      {first && OPEN.includes(row.status) && canHere('event_quote.create') && <Button variant="primary" disabled={create.isPending} onClick={() => create.mutate(undefined)}>{t('banquets.quote.prepare')}</Button>}
     </section>
   )
 }
@@ -195,24 +214,85 @@ function OptionCard({ row }: { row: Booking }) {
   )
 }
 
-function OutcomeCard({ row }: { row: Booking }) {
+function ConfirmCard({ row, contract }: { row: Booking; contract: Contract }) {
+  const { t } = useTranslation()
+  const { canHere } = useOrganisation()
+  const act = useAct(row.id)
+  const missing = Number(contract.missing) > 0
+  const allowed = !missing || canHere('event.override')
+  return (
+    <section className="space-y-3">
+      <CardTitle>{t('banquets.confirmed.title')}</CardTitle>
+      <p>{missing ? t('banquets.confirmed.missing', { value: amount(contract.missing, contract.currency) }) : t('banquets.confirmed.ready')}</p>
+      {missing && !allowed && <p className="text-sm text-neutral-600">{t('banquets.confirmed.askManager')}</p>}
+      {allowed && (
+        <Form pending={act.isPending} error={act.error} submit={t(missing ? 'banquets.confirmed.withoutDeposit' : 'banquets.confirmed.confirm')} onSubmit={(v) => act.mutate({ path: '/confirm', body: { version: row.version, reason: v.reason ?? '' } })}>
+          {missing && <Field name="reason" label={t('banquets.confirmed.reason')} maxLength={300} required />}
+        </Form>
+      )}
+    </section>
+  )
+}
+
+function GuaranteeCard({ row }: { row: Booking }) {
+  const { t } = useTranslation()
+  const act = useAct(row.id)
+  return (
+    <section className="space-y-3">
+      <CardTitle>{t('banquets.confirmed.guaranteed')}</CardTitle>
+      <p className="text-sm text-neutral-600">{t('banquets.confirmed.guaranteedHelp', { date: showDates(row.guaranteed_until) })}</p>
+      <Form pending={act.isPending} error={act.error} submit={t('banquets.save')} onSubmit={(v) => act.mutate({ path: '/guaranteed', body: { version: row.version, guests: Number(v.guests) } })}>
+        <Field name="guests" type="number" min={1} label={t('banquets.guests')} defaultValue={row.guaranteed ?? ''} required />
+      </Form>
+    </section>
+  )
+}
+
+function CancelCard({ row, contract }: { row: Booking; contract: Contract }) {
+  const { t } = useTranslation()
+  const { canHere } = useOrganisation()
+  const [waive, setWaive] = useState(false)
+  const act = useAct(row.id)
+  const penalty = contract.penalty!
+  const due = Number(penalty.amount) > 0
+  const value = amount(penalty.amount, contract.currency)
+  return (
+    <section className="space-y-3">
+      <CardTitle>{t('banquets.cancelled.title')}</CardTitle>
+      <p>{due ? t('banquets.cancelled.cost', { count: penalty.days, value }) : t('banquets.cancelled.free', { count: penalty.days })}</p>
+      <p className="text-sm text-neutral-600">{t('banquets.cancelled.help')}</p>
+      <Form pending={act.isPending} error={act.error} submit={t(due && !waive ? 'banquets.cancelled.withPenalty' : 'banquets.cancelled.cancel', { value })} onSubmit={(v) => act.mutate({ path: '/cancel', body: { version: row.version, reason: v.reason, waive: due && waive } })}>
+        <Field name="reason" label={t('banquets.cancelled.reason')} maxLength={300} required />
+        {due && canHere('event.override') && <Tick label={t('banquets.cancelled.waive')} checked={waive} onChange={setWaive} />}
+      </Form>
+    </section>
+  )
+}
+
+function LoseCard({ row }: { row: Booking }) {
   const { t } = useTranslation()
   const act = useAct(row.id)
   return (
     <section className="space-y-3">
       <CardTitle>{t('banquets.outcome')}</CardTitle>
-      {row.status === 'perdu' ? (
-        <>
-          <p className="text-sm text-neutral-600">{t('banquets.reopenHelp')}</p>
-          <ErrorMessage error={act.error} />
-          <Button disabled={act.isPending} onClick={() => act.mutate({ path: '/reopen', body: { version: row.version } })}>{t('banquets.reopen')}</Button>
-        </>
-      ) : (
-        <Form pending={act.isPending} error={act.error} submit={t('banquets.lose')} onSubmit={(v) => act.mutate({ path: '/lose', body: { version: row.version, reason: v.reason } })}>
-          <p className="text-sm text-neutral-600">{t('banquets.loseHelp')}</p>
-          <Field name="reason" label={t('banquets.loseReason')} maxLength={300} required />
-        </Form>
-      )}
+      <Form pending={act.isPending} error={act.error} submit={t('banquets.lose')} onSubmit={(v) => act.mutate({ path: '/lose', body: { version: row.version, reason: v.reason } })}>
+        <p className="text-sm text-neutral-600">{t('banquets.loseHelp')}</p>
+        <Field name="reason" label={t('banquets.loseReason')} maxLength={300} required />
+      </Form>
+    </section>
+  )
+}
+
+function ReopenCard({ row }: { row: Booking }) {
+  const { t } = useTranslation()
+  const act = useAct(row.id)
+  const lost = row.status === 'perdu'
+  return (
+    <section className="space-y-3">
+      <CardTitle>{t('banquets.outcome')}</CardTitle>
+      <p className="text-sm text-neutral-600">{t(lost ? 'banquets.reopenHelp' : 'banquets.account.reopenHelp')}</p>
+      <ErrorMessage error={act.error} />
+      <Button disabled={act.isPending} onClick={() => act.mutate({ path: '/reopen', body: { version: row.version } })}>{t(lost ? 'banquets.reopen' : 'banquets.account.reopen')}</Button>
     </section>
   )
 }

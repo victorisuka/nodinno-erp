@@ -383,13 +383,13 @@ Dans le Stock : `movements.issue`, `movements.give_back`. Dans les Achats : `req
 `/ordres-de-travail/:id`, `/planning-technique`, `/equipements`, `/equipements/:id`, `/equipements/etiquettes`, `/equipements/scan`,
 `/plans-entretien`, `/plans-entretien/:id`, `/controles`, `/couts-maintenance`, `/reglages-maintenance`.
 
-## Événements (`apps/events`) — EV-L1 et EV-L2 livrés
+## Événements (`apps/events`) — EV-L1 à EV-L3 livrés
 
 | Lot | Contenu | État |
 |---|---|---|
 | EV-L1 | Espaces et réunions d'espaces, matériel, dossiers, options, calendrier | Livré |
 | EV-L2 | Prestations, forfaits, conditions, devis, versions, remises, accord du client, contrat | Livré |
-| EV-L3 | Acomptes, confirmation, annulation, facture | À venir |
+| EV-L3 | Acomptes, confirmation, nombre garanti, annulation avec pénalité, compte et facture finale | Livré |
 | EV-L4 | Fiche d'exécution, jour J | À venir |
 | EV-L5 | Bloc de chambres | À venir |
 | EV-L6 | Consommations du point de vente, bilan, rapports | À venir |
@@ -398,15 +398,21 @@ Dépendances facultatives : `pms`, `pos` ; aucune n'est encore utilisée. Propos
 Services : `spaces` (espaces, réunions, capacités, prix, photos, plan, matériel), `occupancy` (`hold`, `release`, `promote`, `peak`, `nearest`),
 `slots` (créneaux, `block`, `unblock`, `availability`, `between`), `options` (`take`, `extend`, `release`, `release_due`, `warn`),
 `bookings` (`create`, `update`, `lose`, `reopen`) : décision 0085. `offers` (prestations, forfaits, conditions), `quotes` (`create`, `save`,
-`revise`, `ask_approval`, `send`, `accept`, `refuse`, `margin`), `quote_documents` (PDF du devis et du contrat, e-mails) : décision 0086.
-Permissions : `event.view/create/edit`, `event_space.manage`, `event_quote.create/send/discount/view_margin`, `event_config.manage`.
+`revise`, `ask_approval`, `send`, `accept`, `refuse`, `margin`), `quote_documents` (PDF du devis et du contrat, e-mails) : décision 0086. `deposits` (`plan`, `states`, `missing`, `upcoming`, `remind`,
+`warn`), `outcome` (`confirm`, `guarantee`, `penalty`, `cancel`, `finish`), `account` (`view`, suppléments, `invoice`, `reopen`) : décision 0087.
+Origines dans le Socle : `event_booking` (acompte), `event_penalty` et `event_invoice` (factures).
+Permissions : `event.view/create/edit/confirm/cancel/override/bill`, `event_space.manage`, `event_quote.create/send/discount/view_margin`, `event_config.manage`.
 Numérotation : `event_booking` ; un devis porte le numéro du dossier et sa version. Paramètres : `events.option_days` (7),
-`events.quote_days` (15). Circuit d'approbation : `event_discount`.
+`events.quote_days` (15), `events.guaranteed_days` (7), `events.decrease_percent` (0). Circuit d'approbation : `event_discount` (remise, ou baisse d'un événement confirmé).
+Événements : `events.booking_confirmed`, `events.booking_cancelled`, `events.booking_closed`. Reçoit : `payment.validated`, `payment.reversed`.
 Notifications : `events.option_ending`, `events.option_released`, `events.option_promoted`,
-`events.quote_expired`, `events.quote_not_sent`. Tâches : `follow_options` chaque minute, `follow_quotes` (échéances et envois à reprendre).
-Fiches clients : le module suit les fusions, et refuse d'anonymiser un client dont un dossier est ouvert. Une option en cours empêche
-la désactivation du module.
-Écrans : `/banquets` (calendrier), `/banquets/dossiers`, `/banquets/dossiers/nouveau`, `/banquets/dossiers/:id`, `/banquets/devis/:id`,
+`events.quote_expired`, `events.quote_not_sent`, `events.deposit_paid`, `events.deposit_reversed`, `events.deposit_late`,
+`events.reminder_not_sent`. Tâches : `follow_options` chaque minute, `follow_quotes` (échéances et envois à reprendre), `follow_deposits`
+(acomptes en retard, relances à reprendre).
+Fiches clients : le module suit les fusions, et refuse d'anonymiser un client dont un dossier est ouvert. Une option, un événement
+vendu ou un acompte non imputé empêche la désactivation du module.
+Écrans : `/banquets` (calendrier), `/banquets/dossiers`, `/banquets/dossiers/nouveau`, `/banquets/dossiers/:id`, `/banquets/dossiers/:id/compte`,
+`/banquets/echeances`, `/banquets/devis/:id`,
 `/banquets/espaces`, `/banquets/offres`.
 
 ## Modules métier déclarés (pas encore développés)

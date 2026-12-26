@@ -303,7 +303,8 @@
       "calendar": "Calendrier des espaces",
       "bookings": "Dossiers d’événements",
       "spaces": "Espaces et matériel",
-      "offers": "Forfaits et conditions"
+      "offers": "Forfaits et conditions",
+      "due": "Échéances des événements"
     }
   },
   "context": {
@@ -483,7 +484,9 @@
     "maintenanceHourlyRate": "Coût d’une heure de travail d’un technicien, dans la devise de l’établissement (vide : le temps passé reste sans prix)",
     "notSet": "non fixé",
     "eventsOptionDays": "Événements : durée d’une option sur un espace (jours)",
-    "eventsQuoteDays": "Événements : durée de validité d’un devis (jours)"
+    "eventsQuoteDays": "Événements : durée de validité d’un devis (jours)",
+    "eventsGuaranteedDays": "Événements : date limite du nombre garanti (jours avant)",
+    "eventsDecreasePercent": "Événements : baisse d’un devis confirmé sans accord (%)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -601,7 +604,11 @@
       "events.option_released": "L’option du dossier {{number}} ({{title}}) est échue : l’espace est libéré, le dossier redevient une demande.",
       "events.option_promoted": "Dossier {{number}} ({{title}}) : {{space}} s’est libéré, votre option passe au premier rang.",
       "events.quote_expired": "Le devis version {{version}} du dossier {{number}} ({{title}}) n’est plus valable : relancez le client ou préparez une nouvelle version.",
-      "events.quote_not_sent": "Le devis version {{version}} du dossier {{number}} ({{title}}) n’est pas parti par e-mail : vérifiez l’adresse."
+      "events.quote_not_sent": "Le devis version {{version}} du dossier {{number}} ({{title}}) n’est pas parti par e-mail : vérifiez l’adresse.",
+      "events.deposit_paid": "Acompte de {{amount}} {{currency}} reçu pour le dossier {{number}} ({{title}}).",
+      "events.deposit_reversed": "L’acompte de {{amount}} {{currency}} du dossier {{number}} ({{title}}) est annulé ou impayé : l’échéance est à nouveau attendue.",
+      "events.deposit_late": "Dossier {{number}} ({{title}}) : {{amount}} {{currency}} attendus le {{due}} ne sont pas reçus. Relancez le client.",
+      "events.reminder_not_sent": "La relance d’acompte du dossier {{number}} ({{title}}) n’est pas partie par e-mail : vérifiez l’adresse."
     }
   },
   "organisationStatus": {
@@ -6986,16 +6993,27 @@
       "option": "Option",
       "second_rang": "Second rang",
       "interne": "Usage interne",
-      "travaux": "Travaux"
+      "travaux": "Travaux",
+      "confirme": "Confirmé",
+      "termine": "Terminé",
+      "clos": "Clos"
     },
     "statuses": {
       "demande": "Demande",
       "option": "Option",
+      "confirme": "Confirmé",
+      "termine": "Terminé",
+      "clos": "Clos",
+      "annule": "Annulé",
       "perdu": "Perdu"
     },
     "tabs": {
       "demande": "Demandes",
       "option": "Échéances des options",
+      "confirme": "Confirmés",
+      "termine": "À facturer",
+      "clos": "Clos",
+      "annule": "Annulés",
       "perdu": "Perdus"
     },
     "setupLegend": "Montage et démontage",
@@ -7273,11 +7291,11 @@
       },
       "was": "Avant : {{value}}",
       "now": "Maintenant : {{value}}",
-      "approval": "Accord sur la remise",
-      "approvalWaiting": "La remise attend la réponse d’un responsable. Le devis ne se modifie pas pendant ce temps.",
-      "approvalGiven": "La remise est accordée pour ce contenu exact. Une modification demandera un nouvel accord.",
-      "approvalNeeded": "La remise dépasse votre plafond : un responsable doit l’accorder avant l’envoi.",
-      "approvalNone": "Votre plafond couvre la remise actuelle.",
+      "approval": "Accord d’un responsable",
+      "approvalWaiting": "Un responsable doit répondre. Le devis ne se modifie pas pendant ce temps.",
+      "approvalGiven": "L’accord est donné pour ce contenu exact. Une modification en demandera un nouveau.",
+      "approvalNeeded": "Un responsable doit accorder ce devis avant l’envoi.",
+      "approvalNone": "Aucun accord n’est nécessaire pour le contenu actuel.",
       "approvalNote": "Dernière réponse : {{note}}",
       "askApproval": "Demander l’accord",
       "withdraw": "Retirer la demande",
@@ -7319,7 +7337,8 @@
       "nextVersion": "Version suivante",
       "nextHelp": "La nouvelle version reprend ces lignes. Celle-ci reste valable jusqu’à l’envoi de l’autre.",
       "alreadyOpen": "Une nouvelle version est déjà en préparation : ouvrez-la depuis le dossier.",
-      "prepareNext": "Préparer la version suivante"
+      "prepareNext": "Préparer la version suivante",
+      "decrease": "Cette version baisse un événement confirmé de {{value}}."
     },
     "offers": {
       "tabs": {
@@ -7380,6 +7399,104 @@
       "copyHelp": "Un devis déjà envoyé garde les conditions de son envoi."
     },
     "choose": "Choisir…",
-    "name": "Nom"
+    "name": "Nom",
+    "confirmed": {
+      "title": "Confirmer l’événement",
+      "ready": "Le contrat est signé et l’acompte demandé est reçu. L’espace sera contrôlé une dernière fois.",
+      "missing": "Il manque {{value}} sur l’acompte demandé à ce jour.",
+      "askManager": "Enregistrez l’acompte, ou demandez à un responsable de confirmer sans lui.",
+      "reason": "Pourquoi confirmer sans l’acompte",
+      "withoutDeposit": "Confirmer sans l’acompte",
+      "confirm": "Confirmer",
+      "by": "Confirmé le {{date}} par {{name}}.",
+      "unpaid": "Confirmé sans l’acompte demandé : {{reason}}",
+      "guaranteed": "Nombre garanti",
+      "guaranteedHelp": "C’est le minimum facturé. Il peut baisser jusqu’au {{date}} ; ensuite, il ne peut plus qu’augmenter, dans la limite de la salle.",
+      "guests_one": "Nombre garanti : {{count}} personne.",
+      "guests_many": "Nombre garanti : {{count}} personnes.",
+      "guests_other": "Nombre garanti : {{count}} personnes."
+    },
+    "cancelled": {
+      "title": "Annuler l’événement",
+      "help": "L’espace et le matériel se libèrent. La pénalité est facturée, les acomptes s’y imputent, et le surplus reste au crédit du client : il se rembourse depuis l’encaissement.",
+      "reason": "Pourquoi l’événement s’annule",
+      "waive": "Lever la pénalité",
+      "withPenalty": "Annuler et facturer {{value}}",
+      "cancel": "Annuler l’événement",
+      "because": "Annulé le {{date}} : {{reason}}",
+      "penalty": "Pénalité, facture",
+      "cost_one": "À {{count}} jour de l’événement, le contrat signé prévoit une pénalité de {{value}}, taxes comprises.",
+      "cost_many": "À {{count}} jours de l’événement, le contrat signé prévoit une pénalité de {{value}}, taxes comprises.",
+      "cost_other": "À {{count}} jours de l’événement, le contrat signé prévoit une pénalité de {{value}}, taxes comprises.",
+      "free_one": "À {{count}} jour de l’événement, le contrat signé ne prévoit aucune pénalité.",
+      "free_many": "À {{count}} jours de l’événement, le contrat signé ne prévoit aucune pénalité.",
+      "free_other": "À {{count}} jours de l’événement, le contrat signé ne prévoit aucune pénalité."
+    },
+    "deposit": {
+      "title": "Échéancier et acomptes",
+      "received": "Reçu : {{value}} sur {{total}}.",
+      "record": "Enregistrer un acompte",
+      "payments": "Encaissements",
+      "reminders": "Relances envoyées",
+      "kinds": {
+        "signature": "À la signature",
+        "avant": "Avant l’événement",
+        "apres": "Solde, après l’événement"
+      },
+      "states": {
+        "recue": "Reçu",
+        "partielle": "Reçu en partie",
+        "a_venir": "À venir",
+        "depassee": "En retard",
+        "solde": "Sur la facture"
+      },
+      "dueOn": "attendu le {{date}}",
+      "left": "reste {{value}}",
+      "toValidate": "À vérifier : pas encore compté",
+      "remind": "Relancer",
+      "remindNamed": "Relancer : {{name}}, {{date}}",
+      "remindHelp": "Un e-mail rappelle le montant qui reste et sa date. Vous pouvez y ajouter un mot.",
+      "email": "E-mail (vide : celui de la fiche du client)",
+      "sendReminder": "Envoyer la relance",
+      "awaited": "Acomptes attendus",
+      "noneAwaited": "Aucun acompte attendu.",
+      "options": "Options en cours",
+      "noOption": "Aucune option en cours."
+    },
+    "account": {
+      "title": "Compte et facture",
+      "named": "Compte – {{title}}",
+      "none": "Le compte s’ouvre quand le client accepte un devis.",
+      "guests": "Nombre garanti : {{guaranteed}}. Nombre facturé : {{billed}}.",
+      "lines": "Prévu et facturé",
+      "planned": "Prévu",
+      "billed": "Facturé",
+      "supplement": "Supplément",
+      "lodging": "Pour information, facturé par l’hôtel : {{list}}.",
+      "addSupplement": "Ajouter un supplément",
+      "supplementHelp": "Ce qui a été demandé en plus du devis : une heure de salle, un micro, des boissons.",
+      "add": "Ajouter au compte",
+      "money": "Montants",
+      "quoted": "Total du devis signé",
+      "paid": "Acomptes reçus",
+      "left": "Reste à payer",
+      "toReturn": "À rendre au client",
+      "end": "Fin de l’événement",
+      "notYet": "L’événement se termine à partir du {{date}}.",
+      "presentHelp": "Le nombre facturé est le plus grand du nombre garanti et des personnes venues.",
+      "presentLabel": "Personnes venues",
+      "finish": "Terminer l’événement",
+      "correct": "Corriger",
+      "invoice": "Facture finale",
+      "invoiceHelp": "Relisez le compte : une facture émise ne se modifie plus. Les acomptes s’y imputent et le dossier se clôt.",
+      "issue": "Émettre la facture de {{value}}",
+      "finalInvoice": "Facture finale",
+      "credited": "annulée par un avoir",
+      "reopen": "Rouvrir le compte",
+      "reopenHelp": "Un avoir a annulé la facture : rouvrez le compte pour le corriger et facturer à nouveau.",
+      "present_one": "{{count}} personne est venue.",
+      "present_many": "{{count}} personnes sont venues.",
+      "present_other": "{{count}} personnes sont venues."
+    }
   }
 }

@@ -8,7 +8,7 @@ from django.conf import settings
 from django.db import models
 
 from apps.core.models import Establishment, StoredFile, TenantModel
-from apps.socle.models import Customer
+from apps.socle.models import Customer, Invoice
 
 
 class ListStatus(models.TextChoices):
@@ -167,7 +167,11 @@ class Booking(TenantModel):
     class Status(models.TextChoices):
         REQUEST = "demande"
         OPTION = "option"
+        CONFIRMED = "confirme"
+        FINISHED = "termine"
+        CLOSED = "clos"
         LOST = "perdu"
+        CANCELLED = "annule"
 
     class Type(models.TextChoices):
         WEDDING = "mariage"
@@ -196,6 +200,23 @@ class Booking(TenantModel):
     option_until = models.DateTimeField(null=True, blank=True)
     option_warned = models.BooleanField(default=False)
     lost_reason = models.CharField(max_length=300, blank=True)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    confirmed_by = person(null=True, blank=True)
+    # Un responsable a confirmé sans l'acompte demandé : son motif (9.3).
+    unpaid_reason = models.CharField(max_length=300, blank=True)
+    # Minimum facturé, annoncé par le client (10.2) ; puis les personnes venues.
+    guaranteed = models.PositiveIntegerField(null=True, blank=True)
+    present = models.PositiveIntegerField(null=True, blank=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancel_reason = models.CharField(max_length=300, blank=True)
+    # Pénalité facturée, taxes comprises ; zéro si elle a été levée.
+    penalty = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    penalty_invoice = models.ForeignKey(
+        Invoice, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    invoice = models.ForeignKey(
+        Invoice, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
     created_by = person(null=True, blank=True)
     version = models.PositiveIntegerField(default=1)
 
@@ -212,6 +233,11 @@ class Booking(TenantModel):
                 condition=models.Q(status="option", option_until__isnull=False)
                 | (~models.Q(status="option") & models.Q(option_until__isnull=True)),
                 name="events_option_has_deadline",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(status__in=["confirme", "termine", "clos"])
+                | models.Q(confirmed_at__isnull=False, guaranteed__isnull=False),
+                name="events_confirmed_has_guests",
             ),
         ]
         indexes = [
@@ -574,3 +600,79 @@ class QuoteSending(TenantModel):
 
     class Meta:
         constraints = [org_id("quotesending")]
+
+
+class Instalment(TenantModel):
+    """Une échéance du contrat signé (9.4). Ce qui est reçu se lit sur les encaissements du Socle,
+    dans l'ordre des échéances : un chèque impayé la rouvre sans autre écriture."""
+
+    class Kind(models.TextChoices):
+        SIGNATURE = "signature"
+        BEFORE = "avant"
+        BALANCE = "apres"
+
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="instalments")
+    position = models.PositiveSmallIntegerField()
+    kind = models.CharField(max_length=20, choices=Kind)
+    percent = models.DecimalField(max_digits=7, decimal_places=4, null=True, blank=True)
+    # Vide pour le solde : il se règle sur la facture.
+    due_on = models.DateField(null=True, blank=True)
+    amount = money_field()
+    currency = models.CharField(max_length=3)
+    # Le commercial est prévenu une seule fois du retard.
+    warned = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            org_id("instalment"),
+            models.UniqueConstraint(
+                fields=["organisation", "booking", "position"], name="events_instalment_position"
+            ),
+        ]
+        indexes = [models.Index(fields=["organisation", "due_on"], name="events_instalment_due")]
+
+
+class DepositReminder(TenantModel):
+    """Relance d'un acompte par e-mail ; elle se rejoue seule (services/outgoing du CORE)."""
+
+    class Status(models.TextChoices):
+        PENDING = "en_attente"
+        SENT = "envoye"
+        FAILED = "echec"
+
+    booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name="reminders")
+    # Copie : l'échéancier peut changer avec une nouvelle version acceptée.
+    due_on = models.DateField()
+    amount = money_field()
+    currency = models.CharField(max_length=3)
+    email = models.EmailField(blank=True)
+    message = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=Status, default=Status.PENDING)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    sent_by = person(null=True, blank=True)
+
+    class Meta:
+        constraints = [org_id("depositreminder")]
+
+
+class Supplement(TenantModel):
+    """Prestation ajoutée au compte pendant l'événement, hors du devis (10.5)."""
+
+    booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name="supplements")
+    label = models.CharField(max_length=200)
+    on_date = models.DateField(null=True, blank=True)
+    quantity = models.DecimalField(max_digits=12, decimal_places=3)
+    unit_price = money_field()
+    sales_family = models.CharField(max_length=40)
+    created_by = person(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("supplement"),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0) & models.Q(unit_price__gte=0),
+                name="events_supplement_amounts",
+            ),
+        ]

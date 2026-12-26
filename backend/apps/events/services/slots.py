@@ -13,6 +13,8 @@ from . import common, occupancy, options, spaces
 
 LONGEST = datetime.timedelta(days=31)
 OPEN = (Booking.Status.REQUEST, Booking.Status.OPTION)
+# Un événement confirmé change encore de salle ou d'heure ; un avenant suit dans le devis.
+EDITABLE = (*OPEN, Booking.Status.CONFIRMED)
 
 
 def _space(establishment_id, space_id) -> Space:
@@ -70,13 +72,15 @@ def _resources(slot, wanted) -> None:
 
 
 def _place(slot, booking, second_rank) -> None:
-    """Écrit l'occupation, puis bloque si le dossier est en option."""
+    """Écrit l'occupation, puis bloque si le dossier est en option ou confirmé."""
     occupancy.write(slot)
     if booking.status == Booking.Status.OPTION:
         options.must_be_ahead(slot)
         # Avancé, le créneau commence peut-être avant l'échéance : une option finit avant lui.
         booking.option_until = min(booking.option_until, slot.starts_at)
         occupancy.hold(slot, second_rank=second_rank)
+    elif booking.status == Booking.Status.CONFIRMED:  # Vendu : jamais au second rang.
+        occupancy.hold(slot)
 
 
 def _stretch(booking) -> None:
@@ -104,8 +108,8 @@ def _summary(slot) -> dict:
 
 def _booking(booking_id) -> Booking:
     booking = common.locked(Booking, booking_id)
-    if booking.status not in OPEN:
-        raise Refused("Ce dossier est perdu : reprenez-le d'abord.", code="DOSSIER_FERME")
+    if booking.status not in EDITABLE:
+        raise common.closed(booking)
     return booking
 
 
@@ -167,9 +171,11 @@ def remove(slot_id, *, expected_version) -> None:
     with transaction.atomic():
         booking = _booking(booking_id)
         slot = common.locked(Slot, slot_id, expected_version)
-        if booking.status == Booking.Status.OPTION and booking.slots.count() == 1:
+        if booking.status != Booking.Status.REQUEST and booking.slots.count() == 1:
             raise Refused(
-                "Une option garde au moins un créneau : libérez l'option d'abord.",
+                "Une option garde au moins un créneau : libérez l'option d'abord."
+                if booking.status == Booking.Status.OPTION
+                else "Un événement confirmé garde au moins un créneau.",
                 code="OPTION_SANS_CRENEAU",
             )
         before = _summary(slot)
@@ -223,10 +229,10 @@ def unblock(slot_id, *, expected_version) -> None:
 
 
 def between(establishment_id, start, end):
-    """Créneaux qui touchent la période, sans ceux des dossiers perdus."""
+    """Créneaux qui touchent la période, sans ceux des dossiers perdus ou annulés."""
     rows = (
         Slot.objects.filter(establishment_id=establishment_id)
-        .exclude(booking__status=Booking.Status.LOST)
+        .exclude(booking__status__in=(Booking.Status.LOST, Booking.Status.CANCELLED))
         .filter(occupations__starts_at__lt=end, occupations__ends_at__gt=start)
     )
     return rows.distinct().order_by("starts_at", "pk")

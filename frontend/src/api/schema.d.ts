@@ -4542,6 +4542,174 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/bookings/{id}/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Compte de l'événement ; vide tant qu'aucun devis n'est accepté. */
+        get: operations["events_bookings_account_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["events_bookings_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Suppléments du compte. */
+        post: operations["events_bookings_charges_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/charges/{supplement_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["events_bookings_charges_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["events_bookings_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description L'événement est terminé : personnes venues. Rappelée, elle les corrige. */
+        post: operations["events_bookings_finish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/guaranteed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["events_bookings_guaranteed_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Facture finale : acomptes affectés, dossier clos. */
+        post: operations["events_bookings_invoice_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/bookings/{id}/lose": {
         parameters: {
             query?: never;
@@ -4747,6 +4915,48 @@ export interface paths {
         get: operations["events_calendar_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/due": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["events_due_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/instalments/{id}/remind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Relance du client par e-mail sur une échéance. */
+        post: operations["events_instalments_remind_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -17914,6 +18124,28 @@ export interface components {
             number: string;
             label: string;
         };
+        AccountLine: {
+            /** Format: uuid */
+            supplement_id?: string | null;
+            label: string;
+            /** Format: date */
+            on_date: string | null;
+            per_person: boolean;
+            readonly unit_price: string;
+            readonly discount_percent: string;
+            /** @description Quantité du devis */
+            readonly planned: string;
+            readonly planned_ht: string;
+            /** @description Quantité facturée */
+            readonly count: string;
+            readonly total_ht: string;
+        };
+        AccountLodging: {
+            label: string;
+            /** Format: date */
+            on_date: string | null;
+            readonly count: string;
+        };
         /**
          * @description * `bilan` - Balance
          *     * `charge` - Expense
@@ -21118,6 +21350,10 @@ export interface components {
          * @enum {string}
          */
         DepositKindEnum: "aucun" | "montant" | "pourcentage";
+        DepositRemindInput: {
+            email?: string;
+            message?: string;
+        };
         DepositStep: {
             /** Format: decimal */
             percent: string;
@@ -21397,6 +21633,23 @@ export interface components {
             currency: string;
             total: string;
             balance_due: string;
+        };
+        DueInstalment: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["EventInstalmentKindEnum"];
+            readonly percent: string | null;
+            /** Format: date */
+            due_on: string | null;
+            currency: string;
+            readonly amount: string;
+            readonly left: string;
+            state: components["schemas"]["EventInstalmentStateEnum"];
+            /** Format: uuid */
+            booking_id: string;
+            number: string;
+            title: string;
+            customer: string;
         };
         DuplicateCheckInput: {
             contacts?: components["schemas"]["Contact"][];
@@ -22056,6 +22309,33 @@ export interface components {
          * @enum {string}
          */
         EstablishmentStatusEnum: "brouillon" | "actif" | "suspendu" | "ferme";
+        /** @description Prévu, réel, acomptes et reste (E207). */
+        EventAccount: {
+            status: components["schemas"]["EventBookingStatusEnum"];
+            version: number;
+            title: string;
+            number: string;
+            /** Format: date */
+            starts_on: string;
+            /** @description L'événement a commencé */
+            can_finish: boolean;
+            guaranteed: number | null;
+            present: number | null;
+            /** @description Nombre facturé */
+            guests: number;
+            currency: string;
+            readonly quote_total: string;
+            lines: components["schemas"]["AccountLine"][];
+            /** @description Facturé par l'hôtel */
+            lodging: components["schemas"]["AccountLodging"][];
+            readonly taxes: components["schemas"]["QuoteTax"][];
+            readonly total_ht: string;
+            readonly total: string;
+            deposits: components["schemas"]["EventDeposit"][];
+            readonly paid: string;
+            /** @description Négatif : à rendre au client */
+            readonly left: string;
+        };
         /**
          * @description * `signature` - Signature
          *     * `accord_joint` - Attached
@@ -22098,6 +22378,24 @@ export interface components {
             source: string;
             notes: string;
             lost_reason: string;
+            /** @description Vide sans devis accepté */
+            readonly contract: components["schemas"]["EventContract"] | null;
+            /** @example 2027-03-10T18:00 */
+            confirmed_at: string | null;
+            readonly confirmed_by: string;
+            unpaid_reason: string;
+            guaranteed: number | null;
+            /**
+             * Format: date
+             * @description Après cette date, le nombre garanti ne baisse plus
+             */
+            readonly guaranteed_until: string;
+            present: number | null;
+            /** @example 2027-03-10T18:00 */
+            cancelled_at: string | null;
+            cancel_reason: string;
+            penalty_invoice: components["schemas"]["EventInvoice"] | null;
+            invoice: components["schemas"]["EventInvoice"] | null;
             /** @example 2027-03-10T18:00 */
             created_at: string;
             readonly created_by: string;
@@ -22173,19 +22471,133 @@ export interface components {
         /**
          * @description * `demande` - Request
          *     * `option` - Option
+         *     * `confirme` - Confirmed
+         *     * `termine` - Finished
+         *     * `clos` - Closed
          *     * `perdu` - Lost
+         *     * `annule` - Cancelled
          * @enum {string}
          */
-        EventBookingStatusEnum: "demande" | "option" | "perdu";
+        EventBookingStatusEnum: "demande" | "option" | "confirme" | "termine" | "clos" | "perdu" | "annule";
         EventCalendar: {
             /** @example 2027-03-10T18:00 */
             now: string;
             spaces: components["schemas"]["CalendarSpace"][];
             slots: components["schemas"]["CalendarSlot"][];
         };
+        EventCancelInput: {
+            version: number;
+            reason: string;
+            /**
+             * @description Lever la pénalité
+             * @default false
+             */
+            waive: boolean;
+        };
+        EventChargeInput: {
+            label: string;
+            /** Format: date */
+            on_date?: string | null;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            unit_price: string;
+            sales_family: string;
+        };
+        EventConfirmInput: {
+            version: number;
+            /** @description Pour confirmer sans l'acompte demandé */
+            reason?: string;
+        };
+        EventContract: {
+            /** Format: uuid */
+            quote_id: string;
+            number: number;
+            currency: string;
+            readonly total: string;
+            readonly received: string;
+            /** @description Demandé à ce jour et pas encore reçu */
+            readonly missing: string;
+            instalments: components["schemas"]["EventInstalment"][];
+            deposits: components["schemas"]["EventDeposit"][];
+            reminders: components["schemas"]["EventReminder"][];
+            penalty: components["schemas"]["EventPenalty"] | null;
+        };
+        /** @description Encaissement du Socle rattaché au dossier. */
+        EventDeposit: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            method: string;
+            /** @example 2027-03-10T18:00 */
+            received_at: string;
+            currency: string;
+            readonly amount: string;
+            /** @description Reçu, dans la devise du contrat */
+            readonly value: string;
+            /** @description Ni affecté, ni rendu */
+            readonly available: string;
+            /** @description Chèque ou virement à vérifier */
+            readonly awaits_validation: boolean;
+        };
+        /** @description Options et acomptes, à venir ou dépassés (E208). */
+        EventDue: {
+            options: components["schemas"]["EventBookingRow"][];
+            instalments: components["schemas"]["DueInstalment"][];
+        };
         EventFileInput: {
             /** Format: uri */
             file: string;
+        };
+        EventGuaranteeInput: {
+            version: number;
+            guests: number;
+        };
+        EventInstalment: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["EventInstalmentKindEnum"];
+            readonly percent: string | null;
+            /** Format: date */
+            due_on: string | null;
+            currency: string;
+            readonly amount: string;
+            readonly left: string;
+            state: components["schemas"]["EventInstalmentStateEnum"];
+        };
+        /**
+         * @description * `signature` - Signature
+         *     * `avant` - Before
+         *     * `apres` - Balance
+         * @enum {string}
+         */
+        EventInstalmentKindEnum: "signature" | "avant" | "apres";
+        /**
+         * @description * `recue` - Reçue
+         *     * `partielle` - Reçue en partie
+         *     * `a_venir` - À venir
+         *     * `depassee` - Dépassée
+         *     * `solde` - Solde, sur la facture
+         * @enum {string}
+         */
+        EventInstalmentStateEnum: "recue" | "partielle" | "a_venir" | "depassee" | "solde";
+        EventInvoice: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["InvoiceStatusEnum"];
+            currency: string;
+            readonly total: string;
+            /** @description Reste à payer */
+            readonly left: string;
+        };
+        EventInvoiceInput: {
+            version: number;
+            /**
+             * Format: decimal
+             * @description Total relu sur le compte
+             */
+            total: string;
         };
         /**
          * @description * `salle` - Room
@@ -22249,10 +22661,22 @@ export interface components {
             name: string;
             lines: components["schemas"]["PackageLineInput"][];
         };
+        /** @description Ce que coûterait une annulation aujourd'hui, selon le contrat signé. */
+        EventPenalty: {
+            /** @description Jours avant l'événement */
+            days: number;
+            kind: string;
+            readonly percent: string | null;
+            readonly amount: string;
+        };
         EventPerson: {
             /** Format: uuid */
             id: string;
             name: string;
+        };
+        EventPresentInput: {
+            version: number;
+            present: number;
         };
         EventQuote: {
             /** Format: uuid */
@@ -22290,6 +22714,8 @@ export interface components {
             readonly changes: components["schemas"]["QuoteChange"][];
             /** @description La remise dépasse le plafond de la personne connectée */
             readonly needs_approval: boolean;
+            /** @description Baisse d'un événement confirmé, au-delà du seuil réglé */
+            readonly decrease: string | null;
             readonly discount_approved: boolean;
             /** @description Réponse à la dernière demande */
             readonly approval_note: string;
@@ -22339,6 +22765,18 @@ export interface components {
          * @enum {string}
          */
         EventRateUnitEnum: "heure" | "demi_journee" | "journee" | "soiree";
+        EventReminder: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            due_on: string;
+            readonly amount: string;
+            currency: string;
+            email: string;
+            status: components["schemas"]["StatementSendingStatusEnum"];
+            /** @example 2027-03-10T18:00 */
+            created_at: string;
+        };
         EventResource: {
             /** Format: uuid */
             id: string;
@@ -22465,11 +22903,14 @@ export interface components {
          * @description * `demande` - Demande
          *     * `option` - Option
          *     * `second_rang` - Option de second rang
+         *     * `confirme` - Confirmé
+         *     * `termine` - Terminé
+         *     * `clos` - Clos
          *     * `interne` - Usage interne
          *     * `travaux` - Travaux
          * @enum {string}
          */
-        EventSlotStateEnum: "demande" | "option" | "second_rang" | "interne" | "travaux";
+        EventSlotStateEnum: "demande" | "option" | "second_rang" | "confirme" | "termine" | "clos" | "interne" | "travaux";
         EventSpace: {
             /** Format: uuid */
             id: string;
@@ -40274,9 +40715,13 @@ export interface operations {
                 /**
                  * @description * `demande` - Request
                  *     * `option` - Option
+                 *     * `confirme` - Confirmed
+                 *     * `termine` - Finished
+                 *     * `clos` - Closed
                  *     * `perdu` - Lost
+                 *     * `annule` - Cancelled
                  */
-                status?: "demande" | "option" | "perdu" | "";
+                status?: "demande" | "option" | "confirme" | "termine" | "clos" | "perdu" | "annule" | "";
             };
             header: {
                 "X-Establishment-Id": string;
@@ -40375,6 +40820,241 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EventBooking"];
+                };
+            };
+        };
+    };
+    events_bookings_account_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventAccount"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    events_bookings_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventCancelInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventCancelInput"];
+                "multipart/form-data": components["schemas"]["EventCancelInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventBooking"];
+                };
+            };
+        };
+    };
+    events_bookings_charges_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventChargeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventChargeInput"];
+                "multipart/form-data": components["schemas"]["EventChargeInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventAccount"];
+                };
+            };
+        };
+    };
+    events_bookings_charges_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+                supplement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    events_bookings_confirm_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventConfirmInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventConfirmInput"];
+                "multipart/form-data": components["schemas"]["EventConfirmInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventBooking"];
+                };
+            };
+        };
+    };
+    events_bookings_finish_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventPresentInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventPresentInput"];
+                "multipart/form-data": components["schemas"]["EventPresentInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventAccount"];
+                };
+            };
+        };
+    };
+    events_bookings_guaranteed_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventGuaranteeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventGuaranteeInput"];
+                "multipart/form-data": components["schemas"]["EventGuaranteeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventBooking"];
+                };
+            };
+        };
+    };
+    events_bookings_invoice_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventInvoiceInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventInvoiceInput"];
+                "multipart/form-data": components["schemas"]["EventInvoiceInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventAccount"];
                 };
             };
         };
@@ -40682,6 +41362,57 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EventCalendar"];
                 };
+            };
+        };
+    };
+    events_due_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDue"];
+                };
+            };
+        };
+    };
+    events_instalments_remind_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DepositRemindInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DepositRemindInput"];
+                "multipart/form-data": components["schemas"]["DepositRemindInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

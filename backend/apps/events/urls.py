@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import quote_views, views
+from . import account_views, quote_views, views
 
 urlpatterns = [
     path("spaces", views.SpaceListView.as_view(), name="events-space-list"),
@@ -30,6 +30,52 @@ urlpatterns = [
         "bookings/<uuid:pk>/slots/<uuid:slot_id>",
         views.BookingSlotView.as_view(),
         name="events-booking-slot",
+    ),
+    path("due", account_views.DueView.as_view(), name="events-due"),
+    path(
+        "bookings/<uuid:pk>/confirm",
+        account_views.BookingConfirmView.as_view(),
+        name="events-booking-confirm",
+    ),
+    path(
+        "bookings/<uuid:pk>/cancel",
+        account_views.BookingCancelView.as_view(),
+        name="events-booking-cancel",
+    ),
+    path(
+        "bookings/<uuid:pk>/guaranteed",
+        account_views.BookingGuaranteeView.as_view(),
+        name="events-booking-guaranteed",
+    ),
+    path(
+        "bookings/<uuid:pk>/account",
+        account_views.BookingAccountView.as_view(),
+        name="events-booking-account",
+    ),
+    path(
+        "bookings/<uuid:pk>/finish",
+        account_views.BookingFinishView.as_view(),
+        name="events-booking-finish",
+    ),
+    path(
+        "bookings/<uuid:pk>/charges",
+        account_views.BookingChargesView.as_view(),
+        name="events-booking-charges",
+    ),
+    path(
+        "bookings/<uuid:pk>/charges/<uuid:supplement_id>",
+        account_views.BookingChargeView.as_view(),
+        name="events-booking-charge",
+    ),
+    path(
+        "bookings/<uuid:pk>/invoice",
+        account_views.BookingInvoiceView.as_view(),
+        name="events-booking-invoice",
+    ),
+    path(
+        "instalments/<uuid:pk>/remind",
+        account_views.DepositRemindView.as_view(),
+        name="events-instalment-remind",
     ),
     path("offers", quote_views.OffersView.as_view(), name="events-offers"),
     path("services", quote_views.ServiceListView.as_view(), name="events-service-list"),
