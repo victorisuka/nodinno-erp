@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "apps.accounting",
     "apps.maintenance",
     "apps.events",
+    "apps.laundry",
 ]
 
 MIDDLEWARE = [
@@ -394,6 +395,12 @@ SPECTACULAR_SETTINGS = {
         "CashFrequencyEnum": "apps.accounting.models.CashSchedule.Frequency",
         "EliminationKindEnum": "apps.accounting.models.Elimination.Kind",
         "SealedBookKindEnum": "apps.accounting.models.SealedBook.Kind",
+        "LinenStateEnum": "apps.laundry.models.State",
+        "LinenCauseEnum": "apps.laundry.models.Cause",
+        "LinenTargetEnum": "apps.laundry.models.Allotment.Target",
+        "LinenMovementKindEnum": "apps.laundry.models.Movement.Kind",
+        "LinenCountStatusEnum": "apps.laundry.models.Count.Status",
+        "LinenDiscardStatusEnum": "apps.laundry.models.Discard.Status",
         "MaintenanceLocationKindEnum": "apps.maintenance.models.Location.Kind",
         "MaintenancePriorityEnum": "apps.maintenance.models.Priority",
         "MaintenanceMomentEnum": "apps.maintenance.models.Photo.Moment",

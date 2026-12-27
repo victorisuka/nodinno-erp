@@ -4424,3 +4424,107 @@ test('les rapports des événements montrent occupation, conversion et chiffre',
   expect(screen.getByText(/Pénalités d’annulation en plus/)).toBeTruthy()
   expect(screen.queryByText('Marge')).toBeNull()
 })
+
+const washed = (values: Record<string, number>) => ['propre', 'en_service', 'sale', 'en_lavage', 'en_reparation'].map((state) => ({ state, quantity: values[state] ?? 0 }))
+const linenBoard = {
+  types: [{ id: 'l1', name: 'Drap double', need: 24, total: 20, missing: 4, states: washed({ propre: 15, en_service: 5 }), waiting: 2 }, { id: 'l2', name: 'Nappe', need: null, total: 0, missing: null, states: washed({}), waiting: 0 }],
+  places: [{ id: 'p1', name: 'Lingerie', state: 'propre', counting: false, lines: [{ linen_type_id: 'l1', quantity: 15 }] }, { id: 'p2', name: 'Chambres', state: 'en_service', counting: false, lines: [{ linen_type_id: 'l1', quantity: 5 }] }],
+}
+const linenOptions = { lodging: true, room_types: [{ id: 'rt1', name: 'Double', rooms: 4 }], sets: 3, approval_pieces: 0, currency: 'USD' }
+const none = { count: 0, next: null, results: [] }
+const torn = { id: 'd1', linen: 'Drap double', place: 'Lingerie', quantity: 2, cause: 'rebut', reason: 'Déchirés', status: 'a_approuver', requested_at: '2026-03-10T08:00:00Z', requested_by: 'Lino', decided_at: null, decided_by: null, refusal: '', mine: false }
+const linenReplies = {
+  'GET /api/v1/laundry/balances @e1': [200, linenBoard], 'GET /api/v1/laundry/options @e1': [200, linenOptions],
+  'GET /api/v1/laundry/discards?page=1&status=a_approuver @e1': [200, none], 'GET /api/v1/laundry/movements?page=1 @e1': [200, none],
+} satisfies Record<string, Reply>
+
+test('le tableau du linge montre le besoin, les états et les sorties à approuver', async () => {
+  pointOfSale('/linge', ['linen.view'], { ...linenReplies, 'GET /api/v1/laundry/discards?status=a_approuver @e1': [200, { count: 1, next: null, results: [torn] }] })
+  expect(await screen.findByText('Il manque 4 pièces')).toBeTruthy()
+  expect(screen.getByText('Sans dotation')).toBeTruthy()
+  expect(await screen.findByText(/1 sortie de linge attend un accord/)).toBeTruthy()
+  expect(screen.queryByRole('link', { name: 'Déplacer du linge' })).toBeNull()
+})
+
+test('déplacer du linge : ce que le lieu contient, plusieurs types en un geste', async () => {
+  pointOfSale('/linge/mouvements?geste=deplacer', ['linen.view', 'linen.move'], { ...linenReplies, 'POST /api/v1/laundry/movements @e1': [201, linenBoard] })
+  const form = within(await screen.findByRole('form', { name: 'Déplacer du linge' }))
+  fireEvent.change(form.getByLabelText('D’où'), { target: { value: 'p1' } })
+  fireEvent.change(form.getByLabelText('Vers'), { target: { value: 'p2' } })
+  fireEvent.click(form.getByRole('button', { name: 'Tout prendre : Drap double' }))
+  expect(form.queryByText('Nappe')).toBeNull()
+  fireEvent.click(form.getByRole('button', { name: 'Déplacer 15 pièces' }))
+  expect((await screen.findByRole('status')).textContent).toBe('Enregistré.')
+  expect(JSON.parse(String(sentTo('/laundry/movements').find((c) => c[1]?.method === 'POST')?.[1]?.body))).toMatchObject({ from_place_id: 'p1', to_place_id: 'p2', lines: [{ linen_type_id: 'l1', quantity: 15 }] })
+})
+
+test('une sortie de linge se demande, et une autre personne l’approuve', async () => {
+  pointOfSale('/linge/mouvements?geste=sortir', ['linen.view', 'linen.move', 'linen.discard'], {
+    ...linenReplies, 'POST /api/v1/laundry/discards @e1': [201, { ...torn, mine: true }],
+    'GET /api/v1/laundry/discards?page=1&status=a_approuver @e1': [200, { count: 2, next: null, results: [torn, { ...torn, id: 'd2', linen: 'Nappe', mine: true }] }],
+    'POST /api/v1/laundry/discards/d1/approve @e1': [200, { ...torn, status: 'sortie' }],
+  })
+  const form = within(await screen.findByRole('form', { name: 'Sortir du linge' }))
+  fireEvent.change(form.getByLabelText('D’où'), { target: { value: 'p1' } })
+  fireEvent.change(form.getByLabelText('Linge'), { target: { value: 'l1' } })
+  fireEvent.change(form.getByLabelText('Pièces'), { target: { value: '2' } })
+  fireEvent.change(form.getByLabelText('Motif'), { target: { value: 'Déchirés' } })
+  fireEvent.click(await form.findByRole('button', { name: 'Demander la sortie' }))
+  expect((await screen.findByRole('status')).textContent).toContain('Demande envoyée')
+  fireEvent.click(await screen.findByRole('button', { name: 'Approuver la sortie : Drap double' }))
+  await waitFor(() => expect(sentTo('/discards/d1/approve').length).toBe(1))
+  expect(screen.queryByRole('button', { name: 'Approuver la sortie : Nappe' })).toBeNull()
+})
+
+const linenLine = { linen_type_id: 'l1', linen: 'Drap double', counted: null, counted_by: null, note: '', expected: null, gap: null, needs_reason: false, value: null }
+const linenSheet = {
+  id: 'c1', number: 1, status: 'ouvert', place: 'Lingerie', state: 'propre', opened_at: '2026-03-10T08:00:00Z', opened_by: 'Lino', submitted_at: null, submitted_by: null,
+  closed_at: null, closed_by: null, reason: '', version: 1, lines: [linenLine], currency: 'USD', took_part: false,
+}
+
+test('le linge se compte à l’aveugle, puis l’écart s’explique et se valide', async () => {
+  const live = pointOfSale('/linge/inventaires/c1', ['linen.view', 'linen.count', 'linen.approve_count'], {
+    'GET /api/v1/laundry/counts/c1 @e1': [200, linenSheet], 'GET /api/v1/laundry/linen-types @e1': [200, []],
+    'PUT /api/v1/laundry/counts/c1/lines @e1': [200, linenSheet], 'POST /api/v1/laundry/counts/c1/approve @e1': [200, linenSheet],
+  })
+  fireEvent.change(await screen.findByLabelText('Compté'), { target: { value: '12' } })
+  const gap = { ...linenLine, counted: 12, counted_by: 'Lino', expected: 15, gap: -3, needs_reason: true, value: '-24.00' }
+  live['GET /api/v1/laundry/counts/c1 @e1'] = [200, { ...linenSheet, status: 'a_valider', version: 2, lines: [gap] }]
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer Drap double' }))
+  expect(await screen.findByText('Annoncé : 15 · compté : 12')).toBeTruthy()
+  const put = vi.mocked(fetch).mock.calls.find(([url, init]) => String(url).endsWith('/counts/c1/lines') && init?.method === 'PUT')
+  expect(JSON.parse(String(put?.[1]?.body))).toEqual({ lines: [{ linen_type_id: 'l1', counted: 12 }] })
+  expect((screen.getByRole('button', { name: 'Valider les écarts' }) as HTMLButtonElement).disabled).toBe(true)
+  live['GET /api/v1/laundry/counts/c1 @e1'] = [200, { ...linenSheet, status: 'a_valider', version: 2, lines: [{ ...gap, note: 'Volés', needs_reason: false }] }]
+  fireEvent.change(screen.getByLabelText(/^Pourquoi cet écart/), { target: { value: 'Volés' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer Drap double' }))
+  await waitFor(() => expect((screen.getByRole('button', { name: 'Valider les écarts' }) as HTMLButtonElement).disabled).toBe(false))
+  fireEvent.click(screen.getByRole('button', { name: 'Valider les écarts' }))
+  await waitFor(() => expect(sentTo('/counts/c1/approve').length).toBe(1))
+})
+
+test('qui a compté le linge ne valide pas l’écart', async () => {
+  pointOfSale('/linge/inventaires/c1', ['linen.view', 'linen.count', 'linen.approve_count'], { 'GET /api/v1/laundry/counts/c1 @e1': [200, { ...linenSheet, status: 'a_valider', took_part: true }] })
+  expect(await screen.findByText(/une autre personne doit le valider/)).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Valider les écarts' })).toBeNull()
+})
+
+test('un type de linge se crée avec sa dotation par type de chambre', async () => {
+  pointOfSale('/reglages-linge', ['linen.view', 'laundry_config.manage'], {
+    ...linenReplies, 'GET /api/v1/laundry/linen-types @e1': [200, []], 'GET /api/v1/laundry/places?archived=true @e1': [200, [{ id: 'p1', name: 'Lingerie', state: 'propre', status: 'actif', version: 1 }]],
+    'POST /api/v1/laundry/linen-types @e1': [201, {}],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Nouveau type de linge' }))
+  fireEvent.change(screen.getByLabelText('Nom'), { target: { value: 'Drap' } })
+  fireEvent.change(screen.getByLabelText('Coût de remplacement (USD)'), { target: { value: '12,5' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Ajouter une dotation' }))
+  const row = within(screen.getByRole('group', { name: 'Dotation 1' }))
+  fireEvent.change(row.getByLabelText('Pièces'), { target: { value: '2' } })
+  fireEvent.change(row.getByLabelText('Par'), { target: { value: 'type_chambre' } })
+  fireEvent.change(row.getByLabelText('Type de chambre'), { target: { value: 'rt1' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Créer le type' }))
+  await waitFor(() => expect(sentTo('/laundry/linen-types').some((c) => c[1]?.method === 'POST')).toBe(true))
+  expect(JSON.parse(String(sentTo('/laundry/linen-types').find((c) => c[1]?.method === 'POST')?.[1]?.body))).toMatchObject({
+    name: 'Drap', replacement_cost: '12.5', life_washes: null, allotments: [{ target: 'type_chambre', target_ref: 'rt1', units: null, quantity: 2, sets: null }],
+  })
+})

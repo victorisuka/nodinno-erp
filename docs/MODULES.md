@@ -424,13 +424,29 @@ vendu ou un acompte non imputé empêche la désactivation du module.
 `/banquets/dossiers/:id/chambres`, `/banquets/dossiers/:id/consommations`, `/banquets/dossiers/:id/bilan`, `/banquets/echeances`, `/banquets/devis/:id`, `/banquets/fiches`, `/banquets/fiches/:id`, `/banquets/jour-j`, `/banquets/equipes`,
 `/banquets/espaces`, `/banquets/offres`, `/banquets/rapports`.
 
+## Blanchisserie (`apps/laundry`) — BL-L1 livré
+
+| Lot | Contenu | État |
+|---|---|---|
+| BL-L1 | Types, dotations, états, mouvements, sorties, inventaire du linge | Livré |
+| BL-L2 | Lots internes et sous-traités, retours, pertes et coûts | À faire |
+| BL-L3 | Tickets des clients, tarif, note de chambre ou caisse, réclamations | À faire |
+| BL-L4 | Uniformes, équipements et produits, rapports, lien avec le ménage | À faire |
+
+Dépendances facultatives : `pms` (nombre de chambres des dotations ; sans lui, il se saisit) et `inventory` (à partir de BL-L4).
+Proposé aux hôtels. Services : `types` (`create`, `update`, `set_archived`, `Needs` : besoin), `places`, `movements` (`move`, `reverse`, `write`),
+`discards` (`request`, `approve`, `refuse`), `counts` (`open_count`, `save_lines`, `submit`, `reopen`, `approve`, `cancel`), `board` (`of`) : décision 0091.
+Permissions : `linen.view/move/count/discard/approve_count`, `laundry_config.manage`. Rôle modèle : `linger`.
+Paramètres : `laundry.linen_sets` (3), `laundry.approval_pieces` (0). Notifications : `laundry.discard_waiting`, `laundry.count_ready`.
+Un inventaire ouvert ou une sortie à approuver empêche la désactivation du module.
+Écrans : `/linge` (tableau), `/linge/mouvements`, `/linge/inventaires`, `/linge/inventaires/:id` (téléphone), `/reglages-linge`.
+
 ## Modules métier déclarés (pas encore développés)
 
 Déclarés dans `apps/core/catalogue.py` (permissions et dépendances), sans application Django :
 
 | Code | Nom | Obligatoire | Facultatif | Facture |
 |---|---|---|---|---|
-| `laundry` | Blanchisserie | — | pms, inventory | oui |
 | `hr` | Ressources humaines | — | accounting | non |
 | `crm` | Relation client | — | pms, pos, events | non |
 

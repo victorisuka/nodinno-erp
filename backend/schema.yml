@@ -15272,6 +15272,1156 @@ paths:
               schema:
                 $ref: '#/components/schemas/Warehouse'
           description: ''
+  /api/v1/laundry/balances:
+    get:
+      operationId: laundry_balances_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenBoard'
+          description: ''
+  /api/v1/laundry/counts:
+    get:
+      operationId: laundry_counts_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LinenCountRow'
+          description: ''
+    post:
+      operationId: laundry_counts_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenCountInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenCountInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenCountInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenCount'
+          description: ''
+  /api/v1/laundry/counts/{id}:
+    get:
+      operationId: laundry_counts_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenCount'
+          description: ''
+  /api/v1/laundry/counts/{id}/approve:
+    post:
+      operationId: laundry_counts_approve_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenCountVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenCountVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenCountVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenCount'
+          description: ''
+  /api/v1/laundry/counts/{id}/cancel:
+    post:
+      operationId: laundry_counts_cancel_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenCount'
+          description: ''
+  /api/v1/laundry/counts/{id}/lines:
+    put:
+      operationId: laundry_counts_lines_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenCountLinesInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenCountLinesInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenCountLinesInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenCount'
+          description: ''
+  /api/v1/laundry/counts/{id}/reopen:
+    post:
+      operationId: laundry_counts_reopen_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenCountVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenCountVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenCountVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenCount'
+          description: ''
+  /api/v1/laundry/counts/{id}/submit:
+    post:
+      operationId: laundry_counts_submit_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenCount'
+          description: ''
+  /api/v1/laundry/discards:
+    get:
+      operationId: laundry_discards_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          enum:
+          - a_approuver
+          - sortie
+          - refusee
+          type: string
+          minLength: 1
+        description: |-
+          * `a_approuver` - Waiting
+          * `sortie` - Done
+          * `refusee` - Refused
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LinenDiscard'
+          description: ''
+    post:
+      operationId: laundry_discards_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenDiscardInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenDiscardInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenDiscardInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenDiscard'
+          description: ''
+  /api/v1/laundry/discards/{id}/approve:
+    post:
+      operationId: laundry_discards_approve_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenDiscard'
+          description: ''
+  /api/v1/laundry/discards/{id}/refuse:
+    post:
+      operationId: laundry_discards_refuse_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenDiscard'
+          description: ''
+  /api/v1/laundry/linen-types:
+    get:
+      operationId: laundry_linen_types_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+          default: false
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LinenType'
+          description: ''
+    post:
+      operationId: laundry_linen_types_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenTypeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenTypeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenTypeInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenType'
+          description: ''
+  /api/v1/laundry/linen-types/{id}:
+    put:
+      operationId: laundry_linen_types_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenTypeEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenTypeEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenTypeEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenType'
+          description: ''
+  /api/v1/laundry/linen-types/{id}/archive:
+    post:
+      operationId: laundry_linen_types_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenArchiveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenArchiveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenArchiveInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenType'
+          description: ''
+  /api/v1/laundry/movements:
+    get:
+      operationId: laundry_movements_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: kind
+        schema:
+          enum:
+          - entree
+          - deplacement
+          - sortie
+          - inventaire
+          - annulation
+          type: string
+          minLength: 1
+        description: |-
+          * `entree` - Entry
+          * `deplacement` - Move
+          * `sortie` - Exit
+          * `inventaire` - Count
+          * `annulation` - Reversal
+      - in: query
+        name: linen_type
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: place
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LinenMovement'
+          description: ''
+    post:
+      operationId: laundry_movements_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenMovementInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenMovementInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenMovementInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenBoard'
+          description: ''
+  /api/v1/laundry/movements/{id}/reverse:
+    post:
+      operationId: laundry_movements_reverse_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenMovement'
+          description: ''
+  /api/v1/laundry/options:
+    get:
+      operationId: laundry_options_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenOptions'
+          description: ''
+  /api/v1/laundry/places:
+    get:
+      operationId: laundry_places_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+          default: false
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LinenPlace'
+          description: ''
+    post:
+      operationId: laundry_places_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenPlaceInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenPlaceInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenPlaceInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenPlace'
+          description: ''
+  /api/v1/laundry/places/{id}:
+    put:
+      operationId: laundry_places_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenPlaceEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenPlaceEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenPlaceEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenPlace'
+          description: ''
+  /api/v1/laundry/places/{id}/archive:
+    post:
+      operationId: laundry_places_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenArchiveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenArchiveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenArchiveInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenPlace'
+          description: ''
   /api/v1/legal-entities:
     get:
       operationId: legal_entities_list
@@ -58246,6 +59396,802 @@ components:
       - mode
       - name
       - rate
+    LinenAllotment:
+      type: object
+      properties:
+        target:
+          $ref: '#/components/schemas/LinenTargetEnum'
+        target_ref:
+          type: string
+          format: uuid
+          nullable: true
+        target_name:
+          type: string
+        units:
+          type: integer
+          nullable: true
+          description: 'Chambres, tables ou personnes ; vide : ne se compte plus'
+        counted:
+          type: boolean
+          description: Compté dans l'hébergement, non saisi
+        quantity:
+          type: integer
+        sets:
+          type: integer
+          nullable: true
+          description: 'Vide : le nombre habituel'
+      required:
+      - counted
+      - quantity
+      - sets
+      - target
+      - target_name
+      - target_ref
+      - units
+    LinenAllotmentInput:
+      type: object
+      properties:
+        target:
+          $ref: '#/components/schemas/LinenTargetEnum'
+        target_ref:
+          type: string
+          format: uuid
+          nullable: true
+        target_name:
+          type: string
+          maxLength: 100
+        units:
+          type: integer
+          maximum: 100000
+          minimum: 0
+          nullable: true
+        quantity:
+          type: integer
+          maximum: 1000
+          minimum: 1
+        sets:
+          type: integer
+          maximum: 10
+          minimum: 1
+          nullable: true
+      required:
+      - quantity
+      - target
+    LinenArchiveInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        archived:
+          type: boolean
+      required:
+      - archived
+      - version
+    LinenBoard:
+      type: object
+      properties:
+        types:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenNeed'
+        places:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenPlaceContent'
+      required:
+      - places
+      - types
+    LinenCauseEnum:
+      enum:
+      - rebut
+      - perte
+      - vol
+      type: string
+      description: |-
+        * `rebut` - Worn
+        * `perte` - Lost
+        * `vol` - Stolen
+    LinenCount:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        status:
+          $ref: '#/components/schemas/LinenCountStatusEnum'
+        place:
+          type: string
+        state:
+          $ref: '#/components/schemas/LinenStateEnum'
+        opened_at:
+          type: string
+          format: date-time
+        opened_by:
+          type: string
+          nullable: true
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        submitted_by:
+          type: string
+          nullable: true
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        closed_by:
+          type: string
+          nullable: true
+        reason:
+          type: string
+        version:
+          type: integer
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenCountLine'
+        currency:
+          type: string
+        took_part:
+          type: boolean
+          description: La personne qui lit a compté
+      required:
+      - closed_at
+      - closed_by
+      - currency
+      - id
+      - lines
+      - number
+      - opened_at
+      - opened_by
+      - place
+      - reason
+      - state
+      - status
+      - submitted_at
+      - submitted_by
+      - took_part
+      - version
+    LinenCountInput:
+      type: object
+      properties:
+        place_id:
+          type: string
+          format: uuid
+      required:
+      - place_id
+    LinenCountLine:
+      type: object
+      properties:
+        linen_type_id:
+          type: string
+          format: uuid
+        linen:
+          type: string
+        counted:
+          type: integer
+          nullable: true
+        counted_by:
+          type: string
+          nullable: true
+        note:
+          type: string
+        expected:
+          type: integer
+          nullable: true
+        gap:
+          type: integer
+          nullable: true
+        needs_reason:
+          type: boolean
+          description: Écart au-dessus du seuil, sans motif
+        value:
+          type: string
+          nullable: true
+          description: Écart au coût de remplacement
+      required:
+      - counted
+      - counted_by
+      - expected
+      - gap
+      - linen
+      - linen_type_id
+      - needs_reason
+      - note
+      - value
+    LinenCountLineInput:
+      type: object
+      properties:
+        linen_type_id:
+          type: string
+          format: uuid
+        counted:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+          nullable: true
+        note:
+          type: string
+          maxLength: 200
+      required:
+      - linen_type_id
+    LinenCountLinesInput:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenCountLineInput'
+      required:
+      - lines
+    LinenCountRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        status:
+          $ref: '#/components/schemas/LinenCountStatusEnum'
+        place:
+          type: string
+        state:
+          $ref: '#/components/schemas/LinenStateEnum'
+        opened_at:
+          type: string
+          format: date-time
+        opened_by:
+          type: string
+          nullable: true
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        submitted_by:
+          type: string
+          nullable: true
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        closed_by:
+          type: string
+          nullable: true
+        reason:
+          type: string
+        version:
+          type: integer
+      required:
+      - closed_at
+      - closed_by
+      - id
+      - number
+      - opened_at
+      - opened_by
+      - place
+      - reason
+      - state
+      - status
+      - submitted_at
+      - submitted_by
+      - version
+    LinenCountStatusEnum:
+      enum:
+      - ouvert
+      - a_valider
+      - valide
+      - annule
+      type: string
+      description: |-
+        * `ouvert` - Open
+        * `a_valider` - Submitted
+        * `valide` - Approved
+        * `annule` - Cancelled
+    LinenCountVersionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+      required:
+      - version
+    LinenDiscard:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        linen:
+          type: string
+        place:
+          type: string
+        quantity:
+          type: integer
+        cause:
+          $ref: '#/components/schemas/LinenCauseEnum'
+        reason:
+          type: string
+        status:
+          $ref: '#/components/schemas/LinenDiscardStatusEnum'
+        requested_at:
+          type: string
+          format: date-time
+        requested_by:
+          type: string
+          nullable: true
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+        decided_by:
+          type: string
+          nullable: true
+        refusal:
+          type: string
+        mine:
+          type: boolean
+          description: Demandée par la personne qui lit
+      required:
+      - cause
+      - decided_at
+      - decided_by
+      - id
+      - linen
+      - mine
+      - place
+      - quantity
+      - reason
+      - refusal
+      - requested_at
+      - requested_by
+      - status
+    LinenDiscardInput:
+      type: object
+      properties:
+        gesture_id:
+          type: string
+          format: uuid
+        linen_type_id:
+          type: string
+          format: uuid
+        place_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          maximum: 1000000
+          minimum: 1
+        cause:
+          $ref: '#/components/schemas/LinenCauseEnum'
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - cause
+      - gesture_id
+      - linen_type_id
+      - place_id
+      - quantity
+      - reason
+    LinenDiscardStatusEnum:
+      enum:
+      - a_approuver
+      - sortie
+      - refusee
+      type: string
+      description: |-
+        * `a_approuver` - Waiting
+        * `sortie` - Done
+        * `refusee` - Refused
+    LinenLine:
+      type: object
+      properties:
+        linen_type_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+      required:
+      - linen_type_id
+      - quantity
+    LinenLineInput:
+      type: object
+      properties:
+        linen_type_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          maximum: 1000000
+          minimum: 1
+      required:
+      - linen_type_id
+      - quantity
+    LinenMovement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/LinenMovementKindEnum'
+        linen:
+          type: string
+        quantity:
+          type: integer
+        from_place:
+          type: string
+          nullable: true
+        to_place:
+          type: string
+          nullable: true
+        cause:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/LinenCauseEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        note:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        created_by:
+          type: string
+          nullable: true
+        reversed:
+          type: boolean
+        reversible:
+          type: boolean
+          description: Par la personne qui lit
+      required:
+      - cause
+      - created_at
+      - created_by
+      - from_place
+      - id
+      - kind
+      - linen
+      - note
+      - quantity
+      - reversed
+      - reversible
+      - to_place
+    LinenMovementInput:
+      type: object
+      properties:
+        gesture_id:
+          type: string
+          format: uuid
+          description: Renvoyé, le même geste ne compte qu'une fois
+        from_place_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Vide : du linge entre en circulation'
+        to_place_id:
+          type: string
+          format: uuid
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenLineInput'
+        note:
+          type: string
+          maxLength: 200
+      required:
+      - gesture_id
+      - lines
+      - to_place_id
+    LinenMovementKindEnum:
+      enum:
+      - entree
+      - deplacement
+      - sortie
+      - inventaire
+      - annulation
+      type: string
+      description: |-
+        * `entree` - Entry
+        * `deplacement` - Move
+        * `sortie` - Exit
+        * `inventaire` - Count
+        * `annulation` - Reversal
+    LinenNeed:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        need:
+          type: integer
+          nullable: true
+          description: 'Vide : aucune dotation'
+        total:
+          type: integer
+          description: Pièces en circulation, somme des états
+        missing:
+          type: integer
+          nullable: true
+        states:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenStateQuantity'
+        waiting:
+          type: integer
+          description: Pièces dont la sortie attend un accord
+      required:
+      - id
+      - missing
+      - name
+      - need
+      - states
+      - total
+      - waiting
+    LinenOptions:
+      type: object
+      properties:
+        lodging:
+          type: boolean
+          description: 'L''hébergement est actif : il compte les chambres'
+        room_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenRoomType'
+        sets:
+          type: integer
+          description: Nombre de jeux habituel
+        approval_pieces:
+          type: integer
+          description: Au-delà, une sortie s'approuve et un écart s'explique
+        currency:
+          type: string
+      required:
+      - approval_pieces
+      - currency
+      - lodging
+      - room_types
+      - sets
+    LinenPlace:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        state:
+          $ref: '#/components/schemas/LinenStateEnum'
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - id
+      - name
+      - state
+      - status
+    LinenPlaceContent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        state:
+          $ref: '#/components/schemas/LinenStateEnum'
+        counting:
+          type: boolean
+          description: Un inventaire y est en cours
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenLine'
+      required:
+      - counting
+      - id
+      - lines
+      - name
+      - state
+    LinenPlaceEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        state:
+          $ref: '#/components/schemas/LinenStateEnum'
+        version:
+          type: integer
+      required:
+      - name
+      - state
+      - version
+    LinenPlaceInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        state:
+          $ref: '#/components/schemas/LinenStateEnum'
+      required:
+      - name
+      - state
+    LinenReasonInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - reason
+    LinenRoomType:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        rooms:
+          type: integer
+      required:
+      - id
+      - name
+      - rooms
+    LinenStateEnum:
+      enum:
+      - propre
+      - en_service
+      - sale
+      - en_lavage
+      - en_reparation
+      type: string
+      description: |-
+        * `propre` - Clean
+        * `en_service` - In Service
+        * `sale` - Dirty
+        * `en_lavage` - Washing
+        * `en_reparation` - Repair
+    LinenStateQuantity:
+      type: object
+      properties:
+        state:
+          $ref: '#/components/schemas/LinenStateEnum'
+        quantity:
+          type: integer
+      required:
+      - quantity
+      - state
+    LinenTargetEnum:
+      enum:
+      - chambre
+      - type_chambre
+      - table
+      - personne
+      - autre
+      type: string
+      description: |-
+        * `chambre` - Room
+        * `type_chambre` - Room Type
+        * `table` - Table
+        * `personne` - Person
+        * `autre` - Other
+    LinenType:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        size:
+          type: string
+        colour:
+          type: string
+        label:
+          type: string
+          description: Nom, taille et couleur
+        life_washes:
+          type: integer
+          nullable: true
+        replacement_cost:
+          type: string
+          nullable: true
+        need:
+          type: integer
+          nullable: true
+        allotments:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenAllotment'
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+      required:
+      - allotments
+      - colour
+      - id
+      - label
+      - life_washes
+      - name
+      - need
+      - replacement_cost
+      - size
+      - status
+      - version
+    LinenTypeEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        size:
+          type: string
+          maxLength: 30
+        colour:
+          type: string
+          maxLength: 30
+        life_washes:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          nullable: true
+        replacement_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          nullable: true
+        allotments:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenAllotmentInput'
+        version:
+          type: integer
+      required:
+      - allotments
+      - name
+      - version
+    LinenTypeInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        size:
+          type: string
+          maxLength: 30
+        colour:
+          type: string
+          maxLength: 30
+        life_washes:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          nullable: true
+        replacement_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          nullable: true
+        allotments:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenAllotmentInput'
+      required:
+      - allotments
+      - name
     LinkedEntry:
       type: object
       properties:

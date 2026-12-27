@@ -40,6 +40,8 @@ def tenants(tenants):
             modules.activate(tenant.establishment.pk, "maintenance")
             modules.subscribe("events", starts_on=date(2020, 1, 1))
             modules.activate(tenant.establishment.pk, "events")
+            modules.subscribe("laundry", starts_on=date(2020, 1, 1))
+            modules.activate(tenant.establishment.pk, "laundry")
     return tenants
 
 
@@ -353,6 +355,45 @@ def _upkeep(kind):
             if kind in ("time", "part", "expense"):
                 return [order.pk, uuid4()]
             return [order.pk]
+
+    return build
+
+
+def _linen(kind):
+    """Argument d'une route du linge : type, lieu, mouvement, sortie ou inventaire."""
+
+    def build(tenant):
+        from apps.laundry.models import Place
+        from apps.laundry.services import counts, discards, movements, types
+
+        here = tenant.establishment.pk
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            place = Place.objects.filter(establishment_id=here).order_by("name").first()
+            if kind == "place":
+                return [place.pk]
+            if kind == "count":
+                return [counts.open_count(here, place_id=place.pk).pk]
+            linen = types.create(here, name="Drap", allotments=[])
+            if kind == "type":
+                return [linen.pk]
+            moved = movements.move(
+                here,
+                gesture_id=uuid4(),
+                to_place_id=place.pk,
+                lines=[{"linen_type_id": linen.pk, "quantity": 5}],
+            )
+            if kind == "movement":
+                return [moved[0].pk]
+            asked = discards.request(
+                here,
+                gesture_id=uuid4(),
+                linen_type_id=linen.pk,
+                place_id=place.pk,
+                quantity=1,
+                cause="rebut",
+                reason="Usé",
+            )
+            return [asked.pk]
 
     return build
 
@@ -1520,6 +1561,26 @@ CLIENT_ROUTES = {
         _feast("slot"),
         {"put": {"version": 1, **FEAST_SLOT}, "delete": None},
     ),
+    "laundry-balances": (None, {"get": None}),
+    "laundry-options": (None, {"get": None}),
+    "laundry-type-list": (None, {"get": None, "post": None}),
+    "laundry-type": (_linen("type"), {"put": {"version": 1, "name": "x", "allotments": []}}),
+    "laundry-type-archive": (_linen("type"), {"post": {"version": 1, "archived": True}}),
+    "laundry-place-list": (None, {"get": None, "post": None}),
+    "laundry-place": (_linen("place"), {"put": {"version": 1, "name": "x", "state": "sale"}}),
+    "laundry-place-archive": (_linen("place"), {"post": {"version": 1, "archived": True}}),
+    "laundry-movement-list": (None, {"get": None, "post": None}),
+    "laundry-movement-reverse": (_linen("movement"), {"post": {"reason": "x"}}),
+    "laundry-discard-list": (None, {"get": None, "post": None}),
+    "laundry-discard-approve": (_linen("discard"), {"post": {}}),
+    "laundry-discard-refuse": (_linen("discard"), {"post": {"reason": "x"}}),
+    "laundry-count-list": (None, {"get": None, "post": None}),
+    "laundry-count": (_linen("count"), {"get": None}),
+    "laundry-count-lines": (_linen("count"), {"put": {"lines": []}}),
+    "laundry-count-submit": (_linen("count"), {"post": {}}),
+    "laundry-count-approve": (_linen("count"), {"post": {"version": 1}}),
+    "laundry-count-reopen": (_linen("count"), {"post": {"version": 1}}),
+    "laundry-count-cancel": (_linen("count"), {"post": {"reason": "x"}}),
     "maintenance-board": (None, {"get": None}),
     "maintenance-planning": (None, {"get": None}),
     "maintenance-photo": (_upkeep("photo"), {"get": None}),

@@ -14,7 +14,6 @@ from django.conf import settings
 from .manifest import (
     ESTABLISHMENT,
     ESTABLISHMENT_LEVEL,
-    HOTEL,
     ORGANISATION,
     ORGANISATION_LEVEL,
     PLATFORM_LEVEL,
@@ -136,14 +135,6 @@ CORE_MENUS = [
 
 E = ESTABLISHMENT
 _BUILT_IN = [
-    Manifest(
-        "laundry",
-        "Blanchisserie",
-        "0.1.0",
-        optional=("pms", "inventory"),
-        suggested_for=(HOTEL,),
-        bills=True,
-    ),
     Manifest("hr", "Ressources humaines", "0.1.0", optional=("accounting",)),
     Manifest("crm", "Relation client", "0.1.0", optional=("pms", "pos", "events")),
 ]
@@ -438,6 +429,11 @@ _DIRECTOR = [
     "event_sheet.edit",
     "event_sheet.execute",
     "event_report.view",
+    "linen.view",
+    "linen.move",
+    "linen.count",
+    "linen.discard",
+    "linen.approve_count",
     "customer.create",
     "customer.edit",
     "customer.sensitive",
@@ -556,7 +552,9 @@ _ACCOUNTANT = [
 # Responsable de banquet.
 # 58 : additions au compte d'un événement (Directeur, équipe de salle) et rapports des événements
 # (Directeur).
-TEMPLATE_VERSION = 58
+# 59 : linge de l'hôtel. Le Linger (nouveau) déplace et compte ; la Gouvernante et le Directeur
+# approuvent aussi les sorties et les écarts.
+TEMPLATE_VERSION = 59
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -835,6 +833,23 @@ TEMPLATES = {
             "room.view",
             "room.block",
             "event_sheet.view",
+            "linen.view",
+            "linen.move",
+            "linen.count",
+            "linen.discard",
+            "linen.approve_count",
+        ],
+    ),
+    # Tient le linge ; une sortie importante ou un écart se fait approuver.
+    "linger": (
+        "Linger",
+        [
+            "linen.view",
+            "linen.move",
+            "linen.count",
+            "maintenance_request.create",
+            "purchase_request.create",
+            "purchase_request.cancel",
         ],
     ),
     # Ni folio ni identité du client (RG-HSK-04).

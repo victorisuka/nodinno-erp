@@ -88,6 +88,10 @@ import { ReportsPage as EventReportsPage } from '@/features/events/ReportsPage'
 import { ReviewPage as EventReviewPage } from '@/features/events/ReviewPage'
 import { TabPage as EventTabPage } from '@/features/events/TabPage'
 import { SpacesPage as EventSpacesPage } from '@/features/events/SpacesPage'
+import { LinenBoardPage } from '@/features/laundry/BoardPage'
+import { LinenConfigPage } from '@/features/laundry/ConfigPage'
+import { LinenCountPage, LinenCountsPage } from '@/features/laundry/CountsPages'
+import { LinenMovementsPage } from '@/features/laundry/MovementsPage'
 import { BoardPage as TechnicalBoardPage } from '@/features/maintenance/BoardPage'
 import { CostsPage as MaintenanceCostsPage } from '@/features/maintenance/CostsPage'
 import { MaintenanceConfigPage } from '@/features/maintenance/ConfigPage'
@@ -332,6 +336,11 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/mes-ordres/:id', MyOrderPage],
   ['/couts-maintenance', MaintenanceCostsPage],
   ['/reglages-maintenance', MaintenanceConfigPage],
+  ['/linge', LinenBoardPage],
+  ['/linge/mouvements', LinenMovementsPage],
+  ['/linge/inventaires', LinenCountsPage],
+  ['/linge/inventaires/:id', LinenCountPage],
+  ['/reglages-linge', LinenConfigPage],
   ['/budgets', BudgetsPage],
   ['/budgets/:id', BudgetPage],
   ['/prevision-tresorerie', ForecastPage],

@@ -9,7 +9,7 @@ import datetime
 from dataclasses import dataclass
 
 from django.db import IntegrityError, transaction
-from django.db.models import F, Max, Q
+from django.db.models import Count, F, Max, Q
 
 from apps.core.errors_identity import Refused
 from apps.core.models import Establishment
@@ -242,6 +242,18 @@ def directory(establishment_id, room_id=None) -> list[dict]:
             "active": room.status == Room.Status.ACTIVE,
         }
         for room in rows.order_by("number")
+    ]
+
+
+def counted(establishment_id) -> list[dict]:
+    """Chambres actives par type : la blanchisserie en tire son besoin de linge."""
+    types = RoomType.objects.filter(establishment_id=establishment_id).annotate(
+        active=Count("rooms", filter=Q(rooms__status=Room.Status.ACTIVE))
+    )
+    return [
+        {"id": row.pk, "name": row.name, "rooms": row.active}
+        for row in types.order_by("display_order", "name")
+        if row.active or row.status == RoomType.Status.ACTIVE
     ]
 
 
