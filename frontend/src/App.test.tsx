@@ -4820,3 +4820,106 @@ test('le tarif du linge : un prix et un délai par service proposé', async () =
   await waitFor(() => expect(sentTo('/laundry/articles').some((c) => c[1]?.method === 'POST')).toBe(true))
   expect(posted('/laundry/articles')).toEqual({ name: 'Robe', sales_family: 'services', prices: [{ service: 'nettoyage_sec', price: '11.60', delay_hours: 24 }] })
 })
+
+// Ressources humaines.
+
+const hrOptions = {
+  whole: true, establishments: [{ id: 'e1', name: 'Hôtel du Lac' }], positions: [{ id: 'f1', name: 'Femme de chambre' }],
+  departments: [{ id: 's1', name: 'Étages', establishment_id: 'e1' }, { id: 's2', name: 'Cuisine', establishment_id: 'e1' }],
+}
+const floorsJob = { establishment: 'Hôtel du Lac', department: 'Étages', position: 'Femme de chambre', starts_on: '2026-01-01', ends_on: null }
+const marie = { id: 'm1', number: 'S00001', first_name: 'Marie', last_name: 'Ilunga', phone: '+243812345678', status: 'actif', has_photo: false, place: floorsJob }
+const marieFile = { ...marie, version: 1, whole: true, account: null, assignments: [{ ...floorsJob, id: 'a1', department_id: 's1', position_id: 'f1', is_main: true, version: 1 }] }
+const hrReplies: Record<string, Reply> = {
+  'GET /api/v1/hr/options @e1': [200, hrOptions],
+  'GET /api/v1/hr/employees?status=actif&page=1 @e1': [200, { count: 1, next: null, results: [marie] }],
+  'GET /api/v1/hr/employees/m1 @e1': [200, marieFile],
+}
+const lastBody = (method: string, end: string) => JSON.parse(String(vi.mocked(fetch).mock.calls.filter(([url, init]) => String(url).endsWith(end) && init?.method === method).at(-1)?.[1]?.body))
+
+test('l’annuaire montre poste, service et téléphone, et se filtre par service', async () => {
+  pointOfSale('/salaries', ['employee.view', 'employee.view_all'], {
+    ...hrReplies, 'GET /api/v1/hr/employees?department=s2&status=actif&page=1 @e1': [200, { count: 0, next: null, results: [] }],
+  })
+  expect((await screen.findByRole('link', { name: 'Marie Ilunga' })).getAttribute('href')).toBe('/salaries/m1')
+  expect(screen.getByText('Femme de chambre · Étages')).toBeTruthy()
+  expect(screen.getByRole('link', { name: '+243812345678' })).toBeTruthy()
+  expect(screen.queryByRole('link', { name: 'Nouveau salarié' })).toBeNull()
+  fireEvent.change(screen.getByLabelText('Service'), { target: { value: 's2' } })
+  expect(await screen.findByText('Personne ne correspond à cette recherche.')).toBeTruthy()
+})
+
+test('un chef sans service comprend pourquoi son annuaire est vide', async () => {
+  pointOfSale('/salaries', ['employee.view'], {
+    'GET /api/v1/hr/options @e1': [200, { ...hrOptions, whole: false, departments: [] }],
+    'GET /api/v1/hr/employees?status=actif&page=1 @e1': [200, { count: 0, next: null, results: [] }],
+  })
+  expect(await screen.findByText(/Vous ne dirigez aucun service/)).toBeTruthy()
+})
+
+test('un homonyme est montré avant de créer un second dossier', async () => {
+  const live = pointOfSale('/salaries/nouveau', ['employee.view', 'employee.create'], {
+    ...hrReplies, 'POST /api/v1/hr/employees @e1': [409, { code: 'DOUBLON_PROBABLE', message: 'x', candidates: [{ id: 'm1', number: 'S00001', name: 'Marie Ilunga', archived: true, same_birth_date: true, visible: true }] }],
+  })
+  await screen.findByLabelText('Prénom')
+  const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
+  fill('Prénom', 'Marie'); fill('Nom', 'Ilunga'); fill('Service', 's1'); fill('Fonction', 'f1'); fill('Premier jour', '2026-02-01')
+  fireEvent.click(screen.getByRole('button', { name: 'Créer le dossier' }))
+  expect(await screen.findByText('même nom, même date de naissance')).toBeTruthy()
+  live['POST /api/v1/hr/employees @e1'] = [201, marieFile]
+  fireEvent.click(screen.getByRole('button', { name: 'C’est une autre personne : créer' }))
+  expect(await screen.findByRole('heading', { name: 'Marie Ilunga' })).toBeTruthy()
+  expect(lastBody('POST', '/hr/employees')).toMatchObject({ force: true, assignment: { department_id: 's1', position_id: 'f1', starts_on: '2026-02-01', ends_on: null } })
+})
+
+test('les données privées restent masquées jusqu’au geste, puis se modifient', async () => {
+  const kept = { version: 2, birth_date: '1990-05-01', address: '12 avenue du Lac', dependants: [{ name: 'Louis', relation: 'fils', birth_date: null }] }
+  pointOfSale('/salaries/m1', ['employee.view', 'employee.view_all', 'employee.edit', 'employee.view_private'], {
+    ...hrReplies, 'GET /api/v1/hr/employees/m1/private @e1': [200, kept], 'PUT /api/v1/hr/employees/m1/private @e1': [200, { ...kept, version: 3, address: 'Rue 5' }],
+  })
+  const show = await screen.findByRole('button', { name: 'Afficher les données privées' })
+  const reads = () => vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith('/private')).length
+  expect(reads()).toBe(0)
+  fireEvent.click(show)
+  expect(await screen.findByText('12 avenue du Lac')).toBeTruthy()
+  expect(reads()).toBe(1)
+  const section = screen.getByRole('heading', { name: 'Données privées' }).closest('section')!
+  fireEvent.click(within(section).getByRole('button', { name: 'Modifier' }))
+  fireEvent.change(screen.getByLabelText('Adresse'), { target: { value: 'Rue 5' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  expect(await screen.findByText('Rue 5')).toBeTruthy()
+  expect(lastBody('PUT', '/private')).toMatchObject({ version: 2, address: 'Rue 5', dependants: [{ name: 'Louis', birth_date: null }] })
+  fireEvent.click(screen.getByRole('button', { name: 'Masquer' }))
+  expect(screen.queryByText('Rue 5')).toBeNull()
+})
+
+test('un compte de paiement mobile se propose, et une autre personne l’accorde', async () => {
+  const row = { id: 'b1', kind: 'mobile', hint: '5678', status: 'en_attente', proposed_by: 'Rita', created_at: '2026-03-10T08:00:00Z', decided_by: '', decided_at: null, mine: true, readable: false, decidable: false }
+  const live = pointOfSale('/salaries/m1', ['employee.view', 'employee.view_all', 'employee.edit_bank'], {
+    ...hrReplies, 'GET /api/v1/hr/employees/m1/bank-accounts @e1': [200, { told: false, accounts: [] }], 'POST /api/v1/hr/employees/m1/bank-accounts @e1': [201, { told: false, accounts: [row] }],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Proposer un compte' }))
+  expect(screen.getByText(/personne d’autre ne le préviendra/)).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Moyen de paiement'), { target: { value: 'mobile' } })
+  fireEvent.change(screen.getByLabelText('Opérateur'), { target: { value: 'Opérateur A' } })
+  fireEvent.change(screen.getByLabelText('Numéro de téléphone du compte'), { target: { value: '0812345678' } })
+  live['GET /api/v1/hr/employees/m1/bank-accounts @e1'] = [200, { told: false, accounts: [row] }]
+  fireEvent.click(screen.getByRole('button', { name: 'Envoyer pour accord' }))
+  expect(await screen.findByText('Une autre personne doit donner son accord.')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Donner mon accord' })).toBeNull()
+  expect(lastBody('POST', '/bank-accounts')).toEqual({ kind: 'mobile', holder: 'Marie Ilunga', institution: 'Opérateur A', account: '0812345678' })
+})
+
+test('un service se crée avec son chef, qui doit avoir un compte pour voir son équipe', async () => {
+  pointOfSale('/reglages-rh', ['hr_config.manage'], {
+    'GET /api/v1/hr/departments @e1': [200, [{ id: 's1', name: 'Étages', manager_id: 'm1', manager: 'Marie Ilunga', manager_has_account: false, status: 'actif', version: 1 }]],
+    'GET /api/v1/hr/managers @e1': [200, [{ id: 'm1', name: 'Marie Ilunga (S00001)' }]], 'GET /api/v1/hr/positions @e1': [200, []],
+    'POST /api/v1/hr/departments @e1': [201, {}],
+  })
+  expect(await screen.findByText('Sans compte : ne voit pas son équipe')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Nouveau service' }))
+  fireEvent.change(screen.getByLabelText('Nom'), { target: { value: 'Salle' } })
+  fireEvent.change(screen.getByLabelText('Chef de service (facultatif)'), { target: { value: 'm1' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  await waitFor(() => expect(lastBody('POST', '/hr/departments')).toEqual({ name: 'Salle', manager_id: 'm1' }))
+})

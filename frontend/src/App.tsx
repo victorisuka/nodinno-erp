@@ -99,6 +99,10 @@ import { LaundryReportPage } from '@/features/laundry/ReportPage'
 import { LaundryTicketPage } from '@/features/laundry/TicketPage'
 import { LaundryTicketsPage } from '@/features/laundry/TicketsPage'
 import { UniformsPage } from '@/features/laundry/UniformsPage'
+import { HrConfigPage } from '@/features/hr/ConfigPage'
+import { DirectoryPage } from '@/features/hr/DirectoryPage'
+import { EmployeePage } from '@/features/hr/EmployeePage'
+import { NewEmployeePage } from '@/features/hr/NewEmployeePage'
 import { BoardPage as TechnicalBoardPage } from '@/features/maintenance/BoardPage'
 import { CostsPage as MaintenanceCostsPage } from '@/features/maintenance/CostsPage'
 import { MaintenanceConfigPage } from '@/features/maintenance/ConfigPage'
@@ -356,6 +360,10 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/linge/rapports', LaundryReportPage],
   ['/linge/tarif', LaundryArticlesPage],
   ['/reglages-linge', LinenConfigPage],
+  ['/salaries', DirectoryPage],
+  ['/salaries/nouveau', NewEmployeePage],
+  ['/salaries/:id', EmployeePage],
+  ['/reglages-rh', HrConfigPage],
   ['/budgets', BudgetsPage],
   ['/budgets/:id', BudgetPage],
   ['/prevision-tresorerie', ForecastPage],

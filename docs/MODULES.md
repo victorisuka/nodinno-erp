@@ -452,13 +452,22 @@ Notifications : `laundry.discard_waiting`, `laundry.count_ready`, `laundry.batch
 Un inventaire ouvert, une sortie à approuver, un lot parti non clos ou un ticket non remis empêche la désactivation du module.
 Écrans : `/linge` (tableau), `/linge/mouvements`, `/linge/lots`, `/linge/lots/:id`, `/linge/factures`, `/linge/inventaires`, `/linge/inventaires/:id` (téléphone), `/linge/tickets`, `/linge/tickets/:id`, `/linge/uniformes`, `/linge/rapports`, `/linge/tarif`, `/reglages-linge`.
 
+## Ressources humaines (`apps/hr`) — HR-L1 livré
+
+Services : `scope` (`employees`, `whole`, `assignments`, `departments` : **toute lecture d'un dossier passe par là**), `employees` (`search`, `create`,
+`update`, `set_archived`, `set_photo`), `assignments` (`add`, `update`, `remove`, `current`, `pick`), `private` (`read`, `write`), `bank` (`propose`, `reveal`,
+`decide`), `accounts` (`link`, `invite`, `feed`), `lists` (services et fonctions) : décision 0095.
+Permissions : `employee.view/view_all/create/edit/view_private/view_bank/edit_bank/approve_bank`, `hr_config.manage`. Rôles modèles : `responsable_rh`, `chef_de_service`.
+Notifications : `employee.bank_pending`, `employee.bank_asked`, `employee.bank_changed`.
+Fonctionne sans aucun autre module actif. Écrans : `/salaries`, `/salaries/nouveau`, `/salaries/:id`, `/reglages-rh`.
+Lots suivants : L2 contrats et documents, L3 planning, L4 congés, L5 pointage, L6 heures, L7 paie (éléments variables), L8 formations et départs, L9 rapports.
+
 ## Modules métier déclarés (pas encore développés)
 
 Déclarés dans `apps/core/catalogue.py` (permissions et dépendances), sans application Django :
 
 | Code | Nom | Obligatoire | Facultatif | Facture |
 |---|---|---|---|---|
-| `hr` | Ressources humaines | — | accounting | non |
 | `crm` | Relation client | — | pms, pos, events | non |
 
 Un module livré comme application Django fournit son propre `manifest.py`, lu au démarrage

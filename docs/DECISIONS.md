@@ -105,6 +105,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0092](decisions/0092-lots-de-lavage-prestataire.md) | Blanchisserie : lots de lavage, prestataire et pertes | Linge parti compté au lavage et réservé à son lot ; reçu + manquant = envoyé, tenu par la base ; excédent hors du total ; manquant réclamé, rendu ou perdu avec accord ; prix convenu à la pièce ou au kilo, copié au départ ; facture des Achats comparée aux lots clos |
 | [0093](decisions/0093-tickets-du-linge-des-clients.md) | Blanchisserie : tickets du linge des clients | Une seule facturation, chambre ou paiement direct ; prix et taxes copiés au dépôt ; correction par charges opposées ; réduction limitée au prix payé et accordée par une autre personne ; état « non réclamé » ; nom du client réservé à qui remet le linge |
 | [0094](decisions/0094-linge-neuf-produits-uniformes-rapport.md) | Blanchisserie : linge neuf, produits, linge des chambres, uniformes et rapport | Linge neuf sorti du Stock dans le même geste ; manque signalé et demandé aux Achats ; produits consommés à la clôture d'un lot interne ; linge d'une chambre déplacé une fois par ménage, sans jamais le bloquer ; uniforme remis contre signature et réservé à la personne |
+| [0095](decisions/0095-salaries-services-donnees-protegees.md) | Ressources humaines : salariés, services, affectations et données protégées | Dossier de l'organisation, jamais effacé ; un chef ne voit que son équipe ; données privées et de paiement chiffrées, consultations journalisées ; compte de paiement accordé par une autre personne ; choix R1 à R10 |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
@@ -171,5 +172,7 @@ Les décisions S1 à S9 des spécifications du Socle sont reprises telles quelle
 | Tarif du linge des clients et famille de vente ; délai du service express ; plafond de dédommagement selon la loi locale (0 par défaut : aucun) | 0093, client pilote |
 | Linge neuf : charge ou immobilisation | 0094, comptable |
 | Programmes de lavage et doses ; déplacement automatique du linge après le ménage (non par défaut) | 0094, client pilote |
+| Durée de conservation des dossiers du personnel ; hébergement hors de la RDC et déclaration du traitement ; certificat médical ; convention collective | 0095, conseil juridique local, **avant d'enregistrer de vrais salariés** |
+| Personne désignée pour lire les comptes de paiement en clair (`employee.view_bank`, dans aucun rôle modèle) | 0095, client pilote |
 | Montants d'auto-validation et de justificatif (0 par défaut : toujours) ; comptes de liaison 18 et comptes réservés aux automatismes | 0071, comptable |
 | Paliers et étapes d'approbation, tolérances de quantité ; écart de prix toléré à la facture et plafond du Directeur | 0059, 0068, porteur du projet |

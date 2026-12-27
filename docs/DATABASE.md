@@ -510,6 +510,18 @@ prix et quantité restante jamais négatifs.
 | `laundry_uniformissue` | Uniforme remis : personne, signature, quantité rendue et perdue ; **la remise est figée** (`uniformissue_frozen`) | → linentype, → place, → core_membership, → core_storedfile |
 | `laundry_linenpurchase` | Linge demandé aux Achats ; demande citée sans clé étrangère | → linentype |
 
+### Ressources humaines (`apps/hr`)
+
+| Table | Rôle | Relations |
+|---|---|---|
+| `hr_employee` | Dossier d'un salarié : matricule unique et **figé** (`frozen_number`), nom, téléphone, photo, compte lié au plus une fois, statut | → core_membership, → core_storedfile |
+| `hr_employeecounter` | Dernier matricule donné, une ligne par organisation | |
+| `hr_employeeprivate` | Données privées en un bloc **chiffré**, une ligne par salarié | → employee |
+| `hr_employeebank` | Compte bancaire ou mobile **chiffré**, quatre derniers caractères, proposition et décision ; un seul en vigueur, un seul en attente | → employee, → core_user |
+| `hr_department` | Service d'un établissement et son chef ; nom unique parmi les actifs | → core_establishment, → employee |
+| `hr_position` | Fonction, commune à l'organisation ; catégorie professionnelle | |
+| `hr_assignment` | Affectation : service (dans son établissement), fonction, période ; exclusion : une seule principale par jour (`hr_assignment_one_main`), pas deux fois le même poste (`hr_assignment_once`) | → employee, → core_establishment, → department, → position |
+
 ## Migrations
 
 - Ordre : migration générée (`00xx_<sujet>.py`), puis migration SQL d'isolation

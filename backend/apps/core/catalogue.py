@@ -135,7 +135,6 @@ CORE_MENUS = [
 
 E = ESTABLISHMENT
 _BUILT_IN = [
-    Manifest("hr", "Ressources humaines", "0.1.0", optional=("accounting",)),
     Manifest("crm", "Relation client", "0.1.0", optional=("pms", "pos", "events")),
 ]
 
@@ -291,6 +290,7 @@ ADMIN = "administrateur_organisation"
 RISKY_PAIRS = [
     ("purchase_order.create", "purchase_order.approve"),
     ("supplier.edit_bank", "supplier.approve_bank"),
+    ("employee.edit_bank", "employee.approve_bank"),
     ("purchase_order.create", "goods_receipt.create"),
     ("goods_receipt.create", "supplier_invoice.approve"),
 ]
@@ -445,6 +445,9 @@ _DIRECTOR = [
     "customer.merge",
     "customer.anonymise",
     "invoice.issue",
+    "employee.view",
+    "employee.view_all",
+    "employee.approve_bank",
 ]
 
 _ACCOUNTANT = [
@@ -563,7 +566,9 @@ _ACCOUNTANT = [
 # Gouvernante et le Directeur.
 # 61 : linge des clients. Le Linger et le Réceptionniste reçoivent et rendent ; la Gouvernante et le
 # Directeur corrigent un ticket et accordent une réduction.
-TEMPLATE_VERSION = 61
+# 62 : ressources humaines. Le Responsable RH (nouveau) tient les dossiers ; le Chef de service
+# (nouveau) voit son équipe ; le Directeur voit l'annuaire et approuve un compte de paiement.
+TEMPLATE_VERSION = 62
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -871,6 +876,22 @@ TEMPLATES = {
             "purchase_request.cancel",
         ],
     ),
+    # Tient les dossiers. Un compte de paiement qu'il propose est approuvé par une autre personne ;
+    # le lire en clair revient à une personne désignée, donc à aucun rôle modèle.
+    "responsable_rh": (
+        "Responsable RH",
+        [
+            "employee.view",
+            "employee.view_all",
+            "employee.create",
+            "employee.edit",
+            "employee.view_private",
+            "employee.edit_bank",
+            "hr_config.manage",
+        ],
+    ),
+    # Sans « view_all », il ne voit que les services qu'il dirige.
+    "chef_de_service": ("Chef de service", ["employee.view"]),
     # Ni folio ni identité du client (RG-HSK-04).
     "femme_de_chambre": (
         "Femme de chambre",

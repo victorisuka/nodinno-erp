@@ -99,7 +99,8 @@ export function useOrgMutation<T = void, V = unknown>(
       const { path, method = 'POST', body = {}, here = false, headers } = call(values)
       return request<T>(path, {
         method,
-        body,
+        // Une lecture lancée par un geste (donnée sensible, journalisée) part sans corps.
+        body: method === 'GET' ? undefined : body,
         organisationId,
         establishmentId: here ? establishmentId : null,
         extraHeaders: headers,

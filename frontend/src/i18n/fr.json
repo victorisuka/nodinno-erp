@@ -321,6 +321,10 @@
       "articles": "Tarif du linge",
       "uniforms": "Uniformes",
       "reports": "Rapport du linge"
+    },
+    "hr": {
+      "directory": "Salariés",
+      "config": "Réglages RH"
     }
   },
   "context": {
@@ -652,7 +656,10 @@
       "laundry.ticket_claim": "Linge des clients, ticket {{number}} : réclamation sur « {{article}} », à décider.",
       "laundry.ticket_unclaimed": "Linge des clients, ticket {{number}} : prêt depuis longtemps, personne ne l’a réclamé.",
       "laundry.ticket_left": "Chambre {{room}} : le client est parti, son linge (ticket {{number}}) est encore ici.",
-      "laundry.linen_shortage": "{{linen}} : il en reste {{total}}, pour un besoin de {{need}}."
+      "laundry.linen_shortage": "{{linen}} : il en reste {{total}}, pour un besoin de {{need}}.",
+      "employee.bank_pending": "{{name}} : un nouveau compte de paiement attend votre accord.",
+      "employee.bank_asked": "Un changement de votre compte de paiement a été demandé. Si vous n’en êtes pas à l’origine, prévenez tout de suite les ressources humaines.",
+      "employee.bank_changed": "Votre compte de paiement a changé. Si vous n’en êtes pas à l’origine, prévenez tout de suite les ressources humaines."
     }
   },
   "organisationStatus": {
@@ -2137,7 +2144,8 @@
       "buying": "Achats",
       "upkeep": "Interventions",
       "events": "Événements",
-      "linen": "Linge"
+      "linen": "Linge",
+      "staff": "Personnel"
     }
   },
   "dashboard": {
@@ -8545,6 +8553,182 @@
       "worn": "Usure estimée",
       "cause": "{{cause}} : {{quantity}}",
       "wornHelp": "Usure estimée : pièces à remplacer pour les lavages de la période, selon la durée de vie prévue. Le coût couvre les sorties et les manquants."
+    }
+  },
+  "hr": {
+    "directoryHelp": "Les personnes qui travaillent pour l’organisation.",
+    "teamHelp": "Les personnes des services que vous dirigez.",
+    "newEmployee": "Nouveau salarié",
+    "employee": "Salarié",
+    "startWithLists": "Créez d’abord au moins un service et une fonction : un dossier commence par une affectation.",
+    "openConfig": "Ouvrir les réglages RH",
+    "search": "Rechercher",
+    "searchHint": "Nom, matricule ou téléphone",
+    "establishment": "Établissement",
+    "everywhere": "Tous mes établissements",
+    "department": "Service",
+    "allDepartments": "Tous les services",
+    "position": "Fonction",
+    "allPositions": "Toutes les fonctions",
+    "showArchived": "Dossiers archivés",
+    "archived": "Archivé",
+    "noMatch": "Personne ne correspond à cette recherche.",
+    "noArchived": "Aucun dossier archivé.",
+    "nobody": "Aucun salarié pour l’instant.",
+    "noTeam": "Vous ne dirigez aucun service, ou personne n’y est affecté. Le responsable RH désigne les chefs de service.",
+    "arrives": "Arrive le {{date}}",
+    "leftOn": "Terminé le {{date}}",
+    "phases": {
+      "coming": "À venir",
+      "current": "En cours",
+      "ended": "Terminée"
+    },
+    "since": "depuis le {{start}}",
+    "fromTo": "du {{start}} au {{end}}",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "phone": "Téléphone",
+    "phoneOptional": "Téléphone (facultatif)",
+    "birthDateOptional": "Date de naissance (facultatif)",
+    "numberOptional": "Matricule (facultatif)",
+    "numberHint": "Donné par l’ERP si vide",
+    "numberNote": "Le matricule ne change plus après la création et ne sert jamais deux fois. La date de naissance est enregistrée avec les données privées.",
+    "choose": "Choisir…",
+    "startsOn": "Premier jour",
+    "endsOnOptional": "Dernier jour (vide : sans fin prévue)",
+    "create": "Créer le dossier",
+    "createAnyway": "C’est une autre personne : créer",
+    "duplicate": "Un dossier porte déjà ce nom. Un salarié réembauché garde son dossier et son matricule.",
+    "elsewhere": "dans un établissement que vous ne suivez pas",
+    "sameBirthDate": "même nom, même date de naissance",
+    "sameName": "même nom, date de naissance à vérifier",
+    "numberOf": "Matricule {{number}}",
+    "archivedNote": "Ce dossier est archivé : il se lit, mais ne se modifie plus.",
+    "identity": "Identité",
+    "edit": "Modifier",
+    "save": "Enregistrer",
+    "none": "Non renseigné",
+    "photoOf": "Photo de {{name}}",
+    "addPhoto": "Ajouter une photo (facultatif)",
+    "changePhoto": "Changer la photo",
+    "dropPhoto": "Retirer la photo",
+    "assignments": "Affectations",
+    "addAssignment": "Nouvelle affectation",
+    "editAssignment": "Modifier l’affectation : {{name}}",
+    "secondary": "Secondaire",
+    "isMain": "Affectation principale",
+    "mainHelp": "Une seule affectation principale à la fois : elle donne le service et la fonction affichés dans l’annuaire.",
+    "mainReplaces": "L’affectation principale en cours prendra fin la veille du premier jour.",
+    "secondaryHelp": "Elle s’ajoute à l’affectation principale, par exemple pour aider un autre service.",
+    "editAssignmentHelp": "Pour un changement de service, créez une nouvelle affectation : l’ancienne reste dans l’historique.",
+    "saveAssignment": "Enregistrer l’affectation",
+    "removeAssignment": "Supprimer cette affectation",
+    "removeAssignmentConfirm": "Supprimer une affectation saisie par erreur ? Si la personne a vraiment travaillé ici, indiquez plutôt son dernier jour.",
+    "archive": "Archiver le dossier",
+    "reactivate": "Rouvrir le dossier",
+    "archiveConfirm": "Le dossier quitte l’annuaire. Il n’est pas effacé et peut être rouvert si la personne revient.",
+    "account": {
+      "title": "Compte dans l’ERP",
+      "give": "Lier ou inviter",
+      "none": "Cette personne n’a pas de compte.",
+      "help": "Le matricule et la fonction de ce dossier s’affichent aussi dans la liste des utilisateurs.",
+      "unlink": "Détacher ce compte",
+      "existing": "Compte existant",
+      "link": "Lier ce compte",
+      "noneFree": "Tous les comptes de l’organisation sont déjà liés à un salarié.",
+      "email": "Adresse e-mail",
+      "invite": "Inviter par e-mail",
+      "noRole": "Un compte lié ou invité ici ne reçoit aucun droit : l’administrateur donne les rôles."
+    },
+    "private": {
+      "title": "Données privées",
+      "show": "Afficher les données privées",
+      "hide": "Masquer",
+      "logged": "Chaque affichage est noté dans le journal, avec votre nom.",
+      "minimum": "Saisissez seulement ce dont l’hôtel a besoin. Ne notez ni religion, ni opinion politique, ni appartenance syndicale, ni état de santé.",
+      "fields": {
+        "birth_date": "Date de naissance",
+        "address": "Adresse",
+        "nationality": "Nationalité (si un permis de travail est exigé)",
+        "document_type": "Pièce d’identité",
+        "document_number": "Numéro de la pièce",
+        "social_number": "Numéro d’affiliation sociale",
+        "emergency_name": "Personne à prévenir",
+        "emergency_relation": "Lien avec cette personne",
+        "emergency_phone": "Téléphone de cette personne"
+      },
+      "dependants": "Personnes à charge",
+      "dependantsHelp": "Seulement si la paie en a besoin.",
+      "dependant": "Personne à charge {{number}}",
+      "dependantName": "Nom complet",
+      "relation": "Lien",
+      "addDependant": "Ajouter une personne à charge",
+      "removeDependant": "Retirer"
+    },
+    "bank": {
+      "title": "Compte de paiement",
+      "propose": "Proposer un compte",
+      "none": "Aucun compte enregistré.",
+      "waiting_one": "{{count}} changement de compte de paiement attend votre accord",
+      "waiting_many": "{{count}} changements de compte de paiement attendent votre accord",
+      "waiting_other": "{{count}} changements de compte de paiement attendent votre accord",
+      "warning": "Changer un compte de paiement est une fraude courante : vérifiez la demande avec le salarié, de vive voix.",
+      "told": "Il reçoit aussi un avis dans l’ERP.",
+      "notTold": "Il n’a pas de compte dans l’ERP : personne d’autre ne le préviendra.",
+      "kind": "Moyen de paiement",
+      "kinds": {
+        "banque": "Compte bancaire",
+        "mobile": "Paiement mobile"
+      },
+      "holder": "Titulaire",
+      "institutions": {
+        "banque": "Banque",
+        "mobile": "Opérateur"
+      },
+      "numbers": {
+        "banque": "Numéro de compte",
+        "mobile": "Numéro de téléphone du compte"
+      },
+      "submit": "Envoyer pour accord",
+      "statuses": {
+        "en_attente": "En attente d’accord",
+        "en_vigueur": "En vigueur",
+        "remplace": "Remplacé",
+        "refuse": "Refusé ou retiré"
+      },
+      "proposed": "Proposé par {{name}} le {{date}}",
+      "decided": "réponse de {{name}} le {{date}}",
+      "reveal": "Afficher en clair",
+      "revealNamed": "Afficher en clair le compte …{{hint}}",
+      "revealNote": "Chaque affichage en clair est noté dans le journal.",
+      "confirm": "Donner mon accord",
+      "reject": "Refuser",
+      "withdraw": "Retirer ma demande",
+      "mine": "Une autre personne doit donner son accord."
+    },
+    "config": {
+      "help": "Les services de cet établissement et les fonctions de l’organisation.",
+      "name": "Nom",
+      "archived": "Archivé",
+      "archive": "Archiver",
+      "reactivate": "Réactiver",
+      "showArchived": "Afficher aussi les éléments archivés",
+      "editNamed": "Modifier {{name}}",
+      "archiveNamed": "Archiver {{name}}",
+      "reactivateNamed": "Réactiver {{name}}",
+      "departments": "Services",
+      "departmentsHelp": "Un service appartient à cet établissement. Son chef voit les personnes qui y travaillent, et seulement elles.",
+      "newDepartment": "Nouveau service",
+      "noDepartment": "Aucun service : créez par exemple la réception, les étages ou la cuisine.",
+      "manager": "Chef de service (facultatif)",
+      "noManager": "Aucun chef désigné",
+      "managedBy": "Dirigé par {{name}}",
+      "managerWithoutAccount": "Sans compte : ne voit pas son équipe",
+      "positions": "Fonctions",
+      "positionsHelp": "Une fonction sert dans tous les établissements de l’organisation.",
+      "newPosition": "Nouvelle fonction",
+      "noPosition": "Aucune fonction : créez par exemple réceptionniste ou commis de cuisine.",
+      "category": "Catégorie professionnelle, selon votre convention (facultatif)"
     }
   }
 }

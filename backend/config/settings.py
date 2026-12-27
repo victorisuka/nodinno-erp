@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.maintenance",
     "apps.events",
     "apps.laundry",
+    "apps.hr",
 ]
 
 MIDDLEWARE = [
@@ -316,6 +317,7 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "ENUM_NAME_OVERRIDES": {
         "EventTabLevelEnum": "apps.events.services.tabs.LEVELS",
+        "EmployeeBankKindEnum": "apps.hr.models.EmployeeBank.Kind",
         "TypeEnum": "apps.core.manifest.TYPES",
         "EstablishmentStatusEnum": "apps.core.models.Establishment.Status",
         "CustomerKindEnum": "apps.socle.models.Customer.Kind",

@@ -42,6 +42,8 @@ def tenants(tenants):
             modules.activate(tenant.establishment.pk, "events")
             modules.subscribe("laundry", starts_on=date(2020, 1, 1))
             modules.activate(tenant.establishment.pk, "laundry")
+            modules.subscribe("hr", starts_on=date(2020, 1, 1))
+            modules.activate(tenant.establishment.pk, "hr")
     return tenants
 
 
@@ -1480,7 +1482,82 @@ def SUPPORT(tenant):  # noqa: N802
         return [access.pk]
 
 
+def _staff(kind):
+    """Un salarié du voisin, son affectation, un compte de paiement, un service, une fonction."""
+
+    def create(tenant):
+        from apps.core.services import rights
+        from apps.hr.services import bank, employees, lists
+
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            department = lists.create_department(tenant.establishment.pk, name="Salle")
+            position = lists.create_position(name="Serveur")
+            if kind == "department":
+                return [department.pk]
+            if kind == "position":
+                return [position.pk]
+            employee = employees.create(
+                rights.for_membership(tenant.membership.pk),
+                first_name="Ana",
+                last_name="Voisine",
+                assignment={
+                    "department_id": department.pk,
+                    "position_id": position.pk,
+                    "starts_on": date(2026, 1, 1),
+                },
+            )
+            if kind == "assignment":
+                return [employee.assignments.get().pk]
+            if kind == "bank":
+                details = {"holder": "Ana", "institution": "Banque", "account": "123456789"}
+                return [bank.propose(employee.pk, kind="banque", **details).pk]
+            return [employee.pk]
+
+    return create
+
+
 CLIENT_ROUTES = {
+    "hr-options": (None, {"get": None}),
+    "hr-employee-list": (None, {"get": None, "post": None}),
+    "hr-employee": (
+        _staff("employee"),
+        {"get": None, "patch": {"version": 1, "first_name": "x", "last_name": "x"}},
+    ),
+    "hr-employee-archive": (_staff("employee"), {"post": {"version": 1, "archived": True}}),
+    "hr-employee-photo": (_staff("employee"), {"get": None, "post": {}, "delete": {}}),
+    "hr-employee-private": (_staff("employee"), {"get": None, "put": {"version": 0}}),
+    "hr-assignment-list": (
+        _staff("employee"),
+        {
+            "post": {
+                "department_id": str(uuid4()),
+                "position_id": str(uuid4()),
+                "starts_on": "2026-01-01",
+            }
+        },
+    ),
+    "hr-assignment": (_staff("assignment"), {"patch": {"version": 1}, "delete": {}}),
+    "hr-account-list": (None, {"get": None}),
+    "hr-employee-account": (
+        _staff("employee"),
+        {"put": {"version": 1, "membership_id": None}},
+    ),
+    "hr-employee-invitation": (
+        _staff("employee"),
+        {"post": {"version": 1, "email": "x@example.test"}},
+    ),
+    "hr-employee-bank": (_staff("employee"), {"get": None, "post": {}}),
+    "hr-bank-pending": (None, {"get": None}),
+    "hr-bank-reveal": (_staff("bank"), {"post": {}}),
+    "hr-bank-confirm": (_staff("bank"), {"post": {}}),
+    "hr-bank-reject": (_staff("bank"), {"post": {}}),
+    "hr-department-list": (None, {"get": None, "post": None}),
+    "hr-department": (_staff("department"), {"patch": {"version": 1, "name": "x"}}),
+    "hr-department-archive": (_staff("department"), {"post": {"version": 1, "archived": True}}),
+    "hr-manager-list": (None, {"get": None}),
+    "hr-position-list": (None, {"get": None, "post": None}),
+    "hr-position": (_staff("position"), {"patch": {"version": 1, "name": "x"}}),
+    "hr-position-archive": (_staff("position"), {"post": {"version": 1, "archived": True}}),
     "organisation": (None, {"get": None, "patch": {}}),
     "setup-status": (None, {"get": None}),
     "legal-entity-list": (None, {"get": None, "post": None}),

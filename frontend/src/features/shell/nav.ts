@@ -2,7 +2,7 @@ import type { IconName } from '@/components/Icon'
 import type { MenuGroup } from '@/features/admin/api'
 
 /** Rubriques, dans l'ordre du menu. Une rubrique absente d'ici ne s'afficherait pas : le type l'interdit. */
-const SECTIONS = ['reception', 'floors', 'steering', 'service', 'events', 'store', 'buying', 'upkeep', 'linen', 'customers', 'billing', 'money', 'setup'] as const
+const SECTIONS = ['reception', 'floors', 'steering', 'service', 'events', 'store', 'buying', 'upkeep', 'linen', 'staff', 'customers', 'billing', 'money', 'setup'] as const
 type Section = (typeof SECTIONS)[number]
 
 /**
@@ -76,6 +76,8 @@ const LOOK: Record<string, [IconName, Section?]> = {
   '/linge/rapports': ['chart', 'linen'],
   '/linge/tarif': ['tag', 'setup'],
   '/reglages-linge': ['settings', 'setup'],
+  '/salaries': ['group', 'staff'],
+  '/reglages-rh': ['settings', 'setup'],
   '/tableau-technique': ['chart', 'upkeep'],
   '/mes-ordres': ['checklist', 'upkeep'],
   '/signaler-une-panne': ['alert', 'upkeep'],
