@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { Badge, CardTitle, LinkButton } from '@/components/ui'
+import { Badge, Button, CardTitle, LinkButton } from '@/components/ui'
 import { useHereQuery, useOrganisation } from '@/features/admin/api'
 import { STATES, count, useBoard, type LinenBoard, type LinenDiscard, type Page } from './model'
+import { PurchaseForm } from './PurchaseForm'
 import { LinenPage } from './shared'
 
 /** Où est le linge, et ce qu'il en manque (E190). */
@@ -12,10 +14,14 @@ export function LinenBoardPage() {
   const board = useBoard()
   const waiting = useHereQuery<Page<LinenDiscard>>('laundry/discards?status=a_approuver')
   const data = board.data
+  const [buying, setBuying] = useState(false)
+  const [asked, setAsked] = useState('')
+  const short = data?.types.some((row) => row.missing)
   return (
     <LinenPage wide title={t('menu.laundry.board')} subtitle={t('laundry.boardHelp')} loading={board.isPending} error={board.error}
       actions={canHere('linen.move') && !!data?.types.length && (
         <>
+          {short && !buying && <Button onClick={() => { setAsked(''); setBuying(true) }}>{t('laundry.purchase.ask')}</Button>}
           <LinkButton to="/linge/mouvements?geste=sortir">{t('laundry.discard')}</LinkButton>
           <LinkButton to="/linge/mouvements?geste=entrer">{t('laundry.enter')}</LinkButton>
           <LinkButton variant="primary" to="/linge/mouvements?geste=deplacer">{t('laundry.move')}</LinkButton>
@@ -30,6 +36,15 @@ export function LinenBoardPage() {
         <p role="note" className="text-amber-800">
           {[data.late_batches && t('laundry.batches.lateCount', { count: data.late_batches }), data.to_claim && t('laundry.batches.claimCount', { count: data.to_claim })].filter(Boolean).join(' ')} <Link className="font-semibold underline" to="/linge/lots">{t('laundry.batches.see')}</Link>
         </p>
+      )}
+      {asked && <p role="status">{t('laundry.purchase.sent', { number: asked })}</p>}
+      {buying && data && <PurchaseForm board={data} onDone={(number) => { setBuying(false); setAsked(number) }} onCancel={() => setBuying(false)} />}
+      {data?.cleaning.automatic && (
+        <section className="space-y-2">
+          <CardTitle>{t('laundry.cleaning.title')}</CardTitle>
+          <p>{t('laundry.cleaning.rooms', { count: data.cleaning.rooms })}</p>
+          {data.cleaning.problems.length > 0 && <ul className="text-amber-800">{data.cleaning.problems.map((p) => <li key={p.room}>{t('laundry.cleaning.problem', { room: p.room, problem: p.problem })}</li>)}</ul>}
+        </section>
       )}
       {data && (data.types.length ? <><Types data={data} /><Places data={data} /><Losses data={data} /></> : (
         <p>{t('laundry.noType')} {canHere('laundry_config.manage') && <Link className="underline" to="/reglages-linge">{t('laundry.addTypes')}</Link>}</p>
@@ -63,6 +78,7 @@ function Types({ data }: { data: LinenBoard }) {
                       ? <Badge tone="warning">{t('laundry.missing', { count: row.missing })}</Badge>
                       : <Badge tone="good">{t('laundry.enough')}</Badge>)}
                   </p>
+                  {row.asked.map((a) => <span key={a.number} className="block text-neutral-600">{t('laundry.purchase.pending', { count: a.quantity, number: a.number })}</span>)}
                   {row.waiting > 0 && <span className="block text-neutral-600">{t('laundry.leaving', { count: row.waiting })}</span>}
                 </td>
                 {row.states.map((s) => <td key={s.state} className={`px-3 text-right ${s.quantity ? '' : 'text-neutral-400'}`}>{count(s.quantity)}</td>)}

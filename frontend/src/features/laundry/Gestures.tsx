@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, CardTitle, ErrorMessage, Field } from '@/components/ui'
 import { useOrgMutation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
-import { CAUSES, STATES, count, pieces, useOptions, type LinenBoard, type LinenDiscard } from './model'
+import { CAUSES, STATES, count, only, pieces, useOptions, useSupply, type LinenBoard, type LinenDiscard } from './model'
 
 const PLACE_ORDER = (board: LinenBoard) => STATES.flatMap((s) => board.places.filter((p) => p.state === s))
 
@@ -26,20 +26,43 @@ export function MoveForm({ board, entering, onDone, onCancel }: { board: LinenBo
   const [to, setTo] = useState('')
   const [typed, setTyped] = useState<Record<string, string>>({})
   const [note, setNote] = useState('')
+  // Linge neuf : il sort du Stock dans le même geste (RG-LIN-05). Vide : déjà dans l'hôtel.
+  const supply = useSupply()
+  const linked = entering && board.types.some((row) => row.linked)
+  const depots = [...new Map(supply.data?.items.filter((i) => i.unit === 'piece').flatMap((i) => i.places).map((p) => [p.warehouse_id, { id: p.warehouse_id, name: p.name }])).values()]
+  const [fresh, setFresh] = useState(true)
+  const [chosen, setChosen] = useState<string | null>(null)
+  const depot = chosen ?? only(depots)
+  const buying = linked && fresh
   const present = new Map(board.places.find((p) => p.id === from)?.lines.map((l) => [l.linen_type_id, l.quantity]))
-  const shown = entering ? board.types : board.types.filter((row) => present.has(row.id))
+  const shown = entering ? board.types.filter((row) => !buying || row.linked) : board.types.filter((row) => present.has(row.id))
   const lines = shown.flatMap((row) => {
     const quantity = pieces(typed[row.id] ?? '')
     return quantity ? [{ linen_type_id: row.id, quantity }] : []
   })
   const send = useOrgMutation(() => ({
-    path: 'laundry/movements', here: true, body: { gesture_id: gesture, from_place_id: entering ? null : from, to_place_id: to, lines, note },
+    path: 'laundry/movements', here: true, body: { gesture_id: gesture, from_place_id: entering ? null : from, to_place_id: to, lines, note, ...(linked && (fresh ? { warehouse_id: depot } : { already_ours: true })) },
   }), onDone)
   const total = lines.reduce((n, l) => n + l.quantity, 0)
   return (
     <form aria-label={t(entering ? 'laundry.enter' : 'laundry.move')} className="card space-y-4" onSubmit={(e) => { e.preventDefault(); send.mutate(undefined) }}>
       <CardTitle action={<Button onClick={onCancel}>{t('common.cancel')}</Button>}>{t(entering ? 'laundry.enter' : 'laundry.move')}</CardTitle>
       {entering && <p className="text-sm text-neutral-600">{t('laundry.enterHelp')}</p>}
+      {linked && (
+        <div className="space-y-3">
+          <fieldset className="flex flex-wrap gap-4">
+            <legend className="sr-only">{t('laundry.origin.label')}</legend>
+            {[true, false].map((value) => <label key={String(value)} className="flex min-h-11 items-center gap-2"><input type="radio" name="origin" checked={fresh === value} onChange={() => { setFresh(value); setTyped({}) }} /> {t(value ? 'laundry.origin.stock' : 'laundry.origin.ours')}</label>)}
+          </fieldset>
+          {fresh && (
+            <Select label={t('laundry.origin.warehouse')} required value={depot} onChange={(e) => setChosen(e.target.value)}>
+              <option value="">{t('laundry.choose')}</option>
+              {depots.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+            </Select>
+          )}
+          <p className="text-sm text-neutral-600">{t(fresh ? 'laundry.origin.stockHelp' : 'laundry.origin.oursHelp')}</p>
+        </div>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         {!entering && <PlaceSelect board={board} label={t('laundry.from')} value={from} onChange={(id) => { setFrom(id); setTyped({}); if (id === to) setTo('') }} />}
         <PlaceSelect board={board} label={t(entering ? 'laundry.putIn' : 'laundry.to')} value={to} except={from} onChange={setTo} />
@@ -56,7 +79,7 @@ export function MoveForm({ board, entering, onDone, onCancel }: { board: LinenBo
       </ul>
       <Field label={t('laundry.note')} maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
       <ErrorMessage error={send.error} />
-      <Button type="submit" variant="primary" className="min-h-11" disabled={!total || !to || (!entering && !from) || send.isPending}>
+      <Button type="submit" variant="primary" className="min-h-11" disabled={!total || !to || (buying && !depot) || (!entering && !from) || send.isPending}>
         {total ? t(entering ? 'laundry.enterCount' : 'laundry.moveCount', { count: total }) : t(entering ? 'laundry.enter' : 'laundry.move')}
       </Button>
     </form>

@@ -14,7 +14,7 @@ from apps.core.models import Establishment
 from apps.core.services import audit, notifications
 from apps.core.services.legal_entities import VersionConflict
 
-from ..models import Balance, Count, CountLine, LinenType, ListStatus, Movement, Place
+from ..models import Balance, Count, CountLine, LinenType, ListStatus, Movement, Place, State
 from . import common, movements
 
 APPROVE = "linen.approve_count"
@@ -101,6 +101,9 @@ def _count(line, counted, linen_type, place) -> None:
         line.expected = line.counted_by = line.counted_at = None
         return
     line.expected = movements.quantity_in(linen_type, place)
+    if place.state == State.IN_SERVICE:
+        # Les uniformes remis sont sur les personnes : ils ne se comptent pas ici.
+        line.expected = movements.free(linen_type, place)
     line.counted_by_id, line.counted_at = current().user_id, timezone.now()
 
 

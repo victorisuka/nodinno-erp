@@ -407,6 +407,44 @@ def _linen(kind):
     return build
 
 
+def _supply(kind):
+    """Argument d'une route de la blanchisserie : programme de lavage ou uniforme remis."""
+
+    def build(tenant):
+        from PIL import Image
+
+        from apps.laundry.models import Place
+        from apps.laundry.services import movements, programs, types, uniforms
+
+        here = tenant.establishment.pk
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            if kind == "program":
+                return [programs.create(here, name="Coton", basis="cycle", products=[]).pk]
+            found = {p.state: p.pk for p in Place.objects.filter(establishment_id=here)}
+            linen = types.create(here, name="Veste", allotments=[], uniform=True)
+            movements.move(
+                here,
+                gesture_id=uuid4(),
+                to_place_id=found["propre"],
+                lines=[{"linen_type_id": linen.pk, "quantity": 2}],
+            )
+            picture = io.BytesIO()
+            Image.new("RGB", (40, 20)).save(picture, "PNG")
+            issued = uniforms.issue(
+                here,
+                gesture_id=uuid4(),
+                linen_type_id=linen.pk,
+                from_place_id=found["propre"],
+                place_id=found["en_service"],
+                quantity=1,
+                person_name="Jean",
+                signature=picture.getvalue(),
+            )
+            return [issued.pk]
+
+    return build
+
+
 def _ticket(kind):
     """Argument d'une route du linge des clients : article, ticket, photo ou réclamation."""
 
@@ -1715,6 +1753,37 @@ CLIENT_ROUTES = {
     "laundry-ticket-photos": (_ticket("ticket"), {"post": None}),
     "laundry-ticket-slip": (_ticket("ticket"), {"get": None}),
     "laundry-ticket-labels": (_ticket("ticket"), {"get": None}),
+    "laundry-supply": (None, {"get": None}),
+    "laundry-purchase": (None, {"post": None}),
+    "laundry-program-list": (None, {"get": None, "post": None}),
+    "laundry-program": (
+        _supply("program"),
+        {"put": {"version": 1, "name": "x", "basis": "cycle", "products": []}},
+    ),
+    "laundry-program-archive": (_supply("program"), {"post": {"version": 1, "archived": True}}),
+    "laundry-uniform-list": (None, {"get": None, "post": None}),
+    "laundry-uniform-people": (None, {"get": None}),
+    "laundry-uniform-return": (
+        _supply("uniform"),
+        {"post": {"gesture_id": str(uuid4()), "quantity": 1, "to_place_id": str(uuid4())}},
+    ),
+    "laundry-uniform-swap": (
+        _supply("uniform"),
+        {
+            "post": {
+                "gesture_id": str(uuid4()),
+                "quantity": 1,
+                "dirty_place_id": str(uuid4()),
+                "clean_place_id": str(uuid4()),
+            }
+        },
+    ),
+    "laundry-uniform-lost": (
+        _supply("uniform"),
+        {"post": {"gesture_id": str(uuid4()), "quantity": 1, "cause": "perte", "reason": "x"}},
+    ),
+    "laundry-uniform-signature": (_supply("uniform"), {"get": None}),
+    "laundry-report": (None, {"get": None}),
     "laundry-count-list": (None, {"get": None, "post": None}),
     "laundry-count": (_linen("count"), {"get": None}),
     "laundry-count-lines": (_linen("count"), {"put": {"lines": []}}),
@@ -2650,6 +2719,7 @@ QUERIES = {
     "events-sheet-pdf": {"team": "salle"},
     "maintenance-request-similar": {"location": str(uuid4()), "family": str(uuid4())},
     "laundry-billing": {"provider": str(uuid4())},
+    "laundry-report": {"start": "2026-01-01", "end": "2026-01-31"},
 }
 READS = [name for name, (_, methods) in CLIENT_ROUTES.items() if "get" in methods]
 FOREIGN = [

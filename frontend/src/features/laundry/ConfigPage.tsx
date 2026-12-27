@@ -5,7 +5,8 @@ import { Badge, Button, CardTitle, ErrorMessage, Field, Loading } from '@/compon
 import { useHereQuery, useOrgMutation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
-import { STATES, TARGETS, count, decimal, pieces, useOptions, useTypes, type LinenOptions, type LinenPlace, type LinenType } from './model'
+import { STATES, TARGETS, count, decimal, pieces, useOptions, useSupply, useTypes, type LinenOptions, type LinenPlace, type LinenType } from './model'
+import { Programs } from './Programs'
 import { LinenPage } from './shared'
 
 type Provider = components['schemas']['LinenProvider']
@@ -21,6 +22,7 @@ export function LinenConfigPage() {
     <LinenPage title={t('menu.laundry.config')} subtitle={t('laundry.configHelp')} loading={options.isPending} error={options.error}>
       {options.data && <Types options={options.data} />}
       {options.data && <Places currency={options.data.currency} />}
+      {options.data && <Programs />}
     </LinenPage>
   )
 }
@@ -49,11 +51,12 @@ function Types({ options }: { options: LinenOptions }) {
           <li key={row.id} className="space-y-3 py-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p><strong>{row.label}</strong> {row.status === 'archive' && <Badge>{t('laundry.archived')}</Badge>}</p>
+                <p><strong>{row.label}</strong> {row.uniform && <Badge tone="info">{t('laundry.uniforms.badge')}</Badge>} {row.status === 'archive' && <Badge>{t('laundry.archived')}</Badge>}</p>
                 <p className="text-sm text-neutral-600">
                   {[row.need === null ? t('laundry.noNeed') : t('laundry.needOf', { count: row.need }),
                     row.replacement_cost && t('laundry.costOf', { cost: amount(row.replacement_cost, options.currency) }),
-                    row.life_washes && t('laundry.washes', { count: row.life_washes })].filter(Boolean).join(' · ')}
+                    row.life_washes && t('laundry.washes', { count: row.life_washes }),
+                    row.stock_item_name && t('laundry.linkedTo', { name: row.stock_item_name })].filter(Boolean).join(' · ')}
                 </p>
                 {row.allotments.map((a, i) => <p key={i} className="text-sm text-neutral-600">{describe(a)}</p>)}
               </div>
@@ -76,7 +79,11 @@ const draftOf = (a: Allotment): Draft => ({
 
 function TypeForm({ row, options, onDone }: { row?: LinenType; options: LinenOptions; onDone: () => void }) {
   const { t } = useTranslation()
-  const [values, setValues] = useState({ name: row?.name ?? '', size: row?.size ?? '', colour: row?.colour ?? '', life_washes: row?.life_washes ? String(row.life_washes) : '', replacement_cost: row?.replacement_cost ?? '' })
+  const [values, setValues] = useState({ name: row?.name ?? '', size: row?.size ?? '', colour: row?.colour ?? '', life_washes: row?.life_washes ? String(row.life_washes) : '', replacement_cost: row?.replacement_cost ?? '', stock_item_id: row?.stock_item_id ?? '', uniform: row?.uniform ?? false })
+  const supply = useSupply()
+  // Le linge se compte à la pièce ; un article archivé depuis reste relié.
+  const known = supply.data?.items.filter((i) => i.unit === 'piece') ?? []
+  const articles = row?.stock_item_id && !known.some((i) => i.id === row.stock_item_id) ? [{ id: row.stock_item_id, name: row.stock_item_name }, ...known] : known
   const [rows, setRows] = useState<Draft[]>(row?.allotments.map(draftOf) ?? [])
   const set = (part: Partial<typeof values>) => setValues({ ...values, ...part })
   const change = (index: number, part: Partial<Draft>) => setRows(rows.map((r, i) => (i === index ? { ...r, ...part } : r)))
@@ -86,7 +93,7 @@ function TypeForm({ row, options, onDone }: { row?: LinenType; options: LinenOpt
   const save = useOrgMutation<LinenType>(() => ({
     path: `laundry/linen-types${row ? `/${row.id}` : ''}`, method: row ? 'PUT' : 'POST', here: true,
     body: {
-      ...(row && { version: row.version }), ...values, life_washes: pieces(values.life_washes), replacement_cost: decimal(values.replacement_cost),
+      ...(row && { version: row.version }), ...values, life_washes: pieces(values.life_washes), replacement_cost: decimal(values.replacement_cost), stock_item_id: values.stock_item_id || null,
       allotments: rows.map((r) => ({ target: r.target, target_ref: r.target_ref || null, target_name: r.target_name, units: counted(r) ? null : pieces(r.units), quantity: pieces(r.quantity), sets: pieces(r.sets) })),
     },
   }), onDone)
@@ -99,7 +106,14 @@ function TypeForm({ row, options, onDone }: { row?: LinenType; options: LinenOpt
         <Field label={t('laundry.colour')} maxLength={30} value={values.colour} onChange={(e) => set({ colour: e.target.value })} />
         <Field label={t('laundry.cost', { currency: options.currency })} inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" value={values.replacement_cost} onChange={(e) => set({ replacement_cost: e.target.value })} />
         <Field label={t('laundry.life')} inputMode="numeric" pattern="[1-9][0-9]*" value={values.life_washes} onChange={(e) => set({ life_washes: e.target.value })} />
+        {articles.length > 0 && (
+          <Select label={t('laundry.stockItem')} value={values.stock_item_id} onChange={(e) => set({ stock_item_id: e.target.value })}>
+            <option value="">{t('laundry.noStockItem')}</option>
+            {articles.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
+          </Select>
+        )}
       </div>
+      <label className="flex gap-2"><input type="checkbox" checked={values.uniform} onChange={(e) => set({ uniform: e.target.checked })} /> {t('laundry.uniforms.isUniform')}</label>
       <fieldset className="space-y-3">
         <legend className="font-semibold">{t('laundry.allotments')}</legend>
         <p className="text-sm text-neutral-600">{t('laundry.allotmentsHelp', { count: options.sets })}</p>
@@ -147,6 +161,7 @@ function Places({ currency }: { currency: string }) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="flex flex-wrap items-center gap-2"><strong>{row.name}</strong> <Badge>{t(`laundry.states.${row.state}`)}</Badge>{row.status === 'archive' && <Badge>{t('laundry.archived')}</Badge>}</p>
+                {row.after_cleaning && <p className="text-sm text-neutral-600">{row.floor ? t('laundry.cleaning.servesFloor', { floor: row.floor }) : t('laundry.cleaning.servesAll')}</p>}
                 {row.provider_name && <p className="text-sm text-neutral-600">{[t('laundry.provider.of', { name: row.provider_name }), row.provider_contact, row.price_basis && t(`laundry.provider.price.${row.price_basis}`, { price: `${Number(row.unit_price).toLocaleString('fr-FR', { maximumFractionDigits: 4 })} ${currency}` })].filter(Boolean).join(' · ')}</p>}
               </div>
               <span className="flex gap-2">
@@ -166,11 +181,12 @@ function PlaceForm({ row, currency, onDone }: { row?: LinenPlace; currency: stri
   const { t } = useTranslation()
   const [values, setValues] = useState({
     name: row?.name ?? '', state: row?.state ?? 'propre' as LinenPlace['state'], provider_id: row?.provider_id ?? '', provider_name: row?.provider_name ?? '',
-    provider_contact: row?.provider_contact ?? '', price_basis: row?.price_basis ?? '' as LinenPlace['price_basis'] | '', unit_price: row?.unit_price ?? '',
+    provider_contact: row?.provider_contact ?? '', price_basis: row?.price_basis ?? '' as LinenPlace['price_basis'] | '', unit_price: row?.unit_price ?? '', after_cleaning: row?.after_cleaning ?? false, floor: row?.floor ?? '',
   })
   const set = (part: Partial<typeof values>) => setValues({ ...values, ...part })
   const [outside, setOutside] = useState(!!row?.provider_name)
   const washing = values.state === 'en_lavage'
+  const serves = ['propre', 'en_service', 'sale'].includes(values.state)
   const registry = useHereQuery<Provider[]>('laundry/providers', washing && outside)
   // Fiche archivée depuis, ou Achats désactivés : le lieu garde son prestataire.
   const known = registry.data ?? []
@@ -179,6 +195,7 @@ function PlaceForm({ row, currency, onDone }: { row?: LinenPlace; currency: stri
     path: `laundry/places${row ? `/${row.id}` : ''}`, method: row ? 'PUT' : 'POST', here: true,
     body: {
       name: values.name, state: values.state, ...(row && { version: row.version }),
+      ...(serves && values.after_cleaning && { after_cleaning: true, floor: values.floor }),
       ...(washing && outside && { provider_id: values.provider_id || null, provider_name: values.provider_name, provider_contact: values.provider_contact, price_basis: values.price_basis || null, unit_price: values.price_basis ? decimal(values.unit_price) : null }),
     },
   }), onDone)
@@ -190,6 +207,12 @@ function PlaceForm({ row, currency, onDone }: { row?: LinenPlace; currency: stri
           {STATES.map((s) => <option key={s} value={s}>{t(`laundry.states.${s}`)}</option>)}
         </Select>
       </div>
+      {serves && (
+        <div className="space-y-2">
+          <label className="flex gap-2"><input type="checkbox" checked={values.after_cleaning} onChange={(e) => set({ after_cleaning: e.target.checked })} /> {t('laundry.cleaning.serves')}</label>
+          {values.after_cleaning && <Field label={t('laundry.cleaning.floor')} maxLength={20} value={values.floor} onChange={(e) => set({ floor: e.target.value })} />}
+        </div>
+      )}
       {washing && <label className="flex gap-2"><input type="checkbox" checked={outside} onChange={(e) => setOutside(e.target.checked)} /> {t('laundry.provider.outside')}</label>}
       {washing && outside && (
         <div className="grid gap-4 sm:grid-cols-2">

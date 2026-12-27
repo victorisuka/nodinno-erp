@@ -49,7 +49,7 @@ Le prestataire n'a pas de compte : il reçoit un bon en PDF, qui reprend ensuite
 
 ## Limites
 
-- Les produits de lavage, les doses et la durée de vie en nombre de lavages viennent avec BL-L4.
+- Produits de lavage, doses et usure : ajoutés par BL-L4 (décision 0094).
 - Une perte approuvée puis annulée dans les mouvements remet le linge au lavage, hors du lot ; le taux du lot ne change pas.
 - Le rapprochement n'apparaît pas dans l'écran des Achats.
 - Les dates se saisissent à l'heure de l'appareil ; le bon imprimé porte l'heure de l'établissement.

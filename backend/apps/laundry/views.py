@@ -85,6 +85,11 @@ class LinenStateQuantitySerializer(serializers.Serializer):
     quantity = serializers.IntegerField()
 
 
+class LinenAskedSerializer(serializers.Serializer):
+    number = serializers.CharField()
+    quantity = serializers.IntegerField()
+
+
 class LinenNeedSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
@@ -93,6 +98,9 @@ class LinenNeedSerializer(serializers.Serializer):
     missing = serializers.IntegerField(allow_null=True)
     states = LinenStateQuantitySerializer(many=True)
     waiting = serializers.IntegerField(help_text="Pièces dont la sortie attend un accord")
+    asked = LinenAskedSerializer(many=True, help_text="Demandes d'achat encore attendues")
+    linked = serializers.BooleanField(help_text="Le linge neuf se prend dans le Stock")
+    uniform = serializers.BooleanField()
 
 
 class LinenLineSerializer(serializers.Serializer):
@@ -117,12 +125,24 @@ class LinenLossSerializer(serializers.Serializer):
     high = serializers.BooleanField(help_text="Au-dessus du taux d'alerte de l'établissement")
 
 
+class LinenRoomProblemSerializer(serializers.Serializer):
+    room = serializers.CharField()
+    problem = serializers.CharField()
+
+
+class LinenCleaningSerializer(serializers.Serializer):
+    automatic = serializers.BooleanField(help_text="Le linge bouge à la fin de chaque ménage")
+    rooms = serializers.IntegerField(help_text="Chambres servies aujourd'hui")
+    problems = LinenRoomProblemSerializer(many=True)
+
+
 class LinenBoardSerializer(serializers.Serializer):
     types = LinenNeedSerializer(many=True)
     places = LinenPlaceContentSerializer(many=True)
     late_batches = serializers.IntegerField(help_text="Lots de lavage non revenus à temps")
     to_claim = serializers.IntegerField(help_text="Pièces manquantes sans réponse")
     losses = LinenLossSerializer(many=True, help_text="Lots reçus depuis 90 jours")
+    cleaning = LinenCleaningSerializer()
 
 
 @headers
@@ -157,6 +177,9 @@ class LinenTypeSerializer(serializers.Serializer):
     label = serializers.CharField(help_text="Nom, taille et couleur")
     life_washes = serializers.IntegerField(allow_null=True)
     replacement_cost = serializers.CharField(allow_null=True)
+    stock_item_id = serializers.UUIDField(allow_null=True, help_text="Article du Stock")
+    stock_item_name = serializers.CharField()
+    uniform = serializers.BooleanField(help_text="Se remet à une personne contre signature")
     need = serializers.IntegerField(allow_null=True)
     allotments = LinenAllotmentSerializer(many=True)
     status = serializers.ChoiceField(choices=ListStatus.choices)
@@ -184,6 +207,8 @@ class LinenTypeInput(serializers.Serializer):
     replacement_cost = serializers.DecimalField(
         max_digits=20, decimal_places=4, min_value=0, required=False, allow_null=True
     )
+    stock_item_id = serializers.UUIDField(required=False, allow_null=True)
+    uniform = serializers.BooleanField(required=False, default=False)
     allotments = LinenAllotmentInput(many=True, max_length=50)
 
 
@@ -203,6 +228,9 @@ def type_rows(rows, currency, needs) -> list[dict]:
             "replacement_cost": None
             if row.replacement_cost is None
             else str(money.quantize(row.replacement_cost, currency)),
+            "stock_item_id": row.stock_item_ref,
+            "stock_item_name": row.stock_item_name,
+            "uniform": row.uniform,
             "need": needs.of(row.allotments.all()),
             "allotments": [
                 {
@@ -290,6 +318,8 @@ class LinenPlaceSerializer(serializers.Serializer):
     provider_contact = serializers.CharField()
     price_basis = serializers.ChoiceField(choices=PriceBasis.choices, allow_null=True)
     unit_price = serializers.CharField(allow_null=True, help_text="Hors taxe")
+    after_cleaning = serializers.BooleanField(help_text="Sert aux chambres après le ménage")
+    floor = serializers.CharField(help_text="Étage servi ; vide : tous les autres")
     status = serializers.ChoiceField(choices=ListStatus.choices)
     version = serializers.IntegerField()
 
@@ -306,6 +336,8 @@ class LinenPlaceInput(serializers.Serializer):
     unit_price = serializers.DecimalField(
         max_digits=20, decimal_places=4, min_value=0, required=False, allow_null=True
     )
+    after_cleaning = serializers.BooleanField(required=False, default=False)
+    floor = serializers.CharField(max_length=20, required=False, allow_blank=True)
 
 
 class LinenPlaceEdit(LinenPlaceInput):
@@ -325,6 +357,8 @@ class PlaceView(LaundryView):
                 "price_basis": row.price_basis or None,
                 # Un prix au kilo peut être plus fin que la monnaie : tel que saisi.
                 "unit_price": None if row.unit_price is None else f"{row.unit_price.normalize():f}",
+                "after_cleaning": row.after_cleaning,
+                "floor": row.floor,
                 "status": row.status,
                 "version": row.version,
             }
@@ -460,6 +494,12 @@ class LinenMovementInput(serializers.Serializer):
         required=False, allow_null=True, help_text="Vide : du linge entre en circulation"
     )
     to_place_id = serializers.UUIDField()
+    warehouse_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="Dépôt du Stock d'où sort le linge neuf"
+    )
+    already_ours = serializers.BooleanField(
+        required=False, default=False, help_text="Déjà dans l'hôtel : rien ne sort du Stock"
+    )
     lines = LinenLineInput(many=True, max_length=100)
     note = serializers.CharField(max_length=200, required=False, allow_blank=True)
 
@@ -494,7 +534,7 @@ class MovementRowsView(LaundryView):
                 "reversed": hasattr(row, "reversal"),
                 "reversible": move
                 and not hasattr(row, "reversal")
-                and row.source_type != movements.BATCH
+                and row.source_type not in movements.TIED
                 and (row.kind == kind.MOVE or total and row.kind in (kind.ENTRY, kind.EXIT)),
             }
             for row in rows

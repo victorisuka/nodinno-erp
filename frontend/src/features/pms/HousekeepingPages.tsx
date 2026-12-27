@@ -9,6 +9,7 @@ type Schemas = components['schemas']
 type Board = Schemas['Board']
 type BoardRoom = Schemas['BoardRoom']
 type Task = Schemas['Task']
+type MyTask = Schemas['MyTask']
 type Housekeeper = Schemas['Housekeeper']
 type Issue = Schemas['Issue']
 
@@ -148,7 +149,7 @@ function RoomCard({ room: r, staff, inspection }: { room: BoardRoom; staff: Hous
 export function MyTasksPage() {
   const { t } = useTranslation()
   const { establishmentId } = useOrganisation()
-  const tasks = useHereQuery<Task[]>('pms/housekeeping/my-tasks')
+  const tasks = useHereQuery<MyTask[]>('pms/housekeeping/my-tasks')
   if (!establishmentId) return <NeedEstablishment title={t('menu.pms.myTasks')} />
   return (
     <AdminPage title={t('menu.pms.myTasks')} loading={tasks.isPending} error={tasks.error}>
@@ -160,10 +161,12 @@ export function MyTasksPage() {
   )
 }
 
-function TaskCard({ task }: { task: Task }) {
+function TaskCard({ task }: { task: MyTask }) {
   const { t } = useTranslation()
+  // Le client reste : le linge n'est pas toujours remplacé.
+  const [linen, setLinen] = useState(task.reason !== 'recouche')
   const step = useOrgMutation<Task, 'start' | 'finish'>((which) => ({
-    path: `pms/housekeeping/tasks/${task.id}/${which}`, here: true,
+    path: `pms/housekeeping/tasks/${task.id}/${which}`, here: true, ...(which === 'finish' && task.asks_linen && { body: { linen_changed: linen } }),
   }))
   const service = useOrgMutation<null, string>((request) => ({
     path: `pms/rooms/${task.room_id}/service`, here: true, body: { request },
@@ -181,6 +184,7 @@ function TaskCard({ task }: { task: Task }) {
       </p>
       <p>{t(`housekeeping.statuses.${task.status}`)}{dnd && ` · ${t('housekeeping.badges.dnd')}`}</p>
       {task.requests && <p className="whitespace-pre-line italic">{t('housekeeping.requests', { text: task.requests })}</p>}
+      {task.asks_linen && task.status !== 'terminee' && <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={linen} onChange={(e) => setLinen(e.target.checked)} /> {t('housekeeping.linenChanged')}</label>}
       <div className="grid grid-cols-2 gap-3">
         {task.status === 'a_faire' && (
           <Button variant="primary" className="py-4 text-lg" disabled={step.isPending || dnd} onClick={() => step.mutate('start')}>{t('housekeeping.start')}</Button>

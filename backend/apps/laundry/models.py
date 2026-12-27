@@ -10,7 +10,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
-from apps.core.models import Establishment, StoredFile, TenantModel
+from apps.core.models import Establishment, Membership, StoredFile, TenantModel
 from apps.socle.models import Customer, Invoice
 
 
@@ -74,6 +74,11 @@ class LinenType(TenantModel):
     # Durée de vie prévue, en nombre de lavages.
     life_washes = models.PositiveIntegerField(null=True, blank=True)
     replacement_cost = cost_field()
+    # Article du Stock, cité sans clé étrangère : le linge neuf en sort (RG-LIN-05).
+    stock_item_ref = models.UUIDField(null=True, blank=True)
+    stock_item_name = models.CharField(max_length=100, blank=True)
+    # Se remet à une personne contre signature (6.4).
+    uniform = models.BooleanField(default=False)
     status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
     version = models.PositiveIntegerField(default=1)
 
@@ -150,6 +155,9 @@ class Place(TenantModel):
     # Prix convenu hors taxe ; vide : inconnu, le lot n'a pas de montant attendu.
     price_basis = models.CharField(max_length=10, choices=PriceBasis, blank=True)
     unit_price = cost_field()
+    # Sert aux chambres après le ménage, pour cet étage ; étage vide : pour tous les autres.
+    after_cleaning = models.BooleanField(default=False)
+    floor = models.CharField(max_length=20, blank=True)
     status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
     version = models.PositiveIntegerField(default=1)
 
@@ -171,6 +179,17 @@ class Place(TenantModel):
                 condition=Q(price_basis="", unit_price=None)
                 | ~Q(price_basis="") & Q(unit_price__gte=0),
                 name="laundry_place_price",
+            ),
+            models.CheckConstraint(
+                condition=Q(after_cleaning=False, floor="")
+                | Q(after_cleaning=True, state__in=["propre", "en_service", "sale"]),
+                name="laundry_place_cleaning",
+            ),
+            # Un seul lieu par état et par étage : le ménage sait toujours où aller.
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "state", "floor"],
+                condition=Q(after_cleaning=True, status="actif"),
+                name="laundry_place_cleaning_once",
             ),
         ]
 
@@ -280,6 +299,10 @@ class Discard(TenantModel):
     batch_line = models.ForeignKey(
         "BatchLine", null=True, blank=True, on_delete=models.PROTECT, related_name="discards"
     )
+    # Uniforme remis à une personne, et perdu.
+    uniform_issue = models.ForeignKey(
+        "UniformIssue", null=True, blank=True, on_delete=models.PROTECT, related_name="discards"
+    )
     quantity = models.PositiveIntegerField()
     cause = models.CharField(max_length=20, choices=Cause)
     reason = models.CharField(max_length=200)
@@ -356,6 +379,12 @@ class Batch(TenantModel):
     # Facture des Achats, citée sans clé étrangère, avec ce qu'elle était.
     invoice_ref = models.UUIDField(null=True, blank=True)
     invoice_label = models.CharField(max_length=200, blank=True)
+    # Lavage à l'hôtel : programme suivi, avec le nom qu'il avait, et nombre de cycles (6.5).
+    program = models.ForeignKey(
+        "Program", null=True, blank=True, on_delete=models.PROTECT, related_name="batches"
+    )
+    program_name = models.CharField(max_length=60, blank=True)
+    cycles = models.PositiveSmallIntegerField(null=True, blank=True)
     version = models.PositiveIntegerField(default=1)
 
     class Meta:
@@ -384,6 +413,13 @@ class Batch(TenantModel):
             models.CheckConstraint(
                 condition=Q(invoice_ref=None) | Q(status="clos", provider_ref__isnull=False),
                 name="laundry_batch_invoice",
+            ),
+            models.CheckConstraint(
+                condition=Q(program=None, program_name="", cycles=None)
+                | Q(status="clos", program__isnull=False, provider_name="")
+                & ~Q(program_name="")
+                & (Q(cycles=None) | Q(cycles__gt=0)),
+                name="laundry_batch_program",
             ),
         ]
 
@@ -436,6 +472,180 @@ class BatchLine(TenantModel):
                 )
                 & (Q(extra=0) | Q(missing=0)),
                 name="laundry_batchline_balanced",
+            ),
+        ]
+
+
+class DoseBasis(models.TextChoices):
+    """Ce que suit la dose d'un produit."""
+
+    KILO = "kilo"
+    CYCLE = "cycle"
+
+
+class Program(TenantModel):
+    """Programme de lavage de l'hôtel, et ses produits (EF-LAU-04, 6.5)."""
+
+    establishment = place()
+    name = models.CharField(max_length=60)
+    basis = models.CharField(max_length=10, choices=DoseBasis)
+    status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("program"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "name"],
+                condition=Q(status="actif"),
+                name="laundry_program_name",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class ProgramProduct(TenantModel):
+    """Dose d'un produit, par kilo de linge ou par cycle."""
+
+    program = models.ForeignKey(Program, on_delete=models.CASCADE, related_name="products")
+    position = models.PositiveSmallIntegerField()
+    # Article du Stock, cité sans clé étrangère ; vide : le produit ne se tient pas en stock.
+    item_ref = models.UUIDField(null=True, blank=True)
+    name = models.CharField(max_length=100)
+    unit = models.CharField(max_length=10)
+    dose = models.DecimalField(max_digits=12, decimal_places=4)
+
+    class Meta:
+        constraints = [
+            org_id("programproduct"),
+            models.CheckConstraint(
+                condition=Q(dose__gt=0) & ~Q(name="") & ~Q(unit=""),
+                name="laundry_programproduct_dose",
+            ),
+        ]
+
+
+class BatchProduct(TenantModel):
+    """Produit consommé par un lot : la dose prévue, et la quantité vraiment versée. Immuable."""
+
+    batch = models.ForeignKey(Batch, on_delete=models.PROTECT, related_name="products")
+    position = models.PositiveSmallIntegerField()
+    item_ref = models.UUIDField(null=True, blank=True)
+    name = models.CharField(max_length=100)
+    unit = models.CharField(max_length=10)
+    planned = models.DecimalField(max_digits=18, decimal_places=4)
+    used = models.DecimalField(max_digits=18, decimal_places=4)
+    warehouse_name = models.CharField(max_length=100, blank=True)
+    # Au coût du stock à la sortie ; vide : inconnu.
+    cost = cost_field()
+
+    class Meta:
+        constraints = [
+            org_id("batchproduct"),
+            models.CheckConstraint(
+                condition=Q(planned__gte=0, used__gte=0), name="laundry_batchproduct_quantity"
+            ),
+        ]
+
+
+class RoomChange(TenantModel):
+    """Linge déplacé à la fin d'un ménage : une seule fois par tâche (RG-LIN-07)."""
+
+    establishment = place()
+    # Tâche et chambre de l'hébergement, citées sans clé étrangère.
+    task_ref = models.UUIDField()
+    room = models.CharField(max_length=20)
+    on_date = models.DateField()
+    wanted = models.PositiveIntegerField()
+    placed = models.PositiveIntegerField()
+    collected = models.PositiveIntegerField()
+    # Ce qui a manqué ; vide : la chambre a toute sa dotation.
+    problem = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            org_id("roomchange"),
+            models.UniqueConstraint(
+                fields=["organisation", "task_ref"], name="laundry_roomchange_once"
+            ),
+        ]
+
+
+class UniformIssue(TenantModel):
+    """Uniforme remis à une personne contre signature (6.4). Il reste compté en service."""
+
+    establishment = place()
+    linen_type = models.ForeignKey(LinenType, on_delete=models.PROTECT, related_name="issues")
+    place = models.ForeignKey(Place, on_delete=models.PROTECT, related_name="+")
+    # Vide : la personne n'a pas de compte dans Nodinno.
+    member = models.ForeignKey(
+        Membership, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    person_name = models.CharField(max_length=150)
+    quantity = models.PositiveIntegerField()
+    returned = models.PositiveIntegerField(default=0)
+    # Déclaré perdu ; un refus de la sortie le rend à la charge de la personne.
+    lost = models.PositiveIntegerField(default=0)
+    note = models.CharField(max_length=200, blank=True)
+    # Signée à l'écran ; vide : le bon signé est gardé sur papier.
+    signature = models.ForeignKey(
+        StoredFile, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    gesture_id = models.UUIDField()
+    issued_at = models.DateTimeField(auto_now_add=True)
+    issued_by = person()
+    returned_at = models.DateTimeField(null=True, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["organisation", "establishment", "-issued_at"], name="laundry_uniform_list"
+            )
+        ]
+        constraints = [
+            org_id("uniformissue"),
+            models.UniqueConstraint(
+                fields=["organisation", "gesture_id"], name="laundry_uniform_gesture"
+            ),
+            models.CheckConstraint(
+                condition=Q(quantity__gt=0, quantity__gte=models.F("returned") + models.F("lost"))
+                & ~Q(person_name=""),
+                name="laundry_uniform_quantity",
+            ),
+        ]
+
+    @property
+    def held(self) -> int:
+        """Pièces encore chez la personne."""
+        return self.quantity - self.returned - self.lost
+
+
+class LinenPurchase(TenantModel):
+    """Linge à racheter, demandé aux Achats (6.1)."""
+
+    establishment = place()
+    linen_type = models.ForeignKey(LinenType, on_delete=models.PROTECT, related_name="purchases")
+    quantity = models.PositiveIntegerField()
+    operation_id = models.UUIDField()
+    # Demande d'achat, citée sans clé étrangère.
+    request_ref = models.UUIDField()
+    number = models.CharField(max_length=60)
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = person()
+
+    class Meta:
+        constraints = [
+            org_id("linenpurchase"),
+            models.UniqueConstraint(
+                fields=["organisation", "operation_id", "linen_type"],
+                name="laundry_linenpurchase_once",
+            ),
+            models.CheckConstraint(
+                condition=Q(quantity__gt=0), name="laundry_linenpurchase_quantity"
             ),
         ]
 

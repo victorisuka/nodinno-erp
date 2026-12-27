@@ -1,19 +1,19 @@
 """Types de linge et leurs dotations (EF-LAU-01, 6.1)."""
 
 from django.db import transaction
+from django.db.models import F
 
 from apps.core.errors_identity import Refused
 from apps.core.services import audit, parameters
 
 from ..models import Allotment, Balance, LinenType, ListStatus
-from . import common
+from . import common, stock
 
 Target = Allotment.Target
 DUPLICATE = "Un type de linge actif porte déjà ce nom, cette taille et cette couleur."
-FIELDS = ("name", "size", "colour", "life_washes", "replacement_cost")
 
 
-def _clean(values) -> dict:
+def _clean(establishment_id, values, row=None) -> dict:
     name = common.needed(values["name"], "Donnez un nom au linge.", "NOM_OBLIGATOIRE")
     return {
         "name": name,
@@ -21,7 +21,31 @@ def _clean(values) -> dict:
         "colour": common.text(values.get("colour")),
         "life_washes": values.get("life_washes"),
         "replacement_cost": values.get("replacement_cost"),
+        "uniform": _uniform(values.get("uniform", False), row),
+        **_article(establishment_id, values.get("stock_item_id"), row),
     }
+
+
+def _article(establishment_id, item_id, row) -> dict:
+    """Article du Stock d'où sort le linge neuf ; déjà relié, il reste si le module s'arrête."""
+    if item_id is None:
+        return {"stock_item_ref": None, "stock_item_name": ""}
+    if row is not None and row.stock_item_ref == item_id:
+        return {"stock_item_ref": item_id, "stock_item_name": row.stock_item_name}
+    if not stock.active(establishment_id):
+        raise Refused("Le module Stock n'est pas actif ici.", code="STOCK_INACTIF")
+    item = stock.linkable(establishment_id, item_id)
+    return {"stock_item_ref": item.pk, "stock_item_name": item.name}
+
+
+def _uniform(wanted, row) -> bool:
+    if row is not None and row.uniform and not wanted:
+        if row.issues.filter(quantity__gt=F("returned") + F("lost")).exists():
+            raise Refused(
+                f"« {row} » est encore remis à des personnes : il reste un uniforme.",
+                code="UNIFORME_REMIS",
+            )
+    return wanted
 
 
 def _write_allotments(linen_type, rows) -> None:
@@ -71,7 +95,7 @@ def _trace(linen_type) -> list[str]:
 
 def create(establishment_id, *, allotments, **values) -> LinenType:
     with transaction.atomic():
-        row = LinenType(establishment_id=establishment_id, **_clean(values))
+        row = LinenType(establishment_id=establishment_id, **_clean(establishment_id, values))
         common.save(row, DUPLICATE)
         _write_allotments(row, allotments)
         audit.record("linen_type.create", row, after={"name": str(row), "allotments": _trace(row)})
@@ -92,7 +116,8 @@ def update(type_id, *, expected_version, allotments, **values) -> LinenType:
                 before={"allotments": before},
                 after={"allotments": after},
             )
-        common.apply(row, _clean(values), action="linen_type.edit", duplicate=DUPLICATE)
+        clean = _clean(row.establishment_id, values, row)
+        common.apply(row, clean, action="linen_type.edit", duplicate=DUPLICATE)
     return row
 
 

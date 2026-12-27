@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import batch_views, count_views, ticket_views, views
+from . import batch_views, count_views, supply_views, ticket_views, views
 
 urlpatterns = [
     path("balances", views.BalanceView.as_view(), name="laundry-balances"),
@@ -77,6 +77,27 @@ urlpatterns = [
             ("photos", ticket_views.TicketPhotosView),
             ("slip", ticket_views.TicketSlipView),
             ("labels", ticket_views.TicketLabelsView),
+        )
+    ),
+    *(
+        path(route, view.as_view(), name=f"laundry-{name}")
+        for route, name, view in (
+            ("supply", "supply", supply_views.SupplyView),
+            ("purchases", "purchase", supply_views.PurchaseView),
+            ("programs", "program-list", supply_views.ProgramListView),
+            ("programs/<uuid:pk>", "program", supply_views.ProgramDetailView),
+            ("programs/<uuid:pk>/archive", "program-archive", supply_views.ProgramArchiveView),
+            ("uniforms", "uniform-list", supply_views.UniformListView),
+            ("uniforms/people", "uniform-people", supply_views.UniformPeopleView),
+            ("uniforms/<uuid:pk>/return", "uniform-return", supply_views.UniformReturnView),
+            ("uniforms/<uuid:pk>/swap", "uniform-swap", supply_views.UniformSwapView),
+            ("uniforms/<uuid:pk>/lost", "uniform-lost", supply_views.UniformLostView),
+            (
+                "uniforms/<uuid:pk>/signature",
+                "uniform-signature",
+                supply_views.UniformSignatureView,
+            ),
+            ("report", "report", supply_views.ReportView),
         )
     ),
     path("movements", views.MovementListView.as_view(), name="laundry-movement-list"),

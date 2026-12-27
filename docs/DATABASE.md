@@ -487,9 +487,9 @@ prix et quantité restante jamais négatifs.
 
 | Table | Rôle | Relations |
 |---|---|---|
-| `laundry_linentype` | Type de linge : nom, taille, couleur (uniques ensemble), durée de vie, coût de remplacement | → core_establishment |
+| `laundry_linentype` | Type de linge : nom, taille, couleur (uniques ensemble), durée de vie, coût de remplacement, uniforme ou non ; article du Stock cité sans clé étrangère | → core_establishment |
 | `laundry_allotment` | Dotation d'un type par chambre, type de chambre, table, personne ou autre ; type de chambre cité sans clé étrangère | → linentype |
-| `laundry_place` | Lieu du linge ; son état est celui du linge qui s'y trouve ; prestataire et prix convenu d'un lieu de lavage (fournisseur cité sans clé étrangère) | → core_establishment |
+| `laundry_place` | Lieu du linge ; son état est celui du linge qui s'y trouve ; prestataire et prix convenu d'un lieu de lavage (fournisseur cité sans clé étrangère) ; sert aux chambres après le ménage, pour un étage ou tous | → core_establishment |
 | `laundry_balance` | Quantité d'un type dans un lieu, jamais négative | → linentype, → place |
 | `laundry_movement` | Mouvement : entrée, déplacement, sortie, écart d'inventaire ou annulation, états et coût copiés ; **immuable** (`movement_frozen`), un geste ne compte qu'une fois | → core_establishment, → linentype, → place (départ, arrivée), → movement (annulé), → core_user |
 | `laundry_discard` | Sortie demandée : cause, motif, décision d'une autre personne ; **figée une fois décidée** (`discard_frozen`) | → linentype, → place, → movement, → batchline (linge abîmé ou perdu au lavage), → core_user |
@@ -503,6 +503,12 @@ prix et quantité restante jamais négatifs.
 | `laundry_ticketline` | Article d'un ticket : état au dépôt, prix et taxes copiés ; **figé après la confirmation** (`ticketline_frozen`), une correction le retire et en écrit un autre | → ticket, → article |
 | `laundry_ticketphoto` | Photo au dépôt ou d'un dommage | → ticket, → core_storedfile, → core_user |
 | `laundry_claim` | Perte ou dommage : déclaration, décision, réduction, avoir ; **figée une fois décidée** (`claim_frozen`) | → ticket, → ticketline, → socle_invoice (avoir), → core_user |
+| `laundry_program` | Programme de lavage : dose par kilo ou par cycle | → core_establishment |
+| `laundry_programproduct` | Dose d'un produit ; article du Stock cité sans clé étrangère, ou nom libre | → program |
+| `laundry_batchproduct` | Produit versé dans un lot : prévu, versé, dépôt et coût copiés ; **immuable** (`batchproduct_frozen`) | → batch |
+| `laundry_roomchange` | Linge déplacé après un ménage, une fois par tâche : voulu, posé, repris, manque ; tâche citée sans clé étrangère ; **immuable** (`roomchange_frozen`) | → core_establishment |
+| `laundry_uniformissue` | Uniforme remis : personne, signature, quantité rendue et perdue ; **la remise est figée** (`uniformissue_frozen`) | → linentype, → place, → core_membership, → core_storedfile |
+| `laundry_linenpurchase` | Linge demandé aux Achats ; demande citée sans clé étrangère | → linentype |
 
 ## Migrations
 

@@ -48,6 +48,4 @@ Spécifications Maintenance, Blanchisserie et Événements, sections 6.1, 6.2 et
 ## Limites
 
 - Lots de lavage, sous-traitance et pertes au lavage : BL-L2. Tickets des clients : BL-L3.
-- Le linge neuf se met en circulation à la main : pas de lien avec le Stock ni les Achats, ni d'alerte de manque avant BL-L4.
-- Les draps ne passent pas au sale tout seuls après le ménage ; les uniformes ne sont pas suivis par personne (BL-L4).
-- La durée de vie en lavages se saisit, sans être encore suivie : il n'y a pas de lot de lavage.
+- Linge neuf, manque, linge des chambres, uniformes et usure : levés par BL-L4 (décision 0094).

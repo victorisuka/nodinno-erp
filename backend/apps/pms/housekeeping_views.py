@@ -243,43 +243,66 @@ class AssignTaskView(PmsView):
         return Response(TaskSerializer(task).data)
 
 
+class MyTaskSerializer(TaskSerializer):
+    asks_linen = serializers.BooleanField(
+        help_text="Dire si le linge a été remplacé : la blanchisserie le déplace"
+    )
+
+    class Meta(TaskSerializer.Meta):
+        fields = [*TaskSerializer.Meta.fields, "asks_linen"]
+
+
 @headers
 class MyTasksView(PmsView):
     """E79 : les tâches du jour de la personne connectée."""
 
     required = {"GET": "housekeeping.execute"}
 
-    @extend_schema(responses=TaskSerializer(many=True))
+    @extend_schema(responses=MyTaskSerializer(many=True))
     def get(self, request):
         day = rooms.today(self.establishment_id)
         member = self.membership.pk if self.membership else None
         rows = housekeeping.tasks(self.establishment_id, day, assignee_id=member)
-        return Response(TaskSerializer(rows, many=True).data)
+        asks = housekeeping.asks_linen(self.establishment_id)
+        for row in rows:
+            row.asks_linen = asks
+        return Response(MyTaskSerializer(rows, many=True).data)
 
 
 class _TaskStep(PmsView):
     required = {"POST": "housekeeping.execute"}
-    step = None
 
-    @extend_schema(request=None, responses=TaskSerializer)
-    def post(self, request, pk):
+    def run(self, step, pk, **values):
         _task(self, pk)
-        task = self.step(
+        task = step(
             pk,
             membership_id=self.membership.pk if self.membership else None,
             may_manage=self.rights.has("housekeeping.manage", self.establishment_id),
+            **values,
         )
         return Response(TaskSerializer(task).data)
 
 
 @headers
 class StartTaskView(_TaskStep):
-    step = staticmethod(housekeeping.start)
+    @extend_schema(request=None, responses=TaskSerializer)
+    def post(self, request, pk):
+        return self.run(housekeeping.start, pk)
+
+
+class FinishTaskInput(serializers.Serializer):
+    linen_changed = serializers.BooleanField(
+        required=False,
+        allow_null=True,
+        help_text="Linge remplacé ; vide : oui, sauf quand le client reste",
+    )
 
 
 @headers
 class FinishTaskView(_TaskStep):
-    step = staticmethod(housekeeping.finish)
+    @extend_schema(request=FinishTaskInput, responses=TaskSerializer)
+    def post(self, request, pk):
+        return self.run(housekeeping.finish, pk, **valid(FinishTaskInput, request))
 
 
 @headers

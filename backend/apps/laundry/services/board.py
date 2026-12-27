@@ -3,7 +3,7 @@
 from collections import defaultdict
 
 from ..models import Balance, Count, Discard, LinenType, ListStatus, Place, State
-from . import batches
+from . import batches, cleaning, restock, stock
 from .types import Needs
 
 
@@ -24,6 +24,7 @@ def of(establishment_id) -> dict:
             establishment_id=establishment_id, status__in=Count.ONGOING
         ).values_list("place_id", flat=True)
     )
+    asked, in_stock = restock.asked(establishment_id), stock.active(establishment_id)
     types = []
     for row in LinenType.objects.filter(
         establishment_id=establishment_id, status=ListStatus.ACTIVE
@@ -39,11 +40,15 @@ def of(establishment_id) -> dict:
                 "missing": None if need is None else max(need - total, 0),
                 "states": [{"state": s, "quantity": states[s]} for s in State.values],
                 "waiting": waiting[row.pk],
+                "asked": asked.get(row.pk, []),
+                "linked": row.stock_item_ref is not None and in_stock,
+                "uniform": row.uniform,
             }
         )
     return {
         "types": sorted(types, key=lambda t: t["name"].lower()),
         **batches.watch(establishment_id),
+        "cleaning": cleaning.today(establishment_id),
         "places": [
             {
                 "id": row.pk,

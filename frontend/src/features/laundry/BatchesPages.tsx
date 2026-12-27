@@ -5,7 +5,8 @@ import { Badge, Button, CardTitle, ErrorMessage, Field } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
 import { amount, openPdf } from '@/features/socle/billing'
-import { BATCH_TONES, count, decimal, localTime, moment, pieces, useBoard, usePlaces, type LinenBatch, type LinenBatchRow, type LinenPlace, type Page } from './model'
+import { BATCH_TONES, count, decimal, figure, localTime, moment, only, pieces, useBoard, usePlaces, type LinenBatch, type LinenBatchRow, type LinenPlace, type Page } from './model'
+import { Products } from './Products'
 import { LinenPage, Pager, ReasonAction } from './shared'
 
 type Line = LinenBatch['lines'][number]
@@ -53,7 +54,7 @@ export function LinenBatchesPage() {
   )
 }
 
-function PlacePick({ label, places, value, onChange }: { label: string; places: LinenPlace[]; value: string; onChange: (id: string) => void }) {
+export function PlacePick({ label, places, value, onChange }: { label: string; places: LinenPlace[]; value: string; onChange: (id: string) => void }) {
   const { t } = useTranslation()
   return (
     <Select label={label} required value={value} onChange={(e) => onChange(e.target.value)}>
@@ -62,8 +63,6 @@ function PlacePick({ label, places, value, onChange }: { label: string; places: 
     </Select>
   )
 }
-
-const only = (places: LinenPlace[]) => (places.length === 1 ? places[0].id : '')
 
 /** Préparer un lot, ou corriger celui qui n'est pas parti. */
 function DraftForm({ row, onDone, onCancel }: { row?: LinenBatch; onDone: (batch: LinenBatch) => void; onCancel: () => void }) {
@@ -156,6 +155,7 @@ function Facts({ batch }: { batch: LinenBatch }) {
     batch.weight && t('laundry.batches.weightOf', { weight: Number(batch.weight).toLocaleString('fr-FR') }),
     batch.outside && (batch.expected_cost ? t('laundry.batches.expected', { cost: amount(batch.expected_cost, batch.currency) }) : t('laundry.batches.expectedUnknown')),
     batch.loss_cost === null ? t('laundry.batches.lossUnknown') : Number(batch.loss_cost) > 0 && t('laundry.batches.lossCost', { cost: amount(batch.loss_cost, batch.currency) }),
+    batch.program && t('laundry.products.program', { name: batch.program }) + (batch.cycles ? ` (${t('laundry.products.cyclesOf', { count: batch.cycles })})` : ''),
     batch.invoice && t('laundry.batches.invoice', { name: batch.invoice }),
   ].filter(Boolean)
   return (
@@ -163,6 +163,13 @@ function Facts({ batch }: { batch: LinenBatch }) {
       <p className="flex flex-wrap gap-2"><Marks row={batch} /></p>
       <ul className="text-sm text-neutral-600">{steps.map((s) => <li key={String(s)}>{s}</li>)}</ul>
       {facts.length > 0 && <p>{facts.join(' · ')}</p>}
+      {batch.products.length > 0 && (
+        <ul className="text-sm" aria-label={t('laundry.products.title')}>
+          {batch.products.map((p) => (
+            <li key={p.name}>{[t('laundry.products.usedOf', { name: p.name, used: figure(p.used), unit: t(`laundry.units_.${p.unit}`) }), p.used !== p.planned && t('laundry.products.plannedOf', { planned: figure(p.planned) }), p.warehouse, p.cost && amount(p.cost, batch.currency)].filter(Boolean).join(' · ')}</li>
+          ))}
+        </ul>
+      )}
       {batch.note && <p>{batch.note}</p>}
       {batch.reason && <p>{t('laundry.batches.cancelledFor', { reason: batch.reason })}</p>}
     </div>
@@ -335,7 +342,9 @@ function Answer({ batch, line }: { batch: LinenBatch; line: Line }) {
 
 function Closing({ batch }: { batch: LinenBatch }) {
   const { t } = useTranslation()
-  const close = useOrgMutation(() => ({ path: `laundry/batches/${batch.id}/close`, here: true, body: { version: batch.version } }))
+  // Vide : aucun produit ; sans valeur : un produit reste à compléter.
+  const [washing, setWashing] = useState<object | null>({})
+  const close = useOrgMutation(() => ({ path: `laundry/batches/${batch.id}/close`, here: true, body: { version: batch.version, ...washing } }))
   if (batch.obstacles.length > 0) {
     return (
       <div className="space-y-2">
@@ -347,9 +356,10 @@ function Closing({ batch }: { batch: LinenBatch }) {
   }
   return (
     <div className="space-y-3">
+      {!batch.outside && <Products weight={batch.weight} onChange={setWashing} />}
       <p>{t('laundry.batches.closeHelp')}</p>
       <ErrorMessage error={close.error} />
-      <Button variant="primary" className="min-h-11" disabled={close.isPending} onClick={() => close.mutate(undefined)}>{t('laundry.batches.close')}</Button>
+      <Button variant="primary" className="min-h-11" disabled={!washing || close.isPending} onClick={() => close.mutate(undefined)}>{t('laundry.batches.close')}</Button>
     </div>
   )
 }

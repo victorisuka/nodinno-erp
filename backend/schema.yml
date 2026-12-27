@@ -15771,13 +15771,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/LinenBatchVersion'
+              $ref: '#/components/schemas/LinenBatchCloseInput'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/LinenBatchVersion'
+              $ref: '#/components/schemas/LinenBatchCloseInput'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/LinenBatchVersion'
+              $ref: '#/components/schemas/LinenBatchCloseInput'
         required: true
       security:
       - cookieAuth: []
@@ -17249,6 +17249,192 @@ paths:
               schema:
                 $ref: '#/components/schemas/LinenPlace'
           description: ''
+  /api/v1/laundry/programs:
+    get:
+      operationId: laundry_programs_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+          default: false
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LaundryProgram'
+          description: ''
+    post:
+      operationId: laundry_programs_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaundryProgramInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LaundryProgramInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaundryProgramInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryProgram'
+          description: ''
+  /api/v1/laundry/programs/{id}:
+    put:
+      operationId: laundry_programs_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaundryProgramEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LaundryProgramEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaundryProgramEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryProgram'
+          description: ''
+  /api/v1/laundry/programs/{id}/archive:
+    post:
+      operationId: laundry_programs_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenArchiveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenArchiveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenArchiveInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryProgram'
+          description: ''
   /api/v1/laundry/providers:
     get:
       operationId: laundry_providers_list
@@ -17276,6 +17462,122 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/LinenProvider'
+          description: ''
+  /api/v1/laundry/purchases:
+    post:
+      operationId: laundry_purchases_create
+      description: 'Linge à racheter : la demande suit le circuit des Achats.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenPurchaseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenPurchaseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenPurchaseInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenPurchase'
+          description: ''
+  /api/v1/laundry/report:
+    get:
+      operationId: laundry_report_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryReport'
+          description: ''
+  /api/v1/laundry/supply:
+    get:
+      operationId: laundry_supply_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenSupply'
           description: ''
   /api/v1/laundry/tickets:
     get:
@@ -18363,6 +18665,322 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/LaundryStay'
+          description: ''
+  /api/v1/laundry/uniforms:
+    get:
+      operationId: laundry_uniforms_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: everything
+        schema:
+          type: boolean
+          default: false
+        description: Aussi les uniformes entièrement rendus
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+          maxLength: 100
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UniformIssue'
+          description: ''
+    post:
+      operationId: laundry_uniforms_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UniformIssueForm'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UniformIssue'
+          description: ''
+  /api/v1/laundry/uniforms/{id}/lost:
+    post:
+      operationId: laundry_uniforms_lost_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UniformLostInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UniformLostInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UniformLostInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UniformIssue'
+          description: ''
+  /api/v1/laundry/uniforms/{id}/return:
+    post:
+      operationId: laundry_uniforms_return_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UniformReturnInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UniformReturnInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UniformReturnInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UniformIssue'
+          description: ''
+  /api/v1/laundry/uniforms/{id}/signature:
+    get:
+      operationId: laundry_uniforms_signature_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/laundry/uniforms/{id}/swap:
+    post:
+      operationId: laundry_uniforms_swap_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UniformSwapInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UniformSwapInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UniformSwapInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UniformIssue'
+          description: ''
+  /api/v1/laundry/uniforms/people:
+    get:
+      operationId: laundry_uniforms_people_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UniformPerson'
           description: ''
   /api/v1/legal-entities:
     get:
@@ -25002,7 +25620,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Task'
+                  $ref: '#/components/schemas/MyTask'
           description: ''
   /api/v1/pms/housekeeping/plan:
     post:
@@ -25199,6 +25817,17 @@ paths:
         required: true
       tags:
       - pms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinishTaskInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FinishTaskInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FinishTaskInput'
       security:
       - cookieAuth: []
       responses:
@@ -58573,6 +59202,13 @@ components:
         * `establishment_code` - establishment_code
         * `department_code` - department_code
         * `department` - department
+    FinishTaskInput:
+      type: object
+      properties:
+        linen_changed:
+          type: boolean
+          nullable: true
+          description: 'Linge remplacé ; vide : oui, sauf quand le client reste'
     FirstYearInput:
       type: object
       properties:
@@ -60998,6 +61634,14 @@ components:
       - id
       - name
       - number
+    LaundryDoseBasisEnum:
+      enum:
+      - kilo
+      - cycle
+      type: string
+      description: |-
+        * `kilo` - Kilo
+        * `cycle` - Cycle
     LaundryFamily:
       type: object
       properties:
@@ -61072,6 +61716,231 @@ components:
       - delay_hours
       - price
       - service
+    LaundryProgram:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        basis:
+          $ref: '#/components/schemas/LaundryDoseBasisEnum'
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryProgramProduct'
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+      required:
+      - basis
+      - id
+      - name
+      - products
+      - status
+      - version
+    LaundryProgramEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        basis:
+          $ref: '#/components/schemas/LaundryDoseBasisEnum'
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryProgramProductInput'
+        version:
+          type: integer
+      required:
+      - basis
+      - name
+      - products
+      - version
+    LaundryProgramInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        basis:
+          $ref: '#/components/schemas/LaundryDoseBasisEnum'
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryProgramProductInput'
+      required:
+      - basis
+      - name
+      - products
+    LaundryProgramProduct:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        item_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Vide : hors du stock'
+        name:
+          type: string
+        unit:
+          $ref: '#/components/schemas/LaundryUnitEnum'
+        dose:
+          type: string
+      required:
+      - dose
+      - id
+      - item_id
+      - name
+      - unit
+    LaundryProgramProductInput:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          maxLength: 100
+        unit:
+          $ref: '#/components/schemas/LaundryUnitEnum'
+        dose:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+      required:
+      - dose
+      - unit
+    LaundryReport:
+      type: object
+      properties:
+        currency:
+          type: string
+        programs:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryReportProgram'
+        without_program:
+          type: integer
+          description: Lots de l'hôtel clos sans produit
+        linen:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryReportLinen'
+      required:
+      - currency
+      - linen
+      - programs
+      - without_program
+    LaundryReportCause:
+      type: object
+      properties:
+        cause:
+          $ref: '#/components/schemas/LinenCauseEnum'
+        quantity:
+          type: integer
+      required:
+      - cause
+      - quantity
+    LaundryReportLinen:
+      type: object
+      properties:
+        name:
+          type: string
+        entered:
+          type: integer
+        left:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryReportCause'
+        gap:
+          type: integer
+          description: Écarts d'inventaire
+        cost:
+          type: string
+          nullable: true
+          description: 'Sorties et manquants ; vide : inconnu'
+        washed:
+          type: integer
+          description: Pièces revenues de lavage
+        total:
+          type: integer
+          description: En circulation aujourd'hui
+        worn:
+          type: integer
+          nullable: true
+          description: À remplacer pour usure, selon la durée de vie prévue
+      required:
+      - cost
+      - entered
+      - gap
+      - left
+      - name
+      - total
+      - washed
+      - worn
+    LaundryReportProduct:
+      type: object
+      properties:
+        name:
+          type: string
+        unit:
+          type: string
+        planned:
+          type: string
+          description: Selon les doses
+        used:
+          type: string
+          description: Vraiment versé
+        gap_percent:
+          type: string
+          nullable: true
+        per_kilo:
+          type: string
+          nullable: true
+          description: 'Vide : un lot n''a pas été pesé'
+        cost:
+          type: string
+          nullable: true
+          description: 'Vide : inconnu'
+      required:
+      - cost
+      - gap_percent
+      - name
+      - per_kilo
+      - planned
+      - unit
+      - used
+    LaundryReportProgram:
+      type: object
+      properties:
+        name:
+          type: string
+        batches:
+          type: integer
+        cycles:
+          type: integer
+          nullable: true
+        weight:
+          type: string
+          nullable: true
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryReportProduct'
+      required:
+      - batches
+      - cycles
+      - name
+      - products
+      - weight
     LaundryServiceEnum:
       enum:
       - lavage
@@ -61704,6 +62573,22 @@ components:
           type: integer
       required:
       - version
+    LaundryUnitEnum:
+      enum:
+      - kg
+      - g
+      - l
+      - cl
+      - ml
+      - piece
+      type: string
+      description: |-
+        * `kg` - kg
+        * `g` - g
+        * `l` - l
+        * `cl` - cl
+        * `ml` - ml
+        * `piece` - piece
     LayoutEnum:
       enum:
       - theatre
@@ -62308,6 +63193,16 @@ components:
       required:
       - archived
       - version
+    LinenAsked:
+      type: object
+      properties:
+        number:
+          type: string
+        quantity:
+          type: integer
+      required:
+      - number
+      - quantity
     LinenBatch:
       type: object
       properties:
@@ -62387,6 +63282,16 @@ components:
         invoice:
           type: string
           nullable: true
+        program:
+          type: string
+          description: Programme suivi à l'hôtel
+        cycles:
+          type: integer
+          nullable: true
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenBatchProduct'
         created_by:
           type: string
           nullable: true
@@ -62419,6 +63324,7 @@ components:
       - created_at
       - created_by
       - currency
+      - cycles
       - due_at
       - expected_cost
       - from_place
@@ -62434,6 +63340,8 @@ components:
       - outside
       - pieces
       - price_basis
+      - products
+      - program
       - reason
       - received_at
       - received_by
@@ -62446,6 +63354,39 @@ components:
       - unit_price
       - version
       - weight
+    LinenBatchCloseInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        program_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Lavage à l''hôtel ; vide : sans produit'
+        weight:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+          nullable: true
+          description: Si le lot n'a pas encore été pesé
+        cycles:
+          type: integer
+          maximum: 1000
+          minimum: 1
+          nullable: true
+        warehouse_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Dépôt d'où sortent les produits
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenBatchUsedInput'
+          description: Quantités vraiment versées
+      required:
+      - version
     LinenBatchEdit:
       type: object
       properties:
@@ -62576,6 +63517,30 @@ components:
       required:
       - linen_type_id
       - quantity
+    LinenBatchProduct:
+      type: object
+      properties:
+        name:
+          type: string
+        unit:
+          type: string
+        planned:
+          type: string
+        used:
+          type: string
+        warehouse:
+          type: string
+          description: 'Vide : rien n''est sorti du stock'
+        cost:
+          type: string
+          nullable: true
+      required:
+      - cost
+      - name
+      - planned
+      - unit
+      - used
+      - warehouse
     LinenBatchReturnInput:
       type: object
       properties:
@@ -62733,6 +63698,19 @@ components:
         * `recu` - Received
         * `clos` - Closed
         * `annule` - Cancelled
+    LinenBatchUsedInput:
+      type: object
+      properties:
+        product_id:
+          type: string
+          format: uuid
+        used:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+      required:
+      - product_id
+      - used
     LinenBatchVersion:
       type: object
       properties:
@@ -62874,7 +63852,10 @@ components:
           items:
             $ref: '#/components/schemas/LinenLoss'
           description: Lots reçus depuis 90 jours
+        cleaning:
+          $ref: '#/components/schemas/LinenCleaning'
       required:
+      - cleaning
       - late_batches
       - losses
       - places
@@ -62890,6 +63871,23 @@ components:
         * `rebut` - Worn
         * `perte` - Lost
         * `vol` - Stolen
+    LinenCleaning:
+      type: object
+      properties:
+        automatic:
+          type: boolean
+          description: Le linge bouge à la fin de chaque ménage
+        rooms:
+          type: integer
+          description: Chambres servies aujourd'hui
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenRoomProblem'
+      required:
+      - automatic
+      - problems
+      - rooms
     LinenCount:
       type: object
       properties:
@@ -63097,6 +64095,17 @@ components:
           type: integer
       required:
       - version
+    LinenDepartment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
     LinenDiscard:
       type: object
       properties:
@@ -63299,6 +64308,15 @@ components:
         to_place_id:
           type: string
           format: uuid
+        warehouse_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Dépôt du Stock d'où sort le linge neuf
+        already_ours:
+          type: boolean
+          default: false
+          description: 'Déjà dans l''hôtel : rien ne sort du Stock'
         lines:
           type: array
           items:
@@ -63349,13 +64367,26 @@ components:
         waiting:
           type: integer
           description: Pièces dont la sortie attend un accord
+        asked:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenAsked'
+          description: Demandes d'achat encore attendues
+        linked:
+          type: boolean
+          description: Le linge neuf se prend dans le Stock
+        uniform:
+          type: boolean
       required:
+      - asked
       - id
+      - linked
       - missing
       - name
       - need
       - states
       - total
+      - uniform
       - waiting
     LinenOptions:
       type: object
@@ -63410,11 +64441,19 @@ components:
           type: string
           nullable: true
           description: Hors taxe
+        after_cleaning:
+          type: boolean
+          description: Sert aux chambres après le ménage
+        floor:
+          type: string
+          description: 'Étage servi ; vide : tous les autres'
         status:
           $ref: '#/components/schemas/RecordStatusEnum'
         version:
           type: integer
       required:
+      - after_cleaning
+      - floor
       - id
       - name
       - price_basis
@@ -63476,6 +64515,12 @@ components:
           format: decimal
           pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
           nullable: true
+        after_cleaning:
+          type: boolean
+          default: false
+        floor:
+          type: string
+          maxLength: 20
         version:
           type: integer
       required:
@@ -63510,6 +64555,12 @@ components:
           format: decimal
           pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
           nullable: true
+        after_cleaning:
+          type: boolean
+          default: false
+        floor:
+          type: string
+          maxLength: 20
       required:
       - name
       - state
@@ -63532,6 +64583,47 @@ components:
       required:
       - id
       - name
+    LinenPurchase:
+      type: object
+      properties:
+        number:
+          type: string
+      required:
+      - number
+    LinenPurchaseInput:
+      type: object
+      properties:
+        operation_id:
+          type: string
+          format: uuid
+        department_id:
+          type: string
+          format: uuid
+        needed_on:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenPurchaseLine'
+      required:
+      - department_id
+      - lines
+      - needed_on
+      - operation_id
+    LinenPurchaseLine:
+      type: object
+      properties:
+        linen_type_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          maximum: 1000000
+          minimum: 1
+      required:
+      - linen_type_id
+      - quantity
     LinenReasonInput:
       type: object
       properties:
@@ -63540,6 +64632,16 @@ components:
           maxLength: 200
       required:
       - reason
+    LinenRoomProblem:
+      type: object
+      properties:
+        room:
+          type: string
+        problem:
+          type: string
+      required:
+      - problem
+      - room
     LinenRoomType:
       type: object
       properties:
@@ -63578,6 +64680,65 @@ components:
       required:
       - quantity
       - state
+    LinenStockItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        unit:
+          type: string
+        units:
+          type: array
+          items:
+            type: string
+          description: Unités dans lesquelles une dose peut s'écrire
+        places:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenStockPlace'
+          description: Dépôts où il en reste
+      required:
+      - id
+      - name
+      - places
+      - unit
+      - units
+    LinenStockPlace:
+      type: object
+      properties:
+        warehouse_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        quantity:
+          type: string
+      required:
+      - name
+      - quantity
+      - warehouse_id
+    LinenSupply:
+      type: object
+      properties:
+        stock:
+          type: boolean
+          description: Le module Stock est actif
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenStockItem'
+        departments:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenDepartment'
+          description: Services qui demandent un achat ; vide sans le module Achats
+      required:
+      - departments
+      - items
+      - stock
     LinenTargetEnum:
       enum:
       - chambre
@@ -63613,6 +64774,16 @@ components:
         replacement_cost:
           type: string
           nullable: true
+        stock_item_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Article du Stock
+        stock_item_name:
+          type: string
+        uniform:
+          type: boolean
+          description: Se remet à une personne contre signature
         need:
           type: integer
           nullable: true
@@ -63635,6 +64806,9 @@ components:
       - replacement_cost
       - size
       - status
+      - stock_item_id
+      - stock_item_name
+      - uniform
       - version
     LinenTypeEdit:
       type: object
@@ -63658,6 +64832,13 @@ components:
           format: decimal
           pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
           nullable: true
+        stock_item_id:
+          type: string
+          format: uuid
+          nullable: true
+        uniform:
+          type: boolean
+          default: false
         allotments:
           type: array
           items:
@@ -63690,6 +64871,13 @@ components:
           format: decimal
           pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
           nullable: true
+        stock_item_id:
+          type: string
+          format: uuid
+          nullable: true
+        uniform:
+          type: boolean
+          default: false
         allotments:
           type: array
           items:
@@ -66146,6 +67334,74 @@ components:
       required:
       - password
       - pin
+    MyTask:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        day:
+          type: string
+          format: date
+        room_id:
+          type: string
+          format: uuid
+        room_number:
+          type: string
+        floor:
+          type: string
+        room_type_code:
+          type: string
+        cleanliness:
+          type: string
+        reason:
+          $ref: '#/components/schemas/TaskReasonEnum'
+        priority:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/TaskStatusEnum'
+        assignee_id:
+          type: string
+          format: uuid
+          nullable: true
+        assignee_name:
+          type: string
+          readOnly: true
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        requests:
+          type: string
+          readOnly: true
+        service_request:
+          type: string
+          nullable: true
+          readOnly: true
+        asks_linen:
+          type: boolean
+          description: 'Dire si le linge a été remplacé : la blanchisserie le déplace'
+      required:
+      - asks_linen
+      - assignee_id
+      - assignee_name
+      - cleanliness
+      - day
+      - floor
+      - id
+      - reason
+      - requests
+      - room_id
+      - room_number
+      - room_type_code
+      - service_request
     MyWork:
       type: object
       properties:
@@ -86121,6 +87377,144 @@ components:
           maxLength: 300
       required:
       - reason
+    UniformIssue:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        linen:
+          type: string
+        person:
+          type: string
+        has_account:
+          type: boolean
+        left:
+          type: boolean
+          description: Son compte n'est plus actif
+        place:
+          type: string
+        quantity:
+          type: integer
+        returned:
+          type: integer
+        lost:
+          type: integer
+        held:
+          type: integer
+          description: Encore chez la personne
+        note:
+          type: string
+        signed:
+          type: boolean
+          description: Signé à l'écran ; sinon, sur papier
+        issued_at:
+          type: string
+          format: date-time
+        issued_by:
+          type: string
+          nullable: true
+        returned_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - has_account
+      - held
+      - id
+      - issued_at
+      - issued_by
+      - left
+      - linen
+      - lost
+      - note
+      - person
+      - place
+      - quantity
+      - returned
+      - returned_at
+      - signed
+    UniformIssueForm:
+      type: object
+      properties:
+        data:
+          type: string
+          description: 'La remise, en JSON : voir UniformIssueInput'
+        signature:
+          type: string
+          format: uri
+          nullable: true
+      required:
+      - data
+    UniformLostInput:
+      type: object
+      properties:
+        gesture_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          maximum: 1000
+          minimum: 1
+        cause:
+          $ref: '#/components/schemas/LinenCauseEnum'
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - cause
+      - gesture_id
+      - quantity
+      - reason
+    UniformPerson:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    UniformReturnInput:
+      type: object
+      properties:
+        gesture_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          maximum: 1000
+          minimum: 1
+        to_place_id:
+          type: string
+          format: uuid
+      required:
+      - gesture_id
+      - quantity
+      - to_place_id
+    UniformSwapInput:
+      type: object
+      properties:
+        gesture_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          maximum: 1000
+          minimum: 1
+        dirty_place_id:
+          type: string
+          format: uuid
+        clean_place_id:
+          type: string
+          format: uuid
+      required:
+      - clean_place_id
+      - dirty_place_id
+      - gesture_id
+      - quantity
     User:
       type: object
       properties:

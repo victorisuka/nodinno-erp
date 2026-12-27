@@ -14,12 +14,12 @@ from django.utils import timezone
 
 from apps.core.context import current
 from apps.core.errors_identity import Refused
-from apps.core.services import audit, notifications, parameters, sequences
+from apps.core.services import audit, domain_events, notifications, parameters, sequences
 from apps.core.services.legal_entities import VersionConflict
 from apps.socle.services import money
 
 from ..models import Batch, BatchLine, Cause, Discard, LinenType, Movement, Place, PriceBasis, State
-from . import common, discards, movements
+from . import common, discards, movements, programs
 
 MANAGE = "laundry_batch.manage"
 SEQUENCE = "laundry_batch"
@@ -217,7 +217,7 @@ def _move(batch, linen_type, quantity, *, source, target, **values) -> None:
             quantity=quantity,
             from_place=source,
             to_place=target,
-            by_batch=source.pk == batch.to_place_id,
+            owned=source.pk == batch.to_place_id,
             note=f"Lot {batch.number}",
             source_type=movements.BATCH,
             source_id=batch.pk,
@@ -438,15 +438,45 @@ def obstacles(batch) -> list[str]:
     return found
 
 
-def close(batch_id, *, expected_version) -> Batch:
+def close(batch_id, *, expected_version, program_id=None, weight=None, **washing) -> Batch:
+    """`washing` : cycles, warehouse_id et products du programme suivi (6.5)."""
     with transaction.atomic():
         batch = _at(batch_id, Status.RECEIVED, expected_version)
         if left := obstacles(batch):
             raise Refused(f"Réglez d'abord : {' ; '.join(left[:5])}.", code="LOT_INCOHERENT")
+        if weight is not None and batch.weight is None:
+            batch.weight = weight
+        if program_id is not None:
+            programs.consume(batch, program_id, **washing)
         batch.status, batch.version = Status.CLOSED, batch.version + 1
         batch.closed_at, batch.closed_by_id = timezone.now(), current().user_id
         batch.save()
-        audit.record("laundry_batch.close", batch)
+        audit.record(
+            "laundry_batch.close",
+            batch,
+            after={
+                "program": batch.program_name,
+                "products": [f"{p.used:f} {p.unit} {p.name}" for p in batch.products.all()],
+            },
+        )
+        lines = [line for line in _lines(batch) if line.missing or line.damaged]
+        domain_events.publish(
+            "laundry.batch_closed",
+            {
+                "batch_id": str(batch.pk),
+                "establishment_id": str(batch.establishment_id),
+                "number": batch.number,
+                "gaps": [
+                    {
+                        "linen": str(line.linen_type),
+                        "missing": line.missing - line.found,
+                        "damaged": line.damaged,
+                    }
+                    for line in lines
+                ],
+            },
+            producer="laundry",
+        )
         common.changed()
     return batch
 

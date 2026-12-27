@@ -95,8 +95,10 @@ import { LinenBoardPage } from '@/features/laundry/BoardPage'
 import { LinenConfigPage } from '@/features/laundry/ConfigPage'
 import { LinenCountPage, LinenCountsPage } from '@/features/laundry/CountsPages'
 import { LinenMovementsPage } from '@/features/laundry/MovementsPage'
+import { LaundryReportPage } from '@/features/laundry/ReportPage'
 import { LaundryTicketPage } from '@/features/laundry/TicketPage'
 import { LaundryTicketsPage } from '@/features/laundry/TicketsPage'
+import { UniformsPage } from '@/features/laundry/UniformsPage'
 import { BoardPage as TechnicalBoardPage } from '@/features/maintenance/BoardPage'
 import { CostsPage as MaintenanceCostsPage } from '@/features/maintenance/CostsPage'
 import { MaintenanceConfigPage } from '@/features/maintenance/ConfigPage'
@@ -350,6 +352,8 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/linge/inventaires/:id', LinenCountPage],
   ['/linge/tickets', LaundryTicketsPage],
   ['/linge/tickets/:id', LaundryTicketPage],
+  ['/linge/uniformes', UniformsPage],
+  ['/linge/rapports', LaundryReportPage],
   ['/linge/tarif', LaundryArticlesPage],
   ['/reglages-linge', LinenConfigPage],
   ['/budgets', BudgetsPage],

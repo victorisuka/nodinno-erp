@@ -7,7 +7,7 @@ from apps.core.context import current
 from apps.core.errors_identity import Refused
 from apps.core.services import audit, notifications
 
-from ..models import Discard, LinenType, Movement, Place
+from ..models import Discard, LinenType, Movement, Place, UniformIssue
 from . import common, movements
 
 APPROVE = "linen.discard"
@@ -33,10 +33,12 @@ def request(
     cause,
     reason,
     batch_line=None,
+    uniform_issue=None,
 ) -> Discard:
     """Sous le seuil, le linge sort tout de suite ; au-delà, il attend un accord.
 
-    `batch_line` : linge abîmé ou perdu dans un lot de lavage, qui a déjà contrôlé le nombre."""
+    `batch_line`, `uniform_issue` : linge d'un lot de lavage ou remis à une personne, qui ont déjà
+    contrôlé le nombre."""
     reason = common.needed(reason, "Indiquez pourquoi ce linge sort.", "MOTIF_OBLIGATOIRE")
     with transaction.atomic():
         linen_type = movements.lock_types(establishment_id, [linen_type_id]).get(linen_type_id)
@@ -45,13 +47,14 @@ def request(
             return done
         common.known(LinenType, establishment_id, linen_type_id, "Type de linge")
         place = common.known(Place, establishment_id, place_id, "Lieu")
-        if batch_line is None:
+        if batch_line is None and uniform_issue is None:
             movements.check_free(linen_type, place, quantity)
         row = Discard(
             establishment_id=establishment_id,
             linen_type=linen_type,
             place=place,
             batch_line=batch_line,
+            uniform_issue=uniform_issue,
             quantity=quantity,
             cause=cause,
             reason=reason,
@@ -91,7 +94,7 @@ def _leave(row, linen_type) -> None:
         kind=Movement.Kind.EXIT,
         quantity=row.quantity,
         from_place=row.place,
-        by_batch=row.batch_line_id is not None,
+        owned=row.batch_line_id is not None or row.uniform_issue_id is not None,
         cause=row.cause,
         note=row.reason,
         unit_cost=linen_type.replacement_cost,
@@ -133,6 +136,11 @@ def refuse(discard_id, *, reason) -> Discard:
         row, _ = _waiting(discard_id)
         row.status, row.refusal = Status.REFUSED, reason
         row.save()
+        if row.uniform_issue_id is not None:
+            # La perte n'est pas admise : la personne doit encore ces pièces.
+            issue = UniformIssue.objects.select_for_update().get(pk=row.uniform_issue_id)
+            issue.lost, issue.version = issue.lost - row.quantity, issue.version + 1
+            issue.save()
         audit.record("linen.discard_refuse", row, after={**_trace(row), "reason": reason})
         common.changed()
     return row

@@ -191,8 +191,18 @@ def start(task_id, *, membership_id, may_manage=False) -> Task:
     return task
 
 
-def finish(task_id, *, membership_id, may_manage=False) -> Task:
-    """« Terminé » : la chambre passe à propre, en attente du contrôle s'il est exigé."""
+def asks_linen(establishment_id) -> bool:
+    """La fin du ménage déplace le linge : la personne dit si elle l'a remplacé."""
+    state = modules.situation().state(establishment_id, "laundry")
+    return state == modules.State.ACTIVE and bool(
+        parameters.get("laundry.auto_after_housekeeping", establishment_id)
+    )
+
+
+def finish(task_id, *, membership_id, may_manage=False, linen_changed=None) -> Task:
+    """« Terminé » : la chambre passe à propre, en attente du contrôle s'il est exigé.
+
+    `linen_changed` : linge remplacé ; non dit, il l'est, sauf quand le client reste."""
     with transaction.atomic():
         task = _mine(task_id, membership_id, may_manage)
         if task.status == Task.Status.DONE:
@@ -202,6 +212,22 @@ def finish(task_id, *, membership_id, may_manage=False) -> Task:
         task.save(update_fields=["status", "started_at", "finished_at", "updated_at"])
         room = Room.objects.select_for_update().get(pk=task.room_id)
         rooms.set_cleanliness(room, Clean.CLEAN, reason="Ménage terminé")
+        if linen_changed is None:
+            linen_changed = task.reason != Task.Reason.OCCUPIED
+        domain_events.publish(
+            "housekeeping.finished",
+            {
+                "task_id": str(task.pk),
+                "establishment_id": str(room.establishment_id),
+                "room_id": str(room.pk),
+                "room_type_id": str(room.room_type_id),
+                "number": room.number,
+                "floor": room.floor,
+                "reason": task.reason,
+                "linen_changed": linen_changed,
+            },
+            producer="pms",
+        )
     return task
 
 

@@ -1,11 +1,15 @@
 """Lots de lavage : /api/v1/laundry/batches… (E192)."""
 
+from decimal import Decimal
+
 from django.db.models import Prefetch
 from django.http import HttpResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
 from rest_framework.response import Response
+
+from apps.socle.services import money
 
 from .models import Batch, BatchLine, PriceBasis
 from .services import batches, billing, slips
@@ -44,6 +48,15 @@ class LinenBatchLineSerializer(serializers.Serializer):
     to_claim = serializers.IntegerField()
 
 
+class LinenBatchProductSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    unit = serializers.CharField()
+    planned = serializers.CharField()
+    used = serializers.CharField()
+    warehouse = serializers.CharField(help_text="Vide : rien n'est sorti du stock")
+    cost = serializers.CharField(allow_null=True)
+
+
 class LinenBatchSerializer(LinenBatchRowSerializer):
     from_place_id = serializers.UUIDField()
     from_place = serializers.CharField()
@@ -63,6 +76,9 @@ class LinenBatchSerializer(LinenBatchRowSerializer):
     )
     currency = serializers.CharField()
     invoice = serializers.CharField(allow_null=True)
+    program = serializers.CharField(help_text="Programme suivi à l'hôtel")
+    cycles = serializers.IntegerField(allow_null=True)
+    products = LinenBatchProductSerializer(many=True)
     created_by = serializers.CharField(allow_null=True)
     sent_by = serializers.CharField(allow_null=True)
     received_by = serializers.CharField(allow_null=True)
@@ -111,6 +127,32 @@ class LinenBatchEdit(LinenBatchInput):
 
 class LinenBatchVersion(serializers.Serializer):
     version = serializers.IntegerField()
+
+
+class LinenBatchUsedInput(serializers.Serializer):
+    product_id = serializers.UUIDField()
+    used = serializers.DecimalField(max_digits=18, decimal_places=4, min_value=0)
+
+
+class LinenBatchCloseInput(LinenBatchVersion):
+    program_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="Lavage à l'hôtel ; vide : sans produit"
+    )
+    weight = serializers.DecimalField(
+        max_digits=9,
+        decimal_places=2,
+        required=False,
+        allow_null=True,
+        min_value=Decimal("0.01"),
+        help_text="Si le lot n'a pas encore été pesé",
+    )
+    cycles = serializers.IntegerField(required=False, allow_null=True, min_value=1, max_value=1000)
+    warehouse_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="Dépôt d'où sortent les produits"
+    )
+    products = LinenBatchUsedInput(
+        many=True, required=False, max_length=20, help_text="Quantités vraiment versées"
+    )
 
 
 class LinenBatchReturnLine(serializers.Serializer):
@@ -205,6 +247,19 @@ class BatchView(LaundryView):
             "loss_cost": None if lost is None else str(lost),
             "currency": currency,
             "invoice": batch.invoice_label or None,
+            "program": batch.program_name,
+            "cycles": batch.cycles,
+            "products": [
+                {
+                    "name": row.name,
+                    "unit": row.unit,
+                    "planned": f"{row.planned.normalize():f}",
+                    "used": f"{row.used.normalize():f}",
+                    "warehouse": row.warehouse_name,
+                    "cost": None if row.cost is None else str(money.quantize(row.cost, currency)),
+                }
+                for row in batch.products.order_by("position")
+            ],
             "created_by": people.get(batch.created_by_id),
             "sent_by": people.get(batch.sent_by_id),
             "received_by": people.get(batch.received_by_id),
@@ -294,10 +349,11 @@ class BatchSettleView(BatchView):
 class BatchCloseView(BatchView):
     required = {"POST": MANAGE}
 
-    @extend_schema(request=LinenBatchVersion, responses=LinenBatchSerializer)
+    @extend_schema(request=LinenBatchCloseInput, responses=LinenBatchSerializer)
     def post(self, request, pk):
         self.here(Batch, pk)
-        batches.close(pk, expected_version=valid(LinenBatchVersion, request)["version"])
+        data = valid(LinenBatchCloseInput, request)
+        batches.close(pk, expected_version=data.pop("version"), **data)
         return self.shown(pk)
 
 

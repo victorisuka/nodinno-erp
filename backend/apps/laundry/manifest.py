@@ -1,7 +1,7 @@
 """Manifeste de la blanchisserie (spécifications Maintenance, Blanchisserie et Événements, 6 et 7).
 
-Lots BL-L1 à BL-L3 : le linge de l'hôtel, ses mouvements, ses inventaires et ses lavages ; les
-tickets du linge des clients.
+Le linge de l'hôtel, ses mouvements, ses inventaires, ses lavages et leurs produits ; les tickets du
+linge des clients ; les uniformes du personnel.
 """
 
 from apps.core.manifest import (
@@ -79,6 +79,8 @@ MANIFEST = Manifest(
         Menu("menu.laundry.counts", "/linge/inventaires", "linen.view", 43),
         Menu("menu.laundry.billing", "/linge/factures", "laundry_batch.bill", 44),
         Menu("menu.laundry.tickets", "/linge/tickets", "laundry_ticket.view", 45),
+        Menu("menu.laundry.uniforms", "/linge/uniformes", "linen.move", 46),
+        Menu("menu.laundry.reports", "/linge/rapports", "linen.view", 47),
         Menu("menu.laundry.articles", "/linge/tarif", "laundry_config.manage", 62),
         Menu("menu.laundry.config", "/reglages-linge", "laundry_config.manage", 61),
     ),
@@ -93,6 +95,15 @@ MANIFEST = Manifest(
             LEVELS,
             minimum=1,
             maximum=10,
+        ),
+        # « Non » par défaut dans les spécifications (16.2).
+        Setting(
+            "laundry.auto_after_housekeeping",
+            LAUNDRY,
+            "settings.laundryAutoAfterHousekeeping",
+            "boolean",
+            False,
+            LEVELS,
         ),
         # « À fixer » dans les spécifications : zéro, donc chaque sortie se fait approuver.
         Setting(
@@ -188,6 +199,11 @@ MANIFEST = Manifest(
     subscriptions=(
         Subscription(
             "stay.closed", "laundry.tickets", "apps.laundry.services.tickets:on_departure"
+        ),
+        Subscription(
+            "housekeeping.finished",
+            "laundry.cleaning",
+            "apps.laundry.services.cleaning:on_finished",
         ),
     ),
     initialise=initialise,

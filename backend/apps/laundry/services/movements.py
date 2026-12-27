@@ -3,6 +3,8 @@
 Chaque geste verrouille ses types de linge, dans l'ordre : deux gestes simultanés se suivent.
 """
 
+from uuid import uuid4
+
 from django.db import transaction
 from django.db.models import Sum
 
@@ -10,11 +12,27 @@ from apps.core.context import current
 from apps.core.errors_identity import Refused
 from apps.core.services import audit
 
-from ..models import Balance, Batch, BatchLine, Cause, Discard, LinenType, Movement, Place, State
-from . import common
+from ..models import (
+    Balance,
+    Batch,
+    BatchLine,
+    Cause,
+    Discard,
+    LinenType,
+    Movement,
+    Place,
+    State,
+    UniformIssue,
+)
+from . import common, restock, stock
 
 Kind = Movement.Kind
-BATCH = "laundry_batch"
+BATCH, UNIFORM, STOCK = "laundry_batch", "laundry_uniform", "linen_stock"
+# Ces mouvements appartiennent à un lot ou à une remise : ils ne s'annulent pas à part.
+TIED = {
+    BATCH: "Ce mouvement vient d'un lot de lavage : il ne s'annule pas à part.",
+    UNIFORM: "Ce mouvement vient d'un uniforme remis : il se corrige sur la fiche de la personne.",
+}
 
 
 def lock_types(establishment_id, type_ids) -> dict:
@@ -45,7 +63,11 @@ def _pieces(rows) -> int:
 
 
 def held(linen_type, place) -> int:
-    """Pièces de ce lieu de lavage qui appartiennent à un lot : lui seul les fait bouger."""
+    """Pièces de ce lieu qui appartiennent à un lot de lavage, ou sont remises à une personne."""
+    if place.state == State.IN_SERVICE:
+        rows = UniformIssue.objects.filter(linen_type=linen_type, place=place)
+        waiting = Discard.objects.filter(uniform_issue__in=rows, status=Discard.Status.WAITING)
+        return sum(row.held for row in rows) + _pieces(waiting)
     if place.state != State.WASHING:
         return 0
     lines = BatchLine.objects.filter(
@@ -57,12 +79,23 @@ def held(linen_type, place) -> int:
     )
 
 
+def free(linen_type, place) -> int:
+    """Pièces de ce lieu qu'un geste ordinaire peut prendre."""
+    return max(quantity_in(linen_type, place) - held(linen_type, place), 0)
+
+
 def check_free(linen_type, place, quantity) -> None:
     present, kept = quantity_in(linen_type, place), held(linen_type, place)
     if quantity > present:
         raise Refused(
             f"{linen_type} : il n'y a que {present} pièce(s) dans « {place} ».",
             code="LINGE_INSUFFISANT",
+        )
+    if quantity > present - kept and place.state == State.IN_SERVICE:
+        raise Refused(
+            f"{linen_type} : {kept} pièce(s) de « {place} » sont remises à des personnes. Elles"
+            " reviennent par la page des uniformes.",
+            code="LINGE_REMIS",
         )
     if quantity > present - kept:
         raise Refused(
@@ -73,12 +106,12 @@ def check_free(linen_type, place, quantity) -> None:
 
 
 def write(
-    linen_type, *, kind, quantity, from_place=None, to_place=None, by_batch=False, **values
+    linen_type, *, kind, quantity, from_place=None, to_place=None, owned=False, **values
 ) -> Movement:
     """Écrit un mouvement et ses deux quantités. Le type est déjà verrouillé.
 
-    `by_batch` : le lot de lavage reprend ses propres pièces."""
-    if from_place is not None and not by_batch:
+    `owned` : le lot de lavage ou la remise d'uniforme reprend ses propres pièces."""
+    if from_place is not None and not owned:
         check_free(linen_type, from_place, quantity)
     for place, sign in ((from_place, -1), (to_place, 1)):
         if place is None:
@@ -86,7 +119,7 @@ def write(
         row, _ = Balance.objects.get_or_create(linen_type=linen_type, place=place)
         row.quantity += sign * quantity
         row.save(update_fields=["quantity", "updated_at"])
-    return Movement.objects.create(
+    row = Movement.objects.create(
         establishment_id=linen_type.establishment_id,
         kind=kind,
         linen_type=linen_type,
@@ -99,6 +132,9 @@ def write(
         created_by_id=current().user_id,
         **values,
     )
+    if to_place is None:
+        restock.watch(linen_type, quantity)
+    return row
 
 
 def _wanted(lines) -> dict:
@@ -110,8 +146,21 @@ def _wanted(lines) -> dict:
     return wanted
 
 
-def move(establishment_id, *, gesture_id, from_place_id=None, to_place_id, lines, note=""):
+def move(
+    establishment_id,
+    *,
+    gesture_id,
+    from_place_id=None,
+    to_place_id,
+    lines,
+    note="",
+    warehouse_id=None,
+    already_ours=False,
+):
     """Déplace du linge, ou le met en circulation quand il ne vient de nulle part.
+
+    `warehouse_id` : dépôt d'où sort le linge neuf (RG-LIN-05). `already_ours` : il était déjà dans
+    l'hôtel, hors du stock.
 
     `lines` : [{linen_type_id, quantity}]. Un geste renvoyé rend ce qu'il avait déjà écrit.
     """
@@ -131,6 +180,9 @@ def move(establishment_id, *, gesture_id, from_place_id=None, to_place_id, lines
         rows = []
         for pk, quantity in wanted.items():
             common.known(LinenType, establishment_id, pk, "Type de linge")
+            origin = {"note": common.text(note)}
+            if kind == Kind.ENTRY:
+                origin = _new(types[pk], quantity, warehouse_id, already_ours, origin["note"])
             rows.append(
                 write(
                     types[pk],
@@ -138,8 +190,8 @@ def move(establishment_id, *, gesture_id, from_place_id=None, to_place_id, lines
                     quantity=quantity,
                     from_place=places.get(from_place_id),
                     to_place=places[to_place_id],
-                    note=common.text(note),
                     gesture_id=gesture_id,
+                    **origin,
                 )
             )
         if kind == Kind.ENTRY:
@@ -155,6 +207,42 @@ def move(establishment_id, *, gesture_id, from_place_id=None, to_place_id, lines
     return rows
 
 
+def _new(linen_type, quantity, warehouse_id, already_ours, note) -> dict:
+    """D'où vient le linge qui entre. Sorti du stock, il porte son coût ; le mouvement de stock
+    et celui du linge s'écrivent ensemble, ou pas du tout."""
+    here = linen_type.establishment_id
+    linked = linen_type.stock_item_ref is not None and stock.active(here)
+    if warehouse_id is None:
+        if linked and not already_ours:
+            raise Refused(
+                f"{linen_type} se tient dans le Stock : choisissez son dépôt, ou indiquez que ce"
+                " linge est déjà dans l'hôtel.",
+                code="ORIGINE_OBLIGATOIRE",
+            )
+        return {"note": note}
+    if not linked:
+        raise Refused(
+            f"{linen_type} n'est relié à aucun article du Stock.", code="ARTICLE_NON_RELIE"
+        )
+    pk = uuid4()
+    moved = stock.issue(
+        here,
+        source_type=stock.LINEN,
+        source_id=pk,
+        item_id=linen_type.stock_item_ref,
+        warehouse_id=warehouse_id,
+        quantity=quantity,
+        reason=f"Linge mis en circulation : {linen_type}",
+    )
+    return {
+        "id": pk,
+        "note": note or f"Sorti du dépôt « {moved.warehouse.name} »",
+        "unit_cost": moved.unit_cost,
+        "source_type": STOCK,
+        "source_id": moved.pk,
+    }
+
+
 def reverse(movement_id, *, note, may_discard=False) -> Movement:
     """RG-LIN-02 : un mouvement se corrige par son inverse, une seule fois."""
     note = common.needed(note, "Indiquez pourquoi ce mouvement s'annule.", "MOTIF_OBLIGATOIRE")
@@ -166,11 +254,8 @@ def reverse(movement_id, *, note, may_discard=False) -> Movement:
                 "Une annulation ou un écart d'inventaire se corrige par un nouvel inventaire.",
                 code="MOUVEMENT_FIGE",
             )
-        if found.source_type == BATCH:
-            raise Refused(
-                "Ce mouvement vient d'un lot de lavage : il ne s'annule pas à part.",
-                code="MOUVEMENT_FIGE",
-            )
+        if found.source_type in TIED:
+            raise Refused(TIED[found.source_type], code="MOUVEMENT_FIGE")
         if Movement.objects.filter(reverses=found).exists():
             raise Refused("Ce mouvement est déjà annulé.", code="MOUVEMENT_ANNULE")
         if found.kind != Kind.MOVE and not may_discard:
@@ -192,6 +277,14 @@ def reverse(movement_id, *, note, may_discard=False) -> Movement:
             unit_cost=found.unit_cost,
             reverses=found,
         )
+        if found.source_type == STOCK:
+            stock.give_back(
+                found.establishment_id,
+                source_type=stock.LINEN,
+                source_id=found.pk,
+                quantity=found.quantity,
+                reason=f"Mise en circulation annulée : {note}",
+            )
         audit.record(
             "linen.reverse",
             row,

@@ -424,30 +424,33 @@ vendu ou un acompte non imputé empêche la désactivation du module.
 `/banquets/dossiers/:id/chambres`, `/banquets/dossiers/:id/consommations`, `/banquets/dossiers/:id/bilan`, `/banquets/echeances`, `/banquets/devis/:id`, `/banquets/fiches`, `/banquets/fiches/:id`, `/banquets/jour-j`, `/banquets/equipes`,
 `/banquets/espaces`, `/banquets/offres`, `/banquets/rapports`.
 
-## Blanchisserie (`apps/laundry`) — BL-L1 à BL-L3 livrés
+## Blanchisserie (`apps/laundry`) — BL-L1 à BL-L4 livrés
 
 | Lot | Contenu | État |
 |---|---|---|
 | BL-L1 | Types, dotations, états, mouvements, sorties, inventaire du linge | Livré |
 | BL-L2 | Lots internes et sous-traités, retours, pertes, bon PDF, facture du prestataire | Livré |
 | BL-L3 | Tickets des clients, tarif, note de chambre ou facture du Socle, réclamations | Livré |
-| BL-L4 | Uniformes, équipements et produits, rapports, lien avec le ménage | À faire |
+| BL-L4 | Linge neuf du Stock, demandes d'achat, produits de lavage, linge des chambres, uniformes, rapport | Livré |
 
 Dépendances facultatives : `pms` (nombre de chambres des dotations ; sans lui, il se saisit ; charges sur la chambre, objets trouvés), `purchasing` (fiche et factures du
-prestataire de lavage) et `inventory` (à partir de BL-L4).
+prestataire de lavage, demandes d'achat) et `inventory` (linge neuf, produits de lavage).
 Proposé aux hôtels. Services : `types` (`create`, `update`, `set_archived`, `Needs` : besoin), `places`, `movements` (`move`, `reverse`, `write`),
 `discards` (`request`, `approve`, `refuse`), `counts` (`open_count`, `save_lines`, `submit`, `reopen`, `approve`, `cancel`), `board` (`of`) : décision 0091 ;
 `batches` (`create`, `update`, `send`, `receive`, `settle`, `close`, `cancel`, `warn_late`, `watch`), `billing` (`of`, `match`, `unmatch`), `slips` : décision 0092 ;
 `articles` (`create`, `update`, `set_archived`), `tickets` (`preview`, `create`, `update`, `confirm`, `set_promise`, `bill`, `correct`, `start`, `ready`,
-`hand_over`, `set_leaving`, `cancel`, `give_up`, `warn_unclaimed`, `on_departure`), `claims` (`declare`, `decide`) : décision 0093.
-Événements : écoute `stay.closed` ; publie `laundry.ticket_ready` et `laundry.ticket_handed_over`.
+`hand_over`, `set_leaving`, `cancel`, `give_up`, `warn_unclaimed`, `on_departure`), `claims` (`declare`, `decide`) : décision 0093 ;
+`stock` (`choices`, `issue`, `give_back`), `restock` (`watch`, `ask`, `asked`), `programs` (`create`, `update`, `set_archived`, `consume`),
+`cleaning` (`on_finished`), `uniforms` (`issue`, `give_back`, `swap`, `lose`, `outstanding`), `reports` (`of`) : décision 0094.
+Événements : écoute `stay.closed` et `housekeeping.finished` (publié par le PMS à la fin d'un ménage) ; publie `laundry.batch_closed`, `laundry.linen_shortage`, `laundry.ticket_ready` et `laundry.ticket_handed_over`.
 Permissions : `linen.view/move/count/discard/approve_count`, `laundry_batch.manage/bill`, `laundry_ticket.view/create/hand_over/adjust`, `laundry_config.manage`. Rôle modèle : `linger`.
 Paramètres : `laundry.linen_sets` (3), `laundry.approval_pieces` (0), `laundry.loss_alert_percent` (0), `laundry.cutoff_time` (09:00),
-`laundry.express_percent` (50), `laundry.express_hours` (0), `laundry.prices_include_tax` (oui), `laundry.claim_cap` (0), `laundry.unclaimed_days` (30).
+`laundry.express_percent` (50), `laundry.express_hours` (0), `laundry.prices_include_tax` (oui), `laundry.claim_cap` (0), `laundry.unclaimed_days` (30),
+`laundry.auto_after_housekeeping` (non).
 Numérotations : `laundry_batch` (LV-…), `laundry_ticket` (BL-…).
-Notifications : `laundry.discard_waiting`, `laundry.count_ready`, `laundry.batch_late/missing/extra`, `laundry.ticket_claim/unclaimed/left`. Tâche horaire : `warn_late_batches`.
+Notifications : `laundry.discard_waiting`, `laundry.count_ready`, `laundry.batch_late/missing/extra`, `laundry.ticket_claim/unclaimed/left`, `laundry.linen_shortage`. Tâche horaire : `warn_late_batches`.
 Un inventaire ouvert, une sortie à approuver, un lot parti non clos ou un ticket non remis empêche la désactivation du module.
-Écrans : `/linge` (tableau), `/linge/mouvements`, `/linge/lots`, `/linge/lots/:id`, `/linge/factures`, `/linge/inventaires`, `/linge/inventaires/:id` (téléphone), `/linge/tickets`, `/linge/tickets/:id`, `/linge/tarif`, `/reglages-linge`.
+Écrans : `/linge` (tableau), `/linge/mouvements`, `/linge/lots`, `/linge/lots/:id`, `/linge/factures`, `/linge/inventaires`, `/linge/inventaires/:id` (téléphone), `/linge/tickets`, `/linge/tickets/:id`, `/linge/uniformes`, `/linge/rapports`, `/linge/tarif`, `/reglages-linge`.
 
 ## Modules métier déclarés (pas encore développés)
 

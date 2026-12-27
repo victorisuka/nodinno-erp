@@ -318,7 +318,9 @@
       "batches": "Lots de lavage",
       "billing": "Factures du lavage",
       "tickets": "Linge des clients",
-      "articles": "Tarif du linge"
+      "articles": "Tarif du linge",
+      "uniforms": "Uniformes",
+      "reports": "Rapport du linge"
     }
   },
   "context": {
@@ -511,7 +513,8 @@
     "laundryExpressHours": "Linge des clients : délai du service express (heures ; 0 : l’heure se saisit)",
     "laundryPricesIncludeTax": "Linge des clients : les prix du tarif contiennent les taxes",
     "laundryClaimCap": "Linge des clients : plafond de dédommagement, dans la devise de l’établissement, écrit sur le ticket (0 : aucun)",
-    "laundryUnclaimedDays": "Linge des clients : jours de garde d’un linge non réclamé"
+    "laundryUnclaimedDays": "Linge des clients : jours de garde d’un linge non réclamé",
+    "laundryAutoAfterHousekeeping": "Linge : déplacer la dotation d’une chambre à la fin de son ménage (le sale part, le propre arrive)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -648,7 +651,8 @@
       "laundry.batch_extra": "Lot de lavage {{number}} ({{carrier}}) : pièces rendues en trop, à mettre de côté : {{quantity}}.",
       "laundry.ticket_claim": "Linge des clients, ticket {{number}} : réclamation sur « {{article}} », à décider.",
       "laundry.ticket_unclaimed": "Linge des clients, ticket {{number}} : prêt depuis longtemps, personne ne l’a réclamé.",
-      "laundry.ticket_left": "Chambre {{room}} : le client est parti, son linge (ticket {{number}}) est encore ici."
+      "laundry.ticket_left": "Chambre {{room}} : le client est parti, son linge (ticket {{number}}) est encore ici.",
+      "laundry.linen_shortage": "{{linen}} : il en reste {{total}}, pour un besoin de {{need}}."
     }
   },
   "organisationStatus": {
@@ -1752,7 +1756,8 @@
     "blocking": "chambre hors service",
     "resolve": "Marquer réglé",
     "resolutionPrompt": "Ce qui a été fait (facultatif) :",
-    "followed": "Suivie par la maintenance : {{number}}. Elle sera réglée avec son ordre de travail."
+    "followed": "Suivie par la maintenance : {{number}}. Elle sera réglée avec son ordre de travail.",
+    "linenChanged": "Linge remplacé"
   },
   "closure": {
     "current": "Journée d'exploitation : {{day}}",
@@ -7886,7 +7891,7 @@
     "move": "Déplacer du linge",
     "enter": "Mettre en circulation",
     "discard": "Sortir du linge",
-    "enterHelp": "Pour du linge neuf ou retrouvé. Le linge déjà présent se saisit mieux par un inventaire.",
+    "enterHelp": "Pour du linge neuf, ou déjà dans l’hôtel et jamais compté.",
     "moveCount_one": "Déplacer {{count}} pièce",
     "moveCount_other": "Déplacer {{count}} pièces",
     "enterCount_one": "Mettre {{count}} pièce en circulation",
@@ -8375,6 +8380,171 @@
       "instructionsOf": "Consigne : {{text}}",
       "slip": "Ticket du client",
       "labels": "Étiquettes"
+    },
+    "linkedTo": "Stock : {{name}}",
+    "stockItem": "Article du Stock",
+    "noStockItem": "Aucun : le linge entre à la main",
+    "units_": {
+      "kg": "kg",
+      "g": "g",
+      "l": "l",
+      "cl": "cl",
+      "ml": "ml",
+      "piece": "pièce(s)"
+    },
+    "origin": {
+      "label": "D’où vient ce linge",
+      "stock": "Du Stock",
+      "ours": "Déjà dans l’hôtel",
+      "warehouse": "Dépôt",
+      "stockHelp": "Le linge sort du Stock en même temps. Seuls les types reliés à un article paraissent.",
+      "oursHelp": "Rien ne sort du Stock."
+    },
+    "purchase": {
+      "ask": "Demander un achat",
+      "sent": "Demande d’achat {{number}} envoyée.",
+      "pending_one": "{{count}} pièce demandée ({{number}})",
+      "pending_other": "{{count}} pièces demandées ({{number}})",
+      "help": "La demande suit le circuit des Achats. Ce qui est déjà demandé est déduit.",
+      "department": "Service demandeur",
+      "needed": "Nécessaire le",
+      "send": "Envoyer la demande",
+      "inactive": "Le module Achats n’est pas actif ici, ou aucun service ne peut demander d’achat."
+    },
+    "cleaning": {
+      "title": "Après le ménage, aujourd’hui",
+      "rooms_zero": "Aucune chambre servie pour le moment.",
+      "rooms_one": "{{count}} chambre servie.",
+      "rooms_other": "{{count}} chambres servies.",
+      "problem": "Chambre {{room}}, il a manqué : {{problem}}",
+      "serves": "Sert aux chambres après le ménage",
+      "floor": "Étage servi (vide : tous les autres)",
+      "servesFloor": "Sert après le ménage, étage {{floor}}",
+      "servesAll": "Sert après le ménage, pour les étages sans lieu propre à eux"
+    },
+    "products": {
+      "title": "Produits de lavage",
+      "pick": "Programme suivi",
+      "none": "Aucun produit à noter",
+      "cycles": "Nombre de cycles",
+      "cyclesOf_one": "{{count}} cycle",
+      "cyclesOf_other": "{{count}} cycles",
+      "weight": "Poids du lot (kg)",
+      "warehouse": "Dépôt des produits",
+      "empty": "Aucun dépôt ne contient ces produits.",
+      "dose": "Dose prévue : {{planned}} {{unit}}",
+      "used": "Versé ({{unit}})",
+      "usedNamed": "Quantité versée : {{name}}",
+      "program": "Programme {{name}}",
+      "usedOf": "{{name}} : {{used}} {{unit}}",
+      "plannedOf": "prévu : {{planned}}"
+    },
+    "programs": {
+      "title": "Programmes de lavage",
+      "help": "Les doses proposées à la clôture d’un lot lavé à l’hôtel.",
+      "new": "Nouveau programme",
+      "none": "Aucun programme de lavage.",
+      "create": "Créer le programme",
+      "basis": "Dose calculée",
+      "bases": {
+        "kilo": "Par kilo de linge",
+        "cycle": "Par cycle"
+      },
+      "line": {
+        "kilo": "{{name}} : {{dose}} {{unit}} par kilo",
+        "cycle": "{{name}} : {{dose}} {{unit}} par cycle"
+      },
+      "dose": {
+        "kilo": "Dose par kilo",
+        "cycle": "Dose par cycle"
+      },
+      "unit": "Unité",
+      "item": "Article du Stock",
+      "unstocked": "Hors du Stock",
+      "productName": "Nom du produit",
+      "product": "Produit {{number}}",
+      "add": "Ajouter un produit",
+      "remove": "Retirer le produit {{number}}"
+    },
+    "uniforms": {
+      "help": "Qui a reçu un uniforme, et ce qu’il doit encore rendre.",
+      "badge": "Uniforme",
+      "isUniform": "C’est un uniforme : il se remet à une personne contre signature",
+      "give": "Remettre un uniforme",
+      "confirmGive": "Confirmer la remise",
+      "search": "Chercher une personne",
+      "showAll": "Montrer aussi ce qui est rendu",
+      "none": "Aucune remise trouvée.",
+      "noneOut": "Aucun uniforme à rendre.",
+      "noType": "Aucun type de linge n’est un uniforme. Cochez-le dans les réglages du linge.",
+      "held_one": "{{count}} à rendre",
+      "held_other": "{{count}} à rendre",
+      "settled": "Rien à rendre",
+      "left": "Compte désactivé",
+      "givenOn": "Remis le {{date}} par {{name}}",
+      "returnedOf_one": "{{count}} rendu",
+      "returnedOf_other": "{{count}} rendus",
+      "lostOf_one": "{{count}} perdu ou usé",
+      "lostOf_other": "{{count}} perdus ou usés",
+      "paper": "bon signé sur papier",
+      "signature": "Voir la signature",
+      "person": "Personne",
+      "noAccount": "Sans compte dans Nodinno",
+      "personName": "Nom de la personne",
+      "type": "Uniforme",
+      "takeFrom": "Pris dans",
+      "countedIn": "Compté dans",
+      "putIn": "Rangé dans",
+      "onPaper": "Le bon est signé sur papier",
+      "actions": {
+        "swap": "Échanger",
+        "return": "Rendre",
+        "lost": "Perdu ou usé"
+      },
+      "named": {
+        "swap": "Échanger l’uniforme de {{name}}",
+        "return": "Rendre l’uniforme de {{name}}",
+        "lost": "Déclarer perdu l’uniforme de {{name}}"
+      },
+      "confirm": {
+        "swap": "Confirmer l’échange",
+        "return": "Confirmer le retour",
+        "lost": "Déclarer"
+      },
+      "actionHelp": {
+        "swap": "La personne laisse l’uniforme porté et en reçoit un propre.",
+        "return": "La personne rend l’uniforme et ne le doit plus.",
+        "lost": "L’uniforme sort du linge. Au-dessus du seuil de l’hôtel, une autre personne approuve."
+      },
+      "signHere": "La personne signe ici"
+    },
+    "report": {
+      "help": "Produits consommés, et ce que devient le linge.",
+      "start": "Du",
+      "end": "Au",
+      "products": "Produits de lavage",
+      "noProduct": "Aucun lot clos avec un programme sur cette période.",
+      "product": "Produit",
+      "planned": "Prévu",
+      "used": "Versé",
+      "gap": "Écart",
+      "perKilo": "Par kilo lavé",
+      "cost": "Coût",
+      "unknown": "Inconnu",
+      "unweighed": "poids inconnu",
+      "batches_one": "{{count}} lot",
+      "batches_other": "{{count}} lots",
+      "without_one": "{{count}} lot lavé à l’hôtel a été clos sans programme.",
+      "without_other": "{{count}} lots lavés à l’hôtel ont été clos sans programme.",
+      "noLinen": "Aucun linge sur cette période.",
+      "entered": "Entré",
+      "left": "Sorti",
+      "inventory": "Écart d’inventaire",
+      "washed": "Revenu de lavage",
+      "total": "En circulation aujourd’hui",
+      "worn": "Usure estimée",
+      "cause": "{{cause}} : {{quantity}}",
+      "wornHelp": "Usure estimée : pièces à remplacer pour les lavages de la période, selon la durée de vie prévue. Le coût couvre les sorties et les manquants."
     }
   }
 }

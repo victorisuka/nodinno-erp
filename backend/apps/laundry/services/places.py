@@ -6,7 +6,7 @@ from apps.core.errors_identity import Refused
 from apps.core.services import audit
 
 from ..models import Balance, Count, ListStatus, Place, State
-from . import common
+from . import cleaning, common
 
 DUPLICATE = "Un lieu actif porte déjà ce nom."
 FIRST = (
@@ -41,6 +41,7 @@ def _clean(establishment_id, *, name, state, row=None, provider_id=None, **value
         "provider_contact": "",
         "price_basis": "",
         "unit_price": None,
+        **_cleaning(state, values),
     }
     provider = common.text(values.get("provider_name"))
     if provider_id is not None:
@@ -71,9 +72,37 @@ def _clean(establishment_id, *, name, state, row=None, provider_id=None, **value
     }
 
 
+def _cleaning(state, values) -> dict:
+    """Lieu qui sert aux chambres après le ménage ; l'étage ne compte que là."""
+    serves = bool(values.get("after_cleaning")) and state in cleaning.STATES
+    return {
+        "after_cleaning": serves,
+        "floor": common.text(values.get("floor")) if serves else "",
+    }
+
+
+def _one_per_floor(establishment_id, clean, row=None) -> None:
+    """Un seul lieu par état et par étage ; dit clairement, avant la contrainte de la base."""
+    if not clean["after_cleaning"]:
+        return
+    other = Place.objects.filter(
+        establishment_id=establishment_id,
+        status=ListStatus.ACTIVE,
+        after_cleaning=True,
+        state=clean["state"],
+        floor=clean["floor"],
+    ).exclude(pk=row and row.pk)
+    if found := other.first():
+        raise Refused(
+            f"« {found} » sert déjà après le ménage pour ce linge et cet étage.",
+            code="LIEU_EN_DOUBLE",
+        )
+
+
 def create(establishment_id, **values) -> Place:
     with transaction.atomic():
         clean = _clean(establishment_id, **values)
+        _one_per_floor(establishment_id, clean)
         row = Place(establishment_id=establishment_id, **clean)
         common.save(row, DUPLICATE)
         audit.record(
@@ -98,6 +127,7 @@ def update(place_id, *, expected_version, **values) -> Place:
     with transaction.atomic():
         row = common.locked(Place, place_id, expected_version)
         clean = _clean(row.establishment_id, row=row, **values)
+        _one_per_floor(row.establishment_id, clean, row)
         if clean["state"] != row.state:
             _empty(
                 row,
@@ -113,6 +143,12 @@ def set_archived(place_id, *, expected_version, archived) -> Place:
         row = common.locked(Place, place_id, expected_version)
         if archived:
             _empty(row, f"« {row.name} » contient du linge ou un inventaire en cours : videz-le.")
+        else:
+            _one_per_floor(
+                row.establishment_id,
+                {f: getattr(row, f) for f in ("after_cleaning", "state", "floor")},
+                row,
+            )
         status = ListStatus.ARCHIVED if archived else ListStatus.ACTIVE
         common.apply(
             row,

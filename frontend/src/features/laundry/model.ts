@@ -16,6 +16,11 @@ export type LinenMovement = Schemas['LinenMovement']
 export type LinenDiscard = Schemas['LinenDiscard']
 export type LinenCount = Schemas['LinenCount']
 export type LinenCountRow = Schemas['LinenCountRow']
+export type LinenSupply = Schemas['LinenSupply']
+export type LaundryProgram = Schemas['LaundryProgram']
+export type LaundryReport = Schemas['LaundryReport']
+export type UniformIssue = Schemas['UniformIssue']
+export type UniformPerson = Schemas['UniformPerson']
 export type Page<T> = { count: number; next: string | null; results: T[] }
 
 /** Dans l'ordre du parcours du linge. */
@@ -32,12 +37,19 @@ export const useBoard = () => useHereQuery<LinenBoard>('laundry/balances')
 export const useOptions = () => useHereQuery<LinenOptions>('laundry/options')
 export const useTypes = (archived = false) => useHereQuery<LinenType[]>(`laundry/linen-types${archived ? '?archived=true' : ''}`)
 
+/** Ce que tiennent le Stock et les Achats, s'ils sont actifs. */
+export const useSupply = () => useHereQuery<LinenSupply>('laundry/supply')
+export const usePrograms = (archived = false) => useHereQuery<LaundryProgram[]>(`laundry/programs${archived ? '?archived=true' : ''}`)
+
 export const usePlaces = () => useHereQuery<LinenPlace[]>('laundry/places')
 
 /** Nombre entier saisi ; vide ou illisible : rien. */
 export const pieces = (value: string) => (/^\d+$/.test(value.trim()) ? Number(value) : null)
 /** Nombre à virgule ou à point, tel que l'API l'attend ; vide : rien. */
 export const decimal = (value: string) => value.trim().replace(',', '.') || null
+export const figure = (value: string | number) => Number(value).toLocaleString('fr-FR', { maximumFractionDigits: 4 })
+/** Seul lieu possible : il est déjà choisi. */
+export const only = (places: { id: string }[]) => (places.length === 1 ? places[0].id : '')
 export const count = (value: number) => value.toLocaleString('fr-FR')
 export const moment = (value: string) => new Date(value).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
 /** Heure de l'appareil, au format des champs date et heure. */
