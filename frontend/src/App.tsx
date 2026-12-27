@@ -76,6 +76,7 @@ import { BookingPage as EventBookingPage } from '@/features/events/BookingPage'
 import { BookingsPage as EventBookingsPage, NewBookingPage as NewEventBookingPage } from '@/features/events/BookingsPages'
 import { CalendarPage as EventCalendarPage } from '@/features/events/CalendarPage'
 import { AccountPage as EventAccountPage } from '@/features/events/AccountPage'
+import { LodgingPage } from '@/features/events/LodgingPage'
 import { DuePage as EventDuePage } from '@/features/events/DuePage'
 import { OffersPage as EventOffersPage } from '@/features/events/OffersPage'
 import { QuotePage as EventQuotePage } from '@/features/events/QuotePage'
@@ -295,6 +296,7 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/banquets/dossiers/nouveau', NewEventBookingPage],
   ['/banquets/dossiers/:id', EventBookingPage],
   ['/banquets/dossiers/:id/compte', EventAccountPage],
+  ['/banquets/dossiers/:id/chambres', LodgingPage],
   ['/banquets/echeances', EventDuePage],
   ['/banquets/fiches', EventSheetsPage],
   ['/banquets/fiches/:id', EventSheetPage],

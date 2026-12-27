@@ -115,7 +115,10 @@ def quote(
     children_ages=(),
     extra_beds=0,
     customer_id=None,
+    agreed_price=None,
 ) -> Quote:
+    """`agreed_price` : prix négocié de la chambre pour ses adultes. Il remplace le tarif, le
+    supplément d'adulte et la remise du plan ; enfants et lits d'appoint s'y ajoutent."""
     establishment = Establishment.objects.get(pk=establishment_id)
     currency = establishment.main_currency or "USD"
     if departure <= arrival:
@@ -154,13 +157,14 @@ def quote(
     day = arrival
     while day < departure:
         season = season_on(establishment_id, day)
-        rate = _rate(plan, room_type, day, season)
-        if rate is None:
+        rate = _rate(plan, room_type, day, season) if agreed_price is None else None
+        if rate is None and agreed_price is None:
             missing.append(day)
             day += datetime.timedelta(days=1)
             continue
+        base = rate.price if rate else Decimal(agreed_price)
         extras = Decimal(0)
-        if adult_extra and extra_adults:
+        if rate and adult_extra and extra_adults:
             extras += adult_extra.price * extra_adults
         if child:
             extras += sum(
@@ -169,8 +173,9 @@ def quote(
             )
         if bed and extra_beds:
             extras += bed.price * extra_beds
-        gross = money.quantize(rate.price + extras, currency)
-        discount = money.quantize(gross * plan.discount_percent / HUNDRED, currency)
+        gross = money.quantize(base + extras, currency)
+        percent = plan.discount_percent if rate else Decimal(0)
+        discount = money.quantize(gross * percent / HUNDRED, currency)
         price = gross - discount
         computed = taxes.calculate(
             [taxes.Line(quantity=1, unit_price=price, family=ROOM_FAMILY, label="Nuitée")],
@@ -183,7 +188,7 @@ def quote(
             Night(
                 date=day,
                 season=season.name if season else "",
-                base=rate.price,
+                base=base,
                 supplements=money.quantize(extras, currency),
                 discount=discount,
                 price=price,

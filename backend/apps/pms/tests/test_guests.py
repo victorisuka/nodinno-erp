@@ -394,6 +394,13 @@ def test_no_address_no_link_and_a_module_switched_off_is_silent(h, auto):
     assert auto() == (0, 0)
 
 
+def test_an_unnamed_allotment_room_waits_for_its_guest(h, auto):
+    room = book(h, offset=2, awaiting_name=True)
+    assert auto() == (0, 0)
+    reservations.set_guest(room.pk, room.customer)
+    assert auto() == (1, 1)
+
+
 def test_what_changed_since_the_queue_is_respected(h, auto):
     first, second = book(h, offset=2), book(h, offset=3)
     noon = timezone.now().replace(hour=11)

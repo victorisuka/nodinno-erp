@@ -4251,3 +4251,72 @@ test('une équipe se compose en cochant les personnes', async () => {
   const puts = () => vi.mocked(fetch).mock.calls.filter(([, init]) => init?.method === 'PUT')
   await vi.waitFor(() => expect(JSON.parse(String(puts()[0][1]?.body))).toEqual({ team: 'cuisine', user_ids: ['u9', 'u1'] }))
 })
+
+const lodgingLine = {
+  id: 'll1', room_type_id: 'rt1', room_type: 'Double', plan_id: 'rp1', plan: 'Nuitée seule', arrival: '2027-03-10', departure: '2027-03-12', rooms: 15, adults: 2,
+  price: '70.00', currency: 'USD', granted: 0, released: 0, reason: '',
+}
+const noLodging = {
+  available: true, currency: 'USD', lodging: null, lines: [], quoted: [{ label: 'Chambre Double', quantity: '15' }], types: [{ id: 'rt1', name: 'Double', max_adults: 2 }],
+  plans: [{ id: 'rp1', name: 'Nuitée seule' }], groups: [], situation: [], unnamed: 0,
+}
+
+test('un contingent de chambres se prépare avant la confirmation', async () => {
+  const planned = { ...noLodging, lodging: { version: 1, status: 'prevu', billing: 'mixte', release_on: '2027-02-24', answer: '', asked_at: null }, lines: [lodgingLine] }
+  const live = pointOfSale('/banquets/dossiers/b1/chambres', ['event.view', 'event.edit'], {
+    'GET /api/v1/events/bookings/b1 @e1': [200, feast],
+    'GET /api/v1/events/bookings/b1/lodging @e1': [200, noLodging],
+    'PUT /api/v1/events/bookings/b1/lodging @e1': [200, planned],
+  })
+  expect(await screen.findByText('Hébergement au devis : 15 × Chambre Double.')).toBeTruthy()
+  fill('Nombre de chambres', '15')
+  fill('Départ', '2027-03-12')
+  fill('Prix négocié par nuit et par chambre (USD)', '70,5')
+  fill('Date de libération', '2027-02-24')
+  fill('Facturation', 'mixte')
+  live['GET /api/v1/events/bookings/b1/lodging @e1'] = [200, planned]
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  expect(await screen.findByText('La demande part d\'elle-même dès que l\'événement est confirmé.')).toBeTruthy()
+  const put = vi.mocked(fetch).mock.calls.find(([, init]) => init?.method === 'PUT')
+  expect(JSON.parse(String(put?.[1]?.body))).toEqual({
+    version: null, billing: 'mixte', release_on: '2027-02-24',
+    lines: [{ room_type_id: 'rt1', plan_id: 'rp1', arrival: '2027-03-10', departure: '2027-03-12', rooms: 15, adults: 2, price: '70.5' }],
+  })
+  expect(screen.queryByRole('button', { name: /Demander/ })).toBeNull()
+})
+
+test('ce que l’hôtel n’a pas accordé se voit et se redemande ; le reste se rend', async () => {
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  const short = {
+    ...noLodging, lodging: { version: 4, status: 'partiel', billing: 'responsable', release_on: '2027-02-24', answer: '', asked_at: '2027-01-05T10:00:00Z' },
+    lines: [{ ...lodgingLine, granted: 12, released: 2, reason: '12 chambre(s) libre(s) pour 15 demandée(s) : il en manque le 11/03/2027.' }], groups: [{ id: 'g1', number: 'GRP-HTL-2027-0001', release_on: '2027-02-24' }],
+    situation: [{ room_type: 'Double', arrival: '2027-03-10', departure: '2027-03-12', held: 12, named: 5, unnamed: 7, arrived: 0, freed: 0 }], unnamed: 7,
+  }
+  pointOfSale('/banquets/dossiers/b1/chambres', ['event.view', 'event.edit', 'reservation.view'], {
+    'GET /api/v1/events/bookings/b1 @e1': [200, { ...feast, status: 'confirme' }],
+    'GET /api/v1/events/bookings/b1/lodging @e1': [200, short],
+    'POST /api/v1/events/bookings/b1/lodging/ask @e1': [200, short],
+    'POST /api/v1/events/bookings/b1/lodging/release @e1': [200, short],
+  })
+  expect(await screen.findByText('12 chambres accordées sur 15')).toBeTruthy()
+  expect(screen.getByText('Accordé en partie')).toBeTruthy()
+  expect(screen.getByText('2 chambres rendues à la vente depuis')).toBeTruthy()
+  expect(screen.getByText(/il en manque le 11\/03\/2027/)).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'GRP-HTL-2027-0001' }).getAttribute('href')).toContain('/groupes/g1')
+  fireEvent.click(screen.getByRole('button', { name: 'Redemander les 3 chambres manquantes' }))
+  await vi.waitFor(() => expect(sentTo('/lodging/ask')).toHaveLength(1))
+  expect(JSON.parse(String(sentTo('/lodging/ask')[0][1]?.body))).toEqual({ version: 4 })
+  const back = await screen.findByRole('button', { name: 'Rendre les 7 chambres sans nom' })
+  await vi.waitFor(() => expect((back as HTMLButtonElement).disabled).toBe(false))
+  fireEvent.click(back)
+  await vi.waitFor(() => expect(sentTo('/lodging/release')).toHaveLength(1))
+})
+
+test("sans l'hébergement, les chambres restent sur le devis", async () => {
+  pointOfSale('/banquets/dossiers/b1/chambres', ['event.view', 'event.edit'], {
+    'GET /api/v1/events/bookings/b1 @e1': [200, feast],
+    'GET /api/v1/events/bookings/b1/lodging @e1': [200, { ...noLodging, available: false, types: [], plans: [] }],
+  })
+  expect(await screen.findByText(/les chambres restent sur le devis seulement/)).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Enregistrer' })).toBeNull()
+})

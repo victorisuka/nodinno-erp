@@ -818,3 +818,85 @@ class StepDone(TenantModel):
                 fields=["organisation", "booking", "key"], name="events_stepdone_unique"
             ),
         ]
+
+
+# Hébergement (10.3).
+
+
+class Lodging(TenantModel):
+    """Contingent de chambres demandé à l'hôtel. Les réservations restent chez l'hôtel : ici, la
+    demande et sa réponse ; les chambres prises et restantes se relisent là-bas."""
+
+    class Status(models.TextChoices):
+        PLANNED = "prevu"
+        GRANTED = "accorde"
+        PARTIAL = "partiel"
+        REFUSED = "refuse"
+
+    class Billing(models.TextChoices):
+        LEADER = "responsable"
+        OCCUPANT = "occupant"
+        MIXED = "mixte"  # Nuitées au client de l'événement, le reste à l'occupant.
+
+    booking = models.OneToOneField(Booking, on_delete=models.CASCADE, related_name="lodging")
+    status = models.CharField(max_length=20, choices=Status, default=Status.PLANNED)
+    billing = models.CharField(max_length=20, choices=Billing, default=Billing.LEADER)
+    release_on = models.DateField()
+    # Motif d'un refus qui touche toute la demande : plafond de crédit, module arrêté.
+    answer = models.CharField(max_length=500, blank=True)
+    asked_at = models.DateTimeField(null=True, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [org_id("lodging")]
+
+    def __str__(self):
+        return f"{self.booking_id} {self.status}"
+
+
+class LodgingLine(TenantModel):
+    """Tant de chambres d'un type, des mêmes dates, à un prix négocié par nuit."""
+
+    lodging = models.ForeignKey(Lodging, on_delete=models.CASCADE, related_name="lines")
+    position = models.PositiveSmallIntegerField()
+    # Type et plan de l'hôtel, cités sans clé étrangère, avec le nom qu'ils avaient.
+    room_type_ref = models.UUIDField()
+    room_type_name = models.CharField(max_length=100)
+    plan_ref = models.UUIDField()
+    plan_name = models.CharField(max_length=100)
+    arrival = models.DateField()
+    departure = models.DateField()
+    rooms = models.PositiveSmallIntegerField()
+    adults = models.PositiveSmallIntegerField()
+    price = models.DecimalField(max_digits=18, decimal_places=4)
+    currency = models.CharField(max_length=3)
+    granted = models.PositiveSmallIntegerField(default=0)
+    # Rendues à la vente depuis : la fiche de l'hébergement ne les annonce plus.
+    released = models.PositiveSmallIntegerField(default=0)
+    reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("lodgingline"),
+            models.UniqueConstraint(
+                fields=["organisation", "lodging", "room_type_ref", "arrival", "departure"],
+                name="events_lodgingline_unique",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(departure__gt=models.F("arrival")),
+                name="events_lodgingline_dates",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(rooms__gte=1, adults__gte=1, price__gte=0),
+                name="events_lodgingline_values",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    granted__lte=models.F("rooms"), released__lte=models.F("granted")
+                ),
+                name="events_lodgingline_counts",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.rooms} {self.room_type_name}"

@@ -451,6 +451,11 @@ class Reservation(TenantModel):
         on_delete=models.PROTECT,
         related_name="reservations",
     )
+    # Chambre d'un contingent dont l'occupant n'est pas encore connu : elle est au nom du
+    # responsable et revient à la vente à la date de libération du groupe.
+    awaiting_name = models.BooleanField(default=False)
+    # Prix négocié d'une nuit pour cette chambre ; vide = le tarif du plan.
+    agreed_price = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
     external_reference = models.CharField(max_length=100, blank=True)
     arrival = models.DateField()
     departure = models.DateField()
@@ -848,6 +853,10 @@ class ReservationGroup(TenantModel):
     leader = models.ForeignKey("socle.Customer", on_delete=models.PROTECT, related_name="+")
     billing = models.CharField(max_length=20, choices=Billing, default=Billing.LEADER)
     notes = models.TextField(blank=True)
+    # Contingent : ce jour-là, les chambres sans nom reviennent à la vente.
+    release_on = models.DateField(null=True, blank=True)
+    # Qui l'a demandé, par la clé qu'un autre module a donnée ; vide pour un groupe de l'hôtel.
+    holder = models.CharField(max_length=100, blank=True)
     idempotency_key = models.CharField(max_length=100)
 
     class Meta:
@@ -857,6 +866,7 @@ class ReservationGroup(TenantModel):
                 fields=["organisation", "idempotency_key"], name="reservation_group_idempotency"
             ),
         ]
+        indexes = [models.Index(fields=["organisation", "holder"], name="reservation_group_holder")]
 
     def __str__(self):
         return f"{self.number} {self.name}"

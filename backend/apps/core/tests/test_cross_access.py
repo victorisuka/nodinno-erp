@@ -283,6 +283,22 @@ FEAST_TERMS = {
     "schedule": [],
     "cancellation": [{"from_days": 0, "kind": "pourcentage", "percent": "10"}],
 }
+FEAST_LODGING = {
+    "version": None,
+    "billing": "responsable",
+    "release_on": "2090-03-01",
+    "lines": [
+        {
+            "room_type_id": str(uuid4()),
+            "plan_id": str(uuid4()),
+            "arrival": "2090-03-08",
+            "departure": "2090-03-09",
+            "rooms": 1,
+            "adults": 1,
+            "price": "1",
+        }
+    ],
+}
 FEAST_SLOT = {
     "space_id": str(uuid4()),
     "layout": "banquet",
@@ -1427,6 +1443,9 @@ CLIENT_ROUTES = {
     "events-booking-invoice": (_feast("booking"), {"post": {"version": 1, "total": "1"}}),
     "events-instalment-remind": (_feast("instalment"), {"post": {}}),
     "events-due": (None, {"get": None}),
+    "events-lodging": (_feast("booking"), {"get": None, "put": FEAST_LODGING}),
+    "events-lodging-ask": (_feast("booking"), {"post": {"version": 1}}),
+    "events-lodging-release": (_feast("booking"), {"post": {"version": 1}}),
     "events-team-list": (None, {"get": None, "put": None}),
     "events-sheet-list": (None, {"get": None}),
     "events-sheet": (

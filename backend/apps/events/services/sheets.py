@@ -27,7 +27,7 @@ from ..models import (
     Team,
     TeamMember,
 )
-from . import common, deposits, occupancy, outcome, quotes, slots
+from . import common, deposits, lodging, occupancy, outcome, quotes, slots
 
 VIEW = "event_sheet.view"
 ALLERGY_DAYS = "events.allergy_days"
@@ -149,6 +149,9 @@ def facts(booking) -> dict:
                 "quantity": _count(each),
             }
         )
+    rooms = lodging.announced(booking)
+    if rooms:  # Absent sans contingent : une fiche déjà diffusée reste à jour.
+        found["rooms"] = rooms
     return found
 
 
@@ -162,6 +165,7 @@ BLANK = {
     "held_from": None,
     "held_to": None,
     "on_date": None,
+    "to_date": None,
     "quantity": None,
 }
 
@@ -206,6 +210,18 @@ def part(known, items, zone, team) -> list[dict]:
         own += [
             _entry("materiel", r["key"], r["label"], quantity=r["quantity"], space=r["space"])
             for r in known.get("resources", ())
+        ]
+    if team == Team.LODGING:
+        own += [
+            _entry(
+                "chambres",
+                r["key"],
+                r["label"],
+                quantity=str(r["rooms"]),
+                on_date=r["arrival"],
+                to_date=r["departure"],
+            )
+            for r in known.get("rooms", ())
         ]
     named = written[Kind.ALLERGY] or any(e["team"] for rows in written.values() for e in rows)
     if not (own or named or team == Team.ROOM):

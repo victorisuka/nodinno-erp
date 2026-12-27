@@ -27,6 +27,7 @@ SECTIONS = {
     "espace": "Espaces",
     "prestation": "Prestations",
     "materiel": "Matériel",
+    "chambres": "Chambres",
     "consigne": "Consignes",
     "etape": "Déroulé",
 }
@@ -65,6 +66,9 @@ def _text(entry) -> str:
         )
     if kind == "materiel":
         return f"{_number(entry['quantity'])} × {label} ({entry['space']})"
+    if kind == "chambres":
+        nights = f"du {_day(entry['on_date'])} au {_day(entry['to_date'])}"
+        return f"{entry['quantity']} × {label}, {nights}"
     if kind == "prestation":
         when = f" ({_day(entry['on_date'])})" if entry["on_date"] else ""
         return f"{_number(entry['quantity'])} × {label}{when}"

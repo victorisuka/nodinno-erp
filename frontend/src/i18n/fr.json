@@ -615,7 +615,9 @@
       "events.sheet_published": "Fiche d’exécution version {{version}} du dossier {{number}} ({{title}}) : lisez votre partie et confirmez votre lecture.",
       "events.sheet_outdated": "Le dossier {{number}} ({{title}}) a changé depuis la diffusion de sa fiche : préparez une nouvelle version.",
       "events.sheet_cancelled": "L’événement {{title}} ({{number}}) est annulé : n’en préparez plus rien.",
-      "events.reminder_not_sent": "La relance d’acompte du dossier {{number}} ({{title}}) n’est pas partie par e-mail : vérifiez l’adresse."
+      "events.reminder_not_sent": "La relance d’acompte du dossier {{number}} ({{title}}) n’est pas partie par e-mail : vérifiez l’adresse.",
+      "events.lodging_short": "Dossier {{number}} ({{title}}) : l'hôtel accorde {{granted}} chambre(s) sur {{asked}}. L'événement reste confirmé ; voyez les motifs dans « Chambres ».",
+      "events.lodging_released": "Dossier {{number}} ({{title}}) : date de libération atteinte, {{rooms}} chambre(s) sans nom reviennent à la vente."
     }
   },
   "organisationStatus": {
@@ -1809,7 +1811,9 @@
     "importFile": "Importer un fichier CSV ou texte",
     "tooMany": "{{names}} noms pour {{rooms}} chambres.",
     "saveRooming": "Enregistrer les occupants",
-    "seeGroup": "Voir le groupe"
+    "seeGroup": "Voir le groupe",
+    "releaseOn": "Contingent : le {{date}}, les chambres sans nom reviennent à la vente.",
+    "awaitingName": "nom attendu"
   },
   "waitlist": {
     "none": "Personne en attente.",
@@ -7540,7 +7544,8 @@
         "prestation": "Prestations",
         "materiel": "Matériel",
         "consigne": "Consignes",
-        "etape": "Déroulé"
+        "etape": "Déroulé",
+        "chambres": "Chambres"
       },
       "one": {
         "allergie": "allergie",
@@ -7620,6 +7625,63 @@
         "technique": "Lit le matériel et les prestataires, sans les allergies.",
         "hebergement": "Lit les chambres du devis, sans les allergies."
       }
+    },
+    "lodging": {
+      "title": "Chambres",
+      "named": "Chambres – {{title}}",
+      "unavailable": "L'hébergement n'est pas actif dans cet établissement : les chambres restent sur le devis seulement.",
+      "quoted": "Hébergement au devis : {{lines}}.",
+      "none": "Aucune chambre demandée pour ce dossier.",
+      "nothingToSell": "L'hôtel n'a pas encore de type de chambre ou de plan tarifaire.",
+      "asked": "Demande à l'hôtel",
+      "statuses": {
+        "prevu": "Pas encore demandé",
+        "accorde": "Accordé",
+        "partiel": "Accordé en partie",
+        "refuse": "Refusé"
+      },
+      "billings": {
+        "responsable": "Tout au client de l'événement",
+        "occupant": "Chaque occupant paie son séjour",
+        "mixte": "Nuitées au client de l'événement, extras à l'occupant"
+      },
+      "releaseOn": "Libération le {{date}} : ce jour-là, les chambres sans nom reviennent à la vente.",
+      "afterConfirmation": "La demande part d'elle-même dès que l'événement est confirmé.",
+      "ask_one": "Demander {{count}} chambre à l'hôtel",
+      "ask_other": "Demander {{count}} chambres à l'hôtel",
+      "askRest_one": "Redemander {{count}} chambre manquante",
+      "askRest_other": "Redemander les {{count}} chambres manquantes",
+      "adultsShown_one": "{{count}} adulte par chambre",
+      "adultsShown_other": "{{count}} adultes par chambre",
+      "perNight": "{{value}} par nuit",
+      "granted_one": "{{count}} chambre accordée sur {{rooms}}",
+      "granted_other": "{{count}} chambres accordées sur {{rooms}}",
+      "situation": "Chambres retenues",
+      "situationHelp": "État tenu par l'hôtel. La réception complète les noms sur la fiche du groupe.",
+      "nights": "Nuits",
+      "columns": {
+        "held": "Retenues",
+        "named": "Prises (nommées)",
+        "unnamed": "Restantes (sans nom)",
+        "arrived": "Arrivées",
+        "freed": "Rendues ou annulées"
+      },
+      "group": "Groupe de l'hôtel :",
+      "giveBack_one": "Rendre {{count}} chambre sans nom",
+      "giveBack_other": "Rendre les {{count}} chambres sans nom",
+      "giveBackConfirm_one": "Rendre {{count}} chambre à la vente ? L'hôtel pourra la vendre aussitôt.",
+      "giveBackConfirm_other": "Rendre {{count}} chambres à la vente ? L'hôtel pourra les vendre aussitôt.",
+      "help": "Dites ce que vous avez négocié. L'hôtel accorde ce qui est libre ; vous verrez ce qui manque et pourquoi.",
+      "line": "Ligne {{number}}",
+      "addLine": "Ajouter une ligne",
+      "removeLine": "Retirer la ligne {{number}}",
+      "price": "Prix négocié par nuit et par chambre ({{currency}})",
+      "fixed_one": "{{count}} chambre déjà accordée : cette ligne ne peut qu'augmenter.",
+      "fixed_other": "{{count}} chambres déjà accordées : cette ligne ne peut qu'augmenter.",
+      "release": "Date de libération",
+      "releaseHelp": "Au plus tard le jour de la première arrivée. Le prix négocié suit le régime de taxe de vos tarifs de chambre ; il remplace le tarif et la remise du plan.",
+      "released_one": "{{count}} chambre rendue à la vente depuis",
+      "released_other": "{{count}} chambres rendues à la vente depuis"
     }
   }
 }

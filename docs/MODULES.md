@@ -158,7 +158,8 @@ calcul unique du prix, et `violations`) ; `services/availability.py` (`nightly`,
 par la clôture) ; `services/exports.py` (`operations`, classeur du rapport, décision 0040) ; `services/closing.py` (`checks`, `close`, `figures`, `period`, `balances`,
 `remind`) ; `services/agencies.py` (`save_agency`, `sync`, `settle`, `by_source`),
 `services/credit.py` (`situation`, `check`, `covers`), `services/groups.py` (`create`, `add_rooms`, `attach`, `detach`,
-`set_rooming`, `cancel_rooms`, `check_in_batch`), `services/waitlist.py` (`add`, `scan`,
+`set_rooming`, `cancel_rooms`, `check_in_batch`), `services/allotments.py` (contingent pour un autre module, décision 0089 : `choices`,
+`request`, `situation`, `postpone`, `release`, `release_due`), `services/waitlist.py` (`add`, `scan`,
 `convert`), `services/vigilance.py` (`add`, `state`, `decide`, `check_arrival`),
 `services/lost_items.py`, `services/dining.py` (chambre du client pour le point de vente, décision 0052 : `find`, `post`,
 `reverse`, `rights`, `use`, `release`, `set_charging`), `services/pre_registration.py` (`send`, `schedule`, `deliver`, `submit`, `approve`, `purge`),
@@ -167,7 +168,8 @@ par la clôture) ; `services/exports.py` (`operations`, classeur du rapport, dé
 (`produce`, `send`, `produce_group`, `send_group`, `retry`, `deliver`), `services/registration.py` (fiche d'enregistrement à
 signer, décision 0031) et `pdf.py` ; tâches `redispatch_confirmations` (chaque
 minute), `send_pre_registrations` (toutes les cinq minutes, décision 0034), `purge_pre_registrations`
-(chaque jour), `expire_options` (chaque minute) et `remind_late_closures` (chaque heure) ; tâche `expire_options` chaque minute.
+(chaque jour), `expire_options` et `release_allotments` (chaque minute) et `remind_late_closures` (chaque heure).
+Publie `reservation_group.released` quand des chambres d'un contingent reviennent à la vente.
 Permissions : `reservation.*`, `room.view/create/edit/block`, `rate.manage`,
 `stay.check_in/check_out`. Désactivation bloquée par les séjours en cours et réservations à
 venir (`blockers`). Le module fictif `demo` a été retiré (décision 0019). Paramètres : `pms.check_in_time`, `pms.check_out_time`,
@@ -383,7 +385,7 @@ Dans le Stock : `movements.issue`, `movements.give_back`. Dans les Achats : `req
 `/ordres-de-travail/:id`, `/planning-technique`, `/equipements`, `/equipements/:id`, `/equipements/etiquettes`, `/equipements/scan`,
 `/plans-entretien`, `/plans-entretien/:id`, `/controles`, `/couts-maintenance`, `/reglages-maintenance`.
 
-## Événements (`apps/events`) — EV-L1 à EV-L4 livrés
+## Événements (`apps/events`) — EV-L1 à EV-L5 livrés
 
 | Lot | Contenu | État |
 |---|---|---|
@@ -391,31 +393,32 @@ Dans le Stock : `movements.issue`, `movements.give_back`. Dans les Achats : `req
 | EV-L2 | Prestations, forfaits, conditions, devis, versions, remises, accord du client, contrat | Livré |
 | EV-L3 | Acomptes, confirmation, nombre garanti, annulation avec pénalité, compte et facture finale | Livré |
 | EV-L4 | Fiche d'exécution par équipe, versions et lectures, équipes, jour J | Livré |
-| EV-L5 | Bloc de chambres | À venir |
+| EV-L5 | Contingent de chambres demandé à l'hôtel, prix négocié, date de libération | Livré |
 | EV-L6 | Consommations du point de vente, bilan, rapports | À venir |
 
-Dépendances facultatives : `pms`, `pos` ; aucune n'est encore utilisée. Proposé aux centres événementiels et aux hôtels.
+Dépendances facultatives : `pms` (contingent de chambres ; sans lui, l'hébergement reste au devis), `pos` (pas encore utilisée). Proposé aux centres événementiels et aux hôtels.
 Services : `spaces` (espaces, réunions, capacités, prix, photos, plan, matériel), `occupancy` (`hold`, `release`, `promote`, `peak`, `nearest`),
 `slots` (créneaux, `block`, `unblock`, `availability`, `between`), `options` (`take`, `extend`, `release`, `release_due`, `warn`),
 `bookings` (`create`, `update`, `lose`, `reopen`) : décision 0085. `offers` (prestations, forfaits, conditions), `quotes` (`create`, `save`,
 `revise`, `ask_approval`, `send`, `accept`, `refuse`, `margin`), `quote_documents` (PDF du devis et du contrat, e-mails) : décision 0086. `deposits` (`plan`, `states`, `missing`, `upcoming`, `remind`,
 `warn`), `outcome` (`confirm`, `guarantee`, `penalty`, `cancel`, `finish`), `account` (`view`, suppléments, `invoice`, `reopen`) : décision 0087.
 `sheets` (équipes, `create`, `save`, `publish`, `acknowledge`, `mark`, `stale`, `forget_allergies`), `sheet_documents` (PDF d'une équipe),
-`running` (`board`, `start`, `extend`, `consume`) : décision 0088.
+`running` (`board`, `start`, `extend`, `consume`) : décision 0088. `lodging` (`view`, `save`, `ask`, `release`) : décision 0089.
 Origines dans le Socle : `event_booking` (acompte), `event_penalty` et `event_invoice` (factures).
 Permissions : `event.view/create/edit/confirm/cancel/override/bill`, `event_space.manage`, `event_quote.create/send/discount/view_margin`, `event_config.manage`,
 `event_sheet.view/edit/execute`.
 Numérotation : `event_booking` ; un devis porte le numéro du dossier et sa version. Paramètres : `events.option_days` (7),
 `events.quote_days` (15), `events.guaranteed_days` (7), `events.decrease_percent` (0), `events.allergy_days` (30). Circuit d'approbation : `event_discount` (remise, ou baisse d'un événement confirmé).
-Événements : `events.booking_confirmed`, `events.booking_cancelled`, `events.booking_closed`, `events.sheet_published`. Reçoit : `payment.validated`, `payment.reversed`.
+Événements : `events.booking_confirmed`, `events.booking_cancelled`, `events.booking_closed`, `events.sheet_published`. Reçoit : `payment.validated`, `payment.reversed`,
+ses propres `events.booking_confirmed` et `events.booking_cancelled` (contingent), `reservation_group.released`.
 Notifications : `events.option_ending`, `events.option_released`, `events.option_promoted`,
 `events.quote_expired`, `events.quote_not_sent`, `events.deposit_paid`, `events.deposit_reversed`, `events.deposit_late`,
-`events.reminder_not_sent`, `events.sheet_published`, `events.sheet_outdated`, `events.sheet_cancelled`. Tâches : `follow_options` chaque minute, `follow_quotes` (échéances et envois à reprendre), `follow_deposits`
+`events.reminder_not_sent`, `events.sheet_published`, `events.sheet_outdated`, `events.sheet_cancelled`, `events.lodging_short`, `events.lodging_released`. Tâches : `follow_options` chaque minute, `follow_quotes` (échéances et envois à reprendre), `follow_deposits`
 (acomptes en retard, relances à reprendre), `forget_allergies` (chaque jour).
 Fiches clients : le module suit les fusions, et refuse d'anonymiser un client dont un dossier est ouvert. Une option, un événement
 vendu ou un acompte non imputé empêche la désactivation du module.
 Écrans : `/banquets` (calendrier), `/banquets/dossiers`, `/banquets/dossiers/nouveau`, `/banquets/dossiers/:id`, `/banquets/dossiers/:id/compte`,
-`/banquets/echeances`, `/banquets/devis/:id`, `/banquets/fiches`, `/banquets/fiches/:id`, `/banquets/jour-j`, `/banquets/equipes`,
+`/banquets/dossiers/:id/chambres`, `/banquets/echeances`, `/banquets/devis/:id`, `/banquets/fiches`, `/banquets/fiches/:id`, `/banquets/jour-j`, `/banquets/equipes`,
 `/banquets/espaces`, `/banquets/offres`.
 
 ## Modules métier déclarés (pas encore développés)

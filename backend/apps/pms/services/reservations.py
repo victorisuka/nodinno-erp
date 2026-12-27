@@ -137,6 +137,7 @@ def _quote(reservation, establishment_id):
         children_ages=reservation.children_ages,
         extra_beds=reservation.extra_beds,
         customer_id=reservation.customer_id,
+        agreed_price=reservation.agreed_price,
     )
 
 
@@ -270,6 +271,7 @@ def quote_nights(reservation, start, end):
         children_ages=reservation.children_ages,
         extra_beds=reservation.extra_beds,
         customer_id=reservation.customer_id,
+        agreed_price=reservation.agreed_price,
     )
 
 
@@ -312,6 +314,8 @@ def create(
     accept_over_limit=False,
     may_exceed=False,
     group=None,
+    agreed_price=None,
+    awaiting_name=False,
 ) -> tuple[Reservation, bool]:
     """Workflow 12.1 ; une option si une échéance est donnée, sinon une réservation confirmée.
 
@@ -339,6 +343,8 @@ def create(
         source=source,
         agent=agent,
         group=group,
+        agreed_price=agreed_price,
+        awaiting_name=awaiting_name,
         external_reference=external_reference.strip(),
         arrival=arrival,
         departure=departure,
@@ -457,6 +463,11 @@ def modify(
             reservation.room_type_id
         ):
             reservation.room_id = None  # La chambre suit le type.
+        if any(
+            k in changes and str(changes[k]) != str(getattr(reservation, k))
+            for k in ("room_type_id", "plan_id")
+        ):
+            reservation.agreed_price = None  # Négocié pour ce type et ce plan seulement.
         for field, value in changes.items():
             setattr(reservation, field, value)
         if reservation.arrival < rooms.today(reservation.establishment_id) and "arrival" in changes:
@@ -558,10 +569,11 @@ def set_guest(reservation_id, customer) -> Reservation:
     """Nomme l'occupant d'une chambre de groupe, jusqu'à l'arrivée ; le prix ne change pas."""
     with transaction.atomic():
         reservation = _open(reservation_id)
-        if reservation.customer_id == customer.pk:
+        if reservation.customer_id == customer.pk and not reservation.awaiting_name:
             return reservation
         before = reservation.customer.number
         reservation.customer = customer
+        reservation.awaiting_name = False
         reservation.version += 1
         reservation.save()
         audit.record(
@@ -581,6 +593,7 @@ def set_group(reservation_id, group) -> Reservation:
         reservation = _open(reservation_id)
         before = reservation.group.number if reservation.group_id else None
         reservation.group = group
+        reservation.awaiting_name = False  # Elle ne dépend plus de la date de libération.
         reservation.version += 1
         reservation.save()
         audit.record(
@@ -645,6 +658,8 @@ def penalty(reservation, at=None) -> Decimal:
     """Pénalité hors taxe selon la règle copiée à la confirmation (RG-RES-05)."""
     policy = reservation.policy
     if reservation.status == Status.OPTION or not policy:
+        return Decimal(0)
+    if reservation.awaiting_name:  # Convenu avec le groupe : libre jusqu'à la date de libération.
         return Decimal(0)
     if (at or timezone.now()) < deadline(reservation):
         return Decimal(0)

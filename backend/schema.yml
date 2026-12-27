@@ -10964,6 +10964,190 @@ paths:
               schema:
                 $ref: '#/components/schemas/EventAccount'
           description: ''
+  /api/v1/events/bookings/{id}/lodging:
+    get:
+      operationId: events_bookings_lodging_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lodging'
+          description: ''
+    put:
+      operationId: events_bookings_lodging_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LodgingInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LodgingInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LodgingInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lodging'
+          description: ''
+  /api/v1/events/bookings/{id}/lodging/ask:
+    post:
+      operationId: events_bookings_lodging_ask_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lodging'
+          description: ''
+  /api/v1/events/bookings/{id}/lodging/release:
+    post:
+      operationId: events_bookings_lodging_release_create
+      description: Rendre à l'hôtel les chambres sans nom, avant la date.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lodging'
+          description: ''
   /api/v1/events/bookings/{id}/lose:
     post:
       operationId: events_bookings_lose_create
@@ -52070,6 +52254,18 @@ components:
         * `materiel` - Equipment
         * `hebergement` - Lodging
         * `prestataire` - Provider
+    EventLodgingStatusEnum:
+      enum:
+      - prevu
+      - accorde
+      - partiel
+      - refuse
+      type: string
+      description: |-
+        * `prevu` - Planned
+        * `accorde` - Granted
+        * `partiel` - Partial
+        * `refuse` - Refused
     EventLoseInput:
       type: object
       properties:
@@ -52788,6 +52984,7 @@ components:
       - espace
       - prestation
       - materiel
+      - chambres
       - consigne
       - etape
       type: string
@@ -52797,6 +52994,7 @@ components:
         * `espace` - Espace
         * `prestation` - Prestation
         * `materiel` - Matériel
+        * `chambres` - Chambres
         * `consigne` - Consigne
         * `etape` - Étape
     EventSheetItemKindEnum:
@@ -57333,6 +57531,278 @@ components:
           nullable: true
       required:
       - kind
+      - name
+    Lodging:
+      type: object
+      properties:
+        available:
+          type: boolean
+          description: L'hébergement est actif ici
+        currency:
+          type: string
+        lodging:
+          allOf:
+          - $ref: '#/components/schemas/LodgingRequest'
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LodgingLine'
+        quoted:
+          type: array
+          items:
+            $ref: '#/components/schemas/LodgingQuoted'
+          description: Hébergement au devis
+        types:
+          type: array
+          items:
+            $ref: '#/components/schemas/LodgingType'
+        plans:
+          type: array
+          items:
+            $ref: '#/components/schemas/LodgingPlan'
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/LodgingGroup'
+        situation:
+          type: array
+          items:
+            $ref: '#/components/schemas/LodgingSituation'
+        unnamed:
+          type: integer
+      required:
+      - available
+      - currency
+      - groups
+      - lines
+      - lodging
+      - plans
+      - quoted
+      - situation
+      - types
+      - unnamed
+    LodgingGroup:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        release_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - id
+      - number
+      - release_on
+    LodgingInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          nullable: true
+          description: Vide pour une première demande
+        billing:
+          $ref: '#/components/schemas/BillingEnum'
+        release_on:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LodgingLineInput'
+      required:
+      - billing
+      - lines
+      - release_on
+      - version
+    LodgingLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        room_type_id:
+          type: string
+          format: uuid
+        room_type:
+          type: string
+        plan_id:
+          type: string
+          format: uuid
+        plan:
+          type: string
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+        rooms:
+          type: integer
+        adults:
+          type: integer
+        price:
+          type: string
+          readOnly: true
+          description: Prix négocié d'une nuit
+        currency:
+          type: string
+        granted:
+          type: integer
+        released:
+          type: integer
+        reason:
+          type: string
+          description: Pourquoi il en manque
+      required:
+      - adults
+      - arrival
+      - currency
+      - departure
+      - granted
+      - id
+      - plan
+      - plan_id
+      - price
+      - reason
+      - released
+      - room_type
+      - room_type_id
+      - rooms
+    LodgingLineInput:
+      type: object
+      properties:
+        room_type_id:
+          type: string
+          format: uuid
+        plan_id:
+          type: string
+          format: uuid
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+        rooms:
+          type: integer
+          maximum: 100
+          minimum: 1
+        adults:
+          type: integer
+          maximum: 20
+          minimum: 1
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+      required:
+      - adults
+      - arrival
+      - departure
+      - plan_id
+      - price
+      - room_type_id
+      - rooms
+    LodgingPlan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    LodgingQuoted:
+      type: object
+      properties:
+        label:
+          type: string
+        quantity:
+          type: string
+          readOnly: true
+      required:
+      - label
+      - quantity
+    LodgingRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+        status:
+          $ref: '#/components/schemas/EventLodgingStatusEnum'
+        billing:
+          $ref: '#/components/schemas/BillingEnum'
+        release_on:
+          type: string
+          format: date
+        answer:
+          type: string
+          description: Refus de toute la demande
+        asked_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - answer
+      - asked_at
+      - billing
+      - release_on
+      - status
+      - version
+    LodgingSituation:
+      type: object
+      properties:
+        room_type:
+          type: string
+        arrival:
+          type: string
+          format: date
+        departure:
+          type: string
+          format: date
+        held:
+          type: integer
+          description: Chambres retenues par l'hôtel
+        named:
+          type: integer
+          description: 'Prises : l''occupant est connu'
+        arrived:
+          type: integer
+        unnamed:
+          type: integer
+          description: 'Restantes : sans nom'
+        freed:
+          type: integer
+          description: Annulées ou rendues à la vente
+      required:
+      - arrival
+      - arrived
+      - departure
+      - freed
+      - held
+      - named
+      - room_type
+      - unnamed
+    LodgingType:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        max_adults:
+          type: integer
+      required:
+      - id
+      - max_adults
       - name
     Login:
       type: object
@@ -69818,6 +70288,8 @@ components:
           type: string
           format: uuid
           nullable: true
+        awaiting_name:
+          type: boolean
         plan_id:
           type: string
           format: uuid
@@ -70043,6 +70515,10 @@ components:
           readOnly: true
         notes:
           type: string
+        release_on:
+          type: string
+          format: date
+          nullable: true
         total:
           type: string
           readOnly: true
@@ -70287,6 +70763,8 @@ components:
           type: string
           format: uuid
           nullable: true
+        awaiting_name:
+          type: boolean
       required:
       - adults
       - arrival
@@ -72660,6 +73138,10 @@ components:
           type: string
           format: date
           nullable: true
+        to_date:
+          type: string
+          format: date
+          nullable: true
         done:
           allOf:
           - $ref: '#/components/schemas/StepDone'
@@ -72678,6 +73160,7 @@ components:
       - space_id
       - starts_at
       - team
+      - to_date
     SheetItem:
       type: object
       properties:
@@ -78166,6 +78649,8 @@ components:
           type: string
           format: uuid
           nullable: true
+        awaiting_name:
+          type: boolean
         room_cleanliness:
           type: string
         expected_arrival_time:

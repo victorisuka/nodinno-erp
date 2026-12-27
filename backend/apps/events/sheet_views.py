@@ -33,6 +33,7 @@ ENTRY_KINDS = [
     ("espace", "Espace"),
     ("prestation", "Prestation"),
     ("materiel", "Matériel"),
+    ("chambres", "Chambres"),
     ("consigne", "Consigne"),
     ("etape", "Étape"),
 ]
@@ -96,6 +97,7 @@ class SheetEntrySerializer(serializers.Serializer):
     held_from = serializers.CharField(allow_null=True, help_text="Début du montage")
     held_to = serializers.CharField(allow_null=True, help_text="Fin du démontage")
     on_date = serializers.DateField(allow_null=True)
+    to_date = serializers.DateField(allow_null=True)
     done = StepDoneSerializer(allow_null=True, default=None)
 
 

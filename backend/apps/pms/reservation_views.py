@@ -115,6 +115,7 @@ class ReservationRowSerializer(serializers.ModelSerializer):
             "option_expires_at",
             "overbooked",
             "group_id",
+            "awaiting_name",
         ]
 
     def get_total(self, reservation) -> str:

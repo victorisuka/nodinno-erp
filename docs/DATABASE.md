@@ -210,7 +210,7 @@ Contraintes notables :
 | `pms_rate` | Prix par nuit : plan, type, saison ou base, jour ou tous, validité | → rateplan, → roomtype, → season |
 | `pms_supplement` | Supplément adulte, enfant (tranches d'âge) ou lit, général ou par type | → roomtype |
 | `pms_stayrestriction` | Séjour minimal, arrivée ou départ interdit, sur une période | → rateplan, → roomtype |
-| `pms_reservation` | Réservation : numéro, dates, personnes, statut, option, totaux, règles copiées, acompte demandé, pénalité, dérogation, clé d'idempotence, version | → establishment, → socle_customer (client, apporteur), → roomtype, → room, → rateplan, → bookingsource, → socle_invoice (pénalité) |
+| `pms_reservation` | Réservation : numéro, dates, personnes, statut, option, totaux, règles copiées, acompte demandé, pénalité, dérogation, prix négocié, nom attendu, clé d'idempotence, version | → establishment, → socle_customer (client, apporteur), → roomtype, → room, → rateplan, → bookingsource, → socle_invoice (pénalité) |
 | `pms_stay` | Séjour : arrivée et départ réels, par qui, souhait de ménage (à nettoyer, ne pas déranger), additions du restaurant sur la chambre (permises, bloquées, au-delà du plafond) | → reservation (unique), → establishment |
 | `pms_mealuse` | Repas compris déjà pris : jour, repas, rang de la personne ; un seul actif pour chacun | → stay |
 | `pms_stayroom` | Chambre d'un séjour sur une période (fin exclue), motif du changement | → stay, → room |
@@ -220,7 +220,7 @@ Contraintes notables :
 | `pms_cleanlinessevent` | Trace d'un changement de propreté : avant, après, motif | → room |
 | `pms_housekeepingtask` | Tâche de ménage d'une chambre un jour : motif, priorité, personne, état, heures | → establishment, → room, → core_membership |
 | `pms_roomissue` | Panne signalée : description, bloquante, mise hors service, état, résolution | → room, → roomblock |
-| `pms_reservationgroup` | Groupe : nom, responsable, règle de facturation, clé d'idempotence | → establishment, → socle_customer |
+| `pms_reservationgroup` | Groupe : nom, responsable, règle de facturation, clé d'idempotence ; contingent : date de libération, demandeur | → establishment, → socle_customer |
 | `pms_agency` / `pms_agencyrate` | Conditions d'une agence et taux particuliers par plan ou type | → socle_customer ; → agency, → rateplan, → roomtype |
 | `pms_commission` | Commission ou ajustement : base, taux, montant, état, règlement | → agency, → reservation |
 | `pms_waitlistentry` | Client en attente d'un type complet : dates, personnes, dernière alerte | → establishment, → socle_customer, → roomtype, → reservation |
@@ -476,6 +476,8 @@ prix et quantité restante jamais négatifs.
 | `events_sheetitem` | Étape, consigne ou allergie d'une version ; ensuite, seul son texte peut s'effacer (`events_sheet_item_frozen`) | → sheet |
 | `events_sheetack` | Lecture d'une version confirmée par une personne pour son équipe | → sheet, → core_user |
 | `events_stepdone` | Étape faite, gardée d'une version à l'autre | → booking, → core_user |
+| `events_lodging` | Contingent demandé à l'hôtel : facturation, date de libération, réponse ; un par dossier | → booking |
+| `events_lodgingline` | Chambres d'un type et de mêmes dates : prix négocié, demandées, accordées, rendues, motif ; type et plan cités sans clé étrangère | → lodging |
 
 ## Migrations
 

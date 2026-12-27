@@ -4769,6 +4769,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/bookings/{id}/lodging": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["events_bookings_lodging_retrieve"];
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["events_bookings_lodging_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/lodging/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["events_bookings_lodging_ask_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/lodging/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Rendre à l'hôtel les chambres sans nom, avant la date. */
+        post: operations["events_bookings_lodging_release_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/bookings/{id}/lose": {
         parameters: {
             query?: never;
@@ -22922,6 +22998,14 @@ export interface components {
          * @enum {string}
          */
         EventLineFamilyEnum: "salle" | "restauration" | "materiel" | "hebergement" | "prestataire";
+        /**
+         * @description * `prevu` - Planned
+         *     * `accorde` - Granted
+         *     * `partiel` - Partial
+         *     * `refuse` - Refused
+         * @enum {string}
+         */
+        EventLodgingStatusEnum: "prevu" | "accorde" | "partiel" | "refuse";
         EventLoseInput: {
             version: number;
             reason: string;
@@ -23201,11 +23285,12 @@ export interface components {
          *     * `espace` - Espace
          *     * `prestation` - Prestation
          *     * `materiel` - Matériel
+         *     * `chambres` - Chambres
          *     * `consigne` - Consigne
          *     * `etape` - Étape
          * @enum {string}
          */
-        EventSheetEntryKindEnum: "allergie" | "personnes" | "espace" | "prestation" | "materiel" | "consigne" | "etape";
+        EventSheetEntryKindEnum: "allergie" | "personnes" | "espace" | "prestation" | "materiel" | "chambres" | "consigne" | "etape";
         /**
          * @description * `etape` - Step
          *     * `consigne` - Note
@@ -25068,6 +25153,114 @@ export interface components {
             kind: components["schemas"]["MaintenanceLocationKindEnum"];
             /** Format: uuid */
             parent_id?: string | null;
+        };
+        Lodging: {
+            /** @description L'hébergement est actif ici */
+            available: boolean;
+            currency: string;
+            lodging: components["schemas"]["LodgingRequest"] | null;
+            lines: components["schemas"]["LodgingLine"][];
+            /** @description Hébergement au devis */
+            quoted: components["schemas"]["LodgingQuoted"][];
+            types: components["schemas"]["LodgingType"][];
+            plans: components["schemas"]["LodgingPlan"][];
+            groups: components["schemas"]["LodgingGroup"][];
+            situation: components["schemas"]["LodgingSituation"][];
+            unnamed: number;
+        };
+        LodgingGroup: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: date */
+            release_on: string | null;
+        };
+        LodgingInput: {
+            /** @description Vide pour une première demande */
+            version: number | null;
+            billing: components["schemas"]["BillingEnum"];
+            /** Format: date */
+            release_on: string;
+            lines: components["schemas"]["LodgingLineInput"][];
+        };
+        LodgingLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            room_type_id: string;
+            room_type: string;
+            /** Format: uuid */
+            plan_id: string;
+            plan: string;
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            rooms: number;
+            adults: number;
+            /** @description Prix négocié d'une nuit */
+            readonly price: string;
+            currency: string;
+            granted: number;
+            released: number;
+            /** @description Pourquoi il en manque */
+            reason: string;
+        };
+        LodgingLineInput: {
+            /** Format: uuid */
+            room_type_id: string;
+            /** Format: uuid */
+            plan_id: string;
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            rooms: number;
+            adults: number;
+            /** Format: decimal */
+            price: string;
+        };
+        LodgingPlan: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        LodgingQuoted: {
+            label: string;
+            readonly quantity: string;
+        };
+        LodgingRequest: {
+            version: number;
+            status: components["schemas"]["EventLodgingStatusEnum"];
+            billing: components["schemas"]["BillingEnum"];
+            /** Format: date */
+            release_on: string;
+            /** @description Refus de toute la demande */
+            answer: string;
+            /** Format: date-time */
+            asked_at: string | null;
+        };
+        LodgingSituation: {
+            room_type: string;
+            /** Format: date */
+            arrival: string;
+            /** Format: date */
+            departure: string;
+            /** @description Chambres retenues par l'hôtel */
+            held: number;
+            /** @description Prises : l'occupant est connu */
+            named: number;
+            arrived: number;
+            /** @description Restantes : sans nom */
+            unnamed: number;
+            /** @description Annulées ou rendues à la vente */
+            freed: number;
+        };
+        LodgingType: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            max_adults: number;
         };
         Login: {
             email?: string;
@@ -30142,6 +30335,7 @@ export interface components {
             overbooked?: boolean;
             /** Format: uuid */
             group_id: string | null;
+            awaiting_name?: boolean;
             /** Format: uuid */
             plan_id: string;
             /** Format: uuid */
@@ -30223,6 +30417,8 @@ export interface components {
             /** Format: date */
             readonly departure: string | null;
             notes?: string;
+            /** Format: date */
+            release_on?: string | null;
             readonly total: string;
             readonly currency: string;
             readonly reservations: components["schemas"]["ReservationRow"][];
@@ -30318,6 +30514,7 @@ export interface components {
             overbooked?: boolean;
             /** Format: uuid */
             group_id: string | null;
+            awaiting_name?: boolean;
         };
         /**
          * @description * `option` - Option
@@ -31289,6 +31486,8 @@ export interface components {
             held_to: string | null;
             /** Format: date */
             on_date: string | null;
+            /** Format: date */
+            to_date: string | null;
             done?: components["schemas"]["StepDone"] | null;
         };
         SheetItem: {
@@ -33513,6 +33712,7 @@ export interface components {
             overbooked?: boolean;
             /** Format: uuid */
             group_id: string | null;
+            awaiting_name?: boolean;
             room_cleanliness?: string;
             /** Format: time */
             expected_arrival_time: string | null;
@@ -41740,6 +41940,120 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EventAccount"];
+                };
+            };
+        };
+    };
+    events_bookings_lodging_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lodging"];
+                };
+            };
+        };
+    };
+    events_bookings_lodging_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LodgingInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LodgingInput"];
+                "multipart/form-data": components["schemas"]["LodgingInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lodging"];
+                };
+            };
+        };
+    };
+    events_bookings_lodging_ask_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventVersionInput"];
+                "multipart/form-data": components["schemas"]["EventVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lodging"];
+                };
+            };
+        };
+    };
+    events_bookings_lodging_release_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventVersionInput"];
+                "multipart/form-data": components["schemas"]["EventVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lodging"];
                 };
             };
         };

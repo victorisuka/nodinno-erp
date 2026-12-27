@@ -272,6 +272,7 @@ export function GroupPage() {
             {' '}· {t(`groups.billings.${g.billing}`)}
           </p>
           <p>{t('groups.rooms', { count: g.rooms })} · {g.arrival} → {g.departure} · {amount(g.total, g.currency)}</p>
+          {g.release_on && <p>{t('groups.releaseOn', { date: showDates(g.release_on) })}</p>}
           {g.notes && <p className="text-sm">{g.notes}</p>}
           <ul className="divide-y">
             {g.reservations.map((r) => (
@@ -280,7 +281,7 @@ export function GroupPage() {
                   <input type="checkbox" aria-label={r.number} checked={chosen.includes(r.id)} onChange={() => toggle(r)} />
                 )}
                 <span>
-                  <Link className="underline" to={`/reservations/${r.id}`}>{r.number}</Link> · {r.customer_name} · {r.room_type_code}
+                  <Link className="underline" to={`/reservations/${r.id}`}>{r.number}</Link> · {r.awaiting_name ? t('groups.awaitingName') : r.customer_name} · {r.room_type_code}
                   {r.room_number && ` (${r.room_number})`} · {t(`booking.statuses.${r.status}`)}
                 </span>
               </li>

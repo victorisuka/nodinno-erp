@@ -14,7 +14,7 @@ from apps.core.services import audit, sequences
 from apps.socle.services import customers
 
 from ..models import Reservation, ReservationGroup, Room
-from . import availability, credit, reservations
+from . import availability, credit, reservations, rooms
 
 MAX_ROOMS = 100
 Status = Reservation.Status
@@ -123,6 +123,13 @@ def create(
     return group, True
 
 
+def awaits(group) -> bool:
+    """Une chambre ajoutée avant la date de libération attend son nom, comme les autres."""
+    if group.release_on is None:
+        return False
+    return rooms.clock_day(group.establishment_id) < group.release_on
+
+
 def _shared_option(members):
     """Un groupe encore en option le reste : ses nouvelles chambres suivent son échéance."""
     if any(r.status != Status.OPTION for r in members):
@@ -197,6 +204,7 @@ def add_rooms(
             arrival=arrival,
             departure=departure,
             option_expires_at=_shared_option(members),
+            awaiting_name=awaits(group),
             override_reason=override_reason,
             may_override=may_override,
             may_overbook=may_overbook,
@@ -321,7 +329,11 @@ def set_rooming(group_id, entries) -> int:
                     raise Refused(f"{reservation.number} : indiquez le nom de l'occupant.")
                 current = reservation.customer
                 if (current.first_name, current.last_name) == (first, last):
-                    continue  # Même liste renvoyée : pas de seconde fiche.
+                    # Même liste renvoyée : pas de seconde fiche. Le responsable peut aussi
+                    # prendre lui-même une chambre du contingent.
+                    if reservation.awaiting_name:
+                        reservations.set_guest(reservation.pk, current)
+                    continue
                 customer = customers.create(
                     kind="personne",
                     first_name=first,

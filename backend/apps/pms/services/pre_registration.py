@@ -130,6 +130,8 @@ def _wanted(reservation, today, last) -> bool:
     customer = reservation.customer
     return (
         reservation.status == Reservation.Status.CONFIRMED
+        # Au nom du responsable en attendant l'occupant : c'est à lui qu'il faudra écrire.
+        and not reservation.awaiting_name
         and today < reservation.arrival <= last
         and customer.kind == Customer.Kind.PERSON
         and bool(customers.email_of(customer))

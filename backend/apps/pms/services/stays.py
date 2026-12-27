@@ -182,6 +182,7 @@ def change_room(
             reservation.room_type = new_type
             reservations.check_availability(reservation, may_overbook=may_overbook, since=since)
             if charge_difference:
+                reservation.agreed_price = None  # Négocié pour l'ancien type.
                 quote = reservations.quote_nights(reservation, since, reservation.departure)
                 reservations.drop_nights(reservation, since)
                 reservations.add_nights(reservation, quote)

@@ -33,6 +33,7 @@ export function BookingPage() {
       actions={(
         <>
           {row?.contract && row.status !== 'annule' && row.status !== 'perdu' && (canHere('event_sheet.edit') || canHere('event_sheet.execute')) && <LinkButton to={`/banquets/fiches/${id}`}>{t('banquets.sheet.title')}</LinkButton>}
+          {row && row.status !== 'perdu' && <LinkButton to={`/banquets/dossiers/${id}/chambres`}>{t('banquets.lodging.title')}</LinkButton>}
           {row?.contract && row.status !== 'annule' && row.status !== 'perdu' && canHere('event.bill') && <LinkButton to={`/banquets/dossiers/${id}/compte`}>{t('banquets.account.title')}</LinkButton>}
           {editable && <Button onClick={() => setEditing(!editing)}>{t(editing ? 'common.cancel' : 'banquets.edit')}</Button>}
         </>

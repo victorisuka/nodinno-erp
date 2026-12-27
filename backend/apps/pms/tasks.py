@@ -21,6 +21,23 @@ def expire_options() -> int:
 
 
 @shared_task
+def release_allotments() -> int:
+    """Chaque minute : les chambres sans nom reviennent à la vente à la date dite."""
+    from apps.core.context import platform_context, tenant_context
+    from apps.core.models import Organisation
+
+    from .services import allotments
+
+    with platform_context(None):
+        organisation_ids = list(Organisation.objects.values_list("id", flat=True))
+    released = 0
+    for organisation_id in organisation_ids:
+        with tenant_context(organisation_id=organisation_id):
+            released += allotments.release_due()
+    return released
+
+
+@shared_task
 def remind_late_closures() -> int:
     """Chaque heure : prévient les responsables d'une clôture oubliée (RG-CLO-05)."""
     from apps.core.context import platform_context, tenant_context

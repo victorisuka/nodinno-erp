@@ -181,6 +181,10 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": 86400.0,
     },
     "pms-expire-options": {"task": "apps.pms.tasks.expire_options", "schedule": 60.0},
+    "pms-release-allotments": {
+        "task": "apps.pms.tasks.release_allotments",
+        "schedule": 60.0,
+    },
     "pos-redispatch-invoices": {
         "task": "apps.pos.tasks.redispatch_invoices",
         "schedule": 60.0,
@@ -405,6 +409,7 @@ SPECTACULAR_SETTINGS = {
         "EventSendingChannelEnum": "apps.events.models.QuoteSending.Channel",
         "EventInstalmentKindEnum": "apps.events.models.Instalment.Kind",
         "EventInstalmentStateEnum": "apps.events.views.INSTALMENTS",
+        "EventLodgingStatusEnum": "apps.events.models.Lodging.Status",
         "EventTeamEnum": "apps.events.models.Team",
         "EventSheetItemKindEnum": "apps.events.models.SheetItem.Kind",
         "EventSheetEntryKindEnum": "apps.events.sheet_views.ENTRY_KINDS",

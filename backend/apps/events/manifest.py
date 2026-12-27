@@ -141,9 +141,20 @@ MANIFEST = Manifest(
             decided=discount_decided,
         ),
     ),
-    subscriptions=tuple(
-        Subscription(event, "events.deposits", "apps.events.services.deposits:on_payment")
-        for event in ("payment.validated", "payment.reversed")
+    subscriptions=(
+        *(
+            Subscription(event, "events.deposits", "apps.events.services.deposits:on_payment")
+            for event in ("payment.validated", "payment.reversed")
+        ),
+        # Après la transaction qui confirme ou annule : l'hôtel ne la retient jamais (12.5).
+        *(
+            Subscription(event, "events.lodging", f"apps.events.services.lodging:{reader}")
+            for event, reader in (
+                ("events.booking_confirmed", "on_confirmed"),
+                ("events.booking_cancelled", "on_cancelled"),
+                ("reservation_group.released", "on_released"),
+            )
+        ),
     ),
     blockers=blockers,
 )

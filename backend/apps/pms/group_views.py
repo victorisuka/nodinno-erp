@@ -62,6 +62,7 @@ class ReservationGroupSerializer(ReservationGroupRowSerializer):
         fields = [
             *ReservationGroupRowSerializer.Meta.fields,
             "notes",
+            "release_on",
             "total",
             "currency",
             "reservations",

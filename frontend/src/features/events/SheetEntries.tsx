@@ -9,7 +9,7 @@ import { showDates } from '@/lib/dates'
 import { shown, span } from './model'
 import { useBookingAct, type SheetEntry } from './sheet'
 
-const KINDS: SheetEntry['kind'][] = ['allergie', 'personnes', 'espace', 'prestation', 'materiel', 'consigne', 'etape']
+const KINDS: SheetEntry['kind'][] = ['allergie', 'personnes', 'espace', 'prestation', 'chambres', 'materiel', 'consigne', 'etape']
 
 /** Lignes d'une fiche, par nature : les allergies d'abord, toujours. */
 export function SheetEntries({ bookingId, entries, changed, live }: {
@@ -53,6 +53,7 @@ export function EntryText({ row }: { row: SheetEntry }) {
     )
   }
   if (row.kind === 'materiel') return <span>{count} × {row.label} <span className="text-sm text-neutral-600">({row.space})</span></span>
+  if (row.kind === 'chambres') return <span>{count} × {row.label}{row.on_date && row.to_date && <span className="text-sm text-neutral-600"> ({showDates(row.on_date)} → {showDates(row.to_date)})</span>}</span>
   if (row.kind === 'prestation') return <span>{count} × {row.label} {row.on_date && <span className="text-sm text-neutral-600">({showDates(row.on_date)})</span>}</span>
   return <span className="whitespace-pre-line">{row.starts_at && <strong className="tabular-nums">{shown(row.starts_at)} </strong>}{row.label}</span>
 }
