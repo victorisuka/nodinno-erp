@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import account_views, lodging_views, quote_views, sheet_views, views
+from . import account_views, lodging_views, quote_views, sheet_views, tab_views, views
 
 urlpatterns = [
     path("spaces", views.SpaceListView.as_view(), name="events-space-list"),
@@ -88,6 +88,11 @@ urlpatterns = [
         lodging_views.LodgingReleaseView.as_view(),
         name="events-lodging-release",
     ),
+    path("bookings/<uuid:pk>/tab", tab_views.TabView.as_view(), name="events-tab"),
+    path("tab-menu", tab_views.TabMenuView.as_view(), name="events-tab-menu"),
+    path("bookings/<uuid:pk>/review", tab_views.ReviewView.as_view(), name="events-review"),
+    path("reports", tab_views.EventReportView.as_view(), name="events-report"),
+    path("reports/export", tab_views.EventReportExportView.as_view(), name="events-report-export"),
     path("teams", sheet_views.TeamsView.as_view(), name="events-team-list"),
     path("sheets", sheet_views.SheetListView.as_view(), name="events-sheet-list"),
     path("bookings/<uuid:pk>/sheet", sheet_views.SheetView.as_view(), name="events-sheet"),

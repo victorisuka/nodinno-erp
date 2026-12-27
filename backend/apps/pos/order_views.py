@@ -23,6 +23,7 @@ from .models import (
     Table,
 )
 from .services import (
+    banquets,
     bills,
     floor,
     orders,
@@ -327,7 +328,7 @@ class OrderTicketSerializer(serializers.ModelSerializer):
 class LineInclusionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Inclusion
-        fields = ["id", "quantity", "meal", "room", "guest"]
+        fields = ["id", "quantity", "meal", "room", "event_number", "guest"]
 
 
 class PosOrderLineSerializer(serializers.Serializer):
@@ -384,6 +385,8 @@ class OrderBillSerializer(serializers.ModelSerializer):
     lines = OrderBillLineSerializer(many=True)
     # Chambre qui porte cette part.
     room = serializers.SerializerMethodField()
+    # Événement au compte duquel elle est portée.
+    event_number = serializers.SerializerMethodField()
 
     class Meta:
         model = Bill
@@ -401,8 +404,12 @@ class OrderBillSerializer(serializers.ModelSerializer):
             "invoice_number",
             "left_due",
             "room",
+            "event_number",
             "lines",
         ]
+
+    def get_event_number(self, bill) -> str | None:
+        return next((row.event_number for row in bill.event_charges.all()), None)
 
     def get_room(self, bill) -> str | None:
         return next((row.room for row in bill.room_charges.all()), None)
@@ -433,6 +440,9 @@ class PosOrderSerializer(serializers.ModelSerializer):
     due_time = serializers.SerializerMethodField()
     # Hôtel dont les clients peuvent mettre l'addition sur leur chambre ; vide : aucun.
     hotel_name = serializers.SerializerMethodField()
+    # Des événements sont servis d'ici ; `event_*` : celui de cette commande.
+    serves_events = serializers.SerializerMethodField()
+    event_id = serializers.UUIDField(source="event_ref", allow_null=True)
 
     class Meta:
         model = Order
@@ -468,6 +478,10 @@ class PosOrderSerializer(serializers.ModelSerializer):
             "bills",
             "pay_first",
             "hotel_name",
+            "serves_events",
+            "event_id",
+            "event_number",
+            "event_title",
             "version",
         ]
 
@@ -515,6 +529,9 @@ class PosOrderSerializer(serializers.ModelSerializer):
     def get_hotel_name(self, order) -> str | None:
         found = rooms.hotel(order.establishment_id)
         return found.name if found else None
+
+    def get_serves_events(self, order) -> bool:
+        return banquets.place(order.establishment_id) is not None
 
     def get_subtotal(self, order) -> str | None:
         return self._amount("subtotal")

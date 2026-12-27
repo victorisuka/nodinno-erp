@@ -199,10 +199,11 @@ active le Socle. Routes sous `/api/v1/pos/`. Spécifications et adaptations C1 �
 | V-L8 | À emporter, service en chambre, réservations de tables (décision 0054) | Livré |
 | V-L9 | Mode hors ligne, synchronisation (décision 0055) | Livré |
 | V-L10 | Recettes, coût matière, sorties de stock (décision 0056) | Livré |
+| EV-L6 | Commande servie pour un événement : à son compte, ou comprise dans le forfait (décision 0090) | Livré |
 
 Services : `services/recipes.py` (`set_item`, `set_option`, `book`, `ingredients`, `follow` : lecteur `pos.stock` de `order.closed`, `order_line.cancelled` et `bill.refunded`), `services/sync.py` (`receive`, `resolve`, `conflicts`, `check_closing`, `drawer`), `services/reservations.py` (`of_day`, `calendar`, `announced`, `create`, `update`, `seat`, `cancel`, `no_show`, `remind`), `services/discounts.py` (`discount_line`, `discount_bill`, `offer`, `withdraw`), `services/set_menus.py`
 (`add`, `remove`), `services/moves.py` (`change_table`, `merge`, `move_lines`, `change_server`),
-`services/rooms.py` (`hotel`, `find`, `charge`, `reverse`, `include`, `withdraw`), `services/shifts.py` (`check_closing`, `pending`, `transfer`, `transfer_all`), `services/reports.py`
+`services/rooms.py` (`hotel`, `find`, `charge`, `reverse`, `include`, `withdraw`), `services/banquets.py` (`attach`, `situation`, `charge`, `reverse`, `include` : événements), `services/shifts.py` (`check_closing`, `pending`, `transfer`, `transfer_all`), `services/reports.py`
 (`of_days`, `of_session`, `freeze`, `document`, `workbook`), `services/outlets.py`, `services/stations.py`, `services/terminals.py` (`create`,
 `renew_code`, `pair`, `identify`, `revoke`), `services/menu.py` (familles, groupes d'options, articles,
 `set_photo`, `set_availability`, `SaleState` : ce qui empêche de vendre un article maintenant),
@@ -213,10 +214,10 @@ Services : `services/recipes.py` (`set_item`, `set_option`, `book`, `ingredients
 `cancel_line`), `services/pins.py` (`define`, `remove`, `login`, `approve`, `acting`),
 `services/bills.py` (`create`, `collection`, `settle`, `finish`, `reissue`, `refund`, `note`, `ticket`, `send_invoice`).
 Événements `menu_item.sold_out`, `order.opened`, `order_line.cancelled`,
-`bill.settled`, `bill.refunded`, `order.closed` ; en direct : `menu.changed`, `order.changed`.
+`bill.settled`, `bill.refunded`, `bill.charged_to_event`, `bill.event_charge_reversed`, `order.closed` ; en direct : `menu.changed`, `order.changed`.
 Une commande ouverte empêche de désactiver le module. Tâche : `remind_table_reservations` (toutes les 5 minutes).
 Permissions : `menu_item.view/edit/set_availability`, `pos_config.manage`, `order.view/create/cancel`,
-`order.view_all`, `order.set_price`, `preparation.execute`, `bill.view/create/settle/refund/discount/offer`, `order.transfer`,
+`order.view_all`, `order.set_price`, `preparation.execute`, `bill.view/create/settle/refund/discount/offer/charge_to_event`, `order.transfer`,
 `table_reservation.manage/override`, `sync_conflict.resolve`, `recipe.view/edit` ;
 la caisse reste sous `cash.use` et `cash.validate` (C6). Paramètres : `pos.prices_include_tax`,
 `pos.terminal_lock_seconds`, `pos.reservation_reminder_hours`, `pos.offline_cash` (non par défaut), `pos.offline_max_hours`. Rôles modèles propres : Chef de salle, Cuisine, Caissier.
@@ -385,7 +386,7 @@ Dans le Stock : `movements.issue`, `movements.give_back`. Dans les Achats : `req
 `/ordres-de-travail/:id`, `/planning-technique`, `/equipements`, `/equipements/:id`, `/equipements/etiquettes`, `/equipements/scan`,
 `/plans-entretien`, `/plans-entretien/:id`, `/controles`, `/couts-maintenance`, `/reglages-maintenance`.
 
-## Événements (`apps/events`) — EV-L1 à EV-L5 livrés
+## Événements (`apps/events`) — EV-L1 à EV-L6 livrés
 
 | Lot | Contenu | État |
 |---|---|---|
@@ -394,9 +395,9 @@ Dans le Stock : `movements.issue`, `movements.give_back`. Dans les Achats : `req
 | EV-L3 | Acomptes, confirmation, nombre garanti, annulation avec pénalité, compte et facture finale | Livré |
 | EV-L4 | Fiche d'exécution par équipe, versions et lectures, équipes, jour J | Livré |
 | EV-L5 | Contingent de chambres demandé à l'hôtel, prix négocié, date de libération | Livré |
-| EV-L6 | Consommations du point de vente, bilan, rapports | À venir |
+| EV-L6 | Consommations du point de vente, bilan, rapports | Livré |
 
-Dépendances facultatives : `pms` (contingent de chambres ; sans lui, l'hébergement reste au devis), `pos` (pas encore utilisée). Proposé aux centres événementiels et aux hôtels.
+Dépendances facultatives : `pms` (contingent de chambres ; sans lui, l'hébergement reste au devis), `pos` (consommations ; sans lui, elles s'ajoutent à la main en suppléments). Proposé aux centres événementiels et aux hôtels.
 Services : `spaces` (espaces, réunions, capacités, prix, photos, plan, matériel), `occupancy` (`hold`, `release`, `promote`, `peak`, `nearest`),
 `slots` (créneaux, `block`, `unblock`, `availability`, `between`), `options` (`take`, `extend`, `release`, `release_due`, `warn`),
 `bookings` (`create`, `update`, `lose`, `reopen`) : décision 0085. `offers` (prestations, forfaits, conditions), `quotes` (`create`, `save`,
@@ -404,11 +405,13 @@ Services : `spaces` (espaces, réunions, capacités, prix, photos, plan, matéri
 `warn`), `outcome` (`confirm`, `guarantee`, `penalty`, `cancel`, `finish`), `account` (`view`, suppléments, `invoice`, `reopen`) : décision 0087.
 `sheets` (équipes, `create`, `save`, `publish`, `acknowledge`, `mark`, `stale`, `forget_allergies`), `sheet_documents` (PDF d'une équipe),
 `running` (`board`, `start`, `extend`, `consume`) : décision 0088. `lodging` (`view`, `save`, `ask`, `release`) : décision 0089.
+`tabs` (`save`, `listed`, `situation`, `charge`, `cancel`, `take`, `give_back`, `priced_lines` : appelé par le point de vente), `review` (bilan, figé à la facture),
+`reports` (`of_period`, `workbook`) : décision 0090.
 Origines dans le Socle : `event_booking` (acompte), `event_penalty` et `event_invoice` (factures).
 Permissions : `event.view/create/edit/confirm/cancel/override/bill`, `event_space.manage`, `event_quote.create/send/discount/view_margin`, `event_config.manage`,
-`event_sheet.view/edit/execute`.
+`event_sheet.view/edit/execute`, `event_report.view`.
 Numérotation : `event_booking` ; un devis porte le numéro du dossier et sa version. Paramètres : `events.option_days` (7),
-`events.quote_days` (15), `events.guaranteed_days` (7), `events.decrease_percent` (0), `events.allergy_days` (30). Circuit d'approbation : `event_discount` (remise, ou baisse d'un événement confirmé).
+`events.quote_days` (15), `events.guaranteed_days` (7), `events.decrease_percent` (0), `events.allergy_days` (30), `events.tab_warning_percent` (80). Circuit d'approbation : `event_discount` (remise, ou baisse d'un événement confirmé).
 Événements : `events.booking_confirmed`, `events.booking_cancelled`, `events.booking_closed`, `events.sheet_published`. Reçoit : `payment.validated`, `payment.reversed`,
 ses propres `events.booking_confirmed` et `events.booking_cancelled` (contingent), `reservation_group.released`.
 Notifications : `events.option_ending`, `events.option_released`, `events.option_promoted`,
@@ -418,8 +421,8 @@ Notifications : `events.option_ending`, `events.option_released`, `events.option
 Fiches clients : le module suit les fusions, et refuse d'anonymiser un client dont un dossier est ouvert. Une option, un événement
 vendu ou un acompte non imputé empêche la désactivation du module.
 Écrans : `/banquets` (calendrier), `/banquets/dossiers`, `/banquets/dossiers/nouveau`, `/banquets/dossiers/:id`, `/banquets/dossiers/:id/compte`,
-`/banquets/dossiers/:id/chambres`, `/banquets/echeances`, `/banquets/devis/:id`, `/banquets/fiches`, `/banquets/fiches/:id`, `/banquets/jour-j`, `/banquets/equipes`,
-`/banquets/espaces`, `/banquets/offres`.
+`/banquets/dossiers/:id/chambres`, `/banquets/dossiers/:id/consommations`, `/banquets/dossiers/:id/bilan`, `/banquets/echeances`, `/banquets/devis/:id`, `/banquets/fiches`, `/banquets/fiches/:id`, `/banquets/jour-j`, `/banquets/equipes`,
+`/banquets/espaces`, `/banquets/offres`, `/banquets/rapports`.
 
 ## Modules métier déclarés (pas encore développés)
 

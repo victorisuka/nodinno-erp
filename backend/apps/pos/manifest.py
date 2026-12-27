@@ -45,7 +45,7 @@ MANIFEST = Manifest(
     code=POS,
     name="Point de vente",
     version="0.1.0",
-    optional=("pms", "inventory"),
+    optional=("pms", "inventory", "events"),
     suggested_for=(RESTAURANT, BAR, EVENTS),
     bills=True,
     permissions=(
@@ -65,6 +65,8 @@ MANIFEST = Manifest(
         *declare(POS, ESTABLISHMENT, "pos_report", "view"),
         # Lot V-L6 : chambre du client et repas compris (section 7).
         *declare(POS, ESTABLISHMENT, "bill", "charge_to_room"),
+        # Lot EV-L6 : addition au compte d'un événement, ou comprise dans son forfait.
+        *declare(POS, ESTABLISHMENT, "bill", "charge_to_event"),
         # Lot V-L7 : remise jusqu'au plafond du rôle, article offert (6.3).
         *declare(
             POS, ESTABLISHMENT, "bill", "discount offer", ("discount", "offer"), ("discount",)

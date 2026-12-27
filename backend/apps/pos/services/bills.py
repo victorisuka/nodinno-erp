@@ -44,7 +44,7 @@ def of(order) -> list[Bill]:
         bills()
         .filter(order=order)
         .exclude(status__in=VOID)
-        .prefetch_related("lines", "room_charges")
+        .prefetch_related("lines", "room_charges", "event_charges")
         .order_by("part")
     )
     for rank, bill in enumerate(rows, start=1):
@@ -686,6 +686,11 @@ def _settled(bill_id, actor) -> Bill:
             "Cette addition est sur la chambre du client : aucune facture n'est faite ici.",
             code="ADDITION_SUR_CHAMBRE",
         )
+    if bill.charged_to_event:
+        raise Refused(
+            "Cette addition est au compte d'un événement : sa facture finale la reprendra.",
+            code="ADDITION_SUR_EVENEMENT",
+        )
     if bill.status != Status.SETTLED or bill.invoice_id is None:
         raise Refused("Cette addition n'a pas de facture.", code="ADDITION_NON_REGLEE")
     return bill
@@ -832,17 +837,21 @@ def search(establishment_id, actor, *, query="", day=None):
         found = Q(invoice__number__icontains=query)
         found |= Q(customer__in=customers.search(query, include_archived=True))
         found |= Q(room_charges__room__iexact=query)
+        found |= Q(event_charges__event_number__icontains=query)
         if query.isdigit():
             found |= Q(order__number=int(query))
         rows = rows.filter(found)
     if day:
         rows = rows.filter(business_date=day)
-    rows = rows.prefetch_related("lines", "refunds__credit_note", "room_charges")
+    rows = rows.prefetch_related("lines", "refunds__credit_note", "room_charges", "event_charges")
     return rows.order_by("-settled_at")[:100]
 
 
 def readable(bill_id, actor) -> Bill:
-    bill = bills().prefetch_related("lines", "refunds__credit_note", "room_charges").get(pk=bill_id)
+    rows = bills().prefetch_related(
+        "lines", "refunds__credit_note", "room_charges", "event_charges"
+    )
+    bill = rows.get(pk=bill_id)
     if bill.settled_by_id != actor.user_id:
         orders._allow(bill.order, actor)
     return bill
@@ -907,7 +916,8 @@ def ticket(bill_id, actor) -> tuple[bytes, str]:
     readable(bill_id, actor)
     with transaction.atomic():
         bill = Bill.objects.select_for_update().get(pk=bill_id)
-        if bill.status != Status.SETTLED or not (bill.invoice_id or bill.charged_to_room):
+        unpaid = bill.charged_to_room or bill.charged_to_event
+        if bill.status != Status.SETTLED or not (bill.invoice_id or unpaid):
             raise Refused("Cette addition n'a pas de facture.", code="ADDITION_NON_REGLEE")
         copy = bill.ticket_printed_at is not None
         if copy:
@@ -919,6 +929,9 @@ def ticket(bill_id, actor) -> tuple[bytes, str]:
         if bill.charged_to_room:  # À faire signer ; le folio sera facturé (7.1).
             slip = pdf.render_room_slip(bill, bill.room_charges.get(), duplicate=copy)
             return slip, f"Chambre-{bill.order.number}.pdf"
+        if bill.charged_to_event:  # La facture finale de l'événement la reprendra (10.4).
+            slip = pdf.render_event_slip(bill, bill.event_charges.get(), duplicate=copy)
+            return slip, f"Evenement-{bill.order.number}.pdf"
         content = pdf.render_ticket(bill, money_in(bill), duplicate=copy)
         return content, f"{bill.invoice.number}-ticket.pdf"
 

@@ -16,6 +16,7 @@ import { useIsOffline } from './offline/hooks'
 import { useOffline } from './offline/store'
 import { CancelSheet } from './CancelSheet'
 import { DiscountSheet } from './DiscountSheet'
+import { EventChargeSheet, EventPanel } from './EventSheets'
 import { MenuSheet } from './MenuSheet'
 import { MoveSheet } from './MoveSheet'
 import { Options } from './Options'
@@ -50,6 +51,7 @@ function OrderScreen() {
   // Ici et non dans la saisie : la commande se clôt au dernier paiement, la monnaie reste affichée.
   const [paying, setPaying] = useState<Part | null>(null)
   const [toRoom, setToRoom] = useState<Part | null>(null)
+  const [toEvent, setToEvent] = useState<Part | null>(null)
   const allowed = useAllowed()
   const placeName = usePlaceName()
   const numbered = useNumber()
@@ -66,7 +68,7 @@ function OrderScreen() {
     <AdminPage wide back="/salle" actions={<CurrentServer />} title={title} loading={order.isPending} error={order.error}
       subtitle={order.data && `${order.data.outlet_name} · ${order.data.server_name} · ${order.data.register_name}`}>
       {order.data && (order.data.status === 'ouverte'
-        ? <Taking key={order.data.id} order={order.data} onPay={setPaying} onRoom={setToRoom} />
+        ? <Taking key={order.data.id} order={order.data} onPay={setPaying} onRoom={setToRoom} onEvent={setToEvent} />
         : (
           <section className="space-y-3">
             <p>{order.data.status === 'cloturee' ? <Badge tone="good">{t('pos.order.closed')}</Badge>
@@ -75,19 +77,20 @@ function OrderScreen() {
                 : <><Badge tone="critical">{t('pos.order.cancelled')}</Badge> {order.data.cancel_reason}</>}</p>
             {/* Fusionnée, elle n'a plus rien : tout est dans l'autre. */}
             {order.data.status !== 'fusionnee' && <><Lines order={order.data} /><Totals order={order.data} /></>}
-            {offline ? <OfflineBill order={order.data} busy={false} /> : <Bills order={order.data} busy={false} onPay={setPaying} onRoom={setToRoom} />}
+            {offline ? <OfflineBill order={order.data} busy={false} /> : <Bills order={order.data} busy={false} onPay={setPaying} onRoom={setToRoom} onEvent={setToEvent} />}
             <Tickets order={order.data} serves={allowed('order.create') && !offline} />
           </section>
         ))}
       {paying && <PaymentSheet part={paying} onClose={() => { setPaying(null); leave() }} />}
       {toRoom && <RoomChargeSheet part={toRoom} hotel={order.data?.hotel_name ?? null} room={order.data?.room} onClose={() => { setToRoom(null); leave() }} />}
+      {toEvent && order.data && <EventChargeSheet order={order.data} part={toEvent} onClose={() => { setToEvent(null); leave() }} />}
     </AdminPage>
   )
 }
 
 type Editing = { item?: Item; line?: Line }
 
-function Taking({ order, onPay, onRoom }: { order: Order; onPay: (part: Part) => void; onRoom: (part: Part) => void }) {
+function Taking({ order, onPay, onRoom, onEvent }: { order: Order; onPay: (part: Part) => void; onRoom: (part: Part) => void; onEvent: (part: Part) => void }) {
   const { t } = useTranslation()
   const allowed = useAllowed()
   const navigate = useNavigate()
@@ -107,7 +110,7 @@ function Taking({ order, onPay, onRoom }: { order: Order; onPay: (part: Part) =>
     ? { path: `pos/order-lines/${line.id}?version=${order.version}`, method: 'DELETE' }
     : { path: `pos/order-lines/${line.id}`, method: 'PATCH', body: { version: order.version, ...values } }), () => setEditing(null))
 
-  const withdraw = useOrderAction<string>((id) => ({ path: `pos/inclusions/${id}/withdraw`, body: { version: order.version } }))
+  const withdraw = useOrderAction<Line['inclusions'][number]>((row) => ({ path: `pos/${row.event_number ? 'event-inclusions' : 'inclusions'}/${row.id}/withdraw`, body: { version: order.version } }))
 
   const restore = useOrderAction<string>((id) => ({ path: `pos/discounts/${id}/withdraw`, body: { version: order.version } }))
   const removeMenu = useOrderAction<string>((id) => ({ path: `pos/order-menus/${id}?version=${order.version}`, method: 'DELETE' }))
@@ -191,7 +194,7 @@ function Taking({ order, onPay, onRoom }: { order: Order; onPay: (part: Part) =>
           )}
           <Lines order={order} busy={busy} onEdit={sells ? (line) => setEditing({ line, item: items.find((i) => i.id === line.item_id) }) : undefined}
             onQuantity={sells ? (line, quantity) => change.mutate({ line, values: { quantity } }) : undefined}
-            onCancel={sells && !isOffline ? setCancelling : undefined} onWithdraw={allowed('bill.charge_to_room') && !isOffline ? withdraw.mutate : undefined}
+            onCancel={sells && !isOffline ? setCancelling : undefined} onWithdraw={isOffline ? undefined : withdraw.mutate}
             onReduce={reduces ? setReducing : undefined} onRestore={reduces ? restore.mutate : undefined} onRemoveMenu={sells ? removeMenu.mutate : undefined} />
           {taps.length > 0 && (
             <ul aria-label={t('pos.order.saving')} className="space-y-1 text-sm text-neutral-600">
@@ -200,7 +203,8 @@ function Taking({ order, onPay, onRoom }: { order: Order; onPay: (part: Part) =>
           )}
           <Totals order={order} />
           {sells && !order.pay_first && <Sending order={order} busy={busy} />}
-          {isOffline ? <OfflineBill order={order} busy={busy} /> : <Bills order={order} busy={busy} onPay={onPay} onRoom={onRoom} />}
+          {!isOffline && <EventPanel order={order} busy={busy} />}
+          {isOffline ? <OfflineBill order={order} busy={busy} /> : <Bills order={order} busy={busy} onPay={onPay} onRoom={onRoom} onEvent={onEvent} />}
           <Tickets order={order} serves={sells && !isOffline} />
           {(sells || transfers) && (
             <div className="flex flex-wrap gap-2">

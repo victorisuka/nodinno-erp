@@ -373,6 +373,7 @@ _DIRECTOR = [
     "bill.settle",
     "bill.refund",
     "bill.charge_to_room",
+    "bill.charge_to_event",
     "bill.discount",
     "bill.offer",
     "table_reservation.manage",
@@ -436,6 +437,7 @@ _DIRECTOR = [
     "event_quote.view_margin",
     "event_sheet.edit",
     "event_sheet.execute",
+    "event_report.view",
     "customer.create",
     "customer.edit",
     "customer.sensitive",
@@ -552,7 +554,9 @@ _ACCOUNTANT = [
 # d'un événement (Comptable), acomptes encaissés par le commercial.
 # 57 : fiche d'exécution lue par les équipes, préparée par le Commercial, conduite par le nouveau
 # Responsable de banquet.
-TEMPLATE_VERSION = 57
+# 58 : additions au compte d'un événement (Directeur, équipe de salle) et rapports des événements
+# (Directeur).
+TEMPLATE_VERSION = 58
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -685,6 +689,7 @@ TEMPLATES = {
             ("order.cancel", NEEDS_APPROVAL),
             "bill.create",
             "bill.charge_to_room",
+            "bill.charge_to_event",
             "payment.create",
             "cash.use",
             "maintenance_request.create",
@@ -703,6 +708,7 @@ TEMPLATES = {
             "pos_report.view",
             "bill.create",
             "bill.charge_to_room",
+            "bill.charge_to_event",
             "bill.settle",
             # Zéro : chaque organisation fixe son plafond sur le rôle (14.2 du POS).
             ("bill.discount", NEEDS_APPROVAL),
@@ -731,6 +737,7 @@ TEMPLATES = {
             "order.transfer",
             "bill.create",
             "bill.charge_to_room",
+            "bill.charge_to_event",
             "bill.settle",
             "menu_item.view",
             "payment.create",

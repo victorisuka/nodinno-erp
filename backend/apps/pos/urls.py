@@ -3,6 +3,7 @@
 from django.urls import path
 
 from . import (
+    banquet_views,
     bill_views,
     discount_views,
     move_views,
@@ -266,6 +267,28 @@ urlpatterns = [
         "inclusions/<uuid:pk>/withdraw",
         room_views.InclusionWithdrawView.as_view(),
         name="pos-inclusion-withdraw",
+    ),
+    path("events", banquet_views.ServedEventsView.as_view(), name="pos-event-list"),
+    path("orders/<uuid:pk>/event", banquet_views.OrderEventView.as_view(), name="pos-order-event"),
+    path(
+        "orders/<uuid:pk>/event-inclusions",
+        banquet_views.EventInclusionsView.as_view(),
+        name="pos-order-event-inclusions",
+    ),
+    path(
+        "event-inclusions/<uuid:pk>/withdraw",
+        banquet_views.EventInclusionWithdrawView.as_view(),
+        name="pos-event-inclusion-withdraw",
+    ),
+    path(
+        "bills/<uuid:pk>/charge-to-event",
+        banquet_views.ChargeToEventView.as_view(),
+        name="pos-bill-charge-to-event",
+    ),
+    path(
+        "bills/<uuid:pk>/reverse-event-charge",
+        banquet_views.ReverseEventChargeView.as_view(),
+        name="pos-bill-reverse-event-charge",
     ),
     path("orders/<uuid:pk>/finish", room_views.OrderFinishView.as_view(), name="pos-order-finish"),
     path("customers", bill_views.BillCustomersView.as_view(), name="pos-customer-list"),

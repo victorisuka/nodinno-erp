@@ -830,6 +830,7 @@ def _pos(kind):
                 "session",
                 "closed",
                 "inclusion",
+                "event_inclusion",
                 "menu",
                 "discount",
             ):
@@ -886,6 +887,20 @@ def _pos(kind):
                 if kind == "bill":
                     bills.create(order.pk, actor=actor, expected_version=3, mode="complete")
                     return [order.bills.get().pk]
+                if kind == "event_inclusion":
+                    from apps.pos.models import Inclusion
+
+                    row = Inclusion.objects.create(
+                        line=order.lines.get(),
+                        quantity=1,
+                        hotel=tenant.establishment,
+                        event_ref=uuid.uuid4(),
+                        event_number="EV-1",
+                        guest="x",
+                        session=session,
+                        business_date=order.business_date,
+                    )
+                    return [row.pk]
                 if kind == "inclusion":
                     from apps.pos.models import Inclusion
 
@@ -1446,6 +1461,14 @@ CLIENT_ROUTES = {
     "events-lodging": (_feast("booking"), {"get": None, "put": FEAST_LODGING}),
     "events-lodging-ask": (_feast("booking"), {"post": {"version": 1}}),
     "events-lodging-release": (_feast("booking"), {"post": {"version": 1}}),
+    "events-tab": (
+        _feast("booking"),
+        {"get": None, "put": {"version": None, "limit": "10", "items": []}},
+    ),
+    "events-tab-menu": (None, {"get": None}),
+    "events-review": (_feast("booking"), {"get": None}),
+    "events-report": (None, {"get": None}),
+    "events-report-export": (None, {"get": None}),
     "events-team-list": (None, {"get": None, "put": None}),
     "events-sheet-list": (None, {"get": None}),
     "events-sheet": (
@@ -2112,6 +2135,18 @@ CLIENT_ROUTES = {
     "pos-stay-list": (None, {"get": None}),
     "pos-bill-charge-to-room": (_pos("bill"), {"post": {"stay_id": str(uuid4())}}),
     "pos-bill-reverse-room-charge": (_pos("bill"), {"post": {"reason": "x"}}),
+    "pos-event-list": (None, {"get": None}),
+    "pos-order-event": (
+        _pos("order"),
+        {"get": None, "put": {"version": 1, "booking_id": str(uuid4())}},
+    ),
+    "pos-order-event-inclusions": (
+        _pos("order"),
+        {"post": {"version": 1, "items": [{"line_id": str(uuid4()), "quantity": 1}]}},
+    ),
+    "pos-event-inclusion-withdraw": (_pos("event_inclusion"), {"post": {"version": 1}}),
+    "pos-bill-charge-to-event": (_pos("bill"), {"post": {}}),
+    "pos-bill-reverse-event-charge": (_pos("bill"), {"post": {"reason": "x"}}),
     "pos-order-inclusions": (
         _pos("order"),
         {

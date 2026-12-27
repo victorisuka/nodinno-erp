@@ -11422,6 +11422,40 @@ paths:
               schema:
                 $ref: '#/components/schemas/EventBooking'
           description: ''
+  /api/v1/events/bookings/{id}/review:
+    get:
+      operationId: events_bookings_review_retrieve
+      description: Bilan ; vide tant qu'aucun devis n'est accepté.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventReview'
+          description: ''
+        '204':
+          description: No response body
   /api/v1/events/bookings/{id}/room-prices:
     get:
       operationId: events_bookings_room_prices_list
@@ -12034,6 +12068,83 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/events/bookings/{id}/tab:
+    get:
+      operationId: events_bookings_tab_retrieve
+      description: Ce que le point de vente peut servir pour l'événement, et ce qui
+        l'est déjà.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventTab'
+          description: ''
+    put:
+      operationId: events_bookings_tab_update
+      description: Ce que le point de vente peut servir pour l'événement, et ce qui
+        l'est déjà.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventTabInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventTabInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventTabInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventTab'
+          description: ''
   /api/v1/events/calendar:
     get:
       operationId: events_calendar_retrieve
@@ -12942,6 +13053,83 @@ paths:
               schema:
                 $ref: '#/components/schemas/EventQuote'
           description: ''
+  /api/v1/events/reports:
+    get:
+      operationId: events_reports_retrieve
+      description: Occupation, conversion, chiffre d'affaires et marge d'une période.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        description: 'Vide : aujourd''hui'
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        description: 'Vide : 90 jours jusqu''à la fin'
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventReport'
+          description: ''
+  /api/v1/events/reports/export:
+    get:
+      operationId: events_reports_export_retrieve
+      description: Occupation, conversion, chiffre d'affaires et marge d'une période.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        description: 'Vide : aujourd''hui'
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        description: 'Vide : 90 jours jusqu''à la fin'
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/events/resources:
     get:
       operationId: event_resources_list
@@ -13613,6 +13801,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EventSpace'
+          description: ''
+  /api/v1/events/tab-menu:
+    get:
+      operationId: events_tab_menu_list
+      description: Articles de la carte à mettre dans un forfait.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - events
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TabMenuItem'
           description: ''
   /api/v1/events/teams:
     get:
@@ -25955,6 +26171,55 @@ paths:
               schema:
                 $ref: '#/components/schemas/Bill'
           description: ''
+  /api/v1/pos/bills/{id}/charge-to-event:
+    post:
+      operationId: pos_bills_charge_to_event_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChargeToEventInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChargeToEventInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChargeToEventInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bill'
+          description: ''
   /api/v1/pos/bills/{id}/charge-to-room:
     post:
       operationId: pos_bills_charge_to_room_create
@@ -26210,6 +26475,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Bill'
+          description: ''
+  /api/v1/pos/bills/{id}/reverse-event-charge:
+    post:
+      operationId: pos_bills_reverse_event_charge_create
+      description: La part redevient à payer, tant que l'événement n'est pas facturé.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReverseRoomInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReverseRoomInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReverseRoomInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
           description: ''
   /api/v1/pos/bills/{id}/reverse-room-charge:
     post:
@@ -26720,6 +27029,79 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/event-inclusions/{id}/withdraw:
+    post:
+      operationId: pos_event_inclusions_withdraw_create
+      description: Un serveur voit ses commandes ; les autres demandent `order.view_all`
+        (RG-CMD-07).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/events:
+    get:
+      operationId: pos_events_list
+      description: Événements à servir maintenant.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServedEvent'
           description: ''
   /api/v1/pos/inclusions/{id}/withdraw:
     post:
@@ -27911,6 +28293,128 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/ChangeTableInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/orders/{id}/event:
+    get:
+      operationId: pos_orders_event_retrieve
+      description: 'Événement de la commande : sa limite, ce qui en reste, son forfait.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderEvent'
+          description: ''
+        '204':
+          description: No response body
+    put:
+      operationId: pos_orders_event_update
+      description: 'Événement de la commande : sa limite, ce qui en reste, son forfait.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttachEventInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AttachEventInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AttachEventInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PosOrder'
+          description: ''
+  /api/v1/pos/orders/{id}/event-inclusions:
+    post:
+      operationId: pos_orders_event_inclusions_create
+      description: 'Articles compris dans le forfait de l''événement : ils sortent
+        à prix nul.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IncludeForEventInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/IncludeForEventInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IncludeForEventInput'
         required: true
       security:
       - cookieAuth: []
@@ -41397,6 +41901,10 @@ components:
           type: string
           format: uuid
           nullable: true
+        consumed:
+          type: boolean
+          readOnly: true
+          description: Venue d'une addition du restaurant
         label:
           type: string
         on_date:
@@ -41426,6 +41934,7 @@ components:
           type: string
           readOnly: true
       required:
+      - consumed
       - count
       - discount_percent
       - label
@@ -43595,6 +44104,18 @@ components:
       description: |-
         * `organisation` - organisation
         * `etablissements` - etablissements
+    AttachEventInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        booking_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - booking_id
+      - version
     AttachInput:
       type: object
       properties:
@@ -44223,9 +44744,15 @@ components:
           - $ref: '#/components/schemas/BillRoom'
           nullable: true
           readOnly: true
+        event_charge:
+          allOf:
+          - $ref: '#/components/schemas/BillEvent'
+          nullable: true
+          readOnly: true
       required:
       - currency
       - customer_name
+      - event_charge
       - id
       - invoice_number
       - lines
@@ -44238,6 +44765,25 @@ components:
       - room_charge
       - table_number
       - total
+    BillEvent:
+      type: object
+      properties:
+        event_number:
+          type: string
+          maxLength: 60
+        event_title:
+          type: string
+          maxLength: 150
+        reversed_at:
+          type: string
+          format: date-time
+          nullable: true
+        reversal_reason:
+          type: string
+          maxLength: 200
+      required:
+      - event_number
+      - event_title
     BillLine:
       type: object
       properties:
@@ -44484,11 +45030,16 @@ components:
           type: string
           nullable: true
           readOnly: true
+        event_number:
+          type: string
+          nullable: true
+          readOnly: true
         status:
           $ref: '#/components/schemas/BillStatusEnum'
       required:
       - currency
       - customer_name
+      - event_number
       - id
       - invoice_number
       - order_number
@@ -46619,6 +47170,22 @@ components:
         * `transfert` - Transfer
         * `correction` - Correction
         * `pos` - Pos
+    ChargeToEventInput:
+      type: object
+      properties:
+        accept:
+          type: boolean
+          default: false
+          description: Un responsable accepte de dépasser la limite
+        agreed_name:
+          type: string
+          default: ''
+          description: Organisateur qui accepte de dépasser la limite
+          maxLength: 150
+        approval:
+          allOf:
+          - $ref: '#/components/schemas/PinApprovalInput'
+          nullable: true
     ChargeToRoomInput:
       type: object
       properties:
@@ -48619,6 +49186,49 @@ components:
       required:
       - code
       - name
+    CurrencyRevenue:
+      type: object
+      properties:
+        events:
+          type: integer
+        billed:
+          type: integer
+        planned:
+          type: string
+          description: Contrats, hors taxe
+        invoiced:
+          type: string
+          description: Factures finales, hors taxe
+        coming:
+          type: string
+          description: Vendu, pas encore facturé, hors taxe
+        margin:
+          type: string
+          nullable: true
+          description: 'Vide : aucun coût connu, ou pas le droit de la voir'
+        unknown:
+          type: integer
+          description: Lignes sans coût connu, hors marge
+        currency:
+          type: string
+        penalties:
+          type: string
+          description: Pénalités d'annulation, taxes comprises
+        types:
+          type: array
+          items:
+            $ref: '#/components/schemas/TypeRevenue'
+      required:
+      - billed
+      - coming
+      - currency
+      - events
+      - invoiced
+      - margin
+      - penalties
+      - planned
+      - types
+      - unknown
     Customer:
       type: object
       properties:
@@ -51515,6 +52125,10 @@ components:
           type: string
           readOnly: true
           description: 'Négatif : à rendre au client'
+        open_orders:
+          type: integer
+          description: 'Additions encore ouvertes au point de vente : elles retiennent
+            la facture'
       required:
       - can_finish
       - currency
@@ -51526,6 +52140,7 @@ components:
       - lodging
       - needs_return
       - number
+      - open_orders
       - paid
       - present
       - quote_total
@@ -52051,6 +52666,28 @@ components:
       - received
       - reminders
       - total
+    EventConversion:
+      type: object
+      properties:
+        total:
+          $ref: '#/components/schemas/RequestConversion'
+        types:
+          type: array
+          items:
+            $ref: '#/components/schemas/TypeConversion'
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceConversion'
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/LostReason'
+      required:
+      - reasons
+      - sources
+      - total
+      - types
     EventDeposit:
       type: object
       description: Encaissement du Socle rattaché au dossier.
@@ -52727,6 +53364,43 @@ components:
       - email
       - id
       - status
+    EventReport:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        days:
+          type: integer
+        margins:
+          type: boolean
+          description: La marge est montrée
+        spaces:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceUse'
+        conversion:
+          $ref: '#/components/schemas/EventConversion'
+        revenue:
+          type: array
+          items:
+            $ref: '#/components/schemas/CurrencyRevenue'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportEvent'
+      required:
+      - conversion
+      - days
+      - end
+      - events
+      - margins
+      - revenue
+      - spaces
+      - start
     EventResource:
       type: object
       properties:
@@ -52779,6 +53453,63 @@ components:
       required:
       - name
       - quantity
+    EventReview:
+      type: object
+      description: Prévu, réel et marge, hors taxe (10.6).
+      properties:
+        number:
+          type: string
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/EventBookingStatusEnum'
+        currency:
+          type: string
+        guests_planned:
+          type: integer
+          description: Personnes du devis
+        guaranteed:
+          type: integer
+          nullable: true
+        present:
+          type: integer
+          nullable: true
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewGroup'
+        planned:
+          type: string
+        real:
+          type: string
+        planned_margin:
+          allOf:
+          - $ref: '#/components/schemas/QuoteMargin'
+          nullable: true
+          readOnly: true
+        real_margin:
+          allOf:
+          - $ref: '#/components/schemas/QuoteMargin'
+          nullable: true
+          readOnly: true
+        included:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewIncluded'
+      required:
+      - currency
+      - groups
+      - guaranteed
+      - guests_planned
+      - included
+      - number
+      - planned
+      - planned_margin
+      - present
+      - real
+      - real_margin
+      - status
+      - title
     EventSendingChannelEnum:
       enum:
       - email
@@ -53374,6 +54105,110 @@ components:
       required:
       - status
       - version
+    EventTab:
+      type: object
+      description: Montants à la précision de la devise du contexte ; `context["costs"]`
+        ouvre la marge.
+      properties:
+        active:
+          type: boolean
+          description: Un point de vente sert cet établissement
+        editable:
+          type: boolean
+        version:
+          type: integer
+          nullable: true
+          description: 'Vide : rien n''est réglé'
+        currency:
+          type: string
+        people:
+          type: integer
+          description: Personnes des articles « par personne »
+        limit:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'Taxes comprises ; vide : pas de compte'
+        used:
+          type: string
+          readOnly: true
+        left:
+          type: string
+          nullable: true
+          readOnly: true
+        level:
+          $ref: '#/components/schemas/EventTabLevelEnum'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TabItem'
+        charges:
+          type: array
+          items:
+            $ref: '#/components/schemas/TabCharge'
+        open_orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/TabOpenOrder'
+      required:
+      - active
+      - charges
+      - currency
+      - editable
+      - items
+      - left
+      - level
+      - limit
+      - open_orders
+      - people
+      - used
+    EventTabInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          nullable: true
+          description: 'Vide : premier réglage'
+        limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,4})?$
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TabItemInput'
+      required:
+      - items
+      - limit
+      - version
+    EventTabItem:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        planned:
+          type: integer
+        left:
+          type: integer
+      required:
+      - item_id
+      - left
+      - name
+      - planned
+    EventTabLevelEnum:
+      enum:
+      - libre
+      - proche
+      - atteinte
+      type: string
+      description: |-
+        * `libre` - libre
+        * `proche` - proche
+        * `atteinte` - atteinte
     EventTeam:
       type: object
       properties:
@@ -55294,6 +56129,22 @@ components:
       - module
       - name
       - permissions
+    GroupEnum:
+      enum:
+      - salle
+      - restauration
+      - materiel
+      - prestataire
+      - supplement
+      - consommation
+      type: string
+      description: |-
+        * `salle` - salle
+        * `restauration` - restauration
+        * `materiel` - materiel
+        * `prestataire` - prestataire
+        * `supplement` - supplement
+        * `consommation` - consommation
     GroupInput:
       type: object
       properties:
@@ -55631,6 +56482,18 @@ components:
       - gained
       - lost
       - people
+    IncludeForEventInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/IncludedItemInput'
+      required:
+      - items
+      - version
     IncludeInput:
       type: object
       properties:
@@ -57281,19 +58144,22 @@ components:
           maximum: 32767
           minimum: 0
         meal:
-          $ref: '#/components/schemas/MealEnum'
+          oneOf:
+          - $ref: '#/components/schemas/MealEnum'
+          - $ref: '#/components/schemas/BlankEnum'
         room:
           type: string
           maxLength: 20
+        event_number:
+          type: string
+          maxLength: 60
         guest:
           type: string
           maxLength: 300
       required:
       - guest
       - id
-      - meal
       - quantity
-      - room
     LineInput:
       type: object
       properties:
@@ -57966,6 +58832,16 @@ components:
       required:
       - name
       - nights
+    LostReason:
+      type: object
+      properties:
+        reason:
+          type: string
+        count:
+          type: integer
+      required:
+      - count
+      - reason
     MadeOrder:
       type: object
       properties:
@@ -60896,12 +61772,17 @@ components:
           type: string
           nullable: true
           readOnly: true
+        event_number:
+          type: string
+          nullable: true
+          readOnly: true
         lines:
           type: array
           items:
             $ref: '#/components/schemas/OrderBillLine'
       required:
       - currency
+      - event_number
       - id
       - invoice_number
       - lines
@@ -61040,6 +61921,58 @@ components:
           description: Version de la fiche lue par l'écran
       required:
       - version
+    OrderEvent:
+      type: object
+      description: Le nécessaire pour reconnaître l'événement ; rien du client.
+      properties:
+        booking_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        title:
+          type: string
+        open:
+          type: boolean
+          description: L'événement reçoit encore des consommations
+        currency:
+          type: string
+        limit:
+          type: string
+          format: decimal
+          nullable: true
+          description: 'Vide : rien ne va au compte de l''organisateur'
+        used:
+          type: string
+          format: decimal
+          description: Additions déjà au compte
+        waiting:
+          type: string
+          format: decimal
+          description: Commandes de l'événement à régler
+        left:
+          type: string
+          format: decimal
+          nullable: true
+        level:
+          $ref: '#/components/schemas/EventTabLevelEnum'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventTabItem'
+          description: Compris dans le forfait
+      required:
+      - booking_id
+      - currency
+      - items
+      - left
+      - level
+      - limit
+      - number
+      - open
+      - title
+      - used
+      - waiting
     OrderExpenseInput:
       type: object
       properties:
@@ -66243,6 +67176,19 @@ components:
           type: string
           nullable: true
           readOnly: true
+        serves_events:
+          type: boolean
+          readOnly: true
+        event_id:
+          type: string
+          format: uuid
+          nullable: true
+        event_number:
+          type: string
+          maxLength: 60
+        event_title:
+          type: string
+          maxLength: 150
         version:
           type: integer
           maximum: 2147483647
@@ -66253,6 +67199,7 @@ components:
       - currency
       - due_day
       - due_time
+      - event_id
       - hotel_name
       - id
       - lines
@@ -66267,6 +67214,7 @@ components:
       - prices_include_tax
       - register_name
       - server_name
+      - serves_events
       - session_id
       - subtotal
       - table_number
@@ -66426,6 +67374,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ReportRoom'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportEventCharge'
         included:
           type: array
           items:
@@ -66456,6 +67408,7 @@ components:
       - discounts
       - end
       - establishment
+      - events
       - included
       - outlet
       - payments
@@ -69349,6 +70302,90 @@ components:
       - percent
       - quantity
       - reason
+    ReportEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        title:
+          type: string
+        type:
+          $ref: '#/components/schemas/EventTypeEnum'
+        status:
+          $ref: '#/components/schemas/EventBookingStatusEnum'
+        starts_on:
+          type: string
+          format: date
+        guests:
+          type: integer
+        currency:
+          type: string
+        planned:
+          type: string
+        real:
+          type: string
+          nullable: true
+          description: 'Vide : pas encore facturé'
+        margin:
+          type: string
+          nullable: true
+        percent:
+          type: string
+          nullable: true
+        unknown:
+          type: integer
+      required:
+      - currency
+      - guests
+      - id
+      - margin
+      - number
+      - percent
+      - planned
+      - real
+      - starts_on
+      - status
+      - title
+      - type
+      - unknown
+    ReportEventCharge:
+      type: object
+      properties:
+        at:
+          type: string
+        order:
+          type: integer
+        outlet:
+          type: string
+        event:
+          type: string
+        title:
+          type: string
+        currency:
+          type: string
+        amount:
+          type: string
+          format: decimal
+        reversed:
+          type: boolean
+        reason:
+          type: string
+        by:
+          type: string
+      required:
+      - amount
+      - at
+      - by
+      - currency
+      - event
+      - order
+      - outlet
+      - reason
+      - reversed
+      - title
     ReportFamily:
       type: object
       properties:
@@ -69767,6 +70804,30 @@ components:
           maxLength: 2000
       required:
       - version
+    RequestConversion:
+      type: object
+      properties:
+        asked:
+          type: integer
+        sold:
+          type: integer
+        lost:
+          type: integer
+        cancelled:
+          type: integer
+        open:
+          type: integer
+        percent:
+          type: integer
+          nullable: true
+          description: 'Vendus parmi les dossiers décidés ; vide : aucun'
+      required:
+      - asked
+      - cancelled
+      - lost
+      - open
+      - percent
+      - sold
     RequestConvertInput:
       type: object
       properties:
@@ -71387,6 +72448,32 @@ components:
       - document_type
       - first_name
       - last_name
+    ReviewGroup:
+      type: object
+      properties:
+        group:
+          $ref: '#/components/schemas/GroupEnum'
+        planned:
+          type: string
+        real:
+          type: string
+      required:
+      - group
+      - planned
+      - real
+    ReviewIncluded:
+      type: object
+      properties:
+        name:
+          type: string
+        planned:
+          type: integer
+        used:
+          type: integer
+      required:
+      - name
+      - planned
+      - used
     Revoked:
       type: object
       properties:
@@ -72733,6 +73820,21 @@ components:
       - padding
       - pattern
       - period
+    ServedEvent:
+      type: object
+      description: Le nécessaire pour reconnaître l'événement ; rien du client.
+      properties:
+        booking_id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        title:
+          type: string
+      required:
+      - booking_id
+      - number
+      - title
     ServerSession:
       type: object
       description: Le jeton ne se relit pas ; l'écran le perd en se verrouillant.
@@ -73406,6 +74508,34 @@ components:
       - code
       - id
       - name
+    SourceConversion:
+      type: object
+      properties:
+        asked:
+          type: integer
+        sold:
+          type: integer
+        lost:
+          type: integer
+        cancelled:
+          type: integer
+        open:
+          type: integer
+        percent:
+          type: integer
+          nullable: true
+          description: 'Vendus parmi les dossiers décidés ; vide : aucun'
+        source:
+          type: string
+          description: 'Vide : non renseignée'
+      required:
+      - asked
+      - cancelled
+      - lost
+      - open
+      - percent
+      - sold
+      - source
     SourceDocument:
       type: object
       properties:
@@ -73745,6 +74875,27 @@ components:
       required:
       - price
       - unit
+    SpaceUse:
+      type: object
+      properties:
+        name:
+          type: string
+        events:
+          type: integer
+        days:
+          type: integer
+          description: Jours occupés
+        hours:
+          type: integer
+        percent:
+          type: integer
+          description: Jours occupés sur les jours de la période
+      required:
+      - days
+      - events
+      - hours
+      - name
+      - percent
     Spent:
       type: object
       description: 'Valeur entrée : frais et taxes non récupérables compris.'
@@ -77093,6 +78244,111 @@ components:
         * `appliquee` - Applied
         * `bloquee` - Blocked
         * `ecartee` - Discarded
+    TabCharge:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        order_number:
+          type: integer
+        outlet:
+          type: string
+        on_date:
+          type: string
+          format: date
+        total:
+          type: string
+        over:
+          type: string
+          description: Part acceptée au-delà de la limite
+        agreed_name:
+          type: string
+          description: Organisateur qui l'a acceptée
+        cancelled:
+          type: boolean
+          readOnly: true
+        cancel_reason:
+          type: string
+      required:
+      - agreed_name
+      - cancel_reason
+      - cancelled
+      - id
+      - on_date
+      - order_number
+      - outlet
+      - over
+      - total
+    TabItem:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        quantity:
+          type: integer
+        per_person:
+          type: boolean
+        planned:
+          type: integer
+        used:
+          type: integer
+        left:
+          type: integer
+      required:
+      - item_id
+      - left
+      - name
+      - per_person
+      - planned
+      - quantity
+      - used
+    TabItemInput:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          maximum: 100000
+          minimum: 1
+        per_person:
+          type: boolean
+          default: false
+      required:
+      - item_id
+      - quantity
+    TabMenuItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        category:
+          type: string
+        place:
+          type: string
+      required:
+      - category
+      - id
+      - name
+      - place
+    TabOpenOrder:
+      type: object
+      properties:
+        number:
+          type: integer
+        outlet:
+          type: string
+      required:
+      - number
+      - outlet
     TableImport:
       type: object
       properties:
@@ -78519,6 +79775,8 @@ components:
         needs_return:
           type: boolean
           description: Matériel sorti, pas encore noté rendu
+        tab:
+          $ref: '#/components/schemas/TodayTab'
         returned:
           type: boolean
           readOnly: true
@@ -78563,6 +79821,7 @@ components:
       - starts_on
       - status
       - steps
+      - tab
       - title
       - version
       - waiting
@@ -78775,6 +80034,26 @@ components:
       - late
       - starts_at
       - team
+    TodayTab:
+      type: object
+      description: Compte au point de vente, sans montant.
+      properties:
+        level:
+          nullable: true
+          description: |-
+            Vide : aucun compte
+
+            * `libre` - libre
+            * `proche` - proche
+            * `atteinte` - atteinte
+          oneOf:
+          - $ref: '#/components/schemas/EventTabLevelEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        open_orders:
+          type: integer
+      required:
+      - level
+      - open_orders
     TransferInput:
       type: object
       properties:
@@ -79281,6 +80560,33 @@ components:
       required:
       - lines
       - message
+    TypeConversion:
+      type: object
+      properties:
+        asked:
+          type: integer
+        sold:
+          type: integer
+        lost:
+          type: integer
+        cancelled:
+          type: integer
+        open:
+          type: integer
+        percent:
+          type: integer
+          nullable: true
+          description: 'Vendus parmi les dossiers décidés ; vide : aucun'
+        type:
+          $ref: '#/components/schemas/EventTypeEnum'
+      required:
+      - asked
+      - cancelled
+      - lost
+      - open
+      - percent
+      - sold
+      - type
     TypeEnum:
       enum:
       - hotel
@@ -79322,6 +80628,40 @@ components:
       - room_type_code
       - valid_from
       - valid_to
+    TypeRevenue:
+      type: object
+      properties:
+        events:
+          type: integer
+        billed:
+          type: integer
+        planned:
+          type: string
+          description: Contrats, hors taxe
+        invoiced:
+          type: string
+          description: Factures finales, hors taxe
+        coming:
+          type: string
+          description: Vendu, pas encore facturé, hors taxe
+        margin:
+          type: string
+          nullable: true
+          description: 'Vide : aucun coût connu, ou pas le droit de la voir'
+        unknown:
+          type: integer
+          description: Lignes sans coût connu, hors marge
+        type:
+          $ref: '#/components/schemas/EventTypeEnum'
+      required:
+      - billed
+      - coming
+      - events
+      - invoiced
+      - margin
+      - planned
+      - type
+      - unknown
     UndoAnalyticInput:
       type: object
       properties:

@@ -28,6 +28,8 @@ export const TYPES: BookingRow['type'][] = ['mariage', 'seminaire', 'conference'
 export const STATUSES: BookingRow['status'][] = ['demande', 'option', 'confirme', 'en_cours', 'termine', 'clos', 'annule', 'perdu']
 /** Le dossier se modifie encore : créneaux, devis, acomptes. */
 export const OPEN: BookingRow['status'][] = ['demande', 'option', 'confirme']
+/** Vendu, et pas annulé : le point de vente et le bilan le suivent. */
+export const SERVED: BookingRow['status'][] = ['confirme', 'en_cours', 'termine', 'clos']
 export const UNITS: Schemas['SpaceRate']['unit'][] = ['heure', 'demi_journee', 'journee', 'soiree']
 export const STATUS_TONES: Record<BookingRow['status'], Tone> = {
   demande: 'warning', option: 'info', confirme: 'good', en_cours: 'info', termine: 'warning', clos: 'neutral', annule: 'critical', perdu: 'neutral',

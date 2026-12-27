@@ -218,6 +218,19 @@ class ReportRoomSerializer(serializers.Serializer):
     by = serializers.CharField()
 
 
+class ReportEventChargeSerializer(serializers.Serializer):
+    at = serializers.CharField()
+    order = serializers.IntegerField()
+    outlet = serializers.CharField()
+    event = serializers.CharField()
+    title = serializers.CharField()
+    currency = serializers.CharField()
+    amount = serializers.DecimalField(**MONEY)
+    reversed = serializers.BooleanField()
+    reason = serializers.CharField()
+    by = serializers.CharField()
+
+
 class ReportIncludedSerializer(serializers.Serializer):
     meal = serializers.CharField()
     item = serializers.CharField()
@@ -296,6 +309,7 @@ class PosReportSerializer(serializers.Serializer):
     payments = ReportPaymentSerializer(many=True)
     tips = ReportTipSerializer(many=True)
     rooms = ReportRoomSerializer(many=True)
+    events = ReportEventChargeSerializer(many=True)
     included = ReportIncludedSerializer(many=True)
     discounts = ReportDiscountSerializer(many=True)
     unpaid = ReportUnpaidSerializer(many=True)

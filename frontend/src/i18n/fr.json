@@ -307,7 +307,8 @@
       "due": "Échéances des événements",
       "sheets": "Fiches d’exécution",
       "today": "Jour J",
-      "teams": "Équipes des événements"
+      "teams": "Équipes des événements",
+      "reports": "Rapports des événements"
     }
   },
   "context": {
@@ -490,7 +491,8 @@
     "eventsQuoteDays": "Événements : durée de validité d’un devis (jours)",
     "eventsGuaranteedDays": "Événements : date limite du nombre garanti (jours avant)",
     "eventsDecreasePercent": "Événements : baisse d’un devis confirmé sans accord (%)",
-    "eventsAllergyDays": "Événements : effacement des allergies après l’événement (jours)"
+    "eventsAllergyDays": "Événements : effacement des allergies après l’événement (jours)",
+    "eventsTabWarningPercent": "Événements : alerte au point de vente à partir de cette part de la limite (%)"
   },
   "sequences": {
     "title": "Numérotation",
@@ -2713,13 +2715,15 @@
       "roomReversed": "Imputations annulées",
       "rooms": "Mis sur la chambre, hors encaissements",
       "room": "Chambre et client",
-      "included": "Repas compris dans un séjour, hors ventes",
-      "meal": "Repas",
+      "included": "Compris dans un séjour ou un événement, hors ventes",
+      "meal": "Repas ou événement",
       "menuValue": "Au prix de la carte",
       "discounts": "Remises et offerts, hors ventes",
       "wholeBill": "Toute l'addition",
       "discount": "Remise",
-      "offered": "Offert"
+      "offered": "Offert",
+      "events": "Au compte d’un événement, hors encaissements",
+      "event": "Événement"
     },
     "meals": {
       "petit_dejeuner": "Petit-déjeuner",
@@ -2763,7 +2767,7 @@
       "line_other": "{{count}} compris, chambre {{number}}",
       "withdraw": "Faire payer",
       "withdrawNamed": "Faire payer {{name}}",
-      "all": "Tout est offert ou compris dans un séjour : rien à encaisser.",
+      "all": "Tout est offert, ou compris dans un séjour ou un événement : rien à encaisser.",
       "finish": "Terminer la commande",
       "itemMeal": "Peut être compris dans un séjour",
       "noMeal": "Non"
@@ -3034,6 +3038,33 @@
       "add": "Ajouter un ingrédient",
       "stationPlace": "Se sert dans le dépôt",
       "defaultPlace": "Dépôt par défaut"
+    },
+    "event": {
+      "title": "Événement",
+      "pick": "Servir un événement",
+      "detach": "Ne plus rattacher",
+      "include": "Compris dans le forfait",
+      "on": "Événement {{number}}",
+      "button": "Au compte de l’événement",
+      "part": "Mettre la part {{rank}} au compte de l’événement",
+      "noAccount": "Pas de compte ouvert : la personne paie",
+      "left": "Reste {{left}} sur {{limit}}, commandes ouvertes comprises",
+      "reached": "Limite de {{limit}} atteinte",
+      "itemLeft": "{{name}} : reste {{left}} sur {{planned}}",
+      "closed": "Cet événement ne reçoit plus de consommations.",
+      "charge": "Mettre au compte de l’événement",
+      "confirm": "Mettre {{amount}} au compte",
+      "agreedName": "Nom de l’organisateur qui accepte",
+      "agreed": "L’organisateur accepte",
+      "accept": "J’accepte en tant que responsable",
+      "done": "Mis au compte de l’événement",
+      "doneText": "{{amount}} au compte de « {{title}} »",
+      "sign": "Imprimez le bon et faites-le signer. La facture finale de l’événement reprendra ces articles.",
+      "onAccount": "Au compte de l’événement, repris sur sa facture finale.",
+      "reverseHelp": "L’addition quitte le compte de l’événement et redevient à payer. Impossible une fois l’événement facturé.",
+      "included_one": "1 compris dans le forfait",
+      "included_many": "{{count}} compris dans le forfait",
+      "included_other": "{{count}} compris dans le forfait"
     }
   },
   "inventory": {
@@ -7511,7 +7542,11 @@
       "present_one": "{{count}} personne est venue.",
       "present_many": "{{count}} personnes sont venues.",
       "present_other": "{{count}} personnes sont venues.",
-      "returnFirst": "Notez d’abord que le matériel est revenu, dans « Fin de l’événement »."
+      "returnFirst": "Notez d’abord que le matériel est revenu, dans « Fin de l’événement ».",
+      "consumed": "Point de vente",
+      "openOrders_one": "Une addition de l’événement est encore ouverte au point de vente : réglez-la avant de facturer.",
+      "openOrders_many": "{{count}} additions de l’événement sont encore ouvertes au point de vente : réglez-les avant de facturer.",
+      "openOrders_other": "{{count}} additions de l’événement sont encore ouvertes au point de vente : réglez-les avant de facturer."
     },
     "sheet": {
       "title": "Fiche d’exécution",
@@ -7614,7 +7649,14 @@
       "service": "Prestation",
       "consume": "Noter",
       "returned": "Tout le matériel est compté et rentré",
-      "returnNote": "Manquant ou abîmé"
+      "returnNote": "Manquant ou abîmé",
+      "tab": {
+        "proche": "Le compte du bar et du restaurant approche de sa limite.",
+        "atteinte": "Le compte du bar et du restaurant a atteint sa limite : il faut un accord pour continuer."
+      },
+      "openOrders_one": "Une addition est encore ouverte au point de vente.",
+      "openOrders_many": "{{count}} additions sont encore ouvertes au point de vente.",
+      "openOrders_other": "{{count}} additions sont encore ouvertes au point de vente."
     },
     "teams": {
       "help": "Chaque équipe reçoit sa partie des fiches et confirme sa lecture. Une personne peut être dans plusieurs équipes.",
@@ -7682,6 +7724,105 @@
       "releaseHelp": "Au plus tard le jour de la première arrivée. Le prix négocié suit le régime de taxe de vos tarifs de chambre ; il remplace le tarif et la remise du plan.",
       "released_one": "{{count}} chambre rendue à la vente depuis",
       "released_other": "{{count}} chambres rendues à la vente depuis"
+    },
+    "tab": {
+      "title": "Consommations",
+      "named": "Consommations – {{title}}",
+      "noPos": "Aucun point de vente ne sert cet établissement.",
+      "afterConfirmation": "Les consommations se règlent une fois l’événement confirmé.",
+      "account": "Compte de l’organisateur",
+      "openAccount": "L’organisateur paie des consommations au bar ou au restaurant",
+      "limit": "Limite, taxes comprises ({{currency}})",
+      "limitHelp": "Au-delà, le point de vente demande l’accord d’un responsable ou de l’organisateur.",
+      "noAccount": "Aucun compte ouvert : chaque personne paie ce que le forfait ne comprend pas.",
+      "usedOf": "{{used}} sur {{limit}}",
+      "levels": {
+        "libre": "Sous la limite",
+        "proche": "Proche de la limite",
+        "atteinte": "Limite atteinte"
+      },
+      "included": "Compris dans le forfait",
+      "noItem": "Aucun article de la carte n’est compris.",
+      "includedHelp": "Servis à prix nul, jusqu’à épuisement. « Par personne » compte {{count}} personnes, le nombre garanti.",
+      "served": "{{used}} servis sur {{planned}}",
+      "each": "{{count}} par personne, {{people}} personnes",
+      "quantityOf": "Quantité : {{name}}",
+      "perPerson": "Par personne",
+      "add": "Ajouter un article de la carte",
+      "choose": "Choisir un article",
+      "openOrders": "Commandes encore ouvertes : {{list}}.",
+      "order": "{{outlet}}, commande n° {{number}}",
+      "charges": "Additions au compte",
+      "noCharge": "Aucune addition pour l’instant.",
+      "cancelled": "Annulée",
+      "over": "{{value}} au-delà de la limite, accepté par un responsable",
+      "overAgreed": "{{value}} au-delà de la limite, accepté par {{name}}"
+    },
+    "review": {
+      "title": "Bilan",
+      "named": "Bilan – {{title}}",
+      "frozen": "Bilan arrêté avec la facture finale.",
+      "moving": "Provisoire : le bilan s’arrête avec la facture finale.",
+      "quoted": "Personnes du devis",
+      "guaranteed": "Garanties",
+      "present": "Présentes",
+      "amounts": "Montants hors taxe",
+      "planned": "Prévu",
+      "real": "Réel",
+      "gap": "Écart",
+      "served": "Servi",
+      "margin": "Marge",
+      "cost": "Coût connu",
+      "rate": "Taux de marge",
+      "groups": {
+        "salle": "Salle",
+        "restauration": "Restauration",
+        "materiel": "Matériel et services",
+        "prestataire": "Prestataire externe",
+        "supplement": "Suppléments",
+        "consommation": "Bar et restaurant"
+      },
+      "unknown_one": "Une ligne n’a pas de coût connu : elle n’entre pas dans la marge.",
+      "unknown_many": "{{count}} lignes n’ont pas de coût connu : elles n’entrent pas dans la marge.",
+      "unknown_other": "{{count}} lignes n’ont pas de coût connu : elles n’entrent pas dans la marge."
+    },
+    "reports": {
+      "help": "Le chiffre et l’occupation suivent la date de l’événement, la conversion celle de la demande. Montants hors taxe.",
+      "noEvent": "Aucun événement vendu sur cette période.",
+      "revenue": "Chiffre d’affaires ({{currency}})",
+      "events": "Événements",
+      "invoiced": "Facturé",
+      "coming": "À facturer",
+      "margin": "Marge",
+      "total": "Total",
+      "penalties": "Pénalités d’annulation en plus : {{value}}, taxes comprises.",
+      "spaces": "Occupation des espaces",
+      "noSpace": "Aucun espace.",
+      "days": "Jours occupés",
+      "hours": "Heures",
+      "occupation": "Occupation",
+      "conversion": "Demandes devenues des ventes",
+      "conversionNote": "Le taux compare les ventes aux dossiers décidés : vendus, perdus ou annulés.",
+      "noRequest": "Aucune demande sur cette période.",
+      "asked": "Demandes",
+      "sold": "Vendues",
+      "lost": "Perdues",
+      "cancelled": "Annulées",
+      "open": "En cours",
+      "rate": "Taux",
+      "sources": "Par source",
+      "noSource": "Non renseignée",
+      "reasons": "Raisons des pertes",
+      "list": "Détail des événements",
+      "event": "Événement",
+      "guests": "Personnes",
+      "planned": "Contrat",
+      "spacesNote_one": "Période de {{count}} jour, montage non compté.",
+      "spacesNote_many": "Période de {{count}} jours, montage non compté.",
+      "spacesNote_other": "Période de {{count}} jours, montage non compté.",
+      "partly_one": "{{count}} ligne sans coût",
+      "partly_many": "{{count}} lignes sans coût",
+      "partly_other": "{{count}} lignes sans coût"
     }
   }
 }

@@ -9,7 +9,7 @@ from apps.core.errors_identity import Refused
 from apps.core.services import audit
 
 from ..models import Booking, LineFamily, Service, SheetItem, Slot
-from . import account, common, occupancy, offers, options, quotes, sheets
+from . import account, common, occupancy, offers, options, quotes, sheets, tabs
 
 Status = Booking.Status
 # Au-delà, l'occupation suivante d'une salle ne menace plus l'événement.
@@ -94,6 +94,7 @@ def consume(booking_id, *, service_id, quantity, user_id=None):
             quantity=quantity,
             unit_price=service.unit_price,
             sales_family=service.sales_family,
+            cost=service.cost,
             user_id=user_id,
         )
 
@@ -134,9 +135,19 @@ def board(establishment_id, day) -> list[dict]:
                 "waiting": sheets.waiting(booking) if sheet else [],
                 "steps": _steps(booking, sheet, now),
                 "needs_return": account.needs_return(booking),
+                "tab": _tab(booking),
             }
         )
     return found
+
+
+def _tab(booking) -> dict:
+    """Où en est le compte au point de vente, sans aucun montant : l'équipe n'en voit pas."""
+    seen = tabs.view(booking)
+    return {
+        "level": seen["level"] if seen["limit"] is not None else None,
+        "open_orders": len(seen["open_orders"]),
+    }
 
 
 def _slots(booking):

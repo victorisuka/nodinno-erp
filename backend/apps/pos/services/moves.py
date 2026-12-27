@@ -18,7 +18,7 @@ from ..models import (
     RecordStatus,
     Table,
 )
-from . import bills, orders
+from . import banquets, bills, orders
 
 Status, Ticket = Order.Status, PreparationTicket.Status
 # Le poste n'a plus rien à lire de ces envois.
@@ -186,6 +186,7 @@ def merge(order_id, *, actor, expected_version, target_id) -> Order:
                 "Une part de ces commandes est déjà réglée : elles ne se fusionnent plus.",
                 code="COMMANDE_PARTIELLEMENT_REGLEE",
             )
+        banquets.merged(source, target)
         _carry(list(source.lines.order_by("created_at", "id")), source, target)
         if target.covers and source.covers:
             target.covers += source.covers

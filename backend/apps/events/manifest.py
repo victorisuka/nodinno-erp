@@ -60,6 +60,7 @@ MANIFEST = Manifest(
         *declare(EVENTS, ESTABLISHMENT, "event_config", "manage"),
         # Lire sa partie de la fiche ; la préparer et la diffuser ; conduire le jour J.
         *declare(EVENTS, ESTABLISHMENT, "event_sheet", "view edit execute"),
+        *declare(EVENTS, ESTABLISHMENT, "event_report", "view"),
     ),
     menus=(
         Menu("menu.banquets.calendar", "/banquets", "event.view", 40),
@@ -67,6 +68,7 @@ MANIFEST = Manifest(
         Menu("menu.banquets.due", "/banquets/echeances", "event.view", 42),
         Menu("menu.banquets.sheets", "/banquets/fiches", "event_sheet.view", 43),
         Menu("menu.banquets.today", "/banquets/jour-j", "event_sheet.execute", 44),
+        Menu("menu.banquets.reports", "/banquets/rapports", "event_report.view", 45),
         Menu("menu.banquets.teams", "/banquets/equipes", "event_sheet.edit", 60),
         Menu("menu.banquets.spaces", "/banquets/espaces", "event_space.manage", 61),
         Menu("menu.banquets.offers", "/banquets/offres", "event_config.manage", 62),
@@ -113,6 +115,17 @@ MANIFEST = Manifest(
             0,
             LEVELS,
             minimum=0,
+            maximum=100,
+        ),
+        # Part de la limite à partir de laquelle le point de vente prévient (10.4).
+        Setting(
+            "events.tab_warning_percent",
+            EVENTS,
+            "settings.eventsTabWarningPercent",
+            "integer",
+            80,
+            LEVELS,
+            minimum=1,
             maximum=100,
         ),
         # Une allergie est une donnée de santé : son texte s'efface après l'événement (16.5).

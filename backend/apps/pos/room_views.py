@@ -119,7 +119,9 @@ class InclusionWithdrawView(OrderAccess):
 
     @extend_schema(request=OrderVersionInput, responses=PosOrderSerializer)
     def post(self, request, pk):
-        Inclusion.objects.get(pk=pk, line__order__establishment_id=self.establishment_id)
+        Inclusion.objects.get(
+            pk=pk, event_ref=None, line__order__establishment_id=self.establishment_id
+        )
         order = rooms.withdraw(
             pk,
             actor=self.actor(request),

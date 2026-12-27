@@ -579,6 +579,10 @@ class Order(TenantModel):
     contact_phone = models.CharField(max_length=30, blank=True)
     room = models.CharField(max_length=20, blank=True)
     due_at = models.DateTimeField(null=True, blank=True)
+    # Événement servi, cité sans clé étrangère, avec le numéro et le nom qu'il avait.
+    event_ref = models.UUIDField(null=True, blank=True)
+    event_number = models.CharField(max_length=60, blank=True)
+    event_title = models.CharField(max_length=150, blank=True)
     currency = models.CharField(max_length=3)
     # Copié à l'ouverture : changer le réglage ne change pas une commande en cours (V4).
     prices_include_tax = models.BooleanField()
@@ -617,7 +621,14 @@ class Order(TenantModel):
                 name="pos_order_merged",
             ),
         ]
-        indexes = [models.Index(fields=["organisation", "outlet", "status"])]
+        indexes = [
+            models.Index(fields=["organisation", "outlet", "status"]),
+            models.Index(
+                fields=["organisation", "event_ref"],
+                condition=models.Q(event_ref__isnull=False),
+                name="pos_order_event",
+            ),
+        ]
 
     def __str__(self):
         return str(self.number)
@@ -1007,6 +1018,8 @@ class Bill(TenantModel):
     left_due = models.BooleanField(default=False)
     # Portée sur un folio : aucune facture ici, le folio sera facturé (décision V5).
     charged_to_room = models.BooleanField(default=False)
+    # Portée au compte d'un événement : sa facture finale la reprend (10.4).
+    charged_to_event = models.BooleanField(default=False)
     reason = models.CharField(max_length=300, blank=True)
     idempotency_key = models.CharField(max_length=80, blank=True)
     ticket_printed_at = models.DateTimeField(null=True, blank=True)
@@ -1037,9 +1050,11 @@ class Bill(TenantModel):
                     settled_at__isnull=False, settled_by__isnull=False, session__isnull=False
                 )
                 & (
-                    models.Q(invoice__isnull=False, charged_to_room=False)
-                    | models.Q(invoice__isnull=True, charged_to_room=True)
-                    | models.Q(total=0, charged_to_room=False) & ~models.Q(reason="")
+                    models.Q(invoice__isnull=False, charged_to_room=False, charged_to_event=False)
+                    | models.Q(invoice__isnull=True, charged_to_room=True, charged_to_event=False)
+                    | models.Q(invoice__isnull=True, charged_to_room=False, charged_to_event=True)
+                    | models.Q(total=0, charged_to_room=False, charged_to_event=False)
+                    & ~models.Q(reason="")
                 ),
                 name="pos_bill_settled",
             ),
@@ -1182,17 +1197,60 @@ class RoomCharge(TenantModel):
         return self.room
 
 
+class EventCharge(TenantModel):
+    """Part portée au compte d'un événement ; une seule fois par part (RG-EXE-02)."""
+
+    bill = models.ForeignKey(Bill, on_delete=models.PROTECT, related_name="event_charges")
+    event_ref = models.UUIDField()
+    event_number = models.CharField(max_length=60)
+    event_title = models.CharField(max_length=150)
+    # Annulation avant la facture de l'événement.
+    reversed_at = models.DateTimeField(null=True, blank=True)
+    reversed_by = models.ForeignKey(
+        "core.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    reversal_reason = models.CharField(max_length=200, blank=True)
+    reversal_date = models.DateField(null=True, blank=True)
+    reversal_session = models.ForeignKey(
+        CashSession, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    class Meta:
+        constraints = [
+            org_id("eventcharge"),
+            models.UniqueConstraint(fields=["organisation", "bill"], name="pos_event_charge_once"),
+            models.CheckConstraint(
+                condition=models.Q(reversed_at__isnull=True)
+                | models.Q(
+                    reversed_by__isnull=False,
+                    reversal_date__isnull=False,
+                    reversal_session__isnull=False,
+                )
+                & ~models.Q(reversal_reason=""),
+                name="pos_event_charge_reversal",
+            ),
+        ]
+
+    def __str__(self):
+        return self.event_number
+
+
 class Inclusion(TenantModel):
-    """Unités d'une ligne comprises dans un séjour : elles ne se paient pas (7.5)."""
+    """Unités d'une ligne comprises dans un séjour (7.5), ou dans le forfait d'un événement :
+    elles ne se paient pas."""
 
     line = models.ForeignKey(OrderLine, on_delete=models.PROTECT, related_name="inclusions")
     quantity = models.PositiveSmallIntegerField()
-    meal = models.CharField(max_length=20, choices=Meal)
+    meal = models.CharField(max_length=20, choices=Meal, blank=True)
+    # Qui tient le droit : l'hôtel, ou l'établissement de l'événement.
     hotel = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
-    stay_id = models.UUIDField()
-    room = models.CharField(max_length=20)
-    guest = models.CharField(max_length=300)
-    uses = models.JSONField()  # Droits consommés au PMS, à rendre si on se ravise.
+    stay_id = models.UUIDField(null=True, blank=True)
+    room = models.CharField(max_length=20, blank=True)
+    event_ref = models.UUIDField(null=True, blank=True)
+    event_number = models.CharField(max_length=60, blank=True)
+    guest = models.CharField(max_length=300)  # Nom du client, ou de l'événement.
+    # Droits consommés au PMS, à rendre si on se ravise.
+    uses = models.JSONField(default=list, blank=True)
     session = models.ForeignKey(CashSession, on_delete=models.PROTECT, related_name="+")
     business_date = models.DateField()
     withdrawn_at = models.DateTimeField(null=True, blank=True)
@@ -1205,6 +1263,14 @@ class Inclusion(TenantModel):
             org_id("inclusion"),
             models.CheckConstraint(
                 condition=models.Q(quantity__gt=0), name="pos_inclusion_quantity"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(stay_id__isnull=False, event_ref__isnull=True)
+                & ~models.Q(meal="")
+                & ~models.Q(room="")
+                | models.Q(stay_id__isnull=True, event_ref__isnull=False)
+                & ~models.Q(event_number=""),
+                name="pos_inclusion_owner",
             ),
         ]
 

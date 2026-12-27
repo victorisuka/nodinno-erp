@@ -310,6 +310,7 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "ENUM_NAME_OVERRIDES": {
+        "EventTabLevelEnum": "apps.events.services.tabs.LEVELS",
         "TypeEnum": "apps.core.manifest.TYPES",
         "EstablishmentStatusEnum": "apps.core.models.Establishment.Status",
         "CustomerKindEnum": "apps.socle.models.Customer.Kind",

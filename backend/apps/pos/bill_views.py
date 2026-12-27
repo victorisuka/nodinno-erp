@@ -8,7 +8,7 @@ from rest_framework.response import Response
 
 from apps.socle.models import PaymentMethod
 
-from .models import Bill, BillLine, BillRefund, BillSending, Order, RoomCharge
+from .models import Bill, BillLine, BillRefund, BillSending, EventCharge, Order, RoomCharge
 from .order_views import (
     KEY_HEADER,
     MONEY,
@@ -61,6 +61,12 @@ class BillRoomSerializer(serializers.ModelSerializer):
         fields = ["room", "guest", "hotel_date", "reversed_at", "reversal_reason"]
 
 
+class BillEventSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EventCharge
+        fields = ["event_number", "event_title", "reversed_at", "reversal_reason"]
+
+
 class BillSerializer(serializers.ModelSerializer):
     order_number = serializers.IntegerField(source="order.number")
     outlet_name = serializers.CharField(source="order.outlet.name")
@@ -75,6 +81,8 @@ class BillSerializer(serializers.ModelSerializer):
     refunds = BillRefundSerializer(many=True)
     # Portée sur une chambre au lieu d'être payée.
     room_charge = serializers.SerializerMethodField()
+    # Portée au compte d'un événement.
+    event_charge = serializers.SerializerMethodField()
 
     class Meta:
         model = Bill
@@ -98,7 +106,13 @@ class BillSerializer(serializers.ModelSerializer):
             "payments",
             "refunds",
             "room_charge",
+            "event_charge",
         ]
+
+    @extend_schema_field(BillEventSerializer(allow_null=True))
+    def get_event_charge(self, bill):
+        done = bill.event_charges.first()
+        return BillEventSerializer(done).data if done else None
 
     @extend_schema_field(BillRoomSerializer(allow_null=True))
     def get_room_charge(self, bill):
@@ -137,6 +151,7 @@ class BillRowSerializer(serializers.ModelSerializer):
     customer_name = serializers.SerializerMethodField()
     refunded = serializers.SerializerMethodField()
     room = serializers.SerializerMethodField()
+    event_number = serializers.SerializerMethodField()
 
     class Meta:
         model = Bill
@@ -153,6 +168,7 @@ class BillRowSerializer(serializers.ModelSerializer):
             "left_due",
             "refunded",
             "room",
+            "event_number",
             "status",
         ]
 
@@ -164,6 +180,9 @@ class BillRowSerializer(serializers.ModelSerializer):
 
     def get_room(self, bill) -> str | None:
         return next((row.room for row in bill.room_charges.all()), None)
+
+    def get_event_number(self, bill) -> str | None:
+        return next((row.event_number for row in bill.event_charges.all()), None)
 
 
 class SplitItemInput(serializers.Serializer):

@@ -104,7 +104,7 @@ function open(body: Opening, key: string, tried: boolean) {
     contact_name: body.contact_name ?? '', contact_phone: body.contact_phone ?? '', room: '', due_day: null, due_time: body.due_time ?? null,
     currency: shared.currency, prices_include_tax: shared.prices_include_tax, status: 'ouverte', cancel_reason: '', merged_into_id: null, merged_into_number: null,
     opened_at: now, lines: [], tickets: [], subtotal: null, tax: null, total: '0.0000', bills: [], pay_first: mode === 'comptoir' && !!outlet?.pay_first,
-    hotel_name: null, version: 1,
+    hotel_name: null, serves_events: false, event_id: null, event_number: '', event_title: '', version: 1,
   }
   const { contact_name, contact_phone, due_time } = order
   push('ouvrir', key, crypto.randomUUID(), {

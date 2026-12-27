@@ -124,6 +124,10 @@ function Blocks({ report }: { report: Report }) {
         rows={report.rooms.map((r) => [moment(r.at),
           <span key="i">{r.room} · {r.guest} {r.reversed && <Badge>{t('pos.room.reversed')}</Badge>}<span className="block text-neutral-600">{[t('pos.order.number', { number: r.order }), r.reason].filter(Boolean).join(' · ')}</span></span>,
           r.by, amount(r.amount, r.currency)])} />
+      <Block title={b('events')} heads={[b('at'), b('event'), b('by'), b('amount')]} figures={1}
+        rows={report.events.map((r) => [moment(r.at),
+          <span key="i">{r.event} · {r.title} {r.reversed && <Badge>{t('pos.room.reversed')}</Badge>}<span className="block text-neutral-600">{[t('pos.order.number', { number: r.order }), r.reason].filter(Boolean).join(' · ')}</span></span>,
+          r.by, amount(r.amount, r.currency)])} />
       <Block title={b('included')} heads={[b('meal'), b('item'), b('quantity'), b('menuValue')]} figures={2}
         rows={report.included.map((r) => [r.meal, r.item, r.quantity, amount(r.value, r.currency)])} />
       <Block title={b('discounts')} heads={[b('at'), b('item'), b('reason'), b('by'), b('amount')]} figures={1}

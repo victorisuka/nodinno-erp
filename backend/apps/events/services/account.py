@@ -14,7 +14,7 @@ from apps.core.services import audit
 from apps.socle.services import invoices, payments, taxes
 
 from ..models import Booking, LineFamily, ResourceUse, Supplement
-from . import common, deposits, offers, outcome, quotes
+from . import common, deposits, offers, outcome, quotes, tabs
 
 Status = Booking.Status
 ORIGIN = "event_invoice"
@@ -79,6 +79,8 @@ def view(booking) -> dict | None:
             "discount_percent": line.discount_percent,
             "planned": line.count,
             "planned_ht": line.total_ht,
+            "group": line.family,
+            "cost": line.cost,
             "count": line.quantity * guests if line.per_person else line.quantity,
         }
         (lodging if line.family == LineFamily.LODGING else rows).append(row)
@@ -94,12 +96,15 @@ def view(booking) -> dict | None:
                 "discount_percent": ZERO,
                 "planned": ZERO,
                 "planned_ht": ZERO,
+                "group": "supplement",
+                "cost": extra.cost,
                 "count": extra.quantity,
             }
         )
     result = _calculate(booking, quote.currency, rows)
     for row, computed in zip(rows, result["lines"], strict=True):
         row.update({key: computed[key] for key in ("total_ht", "total", "discount", "taxes")})
+    _add_tabs(rows, result, tabs.priced_lines(tabs.charges(booking), quote.currency))
     paid = deposits.total(booking, quote.currency)
     if booking.invoice_id:
         left = payments.balance_due(booking.invoice)
@@ -120,6 +125,38 @@ def view(booking) -> dict | None:
     }
 
 
+def _add_tabs(rows, result, consumed) -> None:
+    """Additions du point de vente : déjà calculées, elles s'ajoutent telles quelles (10.4)."""
+    totals = {(tax["code"], Decimal(tax["rate"])): tax for tax in result["taxes"]}
+    for line in consumed:
+        rows.append(
+            {
+                "supplement": None,
+                "label": line["label"],
+                "on_date": None,
+                "per_person": False,
+                "sales_family": line["family"],
+                "unit_price": line["unit_price"],
+                "discount_percent": ZERO,
+                "planned": ZERO,
+                "planned_ht": ZERO,
+                "group": "consommation",
+                "cost": None,
+                "count": line["quantity"],
+                **{key: line[key] for key in ("total_ht", "total", "discount", "taxes")},
+            }
+        )
+        for tax in line["taxes"]:
+            key = (tax["code"], Decimal(tax["rate"]))
+            if key not in totals:
+                totals[key] = {**tax, "rate": key[1], "amount": ZERO}
+                result["taxes"].append(totals[key])
+            totals[key]["amount"] += tax["amount"]
+        result["total_ht"] += line["total_ht"]
+        result["total"] += line["total"]
+    result["total_tax"] = result["total"] - result["total_ht"]
+
+
 # Suppléments.
 
 
@@ -135,6 +172,7 @@ def add_supplement(booking_id, *, user_id=None, **values) -> Supplement:
             quantity=values["quantity"],
             unit_price=values["unit_price"],
             sales_family=offers.sales_family(values["sales_family"]),
+            cost=values.get("cost"),
             created_by_id=user_id,
         )
         audit.record("event.supplement_added", booking, after=_trace(row))
@@ -182,6 +220,8 @@ def invoice(booking_id, *, expected_version, expected_total) -> Booking:
     `expected_total` : le total que la personne a sous les yeux. Une taxe ou un supplément changé
     entre-temps se relit avant d'émettre une pièce qui ne se modifie plus.
     """
+    from . import review
+
     with transaction.atomic():
         booking = common.locked(Booking, booking_id, expected_version)
         if booking.status != Status.FINISHED:
@@ -193,6 +233,7 @@ def invoice(booking_id, *, expected_version, expected_total) -> Booking:
                 "Le matériel de l'événement n'est pas noté comme rendu : comptez-le d'abord.",
                 code="MATERIEL_NON_RENDU",
             )
+        tabs.refuse_open(booking)
         found = view(booking)
         if found["total"] != expected_total:
             raise Refused(
@@ -217,6 +258,9 @@ def invoice(booking_id, *, expected_version, expected_total) -> Booking:
             {"status": Status.CLOSED, "invoice_id": issued and issued.pk},
             action="event.close",
         )
+        # Arrêté ici, hors du journal : les coûts ne se lisent qu'avec leur droit.
+        booking.review = review.frozen(review.of(booking, found))
+        booking.save(update_fields=["review"])
         outcome.publish(
             "booking_closed",
             booking,
@@ -262,6 +306,7 @@ def reopen(booking) -> None:
             "La facture est émise : corrigez-la par un avoir avant de rouvrir le compte.",
             code="REPRISE_IMPOSSIBLE",
         )
+    booking.review = {}
     common.apply(
         booking, {"status": Status.FINISHED, "invoice_id": None}, action="event.account_reopened"
     )

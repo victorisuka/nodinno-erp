@@ -280,9 +280,8 @@ def _place(line):
     return station.warehouse_id if station else None
 
 
-def ingredients(line, portions) -> dict:
-    """{article de stock: (dépôt, quantité)} pour ces portions, options et retraits compris."""
-    items, _, units, _ = _stock()
+def _contents(line) -> list:
+    """Lignes de recette d'une portion, options et retraits compris."""
     options = list(line.options.all())
     rows = list(RecipeLine.objects.filter(item=line.item_id))
     extra = RecipeLine.objects.filter(option__in=[o.option_id for o in options])
@@ -290,7 +289,39 @@ def ingredients(line, portions) -> dict:
     without = {row.stock_item_id for row in extra if row.option_id in removed}
     # « Sans oignon » enlève l'oignon du plat, pas celui d'un supplément choisi exprès.
     rows = [row for row in rows if row.stock_item_id not in without]
-    rows += [row for row in extra if row.option_id not in removed and row.quantity]
+    return rows + [row for row in extra if row.option_id not in removed and row.quantity]
+
+
+def cost_of(line, quantity, currency) -> Decimal | None:
+    """Coût matière de ces portions au coût moyen du jour ; None s'il n'est pas connu en entier.
+    Une vente ne dépend jamais du stock : rien n'est refusé ici."""
+    place = line.order.establishment_id
+    if not readable(place):
+        return None
+    items, _, units, _ = _stock()
+    rows = _contents(line)
+    ids = {row.stock_item_id for row in rows}
+    stock = {row.pk: row for row in items.rows(place).filter(pk__in=ids)}
+    if not rows or any(
+        row.stock_item_id not in stock
+        or row.unit not in units.compatible(stock[row.stock_item_id].unit)
+        for row in rows
+    ):
+        return None
+    cost, complete = _cost(rows, stock)
+    if not complete:
+        return None
+    main = Establishment.objects.get(pk=place).main_currency
+    try:
+        return money.convert(cost * Decimal(quantity), main, currency)["amount"]
+    except Refused:
+        return None  # Aucun taux saisi.
+
+
+def ingredients(line, portions) -> dict:
+    """{article de stock: (dépôt, quantité)} pour ces portions."""
+    items, _, units, _ = _stock()
+    rows = _contents(line)
     stock = {
         row.pk: row
         for row in items.rows(line.order.establishment_id).filter(

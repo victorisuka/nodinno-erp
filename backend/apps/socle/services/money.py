@@ -107,6 +107,32 @@ def convert(amount, source: str, target: str, at=None) -> dict:
     }
 
 
+LINE_STEP = Decimal("0.0001")
+
+
+def convert_line(line, source: str, target: str) -> dict:
+    """Ligne déjà calculée (total, taxes, prix unitaire), au taux du jour : le hors taxe reste
+    exactement le total moins les taxes. `discount_ht` et `cost` suivent s'ils y sont."""
+    if source == target:
+        return line
+
+    def into(value):
+        return convert(value, source, target)["amount"] if Decimal(value) else Decimal(0)
+
+    total = into(line["total"])
+    rows = [{**tax, "amount": into(tax["amount"])} for tax in line["taxes"]]
+    total_ht = total - sum((tax["amount"] for tax in rows), Decimal(0))
+    more = {key: into(line[key]) for key in ("discount_ht", "cost") if line.get(key) is not None}
+    return {
+        **line,
+        **more,
+        "total": total,
+        "total_ht": total_ht,
+        "unit_ht": ((total_ht + more.get("discount_ht", 0)) / line["quantity"]).quantize(LINE_STEP),
+        "taxes": rows,
+    }
+
+
 def add_currency(
     *, code, name, symbol="", decimals=2, rounding=Currency.Rounding.HALF_UP, cash_increment=None
 ) -> Currency:

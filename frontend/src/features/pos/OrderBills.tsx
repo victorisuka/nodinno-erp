@@ -16,7 +16,7 @@ const useSplit = (order: Order, onDone?: (order: Order) => void) =>
   useOrderAction<Split>((body) => ({ path: `pos/orders/${order.id}/bills`, body: { version: order.version, ...body } }), onDone)
 
 /** Addition demandée, ses parts et leur règlement (6.1 à 6.4). */
-export function Bills({ order, busy, onPay, onRoom }: { order: Order; busy: boolean; onPay: (part: Part) => void; onRoom: (part: Part) => void }) {
+export function Bills({ order, busy, onPay, onRoom, onEvent }: { order: Order; busy: boolean; onPay: (part: Part) => void; onRoom: (part: Part) => void; onEvent: (part: Part) => void }) {
   const { t } = useTranslation()
   const allowed = useAllowed()
   const print = usePrint()
@@ -32,21 +32,26 @@ export function Bills({ order, busy, onPay, onRoom }: { order: Order; busy: bool
     const part = now.bills.find((b) => b.status === 'ouverte')
     if (part) onRoom(part)
   })
+  const toEvent = useSplit(order, (now) => {
+    const part = now.bills.find((b) => b.status === 'ouverte')
+    if (part) onEvent(part)
+  })
   const finish = useOrderAction<void>(() => ({ path: `pos/orders/${order.id}/finish`, body: { version: order.version } }))
   const open = order.status === 'ouverte'
   const waiting = order.lines.some((l) => l.status === 'saisie') && !order.pay_first
   const rows = unpaid(order)
   const left = rows.length > 0
   const rooms = !!order.hotel_name && allowed('bill.charge_to_room')
+  const event = !!order.event_id && allowed('bill.charge_to_event')
   // Tout est compris dans un séjour, ou offert : rien à encaisser, la commande se termine d'un geste.
   const allIncluded = open && !left && !waiting && order.bills.every((b) => b.status !== 'ouverte') && order.lines.some((l) => l.inclusions.length > 0 || l.discount?.kind === 'offert')
   const asked = order.bills.some((b) => b.status === 'ouverte')
   if (!left && !order.bills.length && !allIncluded) return null
   const settles = allowed('bill.settle')
-  const pending = busy || ask.isPending || collect.isPending || toRoom.isPending || finish.isPending
+  const pending = busy || ask.isPending || collect.isPending || toRoom.isPending || toEvent.isPending || finish.isPending
   return (
     <section aria-label={t('pos.bills.title')} className="space-y-3 border-t border-neutral-200 pt-3">
-      <ErrorMessage error={ask.error ?? collect.error ?? toRoom.error ?? finish.error ?? print.error} />
+      <ErrorMessage error={ask.error ?? collect.error ?? toRoom.error ?? toEvent.error ?? finish.error ?? print.error} />
       {order.bills.length > 0 && (
         <ul className="space-y-2">
           {order.bills.map((bill) => (
@@ -55,7 +60,7 @@ export function Bills({ order, busy, onPay, onRoom }: { order: Order; busy: bool
                 {t(bill.guest ? 'pos.bills.partGuest' : order.bills.length > 1 ? 'pos.bills.part' : 'pos.bills.title', { rank: bill.rank, guest: bill.guest })}{' '}
                 <strong className="tabular-nums">{amount(bill.total, bill.currency)}</strong>{' '}
                 <Badge tone={bill.status === 'ouverte' ? 'info' : bill.left_due ? 'warning' : 'good'}>
-                  {bill.room ? t('pos.room.room', { number: bill.room }) : t(bill.status === 'ouverte' ? 'pos.bills.toPay' : bill.left_due ? 'pos.bills.due' : 'pos.bills.settled')}
+                  {bill.room ? t('pos.room.room', { number: bill.room }) : bill.event_number ? t('pos.event.on', { number: bill.event_number }) : t(bill.status === 'ouverte' ? 'pos.bills.toPay' : bill.left_due ? 'pos.bills.due' : 'pos.bills.settled')}
                 </Badge>
                 {Number(bill.discount) > 0 && <span className="block text-sm text-emerald-900">{t('pos.discount.done', { value: amount(bill.discount, bill.currency), reason: bill.discount_reason })}</span>}
               </span>
@@ -65,8 +70,9 @@ export function Bills({ order, busy, onPay, onRoom }: { order: Order; busy: bool
                 )}
                 {bill.status === 'ouverte'
                   ? <Button className="min-h-11" disabled={print.isPending} aria-label={t('pos.bills.notePart', { rank: bill.rank })} onClick={() => print.mutate({ id: bill.id, document: 'note' })}>{t('pos.bills.note')}</Button>
-                  : (bill.invoice_number || bill.room) && <Button className="min-h-11" disabled={print.isPending} onClick={() => print.mutate({ id: bill.id, document: 'ticket' })}>{t(bill.room ? 'pos.room.slip' : 'pos.bills.ticket')}</Button>}
+                  : (bill.invoice_number || bill.room || bill.event_number) && <Button className="min-h-11" disabled={print.isPending} onClick={() => print.mutate({ id: bill.id, document: 'ticket' })}>{t(bill.room || bill.event_number ? 'pos.room.slip' : 'pos.bills.ticket')}</Button>}
                 {bill.status === 'ouverte' && rooms && Number(bill.total) > 0 && <Button className="min-h-11" disabled={busy} aria-label={t('pos.room.part', { rank: bill.rank })} onClick={() => onRoom(bill)}>{t('pos.room.button')}</Button>}
+                {bill.status === 'ouverte' && event && Number(bill.total) > 0 && <Button className="min-h-11" disabled={busy} aria-label={t('pos.event.part', { rank: bill.rank })} onClick={() => onEvent(bill)}>{t('pos.event.button')}</Button>}
                 {bill.status === 'ouverte' && settles && (
                   <Button variant="primary" className="min-h-11" disabled={busy} aria-label={t('pos.bills.collectPart', { rank: bill.rank })} onClick={() => onPay(bill)}>{t('pos.bills.payTitle')}</Button>
                 )}
@@ -80,6 +86,7 @@ export function Bills({ order, busy, onPay, onRoom }: { order: Order; busy: bool
           {!asked && settles && <Button variant="primary" className="min-h-12 grow" disabled={pending} onClick={() => collect.mutate({ mode: 'complete' })}>{t('pos.bills.payTitle')}</Button>}
           {!asked && <Button className="min-h-12 grow" disabled={pending} onClick={() => ask.mutate({ mode: 'complete' })}>{t('pos.bills.ask')}</Button>}
           {!asked && rooms && <Button className="min-h-12 grow" disabled={pending} onClick={() => toRoom.mutate({ mode: 'complete' })}>{t('pos.room.button')}</Button>}
+          {!asked && event && <Button className="min-h-12 grow" disabled={pending} onClick={() => toEvent.mutate({ mode: 'complete' })}>{t('pos.event.button')}</Button>}
           <Button className="min-h-12" disabled={pending} onClick={() => setSplitting(true)}>{t('pos.bills.split')}</Button>
         </div>
       ))}

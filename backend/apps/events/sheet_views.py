@@ -13,7 +13,7 @@ from rest_framework.response import Response
 from .account_views import BILL, EventPresentInput, end_of
 from .models import Booking, Layout, Sheet, SheetItem, Space, Team
 from .quote_views import quantity_field
-from .services import account, common, quotes, running, sheet_documents, sheets
+from .services import account, common, quotes, running, sheet_documents, sheets, tabs
 from .views import (
     EventPersonSerializer,
     EventsView,
@@ -292,6 +292,15 @@ class TodayExtraSerializer(serializers.Serializer):
         return f"{row.quantity.normalize():f}"
 
 
+class TodayTabSerializer(serializers.Serializer):
+    """Compte au point de vente, sans montant."""
+
+    level = serializers.ChoiceField(
+        choices=tabs.LEVELS, allow_null=True, help_text="Vide : aucun compte"
+    )
+    open_orders = serializers.IntegerField()
+
+
 class TodayEventSerializer(serializers.Serializer):
     id = serializers.UUIDField(source="booking.pk")
     version = serializers.IntegerField(source="booking.version")
@@ -305,6 +314,7 @@ class TodayEventSerializer(serializers.Serializer):
     guaranteed = serializers.IntegerField(source="booking.guaranteed")
     present = serializers.IntegerField(source="booking.present", allow_null=True)
     needs_return = serializers.BooleanField(help_text="Matériel sorti, pas encore noté rendu")
+    tab = TodayTabSerializer()
     returned = serializers.SerializerMethodField()
     return_note = serializers.CharField(source="booking.return_note", allow_blank=True)
     slots = TodaySlotSerializer(many=True)

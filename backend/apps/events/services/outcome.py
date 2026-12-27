@@ -229,7 +229,7 @@ def settle(booking, invoice) -> None:
 
 def cancel(booking_id, *, expected_version, reason, waive=False, may_override=False) -> Booking:
     """Le client renonce à un contrat signé : l'espace se libère, la pénalité se facture."""
-    from . import sheets
+    from . import sheets, tabs
 
     with transaction.atomic():
         booking = common.locked(Booking, booking_id, expected_version)
@@ -239,6 +239,7 @@ def cancel(booking_id, *, expected_version, reason, waive=False, may_override=Fa
                 "Seul un dossier dont le contrat est signé s'annule.", code="ANNULATION_IMPOSSIBLE"
             )
         reason = common.needed(reason, "Dites pourquoi l'événement s'annule.", "MOTIF_OBLIGATOIRE")
+        tabs.refuse_used(booking)
         today = quotes.today(booking.establishment_id)
         found = penalty(booking, quote, today)
         amount = found["amount"]

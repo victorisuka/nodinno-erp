@@ -222,6 +222,8 @@ class Booking(TenantModel):
     invoice = models.ForeignKey(
         Invoice, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
+    # Prévu, réel et coûts arrêtés avec la facture finale (10.6) ; montants en texte.
+    review = models.JSONField(default=dict, blank=True)
     created_by = person(null=True, blank=True)
     version = models.PositiveIntegerField(default=1)
 
@@ -671,13 +673,17 @@ class Supplement(TenantModel):
     quantity = models.DecimalField(max_digits=12, decimal_places=3)
     unit_price = money_field()
     sales_family = models.CharField(max_length=40)
+    # Coût unitaire de la prestation du catalogue ; vide : inconnu.
+    cost = money_field(null=True, blank=True)
     created_by = person(null=True, blank=True)
 
     class Meta:
         constraints = [
             org_id("supplement"),
             models.CheckConstraint(
-                condition=models.Q(quantity__gt=0) & models.Q(unit_price__gte=0),
+                condition=models.Q(quantity__gt=0)
+                & models.Q(unit_price__gte=0)
+                & (models.Q(cost__isnull=True) | models.Q(cost__gte=0)),
                 name="events_supplement_amounts",
             ),
         ]
@@ -900,3 +906,92 @@ class LodgingLine(TenantModel):
 
     def __str__(self):
         return f"{self.rooms} {self.room_type_name}"
+
+
+# Consommations au point de vente (10.4).
+
+
+class TabPlan(TenantModel):
+    """Ce que le point de vente peut servir pour l'événement : à son compte, dans une limite, ou
+    compris dans le forfait."""
+
+    booking = models.OneToOneField(Booking, on_delete=models.CASCADE, related_name="tab")
+    # Vide : rien ne va au compte de l'organisateur. Dans la devise du contrat, taxes comprises.
+    limit = money_field(null=True, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("tabplan"),
+            models.CheckConstraint(
+                condition=models.Q(limit__isnull=True) | models.Q(limit__gt=0),
+                name="events_tabplan_limit",
+            ),
+        ]
+
+
+class TabItem(TenantModel):
+    """Article de la carte compris dans le forfait, et ce qui en est déjà servi."""
+
+    plan = models.ForeignKey(TabPlan, on_delete=models.CASCADE, related_name="items")
+    position = models.PositiveSmallIntegerField()
+    # Article du point de vente, cité sans clé étrangère, avec le nom qu'il avait.
+    item_ref = models.UUIDField()
+    item_name = models.CharField(max_length=200)
+    quantity = models.PositiveIntegerField()
+    per_person = models.BooleanField(default=False)
+    used = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            org_id("tabitem"),
+            models.UniqueConstraint(
+                fields=["organisation", "plan", "item_ref"], name="events_tabitem_unique"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0), name="events_tabitem_quantity"
+            ),
+        ]
+
+
+class TabCharge(TenantModel):
+    """Addition portée au compte de l'événement, dans la devise du contrat. Figée ; elle s'annule
+    avant la facture finale (RG-EXE-02)."""
+
+    booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name="tab_charges")
+    bill_ref = models.UUIDField()
+    order_number = models.PositiveIntegerField()
+    outlet = models.CharField(max_length=100)
+    on_date = models.DateField()
+    currency = models.CharField(max_length=3)
+    total_ht = money_field()
+    total = money_field()
+    # [{label, family, quantity, unit_ht, total_ht, total, discount_ht, taxes, cost}].
+    lines = models.JSONField(default=list)
+    # Part au-delà de la limite, et qui l'a acceptée : un responsable ou l'organisateur.
+    over = money_field(default=0)
+    approved_by = person(null=True, blank=True)
+    agreed_name = models.CharField(max_length=150, blank=True)
+    created_by = person(null=True, blank=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancelled_by = person(null=True, blank=True)
+    cancel_reason = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("tabcharge"),
+            models.UniqueConstraint(
+                fields=["organisation", "bill_ref"], name="events_tabcharge_once"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(over=0)
+                | models.Q(over__gt=0, approved_by__isnull=False)
+                | models.Q(over__gt=0) & ~models.Q(agreed_name=""),
+                name="events_tabcharge_over",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(cancelled_at__isnull=True)
+                | models.Q(cancelled_by__isnull=False) & ~models.Q(cancel_reason=""),
+                name="events_tabcharge_cancelled",
+            ),
+        ]

@@ -39,6 +39,7 @@ ALLOWED = {
     "bill.settle",
     "bill.refund",
     "bill.charge_to_room",
+    "bill.charge_to_event",
     "bill.discount",
     "bill.offer",
     "table_reservation.manage",

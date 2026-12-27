@@ -1396,7 +1396,7 @@ const salesReport = {
   payments: [{ method: 'Espèces', currency: 'USD', count: 3, amount: '34.00', tips: '1.00' }], tips: [{ server: 'Léa Kanza', currency: 'USD', amount: '1.00' }],
   discounts: [{ at: '2026-12-23T13:05', order: 4, outlet: 'Restaurant', kind: 'offert', item: 'Primus', quantity: 1, percent: null, currency: 'USD', amount: '3.00', reason: 'Client fidèle', by: 'Léa', approved_by: 'Max' }],
   unpaid: [], cash: [], refunds: [], included: [{ meal: 'Petit-déjeuner', item: 'Buffet', quantity: 2, currency: 'USD', value: '20.00' }],
-  rooms: [{ at: '2026-12-23T13:00:00+01:00', order: 4, outlet: 'Restaurant', room: '101', guest: 'Paul Ilunga', currency: 'USD', amount: '-12.50', reversed: true, reason: 'Mauvaise chambre', by: 'Max' }],
+  events: [], rooms: [{ at: '2026-12-23T13:00:00+01:00', order: 4, outlet: 'Restaurant', room: '101', guest: 'Paul Ilunga', currency: 'USD', amount: '-12.50', reversed: true, reason: 'Mauvaise chambre', by: 'Max' }],
   cancellations: [{ at: '2026-12-23T13:05+01:00', order: 1, outlet: 'Restaurant', item: 'Poulet', quantity: 1, currency: 'USD', amount: '12.50', prepared: true, reason: 'Erreur', by: 'Léa Kanza', approved_by: 'Max Ilunga' }],
 }
 
@@ -4211,7 +4211,7 @@ test('les fiches disent ce qui reste à lire et qui n’a pas confirmé', async 
 test('le jour J se conduit sans voir un prix', async () => {
   const event = {
     id: 'b1', version: 4, number: 'EV-1', title: 'Mariage Kabeya', customer: 'Aline Kabeya', contact_name: '', contact_phone: '', status: 'confirme', starts_on: '2027-03-10', guaranteed: 86, present: null,
-    needs_return: true, returned: false, return_note: '', sheet_number: 2, stale: false, waiting: ['technique'], extras: [],
+    needs_return: true, tab: { level: 'proche', open_orders: 0 }, returned: false, return_note: '', sheet_number: 2, stale: false, waiting: ['technique'], extras: [],
     slots: [{ id: 's1', space: 'Salle Congo', starts_at: '2027-03-10T18:00', ends_at: '2027-03-10T23:00', version: 7, over: false, next_at: null, threatened: false }],
     steps: [{ key: 'k1', team: 'salle', starts_at: '2027-03-10T17:00', label: 'Montage', late: true, done: null }],
   }
@@ -4319,4 +4319,108 @@ test("sans l'hébergement, les chambres restent sur le devis", async () => {
   })
   expect(await screen.findByText(/les chambres restent sur le devis seulement/)).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Enregistrer' })).toBeNull()
+})
+
+const partyTab = {
+  active: true, editable: true, version: null, currency: 'USD', people: 80, limit: null, used: '0.00', left: null, level: 'libre', items: [], charges: [], open_orders: [],
+}
+
+test('la limite et le forfait de l’événement se règlent au dossier', async () => {
+  const live = pointOfSale('/banquets/dossiers/b1/consommations', ['event.view', 'event.edit'], {
+    'GET /api/v1/events/bookings/b1 @e1': [200, { ...feast, status: 'confirme' }],
+    'GET /api/v1/events/bookings/b1/tab @e1': [200, partyTab],
+    'GET /api/v1/events/tab-menu @e1': [200, [{ id: 'i1', name: 'Primus', category: 'Boissons', place: 'Bar' }]],
+  })
+  await screen.findByRole('option', { name: 'Primus · Boissons' })
+  const saved = {
+    ...partyTab, version: 1, limit: '300.00', used: '250.00', left: '50.00', level: 'proche',
+    items: [{ item_id: 'i1', name: 'Primus', quantity: 2, per_person: true, planned: 160, used: 30, left: 130 }],
+    charges: [{ id: 'c1', order_number: 7, outlet: 'Bar', on_date: '2027-03-10', total: '250.00', over: '0.00', agreed_name: '', cancelled: false, cancel_reason: '' }],
+  }
+  live['PUT /api/v1/events/bookings/b1/tab @e1'] = [200, saved]
+  fill('Limite, taxes comprises (USD)', '300,00')
+  fill('Ajouter un article de la carte', 'i1')
+  fill('Quantité : Primus', '2')
+  fireEvent.click(screen.getByLabelText('Par personne'))
+  live['GET /api/v1/events/bookings/b1/tab @e1'] = [200, saved]
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  expect(await screen.findByText('Proche de la limite')).toBeTruthy()
+  expect(screen.getByText(/30 servis sur 160/)).toBeTruthy()
+  expect(screen.getByText(/Bar, commande n° 7/)).toBeTruthy()
+  const put = vi.mocked(fetch).mock.calls.find(([, init]) => init?.method === 'PUT')
+  expect(JSON.parse(String(put?.[1]?.body))).toEqual({ version: null, limit: '300.00', items: [{ item_id: 'i1', quantity: 2, per_person: true }] })
+})
+
+const servedEvent = { booking_id: 'b1', number: 'EV-1', title: 'Mariage Kabeya' }
+const eventState = { ...servedEvent, open: true, currency: 'USD', limit: '30.00', used: '10.00', waiting: '25.00', left: '0.00', level: 'atteinte', items: [] }
+
+test('une addition va au compte de l’événement, et la limite demande un accord', async () => {
+  const plain = { ...fed, serves_events: true, event_id: null, event_number: '', event_title: '' }
+  const linked = { ...plain, event_id: 'b1', event_number: 'EV-1', event_title: 'Mariage Kabeya' }
+  const charged = { ...settledBill, invoice_number: null, payments: [], room_charge: null, event_charge: { event_number: 'EV-1', event_title: 'Mariage Kabeya', reversed_at: null, reversal_reason: '' } }
+  const live = pointOfSale('/salle/c1', [...cashier, 'bill.charge_to_event'], {
+    ...taking, 'GET /api/v1/pos/orders/c1 @e1': [200, plain],
+    'GET /api/v1/pos/events @e1': [200, [servedEvent]],
+    'GET /api/v1/pos/orders/c1/event @e1': [200, eventState],
+    'PUT /api/v1/pos/orders/c1/event @e1': [200, linked],
+    'POST /api/v1/pos/orders/c1/bills @e1': [200, { ...linked, bills: [openPart], version: 4 }],
+    'POST /api/v1/pos/bills/b1/charge-to-event @e1': [409, { code: 'LIMITE_ATTEINTE', message: 'La limite serait dépassée de 5.00 USD.', fields: {} }],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Servir un événement' }))
+  live['GET /api/v1/pos/orders/c1 @e1'] = [200, linked]
+  fireEvent.click(await screen.findByRole('button', { name: /Mariage Kabeya/ }))
+  expect(await screen.findByText(/Limite de .* atteinte/)).toBeTruthy()
+  fireEvent.click(await screen.findByRole('button', { name: 'Au compte de l’événement' }))
+  fireEvent.click(await screen.findByRole('button', { name: /^Mettre .* au compte$/ }))
+  expect((await screen.findByRole('alert')).textContent).toContain('dépassée de 5.00 USD')
+  live['POST /api/v1/pos/bills/b1/charge-to-event @e1'] = [200, charged]
+  fireEvent.change(screen.getByLabelText('Nom de l’organisateur qui accepte'), { target: { value: 'Aline' } })
+  fireEvent.click(screen.getByRole('button', { name: 'L’organisateur accepte' }))
+  expect(await screen.findByRole('button', { name: 'Imprimer le bon' })).toBeTruthy()
+  expect(JSON.parse(String(sentTo('/charge-to-event')[1][1]?.body))).toEqual({ agreed_name: 'Aline' })
+})
+
+test('sans événement à servir, rien ne s’ajoute à la commande', async () => {
+  pointOfSale('/salle/c1', [...cashier, 'bill.charge_to_event'], {
+    ...taking, 'GET /api/v1/pos/orders/c1 @e1': [200, { ...fed, serves_events: true, event_id: null }], 'GET /api/v1/pos/events @e1': [200, []],
+  })
+  await screen.findByRole('button', { name: 'Partager' })
+  expect(screen.queryByRole('button', { name: 'Servir un événement' })).toBeNull()
+})
+
+const margin = { cost: '400.00', margin: '600.00', percent: '60.0', unknown: 2 }
+const partyReview = {
+  number: 'EV-1', title: 'Mariage', status: 'clos', currency: 'USD', guests_planned: 80, guaranteed: 85, present: 90, planned: '2700.00', real: '2950.00', planned_margin: margin, real_margin: margin,
+  groups: [{ group: 'restauration', planned: '2000.00', real: '2250.00' }, { group: 'consommation', planned: '0.00', real: '21.55' }], included: [{ name: 'Primus', planned: 160, used: 120 }],
+}
+
+test('le bilan compare le devis au réel, la marge seulement avec son droit', async () => {
+  const live = pointOfSale('/banquets/dossiers/b1/bilan', ['event.view', 'event.bill'], { 'GET /api/v1/events/bookings/b1/review @e1': [200, partyReview] })
+  expect(await screen.findByText('Bar et restaurant')).toBeTruthy()
+  expect(screen.getByText('60,0 %', { selector: 'td:last-child' })).toBeTruthy()
+  expect(screen.getByText(/2 lignes n’ont pas de coût connu/)).toBeTruthy()
+  cleanup()
+  live['GET /api/v1/events/bookings/b1/review @e1'] = [200, { ...partyReview, planned_margin: null, real_margin: null }]
+  pointOfSale('/banquets/dossiers/b1/bilan', ['event.view', 'event.bill'], live)
+  expect(await screen.findByText('Bar et restaurant')).toBeTruthy()
+  expect(screen.queryByText('Marge')).toBeNull()
+})
+
+test('les rapports des événements montrent occupation, conversion et chiffre', async () => {
+  const counts = { asked: 4, sold: 1, lost: 1, cancelled: 0, open: 2, percent: 50 }
+  const total = { events: 1, billed: 1, planned: '2700.00', invoiced: '2950.00', coming: '0.00', margin: null, unknown: 0 }
+  pointOfSale('/banquets/rapports?start=2027-03-01&end=2027-03-31', ['event_report.view'], {
+    'GET /api/v1/events/reports?start=2027-03-01&end=2027-03-31 @e1': [200, {
+      start: '2027-03-01', end: '2027-03-31', days: 31, margins: false, spaces: [{ name: 'Salle A', events: 1, days: 3, hours: 15, percent: 10 }],
+      conversion: { total: counts, types: [{ type: 'mariage', ...counts }], sources: [{ source: '', ...counts }], reasons: [{ reason: 'Trop cher', count: 1 }] },
+      revenue: [{ currency: 'USD', penalties: '50.00', ...total, types: [{ type: 'mariage', ...total }] }],
+      events: [{ id: 'b1', number: 'EV-1', title: 'Mariage Kabeya', type: 'mariage', status: 'clos', starts_on: '2027-03-10', guests: 90, currency: 'USD', planned: '2700.00', real: '2950.00', margin: null, percent: null, unknown: 0 }],
+    }],
+  })
+  expect(await screen.findByText('Salle A')).toBeTruthy()
+  expect(screen.getByText('Trop cher')).toBeTruthy()
+  expect(screen.getByText('Mariage Kabeya')).toBeTruthy()
+  expect(screen.getAllByText('50 %').length).toBeGreaterThan(1)
+  expect(screen.getByText(/Pénalités d’annulation en plus/)).toBeTruthy()
+  expect(screen.queryByText('Marge')).toBeNull()
 })

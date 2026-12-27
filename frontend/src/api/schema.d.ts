@@ -4955,6 +4955,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/bookings/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Bilan ; vide tant qu'aucun devis n'est accepté. */
+        get: operations["events_bookings_review_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/bookings/{id}/room-prices": {
         parameters: {
             query?: never;
@@ -5179,6 +5196,24 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["events_bookings_start_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bookings/{id}/tab": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Ce que le point de vente peut servir pour l'événement, et ce qui l'est déjà. */
+        get: operations["events_bookings_tab_retrieve"];
+        /** @description Ce que le point de vente peut servir pour l'événement, et ce qui l'est déjà. */
+        put: operations["events_bookings_tab_update"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5623,6 +5658,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Occupation, conversion, chiffre d'affaires et marge d'une période. */
+        get: operations["events_reports_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/reports/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Occupation, conversion, chiffre d'affaires et marge d'une période. */
+        get: operations["events_reports_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/resources": {
         parameters: {
             query?: never;
@@ -5928,6 +5997,23 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["events_spaces_status_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/tab-menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Articles de la carte à mettre dans un forfait. */
+        get: operations["events_tab_menu_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11589,6 +11675,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pos/bills/{id}/charge-to-event": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_bills_charge_to_event_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/bills/{id}/charge-to-room": {
         parameters: {
             query?: never;
@@ -11685,6 +11788,23 @@ export interface paths {
         put?: never;
         /** @description Facture au nom du client demandée après le paiement (6.5). */
         post: operations["pos_bills_reissue_invoice_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/bills/{id}/reverse-event-charge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description La part redevient à payer, tant que l'événement n'est pas facturé. */
+        post: operations["pos_bills_reverse_event_charge_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11899,6 +12019,40 @@ export interface paths {
         put?: never;
         /** @description Remise ou offert mis par erreur : la ligne reprend son prix. */
         post: operations["pos_discounts_withdraw_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/event-inclusions/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
+        post: operations["pos_event_inclusions_withdraw_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Événements à servir maintenant. */
+        get: operations["pos_events_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -12355,6 +12509,41 @@ export interface paths {
         put?: never;
         /** @description Un serveur voit ses commandes ; les autres demandent `order.view_all` (RG-CMD-07). */
         post: operations["pos_orders_change_table_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/orders/{id}/event": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Événement de la commande : sa limite, ce qui en reste, son forfait. */
+        get: operations["pos_orders_event_retrieve"];
+        /** @description Événement de la commande : sa limite, ce qui en reste, son forfait. */
+        put: operations["pos_orders_event_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pos/orders/{id}/event-inclusions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Articles compris dans le forfait de l'événement : ils sortent à prix nul. */
+        post: operations["pos_orders_event_inclusions_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -18500,6 +18689,8 @@ export interface components {
         AccountLine: {
             /** Format: uuid */
             supplement_id?: string | null;
+            /** @description Venue d'une addition du restaurant */
+            readonly consumed: boolean;
             label: string;
             /** Format: date */
             on_date: string | null;
@@ -19456,6 +19647,11 @@ export interface components {
          * @enum {string}
          */
         AssignmentInputScopeEnum: "organisation" | "etablissements";
+        AttachEventInput: {
+            version: number;
+            /** Format: uuid */
+            booking_id: string | null;
+        };
         AttachInput: {
             override_reason?: string;
             /** @default false */
@@ -19715,6 +19911,14 @@ export interface components {
             readonly payments: components["schemas"]["BillPayment"][];
             refunds: components["schemas"]["BillRefund"][];
             readonly room_charge: components["schemas"]["BillRoom"] | null;
+            readonly event_charge: components["schemas"]["BillEvent"] | null;
+        };
+        BillEvent: {
+            event_number: string;
+            event_title: string;
+            /** Format: date-time */
+            reversed_at?: string | null;
+            reversal_reason?: string;
         };
         BillLine: {
             /** Format: uuid */
@@ -19820,6 +20024,7 @@ export interface components {
             left_due?: boolean;
             readonly refunded: boolean;
             readonly room: string | null;
+            readonly event_number: string | null;
             status?: components["schemas"]["BillStatusEnum"];
         };
         BillSendInput: {
@@ -20701,6 +20906,19 @@ export interface components {
          * @enum {string}
          */
         ChargeOriginEnum: "nuit" | "saisie" | "transfert" | "correction" | "pos";
+        ChargeToEventInput: {
+            /**
+             * @description Un responsable accepte de dépasser la limite
+             * @default false
+             */
+            accept: boolean;
+            /**
+             * @description Organisateur qui accepte de dépasser la limite
+             * @default
+             */
+            agreed_name: string;
+            approval?: components["schemas"]["PinApprovalInput"] | null;
+        };
         ChargeToRoomInput: {
             /** Format: uuid */
             stay_id: string;
@@ -21484,6 +21702,24 @@ export interface components {
             rounding?: components["schemas"]["RoundingEnum"];
             /** Format: decimal */
             cash_increment?: string | null;
+        };
+        CurrencyRevenue: {
+            events: number;
+            billed: number;
+            /** @description Contrats, hors taxe */
+            planned: string;
+            /** @description Factures finales, hors taxe */
+            invoiced: string;
+            /** @description Vendu, pas encore facturé, hors taxe */
+            coming: string;
+            /** @description Vide : aucun coût connu, ou pas le droit de la voir */
+            margin: string | null;
+            /** @description Lignes sans coût connu, hors marge */
+            unknown: number;
+            currency: string;
+            /** @description Pénalités d'annulation, taxes comprises */
+            penalties: string;
+            types: components["schemas"]["TypeRevenue"][];
         };
         Customer: {
             /** Format: uuid */
@@ -22709,6 +22945,8 @@ export interface components {
             readonly paid: string;
             /** @description Négatif : à rendre au client */
             readonly left: string;
+            /** @description Additions encore ouvertes au point de vente : elles retiennent la facture */
+            open_orders: number;
         };
         /**
          * @description * `signature` - Signature
@@ -22905,6 +23143,12 @@ export interface components {
             deposits: components["schemas"]["EventDeposit"][];
             reminders: components["schemas"]["EventReminder"][];
             penalty: components["schemas"]["EventPenalty"] | null;
+        };
+        EventConversion: {
+            total: components["schemas"]["RequestConversion"];
+            types: components["schemas"]["TypeConversion"][];
+            sources: components["schemas"]["SourceConversion"][];
+            reasons: components["schemas"]["LostReason"][];
         };
         /** @description Encaissement du Socle rattaché au dossier. */
         EventDeposit: {
@@ -23178,6 +23422,19 @@ export interface components {
             /** @example 2027-03-10T18:00 */
             created_at: string;
         };
+        EventReport: {
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            days: number;
+            /** @description La marge est montrée */
+            margins: boolean;
+            spaces: components["schemas"]["SpaceUse"][];
+            conversion: components["schemas"]["EventConversion"];
+            revenue: components["schemas"]["CurrencyRevenue"][];
+            events: components["schemas"]["ReportEvent"][];
+        };
         EventResource: {
             /** Format: uuid */
             id: string;
@@ -23196,6 +23453,23 @@ export interface components {
         EventResourceInput: {
             name: string;
             quantity: number;
+        };
+        /** @description Prévu, réel et marge, hors taxe (10.6). */
+        EventReview: {
+            number: string;
+            title: string;
+            status: components["schemas"]["EventBookingStatusEnum"];
+            currency: string;
+            /** @description Personnes du devis */
+            guests_planned: number;
+            guaranteed: number | null;
+            present: number | null;
+            groups: components["schemas"]["ReviewGroup"][];
+            planned: string;
+            real: string;
+            readonly planned_margin: components["schemas"]["QuoteMargin"] | null;
+            readonly real_margin: components["schemas"]["QuoteMargin"] | null;
+            included: components["schemas"]["ReviewIncluded"][];
         };
         /**
          * @description * `email` - Email
@@ -23444,6 +23718,46 @@ export interface components {
             version: number;
             status: components["schemas"]["EventSpaceStatusEnum"];
         };
+        /** @description Montants à la précision de la devise du contexte ; `context["costs"]` ouvre la marge. */
+        EventTab: {
+            /** @description Un point de vente sert cet établissement */
+            active: boolean;
+            editable: boolean;
+            /** @description Vide : rien n'est réglé */
+            version?: number | null;
+            currency: string;
+            /** @description Personnes des articles « par personne » */
+            people: number;
+            /** @description Taxes comprises ; vide : pas de compte */
+            readonly limit: string | null;
+            readonly used: string;
+            readonly left: string | null;
+            level: components["schemas"]["EventTabLevelEnum"];
+            items: components["schemas"]["TabItem"][];
+            charges: components["schemas"]["TabCharge"][];
+            open_orders: components["schemas"]["TabOpenOrder"][];
+        };
+        EventTabInput: {
+            /** @description Vide : premier réglage */
+            version: number | null;
+            /** Format: decimal */
+            limit: string | null;
+            items: components["schemas"]["TabItemInput"][];
+        };
+        EventTabItem: {
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            planned: number;
+            left: number;
+        };
+        /**
+         * @description * `libre` - libre
+         *     * `proche` - proche
+         *     * `atteinte` - atteinte
+         * @enum {string}
+         */
+        EventTabLevelEnum: "libre" | "proche" | "atteinte";
         EventTeam: {
             team: components["schemas"]["EventTeamEnum"];
             members: components["schemas"]["PersonName"][];
@@ -24240,6 +24554,16 @@ export interface components {
             module: string;
             permissions: string[];
         };
+        /**
+         * @description * `salle` - salle
+         *     * `restauration` - restauration
+         *     * `materiel` - materiel
+         *     * `prestataire` - prestataire
+         *     * `supplement` - supplement
+         *     * `consommation` - consommation
+         * @enum {string}
+         */
+        GroupEnum: "salle" | "restauration" | "materiel" | "prestataire" | "supplement" | "consommation";
         GroupInput: {
             name: string;
             /** Format: uuid */
@@ -24373,6 +24697,10 @@ export interface components {
             people: number;
             gained: string[];
             lost: string[];
+        };
+        IncludeForEventInput: {
+            version: number;
+            items: components["schemas"]["IncludedItemInput"][];
         };
         IncludeInput: {
             version: number;
@@ -25049,8 +25377,9 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             quantity: number;
-            meal: components["schemas"]["MealEnum"];
-            room: string;
+            meal?: components["schemas"]["MealEnum"] | components["schemas"]["BlankEnum"];
+            room?: string;
+            event_number?: string;
             guest: string;
         };
         LineInput: {
@@ -25333,6 +25662,10 @@ export interface components {
         LostNights: {
             name: string;
             nights: number;
+        };
+        LostReason: {
+            reason: string;
+            count: number;
         };
         MadeOrder: {
             /** Format: uuid */
@@ -26517,6 +26850,7 @@ export interface components {
             readonly invoice_number: string | null;
             left_due?: boolean;
             readonly room: string | null;
+            readonly event_number: string | null;
             lines: components["schemas"]["OrderBillLine"][];
         };
         OrderBillLine: {
@@ -26575,6 +26909,36 @@ export interface components {
             internal_note?: string;
             /** @description Version de la fiche lue par l'écran */
             version: number;
+        };
+        /** @description Le nécessaire pour reconnaître l'événement ; rien du client. */
+        OrderEvent: {
+            /** Format: uuid */
+            booking_id: string;
+            number: string;
+            title: string;
+            /** @description L'événement reçoit encore des consommations */
+            open: boolean;
+            currency: string;
+            /**
+             * Format: decimal
+             * @description Vide : rien ne va au compte de l'organisateur
+             */
+            limit: string | null;
+            /**
+             * Format: decimal
+             * @description Additions déjà au compte
+             */
+            used: string;
+            /**
+             * Format: decimal
+             * @description Commandes de l'événement à régler
+             */
+            waiting: string;
+            /** Format: decimal */
+            left: string | null;
+            level: components["schemas"]["EventTabLevelEnum"];
+            /** @description Compris dans le forfait */
+            items: components["schemas"]["EventTabItem"][];
         };
         OrderExpenseInput: {
             /** Format: decimal */
@@ -28698,6 +29062,11 @@ export interface components {
             readonly bills: components["schemas"]["OrderBill"][];
             readonly pay_first: boolean;
             readonly hotel_name: string | null;
+            readonly serves_events: boolean;
+            /** Format: uuid */
+            event_id: string | null;
+            event_number?: string;
+            event_title?: string;
             version?: number;
         };
         PosOrderLine: {
@@ -28758,6 +29127,7 @@ export interface components {
             payments: components["schemas"]["ReportPayment"][];
             tips: components["schemas"]["ReportTip"][];
             rooms: components["schemas"]["ReportRoom"][];
+            events: components["schemas"]["ReportEventCharge"][];
             included: components["schemas"]["ReportIncluded"][];
             discounts: components["schemas"]["ReportDiscount"][];
             unpaid: components["schemas"]["ReportUnpaid"][];
@@ -29945,6 +30315,37 @@ export interface components {
             by: string;
             approved_by: string;
         };
+        ReportEvent: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            title: string;
+            type: components["schemas"]["EventTypeEnum"];
+            status: components["schemas"]["EventBookingStatusEnum"];
+            /** Format: date */
+            starts_on: string;
+            guests: number;
+            currency: string;
+            planned: string;
+            /** @description Vide : pas encore facturé */
+            real: string | null;
+            margin: string | null;
+            percent: string | null;
+            unknown: number;
+        };
+        ReportEventCharge: {
+            at: string;
+            order: number;
+            outlet: string;
+            event: string;
+            title: string;
+            currency: string;
+            /** Format: decimal */
+            amount: string;
+            reversed: boolean;
+            reason: string;
+            by: string;
+        };
         ReportFamily: {
             name: string;
             quantity: string;
@@ -30114,6 +30515,15 @@ export interface components {
             title?: string;
             priority?: components["schemas"]["MaintenancePriorityEnum"];
             safety?: string;
+        };
+        RequestConversion: {
+            asked: number;
+            sold: number;
+            lost: number;
+            cancelled: number;
+            open: number;
+            /** @description Vendus parmi les dossiers décidés ; vide : aucun */
+            percent: number | null;
         };
         RequestConvertInput: {
             lines: components["schemas"]["RequestPickInput"][];
@@ -30780,6 +31190,16 @@ export interface components {
             preferences?: string;
             current_name: string;
         };
+        ReviewGroup: {
+            group: components["schemas"]["GroupEnum"];
+            planned: string;
+            real: string;
+        };
+        ReviewIncluded: {
+            name: string;
+            planned: number;
+            used: number;
+        };
         Revoked: {
             revoked: number;
         };
@@ -31327,6 +31747,13 @@ export interface components {
             last_number: number;
             next: string;
         };
+        /** @description Le nécessaire pour reconnaître l'événement ; rien du client. */
+        ServedEvent: {
+            /** Format: uuid */
+            booking_id: string;
+            number: string;
+            title: string;
+        };
         /** @description Le jeton ne se relit pas ; l'écran le perd en se verrouillant. */
         ServerSession: {
             /** Format: uuid */
@@ -31578,6 +32005,17 @@ export interface components {
             category: components["schemas"]["BookingSourceCategoryEnum"];
             active?: boolean;
         };
+        SourceConversion: {
+            asked: number;
+            sold: number;
+            lost: number;
+            cancelled: number;
+            open: number;
+            /** @description Vendus parmi les dossiers décidés ; vide : aucun */
+            percent: number | null;
+            /** @description Vide : non renseignée */
+            source: string;
+        };
         SourceDocument: {
             /** Format: uuid */
             id: string;
@@ -31708,6 +32146,15 @@ export interface components {
             weekdays?: number[];
             /** Format: decimal */
             price: string;
+        };
+        SpaceUse: {
+            name: string;
+            events: number;
+            /** @description Jours occupés */
+            days: number;
+            hours: number;
+            /** @description Jours occupés sur les jours de la période */
+            percent: number;
         };
         /** @description Valeur entrée : frais et taxes non récupérables compris. */
         Spent: {
@@ -33086,6 +33533,49 @@ export interface components {
          * @enum {string}
          */
         SyncOperationStatusEnum: "appliquee" | "bloquee" | "ecartee";
+        TabCharge: {
+            /** Format: uuid */
+            id: string;
+            order_number: number;
+            outlet: string;
+            /** Format: date */
+            on_date: string;
+            total: string;
+            /** @description Part acceptée au-delà de la limite */
+            over: string;
+            /** @description Organisateur qui l'a acceptée */
+            agreed_name: string;
+            readonly cancelled: boolean;
+            cancel_reason: string;
+        };
+        TabItem: {
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            quantity: number;
+            per_person: boolean;
+            planned: number;
+            used: number;
+            left: number;
+        };
+        TabItemInput: {
+            /** Format: uuid */
+            item_id: string;
+            quantity: number;
+            /** @default false */
+            per_person: boolean;
+        };
+        TabMenuItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            category: string;
+            place: string;
+        };
+        TabOpenOrder: {
+            number: number;
+            outlet: string;
+        };
         TableImport: {
             /** @description Vide : le brouillon est enregistré */
             errors: components["schemas"]["TableImportError"][];
@@ -33667,6 +34157,7 @@ export interface components {
             present: number | null;
             /** @description Matériel sorti, pas encore noté rendu */
             needs_return: boolean;
+            tab: components["schemas"]["TodayTab"];
             readonly returned: boolean;
             return_note: string;
             slots: components["schemas"]["TodaySlot"][];
@@ -33758,6 +34249,18 @@ export interface components {
             label: string;
             late: boolean;
             done: components["schemas"]["StepDone"] | null;
+        };
+        /** @description Compte au point de vente, sans montant. */
+        TodayTab: {
+            /**
+             * @description Vide : aucun compte
+             *
+             *     * `libre` - libre
+             *     * `proche` - proche
+             *     * `atteinte` - atteinte
+             */
+            level: (components["schemas"]["EventTabLevelEnum"] | components["schemas"]["NullEnum"]) | null;
+            open_orders: number;
         };
         TransferInput: {
             reason?: string;
@@ -33974,6 +34477,16 @@ export interface components {
             /** @description Pourquoi la pièce ne se compte pas */
             message: string;
         };
+        TypeConversion: {
+            asked: number;
+            sold: number;
+            lost: number;
+            cancelled: number;
+            open: number;
+            /** @description Vendus parmi les dossiers décidés ; vide : aucun */
+            percent: number | null;
+            type: components["schemas"]["EventTypeEnum"];
+        };
         /**
          * @description * `hotel` - hotel
          *     * `restaurant` - restaurant
@@ -33993,6 +34506,21 @@ export interface components {
             /** Format: date */
             valid_to: string | null;
             reason: string;
+        };
+        TypeRevenue: {
+            events: number;
+            billed: number;
+            /** @description Contrats, hors taxe */
+            planned: string;
+            /** @description Factures finales, hors taxe */
+            invoiced: string;
+            /** @description Vendu, pas encore facturé, hors taxe */
+            coming: string;
+            /** @description Vide : aucun coût connu, ou pas le droit de la voir */
+            margin: string | null;
+            /** @description Lignes sans coût connu, hors marge */
+            unknown: number;
+            type: components["schemas"]["EventTypeEnum"];
         };
         UndoAnalyticInput: {
             reason: string;
@@ -42227,6 +42755,37 @@ export interface operations {
             };
         };
     };
+    events_bookings_review_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventReview"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     events_bookings_room_prices_list: {
         parameters: {
             query?: never;
@@ -42620,6 +43179,60 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    events_bookings_tab_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventTab"];
+                };
+            };
+        };
+    };
+    events_bookings_tab_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventTabInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventTabInput"];
+                "multipart/form-data": components["schemas"]["EventTabInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventTab"];
+                };
             };
         };
     };
@@ -43214,6 +43827,60 @@ export interface operations {
             };
         };
     };
+    events_reports_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Vide : aujourd'hui */
+                end?: string;
+                /** @description Vide : 90 jours jusqu'à la fin */
+                start?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventReport"];
+                };
+            };
+        };
+    };
+    events_reports_export_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Vide : aujourd'hui */
+                end?: string;
+                /** @description Vide : 90 jours jusqu'à la fin */
+                start?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
     event_resources_list: {
         parameters: {
             query?: {
@@ -43625,6 +44292,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EventSpace"];
+                };
+            };
+        };
+    };
+    events_tab_menu_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TabMenuItem"][];
                 };
             };
         };
@@ -51770,6 +52459,37 @@ export interface operations {
             };
         };
     };
+    pos_bills_charge_to_event_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ChargeToEventInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChargeToEventInput"];
+                "multipart/form-data": components["schemas"]["ChargeToEventInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"];
+                };
+            };
+        };
+    };
     pos_bills_charge_to_room_create: {
         parameters: {
             query?: never;
@@ -51936,6 +52656,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Bill"];
+                };
+            };
+        };
+    };
+    pos_bills_reverse_event_charge_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReverseRoomInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReverseRoomInput"];
+                "multipart/form-data": components["schemas"]["ReverseRoomInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
                 };
             };
         };
@@ -52289,6 +53039,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_event_inclusions_withdraw_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderVersionInput"];
+                "multipart/form-data": components["schemas"]["OrderVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_events_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServedEvent"][];
                 };
             };
         };
@@ -53115,6 +53917,97 @@ export interface operations {
                 "application/json": components["schemas"]["ChangeTableInput"];
                 "application/x-www-form-urlencoded": components["schemas"]["ChangeTableInput"];
                 "multipart/form-data": components["schemas"]["ChangeTableInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_orders_event_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderEvent"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    pos_orders_event_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachEventInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AttachEventInput"];
+                "multipart/form-data": components["schemas"]["AttachEventInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosOrder"];
+                };
+            };
+        };
+    };
+    pos_orders_event_inclusions_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncludeForEventInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["IncludeForEventInput"];
+                "multipart/form-data": components["schemas"]["IncludeForEventInput"];
             };
         };
         responses: {

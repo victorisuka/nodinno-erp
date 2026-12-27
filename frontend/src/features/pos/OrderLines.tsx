@@ -4,6 +4,7 @@ import { amount } from '@/features/socle/billing'
 import { cn } from '@/lib/utils'
 import { payable } from './bills'
 import type { Line, Order } from './orders'
+import { useAllowed } from './server'
 
 const STATES: Record<Line['status'], Tone> = { saisie: 'neutral', envoyee: 'info', prete: 'good', servie: 'neutral', annulee: 'critical' }
 
@@ -22,7 +23,7 @@ export function Lines({ order, busy, onEdit, onQuantity, onCancel, onWithdraw, o
   /** Une ligne envoyée ne se corrige plus : elle s'annule, avec un motif (V3). */
   onCancel?: (line: Line) => void
   /** Rend au client un repas compris coché par erreur. */
-  onWithdraw?: (inclusion: string) => void
+  onWithdraw?: (inclusion: Line['inclusions'][number]) => void
   /** Remise ou article offert, et retour au prix. */
   onReduce?: (line: Line) => void
   onRestore?: (discount: string) => void
@@ -30,6 +31,7 @@ export function Lines({ order, busy, onEdit, onQuantity, onCancel, onWithdraw, o
   onRemoveMenu?: (menu: string) => void
 }) {
   const { t } = useTranslation()
+  const allowed = useAllowed()
   if (order.lines.length === 0) return <p className="text-neutral-600">{t('pos.order.empty')}</p>
   const rows = together(order.lines)
   return (
@@ -82,8 +84,8 @@ export function Lines({ order, busy, onEdit, onQuantity, onCancel, onWithdraw, o
                   : text}
                 {line.inclusions.map((row) => (
                   <span key={row.id} className="flex flex-wrap items-center justify-between gap-2 px-1 text-sm text-emerald-900">
-                    {t('pos.included.line', { count: row.quantity, number: row.room })}
-                    {onWithdraw && <Button className="min-h-11" disabled={busy} aria-label={t('pos.included.withdrawNamed', { name: line.name })} onClick={() => onWithdraw(row.id)}>{t('pos.included.withdraw')}</Button>}
+                    {row.event_number ? t('pos.event.included', { count: row.quantity }) : t('pos.included.line', { count: row.quantity, number: row.room })}
+                    {onWithdraw && allowed(row.event_number ? 'bill.charge_to_event' : 'bill.charge_to_room') && <Button className="min-h-11" disabled={busy} aria-label={t('pos.included.withdrawNamed', { name: line.name })} onClick={() => onWithdraw(row)}>{t('pos.included.withdraw')}</Button>}
                   </span>
                 ))}
                 {reduced && (

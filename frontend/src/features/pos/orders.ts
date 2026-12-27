@@ -51,8 +51,10 @@ export function useKeepOrder() {
   const { organisationId, establishmentId } = useOrganisation()
   const queryClient = useQueryClient()
   return useCallback((order: Order) => {
-    queryClient.setQueryData<Order>(['org', organisationId, 'here', establishmentId, `pos/orders/${order.id}`],
-      (old) => (old && old.version > order.version ? old : order))
+    const here = ['org', organisationId, 'here', establishmentId]
+    queryClient.setQueryData<Order>([...here, `pos/orders/${order.id}`], (old) => (old && old.version > order.version ? old : order))
+    // Chaque ligne change ce qui reste au compte et au forfait de l'événement servi.
+    if (order.event_id) void queryClient.invalidateQueries({ queryKey: [...here, `pos/orders/${order.id}/event`] })
   }, [queryClient, organisationId, establishmentId])
 }
 

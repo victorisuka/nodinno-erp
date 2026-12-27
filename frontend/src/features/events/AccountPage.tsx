@@ -74,11 +74,11 @@ function Lines({ id, data, open }: { id: string; data: Account; open: boolean })
             {data.lines.map((line, i) => (
               <tr key={line.supplement_id ?? i} className="border-t align-top">
                 <td className="py-2">
-                  {line.label} {line.supplement_id && <Badge tone="info">{t('banquets.account.supplement')}</Badge>}
+                  {line.label} {line.supplement_id && <Badge tone="info">{t('banquets.account.supplement')}</Badge>}{line.consumed && <Badge>{t('banquets.account.consumed')}</Badge>}
                   <p className="text-sm text-neutral-600">{details(line)}</p>
                   {open && line.supplement_id && <Button className="mt-2" aria-label={t('banquets.removeNamed', { name: line.label })} disabled={act.isPending} onClick={() => act.mutate({ path: `/charges/${line.supplement_id}`, method: 'DELETE' })}>{t('banquets.remove')}</Button>}
                 </td>
-                <td className="py-2 text-right tabular-nums">{line.supplement_id ? '–' : <>{line.planned.replace('.', ',')}<p className="text-sm text-neutral-600">{amount(line.planned_ht, data.currency)}</p></>}</td>
+                <td className="py-2 text-right tabular-nums">{line.supplement_id || line.consumed ? '–' : <>{line.planned.replace('.', ',')}<p className="text-sm text-neutral-600">{amount(line.planned_ht, data.currency)}</p></>}</td>
                 <td className="py-2 text-right tabular-nums">{line.count.replace('.', ',')}</td>
                 <td className="py-2 text-right tabular-nums">{amount(line.total_ht, data.currency)}</td>
               </tr>
@@ -143,7 +143,8 @@ function InvoiceCard({ id, data }: { id: string; data: Account }) {
       <p>{t('banquets.account.invoiceHelp')}</p>
       <ErrorMessage error={act.error} />
       {data.needs_return && <p className="text-sm text-amber-800">{t('banquets.account.returnFirst')}</p>}
-      <Button variant="primary" disabled={act.isPending || data.needs_return} onClick={() => act.mutate({ path: '/invoice', body: { version: data.version, total: data.total } })}>{t('banquets.account.issue', { value: amount(data.total, data.currency) })}</Button>
+      {data.open_orders > 0 && <p className="text-sm text-amber-800">{t('banquets.account.openOrders', { count: data.open_orders })}</p>}
+      <Button variant="primary" disabled={act.isPending || data.needs_return || data.open_orders > 0} onClick={() => act.mutate({ path: '/invoice', body: { version: data.version, total: data.total } })}>{t('banquets.account.issue', { value: amount(data.total, data.currency) })}</Button>
     </section>
   )
 }

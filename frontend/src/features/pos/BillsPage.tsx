@@ -39,7 +39,7 @@ function BillsScreen() {
           <li key={row.id}>
             <button type="button" className="flex min-h-14 w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-left hover:bg-neutral-50" onClick={() => setOpen(row.id)}>
               <span>
-                <strong>{row.invoice_number ?? (row.room ? t('pos.room.room', { number: row.room }) : t('pos.bills.noInvoice'))}</strong> {row.customer_name}
+                <strong>{row.invoice_number ?? (row.room ? t('pos.room.room', { number: row.room }) : row.event_number ? t('pos.event.on', { number: row.event_number }) : t('pos.bills.noInvoice'))}</strong> {row.customer_name}
                 <span className="block text-sm text-neutral-600">{when(row.settled_at)} · {t('pos.bills.orderOf', { number: row.order_number, outlet: row.outlet_name })}</span>
               </span>
               <span className="flex items-center gap-2">
@@ -70,15 +70,17 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
   const data = bill.data
   if (!data) return <Sheet title={t('pos.bills.title')} onClose={onClose}>{bill.error ? <ErrorMessage error={bill.error} /> : <Loading />}</Sheet>
   const room = data.room_charge
+  const event = data.event_charge
+  const onAccount = room ?? event
   const left = data.lines.some((l) => Number(l.quantity) > Number(l.credited))
   const toggle = (what: Asking) => { setMessage(''); setAsking(asking === what ? null : what) }
   return (
-    <Sheet title={data.invoice_number ?? (room ? t('pos.room.room', { number: room.room }) : t('pos.bills.noInvoice'))} onClose={onClose}>
+    <Sheet title={data.invoice_number ?? (room ? t('pos.room.room', { number: room.room }) : event ? t('pos.event.on', { number: event.event_number }) : t('pos.bills.noInvoice'))} onClose={onClose}>
       <p>
         {t('pos.bills.orderOf', { number: data.order_number, outlet: data.outlet_name })}{data.place ? ` · ${data.place}` : data.table_number && ` · ${t('pos.bills.table', { number: data.table_number })}`}
-        <span className="block text-neutral-600">{when(data.settled_at)} · {data.customer_name || room?.guest || t('pos.bills.walkIn')}</span>
+        <span className="block text-neutral-600">{when(data.settled_at)} · {data.customer_name || room?.guest || event?.event_title || t('pos.bills.walkIn')}</span>
         {data.reason && <span className="block">{data.reason}</span>}
-        {room && <span className="block">{room.reversed_at ? t('pos.room.reversedOn', { date: when(room.reversed_at), reason: room.reversal_reason }) : t('pos.room.onFolio')}</span>}
+        {onAccount && <span className="block">{onAccount.reversed_at ? t('pos.room.reversedOn', { date: when(onAccount.reversed_at), reason: onAccount.reversal_reason }) : t(room ? 'pos.room.onFolio' : 'pos.event.onAccount')}</span>}
       </p>
       <ul className="space-y-1">
         {data.lines.map((l) => (
@@ -111,13 +113,13 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
           {allowed('bill.refund') && left && <Button className="min-h-11" aria-expanded={asking === 'refund'} onClick={() => toggle('refund')}>{t('pos.bills.refund')}</Button>}
         </div>
       )}
-      {room && !room.reversed_at && (
+      {onAccount && !onAccount.reversed_at && (
         <div className="flex flex-wrap gap-2">
           <Button className="min-h-11" disabled={print.isPending} onClick={() => print.mutate({ id, document: 'ticket' })}>{t('pos.room.slip')}</Button>
           {allowed('bill.refund') && <Button className="min-h-11" aria-expanded={asking === 'reverse'} onClick={() => toggle('reverse')}>{t('pos.room.reverse')}</Button>}
         </div>
       )}
-      {asking === 'reverse' && <ReverseForm id={id} onDone={finished} />}
+      {asking === 'reverse' && <ReverseForm id={id} event={!!event} onDone={finished} />}
       {asking === 'send' && <SendForm id={id} onDone={finished} />}
       {asking === 'reissue' && <ReissueForm id={id} onDone={() => finished('')} />}
       {asking === 'refund' && <RefundForm bill={data} onDone={finished} />}
@@ -152,15 +154,15 @@ function ReissueForm({ id, onDone }: { id: string; onDone: () => void }) {
   )
 }
 
-/** Mauvaise chambre : la charge s'efface du folio, l'addition redevient à payer (7.4). */
-function ReverseForm({ id, onDone }: { id: string; onDone: (message: string) => void }) {
+/** Mauvaise chambre ou mauvais événement : la charge s'efface, l'addition redevient à payer (7.4). */
+function ReverseForm({ id, event, onDone }: { id: string; event: boolean; onDone: (message: string) => void }) {
   const { t } = useTranslation()
   const [reason, setReason] = useState('')
-  const reverse = useOrgMutation<components['schemas']['PosOrder']>(() => ({ path: `pos/bills/${id}/reverse-room-charge`, here: true, body: { reason } }),
+  const reverse = useOrgMutation<components['schemas']['PosOrder']>(() => ({ path: `pos/bills/${id}/reverse-${event ? 'event' : 'room'}-charge`, here: true, body: { reason } }),
     (order) => onDone(t('pos.room.reverseDone', { number: order.number })))
   return (
     <form className="space-y-3 border-t border-neutral-200 pt-3" onSubmit={(e) => { e.preventDefault(); if (reason.trim()) reverse.mutate(undefined) }}>
-      <p>{t('pos.room.reverseHelp')}</p>
+      <p>{t(event ? 'pos.event.reverseHelp' : 'pos.room.reverseHelp')}</p>
       <Field label={t('pos.order.reason')} required maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} />
       <ErrorMessage error={reverse.error} />
       <Button type="submit" variant="danger" className="min-h-12 w-full" disabled={reverse.isPending || !reason.trim()}>{t('pos.room.reverse')}</Button>

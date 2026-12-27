@@ -23,6 +23,7 @@ from ..models import (
     BillLine,
     BillRefund,
     Cancellation,
+    EventCharge,
     Inclusion,
     LineDiscount,
     Meal,
@@ -293,24 +294,58 @@ def _rooms(charges, reversals, scope, people) -> list[dict]:
     ]
 
 
+def _events(charges, reversals, scope, people) -> list[dict]:
+    """Additions au compte d'un événement, puis celles qu'on a annulées, en moins (10.4)."""
+
+    def row(done, *, at, amount, by, reason=""):
+        order = done.bill.order
+        return {
+            "at": scope.time(at),
+            "order": order.number,
+            "outlet": order.outlet.name,
+            "event": done.event_number,
+            "title": done.event_title,
+            "currency": done.bill.currency,
+            "amount": _text(amount, done.bill.currency),
+            "reversed": bool(reason),
+            "reason": reason,
+            "by": people.get(by, ""),
+        }
+
+    return [
+        row(c, at=c.bill.settled_at, amount=c.bill.total, by=c.bill.settled_by_id) for c in charges
+    ] + [
+        row(
+            c,
+            at=c.reversed_at,
+            amount=-c.bill.total,
+            by=c.reversed_by_id,
+            reason=c.reversal_reason,
+        )
+        for c in reversals
+    ]
+
+
 def _included(rows) -> list[dict]:
-    """Repas compris dans un séjour : ni vente ni argent, au prix de la carte pour mémoire."""
+    """Compris dans un séjour ou un événement : ni vente ni argent, au prix de la carte pour
+    mémoire."""
     found = {}
     for row in rows:
         line, currency = row.line, row.line.order.currency
         unit = line.unit_price + sum((option.price for option in line.options.all()), ZERO)
-        entry = found.setdefault((row.meal, line.name, currency), [0, ZERO])
+        source = f"Événement {row.event_number}" if row.event_ref else Meal(row.meal).label
+        entry = found.setdefault((source, line.name, currency), [0, ZERO])
         entry[0] += row.quantity
         entry[1] += unit * row.quantity
     return [
         {
-            "meal": Meal(meal).label,
+            "meal": source,
             "item": name,
             "quantity": quantity,
             "currency": currency,
             "value": _text(value, currency),
         }
-        for (meal, name, currency), (quantity, value) in sorted(found.items())
+        for (source, name, currency), (quantity, value) in sorted(found.items())
     ]
 
 
@@ -418,6 +453,19 @@ def _drawer(session) -> list[dict]:
     ]
 
 
+def _imputed(model, bills, scope) -> tuple[list, list]:
+    """Imputations de ces additions, et celles que le périmètre a annulées."""
+    rows = model.objects.select_related("bill__order__outlet")
+    done = rows.filter(bill__in=[bill.pk for bill in bills]).order_by("bill__settled_at")
+    reversals = scope.pick(
+        rows.exclude(reversed_at=None).order_by("reversed_at"),
+        session="reversal_session",
+        day="reversal_date",
+        order="bill__order",
+    )
+    return list(done), [row for row in reversals if scope.inside(row.bill.order)]
+
+
 def _build(scope) -> dict:
     bills = scope.pick(
         Bill.objects.filter(status__in=SOLD)
@@ -445,17 +493,9 @@ def _build(scope) -> dict:
         order="line__order",
     )
     cancelled = [row for row in cancelled if scope.inside(row.line.order)]
-    charges = RoomCharge.objects.filter(bill__in=[bill.pk for bill in bills])
-    charges = list(charges.select_related("bill__order__outlet").order_by("bill__settled_at"))
-    reversals = scope.pick(
-        RoomCharge.objects.exclude(reversed_at=None)
-        .select_related("bill__order__outlet")
-        .order_by("reversed_at"),
-        session="reversal_session",
-        day="reversal_date",
-        order="bill__order",
-    )
-    reversals = [row for row in reversals if scope.inside(row.bill.order)]
+    charges, reversals = _imputed(RoomCharge, bills, scope)
+    for_events, events_reversed = _imputed(EventCharge, bills, scope)
+    undone = [*reversals, *events_reversed]
     included = scope.pick(
         Inclusion.objects.filter(withdrawn_at=None)
         .select_related("line__order")
@@ -476,7 +516,7 @@ def _build(scope) -> dict:
     reduced = [row for row in reduced if scope.inside(row.line.order)]
     session = scope.session
     people = {bill.order.server_id for bill in bills} | {bill.settled_by_id for bill in bills}
-    people |= {row.created_by_id for row in refunds} | {row.reversed_by_id for row in reversals}
+    people |= {row.created_by_id for row in refunds} | {row.reversed_by_id for row in undone}
     people |= {row.requested_by_id for row in cancelled} | {row.approved_by_id for row in cancelled}
     people |= {row.requested_by_id for row in reduced} | {row.approved_by_id for row in reduced}
     people |= {bill.discounted_by_id for bill in bills}
@@ -486,7 +526,7 @@ def _build(scope) -> dict:
     people = names(people - {None})
     opening = _opening(bills)
     currencies = {bill.currency for bill in bills}
-    currencies |= {row.bill.currency for row in [*refunds, *reversals]}
+    currencies |= {row.bill.currency for row in [*refunds, *undone]}
     payments, tips = _payments(bills, people)
     return {
         "establishment": scope.establishment.name,
@@ -510,7 +550,7 @@ def _build(scope) -> dict:
                 currency,
                 [bill for bill in bills if bill.currency == currency],
                 [row for row in refunds if row.bill.currency == currency],
-                [row for row in reversals if row.bill.currency == currency],
+                [row for row in undone if row.bill.currency == currency],
                 opening,
                 people,
             )
@@ -519,6 +559,7 @@ def _build(scope) -> dict:
         "payments": payments,
         "tips": tips,
         "rooms": _rooms(charges, reversals, scope, people),
+        "events": _events(for_events, events_reversed, scope, people),
         "included": _included(included),
         "discounts": _reduced(reduced, bills, scope, people),
         "unpaid": _unpaid(bills, people),
@@ -540,9 +581,10 @@ def of_days(establishment_id, *, start, end, outlet_id=None, service="") -> dict
 
 
 def _completed(content) -> dict:
-    """Un rapport figé avant les imputations sur chambre, ou avant les remises, n'en avait pas."""
+    """Un rapport figé avant les imputations, ou avant les remises, n'en avait pas."""
     sales = [{"room_reversed": "0", **sale} for sale in content["sales"]]
-    return {"rooms": [], "included": [], "discounts": [], **content, "sales": sales}
+    empty = {"rooms": [], "events": [], "included": [], "discounts": []}
+    return {**empty, **content, "sales": sales}
 
 
 def of_session(session) -> dict:
@@ -730,9 +772,33 @@ def workbook(establishment_id, content) -> dict:
             ],
         ),
         Sheet(
-            "Repas compris",
+            "Événements",
             [
-                ("Repas", TEXT),
+                ("Date", TEXT),
+                ("Commande", NUMBER),
+                ("Point de vente", TEXT),
+                ("Événement", TEXT),
+                ("Nom", TEXT),
+                code,
+                amount,
+                ("Motif d'annulation", TEXT),
+                ("Par", TEXT),
+            ],
+            [
+                [
+                    row["at"][:16].replace("T", " "),
+                    *(row[key] for key in ("order", "outlet", "event", "title", "currency")),
+                    number(row["amount"]),
+                    row["reason"],
+                    row["by"],
+                ]
+                for row in content["events"]
+            ],
+        ),
+        Sheet(
+            "Compris",
+            [
+                ("Repas ou événement", TEXT),
                 ("Article", TEXT),
                 ("Quantité", NUMBER),
                 code,

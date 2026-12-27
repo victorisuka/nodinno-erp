@@ -6,7 +6,7 @@ from rest_framework.response import Response
 
 from .models import Booking, Instalment, Supplement
 from .quote_views import QuoteTaxSerializer, amount_field, price, quantity_field
-from .services import account, bookings, deposits, outcome, quotes
+from .services import account, bookings, deposits, outcome, quotes, tabs
 from .views import (
     EDIT,
     VIEW,
@@ -79,6 +79,7 @@ class EventInvoiceInput(EventVersionInput):
 
 class AccountLineSerializer(serializers.Serializer):
     supplement_id = serializers.UUIDField(source="supplement.pk", default=None, allow_null=True)
+    consumed = serializers.SerializerMethodField(help_text="Venue d'une addition du restaurant")
     label = serializers.CharField()
     on_date = serializers.DateField(allow_null=True)
     per_person = serializers.BooleanField()
@@ -88,6 +89,9 @@ class AccountLineSerializer(serializers.Serializer):
     planned_ht = serializers.SerializerMethodField()
     count = serializers.SerializerMethodField(help_text="Quantité facturée")
     total_ht = serializers.SerializerMethodField()
+
+    def get_consumed(self, row) -> bool:
+        return row["group"] == "consommation"
 
     def get_unit_price(self, row) -> str:
         return price(row["unit_price"], self.context["currency"])
@@ -141,6 +145,9 @@ class EventAccountSerializer(serializers.Serializer):
     deposits = EventDepositSerializer(many=True)
     paid = serializers.SerializerMethodField()
     left = serializers.SerializerMethodField(help_text="Négatif : à rendre au client")
+    open_orders = serializers.IntegerField(
+        help_text="Additions encore ouvertes au point de vente : elles retiennent la facture"
+    )
 
     def _money(self, value) -> str:
         return money_in(value, self.context["currency"])
@@ -274,6 +281,7 @@ class AccountBase(EventsView):
             "booking": booking,
             "can_finish": began,
             "needs_return": account.needs_return(booking),
+            "open_orders": len(tabs.open_orders(booking)),
         }
         context = {"zone": self.zone(), "currency": found["quote"].currency}
         return Response(EventAccountSerializer(data, context=context).data, status=status)

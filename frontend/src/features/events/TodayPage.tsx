@@ -59,6 +59,8 @@ function EventCard({ row, data }: { row: TodayEvent; data: Today }) {
       {row.sheet_number === null && <p className="text-sm text-red-700">{t('banquets.dayJ.noSheet')}</p>}
       {row.stale && <p className="text-sm text-amber-800">{t('banquets.sheet.staleHelp')}</p>}
       {row.waiting.length > 0 && row.status !== 'termine' && <p className="text-sm text-amber-800">{t('banquets.sheet.waiting', { teams: row.waiting.map((team) => t(`banquets.sheet.teams.${team}`)).join(', ') })}</p>}
+      {row.tab.level && row.tab.level !== 'libre' && <p className="text-sm text-amber-800">{t(`banquets.dayJ.tab.${row.tab.level}`)}</p>}
+      {row.status === 'termine' && row.tab.open_orders > 0 && <p className="text-sm text-amber-800">{t('banquets.dayJ.openOrders', { count: row.tab.open_orders })}</p>}
       <ul className="divide-y">{row.slots.map((slot) => <Place key={`${slot.id}-${slot.version}`} id={row.id} slot={slot} running={running} />)}</ul>
       {row.steps.length > 0 && <Steps row={row} />}
       <ErrorMessage error={act.error} />

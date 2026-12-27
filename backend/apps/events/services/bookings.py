@@ -8,7 +8,7 @@ from apps.core.services import audit, notifications, sequences
 from apps.socle.services import customers
 
 from ..models import Booking, DepositReminder
-from . import account, common, deposits, options, quotes, sheets, slots
+from . import account, common, deposits, options, quotes, sheets, slots, tabs
 
 Status = Booking.Status
 EDIT = "event.edit"
@@ -217,5 +217,6 @@ def customer_anonymised(customer) -> None:
         return_note="",
     )
     DepositReminder.objects.filter(booking__customer=customer).update(email="", message="")
+    tabs.forget(customer)
     quotes.forget(customer)
     sheets.forget(customer)

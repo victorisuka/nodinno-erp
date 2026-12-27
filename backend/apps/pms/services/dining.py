@@ -5,7 +5,6 @@ noms, dates, et si l'imputation est permise. Ni pièce d'identité, ni solde, ni
 """
 
 import datetime
-from decimal import Decimal
 
 from django.db import transaction
 from django.db.models import Q
@@ -23,7 +22,6 @@ from . import credit, folios, rooms
 Charging = Stay.RoomCharges
 Meal = RatePlan.Meal
 LISTED = 20
-STEP = Decimal("0.0001")
 MESSAGES = {
     "IMPUTATION_BLOQUEE": "L'hôtel a bloqué l'imputation pour ce séjour : autre moyen de paiement.",
     "PLAFOND_ATTEINT": "Le plafond de crédit est atteint : autre moyen de paiement, ou accord "
@@ -147,27 +145,6 @@ def installed(stay_id, hotel_id) -> Stay:
 # Imputation (7.1).
 
 
-def _converted(line, source, target) -> dict:
-    """Une charge est dans la devise du séjour, au taux du jour."""
-    if source == target:
-        return line
-
-    def into(value):
-        value = Decimal(value)
-        return money.convert(value, source, target)["amount"] if value else Decimal(0)
-
-    total = into(line["total"])
-    rows = [{**tax, "amount": into(tax["amount"])} for tax in line["taxes"]]
-    total_ht = total - sum((tax["amount"] for tax in rows), Decimal(0))
-    return {
-        **line,
-        "total": total,
-        "total_ht": total_ht,
-        "unit_ht": (total_ht / line["quantity"]).quantize(STEP),
-        "taxes": rows,
-    }
-
-
 def post(stay_id, *, hotel_id, currency, lines) -> dict:
     """Poste une addition sur le folio, article par article. À appeler dans une transaction.
 
@@ -182,7 +159,7 @@ def post(stay_id, *, hotel_id, currency, lines) -> dict:
     payer = Customer.objects.select_for_update().get(pk=folio.payer_id)
     charge = None
     for line in lines:
-        line = _converted(line, currency, stay.reservation.currency)
+        line = money.convert_line(line, currency, stay.reservation.currency)
         charge = folios._post(
             stay,
             folio,

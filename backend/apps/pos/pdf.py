@@ -141,6 +141,29 @@ def render_note(bill, rank, count) -> bytes:
 
 def render_room_slip(bill, charge, *, duplicate: bool) -> bytes:
     """À faire signer par le client (7.1) ; la facture viendra du folio (décision V5)."""
+    return _signed_slip(
+        bill,
+        f"CHAMBRE {_plain(charge.room)}",
+        charge.guest,
+        "Mis sur la chambre, ne vaut pas facture",
+        duplicate=duplicate,
+        name="Chambre",
+    )
+
+
+def render_event_slip(bill, charge, *, duplicate: bool) -> bytes:
+    """À faire signer pour l'organisateur ; la facture finale de l'événement la reprendra."""
+    return _signed_slip(
+        bill,
+        f"ÉVÉNEMENT {_plain(charge.event_number)}",
+        charge.event_title,
+        "Au compte de l'événement, ne vaut pas facture",
+        duplicate=duplicate,
+        name="Événement",
+    )
+
+
+def _signed_slip(bill, title, guest, mention, *, duplicate, name) -> bytes:
     story = [
         Paragraph(_plain(bill.establishment.name), TITLE),
         Paragraph(_place(bill.order), CENTRE),
@@ -150,9 +173,9 @@ def render_room_slip(bill, charge, *, duplicate: bool) -> bytes:
     if duplicate:
         story.append(Paragraph("DUPLICATA", TITLE))
     story += [
-        Paragraph(f"CHAMBRE {_plain(charge.room)}", TITLE),
-        Paragraph(_plain(charge.guest), CENTRE),
-        Paragraph("Mis sur la chambre, ne vaut pas facture", CENTRE),
+        Paragraph(title, TITLE),
+        Paragraph(_plain(guest), CENTRE),
+        Paragraph(mention, CENTRE),
         _rule(),
         _table(
             [
@@ -170,7 +193,7 @@ def render_room_slip(bill, charge, *, duplicate: bool) -> bytes:
         Spacer(1, 16 * mm),
         _rule(),
     ]
-    return _strip(story, "Chambre")
+    return _strip(story, name)
 
 
 def render_ticket(bill, paid: list[dict], *, duplicate: bool) -> bytes:
@@ -431,9 +454,30 @@ def render_report(content, title, letterhead) -> bytes:
         ],
     )
     block(
-        "Repas compris dans un séjour, hors ventes",
+        "Au compte d'un événement, hors encaissements",
         [
-            ("Repas", 40, False),
+            ("Heure", 26, False),
+            ("Commande", 20, True),
+            ("Événement", 58, False),
+            ("Montant", 32, True),
+            ("Par", 38, False),
+        ],
+        [
+            (
+                _moment(r["at"]),
+                r["order"],
+                f"{r['event']} · {r['title']}"
+                + (f"<br/>Annulée : {r['reason']}" if r["reversed"] else ""),
+                _amount(r["amount"], r["currency"]),
+                r["by"],
+            )
+            for r in content["events"]
+        ],
+    )
+    block(
+        "Compris dans un séjour ou un événement, hors ventes",
+        [
+            ("Repas ou événement", 40, False),
             ("Article", 60, False),
             ("Quantité", 24, True),
             ("Au prix de la carte", 45, True),

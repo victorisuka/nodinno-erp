@@ -266,7 +266,7 @@ numéro et clé d'idempotence uniques.
 | `pos_pricerule` | Prix d'un article pour un lieu, une période, ou les deux | → menuitem, → outlet |
 | `pos_menustep` / `pos_menustepitem` | Étape d'un menu composé ; article proposé et supplément | → menuitem ; → menustep, → menuitem |
 | `pos_area` / `pos_table` | Zone du plan ; table : numéro, places, forme, case sur la grille | → outlet ; → outlet, → area |
-| `pos_order` | Commande : numéro du jour, mode, couverts, serveur, état, clé d'idempotence ; hors table : contact, chambre, heure prévue | → establishment, → outlet, → table, → socle_cashsession, → core_user |
+| `pos_order` | Commande : numéro du jour, mode, couverts, serveur, état, clé d'idempotence ; hors table : contact, chambre, heure prévue ; événement servi, cité sans clé étrangère | → establishment, → outlet, → table, → socle_cashsession, → core_user |
 | `pos_orderline` / `pos_orderlineoption` | Ligne : nom, prix et taxes copiés, quantité, convive, étape, note, allergie ; choix copiés | → order, → menuitem ; → orderline, → option |
 | `pos_ordermenu` | Menu vendu : nom, prix et quantité copiés ; ses plats sont des lignes | → order, → menuitem, → core_user |
 | `pos_linediscount` | Remise ou offert d'une ligne : quantité, %, montant, motif, demandeur, accord, retrait | → orderline, → socle_cashsession, → core_user |
@@ -277,12 +277,13 @@ numéro et clé d'idempotence uniques.
 | `pos_cancellation` | Annulation d'une ligne envoyée : quantité, motif, perte, demandeur, accord, vue par le poste | → orderline, → socle_cashsession, → core_user |
 | `pos_pin` | Code PIN d'une personne : empreinte, date | → core_membership |
 | `pos_pinattempt` | Échecs d'un code sur un terminal, fin du blocage | → pin, → terminal |
-| `pos_bill` | Part à payer : convive, total, remise et son motif, état, clé d'idempotence, motif, première impression | → establishment, → order, → socle_invoice, → socle_customer, → socle_cashsession, → core_user |
+| `pos_bill` | Part à payer : convive, total, remise et son motif, état, réglée par une facture, sur une chambre ou au compte d'un événement, clé d'idempotence, motif, première impression | → establishment, → order, → socle_invoice, → socle_customer, → socle_cashsession, → core_user |
 | `pos_billline` | Quantité d'une ligne dans une part : montants, remise et taxes figés | → bill, → orderline |
 | `pos_billrefund` | Remboursement : motif, date d'exploitation, argent rendu, retour en stock | → bill, → socle_invoice (avoir), → socle_cashsession, → core_user |
 | `pos_billsending` | Facture envoyée par e-mail et suivi de l'envoi | → bill, → socle_invoice |
 | `pos_roomcharge` | Part mise sur une chambre : séjour, chambre et nom copiés, journée de l'hôtel, annulation (motif, date, caisse) | → bill, → core_establishment (hôtel), → socle_cashsession, → core_user |
-| `pos_inclusion` | Quantité d'une ligne comprise dans un séjour, repas pris, retrait | → orderline, → core_establishment (hôtel), → socle_cashsession, → core_user |
+| `pos_eventcharge` | Part portée au compte d'un événement, une seule fois : numéro et nom copiés, annulation (motif, date, caisse) ; **ne change que pour s'annuler** (`pos_event_charge_frozen`) ; événement cité sans clé étrangère | → bill, → socle_cashsession, → core_user |
+| `pos_inclusion` | Quantité d'une ligne comprise dans un séjour (repas pris) ou dans le forfait d'un événement, retrait | → orderline, → core_establishment (hôtel), → socle_cashsession, → core_user |
 | `pos_sessionreport` | Rapport de fin de service, copié à la validation de la caisse (une copie par caisse, figée) | → socle_cashsession |
 
 Numéro de commande unique par lieu et par date d'exploitation (non fiscal, un trou est permis) ; clé
@@ -458,7 +459,7 @@ prix et quantité restante jamais négatifs.
 | `events_spacerate` | Prix de location saisi : unité, saison, jours, devise | → space |
 | `events_spacephoto` | Photo d'un espace | → space, → core_storedfile |
 | `events_resource` | Matériel mobile compté en quantité | → core_establishment |
-| `events_booking` | Dossier : numéro, client, type, dates, personnes attendues, garanties et venues, état, confirmation, début, retour du matériel, annulation ; une option a toujours une échéance, un événement confirmé un nombre garanti (contraintes) | → core_establishment, → socle_customer, → core_user, → socle_invoice (pénalité, facture finale) |
+| `events_booking` | Dossier : numéro, client, type, dates, personnes attendues, garanties et venues, état, confirmation, début, retour du matériel, annulation, bilan figé à la facture ; une option a toujours une échéance, un événement confirmé un nombre garanti (contraintes) | → core_establishment, → socle_customer, → core_user, → socle_invoice (pénalité, facture finale) |
 | `events_slot` | Créneau d'un espace : événement d'un dossier, usage interne ou travaux ; date d'exploitation du début | → booking, → space, → core_user |
 | `events_occupation` | Une ligne par espace simple occupé, montage et démontage compris ; **deux lignes qui bloquent ne se chevauchent jamais** (`events_no_overlap`, exclusion GiST) | → slot, → space |
 | `events_resourceuse` | Quantité de matériel demandée par un créneau | → slot, → resource |
@@ -470,7 +471,7 @@ prix et quantité restante jamais négatifs.
 | `events_quotesending` | Remise d'une version au client : moyen, adresse, état | → quote, → core_user |
 | `events_instalment` | Échéance du contrat signé : montant, date, retard signalé ; ce qui est reçu se lit sur les encaissements | → booking |
 | `events_depositreminder` | Relance d'acompte par e-mail, avec copie du montant et de la date | → booking, → core_user |
-| `events_supplement` | Prestation ajoutée au compte, hors devis | → booking, → core_user |
+| `events_supplement` | Prestation ajoutée au compte, hors devis ; coût, s'il est connu | → booking, → core_user |
 | `events_teammember` | Personne d'une équipe (salle, cuisine, technique, hébergement) d'un établissement | → core_establishment, → core_user |
 | `events_sheet` | Version d'une fiche d'exécution : copie du dossier, équipes concernées ; **figée une fois diffusée** (`events_sheet_frozen`), un seul brouillon et une seule diffusée par dossier | → booking, → core_user |
 | `events_sheetitem` | Étape, consigne ou allergie d'une version ; ensuite, seul son texte peut s'effacer (`events_sheet_item_frozen`) | → sheet |
@@ -478,6 +479,9 @@ prix et quantité restante jamais négatifs.
 | `events_stepdone` | Étape faite, gardée d'une version à l'autre | → booking, → core_user |
 | `events_lodging` | Contingent demandé à l'hôtel : facturation, date de libération, réponse ; un par dossier | → booking |
 | `events_lodgingline` | Chambres d'un type et de mêmes dates : prix négocié, demandées, accordées, rendues, motif ; type et plan cités sans clé étrangère | → lodging |
+| `events_tabplan` | Consommations réglées pour un dossier : limite du compte de l'organisateur | → booking |
+| `events_tabitem` | Article de la carte compris dans le forfait : quantité, au total ou par personne, déjà servi ; article cité sans clé étrangère | → tabplan |
+| `events_tabcharge` | Addition portée au compte, une seule fois : lignes, prix, taxes et coûts copiés, part au-delà de la limite et accord ; **figée** (`events_tab_charge_frozen`), elle s'annule | → booking, → core_user |
 
 ## Migrations
 
