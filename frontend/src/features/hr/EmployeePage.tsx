@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
+import { ApiError } from '@/api/client'
 import { Badge, Button, CardTitle, ErrorMessage, Field, Form } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
 import { FileButton, Picture } from '@/features/maintenance/shared'
 import { BankSection } from './BankSection'
+import { ContractsSection, DocumentsSection } from './FileSections'
 import { PrivateSection } from './PrivateSection'
 import { fullName, isoToday, phase, useOptions, type Account, type Assignment, type Employee } from './model'
 import { DepartmentSelect, HrPage, Period } from './shared'
@@ -26,6 +28,8 @@ export function EmployeePage() {
           {!open && <p className="rounded border border-neutral-300 bg-neutral-50 p-3">{t('hr.archivedNote')}</p>}
           <Identity row={row} editable={editable} />
           <Jobs row={row} editable={editable} />
+          {canHere('employment_contract.view') && <ContractsSection employeeId={row.id} editable={open} />}
+          <DocumentsSection employeeId={row.id} editable={open} />
           {canHere('employee.view_private') && <PrivateSection employee={row} editable={editable} />}
           {(['view_bank', 'edit_bank', 'approve_bank'] as const).some((x) => canHere(`employee.${x}`)) && <BankSection employee={row} editable={open} />}
           {row.whole && canHere('employee.edit') && <AccountSection row={row} editable={editable} />}
@@ -85,7 +89,7 @@ function Jobs({ row, editable }: { row: Employee; editable: boolean }) {
           <li key={a.id} className="space-y-3 py-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-1">
-                <p><strong>{a.position}</strong> · {a.department} · {a.establishment} {!a.is_main && <Badge>{t('hr.secondary')}</Badge>}</p>
+                <p><strong>{a.position}</strong> · {a.department} · {a.establishment} {!a.is_main && <Badge>{t('hr.secondary')}</Badge>} {a.seconded && <Badge tone="info">{t('hr.seconded')}</Badge>}</p>
                 <Period place={a} />
               </div>
               {mayEdit(a) && <Button aria-label={t('hr.editAssignment', { name: `${a.position}, ${a.department}` })} onClick={() => setEditing(editing === a.id ? '' : a.id)}>{t(editing === a.id ? 'common.cancel' : 'hr.edit')}</Button>}
@@ -104,8 +108,10 @@ function NewAssignment({ row, onDone }: { row: Employee; onDone: () => void }) {
   const [main, setMain] = useState(true)
   const save = useOrgMutation<Employee, Record<string, string>>((v) => ({
     path: `hr/employees/${row.id}/assignments`, here: true,
-    body: { department_id: v.department_id, position_id: v.position_id, starts_on: v.starts_on, ends_on: v.ends_on || null, is_main: main },
+    body: { department_id: v.department_id, position_id: v.position_id, starts_on: v.starts_on, ends_on: v.ends_on || null, is_main: main, seconded: v.seconded === 'on' },
   }), onDone)
+  // Le serveur dit quand l'établissement relève d'une autre société que l'employeur (RG-CTR-06).
+  const outside = save.error instanceof ApiError && save.error.code === 'AFFECTATION_HORS_ENTITE'
   const endless = row.assignments.some((a) => a.is_main && !a.ends_on)
   if (!options.data) return <ErrorMessage error={options.error} />
   return (
@@ -117,6 +123,7 @@ function NewAssignment({ row, onDone }: { row: Employee; onDone: () => void }) {
         <PositionSelect />
         <Field name="starts_on" type="date" label={t('hr.startsOn')} defaultValue={isoToday()} required />
         <Field name="ends_on" type="date" label={t('hr.endsOnOptional')} />
+        {outside && <label className="flex gap-2"><input type="checkbox" name="seconded" /> {t('hr.isSeconded')}</label>}
       </Form>
     </div>
   )

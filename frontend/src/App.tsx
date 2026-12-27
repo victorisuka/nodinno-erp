@@ -100,6 +100,9 @@ import { LaundryTicketPage } from '@/features/laundry/TicketPage'
 import { LaundryTicketsPage } from '@/features/laundry/TicketsPage'
 import { UniformsPage } from '@/features/laundry/UniformsPage'
 import { HrConfigPage } from '@/features/hr/ConfigPage'
+import { NewContractPage } from '@/features/hr/ContractForm'
+import { ContractPage } from '@/features/hr/ContractPage'
+import { DeadlinesPage } from '@/features/hr/DeadlinesPage'
 import { DirectoryPage } from '@/features/hr/DirectoryPage'
 import { EmployeePage } from '@/features/hr/EmployeePage'
 import { NewEmployeePage } from '@/features/hr/NewEmployeePage'
@@ -363,6 +366,9 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/salaries', DirectoryPage],
   ['/salaries/nouveau', NewEmployeePage],
   ['/salaries/:id', EmployeePage],
+  ['/salaries/:id/contrat', NewContractPage],
+  ['/contrats-travail/:id', ContractPage],
+  ['/echeances-rh', DeadlinesPage],
   ['/reglages-rh', HrConfigPage],
   ['/budgets', BudgetsPage],
   ['/budgets/:id', BudgetPage],

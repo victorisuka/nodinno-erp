@@ -8,7 +8,7 @@ from apps.core.errors_identity import Refused
 from apps.core.services import audit, modules
 
 from ..models import Assignment, Department, ListStatus, Position
-from . import common, scope
+from . import common, contracts, scope
 
 ONE_DAY = datetime.timedelta(days=1)
 OVERLAP = (
@@ -83,6 +83,7 @@ def add(
     starts_on,
     ends_on=None,
     is_main=True,
+    seconded=False,
     code="employee.edit",
 ) -> Assignment:
     """Nouvelle affectation. Une nouvelle principale termine la veille celle qui était sans fin."""
@@ -102,8 +103,13 @@ def add(
                     message=OVERLAP,
                     code=OVERLAP_CODE,
                 )
+        contract, seconded = contracts.covering(
+            employee, department.establishment.legal_entity_id, starts_on, ends_on, seconded
+        )
         row = Assignment(
             employee=employee,
+            contract=contract,
+            seconded=seconded,
             establishment_id=department.establishment_id,
             department=department,
             position=position,

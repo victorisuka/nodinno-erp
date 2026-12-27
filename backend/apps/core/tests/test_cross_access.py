@@ -1511,6 +1511,37 @@ def _staff(kind):
             if kind == "bank":
                 details = {"holder": "Ana", "institution": "Banque", "account": "123456789"}
                 return [bank.propose(employee.pk, kind="banque", **details).pk]
+            if kind == "document":
+                from apps.hr.services import papers
+
+                row = papers.add(
+                    employee.pk, category="diplome", name="Diplôme", content=b"%PDF-1.4"
+                )
+                return [row.pk]
+            if kind == "rule":
+                from apps.hr.services import social
+
+                values = {"value": 18, "valid_from": date(2026, 1, 1), "source": "Essai"}
+                return [social.add(code="min_age", **values).pk]
+            if kind in ("contract", "running", "terms"):
+                from apps.hr.services import contracts, templates
+
+                row = contracts.prepare(
+                    employee.pk,
+                    rights.for_membership(tenant.membership.pk),
+                    legal_entity_id=tenant.entity.pk,
+                    kind="duree_indeterminee",
+                    starts_on=date(2026, 1, 1),
+                    position_id=position.pk,
+                    weekly_hours=45,
+                )
+                if kind != "contract":
+                    contracts.sign(
+                        row.pk, expected_version=1, signed_on=date(2026, 1, 1), override_reason="x"
+                    )
+                    for target in ("duree_indeterminee", "attestation_emploi"):
+                        templates.save(target=target, title="Modèle", body="{{salarie}}")
+                return [row.versions.get().pk if kind == "terms" else row.pk]
             return [employee.pk]
 
     return create
@@ -1558,6 +1589,27 @@ CLIENT_ROUTES = {
     "hr-position-list": (None, {"get": None, "post": None}),
     "hr-position": (_staff("position"), {"patch": {"version": 1, "name": "x"}}),
     "hr-position-archive": (_staff("position"), {"post": {"version": 1, "archived": True}}),
+    "hr-contract-options": (None, {"get": None}),
+    "hr-contract-list": (_staff("employee"), {"get": None, "post": {}}),
+    "hr-contract": (_staff("contract"), {"get": None, "patch": {"version": 1}}),
+    "hr-contract-check": (_staff("contract"), {"get": None}),
+    "hr-contract-sign": (_staff("contract"), {"post": {}}),
+    "hr-contract-amendment": (_staff("contract"), {"put": {"version": 1}, "delete": {}}),
+    "hr-contract-amendment-sign": (_staff("contract"), {"post": {}}),
+    "hr-contract-suspend": (_staff("contract"), {"post": {"version": 1}}),
+    "hr-contract-resume": (_staff("contract"), {"post": {"version": 1}}),
+    "hr-contract-terminate": (_staff("contract"), {"post": {"version": 1}}),
+    "hr-contract-abandon": (_staff("contract"), {"post": {"version": 1}}),
+    "hr-contract-certificate": (_staff("running"), {"get": None}),
+    "hr-contract-salary": (_staff("terms"), {"post": {}}),
+    "hr-contract-file": (_staff("terms"), {"get": None, "post": {}}),
+    "hr-contract-document": (_staff("terms"), {"get": None}),
+    "hr-document-list": (_staff("employee"), {"get": None, "post": {}}),
+    "hr-document": (_staff("document"), {"get": None, "delete": {}}),
+    "hr-deadline-list": (None, {"get": None}),
+    "hr-social-profile": (None, {"get": None, "post": None}),
+    "hr-social-rule-withdraw": (_staff("rule"), {"post": {}}),
+    "hr-template-list": (None, {"get": None, "put": None}),
     "organisation": (None, {"get": None, "patch": {}}),
     "setup-status": (None, {"get": None}),
     "legal-entity-list": (None, {"get": None, "post": None}),

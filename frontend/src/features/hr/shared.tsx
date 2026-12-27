@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui'
 import { useOrganisation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { showDates } from '@/lib/dates'
-import { PHASE_TONES, phase, type Options, type Place } from './model'
+import { CONTRACT_TONES, PHASE_TONES, contractPhase, phase, type ContractRow, type Options, type Place } from './model'
 
 /** Écran des ressources humaines ; sans établissement choisi, il le demande. */
 export function HrPage(props: Parameters<typeof AdminPage>[0]) {
@@ -39,4 +39,10 @@ export function DepartmentSelect({ options, children, ...props }: Omit<Parameter
         : options.establishments.map((e) => <optgroup key={e.id} label={e.name}>{list(e.id)}</optgroup>)}
     </Select>
   )
+}
+
+export function ContractBadge({ row }: { row: Pick<ContractRow, 'status' | 'signed_on'> }) {
+  const { t } = useTranslation()
+  const now = contractPhase(row)
+  return <Badge tone={CONTRACT_TONES[now]}>{t(`hr.contract.statuses.${now}`)}</Badge>
 }

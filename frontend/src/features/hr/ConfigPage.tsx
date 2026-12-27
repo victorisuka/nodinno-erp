@@ -5,6 +5,7 @@ import { useHereQuery, useOrgMutation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
 import type { Department, Option, Position } from './model'
 import { HrPage } from './shared'
+import { SocialRules, Templates } from './SocialConfig'
 
 /** E232 : services de l'établissement et fonctions de l'organisation. */
 export function HrConfigPage() {
@@ -13,6 +14,8 @@ export function HrConfigPage() {
     <HrPage title={t('menu.hr.config')} subtitle={t('hr.config.help')}>
       <Departments />
       <Positions />
+      <SocialRules />
+      <Templates />
     </HrPage>
   )
 }

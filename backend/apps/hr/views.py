@@ -168,6 +168,7 @@ class HrAssignmentSerializer(EmployeePlaceSerializer):
     department_id = serializers.UUIDField()
     position_id = serializers.UUIDField()
     is_main = serializers.BooleanField()
+    seconded = serializers.BooleanField()
     version = serializers.IntegerField()
 
 
@@ -226,6 +227,7 @@ class FileView(HrView):
                     "department_id": row.department_id,
                     "position_id": row.position_id,
                     "is_main": row.is_main,
+                    "seconded": row.seconded,
                     "version": row.version,
                 }
                 for row in rows
@@ -342,6 +344,9 @@ class EmployeePhotoView(FileView):
 
 class AssignmentAddInput(AssignmentCreateInput):
     is_main = serializers.BooleanField(required=False, default=True)
+    seconded = serializers.BooleanField(
+        required=False, default=False, help_text="Mise à disposition d'une autre société du groupe"
+    )
 
 
 class AssignmentEditInput(serializers.Serializer):

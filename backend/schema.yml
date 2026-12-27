@@ -14369,6 +14369,751 @@ paths:
                 items:
                   $ref: '#/components/schemas/PendingBank'
           description: ''
+  /api/v1/hr/contract-options:
+    get:
+      operationId: hr_contract_options_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HrContractOptions'
+          description: ''
+  /api/v1/hr/contract-versions/{id}/document:
+    get:
+      operationId: hr_contract_versions_document_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/hr/contract-versions/{id}/file:
+    get:
+      operationId: hr_contract_versions_file_retrieve
+      description: 'Version signée. Elle porte souvent le salaire : elle demande le
+        même droit.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '204':
+          description: No response body
+    post:
+      operationId: hr_contract_versions_file_create
+      description: 'Version signée. Elle porte souvent le salaire : elle demande le
+        même droit.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HrAttachInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HrContract'
+          description: ''
+  /api/v1/hr/contract-versions/{id}/salary:
+    post:
+      operationId: hr_contract_versions_salary_create
+      description: Masqué partout ailleurs ; chaque affichage est journalisé (12.3).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HrSalaryShown'
+          description: ''
+  /api/v1/hr/contracts/{id}:
+    get:
+      operationId: hr_contracts_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HrContract'
+          description: ''
+    patch:
+      operationId: hr_contracts_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedHrContractEditInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedHrContractEditInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedHrContractEditInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HrContract'
+          description: ''
+  /api/v1/hr/contracts/{id}/abandon:
+    post:
+      operationId: hr_contracts_abandon_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HrVersionFilter'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HrVersionFilter'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HrVersionFilter'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HrContract'
+          description: ''
+  /api/v1/hr/contracts/{id}/amendment:
+    put:
+      operationId: hr_contracts_amendment_update
+      description: 'Avenant en préparation : un seul à la fois.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HrAmendInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HrAmendInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HrAmendInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HrContract'
+          description: ''
+    delete:
+      operationId: hr_contracts_amendment_destroy
+      description: 'Avenant en préparation : un seul à la fois.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: version
+        schema:
+          type: integer
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hr/contracts/{id}/amendment/sign:
+    post:
+      operationId: hr_contracts_amendment_sign_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HrSignInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HrContract'
+          description: ''
+  /api/v1/hr/contracts/{id}/certificate:
+    get:
+      operationId: hr_contracts_certificate_retrieve
+      description: Attestation d'emploi, d'après le contrat signé (14.2).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/hr/contracts/{id}/check:
+    get:
+      operationId: hr_contracts_check_list
+      description: Ce qui s'oppose à la signature, avant de la demander.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: signed_on
+        schema:
+          type: string
+          format: date
+        description: Aujourd'hui par défaut
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HrContractIssue'
+          description: ''
+  /api/v1/hr/contracts/{id}/resume:
+    post:
+      operationId: hr_contracts_resume_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HrSuspendInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HrSuspendInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HrSuspendInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HrContract'
+          description: ''
+  /api/v1/hr/contracts/{id}/sign:
+    post:
+      operationId: hr_contracts_sign_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HrSignInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HrContract'
+          description: ''
+  /api/v1/hr/contracts/{id}/suspend:
+    post:
+      operationId: hr_contracts_suspend_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HrSuspendInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HrSuspendInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HrSuspendInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HrContract'
+          description: ''
+  /api/v1/hr/contracts/{id}/terminate:
+    post:
+      operationId: hr_contracts_terminate_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HrTerminateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HrTerminateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HrTerminateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HrContract'
+          description: ''
+  /api/v1/hr/deadlines:
+    get:
+      operationId: hr_deadlines_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HrDeadline'
+          description: ''
   /api/v1/hr/departments:
     get:
       operationId: hr_departments_list
@@ -14549,6 +15294,80 @@ paths:
               schema:
                 $ref: '#/components/schemas/HrDepartment'
           description: ''
+  /api/v1/hr/documents/{id}:
+    get:
+      operationId: hr_documents_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+    delete:
+      operationId: hr_documents_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/hr/employees:
     get:
       operationId: hr_employees_list
@@ -15000,6 +15819,180 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EmployeeBankList'
+          description: ''
+  /api/v1/hr/employees/{id}/contracts:
+    get:
+      operationId: hr_employees_contracts_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HrContractRow'
+          description: ''
+    post:
+      operationId: hr_employees_contracts_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HrContractCreateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HrContractCreateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HrContractCreateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HrContract'
+          description: ''
+  /api/v1/hr/employees/{id}/documents:
+    get:
+      operationId: hr_employees_documents_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeDocumentList'
+          description: ''
+    post:
+      operationId: hr_employees_documents_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmployeeDocumentInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeDocumentList'
           description: ''
   /api/v1/hr/employees/{id}/invitation:
     post:
@@ -15489,6 +16482,203 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HrPosition'
+          description: ''
+  /api/v1/hr/social-profile:
+    get:
+      operationId: hr_social_profile_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialProfile'
+          description: ''
+    post:
+      operationId: hr_social_profile_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SocialRuleInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SocialRuleInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SocialRuleInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialProfile'
+          description: ''
+  /api/v1/hr/social-rules/{id}/withdraw:
+    post:
+      operationId: hr_social_rules_withdraw_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialProfile'
+          description: ''
+  /api/v1/hr/templates:
+    get:
+      operationId: hr_templates_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HrTemplate'
+          description: ''
+    put:
+      operationId: hr_templates_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HrTemplateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HrTemplateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HrTemplateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HrTemplate'
           description: ''
   /api/v1/inventory/batches:
     get:
@@ -49174,6 +50364,10 @@ components:
         is_main:
           type: boolean
           default: true
+        seconded:
+          type: boolean
+          default: false
+          description: Mise à disposition d'une autre société du groupe
       required:
       - department_id
       - position_id
@@ -56034,6 +57228,95 @@ components:
       - assignment
       - first_name
       - last_name
+    EmployeeDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        category:
+          $ref: '#/components/schemas/EmployeeDocumentCategoryEnum'
+        name:
+          type: string
+          maxLength: 120
+        issued_on:
+          type: string
+          format: date
+          nullable: true
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+        added_by:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - added_by
+      - category
+      - created_at
+      - id
+      - name
+    EmployeeDocumentCategoryEnum:
+      enum:
+      - diplome
+      - attestation
+      - identite
+      - permis_travail
+      - affiliation
+      - discipline
+      - autre
+      type: string
+      description: |-
+        * `diplome` - Diploma
+        * `attestation` - Certificate
+        * `identite` - Identity
+        * `permis_travail` - Permit
+        * `affiliation` - Social
+        * `discipline` - Discipline
+        * `autre` - Other
+    EmployeeDocumentInput:
+      type: object
+      properties:
+        category:
+          $ref: '#/components/schemas/EmployeeDocumentCategoryEnum'
+        name:
+          type: string
+          maxLength: 120
+        issued_on:
+          type: string
+          format: date
+          nullable: true
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+        file:
+          type: string
+          format: uri
+      required:
+      - category
+      - file
+      - name
+    EmployeeDocumentList:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/EmployeeDocumentCategoryEnum'
+          description: Catégories que la personne connectée peut lire
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/EmployeeDocument'
+      required:
+      - categories
+      - documents
     EmployeeDuplicate:
       type: object
       properties:
@@ -61984,6 +63267,43 @@ components:
       required:
       - id
       - name
+    HrAmendInput:
+      type: object
+      properties:
+        position_id:
+          type: string
+          format: uuid
+        category:
+          type: string
+          maxLength: 60
+        weekly_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        weekly_days:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,1})?$
+          nullable: true
+        salary:
+          allOf:
+          - $ref: '#/components/schemas/HrSalary'
+          nullable: true
+          description: 'Absent : inchangé. Nul : retiré.'
+        version:
+          type: integer
+        effective_on:
+          type: string
+          format: date
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - effective_on
+      - position_id
+      - reason
+      - version
     HrArchiveInput:
       type: object
       properties:
@@ -62021,6 +63341,8 @@ components:
           format: uuid
         is_main:
           type: boolean
+        seconded:
+          type: boolean
         version:
           type: integer
       required:
@@ -62032,8 +63354,398 @@ components:
       - is_main
       - position
       - position_id
+      - seconded
       - starts_on
       - version
+    HrAttachInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        file:
+          type: string
+          format: uri
+      required:
+      - file
+      - version
+    HrContract:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        legal_entity:
+          type: string
+        kind:
+          $ref: '#/components/schemas/HrContractKindEnum'
+        position:
+          type: string
+          readOnly: true
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/HrContractStatusEnum'
+        signed_on:
+          type: string
+          format: date
+          nullable: true
+        ended_on:
+          type: string
+          format: date
+          nullable: true
+        end_reason:
+          oneOf:
+          - $ref: '#/components/schemas/HrEndReasonEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        employee_id:
+          type: string
+          format: uuid
+          readOnly: true
+        employee:
+          type: string
+        legal_entity_id:
+          type: string
+          format: uuid
+          readOnly: true
+        country:
+          type: string
+          maxLength: 2
+        reason:
+          type: string
+          maxLength: 300
+        trial_length:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        trial_unit:
+          $ref: '#/components/schemas/HrTrialUnitEnum'
+        trial_ends_on:
+          type: string
+          format: date
+          nullable: true
+        family_separated:
+          type: boolean
+        needs_permit:
+          type: boolean
+        renews_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        parallel:
+          type: boolean
+        override_codes:
+          description: Contrôles passés outre
+        override_reason:
+          type: string
+          maxLength: 300
+        current_version_id:
+          type: string
+          readOnly: true
+          description: Conditions en vigueur aujourd'hui
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrContractVersion'
+          readOnly: true
+        suspensions:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrSuspension'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - country
+      - current_version_id
+      - employee
+      - employee_id
+      - id
+      - kind
+      - legal_entity
+      - legal_entity_id
+      - position
+      - renews_id
+      - starts_on
+      - suspensions
+      - versions
+    HrContractCreateInput:
+      type: object
+      properties:
+        position_id:
+          type: string
+          format: uuid
+        category:
+          type: string
+          maxLength: 60
+        weekly_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        weekly_days:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,1})?$
+          nullable: true
+        salary:
+          allOf:
+          - $ref: '#/components/schemas/HrSalary'
+          nullable: true
+          description: 'Absent : inchangé. Nul : retiré.'
+        kind:
+          $ref: '#/components/schemas/HrContractKindEnum'
+        reason:
+          type: string
+          maxLength: 300
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        trial_length:
+          type: integer
+          maximum: 1000
+          minimum: 0
+          nullable: true
+        trial_unit:
+          $ref: '#/components/schemas/HrTrialUnitEnum'
+        family_separated:
+          type: boolean
+          default: false
+        needs_permit:
+          type: boolean
+          default: false
+        renews_id:
+          type: string
+          format: uuid
+          nullable: true
+        legal_entity_id:
+          type: string
+          format: uuid
+      required:
+      - kind
+      - legal_entity_id
+      - position_id
+      - starts_on
+    HrContractIssue:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        blocking:
+          type: boolean
+          description: Aucun motif ne permet de passer outre
+      required:
+      - blocking
+      - code
+      - message
+    HrContractKindEnum:
+      enum:
+      - duree_indeterminee
+      - duree_determinee
+      - journalier
+      - stage
+      - apprentissage
+      type: string
+      description: |-
+        * `duree_indeterminee` - Permanent
+        * `duree_determinee` - Fixed
+        * `journalier` - Daily
+        * `stage` - Trainee
+        * `apprentissage` - Apprentice
+    HrContractOptions:
+      type: object
+      properties:
+        legal_entities:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrEntityOption'
+        currencies:
+          type: array
+          items:
+            type: string
+      required:
+      - currencies
+      - legal_entities
+    HrContractRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        legal_entity:
+          type: string
+        kind:
+          $ref: '#/components/schemas/HrContractKindEnum'
+        position:
+          type: string
+          readOnly: true
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/HrContractStatusEnum'
+        signed_on:
+          type: string
+          format: date
+          nullable: true
+        ended_on:
+          type: string
+          format: date
+          nullable: true
+        end_reason:
+          oneOf:
+          - $ref: '#/components/schemas/HrEndReasonEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+      required:
+      - id
+      - kind
+      - legal_entity
+      - position
+      - starts_on
+    HrContractStatusEnum:
+      enum:
+      - preparation
+      - actif
+      - suspendu
+      - termine
+      - abandonne
+      type: string
+      description: |-
+        * `preparation` - Draft
+        * `actif` - Active
+        * `suspendu` - Suspended
+        * `termine` - Ended
+        * `abandonne` - Abandoned
+    HrContractVersion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        effective_on:
+          type: string
+          format: date
+        position_id:
+          type: string
+          format: uuid
+          readOnly: true
+        position:
+          type: string
+        category:
+          type: string
+          maxLength: 60
+        weekly_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        weekly_days:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,1})?$
+          nullable: true
+        has_salary:
+          type: boolean
+          readOnly: true
+        reason:
+          type: string
+          maxLength: 300
+        signed_on:
+          type: string
+          format: date
+          nullable: true
+        signed_by:
+          type: string
+          readOnly: true
+        has_file:
+          type: boolean
+          readOnly: true
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - effective_on
+      - has_file
+      - has_salary
+      - id
+      - position
+      - position_id
+      - signed_by
+    HrDeadline:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/HrDeadlineKindEnum'
+        object_id:
+          type: string
+          format: uuid
+        employee_id:
+          type: string
+          format: uuid
+        employee:
+          type: string
+        contract_id:
+          type: string
+          format: uuid
+          nullable: true
+        category:
+          type: string
+          description: Catégorie de la pièce, ou vide
+        due_on:
+          type: string
+          format: date
+          nullable: true
+        days:
+          type: integer
+          nullable: true
+      required:
+      - category
+      - contract_id
+      - days
+      - due_on
+      - employee
+      - employee_id
+      - kind
+      - object_id
+    HrDeadlineKindEnum:
+      enum:
+      - essai
+      - terme
+      - document
+      - version_signee
+      - sans_contrat
+      type: string
+      description: |-
+        * `essai` - essai
+        * `terme` - terme
+        * `document` - document
+        * `version_signee` - version_signee
+        * `sans_contrat` - sans_contrat
     HrDepartment:
       type: object
       properties:
@@ -62093,6 +63805,40 @@ components:
           format: uuid
       required:
       - establishment_id
+      - id
+      - name
+    HrEndReasonEnum:
+      enum:
+      - terme
+      - demission
+      - licenciement
+      - commun_accord
+      - fin_essai
+      - retraite
+      - deces
+      - autre
+      type: string
+      description: |-
+        * `terme` - Term
+        * `demission` - Resignation
+        * `licenciement` - Dismissal
+        * `commun_accord` - Agreement
+        * `fin_essai` - Trial
+        * `retraite` - Retirement
+        * `deces` - Death
+        * `autre` - Other
+    HrEntityOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        currency:
+          type: string
+      required:
+      - currency
       - id
       - name
     HrOption:
@@ -62162,6 +63908,176 @@ components:
           maxLength: 60
       required:
       - name
+    HrSalary:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          pattern: ^[A-Za-z]{3}$
+        frequency:
+          $ref: '#/components/schemas/HrSalaryFrequencyEnum'
+      required:
+      - amount
+      - currency
+      - frequency
+    HrSalaryFrequencyEnum:
+      enum:
+      - mois
+      - semaine
+      - jour
+      - heure
+      type: string
+      description: |-
+        * `mois` - mois
+        * `semaine` - semaine
+        * `jour` - jour
+        * `heure` - heure
+    HrSalaryShown:
+      type: object
+      properties:
+        salary:
+          allOf:
+          - $ref: '#/components/schemas/HrSalary'
+          nullable: true
+      required:
+      - salary
+    HrSignInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        signed_on:
+          type: string
+          format: date
+        override_reason:
+          type: string
+          maxLength: 300
+        file:
+          type: string
+          format: uri
+          nullable: true
+      required:
+      - signed_on
+      - version
+    HrSuspendInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        day:
+          type: string
+          format: date
+      required:
+      - day
+      - version
+    HrSuspension:
+      type: object
+      properties:
+        starts_on:
+          type: string
+          format: date
+        resumed_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - resumed_on
+      - starts_on
+    HrTemplate:
+      type: object
+      properties:
+        target:
+          $ref: '#/components/schemas/HrTemplateTargetEnum'
+        title:
+          type: string
+        body:
+          type: string
+        version:
+          type: integer
+          description: '0 : pas encore écrit'
+        fields_known:
+          type: array
+          items:
+            type: string
+          description: Champs remplaçables, écrits {{champ}}
+      required:
+      - body
+      - fields_known
+      - target
+      - title
+      - version
+    HrTemplateInput:
+      type: object
+      properties:
+        target:
+          $ref: '#/components/schemas/HrTemplateTargetEnum'
+        title:
+          type: string
+          maxLength: 120
+        body:
+          type: string
+          maxLength: 60000
+        version:
+          type: integer
+      required:
+      - body
+      - target
+      - title
+      - version
+    HrTemplateTargetEnum:
+      enum:
+      - duree_indeterminee
+      - duree_determinee
+      - journalier
+      - stage
+      - apprentissage
+      - avenant
+      - attestation_emploi
+      type: string
+      description: |-
+        * `duree_indeterminee` - Permanent
+        * `duree_determinee` - Fixed
+        * `journalier` - Daily
+        * `stage` - Trainee
+        * `apprentissage` - Apprentice
+        * `avenant` - Amendment
+        * `attestation_emploi` - Employment
+    HrTerminateInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        ended_on:
+          type: string
+          format: date
+          nullable: true
+          description: 'Vide : retirer la fin annoncée'
+        end_reason:
+          oneOf:
+          - $ref: '#/components/schemas/HrEndReasonEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+      required:
+      - ended_on
+      - version
+    HrTrialUnitEnum:
+      enum:
+      - jours
+      - mois
+      type: string
+      description: |-
+        * `jours` - Days
+        * `mois` - Months
+    HrVersionFilter:
+      type: object
+      properties:
+        version:
+          type: integer
+      required:
+      - version
     Identifier:
       type: object
       properties:
@@ -72530,6 +74446,61 @@ components:
           $ref: '#/components/schemas/DateFormatEnum'
         with_titles:
           type: boolean
+        version:
+          type: integer
+    PatchedHrContractEditInput:
+      type: object
+      properties:
+        position_id:
+          type: string
+          format: uuid
+        category:
+          type: string
+          maxLength: 60
+        weekly_hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        weekly_days:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,1})?$
+          nullable: true
+        salary:
+          allOf:
+          - $ref: '#/components/schemas/HrSalary'
+          nullable: true
+          description: 'Absent : inchangé. Nul : retiré.'
+        kind:
+          $ref: '#/components/schemas/HrContractKindEnum'
+        reason:
+          type: string
+          maxLength: 300
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        trial_length:
+          type: integer
+          maximum: 1000
+          minimum: 0
+          nullable: true
+        trial_unit:
+          $ref: '#/components/schemas/HrTrialUnitEnum'
+        family_separated:
+          type: boolean
+          default: false
+        needs_permit:
+          type: boolean
+          default: false
+        renews_id:
+          type: string
+          format: uuid
+          nullable: true
         version:
           type: integer
     PatchedHrDepartmentEditInput:
@@ -83241,6 +85212,146 @@ components:
       - name
       - quantity
       - resource_id
+    SocialEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    SocialProfile:
+      type: object
+      properties:
+        country:
+          type: string
+        legal_entities:
+          type: array
+          items:
+            $ref: '#/components/schemas/SocialEntity'
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/SocialTopic'
+      required:
+      - country
+      - legal_entities
+      - rules
+    SocialProposal:
+      type: object
+      properties:
+        value:
+          type: integer
+        source:
+          type: string
+      required:
+      - source
+      - value
+    SocialRule:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        legal_entity:
+          type: string
+          readOnly: true
+          description: 'Vide : tout le pays'
+        value:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        valid_from:
+          type: string
+          format: date
+        valid_to:
+          type: string
+          format: date
+          nullable: true
+        source:
+          type: string
+          maxLength: 300
+        validated_by:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        withdrawn:
+          type: boolean
+      required:
+      - created_at
+      - id
+      - legal_entity
+      - source
+      - valid_from
+      - validated_by
+      - value
+    SocialRuleCodeEnum:
+      enum:
+      - min_age
+      - trial_max_months
+      - fixed_term_max_months
+      - fixed_term_max_months_separated
+      - fixed_term_max_count
+      - fixed_term_max_renewals
+      type: string
+      description: |-
+        * `min_age` - min_age
+        * `trial_max_months` - trial_max_months
+        * `fixed_term_max_months` - fixed_term_max_months
+        * `fixed_term_max_months_separated` - fixed_term_max_months_separated
+        * `fixed_term_max_count` - fixed_term_max_count
+        * `fixed_term_max_renewals` - fixed_term_max_renewals
+    SocialRuleInput:
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/SocialRuleCodeEnum'
+        value:
+          type: integer
+          minimum: 0
+        valid_from:
+          type: string
+          format: date
+        source:
+          type: string
+          maxLength: 300
+        legal_entity_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - code
+      - source
+      - valid_from
+      - value
+    SocialTopic:
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/SocialRuleCodeEnum'
+        maximum:
+          type: integer
+        proposal:
+          allOf:
+          - $ref: '#/components/schemas/SocialProposal'
+          nullable: true
+          description: Sans effet avant validation
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/SocialRule'
+      required:
+      - code
+      - maximum
+      - proposal
+      - rows
     Source:
       type: object
       properties:

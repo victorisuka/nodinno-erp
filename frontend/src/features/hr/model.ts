@@ -36,3 +36,43 @@ export function phase(place: Pick<Place, 'starts_on' | 'ends_on'>, today = isoTo
 }
 
 export const PHASE_TONES: Record<ReturnType<typeof phase>, Tone> = { coming: 'info', current: 'good', ended: 'neutral' }
+
+export type ContractRow = Schemas['HrContractRow']
+export type Contract = Schemas['HrContract']
+export type Terms = Schemas['HrContractVersion']
+export type ContractOptions = Schemas['HrContractOptions']
+export type Issue = Schemas['HrContractIssue']
+export type Salary = Schemas['HrSalaryShown']
+export type DocumentList = Schemas['EmployeeDocumentList']
+export type Deadline = Schemas['HrDeadline']
+export type SocialProfile = Schemas['SocialProfile']
+export type SocialTopic = Schemas['SocialTopic']
+export type Template = Schemas['HrTemplate']
+
+export const KINDS = ['duree_indeterminee', 'duree_determinee', 'journalier', 'stage', 'apprentissage'] as const
+export const END_REASONS = ['demission', 'licenciement', 'commun_accord', 'fin_essai', 'terme', 'retraite', 'deces', 'autre'] as const
+export const CATEGORIES = ['diplome', 'attestation', 'identite', 'permis_travail', 'affiliation', 'discipline', 'autre'] as const
+
+/** Un contrat signé qui n'a pas commencé reste « préparation » pour le serveur, « à venir » ici (3.4). */
+export function contractPhase(row: Pick<Contract, 'status' | 'signed_on'>) {
+  return row.status === 'preparation' && row.signed_on ? 'a_venir' : (row.status ?? 'preparation')
+}
+
+export const CONTRACT_TONES: Record<ReturnType<typeof contractPhase>, Tone> = {
+  preparation: 'warning', a_venir: 'info', actif: 'good', suspendu: 'warning', termine: 'neutral', abandonne: 'neutral',
+}
+
+export const useContractOptions = () => useHereQuery<ContractOptions>('hr/contract-options')
+
+const number = (value?: string) => (value ? value.replace(/\s/g, '').replace(',', '.') : null)
+
+/** Corps envoyé : fonction, durée du travail et, seulement s'il est saisi, le salaire. */
+export function termsBody(v: Record<string, string>) {
+  return {
+    position_id: v.position_id,
+    category: v.category ?? '',
+    weekly_hours: v.time_unit === 'heures' ? number(v.time) : null,
+    weekly_days: v.time_unit === 'jours' ? number(v.time) : null,
+    ...(v.salary_amount && { salary: { amount: number(v.salary_amount), currency: v.salary_currency, frequency: v.salary_frequency } }),
+  }
+}

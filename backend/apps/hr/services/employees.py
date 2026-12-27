@@ -7,7 +7,7 @@ from apps.core.errors_identity import Refused
 from apps.core.services import audit, files, images
 from apps.socle.services import customers
 
-from ..models import Assignment, Department, Employee, EmployeeCounter, ListStatus
+from ..models import Assignment, Contract, Department, Employee, EmployeeCounter, ListStatus
 from . import assignments, common, private, scope
 
 NUMBER_TAKEN = "Ce matricule est déjà pris."
@@ -183,6 +183,11 @@ def set_archived(employee_id, *, expected_version, archived) -> Employee:
                 raise Refused(
                     "Terminez d'abord les affectations de ce salarié.", code="AFFECTATION_EN_COURS"
                 )
+            coming = employee.contracts.filter(signed_on__isnull=False).exclude(
+                status__in=(Contract.Status.ENDED, Contract.Status.ABANDONED)
+            )
+            if coming.exists():
+                raise Refused("Terminez d'abord le contrat de ce salarié.", code="CONTRAT_EN_COURS")
             led = Department.objects.filter(manager=employee, status=ListStatus.ACTIVE).first()
             if led:
                 raise Refused(

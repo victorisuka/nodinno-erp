@@ -4834,6 +4834,8 @@ const hrReplies: Record<string, Reply> = {
   'GET /api/v1/hr/options @e1': [200, hrOptions],
   'GET /api/v1/hr/employees?status=actif&page=1 @e1': [200, { count: 1, next: null, results: [marie] }],
   'GET /api/v1/hr/employees/m1 @e1': [200, marieFile],
+  'GET /api/v1/hr/employees/m1/documents @e1': [200, { categories: [], documents: [] }],
+  'GET /api/v1/hr/employees/m1/contracts @e1': [200, []],
 }
 const lastBody = (method: string, end: string) => JSON.parse(String(vi.mocked(fetch).mock.calls.filter(([url, init]) => String(url).endsWith(end) && init?.method === method).at(-1)?.[1]?.body))
 
@@ -4914,7 +4916,7 @@ test('un service se crée avec son chef, qui doit avoir un compte pour voir son 
   pointOfSale('/reglages-rh', ['hr_config.manage'], {
     'GET /api/v1/hr/departments @e1': [200, [{ id: 's1', name: 'Étages', manager_id: 'm1', manager: 'Marie Ilunga', manager_has_account: false, status: 'actif', version: 1 }]],
     'GET /api/v1/hr/managers @e1': [200, [{ id: 'm1', name: 'Marie Ilunga (S00001)' }]], 'GET /api/v1/hr/positions @e1': [200, []],
-    'POST /api/v1/hr/departments @e1': [201, {}],
+    'POST /api/v1/hr/departments @e1': [201, {}], 'GET /api/v1/hr/social-profile @e1': [200, { country: 'CD', legal_entities: [], rules: [] }], 'GET /api/v1/hr/templates @e1': [200, []],
   })
   expect(await screen.findByText('Sans compte : ne voit pas son équipe')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Nouveau service' }))
@@ -4922,4 +4924,79 @@ test('un service se crée avec son chef, qui doit avoir un compte pour voir son 
   fireEvent.change(screen.getByLabelText('Chef de service (facultatif)'), { target: { value: 'm1' } })
   fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
   await waitFor(() => expect(lastBody('POST', '/hr/departments')).toEqual({ name: 'Salle', manager_id: 'm1' }))
+})
+
+// Contrats de travail.
+
+const firstTerms = { id: 'v1', number: 1, effective_on: '2026-01-01', position_id: 'f1', position: 'Femme de chambre', category: '', weekly_hours: '45.00', weekly_days: null, has_salary: true, reason: '', signed_on: null, signed_by: '', has_file: false, version: 1 }
+const draftContract = {
+  id: 'c1', employee_id: 'm1', employee: 'Marie Ilunga', legal_entity_id: 'l1', legal_entity: 'Lac SARL', country: 'CD', kind: 'duree_determinee', reason: 'Saison', position: 'Femme de chambre',
+  starts_on: '2026-01-01', ends_on: '2028-06-30', trial_length: null, trial_unit: 'mois', trial_ends_on: null, family_separated: false, needs_permit: false, renews_id: null, parallel: false, status: 'preparation',
+  signed_on: null, ended_on: null, end_reason: '', override_codes: [], override_reason: '', current_version_id: 'v1', versions: [firstTerms], suspensions: [], version: 1,
+}
+const contractRights = ['employee.view', 'employee.view_all', 'employment_contract.view', 'employment_contract.create', 'employment_contract.sign', 'employment_contract.terminate', 'employment_contract.view_salary']
+
+test('un contrat se prépare avec sa durée du travail et son salaire', async () => {
+  pointOfSale('/salaries/m1/contrat', contractRights, {
+    ...hrReplies, 'GET /api/v1/hr/contract-options @e1': [200, { legal_entities: [{ id: 'l1', name: 'Lac SARL', currency: 'USD' }], currencies: ['CDF', 'USD'] }],
+    'POST /api/v1/hr/employees/m1/contracts @e1': [201, draftContract], 'GET /api/v1/hr/contracts/c1 @e1': [200, draftContract],
+  })
+  const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
+  await screen.findByLabelText('Société employeur')
+  await screen.findByRole('option', { name: 'Femme de chambre' })
+  expect(screen.queryByLabelText('Terme (dernier jour)')).toBeNull()
+  fill('Type de contrat', 'duree_determinee')
+  fill('Premier jour', '2026-01-01'); fill('Terme (dernier jour)', '2028-06-30'); fill('Motif du contrat', 'Saison')
+  fill('Fonction', 'f1'); fill('Durée du travail', '37,5'); fill('Salaire de base (facultatif)', '1 450,50')
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer la préparation' }))
+  await waitFor(() => expect(lastBody('POST', '/hr/employees/m1/contracts')).toMatchObject({
+    kind: 'duree_determinee', ends_on: '2028-06-30', weekly_hours: '37.5', weekly_days: null, salary: { amount: '1450.50', currency: 'USD', frequency: 'mois' }, legal_entity_id: 'l1',
+  }))
+})
+
+test('un contrôle demande un motif, un autre interdit de signer', async () => {
+  const path = `GET /api/v1/hr/contracts/c1/check?signed_on=${new Date().toLocaleDateString('sv')} @e1`
+  const long = { code: 'DUREE_CONTRAT_DEPASSEE', message: 'La durée dépasse le maximum de 24 mois.', blocking: false }
+  const replies = { ...hrReplies, 'GET /api/v1/hr/contracts/c1 @e1': [200, draftContract] as Reply }
+  pointOfSale('/contrats-travail/c1', contractRights, { ...replies, [path]: [200, [long]], 'POST /api/v1/hr/contracts/c1/sign @e1': [200, draftContract] })
+  expect(await screen.findByText('La durée dépasse le maximum de 24 mois.')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Motif pour signer malgré ces points'), { target: { value: 'Avis du conseil' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer la signature' }))
+  await waitFor(() => expect(sentTo('/hr/contracts/c1/sign')).toHaveLength(1))
+  const form = sentTo('/hr/contracts/c1/sign')[0][1]?.body as FormData
+  expect([form.get('override_reason'), form.get('version'), form.has('file')]).toEqual(['Avis du conseil', '1', false])
+  cleanup()
+  pointOfSale('/contrats-travail/c1', contractRights, { ...replies, [path]: [200, [{ code: 'AGE_MINIMAL', message: 'Trop jeune.', blocking: true }]] })
+  expect(await screen.findByText('Trop jeune.')).toBeTruthy()
+  expect((screen.getByRole('button', { name: 'Enregistrer la signature' }) as HTMLButtonElement).disabled).toBe(true)
+})
+
+test('le salaire d’un contrat signé reste masqué jusqu’au geste', async () => {
+  const signed = { ...draftContract, status: 'actif', signed_on: '2026-01-01', versions: [{ ...firstTerms, signed_on: '2026-01-01', signed_by: 'Rita' }] }
+  pointOfSale('/contrats-travail/c1', contractRights, {
+    ...hrReplies, 'GET /api/v1/hr/contracts/c1 @e1': [200, signed], 'POST /api/v1/hr/contract-versions/v1/salary @e1': [200, { salary: { amount: '450.00', currency: 'USD', frequency: 'mois' } }],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Afficher (noté au journal)' }))
+  expect(await screen.findByText(/450,00 USD par mois/)).toBeTruthy()
+  expect(screen.getByText('Version signée à joindre')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Modifier' })).toBeNull()
+})
+
+test('les échéances séparent ce qui arrive de ce qui manque', async () => {
+  const row = { object_id: 'c1', employee_id: 'm1', employee: 'Marie Ilunga', contract_id: 'c1', category: '' }
+  pointOfSale('/echeances-rh', contractRights, { 'GET /api/v1/hr/deadlines @e1': [200, [{ ...row, kind: 'terme', due_on: '2026-03-01', days: 5 }, { ...row, kind: 'sans_contrat', contract_id: null, due_on: null, days: null }]] })
+  expect(await screen.findByText('dans 5 jours')).toBeTruthy()
+  expect(screen.getAllByRole('link', { name: 'Marie Ilunga' }).map((a) => a.getAttribute('href'))).toEqual(['/contrats-travail/c1', '/salaries/m1'])
+})
+
+test('une règle sociale proposée ne vaut qu’après validation', async () => {
+  const profile = { country: 'CD', legal_entities: [], rules: [{ code: 'fixed_term_max_months', maximum: 120, proposal: { value: 24, source: 'Mémoire' }, rows: [] }] }
+  pointOfSale('/reglages-rh', ['employee.view', 'hr_config.manage'], {
+    'GET /api/v1/hr/departments @e1': [200, []], 'GET /api/v1/hr/managers @e1': [200, []], 'GET /api/v1/hr/positions @e1': [200, []], 'GET /api/v1/hr/templates @e1': [200, []],
+    'GET /api/v1/hr/social-profile @e1': [200, profile], 'POST /api/v1/hr/social-profile @e1': [201, profile],
+  })
+  expect(await screen.findByText('Aucune règle validée')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: /^Valider une règle/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'Je valide cette règle' }))
+  await waitFor(() => expect(lastBody('POST', '/hr/social-profile')).toMatchObject({ code: 'fixed_term_max_months', value: 24, source: 'Mémoire', legal_entity_id: null }))
 })

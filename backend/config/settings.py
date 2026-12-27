@@ -142,6 +142,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.maintenance.tasks.warn_deadlines",
         "schedule": 3600.0,
     },
+    "hr-follow-contracts": {
+        "task": "apps.hr.tasks.follow_contracts",
+        "schedule": 3600.0,
+    },
     "laundry-warn-late-batches": {
         "task": "apps.laundry.tasks.warn_late_batches",
         "schedule": 3600.0,
@@ -317,6 +321,14 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "ENUM_NAME_OVERRIDES": {
         "EventTabLevelEnum": "apps.events.services.tabs.LEVELS",
+        "HrContractKindEnum": "apps.hr.models.ContractKind",
+        "HrContractStatusEnum": "apps.hr.models.Contract.Status",
+        "HrTrialUnitEnum": "apps.hr.models.Contract.TrialUnit",
+        "HrEndReasonEnum": "apps.hr.models.Contract.EndReason",
+        "EmployeeDocumentCategoryEnum": "apps.hr.models.EmployeeDocument.Category",
+        "HrTemplateTargetEnum": "apps.hr.models.DocumentTemplate.Target",
+        "HrDeadlineKindEnum": "apps.hr.services.deadlines.KINDS",
+        "SocialRuleCodeEnum": "apps.hr.services.social.CODES",
         "EmployeeBankKindEnum": "apps.hr.models.EmployeeBank.Kind",
         "TypeEnum": "apps.core.manifest.TYPES",
         "EstablishmentStatusEnum": "apps.core.models.Establishment.Status",

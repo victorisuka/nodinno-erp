@@ -520,7 +520,14 @@ prix et quantité restante jamais négatifs.
 | `hr_employeebank` | Compte bancaire ou mobile **chiffré**, quatre derniers caractères, proposition et décision ; un seul en vigueur, un seul en attente | → employee, → core_user |
 | `hr_department` | Service d'un établissement et son chef ; nom unique parmi les actifs | → core_establishment, → employee |
 | `hr_position` | Fonction, commune à l'organisation ; catégorie professionnelle | |
-| `hr_assignment` | Affectation : service (dans son établissement), fonction, période ; exclusion : une seule principale par jour (`hr_assignment_one_main`), pas deux fois le même poste (`hr_assignment_once`) | → employee, → core_establishment, → department, → position |
+| `hr_assignment` | Affectation : service (dans son établissement), fonction, période ; exclusion : une seule principale par jour (`hr_assignment_one_main`), pas deux fois le même poste (`hr_assignment_once`) ; contrat et mise à disposition | → employee, → core_establishment, → department, → position, → contract |
+| `hr_contract` | Contrat de travail avec une société : type, période, essai, statut, contrôles passés outre, fin ; **figé une fois signé** (`contract_frozen`) ; pas deux contrats signés le même jour avec la même société (`hr_contract_once`) | → employee, → core_legalentity, → contract (renouvelé), → core_user |
+| `hr_contractversion` | Conditions, puis chaque avenant : fonction, durée du travail, salaire **chiffré**, version signée ; **figée une fois signée** (`contractversion_frozen`, fichier joint une fois) | → contract, → position, → core_storedfile, → core_user |
+| `hr_contractsuspension` | Période de suspension, sans motif | → contract |
+| `hr_employeedocument` | Pièce du dossier : catégorie, validité, fichier | → employee, → core_storedfile, → core_user |
+| `hr_socialrule` | Règle sociale validée : pays, valeur, période, source ; **figée**, sauf retrait (`socialrule_frozen`) ; une seule par jour et par société (`hr_social_rule_once`) | → core_legalentity, → core_user |
+| `hr_documenttemplate` | Texte d'un contrat, d'un avenant ou d'une attestation, écrit par l'organisation | |
+| `hr_deadlinenotice` | Alerte d'échéance déjà envoyée, une par palier | |
 
 ## Migrations
 

@@ -448,6 +448,8 @@ _DIRECTOR = [
     "employee.view",
     "employee.view_all",
     "employee.approve_bank",
+    "employment_contract.view",
+    "employment_contract.view_salary",
 ]
 
 _ACCOUNTANT = [
@@ -568,7 +570,8 @@ _ACCOUNTANT = [
 # Directeur corrigent un ticket et accordent une réduction.
 # 62 : ressources humaines. Le Responsable RH (nouveau) tient les dossiers ; le Chef de service
 # (nouveau) voit son équipe ; le Directeur voit l'annuaire et approuve un compte de paiement.
-TEMPLATE_VERSION = 62
+# 63 : contrats. Le Responsable RH les prépare, les signe et les termine ; le Directeur les lit.
+TEMPLATE_VERSION = 63
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -887,6 +890,11 @@ TEMPLATES = {
             "employee.edit",
             "employee.view_private",
             "employee.edit_bank",
+            "employment_contract.view",
+            "employment_contract.create",
+            "employment_contract.sign",
+            "employment_contract.terminate",
+            "employment_contract.view_salary",
             "hr_config.manage",
         ],
     ),

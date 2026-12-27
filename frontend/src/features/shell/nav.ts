@@ -77,6 +77,7 @@ const LOOK: Record<string, [IconName, Section?]> = {
   '/linge/tarif': ['tag', 'setup'],
   '/reglages-linge': ['settings', 'setup'],
   '/salaries': ['group', 'staff'],
+  '/echeances-rh': ['hourglass', 'staff'],
   '/reglages-rh': ['settings', 'setup'],
   '/tableau-technique': ['chart', 'upkeep'],
   '/mes-ordres': ['checklist', 'upkeep'],
