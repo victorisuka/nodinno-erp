@@ -1,21 +1,19 @@
-"""Bon d'un lot de lavage en PDF : ce qui part, puis ce qui est revenu et ce qui manque."""
-
-from zoneinfo import ZoneInfo
+"""Imprimés de la blanchisserie : bon d'un lot de lavage, ticket d'un client et étiquettes."""
 
 from apps.core.errors_identity import Refused
-from apps.core.models import Organisation
-from apps.socle.services import documents
+from apps.core.services import parameters
+from apps.socle.services import documents, money
 
 from .. import pdf
-from ..models import Batch
-from . import batches
+from ..models import Batch, Ticket
+from . import batches, common, tickets
 
 
 def render(batch) -> dict:
     if batch.status == Batch.Status.CANCELLED:
         raise Refused("Ce lot est annulé.", code="LOT_CLOS")
     hotel = batch.establishment
-    zone = ZoneInfo(hotel.timezone or Organisation.objects.get(pk=batch.organisation_id).timezone)
+    zone = common.zone(hotel)
 
     def moment(value):
         return f"{value.astimezone(zone):%d/%m/%Y %H:%M}" if value else ""
@@ -61,3 +59,75 @@ def render(batch) -> dict:
     }
     letterhead = documents.letterhead(hotel, "laundry_batch")
     return {"name": f"{batch.number}.pdf", "pdf": pdf.render_slip(content, letterhead)}
+
+
+# Linge des clients.
+
+
+def _figure(value, currency) -> str:
+    return f"{money.quantize(value, currency)}".replace(".", ",")
+
+
+def render_ticket(ticket) -> dict:
+    """Ticket remis au client ; le plafond de dédommagement y figure s'il est fixé (7.5)."""
+    if ticket.status == Ticket.Status.CANCELLED:
+        raise Refused("Ce ticket est annulé.", code="TICKET_AVANCE")
+    hotel, currency = ticket.establishment, ticket.currency
+    zone = common.zone(hotel)
+    lines = ticket.lines.filter(withdrawn=False).order_by("position")
+    cap = parameters.get(tickets.CLAIM_CAP, hotel.pk)
+    content = {
+        "hotel": {
+            "name": hotel.name,
+            "address": hotel.address,
+            "phone": hotel.phone,
+            "email": hotel.email,
+        },
+        "number": ticket.number,
+        "facts": [
+            ["Client", ticket.guest],
+            ["Chambre", ticket.room],
+            ["Déposé le", f"{ticket.created_at.astimezone(zone):%d/%m/%Y %H:%M}"],
+            ["Retour promis le", f"{ticket.promised_at.astimezone(zone):%d/%m/%Y %H:%M}"],
+            ["Service", "Express" if ticket.express else ""],
+            ["Consigne", ticket.instructions],
+        ],
+        "lines": [
+            [
+                f"{line.name}, {tickets.SERVICE_NAMES[line.service]}",
+                ", ".join(filter(None, (line.colour, line.brand, line.condition))),
+                str(line.quantity),
+                _figure(line.unit_price, currency),
+                _figure(line.total, currency),
+            ]
+            for line in lines
+        ],
+        "total_label": f"Total, taxes comprises, en {currency}",
+        "total": _figure(ticket.total, currency),
+        "conditions": [
+            f"En cas de perte ou de dommage, le dédommagement est limité à {cap} {currency}."
+        ]
+        if cap
+        else [],
+    }
+    letterhead = documents.letterhead(hotel, "laundry_ticket")
+    return {"name": f"{ticket.number}.pdf", "pdf": pdf.render_ticket(content, letterhead)}
+
+
+def render_labels(ticket) -> dict:
+    """Une étiquette par pièce, sans le nom du client (16.5)."""
+    lines = ticket.lines.filter(withdrawn=False).order_by("position")
+    whole = [line for line in lines for _ in range(line.quantity)]
+    room = f"Chambre {ticket.room} · " if ticket.room else ""
+    labels = [
+        (
+            ticket.number,
+            f"{rank} / {len(whole)}",
+            f"{room}{line.name}, {tickets.SERVICE_NAMES[line.service]}",
+        )
+        for rank, line in enumerate(whole, start=1)
+    ]
+    return {
+        "name": f"{ticket.number}-etiquettes.pdf",
+        "pdf": pdf.render_labels(f"Étiquettes {ticket.number}", labels),
+    }

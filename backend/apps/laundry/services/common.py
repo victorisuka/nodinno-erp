@@ -1,9 +1,11 @@
 """Écritures communes à la blanchisserie : version, unicité, journal."""
 
+from zoneinfo import ZoneInfo
+
 from django.db import IntegrityError, transaction
 
 from apps.core.errors_identity import Refused
-from apps.core.models import Establishment
+from apps.core.models import Establishment, Organisation
 from apps.core.services import audit, events, modules, parameters, sequences
 from apps.core.services.legal_entities import VersionConflict
 
@@ -90,6 +92,22 @@ def pms(establishment_id):
     from apps.pms.services import rooms
 
     return rooms
+
+
+def stays(establishment_id):
+    """Séjours de l'hébergement, s'il est actif ici ; sinon rien : le client paie directement."""
+    if not active(establishment_id, "pms"):
+        return None
+    from apps.pms.services import dining
+
+    return dining
+
+
+def zone(establishment) -> ZoneInfo:
+    name = establishment.timezone or Organisation.objects.values_list("timezone", flat=True).get(
+        pk=establishment.organisation_id
+    )
+    return ZoneInfo(name)
 
 
 def suppliers(establishment_id) -> list[dict]:

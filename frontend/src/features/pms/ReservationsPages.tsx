@@ -9,6 +9,7 @@ import { showDates } from '@/lib/dates'
 import { amount } from '@/features/socle/billing'
 import { PaymentForm } from '@/features/socle/PaymentForm'
 import { ConfirmationPanel } from './ConfirmationPanel'
+import { StayTickets } from '@/features/laundry/TicketsPage'
 import { FolioPanel } from './FolioPanel'
 import { HealthNotes } from './HealthNotes'
 import { LostItemsReminder, PreRegistrationPanel, WatchPanel } from './GuestPanels'
@@ -351,6 +352,7 @@ export function ReservationPage() {
           <WatchPanel reservation={r} />
           <HealthNotes reservationId={r.id} />
           {canHere('lost_item.view') && <LostItemsReminder reservation={r} />}
+          {canHere('laundry_ticket.view') && <StayTickets reservationId={r.id} />}
           <ConfirmationPanel target="reservations" id={r.id} confirmed={r.status === 'confirmee'} />
           <PreRegistrationPanel reservation={r} />
           <StaySummary reservation={r} />

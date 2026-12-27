@@ -1,11 +1,15 @@
 import type { IconName } from '@/components/Icon'
 import type { MenuGroup } from '@/features/admin/api'
 
+/** Rubriques, dans l'ordre du menu. Une rubrique absente d'ici ne s'afficherait pas : le type l'interdit. */
+const SECTIONS = ['reception', 'floors', 'steering', 'service', 'events', 'store', 'buying', 'upkeep', 'linen', 'customers', 'billing', 'money', 'setup'] as const
+type Section = (typeof SECTIONS)[number]
+
 /**
  * Habillage du menu : une icône et une rubrique par écran. Les droits et la liste des écrans
  * viennent toujours du serveur ; un écran absent d'ici s'affiche quand même, sans rubrique.
  */
-const LOOK: Record<string, [IconName, string?]> = {
+const LOOK: Record<string, [IconName, Section?]> = {
   '/aujourdhui': ['today', 'reception'],
   '/planning': ['calendar', 'reception'],
   '/reservations': ['key', 'reception'],
@@ -67,6 +71,8 @@ const LOOK: Record<string, [IconName, string?]> = {
   '/linge/lots': ['box', 'linen'],
   '/linge/factures': ['invoice', 'linen'],
   '/linge/inventaires': ['checklist', 'linen'],
+  '/linge/tickets': ['tag', 'linen'],
+  '/linge/tarif': ['tag', 'setup'],
   '/reglages-linge': ['settings', 'setup'],
   '/tableau-technique': ['chart', 'upkeep'],
   '/mes-ordres': ['checklist', 'upkeep'],
@@ -131,7 +137,6 @@ const LOOK: Record<string, [IconName, string?]> = {
   '/console/parametres': ['settings'],
   '/console/audit': ['history'],
 }
-const SECTIONS = ['reception', 'floors', 'steering', 'service', 'events', 'store', 'buying', 'upkeep', 'customers', 'billing', 'money', 'setup']
 
 export const iconOf = (route: string): IconName => LOOK[route]?.[0] ?? 'document'
 

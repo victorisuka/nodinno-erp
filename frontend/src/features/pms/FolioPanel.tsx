@@ -170,6 +170,8 @@ function ChargeRow({ charge: c, folio, others, editable }: { charge: Charge; fol
     path: `pms/charges/${c.id}/transfer`, here: true, body: { folio_id: folioId, reason, accept_over_limit: !!accept },
   }))
   const live = editable && !c.cancelled && !c.reverses_id
+  // Le point de vente et la blanchisserie corrigent chez eux ce qu'ils ont porté ici.
+  const ours = c.origin !== 'pos' && c.origin !== 'blanchisserie'
   return (
     <tr className={`border-t ${c.cancelled ? 'text-neutral-400 line-through' : ''}`}>
       <td>{c.operating_date}</td>
@@ -183,7 +185,7 @@ function ChargeRow({ charge: c, folio, others, editable }: { charge: Charge; fol
       <td>{amount(c.total_ht, folio.currency)}</td>
       <td>{amount(c.total, folio.currency)}</td>
       <td className="space-x-2 whitespace-nowrap">
-        {live && canHere('folio.post') && (
+        {live && ours && canHere('folio.post') && (
           <button type="button" className="underline" onClick={() => {
             const reason = window.prompt(t('folio.correctReason'))
             if (reason?.trim()) correct.mutate(reason)
@@ -202,6 +204,7 @@ function ChargeRow({ charge: c, folio, others, editable }: { charge: Charge; fol
 
 function ChargeForm({ reservation: r, folios, onDone }: { reservation: Reservation; folios: Folio[]; onDone: () => void }) {
   const { t } = useTranslation()
+  const { canHere } = useOrganisation()
   const families = useHereQuery<Family[]>('socle/sales-families')
   const [price, setPrice] = useState('')
   const post = useOrgMutation<Folio[], Record<string, string>>((v) => ({
@@ -216,6 +219,7 @@ function ChargeForm({ reservation: r, folios, onDone }: { reservation: Reservati
   return (
     <form className="space-y-2 rounded border border-neutral-300 p-3"
       onSubmit={(e) => { e.preventDefault(); post.mutate(Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>) }}>
+      {canHere('laundry_ticket.create') && <p className="text-sm text-neutral-600">{t('folio.laundryHint')} <Link className="underline" to="/linge/tickets">{t('menu.laundry.tickets')}</Link></p>}
       <Field name="label" label={t('folio.label')} required maxLength={200} />
       <div className="grid grid-cols-2 gap-3">
         <Field name="quantity" type="number" min="0.01" step="0.01" defaultValue="1" label={t('folio.quantity')} />

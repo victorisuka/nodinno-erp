@@ -497,6 +497,12 @@ prix et quantité restante jamais négatifs.
 | `laundry_countline` | Type compté : quantité, quantité annoncée à cet instant, motif ; figée avec l'inventaire (`countline_frozen`) | → count, → linentype, → core_user |
 | `laundry_batch` | Lot de lavage : lieux, poids, retour prévu, prestataire et prix copiés au départ, facture des Achats citée sans clé étrangère ; **figé une fois clos ou annulé**, sauf sa facture (`batch_frozen`) | → core_establishment, → place (départ, lavage), → core_user |
 | `laundry_batchline` | Type d'un lot : envoyé = propre + à relaver + abîmé + manquant (contrainte), excédent à part, manquants revenus ; **quantités figées après le départ, puis après le retour** (`batchline_frozen`) | → batch, → linentype |
+| `laundry_article` | Article du tarif des clients : nom, famille de vente | → core_establishment |
+| `laundry_price` | Prix et délai d'un service (lavage, repassage, nettoyage à sec) pour un article | → article |
+| `laundry_ticket` | Linge d'un client : chambre et client copiés, heure promise, règlement, totaux, étapes, remise ; séjour et réservation cités sans clé étrangère ; **figé une fois terminé**, règlement et facture figés dès qu'ils sont fixés (`ticket_frozen`) ; un dépôt renvoyé ne compte qu'une fois | → core_establishment, → socle_customer, → socle_invoice, → core_user |
+| `laundry_ticketline` | Article d'un ticket : état au dépôt, prix et taxes copiés ; **figé après la confirmation** (`ticketline_frozen`), une correction le retire et en écrit un autre | → ticket, → article |
+| `laundry_ticketphoto` | Photo au dépôt ou d'un dommage | → ticket, → core_storedfile, → core_user |
+| `laundry_claim` | Perte ou dommage : déclaration, décision, réduction, avoir ; **figée une fois décidée** (`claim_frozen`) | → ticket, → ticketline, → socle_invoice (avoir), → core_user |
 
 ## Migrations
 

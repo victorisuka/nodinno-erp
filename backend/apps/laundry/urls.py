@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import batch_views, count_views, views
+from . import batch_views, count_views, ticket_views, views
 
 urlpatterns = [
     path("balances", views.BalanceView.as_view(), name="laundry-balances"),
@@ -38,6 +38,45 @@ urlpatterns = [
             ("cancel", batch_views.BatchCancelView),
             ("slip", batch_views.BatchSlipView),
             ("unbill", batch_views.BatchUnbillView),
+        )
+    ),
+    path("articles", ticket_views.ArticleListView.as_view(), name="laundry-article-list"),
+    path("articles/<uuid:pk>", ticket_views.ArticleDetailView.as_view(), name="laundry-article"),
+    path(
+        "articles/<uuid:pk>/archive",
+        ticket_views.ArticleArchiveView.as_view(),
+        name="laundry-article-archive",
+    ),
+    *(
+        path(f"tickets{route}", view.as_view(), name=f"laundry-ticket-{name}")
+        for route, name, view in (
+            ("", "list", ticket_views.TicketListView),
+            ("/options", "options", ticket_views.TicketOptionsView),
+            ("/stays", "stays", ticket_views.TicketStaysView),
+            ("/customers", "customers", ticket_views.TicketCustomersView),
+            ("/preview", "preview", ticket_views.TicketPreviewView),
+            ("/claims/<uuid:pk>/decide", "claim-decide", ticket_views.ClaimDecideView),
+            ("/photos/<uuid:pk>", "photo", ticket_views.TicketPhotoView),
+        )
+    ),
+    path("tickets/<uuid:pk>", ticket_views.TicketDetailView.as_view(), name="laundry-ticket"),
+    *(
+        path(f"tickets/<uuid:pk>/{name}", view.as_view(), name=f"laundry-ticket-{name}")
+        for name, view in (
+            ("confirm", ticket_views.TicketConfirmView),
+            ("promise", ticket_views.TicketPromiseView),
+            ("start", ticket_views.TicketStartView),
+            ("ready", ticket_views.TicketReadyView),
+            ("bill", ticket_views.TicketBillView),
+            ("hand-over", ticket_views.TicketHandOverView),
+            ("leaving", ticket_views.TicketLeavingView),
+            ("correct", ticket_views.TicketCorrectView),
+            ("cancel", ticket_views.TicketCancelView),
+            ("give-up", ticket_views.TicketGiveUpView),
+            ("claim", ticket_views.TicketClaimView),
+            ("photos", ticket_views.TicketPhotosView),
+            ("slip", ticket_views.TicketSlipView),
+            ("labels", ticket_views.TicketLabelsView),
         )
     ),
     path("movements", views.MovementListView.as_view(), name="laundry-movement-list"),

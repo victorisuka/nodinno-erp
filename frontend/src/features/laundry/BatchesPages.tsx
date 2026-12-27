@@ -5,14 +5,11 @@ import { Badge, Button, CardTitle, ErrorMessage, Field } from '@/components/ui'
 import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
 import { amount, openPdf } from '@/features/socle/billing'
-import { BATCH_TONES, count, decimal, moment, pieces, useBoard, usePlaces, type LinenBatch, type LinenBatchRow, type LinenPlace, type Page } from './model'
+import { BATCH_TONES, count, decimal, localTime, moment, pieces, useBoard, usePlaces, type LinenBatch, type LinenBatchRow, type LinenPlace, type Page } from './model'
 import { LinenPage, Pager, ReasonAction } from './shared'
 
 type Line = LinenBatch['lines'][number]
 
-
-/** Heure de l'appareil, au format des champs date et heure. */
-const localTime = (value: string) => { const d = new Date(value); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16) }
 
 function Marks({ row }: { row: LinenBatchRow }) {
   const { t } = useTranslation()

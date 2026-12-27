@@ -1,6 +1,7 @@
-"""Séjours vus du restaurant : imputation sur chambre et repas compris (POS, section 7 ; V-L6).
+"""Séjours vus du restaurant et de la blanchisserie : imputation sur chambre, et repas compris
+(POS, section 7 ; V-L6 ; BL-L3).
 
-Le point de vente ne connaît du séjour que ce qu'il faut pour reconnaître la personne : chambre,
+Ces modules ne connaissent du séjour que ce qu'il faut pour reconnaître la personne : chambre,
 noms, dates, et si l'imputation est permise. Ni pièce d'identité, ni solde, ni plafond.
 """
 
@@ -89,6 +90,20 @@ def find(hotel_id, query) -> list[dict]:
     return [describe(stay) for stay in rows[:LISTED]]
 
 
+def known(stay_id, hotel_id) -> dict:
+    """Un client installé, avec qui paie et sa réservation, pour un dépôt de linge."""
+    stay = _present(hotel_id).filter(pk=stay_id).first()
+    if stay is None:
+        raise Refused(
+            "Ce séjour est terminé : choisissez le client extérieur.", code="SEJOUR_INACTIF"
+        )
+    return {
+        **describe(stay),
+        "reservation_id": stay.reservation_id,
+        "customer_id": stay.reservation.customer_id,
+    }
+
+
 def _names(stay) -> str:
     people = [
         row.customer for row in stay.occupants.select_related("customer").order_by("-primary", "id")
@@ -145,8 +160,8 @@ def installed(stay_id, hotel_id) -> Stay:
 # Imputation (7.1).
 
 
-def post(stay_id, *, hotel_id, currency, lines) -> dict:
-    """Poste une addition sur le folio, article par article. À appeler dans une transaction.
+def post(stay_id, *, hotel_id, currency, lines, origin=Charge.Origin.POS) -> dict:
+    """Poste une addition ou un ticket sur le folio, article par article. Dans une transaction.
 
     Séjour et plafond sont contrôlés ici, au moment exact (RG-IMP-01) ; la date est celle
     d'exploitation de l'hôtel (RG-IMP-05).
@@ -164,7 +179,7 @@ def post(stay_id, *, hotel_id, currency, lines) -> dict:
             stay,
             folio,
             kind=Charge.Kind.SERVICE,
-            origin=Charge.Origin.POS,
+            origin=origin,
             reference=line["reference"],
             label=line["label"][:200],
             family=line["family"],
@@ -201,22 +216,56 @@ def _present_copy(charge) -> Charge | None:
     return charge
 
 
-def reverse(stay_id, *, references, reason) -> None:
+def reverse(stay_id, *, references, reason, origin=Charge.Origin.POS) -> None:
     """Charges inverses, là où elles sont, tant que leur folio n'est pas facturé (7.4)."""
     stay = Stay.objects.get(pk=stay_id)
     Reservation.objects.select_for_update().get(pk=stay.reservation_id)
-    rows = Charge.objects.filter(stay=stay, origin=Charge.Origin.POS, reference__in=references)
+    rows = Charge.objects.filter(stay=stay, origin=origin, reference__in=references)
     for posted in rows.order_by("created_at"):
         charge = _present_copy(posted)
         if charge is None:
             continue
-        folio = Folio.objects.select_for_update().get(pk=charge.folio_id)
-        if folio.status != Folio.Status.OPEN:
-            raise Refused(
-                "Le folio est déjà facturé : la réception corrige par un avoir.",
-                code="FOLIO_FACTURE",
-            )
+        folio = _still_open(charge)
         folios._reverse(charge, folio, origin=Charge.Origin.CORRECTION, reason=reason)
+
+
+def _still_open(charge) -> Folio:
+    folio = Folio.objects.select_for_update().get(pk=charge.folio_id)
+    if folio.status != Folio.Status.OPEN:
+        raise Refused(
+            "Le folio est déjà facturé : la réception corrige par un avoir.",
+            code="FOLIO_FACTURE",
+        )
+    return folio
+
+
+def reduce(stay_id, *, posted, origin, currency, line, reason) -> None:
+    """Réduction d'une charge déjà postée : une charge négative, sur le folio où elle se trouve.
+
+    `posted` : référence de la charge réduite ; `line` : montants positifs, déjà calculés.
+    """
+    stay = Stay.objects.get(pk=stay_id)
+    Reservation.objects.select_for_update().get(pk=stay.reservation_id)
+    charge = _present_copy(Charge.objects.get(stay=stay, origin=origin, reference=posted))
+    if charge is None:
+        raise Refused("Cette charge est déjà annulée.", code="CHARGE_ANNULEE")
+    folio = _still_open(charge)
+    line = money.convert_line(line, currency, stay.reservation.currency)
+    folios._post(
+        stay,
+        folio,
+        kind=Charge.Kind.ADJUSTMENT,
+        origin=origin,
+        reference=line["reference"],
+        label=line["label"][:200],
+        family=charge.family,
+        quantity=1,
+        unit_price=-line["total_ht"],
+        total_ht=-line["total_ht"],
+        total=-line["total"],
+        taxes=folios._negated(folios._taxes(line["taxes"])),
+        reason=reason[:200],
+    )
 
 
 # Repas compris (7.5).

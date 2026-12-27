@@ -15272,6 +15272,192 @@ paths:
               schema:
                 $ref: '#/components/schemas/Warehouse'
           description: ''
+  /api/v1/laundry/articles:
+    get:
+      operationId: laundry_articles_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+          default: false
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LaundryArticle'
+          description: ''
+    post:
+      operationId: laundry_articles_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaundryArticleInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LaundryArticleInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaundryArticleInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryArticle'
+          description: ''
+  /api/v1/laundry/articles/{id}:
+    put:
+      operationId: laundry_articles_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaundryArticleEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LaundryArticleEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaundryArticleEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryArticle'
+          description: ''
+  /api/v1/laundry/articles/{id}/archive:
+    post:
+      operationId: laundry_articles_archive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenArchiveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenArchiveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenArchiveInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryArticle'
+          description: ''
   /api/v1/laundry/balances:
     get:
       operationId: laundry_balances_retrieve
@@ -17090,6 +17276,1093 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/LinenProvider'
+          description: ''
+  /api/v1/laundry/tickets:
+    get:
+      operationId: laundry_tickets_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: ongoing
+        schema:
+          type: boolean
+          default: false
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+        description: Numéro du ticket ou chambre
+      - in: query
+        name: reservation
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: status
+        schema:
+          enum:
+          - depose
+          - confirme
+          - en_traitement
+          - pret
+          - remis
+          - en_litige
+          - annule
+          - non_reclame
+          type: string
+          minLength: 1
+        description: |-
+          * `depose` - Deposited
+          * `confirme` - Confirmed
+          * `en_traitement` - Processing
+          * `pret` - Ready
+          * `remis` - Handed Over
+          * `en_litige` - Disputed
+          * `annule` - Cancelled
+          * `non_reclame` - Unclaimed
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LaundryTicketRow'
+          description: ''
+    post:
+      operationId: laundry_tickets_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicket'
+          description: ''
+  /api/v1/laundry/tickets/{id}:
+    get:
+      operationId: laundry_tickets_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicket'
+          description: ''
+    put:
+      operationId: laundry_tickets_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicket'
+          description: ''
+  /api/v1/laundry/tickets/{id}/bill:
+    post:
+      operationId: laundry_tickets_bill_create
+      description: Facture du Socle d'un ticket payé directement.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicket'
+          description: ''
+  /api/v1/laundry/tickets/{id}/cancel:
+    post:
+      operationId: laundry_tickets_cancel_create
+      description: Un ticket confirmé, donc débité ou facturé, ne s'annule que par
+        un responsable.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicket'
+          description: ''
+  /api/v1/laundry/tickets/{id}/claim:
+    post:
+      operationId: laundry_tickets_claim_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaundryClaimInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LaundryClaimInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaundryClaimInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicket'
+          description: ''
+  /api/v1/laundry/tickets/{id}/confirm:
+    post:
+      operationId: laundry_tickets_confirm_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketConfirmInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketConfirmInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketConfirmInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicket'
+          description: ''
+  /api/v1/laundry/tickets/{id}/correct:
+    post:
+      operationId: laundry_tickets_correct_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketCorrectInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketCorrectInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketCorrectInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicket'
+          description: ''
+  /api/v1/laundry/tickets/{id}/give-up:
+    post:
+      operationId: laundry_tickets_give_up_create
+      description: 'Jamais réclamé : confié aux objets trouvés.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicket'
+          description: ''
+  /api/v1/laundry/tickets/{id}/hand-over:
+    post:
+      operationId: laundry_tickets_hand_over_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketHandOverInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketHandOverInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketHandOverInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicket'
+          description: ''
+  /api/v1/laundry/tickets/{id}/labels:
+    get:
+      operationId: laundry_tickets_labels_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/laundry/tickets/{id}/leaving:
+    post:
+      operationId: laundry_tickets_leaving_create
+      description: 'Le client part avant son linge : attendre, expédier ou garder.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketLeavingInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketLeavingInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketLeavingInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicket'
+          description: ''
+  /api/v1/laundry/tickets/{id}/photos:
+    post:
+      operationId: laundry_tickets_photos_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaundryPhotoInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicket'
+          description: ''
+  /api/v1/laundry/tickets/{id}/promise:
+    post:
+      operationId: laundry_tickets_promise_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketPromiseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketPromiseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketPromiseInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicket'
+          description: ''
+  /api/v1/laundry/tickets/{id}/ready:
+    post:
+      operationId: laundry_tickets_ready_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketReadyInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketReadyInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketReadyInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicket'
+          description: ''
+  /api/v1/laundry/tickets/{id}/slip:
+    get:
+      operationId: laundry_tickets_slip_retrieve
+      description: 'Ticket à remettre au client. Il porte son nom : pour qui remet
+        le linge.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/laundry/tickets/{id}/start:
+    post:
+      operationId: laundry_tickets_start_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketVersion'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketVersion'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketVersion'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicket'
+          description: ''
+  /api/v1/laundry/tickets/claims/{id}/decide:
+    post:
+      operationId: laundry_tickets_claims_decide_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaundryClaimDecisionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LaundryClaimDecisionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaundryClaimDecisionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicket'
+          description: ''
+  /api/v1/laundry/tickets/customers:
+    get:
+      operationId: laundry_tickets_customers_list
+      description: 'Clients extérieurs, sans leur fiche : le nom et le numéro.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LaundryCustomer'
+          description: ''
+  /api/v1/laundry/tickets/options:
+    get:
+      operationId: laundry_tickets_options_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicketOptions'
+          description: ''
+  /api/v1/laundry/tickets/photos/{id}:
+    get:
+      operationId: laundry_tickets_photos_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/laundry/tickets/preview:
+    post:
+      operationId: laundry_tickets_preview_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketPreviewInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketPreviewInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LaundryTicketPreviewInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryTicketPreview'
+          description: ''
+  /api/v1/laundry/tickets/stays:
+    get:
+      operationId: laundry_tickets_stays_list
+      description: Clients installés, par numéro de chambre ou par nom.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LaundryStay'
           description: ''
   /api/v1/legal-entities:
     get:
@@ -48982,6 +50255,7 @@ components:
       - transfert
       - correction
       - pos
+      - blanchisserie
       type: string
       description: |-
         * `nuit` - Night
@@ -48989,6 +50263,7 @@ components:
         * `transfert` - Transfer
         * `correction` - Correction
         * `pos` - Pos
+        * `blanchisserie` - Laundry
     ChargeToEventInput:
       type: object
       properties:
@@ -59532,6 +60807,903 @@ components:
       - department
       - establishment
       - weight
+    LaundryArticle:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sales_family:
+          type: string
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        prices:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryPrice'
+        version:
+          type: integer
+      required:
+      - id
+      - name
+      - prices
+      - sales_family
+      - status
+      - version
+    LaundryArticleEdit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        sales_family:
+          type: string
+          maxLength: 40
+        prices:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryPrice'
+        version:
+          type: integer
+      required:
+      - name
+      - prices
+      - sales_family
+      - version
+    LaundryArticleInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        sales_family:
+          type: string
+          maxLength: 40
+        prices:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryPrice'
+      required:
+      - name
+      - prices
+      - sales_family
+    LaundryClaim:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        article:
+          type: string
+        kind:
+          $ref: '#/components/schemas/LaundryClaimKindEnum'
+        quantity:
+          type: integer
+        declaration:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        created_by:
+          type: string
+          nullable: true
+        own:
+          type: boolean
+          description: Déclarée par la personne connectée
+        outcome:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/LaundryClaimOutcomeEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        decision:
+          type: string
+        amount:
+          type: string
+          nullable: true
+        limit:
+          type: string
+          description: Réduction encore possible sur cette ligne
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+        decided_by:
+          type: string
+          nullable: true
+      required:
+      - amount
+      - article
+      - created_at
+      - created_by
+      - decided_at
+      - decided_by
+      - decision
+      - declaration
+      - id
+      - kind
+      - limit
+      - outcome
+      - own
+      - quantity
+    LaundryClaimDecisionInput:
+      type: object
+      properties:
+        outcome:
+          $ref: '#/components/schemas/LaundryClaimOutcomeEnum'
+        decision:
+          type: string
+          maxLength: 300
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - decision
+      - outcome
+    LaundryClaimInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        line_id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/LaundryClaimKindEnum'
+        quantity:
+          type: integer
+          maximum: 999
+          minimum: 1
+        declaration:
+          type: string
+          maxLength: 300
+      required:
+      - declaration
+      - kind
+      - line_id
+      - quantity
+      - version
+    LaundryClaimKindEnum:
+      enum:
+      - perte
+      - dommage
+      type: string
+      description: |-
+        * `perte` - Lost
+        * `dommage` - Damaged
+    LaundryClaimOutcomeEnum:
+      enum:
+      - resolu
+      - reduction
+      - refuse
+      type: string
+      description: |-
+        * `resolu` - Solved
+        * `reduction` - Reduction
+        * `refuse` - Refused
+    LaundryCustomer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        number:
+          type: string
+      required:
+      - id
+      - name
+      - number
+    LaundryFamily:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+      required:
+      - code
+      - name
+    LaundryLeavingEnum:
+      enum:
+      - attendre
+      - expedier
+      - garder
+      type: string
+      description: |-
+        * `attendre` - Wait
+        * `expedier` - Send
+        * `garder` - Keep
+    LaundryPhoto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        moment:
+          $ref: '#/components/schemas/LaundryPhotoMomentEnum'
+      required:
+      - id
+      - moment
+    LaundryPhotoInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+      required:
+      - file
+    LaundryPhotoMomentEnum:
+      enum:
+      - depot
+      - litige
+      type: string
+      description: |-
+        * `depot` - Deposit
+        * `litige` - Claim
+    LaundryPreviewLine:
+      type: object
+      properties:
+        unit_price:
+          type: string
+        total:
+          type: string
+      required:
+      - total
+      - unit_price
+    LaundryPrice:
+      type: object
+      properties:
+        service:
+          $ref: '#/components/schemas/LaundryServiceEnum'
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+        delay_hours:
+          type: integer
+          maximum: 720
+          minimum: 1
+      required:
+      - delay_hours
+      - price
+      - service
+    LaundryServiceEnum:
+      enum:
+      - lavage
+      - repassage
+      - nettoyage_sec
+      type: string
+      description: |-
+        * `lavage` - Wash
+        * `repassage` - Iron
+        * `nettoyage_sec` - Dry Clean
+    LaundrySettlementEnum:
+      enum:
+      - chambre
+      - direct
+      type: string
+      description: |-
+        * `chambre` - Room
+        * `direct` - Direct
+    LaundryStay:
+      type: object
+      description: 'Le nécessaire pour reconnaître la personne : ni pièce, ni solde,
+        ni plafond.'
+      properties:
+        stay_id:
+          type: string
+          format: uuid
+        room:
+          type: string
+        names:
+          type: string
+        departure:
+          type: string
+          format: date
+        refusal:
+          description: |-
+            Vide : le ticket peut aller sur la chambre
+
+            * `IMPUTATION_BLOQUEE` - IMPUTATION_BLOQUEE
+            * `PLAFOND_ATTEINT` - PLAFOND_ATTEINT
+          oneOf:
+          - $ref: '#/components/schemas/RefusalEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+      required:
+      - departure
+      - names
+      - refusal
+      - room
+      - stay_id
+    LaundryTicket:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/LaundryTicketStatusEnum'
+        room:
+          type: string
+        guest:
+          type: string
+          nullable: true
+          description: Vide pour qui ne remet pas le linge
+        pieces:
+          type: integer
+        express:
+          type: boolean
+        promised_at:
+          type: string
+          format: date-time
+        late:
+          type: boolean
+        unclaimed:
+          type: boolean
+        storage:
+          type: string
+        stay_id:
+          type: string
+          format: uuid
+          nullable: true
+        customer_id:
+          type: string
+          format: uuid
+        departure:
+          type: string
+          format: date
+          nullable: true
+        after_departure:
+          type: boolean
+        late_accepted:
+          type: boolean
+        instructions:
+          type: string
+        announced:
+          type: integer
+          nullable: true
+        difference_answer:
+          type: string
+        settlement:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/LaundrySettlementEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        currency:
+          type: string
+        total:
+          type: string
+        invoice_id:
+          type: string
+          format: uuid
+          nullable: true
+        invoice:
+          type: string
+          nullable: true
+        due:
+          type: string
+          nullable: true
+          description: Reste à payer de la facture
+        leaving:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/LaundryLeavingEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        leaving_note:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryTicketLine'
+        withdrawn:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryTicketLine'
+          description: Lignes corrigées
+        claims:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryClaim'
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryPhoto'
+        created_at:
+          type: string
+          format: date-time
+        created_by:
+          type: string
+          nullable: true
+        confirmed_at:
+          type: string
+          format: date-time
+          nullable: true
+        confirmed_by:
+          type: string
+          nullable: true
+        ready_at:
+          type: string
+          format: date-time
+          nullable: true
+        ready_by:
+          type: string
+          nullable: true
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        closed_by:
+          type: string
+          nullable: true
+        handed_to:
+          type: string
+          nullable: true
+        reason:
+          type: string
+        version:
+          type: integer
+      required:
+      - after_departure
+      - announced
+      - claims
+      - closed_at
+      - closed_by
+      - confirmed_at
+      - confirmed_by
+      - created_at
+      - created_by
+      - currency
+      - customer_id
+      - departure
+      - difference_answer
+      - due
+      - express
+      - guest
+      - handed_to
+      - id
+      - instructions
+      - invoice
+      - invoice_id
+      - late
+      - late_accepted
+      - leaving
+      - leaving_note
+      - lines
+      - number
+      - photos
+      - pieces
+      - promised_at
+      - ready_at
+      - ready_by
+      - reason
+      - room
+      - settlement
+      - status
+      - stay_id
+      - storage
+      - total
+      - unclaimed
+      - version
+      - withdrawn
+    LaundryTicketConfirmInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        settlement:
+          $ref: '#/components/schemas/LaundrySettlementEnum'
+        difference_answer:
+          type: string
+          maxLength: 200
+        late_accepted:
+          type: boolean
+          default: false
+      required:
+      - settlement
+      - version
+    LaundryTicketCorrectInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryTicketCorrectLine'
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - lines
+      - reason
+      - version
+    LaundryTicketCorrectLine:
+      type: object
+      properties:
+        article_id:
+          type: string
+          format: uuid
+        service:
+          $ref: '#/components/schemas/LaundryServiceEnum'
+        quantity:
+          type: integer
+          maximum: 999
+          minimum: 1
+        colour:
+          type: string
+          maxLength: 30
+        brand:
+          type: string
+          maxLength: 40
+        condition:
+          type: string
+          maxLength: 200
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'Vide : le prix du tarif'
+      required:
+      - article_id
+      - quantity
+      - service
+    LaundryTicketEdit:
+      type: object
+      properties:
+        stay_id:
+          type: string
+          format: uuid
+          nullable: true
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Client extérieur
+        express:
+          type: boolean
+          default: false
+        promised_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Vide : calculée selon le tarif'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryTicketLineInput'
+        instructions:
+          type: string
+          maxLength: 300
+        announced:
+          type: integer
+          maximum: 9999
+          minimum: 0
+          nullable: true
+          description: Pièces de la liste du client
+        version:
+          type: integer
+      required:
+      - lines
+      - version
+    LaundryTicketHandOverInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        handed_to:
+          type: string
+          maxLength: 150
+        note:
+          type: string
+          maxLength: 200
+      required:
+      - handed_to
+      - version
+    LaundryTicketInput:
+      type: object
+      properties:
+        stay_id:
+          type: string
+          format: uuid
+          nullable: true
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Client extérieur
+        express:
+          type: boolean
+          default: false
+        promised_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Vide : calculée selon le tarif'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryTicketLineInput'
+        instructions:
+          type: string
+          maxLength: 300
+        announced:
+          type: integer
+          maximum: 9999
+          minimum: 0
+          nullable: true
+          description: Pièces de la liste du client
+        gesture_id:
+          type: string
+          format: uuid
+      required:
+      - gesture_id
+      - lines
+    LaundryTicketLeavingInput:
+      type: object
+      properties:
+        leaving:
+          $ref: '#/components/schemas/LaundryLeavingEnum'
+        note:
+          type: string
+          maxLength: 200
+      required:
+      - leaving
+    LaundryTicketLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        article_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        service:
+          $ref: '#/components/schemas/LaundryServiceEnum'
+        quantity:
+          type: integer
+        colour:
+          type: string
+        brand:
+          type: string
+        condition:
+          type: string
+        unit_price:
+          type: string
+          description: Supplément express compris
+        total:
+          type: string
+          description: Taxes comprises
+      required:
+      - article_id
+      - brand
+      - colour
+      - condition
+      - id
+      - name
+      - quantity
+      - service
+      - total
+      - unit_price
+    LaundryTicketLineInput:
+      type: object
+      properties:
+        article_id:
+          type: string
+          format: uuid
+        service:
+          $ref: '#/components/schemas/LaundryServiceEnum'
+        quantity:
+          type: integer
+          maximum: 999
+          minimum: 1
+        colour:
+          type: string
+          maxLength: 30
+        brand:
+          type: string
+          maxLength: 40
+        condition:
+          type: string
+          maxLength: 200
+      required:
+      - article_id
+      - quantity
+      - service
+    LaundryTicketOptions:
+      type: object
+      properties:
+        currency:
+          type: string
+        prices_include_tax:
+          type: boolean
+        cutoff:
+          type: string
+          nullable: true
+          description: Heure limite de dépôt, HH:MM
+        express_percent:
+          type: integer
+        express_hours:
+          type: integer
+          description: 'Zéro : l''heure se saisit'
+        claim_cap:
+          type: integer
+          description: 'Zéro : aucun plafond fixé'
+        stays:
+          type: boolean
+          description: L'hébergement est actif ici
+        families:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryFamily'
+      required:
+      - claim_cap
+      - currency
+      - cutoff
+      - express_hours
+      - express_percent
+      - families
+      - prices_include_tax
+      - stays
+    LaundryTicketPreview:
+      type: object
+      properties:
+        currency:
+          type: string
+        total_ht:
+          type: string
+        total:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryPreviewLine'
+        promised_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Vide : à saisir'
+        after_departure:
+          type: boolean
+      required:
+      - after_departure
+      - currency
+      - lines
+      - promised_at
+      - total
+      - total_ht
+    LaundryTicketPreviewInput:
+      type: object
+      properties:
+        stay_id:
+          type: string
+          format: uuid
+          nullable: true
+        customer_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Client extérieur
+        express:
+          type: boolean
+          default: false
+        promised_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Vide : calculée selon le tarif'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryTicketLineInput'
+      required:
+      - lines
+    LaundryTicketPromiseInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        promised_at:
+          type: string
+          format: date-time
+        late_accepted:
+          type: boolean
+          default: false
+      required:
+      - promised_at
+      - version
+    LaundryTicketReadyInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        counted:
+          type: integer
+          maximum: 99999
+          minimum: 0
+        storage:
+          type: string
+          maxLength: 60
+      required:
+      - counted
+      - version
+    LaundryTicketRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/LaundryTicketStatusEnum'
+        room:
+          type: string
+        guest:
+          type: string
+          nullable: true
+          description: Vide pour qui ne remet pas le linge
+        pieces:
+          type: integer
+        express:
+          type: boolean
+        promised_at:
+          type: string
+          format: date-time
+        late:
+          type: boolean
+        unclaimed:
+          type: boolean
+        storage:
+          type: string
+      required:
+      - express
+      - guest
+      - id
+      - late
+      - number
+      - pieces
+      - promised_at
+      - room
+      - status
+      - storage
+      - unclaimed
+    LaundryTicketStatusEnum:
+      enum:
+      - depose
+      - confirme
+      - en_traitement
+      - pret
+      - remis
+      - en_litige
+      - annule
+      - non_reclame
+      type: string
+      description: |-
+        * `depose` - Deposited
+        * `confirme` - Confirmed
+        * `en_traitement` - Processing
+        * `pret` - Ready
+        * `remis` - Handed Over
+        * `en_litige` - Disputed
+        * `annule` - Cancelled
+        * `non_reclame` - Unclaimed
+    LaundryTicketVersion:
+      type: object
+      properties:
+        version:
+          type: integer
+      required:
+      - version
     LayoutEnum:
       enum:
       - theatre

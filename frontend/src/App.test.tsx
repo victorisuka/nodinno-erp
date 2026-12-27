@@ -4610,3 +4610,78 @@ test('la facture du prestataire se compare à ses lots clos', async () => {
   expect(await screen.findByText(/de plus que prévu/)).toBeTruthy()
   expect(posted('/batches/billing')).toEqual({ provider_id: 's1', invoice_id: 'f1', batch_ids: ['b1'] })
 })
+
+const laundryOptions = { currency: 'USD', prices_include_tax: true, cutoff: '09:00', express_percent: 50, express_hours: 0, claim_cap: 0, stays: true, families: [{ code: 'services', name: 'Services' }] }
+const shirt = { id: 'a1', name: 'Chemise', sales_family: 'services', status: 'actif', version: 1, prices: [{ service: 'lavage', price: '3.00', delay_hours: 8 }] }
+const ticketRow = { id: 'k1', number: 'BL-2026-1', status: 'depose', room: '101', guest: 'Aline Kabeya', pieces: 2, express: false, promised_at: '2026-03-10T16:00:00Z', late: false, unclaimed: false, storage: '' }
+const guestTicket = {
+  ...ticketRow, stay_id: 's1', customer_id: 'c1', departure: '2026-03-12', after_departure: false, late_accepted: false, instructions: '', announced: 3, difference_answer: '', settlement: null, currency: 'USD', total: '6.00',
+  invoice_id: null, invoice: null, due: null, leaving: null, leaving_note: '', withdrawn: [], claims: [] as object[], photos: [], created_at: '2026-03-10T08:00:00Z', created_by: 'Lino', confirmed_at: null, confirmed_by: null,
+  ready_at: null, ready_by: null, closed_at: null, closed_by: null, handed_to: null, reason: '', version: 1,
+  lines: [{ id: 'n1', article_id: 'a1', name: 'Chemise', service: 'lavage', quantity: 2, colour: 'Bleue', brand: '', condition: 'Col usé', unit_price: '3.00', total: '6.00' }],
+}
+const desk = ['laundry_ticket.view', 'laundry_ticket.create', 'laundry_ticket.hand_over']
+const ticketReplies = { 'GET /api/v1/laundry/tickets/options @e1': [200, laundryOptions], 'GET /api/v1/laundry/articles @e1': [200, [shirt]] } satisfies Record<string, Reply>
+
+test('recevoir le linge d’une chambre : prix et heure avant d’enregistrer', async () => {
+  pointOfSale('/linge/tickets', desk, {
+    ...ticketReplies, 'GET /api/v1/laundry/tickets?page=1&ongoing=true @e1': [200, none],
+    'GET /api/v1/laundry/tickets/stays?q=101 @e1': [200, [{ stay_id: 's1', room: '101', names: 'Aline Kabeya', departure: '2026-03-12', refusal: 'PLAFOND_ATTEINT' }]],
+    'POST /api/v1/laundry/tickets/preview @e1': [200, { currency: 'USD', total_ht: '5.17', total: '6.00', lines: [{ unit_price: '3.00', total: '6.00' }], promised_at: '2026-03-13T16:00:00Z', after_departure: true }],
+    'POST /api/v1/laundry/tickets @e1': [201, guestTicket], 'GET /api/v1/laundry/tickets/k1 @e1': [200, guestTicket],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Recevoir du linge' }))
+  const form = within(await screen.findByRole('form', { name: 'Recevoir du linge' }))
+  fireEvent.change(await form.findByLabelText('Chambre ou nom'), { target: { value: '101' } })
+  fireEvent.click(await form.findByRole('button', { name: /plafond atteint/ }))
+  await form.findByRole('option', { name: /Chemise, lavage/ })
+  fireEvent.change(form.getByLabelText('Ajouter un article'), { target: { value: 'a1 lavage' } })
+  fireEvent.change(form.getByLabelText('Pièces'), { target: { value: '2' } })
+  expect(await form.findByText(/2 pièces · 6,00/)).toBeTruthy()
+  expect(form.getByText(/après le départ du client/)).toBeTruthy()
+  fireEvent.click(form.getByRole('button', { name: 'Enregistrer le dépôt' }))
+  expect(await screen.findByRole('form', { name: 'Confirmer avec le client' })).toBeTruthy()
+  expect(posted('/laundry/tickets')).toMatchObject({ stay_id: 's1', customer_id: null, promised_at: null, announced: null, lines: [{ article_id: 'a1', service: 'lavage', quantity: 2 }] })
+})
+
+test('confirmer un ticket : un compte différent demande la réponse du client', async () => {
+  pointOfSale('/linge/tickets/k1', desk, { 'GET /api/v1/laundry/tickets/k1 @e1': [200, guestTicket], 'POST /api/v1/laundry/tickets/k1/confirm @e1': [200, guestTicket] })
+  const form = within(await screen.findByRole('form', { name: 'Confirmer avec le client' }))
+  fireEvent.change(form.getByLabelText('Le client annonce 3, vous comptez 2 : sa réponse'), { target: { value: 'Deux, d’accord' } })
+  fireEvent.click(form.getByRole('button', { name: /Confirmer pour/ }))
+  await waitFor(() => expect(sentTo('/tickets/k1/confirm').length).toBe(1))
+  expect(posted('/tickets/k1/confirm')).toMatchObject({ version: 1, settlement: 'chambre', difference_answer: 'Deux, d’accord', late_accepted: false })
+})
+
+test('un ticket impayé ne se rend pas sans motif, et une réclamation se décide à part', async () => {
+  const claim = { id: 'r1', article: 'Chemise', kind: 'perte', quantity: 1, declaration: 'Introuvable', created_at: '2026-03-10T12:00:00Z', created_by: 'Lino', own: false, outcome: null, decision: '', amount: null, limit: '6.00', decided_at: null, decided_by: null }
+  const ready = { ...guestTicket, status: 'pret', settlement: 'direct', invoice_id: 'f1', invoice: 'FA-1', due: '6.00' }
+  pointOfSale('/linge/tickets/k1', desk, { 'GET /api/v1/laundry/tickets/k1 @e1': [200, ready] })
+  expect(await screen.findByText(/Encaissez la facture avant/)).toBeTruthy()
+  expect(screen.queryByLabelText('Motif pour rendre sans paiement')).toBeNull()
+  cleanup()
+  pointOfSale('/linge/tickets/k1', [...desk, 'laundry_ticket.adjust'], { 'GET /api/v1/laundry/tickets/k1 @e1': [200, { ...ready, status: 'en_litige', claims: [claim] }], 'POST /api/v1/laundry/tickets/claims/r1/decide @e1': [200, ready] })
+  const form = within(await screen.findByRole('form', { name: 'Décider : Chemise' }))
+  expect(screen.queryByRole('form', { name: 'Rendre le linge' })).toBeNull()
+  fireEvent.change(form.getByLabelText('Décision'), { target: { value: 'reduction' } })
+  fireEvent.change(form.getByLabelText(/^Réduction \(/), { target: { value: '2,5' } })
+  fireEvent.change(form.getByLabelText('Explication'), { target: { value: 'Perdue' } })
+  fireEvent.click(form.getByRole('button', { name: 'Décider' }))
+  await waitFor(() => expect(sentTo('/claims/r1/decide').length).toBe(1))
+  expect(posted('/claims/r1/decide')).toEqual({ outcome: 'reduction', decision: 'Perdue', amount: '2.5' })
+})
+
+test('le tarif du linge : un prix et un délai par service proposé', async () => {
+  pointOfSale('/linge/tarif', ['laundry_ticket.view', 'laundry_config.manage'], { ...ticketReplies, 'POST /api/v1/laundry/articles @e1': [201, shirt] })
+  expect(await screen.findByText(/lavage : 3,00.*en 8 heures/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Nouvel article' }))
+  const form = within(screen.getByRole('form', { name: 'Nouvel article' }))
+  fireEvent.change(form.getByLabelText('Nom'), { target: { value: 'Robe' } })
+  fireEvent.change(form.getByLabelText(/Famille de vente/), { target: { value: 'services' } })
+  const dry = within(form.getByRole('group', { name: 'nettoyage à sec' }))
+  fireEvent.change(dry.getByLabelText('Prix (USD)'), { target: { value: '11,60' } })
+  fireEvent.change(dry.getByLabelText('Délai (heures)'), { target: { value: '24' } })
+  fireEvent.click(form.getByRole('button', { name: 'Créer l’article' }))
+  await waitFor(() => expect(sentTo('/laundry/articles').some((c) => c[1]?.method === 'POST')).toBe(true))
+  expect(posted('/laundry/articles')).toEqual({ name: 'Robe', sales_family: 'services', prices: [{ service: 'nettoyage_sec', price: '11.60', delay_hours: 24 }] })
+})

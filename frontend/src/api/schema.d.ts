@@ -6741,6 +6741,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/laundry/articles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["laundry_articles_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_articles_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/articles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["laundry_articles_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/articles/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_articles_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/laundry/balances": {
         parameters: {
             query?: never;
@@ -7589,6 +7673,518 @@ export interface paths {
         };
         /** @description Fournisseurs des Achats, pour relier un lieu de lavage à son prestataire. */
         get: operations["laundry_providers_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["laundry_tickets_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_tickets_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["laundry_tickets_retrieve"];
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["laundry_tickets_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/{id}/bill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Facture du Socle d'un ticket payé directement. */
+        post: operations["laundry_tickets_bill_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Un ticket confirmé, donc débité ou facturé, ne s'annule que par un responsable. */
+        post: operations["laundry_tickets_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/{id}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_tickets_claim_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_tickets_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/{id}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_tickets_correct_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/{id}/give-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Jamais réclamé : confié aux objets trouvés. */
+        post: operations["laundry_tickets_give_up_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/{id}/hand-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_tickets_hand_over_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/{id}/labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["laundry_tickets_labels_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/{id}/leaving": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Le client part avant son linge : attendre, expédier ou garder. */
+        post: operations["laundry_tickets_leaving_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/{id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_tickets_photos_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/{id}/promise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_tickets_promise_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/{id}/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_tickets_ready_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/{id}/slip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Ticket à remettre au client. Il porte son nom : pour qui remet le linge. */
+        get: operations["laundry_tickets_slip_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_tickets_start_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/claims/{id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_tickets_claims_decide_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Clients extérieurs, sans leur fiche : le nom et le numéro. */
+        get: operations["laundry_tickets_customers_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["laundry_tickets_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/photos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["laundry_tickets_photos_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_tickets_preview_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/tickets/stays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Clients installés, par numéro de chambre ou par nom. */
+        get: operations["laundry_tickets_stays_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -21759,9 +22355,10 @@ export interface components {
          *     * `transfert` - Transfer
          *     * `correction` - Correction
          *     * `pos` - Pos
+         *     * `blanchisserie` - Laundry
          * @enum {string}
          */
-        ChargeOriginEnum: "nuit" | "saisie" | "transfert" | "correction" | "pos";
+        ChargeOriginEnum: "nuit" | "saisie" | "transfert" | "correction" | "pos" | "blanchisserie";
         ChargeToEventInput: {
             /**
              * @description Un responsable accepte de dépasser la limite
@@ -26065,6 +26662,391 @@ export interface components {
             establishment: string;
             department: string;
             weight: string;
+        };
+        LaundryArticle: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            sales_family: string;
+            status: components["schemas"]["RecordStatusEnum"];
+            prices: components["schemas"]["LaundryPrice"][];
+            version: number;
+        };
+        LaundryArticleEdit: {
+            name: string;
+            sales_family: string;
+            prices: components["schemas"]["LaundryPrice"][];
+            version: number;
+        };
+        LaundryArticleInput: {
+            name: string;
+            sales_family: string;
+            prices: components["schemas"]["LaundryPrice"][];
+        };
+        LaundryClaim: {
+            /** Format: uuid */
+            id: string;
+            article: string;
+            kind: components["schemas"]["LaundryClaimKindEnum"];
+            quantity: number;
+            declaration: string;
+            /** Format: date-time */
+            created_at: string;
+            created_by: string | null;
+            /** @description Déclarée par la personne connectée */
+            own: boolean;
+            outcome: (components["schemas"]["LaundryClaimOutcomeEnum"] | components["schemas"]["NullEnum"]) | null;
+            decision: string;
+            amount: string | null;
+            /** @description Réduction encore possible sur cette ligne */
+            limit: string;
+            /** Format: date-time */
+            decided_at: string | null;
+            decided_by: string | null;
+        };
+        LaundryClaimDecisionInput: {
+            outcome: components["schemas"]["LaundryClaimOutcomeEnum"];
+            decision: string;
+            /** Format: decimal */
+            amount?: string | null;
+        };
+        LaundryClaimInput: {
+            version: number;
+            /** Format: uuid */
+            line_id: string;
+            kind: components["schemas"]["LaundryClaimKindEnum"];
+            quantity: number;
+            declaration: string;
+        };
+        /**
+         * @description * `perte` - Lost
+         *     * `dommage` - Damaged
+         * @enum {string}
+         */
+        LaundryClaimKindEnum: "perte" | "dommage";
+        /**
+         * @description * `resolu` - Solved
+         *     * `reduction` - Reduction
+         *     * `refuse` - Refused
+         * @enum {string}
+         */
+        LaundryClaimOutcomeEnum: "resolu" | "reduction" | "refuse";
+        LaundryCustomer: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            number: string;
+        };
+        LaundryFamily: {
+            code: string;
+            name: string;
+        };
+        /**
+         * @description * `attendre` - Wait
+         *     * `expedier` - Send
+         *     * `garder` - Keep
+         * @enum {string}
+         */
+        LaundryLeavingEnum: "attendre" | "expedier" | "garder";
+        LaundryPhoto: {
+            /** Format: uuid */
+            id: string;
+            moment: components["schemas"]["LaundryPhotoMomentEnum"];
+        };
+        LaundryPhotoInput: {
+            /** Format: uri */
+            file: string;
+        };
+        /**
+         * @description * `depot` - Deposit
+         *     * `litige` - Claim
+         * @enum {string}
+         */
+        LaundryPhotoMomentEnum: "depot" | "litige";
+        LaundryPreviewLine: {
+            unit_price: string;
+            total: string;
+        };
+        LaundryPrice: {
+            service: components["schemas"]["LaundryServiceEnum"];
+            /** Format: decimal */
+            price: string;
+            delay_hours: number;
+        };
+        /**
+         * @description * `lavage` - Wash
+         *     * `repassage` - Iron
+         *     * `nettoyage_sec` - Dry Clean
+         * @enum {string}
+         */
+        LaundryServiceEnum: "lavage" | "repassage" | "nettoyage_sec";
+        /**
+         * @description * `chambre` - Room
+         *     * `direct` - Direct
+         * @enum {string}
+         */
+        LaundrySettlementEnum: "chambre" | "direct";
+        /** @description Le nécessaire pour reconnaître la personne : ni pièce, ni solde, ni plafond. */
+        LaundryStay: {
+            /** Format: uuid */
+            stay_id: string;
+            room: string;
+            names: string;
+            /** Format: date */
+            departure: string;
+            /**
+             * @description Vide : le ticket peut aller sur la chambre
+             *
+             *     * `IMPUTATION_BLOQUEE` - IMPUTATION_BLOQUEE
+             *     * `PLAFOND_ATTEINT` - PLAFOND_ATTEINT
+             */
+            refusal: components["schemas"]["RefusalEnum"] | components["schemas"]["BlankEnum"];
+        };
+        LaundryTicket: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["LaundryTicketStatusEnum"];
+            room: string;
+            /** @description Vide pour qui ne remet pas le linge */
+            guest: string | null;
+            pieces: number;
+            express: boolean;
+            /** Format: date-time */
+            promised_at: string;
+            late: boolean;
+            unclaimed: boolean;
+            storage: string;
+            /** Format: uuid */
+            stay_id: string | null;
+            /** Format: uuid */
+            customer_id: string;
+            /** Format: date */
+            departure: string | null;
+            after_departure: boolean;
+            late_accepted: boolean;
+            instructions: string;
+            announced: number | null;
+            difference_answer: string;
+            settlement: (components["schemas"]["LaundrySettlementEnum"] | components["schemas"]["NullEnum"]) | null;
+            currency: string;
+            total: string;
+            /** Format: uuid */
+            invoice_id: string | null;
+            invoice: string | null;
+            /** @description Reste à payer de la facture */
+            due: string | null;
+            leaving: (components["schemas"]["LaundryLeavingEnum"] | components["schemas"]["NullEnum"]) | null;
+            leaving_note: string;
+            lines: components["schemas"]["LaundryTicketLine"][];
+            /** @description Lignes corrigées */
+            withdrawn: components["schemas"]["LaundryTicketLine"][];
+            claims: components["schemas"]["LaundryClaim"][];
+            photos: components["schemas"]["LaundryPhoto"][];
+            /** Format: date-time */
+            created_at: string;
+            created_by: string | null;
+            /** Format: date-time */
+            confirmed_at: string | null;
+            confirmed_by: string | null;
+            /** Format: date-time */
+            ready_at: string | null;
+            ready_by: string | null;
+            /** Format: date-time */
+            closed_at: string | null;
+            closed_by: string | null;
+            handed_to: string | null;
+            reason: string;
+            version: number;
+        };
+        LaundryTicketConfirmInput: {
+            version: number;
+            settlement: components["schemas"]["LaundrySettlementEnum"];
+            difference_answer?: string;
+            /** @default false */
+            late_accepted: boolean;
+        };
+        LaundryTicketCorrectInput: {
+            version: number;
+            lines: components["schemas"]["LaundryTicketCorrectLine"][];
+            reason: string;
+        };
+        LaundryTicketCorrectLine: {
+            /** Format: uuid */
+            article_id: string;
+            service: components["schemas"]["LaundryServiceEnum"];
+            quantity: number;
+            colour?: string;
+            brand?: string;
+            condition?: string;
+            /**
+             * Format: decimal
+             * @description Vide : le prix du tarif
+             */
+            unit_price?: string | null;
+        };
+        LaundryTicketEdit: {
+            /** Format: uuid */
+            stay_id?: string | null;
+            /**
+             * Format: uuid
+             * @description Client extérieur
+             */
+            customer_id?: string | null;
+            /** @default false */
+            express: boolean;
+            /**
+             * Format: date-time
+             * @description Vide : calculée selon le tarif
+             */
+            promised_at?: string | null;
+            lines: components["schemas"]["LaundryTicketLineInput"][];
+            instructions?: string;
+            /** @description Pièces de la liste du client */
+            announced?: number | null;
+            version: number;
+        };
+        LaundryTicketHandOverInput: {
+            version: number;
+            handed_to: string;
+            note?: string;
+        };
+        LaundryTicketInput: {
+            /** Format: uuid */
+            stay_id?: string | null;
+            /**
+             * Format: uuid
+             * @description Client extérieur
+             */
+            customer_id?: string | null;
+            /** @default false */
+            express: boolean;
+            /**
+             * Format: date-time
+             * @description Vide : calculée selon le tarif
+             */
+            promised_at?: string | null;
+            lines: components["schemas"]["LaundryTicketLineInput"][];
+            instructions?: string;
+            /** @description Pièces de la liste du client */
+            announced?: number | null;
+            /** Format: uuid */
+            gesture_id: string;
+        };
+        LaundryTicketLeavingInput: {
+            leaving: components["schemas"]["LaundryLeavingEnum"];
+            note?: string;
+        };
+        LaundryTicketLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            article_id: string;
+            name: string;
+            service: components["schemas"]["LaundryServiceEnum"];
+            quantity: number;
+            colour: string;
+            brand: string;
+            condition: string;
+            /** @description Supplément express compris */
+            unit_price: string;
+            /** @description Taxes comprises */
+            total: string;
+        };
+        LaundryTicketLineInput: {
+            /** Format: uuid */
+            article_id: string;
+            service: components["schemas"]["LaundryServiceEnum"];
+            quantity: number;
+            colour?: string;
+            brand?: string;
+            condition?: string;
+        };
+        LaundryTicketOptions: {
+            currency: string;
+            prices_include_tax: boolean;
+            /** @description Heure limite de dépôt, HH:MM */
+            cutoff: string | null;
+            express_percent: number;
+            /** @description Zéro : l'heure se saisit */
+            express_hours: number;
+            /** @description Zéro : aucun plafond fixé */
+            claim_cap: number;
+            /** @description L'hébergement est actif ici */
+            stays: boolean;
+            families: components["schemas"]["LaundryFamily"][];
+        };
+        LaundryTicketPreview: {
+            currency: string;
+            total_ht: string;
+            total: string;
+            lines: components["schemas"]["LaundryPreviewLine"][];
+            /**
+             * Format: date-time
+             * @description Vide : à saisir
+             */
+            promised_at: string | null;
+            after_departure: boolean;
+        };
+        LaundryTicketPreviewInput: {
+            /** Format: uuid */
+            stay_id?: string | null;
+            /**
+             * Format: uuid
+             * @description Client extérieur
+             */
+            customer_id?: string | null;
+            /** @default false */
+            express: boolean;
+            /**
+             * Format: date-time
+             * @description Vide : calculée selon le tarif
+             */
+            promised_at?: string | null;
+            lines: components["schemas"]["LaundryTicketLineInput"][];
+        };
+        LaundryTicketPromiseInput: {
+            version: number;
+            /** Format: date-time */
+            promised_at: string;
+            /** @default false */
+            late_accepted: boolean;
+        };
+        LaundryTicketReadyInput: {
+            version: number;
+            counted: number;
+            storage?: string;
+        };
+        LaundryTicketRow: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["LaundryTicketStatusEnum"];
+            room: string;
+            /** @description Vide pour qui ne remet pas le linge */
+            guest: string | null;
+            pieces: number;
+            express: boolean;
+            /** Format: date-time */
+            promised_at: string;
+            late: boolean;
+            unclaimed: boolean;
+            storage: string;
+        };
+        /**
+         * @description * `depose` - Deposited
+         *     * `confirme` - Confirmed
+         *     * `en_traitement` - Processing
+         *     * `pret` - Ready
+         *     * `remis` - Handed Over
+         *     * `en_litige` - Disputed
+         *     * `annule` - Cancelled
+         *     * `non_reclame` - Unclaimed
+         * @enum {string}
+         */
+        LaundryTicketStatusEnum: "depose" | "confirme" | "en_traitement" | "pret" | "remis" | "en_litige" | "annule" | "non_reclame";
+        LaundryTicketVersion: {
+            version: number;
         };
         /**
          * @description * `theatre` - Theatre
@@ -46659,6 +47641,118 @@ export interface operations {
             };
         };
     };
+    laundry_articles_list: {
+        parameters: {
+            query?: {
+                archived?: boolean;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryArticle"][];
+                };
+            };
+        };
+    };
+    laundry_articles_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LaundryArticleInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LaundryArticleInput"];
+                "multipart/form-data": components["schemas"]["LaundryArticleInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryArticle"];
+                };
+            };
+        };
+    };
+    laundry_articles_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LaundryArticleEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["LaundryArticleEdit"];
+                "multipart/form-data": components["schemas"]["LaundryArticleEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryArticle"];
+                };
+            };
+        };
+    };
+    laundry_articles_archive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinenArchiveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LinenArchiveInput"];
+                "multipart/form-data": components["schemas"]["LinenArchiveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryArticle"];
+                };
+            };
+        };
+    };
     laundry_balances_retrieve: {
         parameters: {
             query?: never;
@@ -47757,6 +48851,679 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LinenProvider"][];
+                };
+            };
+        };
+    };
+    laundry_tickets_list: {
+        parameters: {
+            query?: {
+                ongoing?: boolean;
+                page?: number;
+                /** @description Numéro du ticket ou chambre */
+                q?: string;
+                reservation?: string;
+                /**
+                 * @description * `depose` - Deposited
+                 *     * `confirme` - Confirmed
+                 *     * `en_traitement` - Processing
+                 *     * `pret` - Ready
+                 *     * `remis` - Handed Over
+                 *     * `en_litige` - Disputed
+                 *     * `annule` - Cancelled
+                 *     * `non_reclame` - Unclaimed
+                 */
+                status?: "depose" | "confirme" | "en_traitement" | "pret" | "remis" | "en_litige" | "annule" | "non_reclame";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicketRow"][];
+                };
+            };
+        };
+    };
+    laundry_tickets_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LaundryTicketInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LaundryTicketInput"];
+                "multipart/form-data": components["schemas"]["LaundryTicketInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicket"];
+                };
+            };
+        };
+    };
+    laundry_tickets_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicket"];
+                };
+            };
+        };
+    };
+    laundry_tickets_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LaundryTicketEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["LaundryTicketEdit"];
+                "multipart/form-data": components["schemas"]["LaundryTicketEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicket"];
+                };
+            };
+        };
+    };
+    laundry_tickets_bill_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicket"];
+                };
+            };
+        };
+    };
+    laundry_tickets_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinenReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LinenReasonInput"];
+                "multipart/form-data": components["schemas"]["LinenReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicket"];
+                };
+            };
+        };
+    };
+    laundry_tickets_claim_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LaundryClaimInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LaundryClaimInput"];
+                "multipart/form-data": components["schemas"]["LaundryClaimInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicket"];
+                };
+            };
+        };
+    };
+    laundry_tickets_confirm_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LaundryTicketConfirmInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LaundryTicketConfirmInput"];
+                "multipart/form-data": components["schemas"]["LaundryTicketConfirmInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicket"];
+                };
+            };
+        };
+    };
+    laundry_tickets_correct_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LaundryTicketCorrectInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LaundryTicketCorrectInput"];
+                "multipart/form-data": components["schemas"]["LaundryTicketCorrectInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicket"];
+                };
+            };
+        };
+    };
+    laundry_tickets_give_up_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinenReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LinenReasonInput"];
+                "multipart/form-data": components["schemas"]["LinenReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicket"];
+                };
+            };
+        };
+    };
+    laundry_tickets_hand_over_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LaundryTicketHandOverInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LaundryTicketHandOverInput"];
+                "multipart/form-data": components["schemas"]["LaundryTicketHandOverInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicket"];
+                };
+            };
+        };
+    };
+    laundry_tickets_labels_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    laundry_tickets_leaving_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LaundryTicketLeavingInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LaundryTicketLeavingInput"];
+                "multipart/form-data": components["schemas"]["LaundryTicketLeavingInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicket"];
+                };
+            };
+        };
+    };
+    laundry_tickets_photos_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["LaundryPhotoInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicket"];
+                };
+            };
+        };
+    };
+    laundry_tickets_promise_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LaundryTicketPromiseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LaundryTicketPromiseInput"];
+                "multipart/form-data": components["schemas"]["LaundryTicketPromiseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicket"];
+                };
+            };
+        };
+    };
+    laundry_tickets_ready_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LaundryTicketReadyInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LaundryTicketReadyInput"];
+                "multipart/form-data": components["schemas"]["LaundryTicketReadyInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicket"];
+                };
+            };
+        };
+    };
+    laundry_tickets_slip_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    laundry_tickets_start_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LaundryTicketVersion"];
+                "application/x-www-form-urlencoded": components["schemas"]["LaundryTicketVersion"];
+                "multipart/form-data": components["schemas"]["LaundryTicketVersion"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicket"];
+                };
+            };
+        };
+    };
+    laundry_tickets_claims_decide_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LaundryClaimDecisionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LaundryClaimDecisionInput"];
+                "multipart/form-data": components["schemas"]["LaundryClaimDecisionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicket"];
+                };
+            };
+        };
+    };
+    laundry_tickets_customers_list: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryCustomer"][];
+                };
+            };
+        };
+    };
+    laundry_tickets_options_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicketOptions"];
+                };
+            };
+        };
+    };
+    laundry_tickets_photos_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+        };
+    };
+    laundry_tickets_preview_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LaundryTicketPreviewInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LaundryTicketPreviewInput"];
+                "multipart/form-data": components["schemas"]["LaundryTicketPreviewInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryTicketPreview"];
+                };
+            };
+        };
+    };
+    laundry_tickets_stays_list: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaundryStay"][];
                 };
             };
         };

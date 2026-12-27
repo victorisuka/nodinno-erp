@@ -407,6 +407,54 @@ def _linen(kind):
     return build
 
 
+def _ticket(kind):
+    """Argument d'une route du linge des clients : article, ticket, photo ou réclamation."""
+
+    def build(tenant):
+        from datetime import timedelta
+
+        from django.utils import timezone
+        from PIL import Image
+
+        from apps.laundry.models import Claim
+        from apps.laundry.services import articles, tickets
+
+        here = tenant.establishment.pk
+        with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
+            article = articles.create(
+                here,
+                name="Chemise",
+                sales_family="services",
+                prices=[{"service": "lavage", "price": 2, "delay_hours": 8}],
+            )
+            if kind == "article":
+                return [article.pk]
+            ticket = tickets.create(
+                here,
+                gesture_id=uuid4(),
+                customer_id=tenant.customer.pk,
+                promised_at=timezone.now() + timedelta(days=1),
+                lines=[{"article_id": article.pk, "service": "lavage", "quantity": 1}],
+            )
+            if kind == "photo":
+                picture = io.BytesIO()
+                Image.new("RGB", (4, 4)).save(picture, "JPEG")
+                return [tickets.add_photo(ticket.pk, picture.getvalue()).pk]
+            if kind == "claim":
+                claim = Claim.objects.create(
+                    ticket=ticket,
+                    line=ticket.lines.get(),
+                    kind="perte",
+                    quantity=1,
+                    declaration="Perdue",
+                    created_by_id=tenant.user.id,
+                )
+                return [claim.pk]
+            return [ticket.pk]
+
+    return build
+
+
 def _books(kind):
     """Argument d'une route de la comptabilité : un compte, une période, une écriture…"""
 
@@ -1616,6 +1664,57 @@ CLIENT_ROUTES = {
     "laundry-batch-cancel": (_linen("batch"), {"post": {"reason": "x"}}),
     "laundry-batch-slip": (_linen("batch"), {"get": None}),
     "laundry-batch-unbill": (_linen("batch"), {"post": {}}),
+    "laundry-article-list": (None, {"get": None, "post": None}),
+    "laundry-article": (
+        _ticket("article"),
+        {"put": {"version": 1, "name": "x", "sales_family": "services", "prices": []}},
+    ),
+    "laundry-article-archive": (_ticket("article"), {"post": {"version": 1, "archived": True}}),
+    "laundry-ticket-list": (None, {"get": None, "post": None}),
+    "laundry-ticket-options": (None, {"get": None}),
+    "laundry-ticket-stays": (None, {"get": None}),
+    "laundry-ticket-customers": (None, {"get": None}),
+    "laundry-ticket-preview": (None, {"post": None}),
+    "laundry-ticket-claim-decide": (
+        _ticket("claim"),
+        {"post": {"outcome": "refuse", "decision": "x"}},
+    ),
+    "laundry-ticket-photo": (_ticket("photo"), {"get": None}),
+    "laundry-ticket": (_ticket("ticket"), {"get": None, "put": {"version": 1, "lines": []}}),
+    "laundry-ticket-confirm": (
+        _ticket("ticket"),
+        {"post": {"version": 1, "settlement": "direct"}},
+    ),
+    "laundry-ticket-promise": (
+        _ticket("ticket"),
+        {"post": {"version": 1, "promised_at": "2090-01-01T10:00"}},
+    ),
+    "laundry-ticket-start": (_ticket("ticket"), {"post": {"version": 1}}),
+    "laundry-ticket-ready": (_ticket("ticket"), {"post": {"version": 1, "counted": 1}}),
+    "laundry-ticket-bill": (_ticket("ticket"), {"post": {}}),
+    "laundry-ticket-hand-over": (_ticket("ticket"), {"post": {"version": 1, "handed_to": "x"}}),
+    "laundry-ticket-leaving": (_ticket("ticket"), {"post": {"leaving": "garder"}}),
+    "laundry-ticket-correct": (
+        _ticket("ticket"),
+        {"post": {"version": 1, "lines": [], "reason": "x"}},
+    ),
+    "laundry-ticket-cancel": (_ticket("ticket"), {"post": {"reason": "x"}}),
+    "laundry-ticket-give-up": (_ticket("ticket"), {"post": {"reason": "x"}}),
+    "laundry-ticket-claim": (
+        _ticket("ticket"),
+        {
+            "post": {
+                "version": 1,
+                "line_id": str(uuid4()),
+                "kind": "perte",
+                "quantity": 1,
+                "declaration": "x",
+            }
+        },
+    ),
+    "laundry-ticket-photos": (_ticket("ticket"), {"post": None}),
+    "laundry-ticket-slip": (_ticket("ticket"), {"get": None}),
+    "laundry-ticket-labels": (_ticket("ticket"), {"get": None}),
     "laundry-count-list": (None, {"get": None, "post": None}),
     "laundry-count": (_linen("count"), {"get": None}),
     "laundry-count-lines": (_linen("count"), {"put": {"lines": []}}),

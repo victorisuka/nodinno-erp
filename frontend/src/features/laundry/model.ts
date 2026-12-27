@@ -40,3 +40,26 @@ export const pieces = (value: string) => (/^\d+$/.test(value.trim()) ? Number(va
 export const decimal = (value: string) => value.trim().replace(',', '.') || null
 export const count = (value: number) => value.toLocaleString('fr-FR')
 export const moment = (value: string) => new Date(value).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
+/** Heure de l'appareil, au format des champs date et heure. */
+export const localTime = (value: string) => { const d = new Date(value); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16) }
+
+export type LaundryTicket = Schemas['LaundryTicket']
+export type LaundryTicketRow = Schemas['LaundryTicketRow']
+export type LaundryTicketOptions = Schemas['LaundryTicketOptions']
+export type LaundryTicketPreview = Schemas['LaundryTicketPreview']
+export type LaundryArticle = Schemas['LaundryArticle']
+export type LaundryStay = Schemas['LaundryStay']
+export type LaundryCustomer = Schemas['LaundryCustomer']
+
+export const SERVICES = ['lavage', 'repassage', 'nettoyage_sec'] as const
+export const TICKET_TONES: Record<LaundryTicketRow['status'], Tone> = { depose: 'neutral', confirme: 'info', en_traitement: 'info', pret: 'good', remis: 'neutral', en_litige: 'critical', non_reclame: 'neutral', annule: 'neutral' }
+/** Le linge est encore à la blanchisserie. */
+export const isLive = (row: LaundryTicketRow) => !['remis', 'annule', 'non_reclame'].includes(row.status)
+export const useTicketOptions = () => useHereQuery<LaundryTicketOptions>('laundry/tickets/options')
+
+export type Service = (typeof SERVICES)[number]
+/** Une ligne de ticket en cours de saisie ; `unit_price` seulement pour une correction. */
+export type TicketLine = { article_id: string; service: Service; name: string; quantity: string; colour: string; brand: string; condition: string; unit_price?: string }
+export const linesOf = (ticket: LaundryTicket, priced = false): TicketLine[] => ticket.lines.map((l) => ({ article_id: l.article_id, service: l.service, name: l.name, quantity: String(l.quantity), colour: l.colour, brand: l.brand, condition: l.condition, ...(priced && { unit_price: l.unit_price }) }))
+export const bodyOf = (lines: TicketLine[]) => lines.map((l) => ({ article_id: l.article_id, service: l.service, quantity: pieces(l.quantity) ?? 0, colour: l.colour, brand: l.brand, condition: l.condition, ...(l.unit_price !== undefined && { unit_price: decimal(l.unit_price) }) }))
+export const totalOf = (lines: TicketLine[]) => lines.reduce((n, l) => n + (pieces(l.quantity) ?? 0), 0)

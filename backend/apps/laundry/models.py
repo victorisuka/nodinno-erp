@@ -1,5 +1,6 @@
-"""Tables de la blanchisserie : types de linge, dotations, lieux, mouvements, lots et inventaires
-(spécifications Maintenance, Blanchisserie et Événements, 6 et 15.2).
+"""Tables de la blanchisserie : types de linge, dotations, lieux, mouvements, lots, inventaires,
+et tickets du linge des clients (spécifications Maintenance, Blanchisserie et Événements, 6, 7 et
+15.2).
 
 Le linge de l'hôtel se compte par type et par lieu, jamais pièce par pièce (décision M6). L'état
 du linge est celui de son lieu : le propre et le sale ne se mêlent donc jamais (RG-LIN-06).
@@ -9,7 +10,8 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
-from apps.core.models import Establishment, TenantModel
+from apps.core.models import Establishment, StoredFile, TenantModel
+from apps.socle.models import Customer, Invoice
 
 
 class ListStatus(models.TextChoices):
@@ -501,5 +503,273 @@ class CountLine(TenantModel):
                 condition=Q(counted=None, expected=None, counted_by=None)
                 | Q(counted__isnull=False, expected__isnull=False, counted_by__isnull=False),
                 name="laundry_countline_counted",
+            ),
+        ]
+
+
+# Linge des clients (7). Il n'entre jamais dans les quantités du linge de l'hôtel (RG-BLA-05).
+
+
+class Service(models.TextChoices):
+    WASH = "lavage"
+    IRON = "repassage"
+    DRY_CLEAN = "nettoyage_sec"
+
+
+def money_field(**options):
+    return models.DecimalField(max_digits=20, decimal_places=4, **options)
+
+
+class Article(TenantModel):
+    """Chemise, robe, costume : ce que l'hôtel lave pour ses clients (7.1)."""
+
+    establishment = place()
+    name = models.CharField(max_length=60)
+    sales_family = models.CharField(max_length=40)  # Code d'une famille de vente du Socle.
+    status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("article"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "name"],
+                condition=Q(status="actif"),
+                name="laundry_article_name",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class Price(TenantModel):
+    """Prix d'un article pour un service, dans la devise de l'établissement, et son délai."""
+
+    article = models.ForeignKey(Article, on_delete=models.CASCADE, related_name="prices")
+    service = models.CharField(max_length=20, choices=Service)
+    price = money_field()
+    delay_hours = models.PositiveSmallIntegerField()
+
+    class Meta:
+        constraints = [
+            org_id("price"),
+            models.UniqueConstraint(
+                fields=["organisation", "article", "service"], name="laundry_price_once"
+            ),
+            models.CheckConstraint(
+                condition=Q(price__gte=0, delay_hours__gt=0), name="laundry_price_values"
+            ),
+        ]
+
+
+class Ticket(TenantModel):
+    """Dépôt de linge par un client (7.2 et 7.3)."""
+
+    class Status(models.TextChoices):
+        DEPOSITED = "depose"
+        CONFIRMED = "confirme"
+        PROCESSING = "en_traitement"
+        READY = "pret"
+        HANDED_OVER = "remis"
+        DISPUTED = "en_litige"
+        CANCELLED = "annule"
+        # Jamais réclamé : confié aux objets trouvés (RG-BLA-06).
+        UNCLAIMED = "non_reclame"
+
+    class Settlement(models.TextChoices):
+        ROOM = "chambre"
+        DIRECT = "direct"
+
+    class Leaving(models.TextChoices):
+        """Le client part avant la fin du lavage (16.3)."""
+
+        WAIT = "attendre"
+        SEND = "expedier"
+        KEEP = "garder"
+
+    OVER = (Status.HANDED_OVER, Status.CANCELLED, Status.UNCLAIMED)
+
+    establishment = place()
+    number = models.CharField(max_length=60)
+    status = models.CharField(max_length=20, choices=Status, default=Status.DEPOSITED)
+    customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name="+")
+    # Séjour du PMS, cité sans clé étrangère, avec ce qu'il était au dépôt.
+    stay_ref = models.UUIDField(null=True, blank=True)
+    reservation_ref = models.UUIDField(null=True, blank=True)
+    room = models.CharField(max_length=20, blank=True)
+    guest = models.CharField(max_length=300)
+    departure = models.DateField(null=True, blank=True)
+    express = models.BooleanField(default=False)
+    express_percent = models.PositiveSmallIntegerField(default=0)
+    promised_at = models.DateTimeField()
+    # RG-BLA-04 : le client accepte un retour après son départ.
+    late_accepted = models.BooleanField(default=False)
+    instructions = models.CharField(max_length=300, blank=True)
+    # Pièces annoncées par la liste du client ; différent du compte, on l'appelle avant de laver.
+    announced = models.PositiveSmallIntegerField(null=True, blank=True)
+    difference_answer = models.CharField(max_length=200, blank=True)
+    settlement = models.CharField(max_length=20, choices=Settlement, blank=True)
+    currency = models.CharField(max_length=3)
+    prices_include_tax = models.BooleanField()
+    total_ht = money_field()
+    total = money_field()
+    invoice = models.OneToOneField(
+        Invoice, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    storage = models.CharField(max_length=60, blank=True)
+    leaving = models.CharField(max_length=20, choices=Leaving, blank=True)
+    leaving_note = models.CharField(max_length=200, blank=True)
+    gesture_id = models.UUIDField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = person()
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    confirmed_by = person(null=True, blank=True)
+    ready_at = models.DateTimeField(null=True, blank=True)
+    ready_by = person(null=True, blank=True)
+    # Remise, annulation ou passage aux objets trouvés.
+    closed_at = models.DateTimeField(null=True, blank=True)
+    closed_by = person(null=True, blank=True)
+    handed_to = models.CharField(max_length=150, blank=True)
+    reason = models.CharField(max_length=200, blank=True)
+    unclaimed_warned_at = models.DateTimeField(null=True, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["organisation", "establishment", "promised_at"], name="laundry_ticket_list"
+            ),
+            models.Index(
+                fields=["organisation", "reservation_ref"], name="laundry_ticket_reservation"
+            ),
+        ]
+        constraints = [
+            org_id("ticket"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "number"], name="laundry_ticket_number"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "gesture_id"], name="laundry_ticket_gesture"
+            ),
+            # RG-BLA-02 : une charge sur le séjour, ou une facture ; jamais les deux.
+            models.CheckConstraint(
+                condition=Q(settlement="", invoice=None)
+                | Q(settlement="chambre", invoice=None, stay_ref__isnull=False)
+                | Q(settlement="direct"),
+                name="laundry_ticket_settlement",
+            ),
+            models.CheckConstraint(
+                condition=Q(status="depose", settlement="", confirmed_at=None)
+                | Q(status__in=["confirme", "en_traitement", "pret", "en_litige"], closed_at=None)
+                & ~Q(settlement="")
+                | Q(status="remis", closed_at__isnull=False) & ~Q(settlement="") & ~Q(handed_to="")
+                | Q(status__in=["annule", "non_reclame"], closed_at__isnull=False) & ~Q(reason=""),
+                name="laundry_ticket_state",
+            ),
+        ]
+
+    def __str__(self):
+        return self.number
+
+
+class TicketLine(TenantModel):
+    """Article déposé ; nom, prix et taxes copiés au dépôt. Une ligne corrigée est retirée et une
+    autre la remplace (RG-BLA-01)."""
+
+    ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name="lines")
+    position = models.PositiveSmallIntegerField()
+    article = models.ForeignKey(Article, on_delete=models.PROTECT, related_name="+")
+    name = models.CharField(max_length=60)
+    service = models.CharField(max_length=20, choices=Service)
+    sales_family = models.CharField(max_length=40)
+    delay_hours = models.PositiveSmallIntegerField()
+    quantity = models.PositiveSmallIntegerField()
+    colour = models.CharField(max_length=30, blank=True)
+    brand = models.CharField(max_length=40, blank=True)
+    condition = models.CharField(max_length=200, blank=True)
+    # Supplément express compris.
+    unit_price = money_field()
+    unit_ht = money_field()
+    total_ht = money_field()
+    total = money_field()
+    taxes = models.JSONField(default=list, blank=True)
+    withdrawn = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            org_id("ticketline"),
+            models.CheckConstraint(
+                condition=Q(quantity__gt=0, unit_price__gte=0, total__gte=0),
+                name="laundry_ticketline_values",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class TicketPhoto(TenantModel):
+    """État du linge au dépôt, ou dommage constaté ensuite (7.5)."""
+
+    class Moment(models.TextChoices):
+        DEPOSIT = "depot"
+        CLAIM = "litige"
+
+    ticket = models.ForeignKey(Ticket, on_delete=models.PROTECT, related_name="photos")
+    moment = models.CharField(max_length=20, choices=Moment)
+    file = models.ForeignKey(StoredFile, on_delete=models.PROTECT, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    added_by = person()
+
+    class Meta:
+        constraints = [org_id("ticketphoto")]
+
+
+class Claim(TenantModel):
+    """Article perdu ou abîmé : la déclaration, puis la décision d'un responsable (7.5)."""
+
+    class Kind(models.TextChoices):
+        LOST = "perte"
+        DAMAGED = "dommage"
+
+    class Outcome(models.TextChoices):
+        SOLVED = "resolu"
+        REDUCTION = "reduction"
+        REFUSED = "refuse"
+
+    ticket = models.ForeignKey(Ticket, on_delete=models.PROTECT, related_name="claims")
+    line = models.ForeignKey(TicketLine, on_delete=models.PROTECT, related_name="claims")
+    kind = models.CharField(max_length=20, choices=Kind)
+    quantity = models.PositiveSmallIntegerField()
+    declaration = models.CharField(max_length=300)
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = person()
+    outcome = models.CharField(max_length=20, choices=Outcome, blank=True)
+    decision = models.CharField(max_length=300, blank=True)
+    # Taxes comprises, dans la devise du ticket.
+    amount = money_field(null=True, blank=True)
+    credit_note = models.OneToOneField(
+        Invoice, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decided_by = person(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("claim"),
+            models.CheckConstraint(
+                condition=Q(quantity__gt=0) & ~Q(declaration=""), name="laundry_claim_declared"
+            ),
+            models.CheckConstraint(
+                condition=Q(outcome="", amount=None, decided_by=None, credit_note=None)
+                | Q(outcome__in=["resolu", "refuse"], amount=None, decided_by__isnull=False)
+                & Q(credit_note=None)
+                & ~Q(decision="")
+                | Q(outcome="reduction", amount__gt=0, decided_by__isnull=False)
+                & ~Q(decision="")
+                # L'auteur d'une déclaration ne s'accorde pas la réduction (16.5).
+                & ~Q(decided_by=models.F("created_by")),
+                name="laundry_claim_decided",
             ),
         ]

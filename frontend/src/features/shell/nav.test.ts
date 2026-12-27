@@ -1,0 +1,9 @@
+import { expect, test } from 'vitest'
+import { sectionsOf } from './nav'
+
+test('chaque écran du linge paraît dans le menu, sous sa rubrique', () => {
+  const items = ['/linge', '/linge/tickets', '/linge/tarif', '/ecran-inconnu'].map((route) => ({ label: route, route }))
+  const shown = sectionsOf(items)
+  expect(shown.map((s) => s.section)).toEqual(['linen', 'setup', undefined])
+  expect(shown.flatMap((s) => s.items)).toHaveLength(items.length)
+})

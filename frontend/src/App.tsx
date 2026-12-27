@@ -88,12 +88,15 @@ import { ReportsPage as EventReportsPage } from '@/features/events/ReportsPage'
 import { ReviewPage as EventReviewPage } from '@/features/events/ReviewPage'
 import { TabPage as EventTabPage } from '@/features/events/TabPage'
 import { SpacesPage as EventSpacesPage } from '@/features/events/SpacesPage'
+import { LaundryArticlesPage } from '@/features/laundry/ArticlesPage'
 import { LinenBatchPage, LinenBatchesPage } from '@/features/laundry/BatchesPages'
 import { LinenBillingPage } from '@/features/laundry/BillingPage'
 import { LinenBoardPage } from '@/features/laundry/BoardPage'
 import { LinenConfigPage } from '@/features/laundry/ConfigPage'
 import { LinenCountPage, LinenCountsPage } from '@/features/laundry/CountsPages'
 import { LinenMovementsPage } from '@/features/laundry/MovementsPage'
+import { LaundryTicketPage } from '@/features/laundry/TicketPage'
+import { LaundryTicketsPage } from '@/features/laundry/TicketsPage'
 import { BoardPage as TechnicalBoardPage } from '@/features/maintenance/BoardPage'
 import { CostsPage as MaintenanceCostsPage } from '@/features/maintenance/CostsPage'
 import { MaintenanceConfigPage } from '@/features/maintenance/ConfigPage'
@@ -345,6 +348,9 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/linge/factures', LinenBillingPage],
   ['/linge/inventaires', LinenCountsPage],
   ['/linge/inventaires/:id', LinenCountPage],
+  ['/linge/tickets', LaundryTicketsPage],
+  ['/linge/tickets/:id', LaundryTicketPage],
+  ['/linge/tarif', LaundryArticlesPage],
   ['/reglages-linge', LinenConfigPage],
   ['/budgets', BudgetsPage],
   ['/budgets/:id', BudgetPage],

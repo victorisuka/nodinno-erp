@@ -316,7 +316,9 @@
       "counts": "Inventaires du linge",
       "config": "Réglages du linge",
       "batches": "Lots de lavage",
-      "billing": "Factures du lavage"
+      "billing": "Factures du lavage",
+      "tickets": "Linge des clients",
+      "articles": "Tarif du linge"
     }
   },
   "context": {
@@ -503,7 +505,13 @@
     "eventsTabWarningPercent": "Événements : alerte au point de vente à partir de cette part de la limite (%)",
     "laundryLinenSets": "Linge : nombre de jeux par dotation (un en service, un en lavage, un en réserve)",
     "laundryApprovalPieces": "Linge : nombre de pièces au-delà duquel une sortie s’approuve et un écart d’inventaire s’explique (0 : toujours)",
-    "laundryLossAlertPercent": "Linge : taux de perte au lavage, en %, à partir duquel le tableau alerte (0 : pas d’alerte)"
+    "laundryLossAlertPercent": "Linge : taux de perte au lavage, en %, à partir duquel le tableau alerte (0 : pas d’alerte)",
+    "laundryCutoffTime": "Linge des clients : heure limite de dépôt (HH:MM ; vide : aucune). Après elle, le délai compte à partir du lendemain, à la même heure",
+    "laundryExpressPercent": "Linge des clients : supplément du service express (%)",
+    "laundryExpressHours": "Linge des clients : délai du service express (heures ; 0 : l’heure se saisit)",
+    "laundryPricesIncludeTax": "Linge des clients : les prix du tarif contiennent les taxes",
+    "laundryClaimCap": "Linge des clients : plafond de dédommagement, dans la devise de l’établissement, écrit sur le ticket (0 : aucun)",
+    "laundryUnclaimedDays": "Linge des clients : jours de garde d’un linge non réclamé"
   },
   "sequences": {
     "title": "Numérotation",
@@ -528,7 +536,8 @@
     "workOrder": "Ordres de travail",
     "equipment": "Équipements",
     "eventBooking": "Dossiers d’événements",
-    "laundryBatch": "Lots de lavage"
+    "laundryBatch": "Lots de lavage",
+    "laundryTicket": "Tickets de linge"
   },
   "notifications": {
     "title": "Notifications",
@@ -636,7 +645,10 @@
       "laundry.count_ready": "Inventaire du linge n° {{number}} ({{place}}) : le comptage est fini, à valider.",
       "laundry.batch_late": "Lot de lavage {{number}} ({{carrier}}) : il devait être revenu.",
       "laundry.batch_missing": "Lot de lavage {{number}} ({{carrier}}) : pièces manquantes au retour : {{quantity}}.",
-      "laundry.batch_extra": "Lot de lavage {{number}} ({{carrier}}) : pièces rendues en trop, à mettre de côté : {{quantity}}."
+      "laundry.batch_extra": "Lot de lavage {{number}} ({{carrier}}) : pièces rendues en trop, à mettre de côté : {{quantity}}.",
+      "laundry.ticket_claim": "Linge des clients, ticket {{number}} : réclamation sur « {{article}} », à décider.",
+      "laundry.ticket_unclaimed": "Linge des clients, ticket {{number}} : prêt depuis longtemps, personne ne l’a réclamé.",
+      "laundry.ticket_left": "Chambre {{room}} : le client est parti, son linge (ticket {{number}}) est encore ici."
     }
   },
   "organisationStatus": {
@@ -1685,7 +1697,8 @@
       "au_dela_du_plafond": "permises au-delà du plafond",
       "change": "Modifier",
       "reason": "Motif (obligatoire au-delà du plafond)"
-    }
+    },
+    "laundryHint": "Le linge d’un client se facture par un ticket, qui se porte seul sur la chambre :"
   },
   "housekeeping": {
     "summary": "Journée du {{date}} · {{todo}} chambre(s) à faire",
@@ -8189,6 +8202,179 @@
       "less": "{{gap}} de moins que prévu",
       "remove": "Retirer",
       "removeNamed": "Retirer le lot {{number}} de la facture"
+    },
+    "articles": {
+      "showArchived": "Montrer les articles archivés",
+      "help": "Ce que l’hôtel lave pour ses clients : un prix et un délai par service.",
+      "new": "Nouvel article",
+      "create": "Créer l’article",
+      "none": "Aucun article. Le tarif commence vide : saisissez vos prix.",
+      "family": "Famille de vente (taxes et comptabilité)",
+      "taxIncluded": "Ces prix contiennent les taxes.",
+      "taxExcluded": "Les taxes s’ajoutent à ces prix.",
+      "pricesHelp": "Laissez vide un service que vous ne proposez pas.",
+      "priceIn": "Prix ({{currency}})",
+      "delay": "Délai (heures)",
+      "price_one": "{{service}} : {{price}}, en {{count}} heure",
+      "price_other": "{{service}} : {{price}}, en {{count}} heures"
+    },
+    "tickets": {
+      "help": "Du dépôt à la remise, par heure promise.",
+      "new": "Recevoir du linge",
+      "edit": "Corriger le dépôt",
+      "save": "Enregistrer le dépôt",
+      "showAll": "Montrer aussi les tickets terminés",
+      "search": "Ticket ou chambre",
+      "none": "Aucun ticket.",
+      "noneOngoing": "Aucun linge de client en cours.",
+      "ofStay": "Linge à la blanchisserie",
+      "statuses": {
+        "depose": "Déposé",
+        "confirme": "Confirmé",
+        "en_traitement": "En traitement",
+        "pret": "Prêt",
+        "remis": "Remis",
+        "en_litige": "En litige",
+        "non_reclame": "Non réclamé",
+        "annule": "Annulé"
+      },
+      "services": {
+        "lavage": "lavage",
+        "repassage": "repassage",
+        "nettoyage_sec": "nettoyage à sec"
+      },
+      "express": "Express",
+      "late": "En retard",
+      "unclaimed": "Non réclamé",
+      "room": "Chambre {{room}}",
+      "roomGuest": "Chambre {{room}} · {{name}}",
+      "promisedFor": "promis le {{date}}",
+      "storedAt": "rangé : {{place}}",
+      "until": "départ le {{date}}",
+      "owner": "À qui est ce linge ?",
+      "inRoom": "Client de l’hôtel",
+      "outside": "Client extérieur",
+      "findRoom": "Chambre ou nom",
+      "findCustomer": "Nom, téléphone ou numéro du client",
+      "noRoom": "Aucun client installé ne correspond.",
+      "noCustomer": "Aucun client ne correspond. Créez d’abord sa fiche dans Clients.",
+      "change": "Changer",
+      "refusals": {
+        "IMPUTATION_BLOQUEE": "imputation bloquée : paiement direct",
+        "PLAFOND_ATTEINT": "plafond atteint : paiement direct"
+      },
+      "articles": "Articles",
+      "article": "Article",
+      "noArticle": "Le tarif est vide : créez d’abord les articles.",
+      "addArticle": "Ajouter un article",
+      "option": "{{name}}, {{service}} : {{price}}",
+      "lineNumber": "Article {{number}}",
+      "brand": "Marque",
+      "condition": "État (tache, déchirure…)",
+      "unitPrice": "Prix d’une pièce",
+      "listPrice": "prix du tarif",
+      "removeNamed": "Retirer : {{name}}",
+      "expressChoice": "Service express (+{{percent}} %)",
+      "promised": "Retour promis le",
+      "promisedAuto": "Sans saisie : {{date}}, selon le tarif.",
+      "promisedNeeded": "Aucun délai express n’est réglé : saisissez l’heure.",
+      "promisedHelp": "Laissez vide pour suivre le délai du tarif (heure limite de dépôt : {{cutoff}}).",
+      "announced": "Pièces annoncées par le client",
+      "instructions": "Consigne",
+      "afterDeparture": "Ce retour est après le départ du client : il doit l’accepter.",
+      "lateAccepted": "Retour après le départ, accepté par le client.",
+      "totalOf_one": "{{count}} pièce · {{total}}",
+      "totalOf_other": "{{count}} pièces · {{total}}",
+      "confirm": "Confirmer avec le client",
+      "confirmHelp": "Le client accepte les articles, le prix et l’heure. Ensuite, seul un responsable corrige le ticket.",
+      "confirmFor": "Confirmer pour {{total}}",
+      "settlements": {
+        "chambre": "Porter sur la chambre",
+        "direct": "Paiement direct"
+      },
+      "settled": {
+        "chambre": "Porté sur la chambre",
+        "direct": "Paiement direct"
+      },
+      "difference": "Le client annonce {{announced}}, vous comptez {{counted}} : sa réponse",
+      "differenceOf_one": "Le client annonçait {{count}} pièce : {{answer}}",
+      "differenceOf_other": "Le client annonçait {{count}} pièces : {{answer}}",
+      "acceptLate": "Le client accepte un retour après son départ",
+      "startHelp": "Épinglez une étiquette sur chaque pièce : ce linge ne se mêle pas à celui de l’hôtel.",
+      "start": "Commencer le traitement",
+      "check": "Contrôler et ranger",
+      "counted": "Pièces retrouvées",
+      "storage": "Où le linge est rangé",
+      "markReady": "Marquer prêt",
+      "billHelp": "Le client paie directement : la facture s’établit avant la remise.",
+      "bill": "Facturer {{total}}",
+      "invoice": "facture {{number}}",
+      "due": "reste à payer : {{amount}}",
+      "paid": "payée",
+      "handOver": "Rendre le linge",
+      "receiver": "Remis à",
+      "payFirst": "Reste à payer : {{amount}}. Encaissez la facture avant de rendre le linge.",
+      "unpaidReason": "Motif pour rendre sans paiement",
+      "confirmHandOver": "Confirmer la remise",
+      "photos": "Photos",
+      "addPhoto": "Ajouter une photo",
+      "moments": {
+        "depot": "Au dépôt",
+        "litige": "Dommage"
+      },
+      "changePromise": "Changer l’heure promise",
+      "leaving": "Le client part avant son linge",
+      "leavingChoice": "Que faire du linge ?",
+      "leavingNote": "Adresse, date ou contact",
+      "leavings": {
+        "attendre": "Le client attend son linge",
+        "expedier": "À expédier",
+        "garder": "À garder ici"
+      },
+      "correct": "Corriger le ticket",
+      "correctHelp": "Sur la chambre, l’ancien montant est annulé et le nouveau porté : les deux restent visibles.",
+      "saveCorrection": "Enregistrer la correction",
+      "withdrawn": "Lignes corrigées",
+      "cancel": "Annuler le ticket",
+      "confirmCancel": "Confirmer l’annulation",
+      "cancelBilled": "La charge ou la facture sera annulée aussi.",
+      "giveUp": "Confier aux objets trouvés",
+      "confirmGiveUp": "Confier",
+      "giveUpHelp": "Le délai de garde est passé : le linge suit la règle des objets trouvés.",
+      "claim": "Signaler une perte ou un dommage",
+      "claims": "Réclamations",
+      "claimKind": "Problème",
+      "claimKinds": {
+        "perte": "perte",
+        "dommage": "dommage"
+      },
+      "declaration": "Ce qui s’est passé",
+      "declare": "Enregistrer la réclamation",
+      "declaredBy": "Déclarée le {{date}} par {{name}}",
+      "decidedBy": "Décidée le {{date}} par {{name}} : {{decision}}",
+      "toDecide": "À décider",
+      "outcome": "Décision",
+      "outcomes": {
+        "resolu": "Résolu sans réduction",
+        "reduction": "Réduction accordée",
+        "refuse": "Refusé"
+      },
+      "reduction": "Réduction ({{limit}} au plus)",
+      "ownClaim": "Vous l’avez déclarée : une autre personne accorde la réduction.",
+      "decision": "Explication",
+      "decide": "Décider",
+      "decideOn": "Décider : {{name}}",
+      "created": "Déposé le {{date}}, reçu par {{name}}",
+      "confirmed": "Confirmé le {{date}} par {{name}}",
+      "ready": "Prêt le {{date}}, contrôlé par {{name}}",
+      "handedOver": "Remis le {{date}} par {{name}}",
+      "cancelled": "Annulé le {{date}} par {{name}}",
+      "givenUp": "Confié aux objets trouvés le {{date}} par {{name}}",
+      "handedTo": "Reçu par {{name}}",
+      "reasonOf": "Motif : {{reason}}",
+      "instructionsOf": "Consigne : {{text}}",
+      "slip": "Ticket du client",
+      "labels": "Étiquettes"
     }
   }
 }
