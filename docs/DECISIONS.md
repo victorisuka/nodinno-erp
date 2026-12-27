@@ -102,6 +102,7 @@ Les règles citées (RG-…, D…, S…, A…) renvoient à ces documents.
 | [0089](decisions/0089-contingent-de-chambres.md) | Événements : contingent de chambres | Un groupe ordinaire du PMS avec date de libération et prix négocié ; demandé après la confirmation, accordé selon les chambres libres ; sans nom à la date, elles reviennent à la vente sans pénalité |
 | [0090](decisions/0090-consommations-evenement-bilan.md) | Événements : consommations, bilan et rapports | Addition portée au compte de l'événement dans une limite, ou comprise dans le forfait ; reprise telle quelle par la facture finale, une seule fois ; bilan figé avec la facture, coût inconnu jamais compté zéro |
 | [0091](decisions/0091-linge-lieux-mouvements-inventaire.md) | Blanchisserie : types, dotations, états, mouvements et inventaire du linge | Linge compté par type et par lieu, l'état étant celui du lieu ; mouvements immuables, annulés par leur inverse ; sorties approuvées par une autre personne ; inventaire sans arrêter le linge |
+| [0092](decisions/0092-lots-de-lavage-prestataire.md) | Blanchisserie : lots de lavage, prestataire et pertes | Linge parti compté au lavage et réservé à son lot ; reçu + manquant = envoyé, tenu par la base ; excédent hors du total ; manquant réclamé, rendu ou perdu avec accord ; prix convenu à la pièce ou au kilo, copié au départ ; facture des Achats comparée aux lots clos |
 
 ## Décisions du Socle partagé validées (A1 à A7)
 
@@ -164,5 +165,6 @@ Les décisions S1 à S9 des spécifications du Socle sont reprises telles quelle
 | Contrôles techniques obligatoires en RDC et leur fréquence ; taux horaire du travail (sans valeur par défaut) | 0080, exploitant |
 | Formats des relevés et des virements ; comptes 631, 4441 et 4449 ; exigibilité à l'encaissement et formulaires de taxe de la RDC | 0076, banques, comptable |
 | Seuil d'écart de règlement (0 par défaut : aucun) ; comptes 656 et 756 des écarts de change | 0073, comptable |
+| Taux de perte au lavage à partir duquel alerter (0 par défaut : aucune alerte) ; prix convenus avec le prestataire | 0092, client pilote |
 | Montants d'auto-validation et de justificatif (0 par défaut : toujours) ; comptes de liaison 18 et comptes réservés aux automatismes | 0071, comptable |
 | Paliers et étapes d'approbation, tolérances de quantité ; écart de prix toléré à la facture et plafond du Directeur | 0059, 0068, porteur du projet |

@@ -30,12 +30,57 @@ def discard(establishment_id) -> None:
     Place.objects.filter(establishment_id=establishment_id).delete()
 
 
-def create(establishment_id, *, name, state) -> Place:
+def _clean(establishment_id, *, name, state, row=None, provider_id=None, **values) -> dict:
+    """Seul un lieu de lavage peut être un prestataire, avec le prix convenu."""
     name = common.needed(name, "Donnez un nom au lieu.", "NOM_OBLIGATOIRE")
+    clean = {
+        "name": name,
+        "state": state,
+        "provider_ref": None,
+        "provider_name": "",
+        "provider_contact": "",
+        "price_basis": "",
+        "unit_price": None,
+    }
+    provider = common.text(values.get("provider_name"))
+    if provider_id is not None:
+        found = next(
+            (s for s in common.suppliers(establishment_id) if s["id"] == provider_id), None
+        )
+        if found:
+            provider = found["name"][:150]
+        elif row is not None and row.provider_ref == provider_id:
+            # Achats désactivés ou fiche archivée depuis : le lieu garde son prestataire.
+            provider = row.provider_name
+        else:
+            raise Refused("Fournisseur inconnu dans cet établissement.", code="FOURNISSEUR_INCONNU")
+    if state != State.WASHING or not provider:
+        return clean
+    basis, price = values.get("price_basis") or "", values.get("unit_price")
+    if bool(basis) != (price is not None):
+        raise Refused(
+            "Indiquez le prix convenu et s'il se compte à la pièce ou au kilo.",
+            code="PRIX_INCOMPLET",
+        )
+    return clean | {
+        "provider_ref": provider_id,
+        "provider_name": provider,
+        "provider_contact": common.text(values.get("provider_contact")),
+        "price_basis": basis,
+        "unit_price": price,
+    }
+
+
+def create(establishment_id, **values) -> Place:
     with transaction.atomic():
-        row = Place(establishment_id=establishment_id, name=name, state=state)
+        clean = _clean(establishment_id, **values)
+        row = Place(establishment_id=establishment_id, **clean)
         common.save(row, DUPLICATE)
-        audit.record("linen_place.create", row, after={"name": name, "state": state})
+        audit.record(
+            "linen_place.create",
+            row,
+            after={field: common.plain(value) for field, value in clean.items()},
+        )
         common.changed()
     return row
 
@@ -49,19 +94,17 @@ def _empty(row, message) -> None:
         raise Refused(message, code="LIEU_OCCUPE")
 
 
-def update(place_id, *, expected_version, name, state) -> Place:
-    name = common.needed(name, "Donnez un nom au lieu.", "NOM_OBLIGATOIRE")
+def update(place_id, *, expected_version, **values) -> Place:
     with transaction.atomic():
         row = common.locked(Place, place_id, expected_version)
-        if state != row.state:
+        clean = _clean(row.establishment_id, row=row, **values)
+        if clean["state"] != row.state:
             _empty(
                 row,
                 f"« {row.name} » contient du linge ou un inventaire en cours : videz-le avant de"
                 " changer son état.",
             )
-        common.apply(
-            row, {"name": name, "state": state}, action="linen_place.edit", duplicate=DUPLICATE
-        )
+        common.apply(row, clean, action="linen_place.edit", duplicate=DUPLICATE)
     return row
 
 

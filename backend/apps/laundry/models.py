@@ -1,4 +1,4 @@
-"""Tables de la blanchisserie : types de linge, dotations, lieux, mouvements et inventaires
+"""Tables de la blanchisserie : types de linge, dotations, lieux, mouvements, lots et inventaires
 (spécifications Maintenance, Blanchisserie et Événements, 6 et 15.2).
 
 Le linge de l'hôtel se compte par type et par lieu, jamais pièce par pièce (décision M6). L'état
@@ -33,6 +33,13 @@ class Cause(models.TextChoices):
     WORN = "rebut"
     LOST = "perte"
     STOLEN = "vol"
+
+
+class PriceBasis(models.TextChoices):
+    """Ce que facture un prestataire de lavage."""
+
+    PIECE = "piece"
+    KILO = "kilo"
 
 
 def org_id(name):
@@ -127,11 +134,20 @@ class Allotment(TenantModel):
 
 
 class Place(TenantModel):
-    """Lingerie, chambres, chariot, buanderie, couture. Un lieu n'a qu'un état de linge."""
+    """Lingerie, chambres, chariot, buanderie, couture. Un lieu n'a qu'un état de linge.
+
+    Un lieu de lavage est la buanderie de l'hôtel, ou un prestataire quand il porte un nom."""
 
     establishment = place()
     name = models.CharField(max_length=60)
     state = models.CharField(max_length=20, choices=State)
+    # Fiche des Achats, citée sans clé étrangère, ou seulement un nom.
+    provider_ref = models.UUIDField(null=True, blank=True)
+    provider_name = models.CharField(max_length=150, blank=True)
+    provider_contact = models.CharField(max_length=150, blank=True)
+    # Prix convenu hors taxe ; vide : inconnu, le lot n'a pas de montant attendu.
+    price_basis = models.CharField(max_length=10, choices=PriceBasis, blank=True)
+    unit_price = cost_field()
     status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
     version = models.PositiveIntegerField(default=1)
 
@@ -142,6 +158,17 @@ class Place(TenantModel):
                 fields=["organisation", "establishment", "name"],
                 condition=Q(status="actif"),
                 name="laundry_place_name",
+            ),
+            models.CheckConstraint(
+                condition=Q(provider_name="", provider_ref=None, provider_contact="")
+                & Q(price_basis="")
+                | Q(state="en_lavage") & ~Q(provider_name=""),
+                name="laundry_place_provider",
+            ),
+            models.CheckConstraint(
+                condition=Q(price_basis="", unit_price=None)
+                | ~Q(price_basis="") & Q(unit_price__gte=0),
+                name="laundry_place_price",
             ),
         ]
 
@@ -247,6 +274,10 @@ class Discard(TenantModel):
     establishment = place()
     linen_type = models.ForeignKey(LinenType, on_delete=models.PROTECT, related_name="discards")
     place = models.ForeignKey(Place, on_delete=models.PROTECT, related_name="+")
+    # Linge abîmé ou perdu dans un lot de lavage.
+    batch_line = models.ForeignKey(
+        "BatchLine", null=True, blank=True, on_delete=models.PROTECT, related_name="discards"
+    )
     quantity = models.PositiveIntegerField()
     cause = models.CharField(max_length=20, choices=Cause)
     reason = models.CharField(max_length=200)
@@ -280,6 +311,129 @@ class Discard(TenantModel):
             models.CheckConstraint(
                 condition=Q(decided_by=None) | ~Q(decided_by=models.F("requested_by")),
                 name="laundry_discard_two_people",
+            ),
+        ]
+
+
+class Batch(TenantModel):
+    """Lot de lavage : du linge part et revient en une fois (6.3)."""
+
+    class Status(models.TextChoices):
+        DRAFT = "a_envoyer"
+        SENT = "envoye"
+        RECEIVED = "recu"
+        CLOSED = "clos"
+        CANCELLED = "annule"
+
+    # Du linge est chez le laveur, ou lui est réclamé.
+    OUT = (Status.SENT, Status.RECEIVED)
+
+    establishment = place()
+    number = models.CharField(max_length=60)
+    status = models.CharField(max_length=20, choices=Status, default=Status.DRAFT)
+    from_place = models.ForeignKey(Place, on_delete=models.PROTECT, related_name="+")
+    to_place = models.ForeignKey(Place, on_delete=models.PROTECT, related_name="batches")
+    weight = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True)
+    note = models.CharField(max_length=200, blank=True)
+    due_at = models.DateTimeField(null=True, blank=True)
+    late_warned_at = models.DateTimeField(null=True, blank=True)
+    # Copiés du lieu au départ ; prestataire vide : la buanderie de l'hôtel.
+    provider_ref = models.UUIDField(null=True, blank=True)
+    provider_name = models.CharField(max_length=150, blank=True)
+    price_basis = models.CharField(max_length=10, choices=PriceBasis, blank=True)
+    unit_price = cost_field()
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = person()
+    sent_at = models.DateTimeField(null=True, blank=True)
+    sent_by = person(null=True, blank=True)
+    received_at = models.DateTimeField(null=True, blank=True)
+    received_by = person(null=True, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    closed_by = person(null=True, blank=True)
+    reason = models.CharField(max_length=200, blank=True)  # De l'annulation.
+    # Facture des Achats, citée sans clé étrangère, avec ce qu'elle était.
+    invoice_ref = models.UUIDField(null=True, blank=True)
+    invoice_label = models.CharField(max_length=200, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["organisation", "establishment", "-created_at"], name="laundry_batch_list"
+            )
+        ]
+        constraints = [
+            org_id("batch"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "number"], name="laundry_batch_number"
+            ),
+            models.CheckConstraint(
+                condition=Q(weight=None) | Q(weight__gt=0), name="laundry_batch_weight"
+            ),
+            models.CheckConstraint(
+                condition=Q(status="a_envoyer", sent_at=None)
+                | Q(status="annule", sent_at=None) & ~Q(reason="")
+                | Q(status="envoye", sent_at__isnull=False, received_at=None)
+                & Q(due_at__isnull=False)
+                | Q(status="recu", received_at__isnull=False, closed_at=None)
+                | Q(status="clos", received_at__isnull=False, closed_at__isnull=False),
+                name="laundry_batch_state",
+            ),
+            models.CheckConstraint(
+                condition=Q(invoice_ref=None) | Q(status="clos", provider_ref__isnull=False),
+                name="laundry_batch_invoice",
+            ),
+        ]
+
+    def __str__(self):
+        return self.number
+
+    @property
+    def carrier(self) -> str:
+        """Le prestataire, sinon le nom de la buanderie ; avant le départ, celui du lieu choisi."""
+        planned = "" if self.sent_at else self.to_place.provider_name
+        return self.provider_name or planned or self.to_place.name
+
+
+class BatchLine(TenantModel):
+    """Un type dans un lot : ce qui part, puis ce qui revient."""
+
+    batch = models.ForeignKey(Batch, on_delete=models.CASCADE, related_name="lines")
+    linen_type = models.ForeignKey(LinenType, on_delete=models.PROTECT, related_name="+")
+    sent = models.PositiveIntegerField()
+    # Vides : pas encore reçu.
+    clean = models.PositiveIntegerField(null=True, blank=True)
+    rewash = models.PositiveIntegerField(null=True, blank=True)
+    damaged = models.PositiveIntegerField(null=True, blank=True)
+    missing = models.PositiveIntegerField(null=True, blank=True)
+    # Rendu en trop : signalé et mis de côté, il n'entre pas au total (16.3).
+    extra = models.PositiveIntegerField(default=0)
+    # Du manquant, ce qui est revenu depuis. Le perdu se lit dans les sorties.
+    found = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            org_id("batchline"),
+            models.UniqueConstraint(
+                fields=["organisation", "batch", "linen_type"], name="laundry_batchline_once"
+            ),
+            models.CheckConstraint(condition=Q(sent__gt=0), name="laundry_batchline_sent"),
+            # RG-LIN-03.
+            models.CheckConstraint(
+                condition=Q(clean=None, rewash=None, damaged=None, missing=None, extra=0, found=0)
+                | Q(
+                    sent=models.F("clean")
+                    + models.F("rewash")
+                    + models.F("damaged")
+                    + models.F("missing"),
+                    clean__isnull=False,
+                    rewash__isnull=False,
+                    damaged__isnull=False,
+                    missing__isnull=False,
+                    found__lte=models.F("missing"),
+                )
+                & (Q(extra=0) | Q(missing=0)),
+                name="laundry_batchline_balanced",
             ),
         ]
 

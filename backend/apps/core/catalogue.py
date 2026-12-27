@@ -434,6 +434,8 @@ _DIRECTOR = [
     "linen.count",
     "linen.discard",
     "linen.approve_count",
+    "laundry_batch.manage",
+    "laundry_batch.bill",
     "customer.create",
     "customer.edit",
     "customer.sensitive",
@@ -554,7 +556,9 @@ _ACCOUNTANT = [
 # (Directeur).
 # 59 : linge de l'hôtel. Le Linger (nouveau) déplace et compte ; la Gouvernante et le Directeur
 # approuvent aussi les sorties et les écarts.
-TEMPLATE_VERSION = 59
+# 60 : lots de lavage (Linger, Gouvernante, Directeur) ; facture du prestataire rapprochée par la
+# Gouvernante et le Directeur.
+TEMPLATE_VERSION = 60
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -838,6 +842,8 @@ TEMPLATES = {
             "linen.count",
             "linen.discard",
             "linen.approve_count",
+            "laundry_batch.manage",
+            "laundry_batch.bill",
         ],
     ),
     # Tient le linge ; une sortie importante ou un écart se fait approuver.
@@ -847,6 +853,7 @@ TEMPLATES = {
             "linen.view",
             "linen.move",
             "linen.count",
+            "laundry_batch.manage",
             "maintenance_request.create",
             "purchase_request.create",
             "purchase_request.cancel",

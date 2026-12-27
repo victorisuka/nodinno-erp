@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import count_views, views
+from . import batch_views, count_views, views
 
 urlpatterns = [
     path("balances", views.BalanceView.as_view(), name="laundry-balances"),
@@ -18,6 +18,27 @@ urlpatterns = [
     path("places/<uuid:pk>", views.PlaceDetailView.as_view(), name="laundry-place"),
     path(
         "places/<uuid:pk>/archive", views.PlaceArchiveView.as_view(), name="laundry-place-archive"
+    ),
+    path("providers", views.ProviderListView.as_view(), name="laundry-provider-list"),
+    path("batches", batch_views.BatchListView.as_view(), name="laundry-batch-list"),
+    path("batches/billing", batch_views.BillingView.as_view(), name="laundry-billing"),
+    path(
+        "batches/billing/providers",
+        batch_views.BillingProvidersView.as_view(),
+        name="laundry-billing-providers",
+    ),
+    path("batches/<uuid:pk>", batch_views.BatchDetailView.as_view(), name="laundry-batch"),
+    *(
+        path(f"batches/<uuid:pk>/{name}", view.as_view(), name=f"laundry-batch-{name}")
+        for name, view in (
+            ("send", batch_views.BatchSendView),
+            ("receive", batch_views.BatchReceiveView),
+            ("settle", batch_views.BatchSettleView),
+            ("close", batch_views.BatchCloseView),
+            ("cancel", batch_views.BatchCancelView),
+            ("slip", batch_views.BatchSlipView),
+            ("unbill", batch_views.BatchUnbillView),
+        )
     ),
     path("movements", views.MovementListView.as_view(), name="laundry-movement-list"),
     path(

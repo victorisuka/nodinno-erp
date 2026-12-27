@@ -10,6 +10,7 @@ from apps.core.services.legal_entities import VersionConflict
 from ..models import ListStatus
 
 THRESHOLD, SETS = "laundry.approval_pieces", "laundry.linen_sets"
+LOSS_ALERT = "laundry.loss_alert_percent"
 
 
 def changed() -> None:
@@ -78,10 +79,24 @@ def known(model, establishment_id, pk, label):
     return found
 
 
+def active(establishment_id, module) -> bool:
+    return modules.situation().state(establishment_id, module) == modules.State.ACTIVE
+
+
 def pms(establishment_id):
     """Chambres de l'hébergement, s'il est actif ici ; sinon rien, et les nombres se saisissent."""
-    if modules.situation().state(establishment_id, "pms") != modules.State.ACTIVE:
+    if not active(establishment_id, "pms"):
         return None
     from apps.pms.services import rooms
 
     return rooms
+
+
+def suppliers(establishment_id) -> list[dict]:
+    """Fournisseurs des Achats que cet établissement utilise."""
+    if not active(establishment_id, "purchasing"):
+        return []
+    from apps.purchasing.services import suppliers as registry
+
+    rows = registry.search(establishment_id=establishment_id)
+    return [{"id": row.pk, "name": row.name} for row in rows]

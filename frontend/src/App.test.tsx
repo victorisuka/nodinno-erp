@@ -4429,6 +4429,7 @@ const washed = (values: Record<string, number>) => ['propre', 'en_service', 'sal
 const linenBoard = {
   types: [{ id: 'l1', name: 'Drap double', need: 24, total: 20, missing: 4, states: washed({ propre: 15, en_service: 5 }), waiting: 2 }, { id: 'l2', name: 'Nappe', need: null, total: 0, missing: null, states: washed({}), waiting: 0 }],
   places: [{ id: 'p1', name: 'Lingerie', state: 'propre', counting: false, lines: [{ linen_type_id: 'l1', quantity: 15 }] }, { id: 'p2', name: 'Chambres', state: 'en_service', counting: false, lines: [{ linen_type_id: 'l1', quantity: 5 }] }],
+  late_batches: 0, to_claim: 0, losses: [] as object[],
 }
 const linenOptions = { lodging: true, room_types: [{ id: 'rt1', name: 'Double', rooms: 4 }], sets: 3, approval_pieces: 0, currency: 'USD' }
 const none = { count: 0, next: null, results: [] }
@@ -4511,7 +4512,7 @@ test('qui a compté le linge ne valide pas l’écart', async () => {
 
 test('un type de linge se crée avec sa dotation par type de chambre', async () => {
   pointOfSale('/reglages-linge', ['linen.view', 'laundry_config.manage'], {
-    ...linenReplies, 'GET /api/v1/laundry/linen-types @e1': [200, []], 'GET /api/v1/laundry/places?archived=true @e1': [200, [{ id: 'p1', name: 'Lingerie', state: 'propre', status: 'actif', version: 1 }]],
+    ...linenReplies, 'GET /api/v1/laundry/linen-types @e1': [200, []], 'GET /api/v1/laundry/places?archived=true @e1': [200, [{ id: 'p1', name: 'Lingerie', state: 'propre', provider_name: '', status: 'actif', version: 1 }]],
     'POST /api/v1/laundry/linen-types @e1': [201, {}],
   })
   fireEvent.click(await screen.findByRole('button', { name: 'Nouveau type de linge' }))
@@ -4527,4 +4528,85 @@ test('un type de linge se crée avec sa dotation par type de chambre', async () 
   expect(JSON.parse(String(sentTo('/laundry/linen-types').find((c) => c[1]?.method === 'POST')?.[1]?.body))).toMatchObject({
     name: 'Drap', replacement_cost: '12.5', life_washes: null, allotments: [{ target: 'type_chambre', target_ref: 'rt1', units: null, quantity: 2, sets: null }],
   })
+})
+
+const plain = { provider_id: null, provider_name: '', provider_contact: '', price_basis: null, unit_price: null, status: 'actif', version: 1 }
+const washPlaces = [
+  { id: 'p1', name: 'Lingerie', state: 'propre', ...plain }, { id: 'p3', name: 'Local sale', state: 'sale', ...plain },
+  { id: 'p4', name: 'Kivu', state: 'en_lavage', ...plain, provider_name: 'Kivu Clean', price_basis: 'kilo', unit_price: '1.5' }, { id: 'p5', name: 'Couture', state: 'en_reparation', ...plain },
+]
+const washLine = { id: 'w1', linen_type_id: 'l1', linen: 'Drap double', sent: 120, clean: null, rewash: null, damaged: null, missing: null, extra: 0, found: 0, lost: 0, waiting: 0, to_claim: 0 }
+const wash = {
+  id: 'b1', number: 'LV-1', status: 'envoye', carrier: 'Kivu Clean', pieces: 120, created_at: '2026-03-10T08:00:00Z', sent_at: '2026-03-10T09:00:00Z', due_at: '2026-03-11T09:00:00Z', received_at: null, late: true, to_claim: 0,
+  from_place_id: 'p3', from_place: 'Local sale', to_place_id: 'p4', to_place: 'Kivu', outside: true, weight: '40.00', note: '', lines: [washLine], price_basis: 'kilo', unit_price: '1.5', expected_cost: '60.00', loss_cost: '0.00', currency: 'USD',
+  invoice: null, created_by: 'Lino', sent_by: 'Lino', received_by: null, closed_at: null, closed_by: null, reason: '', obstacles: [], version: 2,
+}
+const washer = ['linen.view', 'linen.move', 'laundry_batch.manage']
+const posted = (path: string) => JSON.parse(String(sentTo(path).find((c) => c[1]?.method === 'POST')?.[1]?.body))
+
+test('un lot de lavage se prépare avec le linge sale présent', async () => {
+  const board = { ...linenBoard, places: [...linenBoard.places, { id: 'p3', name: 'Local sale', state: 'sale', counting: false, lines: [{ linen_type_id: 'l1', quantity: 120 }] }] }
+  pointOfSale('/linge/lots', washer, {
+    ...linenReplies, 'GET /api/v1/laundry/balances @e1': [200, board], 'GET /api/v1/laundry/places @e1': [200, washPlaces],
+    'GET /api/v1/laundry/batches?page=1&ongoing=true @e1': [200, { count: 1, next: null, results: [wash] }], 'POST /api/v1/laundry/batches @e1': [201, wash], 'GET /api/v1/laundry/batches/b1 @e1': [200, wash],
+  })
+  expect(await screen.findByText('En retard')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Nouveau lot' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Tout prendre : Drap double' }))
+  expect(screen.getByText(/facture au kilo/)).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Poids (kg)'), { target: { value: '40,5' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Préparer le lot (120 pièces)' }))
+  await waitFor(() => expect(sentTo('/laundry/batches').some((c) => c[1]?.method === 'POST')).toBe(true))
+  expect(posted('/laundry/batches')).toMatchObject({ from_place_id: 'p3', to_place_id: 'p4', weight: '40.5', due_at: null, lines: [{ linen_type_id: 'l1', quantity: 120 }] })
+})
+
+test('le retour d’un lot calcule le manquant, puis la réponse du laveur se note', async () => {
+  const live = pointOfSale('/linge/lots/b1', washer, {
+    'GET /api/v1/laundry/batches/b1 @e1': [200, wash], 'GET /api/v1/laundry/places @e1': [200, washPlaces],
+    'POST /api/v1/laundry/batches/b1/receive @e1': [200, wash], 'POST /api/v1/laundry/batches/b1/settle @e1': [200, wash],
+  })
+  const save = await screen.findByRole('button', { name: 'Enregistrer le retour' }) as HTMLButtonElement
+  expect(save.disabled).toBe(true)
+  fireEvent.change(screen.getByLabelText('Propre : Drap double'), { target: { value: '122' } })
+  expect(screen.getByText(/2 pièces en trop/)).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Propre : Drap double'), { target: { value: '115' } })
+  fireEvent.change(screen.getByLabelText('Abîmé : Drap double'), { target: { value: '2' } })
+  expect(screen.getByText('Il manque 3 pièces.')).toBeTruthy()
+  await waitFor(() => expect(save.disabled).toBe(false))
+  const back = { ...wash, status: 'recu', late: false, received_at: '2026-03-11T10:00:00Z', to_claim: 3, version: 3, lines: [{ ...washLine, clean: 115, rewash: 0, damaged: 2, missing: 3, to_claim: 3 }], obstacles: ['Drap double : 3 pièce(s) à réclamer'] }
+  live['GET /api/v1/laundry/batches/b1 @e1'] = [200, back]
+  fireEvent.click(save)
+  fireEvent.change(await screen.findByLabelText('Réponse'), { target: { value: 'perdu' } })
+  expect(posted('/batches/b1/receive')).toEqual({ version: 2, scrap_damaged: true, clean_place_id: 'p1', rewash_place_id: null, damaged_place_id: 'p5', lines: [{ line_id: 'w1', clean: 115, rewash: 0, damaged: 2, missing: 3, extra: 0 }] })
+  expect(screen.queryByRole('button', { name: 'Clore le lot' })).toBeNull()
+  fireEvent.change(screen.getByLabelText('Motif'), { target: { value: 'Égarés' } })
+  live['GET /api/v1/laundry/batches/b1 @e1'] = [200, { ...back, to_claim: 0, obstacles: [], lines: [{ ...back.lines[0], to_claim: 0, lost: 3 }] }]
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  expect(await screen.findByRole('button', { name: 'Clore le lot' })).toBeTruthy()
+  expect(posted('/batches/b1/settle')).toMatchObject({ line_id: 'w1', outcome: 'perdu', quantity: 3, reason: 'Égarés' })
+})
+
+test('le tableau du linge signale les retards et un taux de perte élevé', async () => {
+  pointOfSale('/linge', ['linen.view'], {
+    ...linenReplies, 'GET /api/v1/laundry/discards?status=a_approuver @e1': [200, none],
+    'GET /api/v1/laundry/balances @e1': [200, { ...linenBoard, late_batches: 1, to_claim: 3, losses: [{ name: 'Kivu Clean', sent: 120, missing: 3, damaged: 2, percent: '2.5', high: true }] }],
+  })
+  expect(await screen.findByText(/1 lot de lavage est en retard. 3 pièces manquent/)).toBeTruthy()
+  expect(screen.getByText('2,5 % perdu')).toBeTruthy()
+  expect(screen.getByText('Taux élevé')).toBeTruthy()
+})
+
+test('la facture du prestataire se compare à ses lots clos', async () => {
+  const billed = { id: 'b1', number: 'LV-1', sent_at: '2026-03-10T09:00:00Z', pieces: 120, weight: '40.00', expected: '60.00' }
+  const bill = { id: 'f1', number: 'F-77', invoiced_on: '2026-03-31', amount: '65.00', batches: [] as object[], expected: null as string | null, gap: null as string | null }
+  const live = pointOfSale('/linge/factures', ['linen.view', 'laundry_batch.bill'], {
+    'GET /api/v1/laundry/batches/billing/providers @e1': [200, [{ id: 's1', name: 'Kivu Clean', waiting: 1 }]],
+    'GET /api/v1/laundry/batches/billing?provider=s1 @e1': [200, { batches: [billed], invoices: [bill], currency: 'USD' }], 'POST /api/v1/laundry/batches/billing @e1': [200, {}],
+  })
+  fireEvent.click(await screen.findByLabelText('Lot LV-1'))
+  fireEvent.change(screen.getByLabelText('Facture'), { target: { value: 'f1' } })
+  live['GET /api/v1/laundry/batches/billing?provider=s1 @e1'] = [200, { batches: [], invoices: [{ ...bill, batches: [billed], expected: '60.00', gap: '5.00' }], currency: 'USD' }]
+  fireEvent.click(screen.getByRole('button', { name: 'Rapprocher' }))
+  expect(await screen.findByText(/de plus que prévu/)).toBeTruthy()
+  expect(posted('/batches/billing')).toEqual({ provider_id: 's1', invoice_id: 'f1', batch_ids: ['b1'] })
 })

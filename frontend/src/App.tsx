@@ -88,6 +88,8 @@ import { ReportsPage as EventReportsPage } from '@/features/events/ReportsPage'
 import { ReviewPage as EventReviewPage } from '@/features/events/ReviewPage'
 import { TabPage as EventTabPage } from '@/features/events/TabPage'
 import { SpacesPage as EventSpacesPage } from '@/features/events/SpacesPage'
+import { LinenBatchPage, LinenBatchesPage } from '@/features/laundry/BatchesPages'
+import { LinenBillingPage } from '@/features/laundry/BillingPage'
 import { LinenBoardPage } from '@/features/laundry/BoardPage'
 import { LinenConfigPage } from '@/features/laundry/ConfigPage'
 import { LinenCountPage, LinenCountsPage } from '@/features/laundry/CountsPages'
@@ -338,6 +340,9 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/reglages-maintenance', MaintenanceConfigPage],
   ['/linge', LinenBoardPage],
   ['/linge/mouvements', LinenMovementsPage],
+  ['/linge/lots', LinenBatchesPage],
+  ['/linge/lots/:id', LinenBatchPage],
+  ['/linge/factures', LinenBillingPage],
   ['/linge/inventaires', LinenCountsPage],
   ['/linge/inventaires/:id', LinenCountPage],
   ['/reglages-linge', LinenConfigPage],

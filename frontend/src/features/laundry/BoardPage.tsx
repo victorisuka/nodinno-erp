@@ -26,7 +26,12 @@ export function LinenBoardPage() {
           {t('laundry.discardsWaiting', { count: waiting.data.count })} <Link className="font-semibold underline" to="/linge/mouvements">{t('laundry.seeDiscards')}</Link>
         </p>
       )}
-      {data && (data.types.length ? <><Types data={data} /><Places data={data} /></> : (
+      {!!data && data.late_batches + data.to_claim > 0 && (
+        <p role="note" className="text-amber-800">
+          {[data.late_batches && t('laundry.batches.lateCount', { count: data.late_batches }), data.to_claim && t('laundry.batches.claimCount', { count: data.to_claim })].filter(Boolean).join(' ')} <Link className="font-semibold underline" to="/linge/lots">{t('laundry.batches.see')}</Link>
+        </p>
+      )}
+      {data && (data.types.length ? <><Types data={data} /><Places data={data} /><Losses data={data} /></> : (
         <p>{t('laundry.noType')} {canHere('laundry_config.manage') && <Link className="underline" to="/reglages-linge">{t('laundry.addTypes')}</Link>}</p>
       ))}
     </LinenPage>
@@ -68,6 +73,28 @@ function Types({ data }: { data: LinenBoard }) {
           </tbody>
         </table>
       </div>
+    </section>
+  )
+}
+
+/** Ce qui manque au retour du lavage, par prestataire ou buanderie. */
+function Losses({ data }: { data: LinenBoard }) {
+  const { t } = useTranslation()
+  if (data.losses.length === 0) return null
+  return (
+    <section className="space-y-3">
+      <CardTitle>{t('laundry.batches.losses')}</CardTitle>
+      <ul className="divide-y">
+        {data.losses.map((row) => (
+          <li key={row.name} className="py-2">
+            <p className="flex flex-wrap items-center gap-2">
+              <strong>{row.name}</strong> <Badge tone={row.high ? 'critical' : 'neutral'}>{t('laundry.batches.rate', { percent: Number(row.percent).toLocaleString('fr-FR') })}</Badge>
+              {row.high && <span className="text-sm font-semibold text-red-800">{t('laundry.batches.high')}</span>}
+            </p>
+            <p className="text-sm text-neutral-600">{t('laundry.batches.lossDetail', { sent: count(row.sent), missing: count(row.missing), damaged: count(row.damaged) })}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

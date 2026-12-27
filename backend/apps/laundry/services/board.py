@@ -3,6 +3,7 @@
 from collections import defaultdict
 
 from ..models import Balance, Count, Discard, LinenType, ListStatus, Place, State
+from . import batches
 from .types import Needs
 
 
@@ -42,6 +43,7 @@ def of(establishment_id) -> dict:
         )
     return {
         "types": sorted(types, key=lambda t: t["name"].lower()),
+        **batches.watch(establishment_id),
         "places": [
             {
                 "id": row.pk,

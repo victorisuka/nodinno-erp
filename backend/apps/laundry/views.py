@@ -9,7 +9,17 @@ from apps.core.pagination import DefaultPagination
 from apps.core.tenant import ESTABLISHMENT_HEADER, HEADER, TenantAPIView
 from apps.socle.services import money
 
-from .models import Allotment, Cause, Discard, LinenType, ListStatus, Movement, Place, State
+from .models import (
+    Allotment,
+    Cause,
+    Discard,
+    LinenType,
+    ListStatus,
+    Movement,
+    Place,
+    PriceBasis,
+    State,
+)
 from .services import board, common, discards, movements, places, types
 
 headers = extend_schema(
@@ -98,9 +108,21 @@ class LinenPlaceContentSerializer(serializers.Serializer):
     lines = LinenLineSerializer(many=True)
 
 
+class LinenLossSerializer(serializers.Serializer):
+    name = serializers.CharField(help_text="Prestataire ou buanderie")
+    sent = serializers.IntegerField()
+    missing = serializers.IntegerField(help_text="Manquants non revenus")
+    damaged = serializers.IntegerField()
+    percent = serializers.CharField(help_text="Manquants sur envoyés")
+    high = serializers.BooleanField(help_text="Au-dessus du taux d'alerte de l'établissement")
+
+
 class LinenBoardSerializer(serializers.Serializer):
     types = LinenNeedSerializer(many=True)
     places = LinenPlaceContentSerializer(many=True)
+    late_batches = serializers.IntegerField(help_text="Lots de lavage non revenus à temps")
+    to_claim = serializers.IntegerField(help_text="Pièces manquantes sans réponse")
+    losses = LinenLossSerializer(many=True, help_text="Lots reçus depuis 90 jours")
 
 
 @headers
@@ -259,26 +281,60 @@ class LinenTypeArchiveView(TypeView):
 # Lieux.
 
 
-class LinenPlaceSerializer(serializers.ModelSerializer):
+class LinenPlaceSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
     state = serializers.ChoiceField(choices=State.choices)
+    provider_id = serializers.UUIDField(allow_null=True, help_text="Fiche fournisseur des Achats")
+    provider_name = serializers.CharField(help_text="Vide : la buanderie de l'hôtel")
+    provider_contact = serializers.CharField()
+    price_basis = serializers.ChoiceField(choices=PriceBasis.choices, allow_null=True)
+    unit_price = serializers.CharField(allow_null=True, help_text="Hors taxe")
     status = serializers.ChoiceField(choices=ListStatus.choices)
-
-    class Meta:
-        model = Place
-        fields = ["id", "name", "state", "status", "version"]
+    version = serializers.IntegerField()
 
 
 class LinenPlaceInput(serializers.Serializer):
     name = serializers.CharField(max_length=60)
     state = serializers.ChoiceField(choices=State.choices)
+    provider_id = serializers.UUIDField(required=False, allow_null=True)
+    provider_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    provider_contact = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    price_basis = serializers.ChoiceField(
+        choices=PriceBasis.choices, required=False, allow_null=True
+    )
+    unit_price = serializers.DecimalField(
+        max_digits=20, decimal_places=4, min_value=0, required=False, allow_null=True
+    )
 
 
 class LinenPlaceEdit(LinenPlaceInput):
     version = serializers.IntegerField()
 
 
+class PlaceView(LaundryView):
+    def show(self, rows) -> list:
+        found = [
+            {
+                "id": row.pk,
+                "name": row.name,
+                "state": row.state,
+                "provider_id": row.provider_ref,
+                "provider_name": row.provider_name,
+                "provider_contact": row.provider_contact,
+                "price_basis": row.price_basis or None,
+                # Un prix au kilo peut être plus fin que la monnaie : tel que saisi.
+                "unit_price": None if row.unit_price is None else f"{row.unit_price.normalize():f}",
+                "status": row.status,
+                "version": row.version,
+            }
+            for row in rows
+        ]
+        return LinenPlaceSerializer(found, many=True).data
+
+
 @headers
-class PlaceListView(LaundryView):
+class PlaceListView(PlaceView):
     required = {"GET": VIEW, "POST": CONFIG}
 
     @extend_schema(parameters=[LinenArchivedFilter], responses=LinenPlaceSerializer(many=True))
@@ -286,16 +342,16 @@ class PlaceListView(LaundryView):
         rows = Place.objects.filter(establishment_id=self.establishment_id).order_by("name")
         if not asked(LinenArchivedFilter, request)["archived"]:
             rows = rows.filter(status=ListStatus.ACTIVE)
-        return Response(LinenPlaceSerializer(rows, many=True).data)
+        return Response(self.show(rows))
 
     @extend_schema(request=LinenPlaceInput, responses={201: LinenPlaceSerializer})
     def post(self, request):
         row = places.create(self.establishment_id, **valid(LinenPlaceInput, request))
-        return Response(LinenPlaceSerializer(row).data, status=201)
+        return Response(self.show([row])[0], status=201)
 
 
 @headers
-class PlaceDetailView(LaundryView):
+class PlaceDetailView(PlaceView):
     required = {"PUT": CONFIG}
 
     @extend_schema(request=LinenPlaceEdit, responses=LinenPlaceSerializer)
@@ -303,11 +359,11 @@ class PlaceDetailView(LaundryView):
         self.here(Place, pk)
         data = valid(LinenPlaceEdit, request)
         row = places.update(pk, expected_version=data.pop("version"), **data)
-        return Response(LinenPlaceSerializer(row).data)
+        return Response(self.show([row])[0])
 
 
 @headers
-class PlaceArchiveView(LaundryView):
+class PlaceArchiveView(PlaceView):
     required = {"POST": CONFIG}
 
     @extend_schema(request=LinenArchiveInput, responses=LinenPlaceSerializer)
@@ -315,7 +371,24 @@ class PlaceArchiveView(LaundryView):
         self.here(Place, pk)
         data = valid(LinenArchiveInput, request)
         row = places.set_archived(pk, expected_version=data["version"], archived=data["archived"])
-        return Response(LinenPlaceSerializer(row).data)
+        return Response(self.show([row])[0])
+
+
+class LinenProviderSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+
+
+@headers
+class ProviderListView(LaundryView):
+    """Fournisseurs des Achats, pour relier un lieu de lavage à son prestataire."""
+
+    required = {"GET": CONFIG}
+
+    @extend_schema(responses=LinenProviderSerializer(many=True))
+    def get(self, request):
+        rows = common.suppliers(self.establishment_id)
+        return Response(LinenProviderSerializer(rows, many=True).data)
 
 
 class LinenRoomTypeSerializer(serializers.Serializer):
@@ -421,6 +494,7 @@ class MovementRowsView(LaundryView):
                 "reversed": hasattr(row, "reversal"),
                 "reversible": move
                 and not hasattr(row, "reversal")
+                and row.source_type != movements.BATCH
                 and (row.kind == kind.MOVE or total and row.kind in (kind.ENTRY, kind.EXIT)),
             }
             for row in rows

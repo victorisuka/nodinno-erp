@@ -24,9 +24,19 @@ def pending(establishment_id) -> list[str]:
 
 
 def request(
-    establishment_id, *, gesture_id, linen_type_id, place_id, quantity, cause, reason
+    establishment_id,
+    *,
+    gesture_id,
+    linen_type_id,
+    place_id,
+    quantity,
+    cause,
+    reason,
+    batch_line=None,
 ) -> Discard:
-    """Sous le seuil, le linge sort tout de suite ; au-delà, il attend un accord."""
+    """Sous le seuil, le linge sort tout de suite ; au-delà, il attend un accord.
+
+    `batch_line` : linge abîmé ou perdu dans un lot de lavage, qui a déjà contrôlé le nombre."""
     reason = common.needed(reason, "Indiquez pourquoi ce linge sort.", "MOTIF_OBLIGATOIRE")
     with transaction.atomic():
         linen_type = movements.lock_types(establishment_id, [linen_type_id]).get(linen_type_id)
@@ -35,16 +45,13 @@ def request(
             return done
         common.known(LinenType, establishment_id, linen_type_id, "Type de linge")
         place = common.known(Place, establishment_id, place_id, "Lieu")
-        present = movements.quantity_in(linen_type, place)
-        if quantity > present:
-            raise Refused(
-                f"{linen_type} : il n'y a que {present} pièce(s) dans « {place} ».",
-                code="LINGE_INSUFFISANT",
-            )
+        if batch_line is None:
+            movements.check_free(linen_type, place, quantity)
         row = Discard(
             establishment_id=establishment_id,
             linen_type=linen_type,
             place=place,
+            batch_line=batch_line,
             quantity=quantity,
             cause=cause,
             reason=reason,
@@ -84,6 +91,7 @@ def _leave(row, linen_type) -> None:
         kind=Movement.Kind.EXIT,
         quantity=row.quantity,
         from_place=row.place,
+        by_batch=row.batch_line_id is not None,
         cause=row.cause,
         note=row.reason,
         unit_cost=linen_type.replacement_cost,

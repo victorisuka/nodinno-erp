@@ -141,6 +141,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.maintenance.tasks.warn_deadlines",
         "schedule": 3600.0,
     },
+    "laundry-warn-late-batches": {
+        "task": "apps.laundry.tasks.warn_late_batches",
+        "schedule": 3600.0,
+    },
     "events-follow-options": {
         "task": "apps.events.tasks.follow_options",
         "schedule": 60.0,
@@ -401,6 +405,8 @@ SPECTACULAR_SETTINGS = {
         "LinenMovementKindEnum": "apps.laundry.models.Movement.Kind",
         "LinenCountStatusEnum": "apps.laundry.models.Count.Status",
         "LinenDiscardStatusEnum": "apps.laundry.models.Discard.Status",
+        "LinenBatchStatusEnum": "apps.laundry.models.Batch.Status",
+        "LinenPriceBasisEnum": "apps.laundry.models.PriceBasis",
         "MaintenanceLocationKindEnum": "apps.maintenance.models.Location.Kind",
         "MaintenancePriorityEnum": "apps.maintenance.models.Priority",
         "MaintenanceMomentEnum": "apps.maintenance.models.Photo.Moment",

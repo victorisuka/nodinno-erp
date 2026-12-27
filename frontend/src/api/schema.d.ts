@@ -6766,6 +6766,300 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/laundry/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["laundry_batches_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_batches_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/batches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["laundry_batches_retrieve"];
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["laundry_batches_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/batches/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_batches_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/batches/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_batches_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/batches/{id}/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_batches_receive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/batches/{id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_batches_send_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/batches/{id}/settle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_batches_settle_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/batches/{id}/slip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Bon du lot, à imprimer : au départ les quantités parties, puis le retour et les manquants. */
+        get: operations["laundry_batches_slip_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/batches/{id}/unbill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_batches_unbill_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/batches/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["laundry_batches_billing_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["laundry_batches_billing_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/batches/billing/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["laundry_batches_billing_providers_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/laundry/counts": {
         parameters: {
             query?: never;
@@ -7280,6 +7574,23 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["laundry_places_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/laundry/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Fournisseurs des Achats, pour relier un lieu de lavage à son prestataire. */
+        get: operations["laundry_providers_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -25992,9 +26303,240 @@ export interface components {
             version: number;
             archived: boolean;
         };
+        LinenBatch: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["LinenBatchStatusEnum"];
+            /** @description Prestataire ou buanderie */
+            carrier: string;
+            pieces: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            sent_at: string | null;
+            /** Format: date-time */
+            due_at: string | null;
+            /** Format: date-time */
+            received_at: string | null;
+            late: boolean;
+            /** @description Pièces manquantes sans réponse */
+            to_claim: number;
+            /** Format: uuid */
+            from_place_id: string;
+            from_place: string;
+            /** Format: uuid */
+            to_place_id: string;
+            to_place: string;
+            /** @description Confié à un prestataire */
+            outside: boolean;
+            /** @description En kilos */
+            weight: string | null;
+            note: string;
+            lines: components["schemas"]["LinenBatchLine"][];
+            price_basis: (components["schemas"]["LinenPriceBasisEnum"] | components["schemas"]["NullEnum"]) | null;
+            unit_price: string | null;
+            /** @description Hors taxe, au prix convenu ; vide : inconnu */
+            expected_cost: string | null;
+            /** @description Coût de remplacement du linge sorti ; vide : inconnu */
+            loss_cost: string | null;
+            currency: string;
+            invoice: string | null;
+            created_by: string | null;
+            sent_by: string | null;
+            received_by: string | null;
+            /** Format: date-time */
+            closed_at: string | null;
+            closed_by: string | null;
+            reason: string;
+            /** @description Ce qui empêche de clore le lot */
+            obstacles: string[];
+            version: number;
+        };
+        LinenBatchEdit: {
+            /** Format: uuid */
+            from_place_id: string;
+            /** Format: uuid */
+            to_place_id: string;
+            /**
+             * Format: date-time
+             * @description Obligatoire pour envoyer
+             */
+            due_at?: string | null;
+            /** Format: decimal */
+            weight?: string | null;
+            note?: string;
+            lines: components["schemas"]["LinenBatchLineInput"][];
+            version: number;
+        };
+        LinenBatchInput: {
+            /** Format: uuid */
+            from_place_id: string;
+            /** Format: uuid */
+            to_place_id: string;
+            /**
+             * Format: date-time
+             * @description Obligatoire pour envoyer
+             */
+            due_at?: string | null;
+            /** Format: decimal */
+            weight?: string | null;
+            note?: string;
+            lines: components["schemas"]["LinenBatchLineInput"][];
+        };
+        LinenBatchLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            linen_type_id: string;
+            linen: string;
+            sent: number;
+            /** @description Vide : pas encore reçu */
+            clean: number | null;
+            rewash: number | null;
+            damaged: number | null;
+            missing: number | null;
+            /** @description Rendu en trop, hors du total */
+            extra: number;
+            /** @description Manquants revenus depuis */
+            found: number;
+            /** @description Manquants sortis en perte */
+            lost: number;
+            /** @description Pertes qui attendent un accord */
+            waiting: number;
+            to_claim: number;
+        };
+        LinenBatchLineInput: {
+            /** Format: uuid */
+            linen_type_id: string;
+            quantity: number;
+        };
+        LinenBatchReturnInput: {
+            version: number;
+            lines: components["schemas"]["LinenBatchReturnLine"][];
+            /** Format: uuid */
+            clean_place_id?: string | null;
+            /** Format: uuid */
+            rewash_place_id?: string | null;
+            /** Format: uuid */
+            damaged_place_id?: string | null;
+            /**
+             * @description Demander aussi la sortie du linge abîmé
+             * @default true
+             */
+            scrap_damaged: boolean;
+        };
+        LinenBatchReturnLine: {
+            /** Format: uuid */
+            line_id: string;
+            clean: number;
+            rewash: number;
+            damaged: number;
+            missing: number;
+            /** @default 0 */
+            extra: number;
+        };
+        LinenBatchRow: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["LinenBatchStatusEnum"];
+            /** @description Prestataire ou buanderie */
+            carrier: string;
+            pieces: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            sent_at: string | null;
+            /** Format: date-time */
+            due_at: string | null;
+            /** Format: date-time */
+            received_at: string | null;
+            late: boolean;
+            /** @description Pièces manquantes sans réponse */
+            to_claim: number;
+        };
+        LinenBatchSettleInput: {
+            /** Format: uuid */
+            gesture_id: string;
+            /** Format: uuid */
+            line_id: string;
+            outcome: components["schemas"]["LinenBatchSettleInputOutcomeEnum"];
+            quantity: number;
+            /** Format: uuid */
+            clean_place_id?: string | null;
+            reason?: string;
+        };
+        /**
+         * @description * `rendu` - rendu
+         *     * `perdu` - perdu
+         * @enum {string}
+         */
+        LinenBatchSettleInputOutcomeEnum: "rendu" | "perdu";
+        /**
+         * @description * `a_envoyer` - Draft
+         *     * `envoye` - Sent
+         *     * `recu` - Received
+         *     * `clos` - Closed
+         *     * `annule` - Cancelled
+         * @enum {string}
+         */
+        LinenBatchStatusEnum: "a_envoyer" | "envoye" | "recu" | "clos" | "annule";
+        LinenBatchVersion: {
+            version: number;
+        };
+        LinenBilledBatch: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: date-time */
+            sent_at: string;
+            pieces: number;
+            weight: string | null;
+            expected: string | null;
+        };
+        LinenBilling: {
+            /** @description Lots clos sans facture */
+            batches: components["schemas"]["LinenBilledBatch"][];
+            invoices: components["schemas"]["LinenBillingInvoice"][];
+            currency: string;
+        };
+        LinenBillingInput: {
+            /** Format: uuid */
+            provider_id: string;
+            /** Format: uuid */
+            invoice_id: string;
+            batch_ids: string[];
+        };
+        LinenBillingInvoice: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: date */
+            invoiced_on: string;
+            /** @description Hors taxe récupérable */
+            amount: string;
+            batches: components["schemas"]["LinenBilledBatch"][];
+            expected: string | null;
+            /** @description Facturé moins attendu */
+            gap: string | null;
+        };
+        LinenBillingProvider: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description Lots clos sans facture */
+            waiting: number;
+        };
         LinenBoard: {
             types: components["schemas"]["LinenNeed"][];
             places: components["schemas"]["LinenPlaceContent"][];
+            /** @description Lots de lavage non revenus à temps */
+            late_batches: number;
+            /** @description Pièces manquantes sans réponse */
+            to_claim: number;
+            /** @description Lots reçus depuis 90 jours */
+            losses: components["schemas"]["LinenLoss"][];
         };
         /**
          * @description * `rebut` - Worn
@@ -26130,6 +26672,18 @@ export interface components {
             linen_type_id: string;
             quantity: number;
         };
+        LinenLoss: {
+            /** @description Prestataire ou buanderie */
+            name: string;
+            sent: number;
+            /** @description Manquants non revenus */
+            missing: number;
+            damaged: number;
+            /** @description Manquants sur envoyés */
+            percent: string;
+            /** @description Au-dessus du taux d'alerte de l'établissement */
+            high: boolean;
+        };
         LinenMovement: {
             /** Format: uuid */
             id: string;
@@ -26197,11 +26751,22 @@ export interface components {
         };
         LinenPlace: {
             /** Format: uuid */
-            readonly id: string;
+            id: string;
             name: string;
             state: components["schemas"]["LinenStateEnum"];
+            /**
+             * Format: uuid
+             * @description Fiche fournisseur des Achats
+             */
+            provider_id: string | null;
+            /** @description Vide : la buanderie de l'hôtel */
+            provider_name: string;
+            provider_contact: string;
+            price_basis: (components["schemas"]["LinenPriceBasisEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** @description Hors taxe */
+            unit_price: string | null;
             status: components["schemas"]["RecordStatusEnum"];
-            version?: number;
+            version: number;
         };
         LinenPlaceContent: {
             /** Format: uuid */
@@ -26215,11 +26780,36 @@ export interface components {
         LinenPlaceEdit: {
             name: string;
             state: components["schemas"]["LinenStateEnum"];
+            /** Format: uuid */
+            provider_id?: string | null;
+            provider_name?: string;
+            provider_contact?: string;
+            price_basis?: (components["schemas"]["LinenPriceBasisEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** Format: decimal */
+            unit_price?: string | null;
             version: number;
         };
         LinenPlaceInput: {
             name: string;
             state: components["schemas"]["LinenStateEnum"];
+            /** Format: uuid */
+            provider_id?: string | null;
+            provider_name?: string;
+            provider_contact?: string;
+            price_basis?: (components["schemas"]["LinenPriceBasisEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** Format: decimal */
+            unit_price?: string | null;
+        };
+        /**
+         * @description * `piece` - Piece
+         *     * `kilo` - Kilo
+         * @enum {string}
+         */
+        LinenPriceBasisEnum: "piece" | "kilo";
+        LinenProvider: {
+            /** Format: uuid */
+            id: string;
+            name: string;
         };
         LinenReasonInput: {
             reason: string;
@@ -46091,6 +46681,394 @@ export interface operations {
             };
         };
     };
+    laundry_batches_list: {
+        parameters: {
+            query?: {
+                /** @description Seulement les lots à envoyer, partis ou reçus */
+                ongoing?: boolean;
+                page?: number;
+                /**
+                 * @description * `a_envoyer` - Draft
+                 *     * `envoye` - Sent
+                 *     * `recu` - Received
+                 *     * `clos` - Closed
+                 *     * `annule` - Cancelled
+                 */
+                status?: "a_envoyer" | "envoye" | "recu" | "clos" | "annule";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinenBatchRow"][];
+                };
+            };
+        };
+    };
+    laundry_batches_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinenBatchInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LinenBatchInput"];
+                "multipart/form-data": components["schemas"]["LinenBatchInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinenBatch"];
+                };
+            };
+        };
+    };
+    laundry_batches_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinenBatch"];
+                };
+            };
+        };
+    };
+    laundry_batches_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinenBatchEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["LinenBatchEdit"];
+                "multipart/form-data": components["schemas"]["LinenBatchEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinenBatch"];
+                };
+            };
+        };
+    };
+    laundry_batches_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinenReasonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LinenReasonInput"];
+                "multipart/form-data": components["schemas"]["LinenReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinenBatch"];
+                };
+            };
+        };
+    };
+    laundry_batches_close_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinenBatchVersion"];
+                "application/x-www-form-urlencoded": components["schemas"]["LinenBatchVersion"];
+                "multipart/form-data": components["schemas"]["LinenBatchVersion"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinenBatch"];
+                };
+            };
+        };
+    };
+    laundry_batches_receive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinenBatchReturnInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LinenBatchReturnInput"];
+                "multipart/form-data": components["schemas"]["LinenBatchReturnInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinenBatch"];
+                };
+            };
+        };
+    };
+    laundry_batches_send_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinenBatchVersion"];
+                "application/x-www-form-urlencoded": components["schemas"]["LinenBatchVersion"];
+                "multipart/form-data": components["schemas"]["LinenBatchVersion"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinenBatch"];
+                };
+            };
+        };
+    };
+    laundry_batches_settle_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinenBatchSettleInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LinenBatchSettleInput"];
+                "multipart/form-data": components["schemas"]["LinenBatchSettleInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinenBatch"];
+                };
+            };
+        };
+    };
+    laundry_batches_slip_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    laundry_batches_unbill_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinenBatch"];
+                };
+            };
+        };
+    };
+    laundry_batches_billing_retrieve: {
+        parameters: {
+            query: {
+                provider: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinenBilling"];
+                };
+            };
+        };
+    };
+    laundry_batches_billing_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinenBillingInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LinenBillingInput"];
+                "multipart/form-data": components["schemas"]["LinenBillingInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinenBilling"];
+                };
+            };
+        };
+    };
+    laundry_batches_billing_providers_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinenBillingProvider"][];
+                };
+            };
+        };
+    };
     laundry_counts_list: {
         parameters: {
             query?: {
@@ -46757,6 +47735,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LinenPlace"];
+                };
+            };
+        };
+    };
+    laundry_providers_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinenProvider"][];
                 };
             };
         };

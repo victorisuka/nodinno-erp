@@ -489,12 +489,14 @@ prix et quantité restante jamais négatifs.
 |---|---|---|
 | `laundry_linentype` | Type de linge : nom, taille, couleur (uniques ensemble), durée de vie, coût de remplacement | → core_establishment |
 | `laundry_allotment` | Dotation d'un type par chambre, type de chambre, table, personne ou autre ; type de chambre cité sans clé étrangère | → linentype |
-| `laundry_place` | Lieu du linge ; son état est celui du linge qui s'y trouve | → core_establishment |
+| `laundry_place` | Lieu du linge ; son état est celui du linge qui s'y trouve ; prestataire et prix convenu d'un lieu de lavage (fournisseur cité sans clé étrangère) | → core_establishment |
 | `laundry_balance` | Quantité d'un type dans un lieu, jamais négative | → linentype, → place |
 | `laundry_movement` | Mouvement : entrée, déplacement, sortie, écart d'inventaire ou annulation, états et coût copiés ; **immuable** (`movement_frozen`), un geste ne compte qu'une fois | → core_establishment, → linentype, → place (départ, arrivée), → movement (annulé), → core_user |
-| `laundry_discard` | Sortie demandée : cause, motif, décision d'une autre personne ; **figée une fois décidée** (`discard_frozen`) | → linentype, → place, → movement, → core_user |
+| `laundry_discard` | Sortie demandée : cause, motif, décision d'une autre personne ; **figée une fois décidée** (`discard_frozen`) | → linentype, → place, → movement, → batchline (linge abîmé ou perdu au lavage), → core_user |
 | `laundry_count` | Inventaire d'un lieu, un seul en cours par lieu ; **figé une fois clos** (`count_frozen`) | → core_establishment, → place, → core_user |
 | `laundry_countline` | Type compté : quantité, quantité annoncée à cet instant, motif ; figée avec l'inventaire (`countline_frozen`) | → count, → linentype, → core_user |
+| `laundry_batch` | Lot de lavage : lieux, poids, retour prévu, prestataire et prix copiés au départ, facture des Achats citée sans clé étrangère ; **figé une fois clos ou annulé**, sauf sa facture (`batch_frozen`) | → core_establishment, → place (départ, lavage), → core_user |
+| `laundry_batchline` | Type d'un lot : envoyé = propre + à relaver + abîmé + manquant (contrainte), excédent à part, manquants revenus ; **quantités figées après le départ, puis après le retour** (`batchline_frozen`) | → batch, → linentype |
 
 ## Migrations
 

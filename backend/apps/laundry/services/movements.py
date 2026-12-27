@@ -4,15 +4,17 @@ Chaque geste verrouille ses types de linge, dans l'ordre : deux gestes simultan�
 """
 
 from django.db import transaction
+from django.db.models import Sum
 
 from apps.core.context import current
 from apps.core.errors_identity import Refused
 from apps.core.services import audit
 
-from ..models import Balance, LinenType, Movement, Place
+from ..models import Balance, Batch, BatchLine, Cause, Discard, LinenType, Movement, Place, State
 from . import common
 
 Kind = Movement.Kind
+BATCH = "laundry_batch"
 
 
 def lock_types(establishment_id, type_ids) -> dict:
@@ -22,7 +24,7 @@ def lock_types(establishment_id, type_ids) -> dict:
     return {row.pk: row for row in rows.order_by("pk")}
 
 
-def _lock_place(establishment_id, pk) -> Place:
+def lock_place(establishment_id, pk) -> Place:
     """Le lieu ne change ni d'état ni de statut pendant le geste."""
     place = common.known(Place, establishment_id, pk, "Lieu")
     return Place.objects.select_for_update(of=("self",)).get(pk=place.pk)
@@ -33,17 +35,55 @@ def quantity_in(linen_type, place) -> int:
     return row.quantity if row else 0
 
 
-def write(linen_type, *, kind, quantity, from_place=None, to_place=None, **values) -> Movement:
-    """Écrit un mouvement et ses deux quantités. Le type est déjà verrouillé."""
+def lost(line) -> int:
+    """Pièces du lot sorties en perte."""
+    return _pieces(line.discards.filter(cause=Cause.LOST, status=Discard.Status.DONE))
+
+
+def _pieces(rows) -> int:
+    return rows.aggregate(n=Sum("quantity"))["n"] or 0
+
+
+def held(linen_type, place) -> int:
+    """Pièces de ce lieu de lavage qui appartiennent à un lot : lui seul les fait bouger."""
+    if place.state != State.WASHING:
+        return 0
+    lines = BatchLine.objects.filter(
+        linen_type=linen_type, batch__to_place=place, batch__status__in=Batch.OUT
+    )
+    return sum(
+        line.sent if line.missing is None else line.missing - line.found - lost(line)
+        for line in lines
+    )
+
+
+def check_free(linen_type, place, quantity) -> None:
+    present, kept = quantity_in(linen_type, place), held(linen_type, place)
+    if quantity > present:
+        raise Refused(
+            f"{linen_type} : il n'y a que {present} pièce(s) dans « {place} ».",
+            code="LINGE_INSUFFISANT",
+        )
+    if quantity > present - kept:
+        raise Refused(
+            f"{linen_type} : {kept} pièce(s) de « {place} » sont dans un lot de lavage. Elles"
+            " reviennent ou sortent par ce lot.",
+            code="LINGE_EN_LOT",
+        )
+
+
+def write(
+    linen_type, *, kind, quantity, from_place=None, to_place=None, by_batch=False, **values
+) -> Movement:
+    """Écrit un mouvement et ses deux quantités. Le type est déjà verrouillé.
+
+    `by_batch` : le lot de lavage reprend ses propres pièces."""
+    if from_place is not None and not by_batch:
+        check_free(linen_type, from_place, quantity)
     for place, sign in ((from_place, -1), (to_place, 1)):
         if place is None:
             continue
         row, _ = Balance.objects.get_or_create(linen_type=linen_type, place=place)
-        if row.quantity + sign * quantity < 0:
-            raise Refused(
-                f"{linen_type} : il n'y a que {row.quantity} pièce(s) dans « {place} ».",
-                code="LINGE_INSUFFISANT",
-            )
         row.quantity += sign * quantity
         row.save(update_fields=["quantity", "updated_at"])
     return Movement.objects.create(
@@ -84,7 +124,7 @@ def move(establishment_id, *, gesture_id, from_place_id=None, to_place_id, lines
         if from_place_id == to_place_id:
             raise Refused("Choisissez deux lieux différents.", code="MEME_LIEU")
         places = {
-            pk: _lock_place(establishment_id, pk)
+            pk: lock_place(establishment_id, pk)
             for pk in sorted({from_place_id, to_place_id} - {None}, key=str)
         }
         kind = Kind.MOVE if from_place_id else Kind.ENTRY
@@ -126,6 +166,11 @@ def reverse(movement_id, *, note, may_discard=False) -> Movement:
                 "Une annulation ou un écart d'inventaire se corrige par un nouvel inventaire.",
                 code="MOUVEMENT_FIGE",
             )
+        if found.source_type == BATCH:
+            raise Refused(
+                "Ce mouvement vient d'un lot de lavage : il ne s'annule pas à part.",
+                code="MOUVEMENT_FIGE",
+            )
         if Movement.objects.filter(reverses=found).exists():
             raise Refused("Ce mouvement est déjà annulé.", code="MOUVEMENT_ANNULE")
         if found.kind != Kind.MOVE and not may_discard:
@@ -134,7 +179,7 @@ def reverse(movement_id, *, note, may_discard=False) -> Movement:
                 code="ACCORD_NECESSAIRE",
             )
         places = {
-            pk: _lock_place(found.establishment_id, pk)
+            pk: lock_place(found.establishment_id, pk)
             for pk in sorted({found.from_place_id, found.to_place_id} - {None}, key=str)
         }
         row = write(

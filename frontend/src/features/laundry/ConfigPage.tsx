@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { components } from '@/api/schema'
 import { Badge, Button, CardTitle, ErrorMessage, Field, Loading } from '@/components/ui'
 import { useHereQuery, useOrgMutation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
 import { amount } from '@/features/socle/billing'
-import { STATES, TARGETS, count, pieces, useOptions, useTypes, type LinenOptions, type LinenPlace, type LinenType } from './model'
+import { STATES, TARGETS, count, decimal, pieces, useOptions, useTypes, type LinenOptions, type LinenPlace, type LinenType } from './model'
 import { LinenPage } from './shared'
+
+type Provider = components['schemas']['LinenProvider']
 
 type Allotment = LinenType['allotments'][number]
 type Draft = { target: Allotment['target']; target_ref: string; target_name: string; units: string; quantity: string; sets: string }
@@ -17,7 +20,7 @@ export function LinenConfigPage() {
   return (
     <LinenPage title={t('menu.laundry.config')} subtitle={t('laundry.configHelp')} loading={options.isPending} error={options.error}>
       {options.data && <Types options={options.data} />}
-      <Places />
+      {options.data && <Places currency={options.data.currency} />}
     </LinenPage>
   )
 }
@@ -83,7 +86,7 @@ function TypeForm({ row, options, onDone }: { row?: LinenType; options: LinenOpt
   const save = useOrgMutation<LinenType>(() => ({
     path: `laundry/linen-types${row ? `/${row.id}` : ''}`, method: row ? 'PUT' : 'POST', here: true,
     body: {
-      ...(row && { version: row.version }), ...values, life_washes: pieces(values.life_washes), replacement_cost: values.replacement_cost.trim().replace(',', '.') || null,
+      ...(row && { version: row.version }), ...values, life_washes: pieces(values.life_washes), replacement_cost: decimal(values.replacement_cost),
       allotments: rows.map((r) => ({ target: r.target, target_ref: r.target_ref || null, target_name: r.target_name, units: counted(r) ? null : pieces(r.units), quantity: pieces(r.quantity), sets: pieces(r.sets) })),
     },
   }), onDone)
@@ -127,7 +130,7 @@ function TypeForm({ row, options, onDone }: { row?: LinenType; options: LinenOpt
   )
 }
 
-function Places() {
+function Places({ currency }: { currency: string }) {
   const { t } = useTranslation()
   const list = useHereQuery<LinenPlace[]>('laundry/places?archived=true')
   const [editing, setEditing] = useState('')
@@ -136,19 +139,22 @@ function Places() {
     <section className="space-y-4">
       <CardTitle action={<Button onClick={() => setEditing(editing === 'new' ? '' : 'new')}>{t(editing === 'new' ? 'common.cancel' : 'laundry.newPlace')}</Button>}>{t('laundry.places')}</CardTitle>
       <p className="text-sm text-neutral-600">{t('laundry.placesHelp')}</p>
-      {editing === 'new' && <PlaceForm onDone={() => setEditing('')} />}
+      {editing === 'new' && <PlaceForm currency={currency} onDone={() => setEditing('')} />}
       <ErrorMessage error={list.error ?? archive.error} />
       <ul className="divide-y">
         {list.data?.map((row) => (
           <li key={row.id} className="space-y-2 py-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="flex flex-wrap items-center gap-2"><strong>{row.name}</strong> <Badge>{t(`laundry.states.${row.state}`)}</Badge>{row.status === 'archive' && <Badge>{t('laundry.archived')}</Badge>}</span>
+              <div>
+                <p className="flex flex-wrap items-center gap-2"><strong>{row.name}</strong> <Badge>{t(`laundry.states.${row.state}`)}</Badge>{row.status === 'archive' && <Badge>{t('laundry.archived')}</Badge>}</p>
+                {row.provider_name && <p className="text-sm text-neutral-600">{[t('laundry.provider.of', { name: row.provider_name }), row.provider_contact, row.price_basis && t(`laundry.provider.price.${row.price_basis}`, { price: `${Number(row.unit_price).toLocaleString('fr-FR', { maximumFractionDigits: 4 })} ${currency}` })].filter(Boolean).join(' · ')}</p>}
+              </div>
               <span className="flex gap-2">
                 {row.status === 'actif' && <Button aria-label={t('laundry.editNamed', { name: row.name })} onClick={() => setEditing(editing === row.id ? '' : row.id)}>{t(editing === row.id ? 'common.cancel' : 'laundry.edit')}</Button>}
                 <Button aria-label={t(row.status === 'actif' ? 'laundry.archiveNamed' : 'laundry.reactivateNamed', { name: row.name })} disabled={archive.isPending} onClick={() => archive.mutate(row)}>{t(row.status === 'actif' ? 'laundry.archive' : 'laundry.reactivate')}</Button>
               </span>
             </div>
-            {editing === row.id && <PlaceForm row={row} onDone={() => setEditing('')} />}
+            {editing === row.id && <PlaceForm row={row} currency={currency} onDone={() => setEditing('')} />}
           </li>
         ))}
       </ul>
@@ -156,19 +162,55 @@ function Places() {
   )
 }
 
-function PlaceForm({ row, onDone }: { row?: LinenPlace; onDone: () => void }) {
+function PlaceForm({ row, currency, onDone }: { row?: LinenPlace; currency: string; onDone: () => void }) {
   const { t } = useTranslation()
-  const [name, setName] = useState(row?.name ?? '')
-  const [state, setState] = useState<LinenPlace['state']>(row?.state ?? 'propre')
-  const save = useOrgMutation<LinenPlace>(() => ({ path: `laundry/places${row ? `/${row.id}` : ''}`, method: row ? 'PUT' : 'POST', here: true, body: { name, state, ...(row && { version: row.version }) } }), onDone)
+  const [values, setValues] = useState({
+    name: row?.name ?? '', state: row?.state ?? 'propre' as LinenPlace['state'], provider_id: row?.provider_id ?? '', provider_name: row?.provider_name ?? '',
+    provider_contact: row?.provider_contact ?? '', price_basis: row?.price_basis ?? '' as LinenPlace['price_basis'] | '', unit_price: row?.unit_price ?? '',
+  })
+  const set = (part: Partial<typeof values>) => setValues({ ...values, ...part })
+  const [outside, setOutside] = useState(!!row?.provider_name)
+  const washing = values.state === 'en_lavage'
+  const registry = useHereQuery<Provider[]>('laundry/providers', washing && outside)
+  // Fiche archivée depuis, ou Achats désactivés : le lieu garde son prestataire.
+  const known = registry.data ?? []
+  const suppliers = row?.provider_id && !known.some((s) => s.id === row.provider_id) ? [{ id: row.provider_id, name: row.provider_name }, ...known] : known
+  const save = useOrgMutation<LinenPlace>(() => ({
+    path: `laundry/places${row ? `/${row.id}` : ''}`, method: row ? 'PUT' : 'POST', here: true,
+    body: {
+      name: values.name, state: values.state, ...(row && { version: row.version }),
+      ...(washing && outside && { provider_id: values.provider_id || null, provider_name: values.provider_name, provider_contact: values.provider_contact, price_basis: values.price_basis || null, unit_price: values.price_basis ? decimal(values.unit_price) : null }),
+    },
+  }), onDone)
   return (
-    <form aria-label={row?.name ?? t('laundry.newPlace')} className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate(undefined) }}>
-      <Field label={t('laundry.name')} required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
-      <Select label={t('laundry.placeState')} value={state} onChange={(e) => setState(e.target.value as typeof state)}>
-        {STATES.map((s) => <option key={s} value={s}>{t(`laundry.states.${s}`)}</option>)}
-      </Select>
-      <Button type="submit" variant="primary" disabled={save.isPending}>{t(row ? 'profile.save' : 'laundry.createPlace')}</Button>
+    <form aria-label={row?.name ?? t('laundry.newPlace')} className="card space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(undefined) }}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={t('laundry.name')} required maxLength={60} value={values.name} onChange={(e) => set({ name: e.target.value })} />
+        <Select label={t('laundry.placeState')} value={values.state} onChange={(e) => set({ state: e.target.value as LinenPlace['state'] })}>
+          {STATES.map((s) => <option key={s} value={s}>{t(`laundry.states.${s}`)}</option>)}
+        </Select>
+      </div>
+      {washing && <label className="flex gap-2"><input type="checkbox" checked={outside} onChange={(e) => setOutside(e.target.checked)} /> {t('laundry.provider.outside')}</label>}
+      {washing && outside && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {suppliers.length > 0 && (
+            <Select label={t('laundry.provider.supplier')} value={values.provider_id} onChange={(e) => set({ provider_id: e.target.value })}>
+              <option value="">{t('laundry.provider.unlisted')}</option>
+              {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+          )}
+          {!values.provider_id && <Field label={t('laundry.provider.name')} required maxLength={150} value={values.provider_name} onChange={(e) => set({ provider_name: e.target.value })} />}
+          <Field label={t('laundry.provider.contact')} maxLength={150} value={values.provider_contact} onChange={(e) => set({ provider_contact: e.target.value })} />
+          <Select label={t('laundry.provider.basis')} value={values.price_basis ?? ''} onChange={(e) => set({ price_basis: e.target.value as typeof values.price_basis })}>
+            <option value="">{t('laundry.provider.noPrice')}</option>
+            {(['piece', 'kilo'] as const).map((b) => <option key={b} value={b}>{t(`laundry.provider.bases.${b}`)}</option>)}
+          </Select>
+          {values.price_basis && <Field label={t('laundry.provider.unitPrice', { currency })} required inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" value={values.unit_price} onChange={(e) => set({ unit_price: e.target.value })} />}
+          {!values.provider_id && <p className="text-sm text-neutral-600 sm:col-span-2">{t('laundry.provider.linkHelp')}</p>}
+        </div>
+      )}
       <ErrorMessage error={save.error} />
+      <Button type="submit" variant="primary" disabled={save.isPending}>{t(row ? 'profile.save' : 'laundry.createPlace')}</Button>
     </form>
   )
 }

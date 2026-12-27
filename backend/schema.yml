@@ -15305,6 +15305,647 @@ paths:
               schema:
                 $ref: '#/components/schemas/LinenBoard'
           description: ''
+  /api/v1/laundry/batches:
+    get:
+      operationId: laundry_batches_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: ongoing
+        schema:
+          type: boolean
+          default: false
+        description: Seulement les lots à envoyer, partis ou reçus
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          enum:
+          - a_envoyer
+          - envoye
+          - recu
+          - clos
+          - annule
+          type: string
+          minLength: 1
+        description: |-
+          * `a_envoyer` - Draft
+          * `envoye` - Sent
+          * `recu` - Received
+          * `clos` - Closed
+          * `annule` - Cancelled
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LinenBatchRow'
+          description: ''
+    post:
+      operationId: laundry_batches_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenBatchInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenBatchInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenBatchInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenBatch'
+          description: ''
+  /api/v1/laundry/batches/{id}:
+    get:
+      operationId: laundry_batches_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenBatch'
+          description: ''
+    put:
+      operationId: laundry_batches_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenBatchEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenBatchEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenBatchEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenBatch'
+          description: ''
+  /api/v1/laundry/batches/{id}/cancel:
+    post:
+      operationId: laundry_batches_cancel_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenReasonInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenBatch'
+          description: ''
+  /api/v1/laundry/batches/{id}/close:
+    post:
+      operationId: laundry_batches_close_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenBatchVersion'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenBatchVersion'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenBatchVersion'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenBatch'
+          description: ''
+  /api/v1/laundry/batches/{id}/receive:
+    post:
+      operationId: laundry_batches_receive_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenBatchReturnInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenBatchReturnInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenBatchReturnInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenBatch'
+          description: ''
+  /api/v1/laundry/batches/{id}/send:
+    post:
+      operationId: laundry_batches_send_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenBatchVersion'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenBatchVersion'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenBatchVersion'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenBatch'
+          description: ''
+  /api/v1/laundry/batches/{id}/settle:
+    post:
+      operationId: laundry_batches_settle_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenBatchSettleInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenBatchSettleInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenBatchSettleInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenBatch'
+          description: ''
+  /api/v1/laundry/batches/{id}/slip:
+    get:
+      operationId: laundry_batches_slip_retrieve
+      description: 'Bon du lot, à imprimer : au départ les quantités parties, puis
+        le retour et les manquants.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/laundry/batches/{id}/unbill:
+    post:
+      operationId: laundry_batches_unbill_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenBatch'
+          description: ''
+  /api/v1/laundry/batches/billing:
+    get:
+      operationId: laundry_batches_billing_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: provider
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenBilling'
+          description: ''
+    post:
+      operationId: laundry_batches_billing_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenBillingInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenBillingInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenBillingInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenBilling'
+          description: ''
+  /api/v1/laundry/batches/billing/providers:
+    get:
+      operationId: laundry_batches_billing_providers_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LinenBillingProvider'
+          description: ''
   /api/v1/laundry/counts:
     get:
       operationId: laundry_counts_list
@@ -16421,6 +17062,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LinenPlace'
+          description: ''
+  /api/v1/laundry/providers:
+    get:
+      operationId: laundry_providers_list
+      description: Fournisseurs des Achats, pour relier un lieu de lavage à son prestataire.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - laundry
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LinenProvider'
           description: ''
   /api/v1/legal-entities:
     get:
@@ -59467,6 +60136,550 @@ components:
       required:
       - archived
       - version
+    LinenBatch:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/LinenBatchStatusEnum'
+        carrier:
+          type: string
+          description: Prestataire ou buanderie
+        pieces:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+        received_at:
+          type: string
+          format: date-time
+          nullable: true
+        late:
+          type: boolean
+        to_claim:
+          type: integer
+          description: Pièces manquantes sans réponse
+        from_place_id:
+          type: string
+          format: uuid
+        from_place:
+          type: string
+        to_place_id:
+          type: string
+          format: uuid
+        to_place:
+          type: string
+        outside:
+          type: boolean
+          description: Confié à un prestataire
+        weight:
+          type: string
+          nullable: true
+          description: En kilos
+        note:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenBatchLine'
+        price_basis:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/LinenPriceBasisEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        unit_price:
+          type: string
+          nullable: true
+        expected_cost:
+          type: string
+          nullable: true
+          description: 'Hors taxe, au prix convenu ; vide : inconnu'
+        loss_cost:
+          type: string
+          nullable: true
+          description: 'Coût de remplacement du linge sorti ; vide : inconnu'
+        currency:
+          type: string
+        invoice:
+          type: string
+          nullable: true
+        created_by:
+          type: string
+          nullable: true
+        sent_by:
+          type: string
+          nullable: true
+        received_by:
+          type: string
+          nullable: true
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+        closed_by:
+          type: string
+          nullable: true
+        reason:
+          type: string
+        obstacles:
+          type: array
+          items:
+            type: string
+          description: Ce qui empêche de clore le lot
+        version:
+          type: integer
+      required:
+      - carrier
+      - closed_at
+      - closed_by
+      - created_at
+      - created_by
+      - currency
+      - due_at
+      - expected_cost
+      - from_place
+      - from_place_id
+      - id
+      - invoice
+      - late
+      - lines
+      - loss_cost
+      - note
+      - number
+      - obstacles
+      - outside
+      - pieces
+      - price_basis
+      - reason
+      - received_at
+      - received_by
+      - sent_at
+      - sent_by
+      - status
+      - to_claim
+      - to_place
+      - to_place_id
+      - unit_price
+      - version
+      - weight
+    LinenBatchEdit:
+      type: object
+      properties:
+        from_place_id:
+          type: string
+          format: uuid
+        to_place_id:
+          type: string
+          format: uuid
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Obligatoire pour envoyer
+        weight:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+          nullable: true
+        note:
+          type: string
+          maxLength: 200
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenBatchLineInput'
+        version:
+          type: integer
+      required:
+      - from_place_id
+      - lines
+      - to_place_id
+      - version
+    LinenBatchInput:
+      type: object
+      properties:
+        from_place_id:
+          type: string
+          format: uuid
+        to_place_id:
+          type: string
+          format: uuid
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Obligatoire pour envoyer
+        weight:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+          nullable: true
+        note:
+          type: string
+          maxLength: 200
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenBatchLineInput'
+      required:
+      - from_place_id
+      - lines
+      - to_place_id
+    LinenBatchLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        linen_type_id:
+          type: string
+          format: uuid
+        linen:
+          type: string
+        sent:
+          type: integer
+        clean:
+          type: integer
+          nullable: true
+          description: 'Vide : pas encore reçu'
+        rewash:
+          type: integer
+          nullable: true
+        damaged:
+          type: integer
+          nullable: true
+        missing:
+          type: integer
+          nullable: true
+        extra:
+          type: integer
+          description: Rendu en trop, hors du total
+        found:
+          type: integer
+          description: Manquants revenus depuis
+        lost:
+          type: integer
+          description: Manquants sortis en perte
+        waiting:
+          type: integer
+          description: Pertes qui attendent un accord
+        to_claim:
+          type: integer
+      required:
+      - clean
+      - damaged
+      - extra
+      - found
+      - id
+      - linen
+      - linen_type_id
+      - lost
+      - missing
+      - rewash
+      - sent
+      - to_claim
+      - waiting
+    LinenBatchLineInput:
+      type: object
+      properties:
+        linen_type_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          maximum: 1000000
+          minimum: 1
+      required:
+      - linen_type_id
+      - quantity
+    LinenBatchReturnInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenBatchReturnLine'
+        clean_place_id:
+          type: string
+          format: uuid
+          nullable: true
+        rewash_place_id:
+          type: string
+          format: uuid
+          nullable: true
+        damaged_place_id:
+          type: string
+          format: uuid
+          nullable: true
+        scrap_damaged:
+          type: boolean
+          default: true
+          description: Demander aussi la sortie du linge abîmé
+      required:
+      - lines
+      - version
+    LinenBatchReturnLine:
+      type: object
+      properties:
+        line_id:
+          type: string
+          format: uuid
+        clean:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+        rewash:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+        damaged:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+        missing:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+        extra:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+          default: 0
+      required:
+      - clean
+      - damaged
+      - line_id
+      - missing
+      - rewash
+    LinenBatchRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/LinenBatchStatusEnum'
+        carrier:
+          type: string
+          description: Prestataire ou buanderie
+        pieces:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+        received_at:
+          type: string
+          format: date-time
+          nullable: true
+        late:
+          type: boolean
+        to_claim:
+          type: integer
+          description: Pièces manquantes sans réponse
+      required:
+      - carrier
+      - created_at
+      - due_at
+      - id
+      - late
+      - number
+      - pieces
+      - received_at
+      - sent_at
+      - status
+      - to_claim
+    LinenBatchSettleInput:
+      type: object
+      properties:
+        gesture_id:
+          type: string
+          format: uuid
+        line_id:
+          type: string
+          format: uuid
+        outcome:
+          $ref: '#/components/schemas/LinenBatchSettleInputOutcomeEnum'
+        quantity:
+          type: integer
+          maximum: 1000000
+          minimum: 1
+        clean_place_id:
+          type: string
+          format: uuid
+          nullable: true
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - gesture_id
+      - line_id
+      - outcome
+      - quantity
+    LinenBatchSettleInputOutcomeEnum:
+      enum:
+      - rendu
+      - perdu
+      type: string
+      description: |-
+        * `rendu` - rendu
+        * `perdu` - perdu
+    LinenBatchStatusEnum:
+      enum:
+      - a_envoyer
+      - envoye
+      - recu
+      - clos
+      - annule
+      type: string
+      description: |-
+        * `a_envoyer` - Draft
+        * `envoye` - Sent
+        * `recu` - Received
+        * `clos` - Closed
+        * `annule` - Cancelled
+    LinenBatchVersion:
+      type: object
+      properties:
+        version:
+          type: integer
+      required:
+      - version
+    LinenBilledBatch:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        sent_at:
+          type: string
+          format: date-time
+        pieces:
+          type: integer
+        weight:
+          type: string
+          nullable: true
+        expected:
+          type: string
+          nullable: true
+      required:
+      - expected
+      - id
+      - number
+      - pieces
+      - sent_at
+      - weight
+    LinenBilling:
+      type: object
+      properties:
+        batches:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenBilledBatch'
+          description: Lots clos sans facture
+        invoices:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenBillingInvoice'
+        currency:
+          type: string
+      required:
+      - batches
+      - currency
+      - invoices
+    LinenBillingInput:
+      type: object
+      properties:
+        provider_id:
+          type: string
+          format: uuid
+        invoice_id:
+          type: string
+          format: uuid
+        batch_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+          minItems: 1
+      required:
+      - batch_ids
+      - invoice_id
+      - provider_id
+    LinenBillingInvoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        invoiced_on:
+          type: string
+          format: date
+        amount:
+          type: string
+          description: Hors taxe récupérable
+        batches:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenBilledBatch'
+        expected:
+          type: string
+          nullable: true
+        gap:
+          type: string
+          nullable: true
+          description: Facturé moins attendu
+      required:
+      - amount
+      - batches
+      - expected
+      - gap
+      - id
+      - invoiced_on
+      - number
+    LinenBillingProvider:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        waiting:
+          type: integer
+          description: Lots clos sans facture
+      required:
+      - id
+      - name
+      - waiting
     LinenBoard:
       type: object
       properties:
@@ -59478,8 +60691,22 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/LinenPlaceContent'
+        late_batches:
+          type: integer
+          description: Lots de lavage non revenus à temps
+        to_claim:
+          type: integer
+          description: Pièces manquantes sans réponse
+        losses:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenLoss'
+          description: Lots reçus depuis 90 jours
       required:
+      - late_batches
+      - losses
       - places
+      - to_claim
       - types
     LinenCauseEnum:
       enum:
@@ -59810,6 +61037,32 @@ components:
       required:
       - linen_type_id
       - quantity
+    LinenLoss:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Prestataire ou buanderie
+        sent:
+          type: integer
+        missing:
+          type: integer
+          description: Manquants non revenus
+        damaged:
+          type: integer
+        percent:
+          type: string
+          description: Manquants sur envoyés
+        high:
+          type: boolean
+          description: Au-dessus du taux d'alerte de l'établissement
+      required:
+      - damaged
+      - high
+      - missing
+      - name
+      - percent
+      - sent
     LinenMovement:
       type: object
       properties:
@@ -59962,23 +61215,44 @@ components:
         id:
           type: string
           format: uuid
-          readOnly: true
         name:
           type: string
-          maxLength: 60
         state:
           $ref: '#/components/schemas/LinenStateEnum'
+        provider_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Fiche fournisseur des Achats
+        provider_name:
+          type: string
+          description: 'Vide : la buanderie de l''hôtel'
+        provider_contact:
+          type: string
+        price_basis:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/LinenPriceBasisEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        unit_price:
+          type: string
+          nullable: true
+          description: Hors taxe
         status:
           $ref: '#/components/schemas/RecordStatusEnum'
         version:
           type: integer
-          maximum: 2147483647
-          minimum: 0
       required:
       - id
       - name
+      - price_basis
+      - provider_contact
+      - provider_id
+      - provider_name
       - state
       - status
+      - unit_price
+      - version
     LinenPlaceContent:
       type: object
       properties:
@@ -60010,6 +61284,26 @@ components:
           maxLength: 60
         state:
           $ref: '#/components/schemas/LinenStateEnum'
+        provider_id:
+          type: string
+          format: uuid
+          nullable: true
+        provider_name:
+          type: string
+          maxLength: 150
+        provider_contact:
+          type: string
+          maxLength: 150
+        price_basis:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/LinenPriceBasisEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          nullable: true
         version:
           type: integer
       required:
@@ -60024,9 +61318,48 @@ components:
           maxLength: 60
         state:
           $ref: '#/components/schemas/LinenStateEnum'
+        provider_id:
+          type: string
+          format: uuid
+          nullable: true
+        provider_name:
+          type: string
+          maxLength: 150
+        provider_contact:
+          type: string
+          maxLength: 150
+        price_basis:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/LinenPriceBasisEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,4})?$
+          nullable: true
       required:
       - name
       - state
+    LinenPriceBasisEnum:
+      enum:
+      - piece
+      - kilo
+      type: string
+      description: |-
+        * `piece` - Piece
+        * `kilo` - Kilo
+    LinenProvider:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
     LinenReasonInput:
       type: object
       properties:

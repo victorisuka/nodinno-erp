@@ -360,11 +360,11 @@ def _upkeep(kind):
 
 
 def _linen(kind):
-    """Argument d'une route du linge : type, lieu, mouvement, sortie ou inventaire."""
+    """Argument d'une route du linge : type, lieu, mouvement, sortie, lot ou inventaire."""
 
     def build(tenant):
         from apps.laundry.models import Place
-        from apps.laundry.services import counts, discards, movements, types
+        from apps.laundry.services import batches, counts, discards, movements, types
 
         here = tenant.establishment.pk
         with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
@@ -376,6 +376,15 @@ def _linen(kind):
             linen = types.create(here, name="Drap", allotments=[])
             if kind == "type":
                 return [linen.pk]
+            if kind == "batch":
+                found = {p.state: p.pk for p in Place.objects.filter(establishment_id=here)}
+                batch = batches.create(
+                    here,
+                    from_place_id=found["sale"],
+                    to_place_id=found["en_lavage"],
+                    lines=[{"linen_type_id": linen.pk, "quantity": 1}],
+                )
+                return [batch.pk]
             moved = movements.move(
                 here,
                 gesture_id=uuid4(),
@@ -1574,6 +1583,39 @@ CLIENT_ROUTES = {
     "laundry-discard-list": (None, {"get": None, "post": None}),
     "laundry-discard-approve": (_linen("discard"), {"post": {}}),
     "laundry-discard-refuse": (_linen("discard"), {"post": {"reason": "x"}}),
+    "laundry-provider-list": (None, {"get": None}),
+    "laundry-batch-list": (None, {"get": None, "post": None}),
+    "laundry-billing": (None, {"get": None, "post": None}),
+    "laundry-billing-providers": (None, {"get": None}),
+    "laundry-batch": (
+        _linen("batch"),
+        {
+            "get": None,
+            "put": {
+                "version": 1,
+                "from_place_id": str(uuid4()),
+                "to_place_id": str(uuid4()),
+                "lines": [],
+            },
+        },
+    ),
+    "laundry-batch-send": (_linen("batch"), {"post": {"version": 1}}),
+    "laundry-batch-receive": (_linen("batch"), {"post": {"version": 1, "lines": []}}),
+    "laundry-batch-settle": (
+        _linen("batch"),
+        {
+            "post": {
+                "gesture_id": str(uuid4()),
+                "line_id": str(uuid4()),
+                "outcome": "rendu",
+                "quantity": 1,
+            }
+        },
+    ),
+    "laundry-batch-close": (_linen("batch"), {"post": {"version": 1}}),
+    "laundry-batch-cancel": (_linen("batch"), {"post": {"reason": "x"}}),
+    "laundry-batch-slip": (_linen("batch"), {"get": None}),
+    "laundry-batch-unbill": (_linen("batch"), {"post": {}}),
     "laundry-count-list": (None, {"get": None, "post": None}),
     "laundry-count": (_linen("count"), {"get": None}),
     "laundry-count-lines": (_linen("count"), {"put": {"lines": []}}),
@@ -2508,6 +2550,7 @@ QUERIES = {
     "maintenance-planning": {"start": "2026-01-05", "end": "2026-01-11"},
     "events-sheet-pdf": {"team": "salle"},
     "maintenance-request-similar": {"location": str(uuid4()), "family": str(uuid4())},
+    "laundry-billing": {"provider": str(uuid4())},
 }
 READS = [name for name, (_, methods) in CLIENT_ROUTES.items() if "get" in methods]
 FOREIGN = [
