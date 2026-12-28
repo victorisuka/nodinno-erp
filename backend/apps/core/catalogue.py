@@ -16,6 +16,7 @@ from .manifest import (
     ESTABLISHMENT_LEVEL,
     ORGANISATION,
     ORGANISATION_LEVEL,
+    OWN,
     PLATFORM_LEVEL,
     Manifest,
     Permission,
@@ -182,6 +183,8 @@ def _index(permissions, modules):
         by_code[permission.code] = permission
     for module in modules.values():
         for menu in module.menus:
+            if menu.permission == OWN:
+                continue
             if by_code.get(menu.permission, Permission("", "", "")).module != module.code:
                 raise RuntimeError(f"Menu de {module.code} sur une permission étrangère")
     return by_code
@@ -450,6 +453,9 @@ _DIRECTOR = [
     "employee.approve_bank",
     "employment_contract.view",
     "employment_contract.view_salary",
+    "shift.view",
+    "shift.publish",
+    "shift.override",
 ]
 
 _ACCOUNTANT = [
@@ -571,7 +577,7 @@ _ACCOUNTANT = [
 # 62 : ressources humaines. Le Responsable RH (nouveau) tient les dossiers ; le Chef de service
 # (nouveau) voit son équipe ; le Directeur voit l'annuaire et approuve un compte de paiement.
 # 63 : contrats. Le Responsable RH les prépare, les signe et les termine ; le Directeur les lit.
-TEMPLATE_VERSION = 63
+TEMPLATE_VERSION = 64
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -895,11 +901,18 @@ TEMPLATES = {
             "employment_contract.sign",
             "employment_contract.terminate",
             "employment_contract.view_salary",
+            "shift.view",
+            "shift.plan",
+            "shift.publish",
+            "shift.override",
             "hr_config.manage",
         ],
     ),
     # Sans « view_all », il ne voit que les services qu'il dirige.
-    "chef_de_service": ("Chef de service", ["employee.view"]),
+    "chef_de_service": (
+        "Chef de service",
+        ["employee.view", "shift.view", "shift.plan", "shift.publish", "shift.override"],
+    ),
     # Ni folio ni identité du client (RG-HSK-04).
     "femme_de_chambre": (
         "Femme de chambre",

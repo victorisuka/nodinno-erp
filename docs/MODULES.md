@@ -52,7 +52,7 @@ Fin de souscription : 30 jours de lecture seule, puis inactif (calculé à la le
 | Fichiers | Stockage chiffré, empreinte SHA-256 | `files` |
 | E-mails | Envoi par Celery | `mail` |
 
-Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 57`) : Administrateur Organisation
+Rôles modèles (`catalogue.TEMPLATES`, `TEMPLATE_VERSION = 64`) : Administrateur Organisation
 (tout le catalogue, verrouillé), Directeur, Réceptionniste, Comptable, Magasinier, Serveur,
 Technicien, Gouvernante, Femme de chambre, Chef comptable, Expert-comptable externe (date de fin exigée). `manage.py mettre_a_jour_roles_modeles` met à jour
 les rôles non modifiés et crée les rôles modèles ajoutés au catalogue.
@@ -452,18 +452,20 @@ Notifications : `laundry.discard_waiting`, `laundry.count_ready`, `laundry.batch
 Un inventaire ouvert, une sortie à approuver, un lot parti non clos ou un ticket non remis empêche la désactivation du module.
 Écrans : `/linge` (tableau), `/linge/mouvements`, `/linge/lots`, `/linge/lots/:id`, `/linge/factures`, `/linge/inventaires`, `/linge/inventaires/:id` (téléphone), `/linge/tickets`, `/linge/tickets/:id`, `/linge/uniformes`, `/linge/rapports`, `/linge/tarif`, `/reglages-linge`.
 
-## Ressources humaines (`apps/hr`) — HR-L1 et HR-L2 livrés
+## Ressources humaines (`apps/hr`) — HR-L1 à HR-L3 livrés
 
 Services : `scope` (`employees`, `whole`, `assignments`, `departments` : **toute lecture d'un dossier passe par là**), `employees` (`search`, `create`,
 `update`, `set_archived`, `set_photo`), `assignments` (`add`, `update`, `remove`, `current`, `pick`), `private` (`read`, `write`), `bank` (`propose`, `reveal`,
 `decide`), `accounts` (`link`, `invite`, `feed`), `lists` (services et fonctions) : décision 0095.
 `contracts` (`prepare`, `issues`, `sign`, `amend`, `suspend`, `terminate`, `covering`, `follow`), `papers` (pièces du dossier), `social` (règles validées), `templates`
 (modèles), `deadlines` (`listing`, `warn`) : décision 0096. Tâche horaire : `follow_contracts`. Événement publié : `hr.employee_hired`.
-Permissions : `employee.view/view_all/create/edit/view_private/view_bank/edit_bank/approve_bank`, `hr_config.manage`, `employment_contract.view/create/sign/terminate/view_salary`. Rôles modèles : `responsable_rh`, `chef_de_service`.
-Notifications : `employee.bank_pending`, `employee.bank_asked`, `employee.bank_changed`, `employee.deadline_essai/terme/document`.
-Paramètres : `hr.alert_first_days` (60), `hr.alert_second_days` (30), `hr.alert_last_days` (7).
-Fonctionne sans aucun autre module actif. Écrans : `/salaries`, `/salaries/nouveau`, `/salaries/:id`, `/salaries/:id/contrat`, `/contrats-travail/:id`, `/echeances-rh`, `/reglages-rh`.
-Lots suivants : L3 planning, L4 congés, L5 pointage, L6 heures, L7 paie (éléments variables), L8 formations et départs, L9 rapports.
+`planning` (`prepare`, `add`, `edit`, `remove`, `fill`, `set_needs`, `needs`, `answer`), `planning_checks` (`review`), `publishing` (`publish`, `unseen`), `own`
+(« Mon espace ») : décision 0097. Événement publié : `hr.schedule_published`.
+Permissions : `employee.view/view_all/create/edit/view_private/view_bank/edit_bank/approve_bank`, `hr_config.manage`, `employment_contract.view/create/sign/terminate/view_salary`, `shift.view/plan/publish/override`. « Mon espace » n'en demande aucune. Rôles modèles : `responsable_rh`, `chef_de_service`.
+Notifications : `employee.bank_pending`, `employee.bank_asked`, `employee.bank_changed`, `employee.deadline_essai/terme/document`, `employee.schedule_published/changed/late`, `employee.loan_asked/loan_refused`.
+Paramètres : `hr.alert_first_days` (60), `hr.alert_second_days` (30), `hr.alert_last_days` (7), `hr.late_change_hours` (48).
+Fonctionne sans aucun autre module actif. Écrans : `/salaries`, `/salaries/nouveau`, `/salaries/:id`, `/salaries/:id/contrat`, `/contrats-travail/:id`, `/echeances-rh`, `/reglages-rh`, `/mon-espace`, `/planning-equipe`, `/horaires-types`.
+Lots suivants : L4 congés, L5 pointage, L6 heures, L7 paie (éléments variables), L8 formations et départs, L9 rapports.
 
 ## Modules métier déclarés (pas encore développés)
 

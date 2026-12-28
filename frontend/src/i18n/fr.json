@@ -325,7 +325,10 @@
     "hr": {
       "directory": "Salariés",
       "deadlines": "Échéances",
-      "config": "Réglages RH"
+      "config": "Réglages RH",
+      "own": "Mon espace",
+      "planning": "Planning du personnel",
+      "patterns": "Horaires types"
     }
   },
   "context": {
@@ -522,7 +525,8 @@
     "laundryAutoAfterHousekeeping": "Linge : déplacer la dotation d’une chambre à la fin de son ménage (le sale part, le propre arrive)",
     "hrAlertFirst": "Contrats et pièces du personnel : première alerte (jours avant)",
     "hrAlertSecond": "Contrats et pièces du personnel : deuxième alerte (jours avant)",
-    "hrAlertLast": "Contrats et pièces du personnel : dernière alerte (jours avant)"
+    "hrAlertLast": "Contrats et pièces du personnel : dernière alerte (jours avant)",
+    "hrLateChange": "Planning : un créneau publié ou changé moins de ce nombre d’heures avant son début se confirme par le salarié"
   },
   "sequences": {
     "title": "Numérotation",
@@ -666,7 +670,12 @@
       "employee.bank_changed": "Votre compte de paiement a changé. Si vous n’en êtes pas à l’origine, prévenez tout de suite les ressources humaines.",
       "employee.deadline_essai": "{{name}} : la période d’essai finit le {{day}}.",
       "employee.deadline_terme": "{{name}} : le contrat prend fin le {{day}}.",
-      "employee.deadline_document": "{{name}} : une pièce du dossier expire le {{day}}."
+      "employee.deadline_document": "{{name}} : une pièce du dossier expire le {{day}}.",
+      "employee.schedule_published": "Votre planning est publié : {{department}}, semaine du {{week}}.",
+      "employee.schedule_changed": "Votre planning a changé : {{department}}, semaine du {{week}}.",
+      "employee.schedule_late": "Planning publié au dernier moment ({{department}}, semaine du {{week}}) : ouvrez « Mon espace » et confirmez que vous l’avez vu.",
+      "employee.loan_asked": "{{department}} demande {{name}} en renfort, semaine du {{week}} : répondez dans le planning du personnel.",
+      "employee.loan_refused": "{{name}} ne peut pas venir en renfort le {{day}} : le créneau est à pourvoir."
     }
   },
   "organisationStatus": {
@@ -8908,7 +8917,7 @@
     "social": {
       "title": "Profil social",
       "titleOf": "Profil social ({{country}})",
-      "help": "Les règles de travail contrôlées à la signature d’un contrat. L’ERP n’en applique aucune de lui-même : faites-les vérifier par un juriste, puis validez-les.",
+      "help": "Les règles de travail contrôlées à la signature d’un contrat et à la publication d’un planning. L’ERP n’en applique aucune de lui-même : faites-les vérifier par un juriste, puis validez-les.",
       "unset": "Aucune règle validée",
       "set": "Valider une règle",
       "setNamed": "Valider une règle : {{name}}",
@@ -8928,7 +8937,10 @@
         "fixed_term_max_months": "Durée déterminée : durée maximale (mois)",
         "fixed_term_max_months_separated": "Durée déterminée, travailleur séparé de sa famille : durée maximale (mois)",
         "fixed_term_max_count": "Durée déterminée : nombre de contrats avec la même société",
-        "fixed_term_max_renewals": "Durée déterminée : nombre de renouvellements"
+        "fixed_term_max_renewals": "Durée déterminée : nombre de renouvellements",
+        "min_rest_hours": "Repos minimal entre deux journées (heures)",
+        "weekly_normal_hours": "Durée normale du travail par semaine (heures)",
+        "daily_worker_max_days": "Journalier : nombre de jours sur deux mois à ne pas dépasser"
       }
     },
     "templates": {
@@ -8949,6 +8961,122 @@
         "avenant": "Avenant",
         "attestation_emploi": "Attestation d’emploi"
       }
+    },
+    "planning": {
+      "weekOf": "Semaine du {{week}}",
+      "thisWeek": "Cette semaine",
+      "noDepartment": "Aucun service à afficher : le responsable RH crée les services et désigne leurs chefs.",
+      "statuses": {
+        "brouillon": "Brouillon",
+        "publie": "Publié",
+        "remplace": "Remplacé"
+      },
+      "version": "Version {{number}}",
+      "versions": "Versions de cette semaine",
+      "publishedBy": "par {{name}}, le {{date}}",
+      "nothing": "Aucun planning pour cette semaine.",
+      "prepare": "Préparer cette semaine",
+      "copyLast": "Copier la semaine précédente",
+      "change": "Préparer une modification",
+      "discard": "Abandonner le brouillon",
+      "discardConfirm": "Les créneaux du brouillon seront perdus. Un planning déjà publié reste en place.",
+      "print": "Feuille à afficher (PDF)",
+      "overridden": "Publié malgré une alerte. Motif : {{reason}}",
+      "unseen": "Publié au dernier moment, pas encore confirmé",
+      "tellInPerson": "sans compte : à prévenir de vive voix",
+      "toPlace": "Horaire à poser",
+      "freeHours": "Heures libres",
+      "placeHelp": "Choisissez un horaire type puis cliquez sur « + » pour le poser. Cliquez sur un créneau pour le modifier.",
+      "fill": "Répéter un horaire",
+      "fillNow": "Poser les créneaux",
+      "fillHelp": "Pose le même horaire selon un cycle, par exemple 6 jours de travail puis 1 jour de repos, sur 8 semaines au plus. Les jours déjà occupés ne changent pas.",
+      "until": "Jusqu’au (compris)",
+      "workDays": "Jours de travail de suite",
+      "restDays": "Jours de repos ensuite",
+      "noPattern": "Créez d’abord un horaire type.",
+      "filled_one": "{{count}} créneau posé.",
+      "filled_many": "{{count}} créneaux posés.",
+      "filled_other": "{{count}} créneaux posés.",
+      "skipped_one": "{{count}} jour laissé de côté : occupé ou impossible.",
+      "skipped_many": "{{count}} jours laissés de côté : occupés ou impossibles.",
+      "skipped_other": "{{count}} jours laissés de côté : occupés ou impossibles.",
+      "needs": "Besoins",
+      "needsHelp": "Combien de personnes il faut, et à quelles heures. Le planning compare au moment le moins couvert. Un manque est signalé, il n’empêche pas de publier.",
+      "required": "Personnes",
+      "anyPosition": "Toute fonction",
+      "addNeed": "Ajouter un besoin",
+      "removeNeed": "Retirer",
+      "saveDay": "Enregistrer ce jour",
+      "saveWeek": "Enregistrer pour toute la semaine",
+      "needsSaved": "Besoins enregistrés.",
+      "short": "{{covered}} sur {{required}}, incomplet",
+      "covered": "{{covered}} sur {{required}}",
+      "day": "Jour",
+      "pattern": "Horaire",
+      "starts": "Début",
+      "ends": "Fin",
+      "break": "Pause (minutes)",
+      "letterOptional": "Lettre (facultatif)",
+      "vacant": "À pourvoir",
+      "others": "Renfort d’un autre service",
+      "newShift": "Nouveau créneau",
+      "editShift": "Modifier le créneau",
+      "removeShift": "Supprimer ce créneau",
+      "addFor": "Ajouter un créneau : {{name}}, {{day}}",
+      "away": "Absent",
+      "nobody": "Personne n’est affecté à ce service cette semaine.",
+      "waits": "Attend l’accord de son chef",
+      "toCheck": "à vérifier",
+      "checks": "Contrôles",
+      "noIssue": "Rien à signaler.",
+      "levels": {
+        "blocage": "À corriger",
+        "alerte": "À justifier",
+        "avertissement": "À savoir"
+      },
+      "blocked": "Corrigez les points « à corriger » avant de publier.",
+      "noOverride": "Publier malgré une alerte demande un droit que vous n’avez pas : corrigez, ou demandez au responsable RH.",
+      "empty": "Placez au moins un créneau avant de publier.",
+      "publish": "Publier le planning",
+      "overrideReason": "Motif pour publier malgré les alertes",
+      "publishHelp": "Les personnes concernées sont prévenues. Un planning publié ne se modifie plus : un changement crée une nouvelle version.",
+      "loans": "Demandes de renfort",
+      "lend": "Accepter",
+      "keep": "Refuser",
+      "lendNamed": "Accepter : {{name}}",
+      "keepNamed": "Refuser : {{name}}"
+    },
+    "patterns": {
+      "help": "Les horaires habituels de cet établissement. Ils servent à remplir le planning plus vite.",
+      "new": "Nouvel horaire type",
+      "none": "Aucun horaire type : créez par exemple un matin, un après-midi et une nuit.",
+      "letter": "Lettre affichée au planning",
+      "first": "Première partie",
+      "second": "Deuxième partie",
+      "split": "Ajouter une coupure",
+      "whole": "Retirer la coupure",
+      "editHelp": "Les créneaux déjà posés gardent leurs heures.",
+      "pause_one": "{{count}} min de pause",
+      "pause_many": "{{count}} min de pause",
+      "pause_other": "{{count}} min de pause"
+    },
+    "own": {
+      "unlinked": "Votre compte n’est lié à aucun dossier de salarié. Demandez au service des ressources humaines de le lier.",
+      "late": "Planning publié au dernier moment",
+      "lateWeek": "{{department}}, semaine du {{week}} : vérifiez vos heures ci-dessous.",
+      "seen": "J’ai vu mon planning",
+      "coming": "Mes prochains créneaux",
+      "noShift": "Aucun créneau publié à venir.",
+      "freeWeek": "Aucun créneau publié pour vous cette semaine.",
+      "weekTotal_one": "{{count}} créneau, {{time}} de travail prévu.",
+      "weekTotal_many": "{{count}} créneaux, {{time}} de travail prévu.",
+      "weekTotal_other": "{{count}} créneaux, {{time}} de travail prévu.",
+      "team": "{{department}}, {{establishment}}",
+      "noContract": "Aucun contrat signé dans votre dossier.",
+      "showSalary": "Afficher mon salaire",
+      "identity": "Mes données",
+      "showPrivate": "Afficher mes données privées",
+      "correct": "Une donnée est fausse ? Demandez la correction au service des ressources humaines."
     }
   }
 }

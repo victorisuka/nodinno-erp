@@ -28,13 +28,16 @@ class Permission:
     accepts_limit: bool = False
 
 
+OWN = ""
+
+
 @dataclass(frozen=True)
 class Menu:
     """Entrée de menu ; `label` est une clé de traduction, jamais un texte."""
 
     label: str
     route: str
-    permission: str
+    permission: str  # OWN : espace de la personne, montré à qui porte un matricule.
     order: int = 100
 
 

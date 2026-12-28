@@ -2,7 +2,14 @@
 
 from django.urls import path
 
-from . import config_views, contract_views, social_views, views
+from . import (
+    config_views,
+    contract_views,
+    own_views,
+    planning_views,
+    social_views,
+    views,
+)
 
 urlpatterns = [
     path("options", views.HrOptionsView.as_view(), name="hr-options"),
@@ -147,4 +154,45 @@ urlpatterns = [
         name="hr-social-rule-withdraw",
     ),
     path("templates", social_views.HrTemplateListView.as_view(), name="hr-template-list"),
+    path("shift-options", planning_views.PlanningOptionsView.as_view(), name="hr-shift-options"),
+    path("shift-patterns", planning_views.ShiftPatternListView.as_view(), name="hr-pattern-list"),
+    path(
+        "shift-patterns/<uuid:pk>",
+        planning_views.ShiftPatternDetailView.as_view(),
+        name="hr-pattern",
+    ),
+    path("schedules", planning_views.ScheduleListView.as_view(), name="hr-schedule-list"),
+    path("schedules/<uuid:pk>", planning_views.ScheduleDetailView.as_view(), name="hr-schedule"),
+    path(
+        "schedules/<uuid:pk>/check",
+        planning_views.ScheduleCheckView.as_view(),
+        name="hr-schedule-check",
+    ),
+    path(
+        "schedules/<uuid:pk>/publish",
+        planning_views.SchedulePublishView.as_view(),
+        name="hr-schedule-publish",
+    ),
+    path(
+        "schedules/<uuid:pk>/document",
+        planning_views.ScheduleDocumentView.as_view(),
+        name="hr-schedule-document",
+    ),
+    path(
+        "schedules/<uuid:pk>/shifts",
+        planning_views.ScheduleShiftsView.as_view(),
+        name="hr-shift-list",
+    ),
+    path("shifts/<uuid:pk>", planning_views.ShiftDetailView.as_view(), name="hr-shift"),
+    path("shifts/fill", planning_views.ShiftFillView.as_view(), name="hr-shift-fill"),
+    path("staffing-needs", planning_views.StaffingNeedView.as_view(), name="hr-need-list"),
+    path("loans", planning_views.LoanListView.as_view(), name="hr-loan-list"),
+    path("loans/<uuid:pk>", planning_views.LoanAnswerView.as_view(), name="hr-loan"),
+    path("me", own_views.OwnSpaceView.as_view(), name="hr-own"),
+    path("me/week", own_views.OwnWeekView.as_view(), name="hr-own-week"),
+    path("me/private", own_views.OwnPrivateView.as_view(), name="hr-own-private"),
+    path("me/notices/<uuid:pk>/seen", own_views.OwnNoticeView.as_view(), name="hr-own-notice"),
+    path("me/documents/<uuid:pk>", own_views.OwnDocumentView.as_view(), name="hr-own-document"),
+    path("me/terms/<uuid:pk>/file", own_views.OwnTermsFileView.as_view(), name="hr-own-terms-file"),
+    path("me/terms/<uuid:pk>/salary", own_views.OwnSalaryView.as_view(), name="hr-own-salary"),
 ]

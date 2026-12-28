@@ -27,13 +27,13 @@ export function PrivateSection({ employee, editable }: { employee: Employee; edi
       {!data && <Button disabled={read.isPending} onClick={() => read.mutate(undefined)}>{t('hr.private.show')}</Button>}
       <p className="text-sm text-neutral-600">{t('hr.private.logged')}</p>
       <ErrorMessage error={read.error} />
-      {data && !editing && <Shown data={data} />}
+      {data && !editing && <PrivateDetails data={data} />}
       {data && editing && <Editor path={path} data={data} onDone={(saved) => { if (saved) setData(saved); setEditing(false) }} />}
     </section>
   )
 }
 
-function Shown({ data }: { data: PrivateData }) {
+export function PrivateDetails({ data }: { data: PrivateData }) {
   const { t } = useTranslation()
   const rows = [['birth_date', data.birth_date && showDates(data.birth_date)] as const, ...TEXTS.map((field) => [field, data[field]] as const)]
   return (

@@ -19,6 +19,7 @@ from ..models import SocialRule
 from . import common
 
 STUDY = "Mémoire de droit, Université libre de Kinshasa (source secondaire, à vérifier)"
+WAGES = "WageIndicator, qui cite la loi n° 16/010 de 2016 (source secondaire, à vérifier)"
 OVERLAP = "Une règle est déjà validée pour cette période : retirez-la ou choisissez une autre date."
 
 
@@ -36,6 +37,9 @@ LENGTH = "fixed_term_max_months"
 LENGTH_APART = "fixed_term_max_months_separated"
 COUNT = "fixed_term_max_count"
 RENEWALS = "fixed_term_max_renewals"
+REST = "min_rest_hours"
+WEEK = "weekly_normal_hours"
+DAILY = "daily_worker_max_days"
 RULES = {
     MIN_AGE: Definition(30),
     TRIAL: Definition(36),
@@ -43,6 +47,9 @@ RULES = {
     LENGTH_APART: Definition(120, {"CD": (12, f"{STUDY}, art. 41")}),
     COUNT: Definition(20, {"CD": (2, STUDY)}),
     RENEWALS: Definition(20, {"CD": (1, STUDY)}),
+    REST: Definition(48, {"CD": (11, "Proposition du projet : aucun texte trouvé, à confirmer")}),
+    WEEK: Definition(100, {"CD": (45, WAGES)}),
+    DAILY: Definition(62, {"CD": (30, STUDY)}),
 }
 
 CODES = list(RULES)

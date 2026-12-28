@@ -42,8 +42,8 @@ def current(employee, day):
     return row
 
 
-def _place(rights, department_id, code) -> Department:
-    """Service où la personne qui saisit a le droit d'affecter quelqu'un."""
+def writable(rights, department_id, code) -> Department:
+    """Service où la personne qui saisit exerce ce droit."""
     row = scope.departments(rights, code).filter(pk=department_id, status=ListStatus.ACTIVE).first()
     if row is None:
         raise Refused("Service inconnu ou archivé.", code="ELEMENT_INCONNU")
@@ -90,7 +90,7 @@ def add(
     with transaction.atomic():
         employee = common.open_file(employee.pk)
         _dates(starts_on, ends_on)
-        department, position = _place(rights, department_id, code), _position(position_id)
+        department, position = writable(rights, department_id, code), _position(position_id)
         if is_main:
             open_ended = employee.assignments.filter(
                 is_main=True, ends_on=None, starts_on__lt=starts_on

@@ -7101,6 +7101,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hr/loans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_loans_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/loans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_loans_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hr/managers": {
         parameters: {
             query?: never;
@@ -7110,6 +7160,157 @@ export interface paths {
         };
         /** @description Salariés de l'établissement, l'un d'eux pouvant diriger un service. */
         get: operations["hr_managers_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_me_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/me/documents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_me_documents_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/me/notices/{id}/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description « J'ai vu ce changement. » */
+        post: operations["hr_me_notices_seen_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/me/private": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Ce qui est gardé sur la personne ; elle demande une correction au service RH. */
+        get: operations["hr_me_private_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/me/terms/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Version signée de son propre contrat ; vide si elle n'est pas encore jointe. */
+        get: operations["hr_me_terms_file_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/me/terms/{id}/salary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_me_terms_salary_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/me/week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_me_week_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7227,6 +7428,260 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hr/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description La semaine d'un service, et la préparation d'une nouvelle version. */
+        get: operations["hr_schedules_retrieve"];
+        put?: never;
+        /** @description La semaine d'un service, et la préparation d'une nouvelle version. */
+        post: operations["hr_schedules_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/schedules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["hr_schedules_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/schedules/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_schedules_check_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/schedules/{id}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description À afficher au mur ; un brouillon le dit en grand (14.2). */
+        get: operations["hr_schedules_document_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/schedules/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_schedules_publish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/schedules/{id}/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_schedules_shifts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/shift-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_shift_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/shift-patterns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Horaires types de l'établissement actif. */
+        get: operations["hr_shift_patterns_list"];
+        put?: never;
+        /** @description Horaires types de l'établissement actif. */
+        post: operations["hr_shift_patterns_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/shift-patterns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["hr_shift_patterns_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/hr/shifts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["hr_shifts_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["hr_shifts_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/hr/shifts/fill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Répéter un horaire selon un cycle, sur plusieurs semaines. */
+        post: operations["hr_shifts_fill_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hr/social-profile": {
         parameters: {
             query?: never;
@@ -7280,6 +7735,31 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["hr_social_rules_withdraw_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/staffing-needs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["hr_staffing_needs_update"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -28113,6 +28593,33 @@ export interface components {
         HrSalaryShown: {
             salary: components["schemas"]["HrSalary"] | null;
         };
+        HrShift: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Vide : à pourvoir
+             */
+            employee_id: string | null;
+            /** Format: uuid */
+            position_id: string;
+            position: string;
+            /**
+             * Format: date
+             * @description Jour où il commence
+             */
+            day: string;
+            /** Format: time */
+            starts: string;
+            /** Format: time */
+            ends: string;
+            break_minutes: number;
+            /** @description Travail prévu, pause déduite */
+            minutes: number;
+            letter: string;
+            /** @description Renfort sans l'accord de son chef */
+            waits_agreement: boolean;
+        };
         HrSignInput: {
             version: number;
             /** Format: date */
@@ -30161,6 +30668,24 @@ export interface components {
             minutes: number[];
             orders: number[];
         };
+        Loan: {
+            /** Format: uuid */
+            id: string;
+            employee: string;
+            /** @description Service qui demande */
+            department: string;
+            establishment: string;
+            position: string;
+            /** Format: date */
+            day: string;
+            /** Format: time */
+            starts: string;
+            /** Format: time */
+            ends: string;
+        };
+        LoanAnswerInput: {
+            accepted: boolean;
+        };
         Location: {
             /** Format: uuid */
             id: string;
@@ -31158,6 +31683,22 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+        };
+        NeedDayInput: {
+            /** Format: uuid */
+            department_id: string;
+            /** @description Le même besoin */
+            days: string[];
+            needs: components["schemas"]["NeedRowInput"][];
+        };
+        NeedRowInput: {
+            /** Format: time */
+            starts: string;
+            /** Format: time */
+            ends: string;
+            /** Format: uuid */
+            position_id?: string | null;
+            required: number;
         };
         NewRateInput: {
             /** Format: decimal */
@@ -32177,6 +32718,103 @@ export interface components {
             pause: string;
             ready: boolean;
         };
+        OwnBank: {
+            kind: components["schemas"]["EmployeeBankKindEnum"];
+            hint: string;
+            status: components["schemas"]["SupplierBankStatusEnum"];
+        };
+        OwnContract: {
+            /** Format: uuid */
+            readonly id: string;
+            legal_entity: string;
+            kind: components["schemas"]["HrContractKindEnum"];
+            readonly position: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on?: string | null;
+            status?: components["schemas"]["HrContractStatusEnum"];
+            /** Format: date */
+            signed_on?: string | null;
+            /** Format: date */
+            ended_on?: string | null;
+            end_reason?: components["schemas"]["HrEndReasonEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Conditions signées */
+            readonly versions: components["schemas"]["HrContractVersion"][];
+        };
+        OwnDocument: {
+            /** Format: uuid */
+            readonly id: string;
+            category: components["schemas"]["EmployeeDocumentCategoryEnum"];
+            name: string;
+            /** Format: date */
+            issued_on?: string | null;
+            /** Format: date */
+            expires_on?: string | null;
+        };
+        OwnFile: {
+            name: string;
+            /** @description Matricule */
+            number: string;
+            phone: string;
+            place: components["schemas"]["EmployeePlace"] | null;
+            /** Format: date */
+            today: string;
+            /** @description Prochains créneaux publiés */
+            coming: components["schemas"]["OwnShift"][];
+            /** @description Changements tardifs à confirmer */
+            to_confirm: components["schemas"]["OwnNotice"][];
+            contracts: components["schemas"]["OwnContract"][];
+            documents: components["schemas"]["OwnDocument"][];
+            bank: components["schemas"]["OwnBank"][];
+        };
+        OwnNotice: {
+            /** Format: uuid */
+            id: string;
+            department: string;
+            /** Format: date */
+            week: string;
+        };
+        OwnShift: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Vide : à pourvoir
+             */
+            employee_id: string | null;
+            /** Format: uuid */
+            position_id: string;
+            position: string;
+            /**
+             * Format: date
+             * @description Jour où il commence
+             */
+            day: string;
+            /** Format: time */
+            starts: string;
+            /** Format: time */
+            ends: string;
+            break_minutes: number;
+            /** @description Travail prévu, pause déduite */
+            minutes: number;
+            letter: string;
+            /** @description Renfort sans l'accord de son chef */
+            waits_agreement: boolean;
+            department: string;
+            establishment: string;
+        };
+        OwnSpace: {
+            /** @description Vide : compte lié à aucun dossier */
+            employee: components["schemas"]["OwnFile"] | null;
+        };
+        OwnWeek: {
+            /** Format: date */
+            week: string;
+            shifts: components["schemas"]["OwnShift"][];
+            /** @description Planning affiché de ses services */
+            teams: components["schemas"]["Team"][];
+        };
         PackageLine: {
             /** Format: uuid */
             service_id: string;
@@ -32791,6 +33429,29 @@ export interface components {
             locks?: {
                 [key: string]: boolean;
             };
+        };
+        PatchedShiftInput: {
+            /** Format: uuid */
+            employee_id?: string | null;
+            /** Format: uuid */
+            position_id?: string;
+            /** Format: date */
+            day?: string;
+            /** Format: time */
+            starts?: string;
+            /** Format: time */
+            ends?: string;
+            /** @default 0 */
+            break_minutes: number;
+            letter?: string;
+        };
+        PatchedShiftPatternEditInput: {
+            name?: string;
+            letter?: string;
+            segments?: components["schemas"]["ShiftPart"][];
+            version?: number;
+            /** @default false */
+            archived: boolean;
         };
         PatchedSourceEdit: {
             name?: string;
@@ -33626,6 +34287,66 @@ export interface components {
             /** Format: date */
             end: string | null;
             reason: string;
+        };
+        PlanningBoard: {
+            /** Format: uuid */
+            department_id: string;
+            department: string;
+            establishment: string;
+            /** Format: date */
+            week: string;
+            can_plan: boolean;
+            can_publish: boolean;
+            shown: components["schemas"]["ScheduleVersion"] | null;
+            /** @description La plus récente d'abord */
+            versions: components["schemas"]["ScheduleVersion"][];
+            people: components["schemas"]["PlanningPerson"][];
+            /** @description Renforts possibles, pour qui prépare un brouillon */
+            others: components["schemas"]["PlanningPerson"][];
+            shifts: components["schemas"]["HrShift"][];
+            needs: components["schemas"]["StaffingNeed"][];
+            /** @description Changement tardif non confirmé */
+            unseen: components["schemas"]["UnseenNotice"][];
+        };
+        PlanningCheck: {
+            issues: components["schemas"]["PlanningIssue"][];
+            can_override: boolean;
+        };
+        PlanningDepartment: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            establishment_id: string;
+            establishment: string;
+            can_plan: boolean;
+        };
+        PlanningIssue: {
+            code: string;
+            level: components["schemas"]["ShiftIssueLevelEnum"];
+            message: string;
+            /** Format: uuid */
+            employee_id: string | null;
+            /** Format: date */
+            day: string | null;
+        };
+        PlanningOptions: {
+            departments: components["schemas"]["PlanningDepartment"][];
+            positions: components["schemas"]["HrOption"][];
+            patterns: components["schemas"]["ShiftPattern"][];
+        };
+        PlanningPerson: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            position_id: string | null;
+            position: string;
+            /** @description Son service, s'il est différent */
+            department: string;
+            /** @description Absent, sans motif */
+            away: string[];
+            minutes: number;
         };
         PlanningReservation: {
             /** Format: uuid */
@@ -36420,6 +37141,39 @@ export interface components {
             /** Format: decimal */
             net: string;
         };
+        SchedulePrepareInput: {
+            /** Format: uuid */
+            department_id: string;
+            /** Format: date */
+            week: string;
+            /**
+             * Format: date
+             * @description Lundi d'une semaine à copier
+             */
+            copy_from?: string | null;
+        };
+        SchedulePublishInput: {
+            version: number;
+            override_reason?: string;
+        };
+        /**
+         * @description * `brouillon` - Draft
+         *     * `publie` - Published
+         *     * `remplace` - Replaced
+         * @enum {string}
+         */
+        ScheduleStatusEnum: "brouillon" | "publie" | "remplace";
+        ScheduleVersion: {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            status: components["schemas"]["ScheduleStatusEnum"];
+            /** Format: date-time */
+            published_at: string | null;
+            published_by: string;
+            override_reason: string;
+            version: number;
+        };
         ScheduledInvoice: {
             /** Format: uuid */
             invoice_id: string;
@@ -36781,6 +37535,81 @@ export interface components {
             key: string;
             done: boolean;
         };
+        ShiftCreateInput: {
+            /** Format: uuid */
+            employee_id: string | null;
+            /** Format: uuid */
+            position_id: string;
+            /** Format: date */
+            day: string;
+            /** Format: time */
+            starts?: string;
+            /** Format: time */
+            ends?: string;
+            /** @default 0 */
+            break_minutes: number;
+            letter?: string;
+            /**
+             * Format: uuid
+             * @description Remplace les heures
+             */
+            pattern_id?: string | null;
+        };
+        ShiftFill: {
+            placed: number;
+            /** @description Jours déjà occupés ou impossibles */
+            skipped: number;
+        };
+        ShiftFillInput: {
+            /** Format: uuid */
+            department_id: string;
+            /** Format: uuid */
+            employee_id: string;
+            /** Format: uuid */
+            position_id: string;
+            /** Format: uuid */
+            pattern_id: string;
+            /** Format: date */
+            first_day: string;
+            /** Format: date */
+            until: string;
+            work_days: number;
+            rest_days: number;
+        };
+        /**
+         * @description * `blocage` - blocage
+         *     * `alerte` - alerte
+         *     * `avertissement` - avertissement
+         * @enum {string}
+         */
+        ShiftIssueLevelEnum: "blocage" | "alerte" | "avertissement";
+        ShiftPart: {
+            /** Format: time */
+            starts: string;
+            /**
+             * Format: time
+             * @description Avant le début : le lendemain
+             */
+            ends: string;
+            /** @default 0 */
+            break_minutes: number;
+        };
+        ShiftPattern: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly establishment_id: string;
+            name: string;
+            letter: string;
+            segments: components["schemas"]["ShiftPart"][];
+            status?: components["schemas"]["RecordStatusEnum"];
+            version?: number;
+        };
+        ShiftPatternInput: {
+            name: string;
+            letter: string;
+            segments: components["schemas"]["ShiftPart"][];
+        };
         SightingInput: {
             code: string;
             state: components["schemas"]["AssetStateEnum"];
@@ -36835,9 +37664,12 @@ export interface components {
          *     * `fixed_term_max_months_separated` - fixed_term_max_months_separated
          *     * `fixed_term_max_count` - fixed_term_max_count
          *     * `fixed_term_max_renewals` - fixed_term_max_renewals
+         *     * `min_rest_hours` - min_rest_hours
+         *     * `weekly_normal_hours` - weekly_normal_hours
+         *     * `daily_worker_max_days` - daily_worker_max_days
          * @enum {string}
          */
-        SocialRuleCodeEnum: "min_age" | "trial_max_months" | "fixed_term_max_months" | "fixed_term_max_months_separated" | "fixed_term_max_count" | "fixed_term_max_renewals";
+        SocialRuleCodeEnum: "min_age" | "trial_max_months" | "fixed_term_max_months" | "fixed_term_max_months_separated" | "fixed_term_max_count" | "fixed_term_max_renewals" | "min_rest_hours" | "weekly_normal_hours" | "daily_worker_max_days";
         SocialRuleInput: {
             code: components["schemas"]["SocialRuleCodeEnum"];
             value: number;
@@ -37094,6 +37926,21 @@ export interface components {
             first_name: string;
             last_name: string;
             permissions: string[];
+        };
+        StaffingNeed: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            day: string;
+            /** Format: time */
+            starts: string;
+            /** Format: time */
+            ends: string;
+            /** Format: uuid */
+            position_id: string | null;
+            position: string;
+            required: number;
+            covered: number;
         };
         /** @description Une devise du relevé. */
         Statement: {
@@ -38829,6 +39676,24 @@ export interface components {
             /** Format: decimal */
             amount: string;
         };
+        Team: {
+            department: string;
+            establishment: string;
+            people: components["schemas"]["TeamPerson"][];
+        };
+        TeamPerson: {
+            name: string;
+            shifts: components["schemas"]["TeamShift"][];
+        };
+        TeamShift: {
+            /** Format: date */
+            day: string;
+            /** Format: time */
+            starts: string;
+            /** Format: time */
+            ends: string;
+            letter: string;
+        };
         TechnicalBoard: {
             /** @description Contrôles obligatoires dépassés, jusqu'au dépôt de leur rapport */
             overdue_inspections: components["schemas"]["Deadline"][];
@@ -39438,6 +40303,11 @@ export interface components {
             dirty_place_id: string;
             /** Format: uuid */
             clean_place_id: string;
+        };
+        UnseenNotice: {
+            employee: string;
+            /** @description Sinon, à prévenir de vive voix */
+            has_account: boolean;
         };
         User: {
             /** Format: uuid */
@@ -50776,6 +51646,57 @@ export interface operations {
             };
         };
     };
+    hr_loans_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Loan"][];
+                };
+            };
+        };
+    };
+    hr_loans_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanAnswerInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LoanAnswerInput"];
+                "multipart/form-data": components["schemas"]["LoanAnswerInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     hr_managers_list: {
         parameters: {
             query?: never;
@@ -50794,6 +51715,177 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HrOption"][];
+                };
+            };
+        };
+    };
+    hr_me_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnSpace"];
+                };
+            };
+        };
+    };
+    hr_me_documents_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    hr_me_notices_seen_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_me_private_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeePrivate"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_me_terms_file_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_me_terms_salary_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrSalaryShown"];
+                };
+            };
+        };
+    };
+    hr_me_week_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Cette semaine par défaut */
+                week?: string;
+            };
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnWeek"];
                 };
             };
         };
@@ -50930,6 +52022,378 @@ export interface operations {
             };
         };
     };
+    hr_schedules_retrieve: {
+        parameters: {
+            query: {
+                department: string;
+                /** @description Une version précise */
+                schedule?: string;
+                /** @description Le lundi */
+                week: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanningBoard"];
+                };
+            };
+        };
+    };
+    hr_schedules_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchedulePrepareInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SchedulePrepareInput"];
+                "multipart/form-data": components["schemas"]["SchedulePrepareInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanningBoard"];
+                };
+            };
+        };
+    };
+    hr_schedules_destroy: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_schedules_check_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanningCheck"];
+                };
+            };
+        };
+    };
+    hr_schedules_document_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    hr_schedules_publish_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchedulePublishInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SchedulePublishInput"];
+                "multipart/form-data": components["schemas"]["SchedulePublishInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanningBoard"];
+                };
+            };
+        };
+    };
+    hr_schedules_shifts_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftCreateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ShiftCreateInput"];
+                "multipart/form-data": components["schemas"]["ShiftCreateInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanningBoard"];
+                };
+            };
+        };
+    };
+    hr_shift_options_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanningOptions"];
+                };
+            };
+        };
+    };
+    hr_shift_patterns_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftPattern"][];
+                };
+            };
+        };
+    };
+    hr_shift_patterns_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftPatternInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ShiftPatternInput"];
+                "multipart/form-data": components["schemas"]["ShiftPatternInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftPattern"];
+                };
+            };
+        };
+    };
+    hr_shift_patterns_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedShiftPatternEditInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedShiftPatternEditInput"];
+                "multipart/form-data": components["schemas"]["PatchedShiftPatternEditInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftPattern"];
+                };
+            };
+        };
+    };
+    hr_shifts_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_shifts_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedShiftInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedShiftInput"];
+                "multipart/form-data": components["schemas"]["PatchedShiftInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanningBoard"];
+                };
+            };
+        };
+    };
+    hr_shifts_fill_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftFillInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ShiftFillInput"];
+                "multipart/form-data": components["schemas"]["ShiftFillInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftFill"];
+                };
+            };
+        };
+    };
     hr_social_profile_retrieve: {
         parameters: {
             query?: never;
@@ -51001,6 +52465,33 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SocialProfile"];
                 };
+            };
+        };
+    };
+    hr_staffing_needs_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NeedDayInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["NeedDayInput"];
+                "multipart/form-data": components["schemas"]["NeedDayInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

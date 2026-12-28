@@ -63,13 +63,17 @@ class Site:
         )
 
 
+def open_site(tenant) -> Site:
+    modules.subscribe("hr", starts_on=datetime.date(2020, 1, 1))
+    modules.activate(tenant.establishment.pk, "hr")
+    return Site(tenant)
+
+
 @pytest.fixture
 def site(tenants):
     tenant = tenants[0]
     with tenant_context(organisation_id=tenant.organisation.id, user_id=tenant.user.id):
-        modules.subscribe("hr", starts_on=datetime.date(2020, 1, 1))
-        modules.activate(tenant.establishment.pk, "hr")
-        found = Site(tenant)
+        found = open_site(tenant)
         found.head = found.person("rita", "responsable_rh")
         found.boss = found.person("dora", "directeur")
         found.chief = found.person("chloe", "chef_de_service")

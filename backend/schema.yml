@@ -16242,6 +16242,88 @@ paths:
               schema:
                 $ref: '#/components/schemas/EmployeePrivate'
           description: ''
+  /api/v1/hr/loans:
+    get:
+      operationId: hr_loans_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Loan'
+          description: ''
+  /api/v1/hr/loans/{id}:
+    post:
+      operationId: hr_loans_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoanAnswerInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoanAnswerInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoanAnswerInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/hr/managers:
     get:
       operationId: hr_managers_list
@@ -16269,6 +16351,215 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/HrOption'
+          description: ''
+  /api/v1/hr/me:
+    get:
+      operationId: hr_me_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnSpace'
+          description: ''
+  /api/v1/hr/me/documents/{id}:
+    get:
+      operationId: hr_me_documents_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/hr/me/notices/{id}/seen:
+    post:
+      operationId: hr_me_notices_seen_create
+      description: « J'ai vu ce changement. »
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hr/me/private:
+    get:
+      operationId: hr_me_private_retrieve
+      description: Ce qui est gardé sur la personne ; elle demande une correction
+        au service RH.
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeePrivate'
+          description: ''
+        '204':
+          description: No response body
+  /api/v1/hr/me/terms/{id}/file:
+    get:
+      operationId: hr_me_terms_file_retrieve
+      description: Version signée de son propre contrat ; vide si elle n'est pas encore
+        jointe.
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '204':
+          description: No response body
+  /api/v1/hr/me/terms/{id}/salary:
+    post:
+      operationId: hr_me_terms_salary_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HrSalaryShown'
+          description: ''
+  /api/v1/hr/me/week:
+    get:
+      operationId: hr_me_week_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: week
+        schema:
+          type: string
+          format: date
+        description: Cette semaine par défaut
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnWeek'
           description: ''
   /api/v1/hr/options:
     get:
@@ -16483,6 +16774,572 @@ paths:
               schema:
                 $ref: '#/components/schemas/HrPosition'
           description: ''
+  /api/v1/hr/schedules:
+    get:
+      operationId: hr_schedules_retrieve
+      description: La semaine d'un service, et la préparation d'une nouvelle version.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: department
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: schedule
+        schema:
+          type: string
+          format: uuid
+        description: Une version précise
+      - in: query
+        name: week
+        schema:
+          type: string
+          format: date
+        description: Le lundi
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanningBoard'
+          description: ''
+    post:
+      operationId: hr_schedules_create
+      description: La semaine d'un service, et la préparation d'une nouvelle version.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchedulePrepareInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SchedulePrepareInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SchedulePrepareInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanningBoard'
+          description: ''
+  /api/v1/hr/schedules/{id}:
+    delete:
+      operationId: hr_schedules_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: version
+        schema:
+          type: integer
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hr/schedules/{id}/check:
+    get:
+      operationId: hr_schedules_check_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanningCheck'
+          description: ''
+  /api/v1/hr/schedules/{id}/document:
+    get:
+      operationId: hr_schedules_document_retrieve
+      description: À afficher au mur ; un brouillon le dit en grand (14.2).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/hr/schedules/{id}/publish:
+    post:
+      operationId: hr_schedules_publish_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchedulePublishInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SchedulePublishInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SchedulePublishInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanningBoard'
+          description: ''
+  /api/v1/hr/schedules/{id}/shifts:
+    post:
+      operationId: hr_schedules_shifts_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShiftCreateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShiftCreateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShiftCreateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanningBoard'
+          description: ''
+  /api/v1/hr/shift-options:
+    get:
+      operationId: hr_shift_options_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanningOptions'
+          description: ''
+  /api/v1/hr/shift-patterns:
+    get:
+      operationId: hr_shift_patterns_list
+      description: Horaires types de l'établissement actif.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ShiftPattern'
+          description: ''
+    post:
+      operationId: hr_shift_patterns_create
+      description: Horaires types de l'établissement actif.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShiftPatternInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShiftPatternInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShiftPatternInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShiftPattern'
+          description: ''
+  /api/v1/hr/shift-patterns/{id}:
+    patch:
+      operationId: hr_shift_patterns_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedShiftPatternEditInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedShiftPatternEditInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedShiftPatternEditInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShiftPattern'
+          description: ''
+  /api/v1/hr/shifts/{id}:
+    patch:
+      operationId: hr_shifts_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedShiftInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedShiftInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedShiftInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanningBoard'
+          description: ''
+    delete:
+      operationId: hr_shifts_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hr/shifts/fill:
+    post:
+      operationId: hr_shifts_fill_create
+      description: Répéter un horaire selon un cycle, sur plusieurs semaines.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShiftFillInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShiftFillInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShiftFillInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShiftFill'
+          description: ''
   /api/v1/hr/social-profile:
     get:
       operationId: hr_social_profile_retrieve
@@ -16599,6 +17456,47 @@ paths:
               schema:
                 $ref: '#/components/schemas/SocialProfile'
           description: ''
+  /api/v1/hr/staffing-needs:
+    put:
+      operationId: hr_staffing_needs_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NeedDayInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NeedDayInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NeedDayInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/hr/templates:
     get:
       operationId: hr_templates_list
@@ -63945,6 +64843,54 @@ components:
           nullable: true
       required:
       - salary
+    HrShift:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        employee_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Vide : à pourvoir'
+        position_id:
+          type: string
+          format: uuid
+        position:
+          type: string
+        day:
+          type: string
+          format: date
+          description: Jour où il commence
+        starts:
+          type: string
+          format: time
+        ends:
+          type: string
+          format: time
+        break_minutes:
+          type: integer
+        minutes:
+          type: integer
+          description: Travail prévu, pause déduite
+        letter:
+          type: string
+        waits_agreement:
+          type: boolean
+          description: Renfort sans l'accord de son chef
+      required:
+      - break_minutes
+      - day
+      - employee_id
+      - ends
+      - id
+      - letter
+      - minutes
+      - position
+      - position_id
+      - starts
+      - waits_agreement
     HrSignInput:
       type: object
       properties:
@@ -68848,6 +69794,46 @@ components:
       - minutes
       - name
       - orders
+    Loan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        employee:
+          type: string
+        department:
+          type: string
+          description: Service qui demande
+        establishment:
+          type: string
+        position:
+          type: string
+        day:
+          type: string
+          format: date
+        starts:
+          type: string
+          format: time
+        ends:
+          type: string
+          format: time
+      required:
+      - day
+      - department
+      - employee
+      - ends
+      - establishment
+      - id
+      - position
+      - starts
+    LoanAnswerInput:
+      type: object
+      properties:
+        accepted:
+          type: boolean
+      required:
+      - accepted
     Location:
       type: object
       properties:
@@ -71331,6 +72317,49 @@ components:
       required:
       - id
       - name
+    NeedDayInput:
+      type: object
+      properties:
+        department_id:
+          type: string
+          format: uuid
+        days:
+          type: array
+          items:
+            type: string
+            format: date
+          description: Le même besoin
+          maxItems: 7
+          minItems: 1
+        needs:
+          type: array
+          items:
+            $ref: '#/components/schemas/NeedRowInput'
+      required:
+      - days
+      - department_id
+      - needs
+    NeedRowInput:
+      type: object
+      properties:
+        starts:
+          type: string
+          format: time
+        ends:
+          type: string
+          format: time
+        position_id:
+          type: string
+          format: uuid
+          nullable: true
+        required:
+          type: integer
+          maximum: 500
+          minimum: 1
+      required:
+      - ends
+      - required
+      - starts
     NewRateInput:
       type: object
       properties:
@@ -73827,6 +74856,239 @@ components:
       - pause
       - ready
       - reminders
+    OwnBank:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/EmployeeBankKindEnum'
+        hint:
+          type: string
+        status:
+          $ref: '#/components/schemas/SupplierBankStatusEnum'
+      required:
+      - hint
+      - kind
+      - status
+    OwnContract:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        legal_entity:
+          type: string
+        kind:
+          $ref: '#/components/schemas/HrContractKindEnum'
+        position:
+          type: string
+          readOnly: true
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/HrContractStatusEnum'
+        signed_on:
+          type: string
+          format: date
+          nullable: true
+        ended_on:
+          type: string
+          format: date
+          nullable: true
+        end_reason:
+          oneOf:
+          - $ref: '#/components/schemas/HrEndReasonEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrContractVersion'
+          readOnly: true
+          description: Conditions signées
+      required:
+      - id
+      - kind
+      - legal_entity
+      - position
+      - starts_on
+      - versions
+    OwnDocument:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        category:
+          $ref: '#/components/schemas/EmployeeDocumentCategoryEnum'
+        name:
+          type: string
+          maxLength: 120
+        issued_on:
+          type: string
+          format: date
+          nullable: true
+        expires_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - category
+      - id
+      - name
+    OwnFile:
+      type: object
+      properties:
+        name:
+          type: string
+        number:
+          type: string
+          description: Matricule
+        phone:
+          type: string
+        place:
+          allOf:
+          - $ref: '#/components/schemas/EmployeePlace'
+          nullable: true
+        today:
+          type: string
+          format: date
+        coming:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnShift'
+          description: Prochains créneaux publiés
+        to_confirm:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnNotice'
+          description: Changements tardifs à confirmer
+        contracts:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnContract'
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnDocument'
+        bank:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnBank'
+      required:
+      - bank
+      - coming
+      - contracts
+      - documents
+      - name
+      - number
+      - phone
+      - place
+      - to_confirm
+      - today
+    OwnNotice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        department:
+          type: string
+        week:
+          type: string
+          format: date
+      required:
+      - department
+      - id
+      - week
+    OwnShift:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        employee_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Vide : à pourvoir'
+        position_id:
+          type: string
+          format: uuid
+        position:
+          type: string
+        day:
+          type: string
+          format: date
+          description: Jour où il commence
+        starts:
+          type: string
+          format: time
+        ends:
+          type: string
+          format: time
+        break_minutes:
+          type: integer
+        minutes:
+          type: integer
+          description: Travail prévu, pause déduite
+        letter:
+          type: string
+        waits_agreement:
+          type: boolean
+          description: Renfort sans l'accord de son chef
+        department:
+          type: string
+        establishment:
+          type: string
+      required:
+      - break_minutes
+      - day
+      - department
+      - employee_id
+      - ends
+      - establishment
+      - id
+      - letter
+      - minutes
+      - position
+      - position_id
+      - starts
+      - waits_agreement
+    OwnSpace:
+      type: object
+      properties:
+        employee:
+          allOf:
+          - $ref: '#/components/schemas/OwnFile'
+          nullable: true
+          description: 'Vide : compte lié à aucun dossier'
+      required:
+      - employee
+    OwnWeek:
+      type: object
+      properties:
+        week:
+          type: string
+          format: date
+        shifts:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnShift'
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/Team'
+          description: Planning affiché de ses services
+      required:
+      - shifts
+      - teams
+      - week
     PackageLine:
       type: object
       properties:
@@ -75239,6 +76501,51 @@ components:
           type: object
           additionalProperties:
             type: boolean
+    PatchedShiftInput:
+      type: object
+      properties:
+        employee_id:
+          type: string
+          format: uuid
+          nullable: true
+        position_id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        starts:
+          type: string
+          format: time
+        ends:
+          type: string
+          format: time
+        break_minutes:
+          type: integer
+          maximum: 720
+          minimum: 0
+          default: 0
+        letter:
+          type: string
+          maxLength: 3
+    PatchedShiftPatternEditInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 40
+        letter:
+          type: string
+          maxLength: 3
+        segments:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShiftPart'
+        version:
+          type: integer
+        archived:
+          type: boolean
+          default: false
     PatchedSourceEdit:
       type: object
       properties:
@@ -77276,6 +78583,176 @@ components:
       - reason
       - room_id
       - start
+    PlanningBoard:
+      type: object
+      properties:
+        department_id:
+          type: string
+          format: uuid
+        department:
+          type: string
+        establishment:
+          type: string
+        week:
+          type: string
+          format: date
+        can_plan:
+          type: boolean
+        can_publish:
+          type: boolean
+        shown:
+          allOf:
+          - $ref: '#/components/schemas/ScheduleVersion'
+          nullable: true
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScheduleVersion'
+          description: La plus récente d'abord
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanningPerson'
+        others:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanningPerson'
+          description: Renforts possibles, pour qui prépare un brouillon
+        shifts:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrShift'
+        needs:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffingNeed'
+        unseen:
+          type: array
+          items:
+            $ref: '#/components/schemas/UnseenNotice'
+          description: Changement tardif non confirmé
+      required:
+      - can_plan
+      - can_publish
+      - department
+      - department_id
+      - establishment
+      - needs
+      - others
+      - people
+      - shifts
+      - shown
+      - unseen
+      - versions
+      - week
+    PlanningCheck:
+      type: object
+      properties:
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanningIssue'
+        can_override:
+          type: boolean
+      required:
+      - can_override
+      - issues
+    PlanningDepartment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        establishment_id:
+          type: string
+          format: uuid
+        establishment:
+          type: string
+        can_plan:
+          type: boolean
+      required:
+      - can_plan
+      - establishment
+      - establishment_id
+      - id
+      - name
+    PlanningIssue:
+      type: object
+      properties:
+        code:
+          type: string
+        level:
+          $ref: '#/components/schemas/ShiftIssueLevelEnum'
+        message:
+          type: string
+        employee_id:
+          type: string
+          format: uuid
+          nullable: true
+        day:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - code
+      - day
+      - employee_id
+      - level
+      - message
+    PlanningOptions:
+      type: object
+      properties:
+        departments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanningDepartment'
+        positions:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrOption'
+        patterns:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShiftPattern'
+      required:
+      - departments
+      - patterns
+      - positions
+    PlanningPerson:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        position_id:
+          type: string
+          format: uuid
+          nullable: true
+        position:
+          type: string
+        department:
+          type: string
+          description: Son service, s'il est différent
+        away:
+          type: array
+          items:
+            type: string
+            format: date
+          description: Absent, sans motif
+        minutes:
+          type: integer
+      required:
+      - away
+      - department
+      - id
+      - minutes
+      - name
+      - position
+      - position_id
     PlanningReservation:
       type: object
       properties:
@@ -84210,6 +85687,71 @@ components:
       - net
       - total
       - year
+    SchedulePrepareInput:
+      type: object
+      properties:
+        department_id:
+          type: string
+          format: uuid
+        week:
+          type: string
+          format: date
+        copy_from:
+          type: string
+          format: date
+          nullable: true
+          description: Lundi d'une semaine à copier
+      required:
+      - department_id
+      - week
+    SchedulePublishInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        override_reason:
+          type: string
+          maxLength: 300
+      required:
+      - version
+    ScheduleStatusEnum:
+      enum:
+      - brouillon
+      - publie
+      - remplace
+      type: string
+      description: |-
+        * `brouillon` - Draft
+        * `publie` - Published
+        * `remplace` - Replaced
+    ScheduleVersion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        status:
+          $ref: '#/components/schemas/ScheduleStatusEnum'
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        published_by:
+          type: string
+        override_reason:
+          type: string
+        version:
+          type: integer
+      required:
+      - id
+      - number
+      - override_reason
+      - published_at
+      - published_by
+      - status
+      - version
     ScheduledInvoice:
       type: object
       properties:
@@ -85166,6 +86708,169 @@ components:
       required:
       - done
       - key
+    ShiftCreateInput:
+      type: object
+      properties:
+        employee_id:
+          type: string
+          format: uuid
+          nullable: true
+        position_id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        starts:
+          type: string
+          format: time
+        ends:
+          type: string
+          format: time
+        break_minutes:
+          type: integer
+          maximum: 720
+          minimum: 0
+          default: 0
+        letter:
+          type: string
+          maxLength: 3
+        pattern_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Remplace les heures
+      required:
+      - day
+      - employee_id
+      - position_id
+    ShiftFill:
+      type: object
+      properties:
+        placed:
+          type: integer
+        skipped:
+          type: integer
+          description: Jours déjà occupés ou impossibles
+      required:
+      - placed
+      - skipped
+    ShiftFillInput:
+      type: object
+      properties:
+        department_id:
+          type: string
+          format: uuid
+        employee_id:
+          type: string
+          format: uuid
+        position_id:
+          type: string
+          format: uuid
+        pattern_id:
+          type: string
+          format: uuid
+        first_day:
+          type: string
+          format: date
+        until:
+          type: string
+          format: date
+        work_days:
+          type: integer
+          maximum: 14
+          minimum: 1
+        rest_days:
+          type: integer
+          maximum: 14
+          minimum: 0
+      required:
+      - department_id
+      - employee_id
+      - first_day
+      - pattern_id
+      - position_id
+      - rest_days
+      - until
+      - work_days
+    ShiftIssueLevelEnum:
+      enum:
+      - blocage
+      - alerte
+      - avertissement
+      type: string
+      description: |-
+        * `blocage` - blocage
+        * `alerte` - alerte
+        * `avertissement` - avertissement
+    ShiftPart:
+      type: object
+      properties:
+        starts:
+          type: string
+          format: time
+        ends:
+          type: string
+          format: time
+          description: 'Avant le début : le lendemain'
+        break_minutes:
+          type: integer
+          maximum: 720
+          minimum: 0
+          default: 0
+      required:
+      - ends
+      - starts
+    ShiftPattern:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        establishment_id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 40
+        letter:
+          type: string
+          maxLength: 3
+        segments:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShiftPart'
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - establishment_id
+      - id
+      - letter
+      - name
+      - segments
+    ShiftPatternInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 40
+        letter:
+          type: string
+          maxLength: 3
+        segments:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShiftPart'
+      required:
+      - letter
+      - name
+      - segments
     SightingInput:
       type: object
       properties:
@@ -85300,6 +87005,9 @@ components:
       - fixed_term_max_months_separated
       - fixed_term_max_count
       - fixed_term_max_renewals
+      - min_rest_hours
+      - weekly_normal_hours
+      - daily_worker_max_days
       type: string
       description: |-
         * `min_age` - min_age
@@ -85308,6 +87016,9 @@ components:
         * `fixed_term_max_months_separated` - fixed_term_max_months_separated
         * `fixed_term_max_count` - fixed_term_max_count
         * `fixed_term_max_renewals` - fixed_term_max_renewals
+        * `min_rest_hours` - min_rest_hours
+        * `weekly_normal_hours` - weekly_normal_hours
+        * `daily_worker_max_days` - daily_worker_max_days
     SocialRuleInput:
       type: object
       properties:
@@ -85975,6 +87686,40 @@ components:
       - first_name
       - last_name
       - permissions
+    StaffingNeed:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        starts:
+          type: string
+          format: time
+        ends:
+          type: string
+          format: time
+        position_id:
+          type: string
+          format: uuid
+          nullable: true
+        position:
+          type: string
+        required:
+          type: integer
+        covered:
+          type: integer
+      required:
+      - covered
+      - day
+      - ends
+      - id
+      - position
+      - position_id
+      - required
+      - starts
     Statement:
       type: object
       description: Une devise du relevé.
@@ -90165,6 +91910,52 @@ components:
       required:
       - account_number
       - amount
+    Team:
+      type: object
+      properties:
+        department:
+          type: string
+        establishment:
+          type: string
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamPerson'
+      required:
+      - department
+      - establishment
+      - people
+    TeamPerson:
+      type: object
+      properties:
+        name:
+          type: string
+        shifts:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamShift'
+      required:
+      - name
+      - shifts
+    TeamShift:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        starts:
+          type: string
+          format: time
+        ends:
+          type: string
+          format: time
+        letter:
+          type: string
+      required:
+      - day
+      - ends
+      - letter
+      - starts
     TechnicalBoard:
       type: object
       properties:
@@ -91674,6 +93465,17 @@ components:
       - dirty_place_id
       - gesture_id
       - quantity
+    UnseenNotice:
+      type: object
+      properties:
+        employee:
+          type: string
+        has_account:
+          type: boolean
+          description: Sinon, à prévenir de vive voix
+      required:
+      - employee
+      - has_account
     User:
       type: object
       properties:

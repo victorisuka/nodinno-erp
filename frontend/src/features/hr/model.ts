@@ -76,3 +76,28 @@ export function termsBody(v: Record<string, string>) {
     ...(v.salary_amount && { salary: { amount: number(v.salary_amount), currency: v.salary_currency, frequency: v.salary_frequency } }),
   }
 }
+
+export type Board = Schemas['PlanningBoard']
+export type PlanningOptions = Schemas['PlanningOptions']
+export type PlanningPerson = Schemas['PlanningPerson']
+export type PlanningIssue = Schemas['PlanningIssue']
+export type PlanningCheck = Schemas['PlanningCheck']
+export type Shift = Schemas['HrShift']
+export type Pattern = Schemas['ShiftPattern']
+export type Loan = Schemas['Loan']
+export type OwnSpace = Schemas['OwnSpace']
+export type OwnFile = Schemas['OwnFile']
+export type OwnWeek = Schemas['OwnWeek']
+
+export const SCHEDULE_TONES: Record<Schemas['ScheduleVersion']['status'] & string, Tone> = { brouillon: 'warning', publie: 'good', remplace: 'neutral' }
+export const LEVEL_TONES: Record<PlanningIssue['level'], Tone> = { blocage: 'critical', alerte: 'warning', avertissement: 'neutral' }
+
+/** « lundi 05/01/2026 » ; la date reste au format de l'API jusqu'à `showDates`. */
+export function dayName(day: string, weekday: 'long' | 'short' = 'long') {
+  const [y, m, d] = day.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { weekday })
+}
+
+export const hours = (row: { starts: string; ends: string }) => `${row.starts}–${row.ends}`
+
+export const patternText = (p: Pattern) => `${p.letter} · ${p.name} (${p.segments.map(hours).join(', ')})`

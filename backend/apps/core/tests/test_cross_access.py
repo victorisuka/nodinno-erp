@@ -1506,6 +1506,10 @@ def _staff(kind):
                     "starts_on": date(2026, 1, 1),
                 },
             )
+            if kind in ("document", "terms"):  # Lus aussi depuis « Mon espace ».
+                from apps.hr.services import accounts
+
+                accounts.link(employee.pk, expected_version=1, membership_id=tenant.membership.pk)
             if kind == "assignment":
                 return [employee.assignments.get().pk]
             if kind == "bank":
@@ -1518,6 +1522,31 @@ def _staff(kind):
                     employee.pk, category="diplome", name="Diplôme", content=b"%PDF-1.4"
                 )
                 return [row.pk]
+            if kind == "pattern":
+                from datetime import time
+
+                from apps.hr.services import planning
+
+                part = {"starts": time(7), "ends": time(15), "break_minutes": 0}
+                values = {"name": "Matin", "letter": "M", "segments": [part]}
+                return [planning.create_pattern(tenant.establishment.pk, **values).pk]
+            if kind in ("schedule", "shift"):
+                from datetime import time
+
+                from apps.hr.services import planning
+
+                held = rights.for_membership(tenant.membership.pk)
+                row = planning.prepare(held, department_id=department.pk, week=date(2026, 1, 5))
+                shift = planning.add(
+                    held,
+                    row.pk,
+                    day=row.week,
+                    position_id=position.pk,
+                    employee_id=employee.pk,
+                    starts=time(7),
+                    ends=time(15),
+                )[0]
+                return [row.pk if kind == "schedule" else shift.pk]
             if kind == "rule":
                 from apps.hr.services import social
 
@@ -1610,6 +1639,30 @@ CLIENT_ROUTES = {
     "hr-social-profile": (None, {"get": None, "post": None}),
     "hr-social-rule-withdraw": (_staff("rule"), {"post": {}}),
     "hr-template-list": (None, {"get": None, "put": None}),
+    "hr-shift-options": (None, {"get": None}),
+    "hr-pattern-list": (None, {"get": None, "post": None}),
+    "hr-pattern": (
+        _staff("pattern"),
+        {"patch": {"version": 1, "name": "x", "letter": "x", "segments": []}},
+    ),
+    "hr-schedule-list": (None, {"get": None, "post": None}),
+    "hr-schedule": (_staff("schedule"), {"delete": {}}),
+    "hr-schedule-check": (_staff("schedule"), {"get": None}),
+    "hr-schedule-publish": (_staff("schedule"), {"post": {"version": 1}}),
+    "hr-schedule-document": (_staff("schedule"), {"get": None}),
+    "hr-shift-list": (_staff("schedule"), {"post": {}}),
+    "hr-shift": (_staff("shift"), {"patch": {}, "delete": {}}),
+    "hr-shift-fill": (None, {"post": None}),
+    "hr-need-list": (None, {"put": None}),
+    "hr-loan-list": (None, {"get": None}),
+    "hr-loan": (_staff("shift"), {"post": {"accepted": True}}),
+    "hr-own": (None, {"get": None}),
+    "hr-own-week": (None, {"get": None}),
+    "hr-own-private": (None, {"get": None}),
+    "hr-own-notice": (_staff("employee"), {"post": {}}),
+    "hr-own-document": (_staff("document"), {"get": None}),
+    "hr-own-terms-file": (_staff("terms"), {"get": None}),
+    "hr-own-salary": (_staff("terms"), {"post": {}}),
     "organisation": (None, {"get": None, "patch": {}}),
     "setup-status": (None, {"get": None}),
     "legal-entity-list": (None, {"get": None, "post": None}),
@@ -2835,6 +2888,7 @@ CLIENT_ROUTES = {
 }
 # Filtre obligatoire en lecture : l'objet d'une autre organisation y est introuvable aussi.
 FILTERS = {
+    "hr-schedule-list": ("department", _staff("department")),
     "accounting-matching-list": ("account", _books("account")),
     "accounting-matching-open-lines": ("account", _books("account")),
     "accounting-bank-statement-list": ("journal", _books("bank")),
@@ -2842,6 +2896,7 @@ FILTERS = {
 }
 # Filtres obligatoires sans objet propre à l'organisation.
 QUERIES = {
+    "hr-schedule-list": {"week": "2026-01-05"},
     "events-calendar": {"start": "2090-03-08", "end": "2090-03-08"},
     "events-availability": {"starts_at": "2090-03-08T18:00", "ends_at": "2090-03-08T23:00"},
     "maintenance-planning": {"start": "2026-01-05", "end": "2026-01-11"},
@@ -2888,7 +2943,7 @@ def filters_for(name, tenant):
     if name not in FILTERS:
         return QUERIES.get(name, {})
     key, build = FILTERS[name]
-    return {key: str(build(tenant)[0])}
+    return {**QUERIES.get(name, {}), key: str(build(tenant)[0])}
 
 
 def headers_for(tenant, organisation_id=None):

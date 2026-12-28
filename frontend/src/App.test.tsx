@@ -5000,3 +5000,115 @@ test('une règle sociale proposée ne vaut qu’après validation', async () => 
   fireEvent.click(screen.getByRole('button', { name: 'Je valide cette règle' }))
   await waitFor(() => expect(lastBody('POST', '/hr/social-profile')).toMatchObject({ code: 'fixed_term_max_months', value: 24, source: 'Mémoire', legal_entity_id: null }))
 })
+
+const morning = { id: 'h1', establishment_id: 'e1', name: 'Matin', letter: 'M', segments: [{ starts: '07:00', ends: '15:00', break_minutes: 30 }], status: 'actif', version: 1 }
+const shiftOptions = { departments: [{ id: 's1', name: 'Étages', establishment_id: 'e1', establishment: 'Hôtel du Lac', can_plan: true }], positions: hrOptions.positions, patterns: [morning] }
+const draftVersion = { id: 'v2', number: 2, status: 'brouillon', published_at: null, published_by: '', override_reason: '', version: 4 }
+const mariesShift = { id: 'q1', employee_id: 'm1', position_id: 'f1', position: 'Femme de chambre', day: '2026-01-05', starts: '07:00', ends: '15:00', break_minutes: 30, minutes: 450, letter: 'M', waits_agreement: false }
+const planningBoard = {
+  department_id: 's1', department: 'Étages', establishment: 'Hôtel du Lac', week: '2026-01-05', can_plan: true, can_publish: true, shown: draftVersion, versions: [draftVersion],
+  people: [{ id: 'm1', name: 'Marie Ilunga', position_id: 'f1', position: 'Femme de chambre', department: '', away: ['2026-01-07'], minutes: 450 }],
+  others: [], shifts: [mariesShift], unseen: [{ employee: 'Paul Kabila', has_account: false }],
+  needs: [{ id: 'b1', day: '2026-01-05', starts: '07:00', ends: '15:00', position_id: null, position: '', required: 2, covered: 1 }],
+}
+const boardPath = 'GET /api/v1/hr/schedules?department=s1&week=2026-01-05 @e1'
+const planningReplies = (issues: object[], canOverride = true): Record<string, Reply> => ({
+  'GET /api/v1/hr/shift-options @e1': [200, shiftOptions], 'GET /api/v1/hr/loans @e1': [200, []], [boardPath]: [200, planningBoard],
+  'GET /api/v1/hr/schedules/v2/check @e1': [200, { issues, can_override: canOverride }],
+})
+const planner = ['shift.view', 'shift.plan', 'shift.publish']
+const shortRest = { code: 'REPOS_INSUFFISANT', level: 'alerte', message: 'Marie Ilunga : 9 h de repos au lieu de 11 h le 2026-01-05.', employee_id: 'm1', day: '2026-01-05' }
+
+test('planning : un horaire choisi se pose d’un clic, une absence reste sans motif', async () => {
+  pointOfSale('/planning-equipe?semaine=2026-01-07', planner, { ...planningReplies([]), 'POST /api/v1/hr/schedules/v2/shifts @e1': [201, planningBoard] })
+  const table = within(await screen.findByRole('table'))
+  expect(table.getByRole('button', { name: /07:00–15:00/ })).toBeTruthy()
+  expect(table.getByText('Absent')).toBeTruthy()
+  expect(table.getByText('1 sur 2, incomplet')).toBeTruthy()
+  expect(screen.getByText(/à prévenir de vive voix/)).toBeTruthy()
+  expect(table.queryByRole('button', { name: 'Ajouter un créneau : Marie Ilunga, mercredi 07/01/2026' })).toBeNull()
+  fireEvent.change(screen.getByLabelText('Horaire à poser'), { target: { value: 'h1' } })
+  fireEvent.click(table.getByRole('button', { name: 'Ajouter un créneau : Marie Ilunga, mardi 06/01/2026' }))
+  await waitFor(() => expect(sentTo('/schedules/v2/shifts').length).toBe(1))
+  expect(posted('/schedules/v2/shifts')).toEqual({ employee_id: 'm1', position_id: 'f1', day: '2026-01-06', pattern_id: 'h1' })
+})
+
+test('planning : une alerte demande un motif, un blocage empêche de publier', async () => {
+  pointOfSale('/planning-equipe?semaine=2026-01-05', planner, { ...planningReplies([shortRest]), 'POST /api/v1/hr/schedules/v2/publish @e1': [200, planningBoard] })
+  fireEvent.change(await screen.findByLabelText('Motif pour publier malgré les alertes'), { target: { value: 'Remplacement' } })
+  expect(screen.getByText(/9 h de repos au lieu de 11 h le 05\/01\/2026/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Publier le planning' }))
+  await waitFor(() => expect(sentTo('/schedules/v2/publish').length).toBe(1))
+  expect(posted('/schedules/v2/publish')).toEqual({ version: 4, override_reason: 'Remplacement' })
+  cleanup()
+  pointOfSale('/planning-equipe?semaine=2026-01-05', planner, planningReplies([{ ...shortRest, level: 'blocage' }]))
+  expect(await screen.findByText(/avant de publier/)).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Publier le planning' })).toBeNull()
+  cleanup()
+  pointOfSale('/planning-equipe?semaine=2026-01-05', planner, planningReplies([shortRest], false))
+  expect(await screen.findByText(/un droit que vous n’avez pas/)).toBeTruthy()
+})
+
+test('les besoins s’enregistrent pour toute la semaine en une fois', async () => {
+  pointOfSale('/planning-equipe?semaine=2026-01-05', planner, { ...planningReplies([]), 'PUT /api/v1/hr/staffing-needs @e1': [204, null] })
+  fireEvent.click(await screen.findByRole('button', { name: 'Besoins' }))
+  const form = within(screen.getByRole('region', { name: 'Besoins' }))
+  fireEvent.change(form.getByLabelText('Personnes'), { target: { value: '3' } })
+  fireEvent.click(form.getByRole('button', { name: 'Enregistrer pour toute la semaine' }))
+  expect(await form.findByText('Besoins enregistrés.')).toBeTruthy()
+  const body = lastBody('PUT', '/hr/staffing-needs')
+  expect(body.days).toHaveLength(7)
+  expect(body.needs).toEqual([{ starts: '07:00', ends: '15:00', position_id: null, required: 3 }])
+})
+
+test('planning publié : il se lit sans se modifier', async () => {
+  const shown = { ...draftVersion, status: 'publie', published_at: '2026-01-02T10:00:00Z', published_by: 'Chloé' }
+  pointOfSale('/planning-equipe?semaine=2026-01-05', ['shift.view'], {
+    ...planningReplies([]), 'GET /api/v1/hr/shift-options @e1': [200, { ...shiftOptions, departments: [{ ...shiftOptions.departments[0], can_plan: false }] }],
+    [boardPath]: [200, { ...planningBoard, can_plan: false, can_publish: false, shown, versions: [shown], unseen: [] }],
+  })
+  const table = within(await screen.findByRole('table'))
+  expect(table.queryAllByRole('button')).toHaveLength(0)
+  expect(screen.queryByRole('button', { name: 'Préparer une modification' })).toBeNull()
+  expect(screen.queryByText('Contrôles')).toBeNull()
+})
+
+test('un horaire coupé se crée en deux parties', async () => {
+  pointOfSale('/horaires-types', planner, { 'GET /api/v1/hr/shift-patterns @e1': [200, [morning]], 'POST /api/v1/hr/shift-patterns @e1': [201, morning] })
+  expect(await screen.findByText(/07:00–15:00 \(30 min de pause\)/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Nouvel horaire type' }))
+  const form = within(screen.getByRole('form', { name: 'Nouvel horaire type' }))
+  fireEvent.click(form.getByRole('button', { name: 'Ajouter une coupure' }))
+  fireEvent.change(form.getByLabelText('Nom'), { target: { value: 'Coupure' } })
+  fireEvent.change(form.getByLabelText('Lettre affichée au planning'), { target: { value: 'C' } })
+  ;['11:00', '18:00'].forEach((value, i) => fireEvent.change(form.getAllByLabelText('Début')[i], { target: { value } }))
+  ;['15:00', '22:00'].forEach((value, i) => fireEvent.change(form.getAllByLabelText('Fin')[i], { target: { value } }))
+  fireEvent.click(form.getByRole('button', { name: 'Enregistrer' }))
+  await waitFor(() => expect(sentTo('/hr/shift-patterns').some((c) => c[1]?.method === 'POST')).toBe(true))
+  expect(posted('/hr/shift-patterns')).toEqual({ name: 'Coupure', letter: 'C', segments: [{ starts: '11:00', ends: '15:00', break_minutes: 0 }, { starts: '18:00', ends: '22:00', break_minutes: 0 }] })
+})
+
+test('mon espace : ses créneaux, un changement tardif à confirmer, le salaire masqué', async () => {
+  const me = {
+    name: 'Marie Ilunga', number: 'S00001', phone: '', place: floorsJob, today: '2026-01-05', coming: [{ ...mariesShift, department: 'Étages', establishment: 'Hôtel du Lac' }],
+    to_confirm: [{ id: 'n1', department: 'Étages', week: '2026-01-05' }], documents: [], bank: [],
+    contracts: [{ id: 'c1', legal_entity: 'Lac SARL', kind: 'duree_indeterminee', position: 'Femme de chambre', starts_on: '2026-01-01', ends_on: null, status: 'actif', signed_on: '2026-01-01', ended_on: null, end_reason: '', versions: [{ id: 't1', number: 1, effective_on: '2026-01-01', position: 'Femme de chambre', has_salary: true, has_file: false }] }],
+  }
+  const replies: Record<string, Reply> = {
+    'GET /api/v1/hr/me': [200, { employee: me }],
+    'GET /api/v1/hr/me/week?week=2026-01-05': [200, { week: '2026-01-05', shifts: [{ ...mariesShift, department: 'Étages', establishment: 'Hôtel du Lac' }], teams: [{ department: 'Étages', establishment: 'Hôtel du Lac', people: [{ name: 'Paul Kabila', shifts: [{ day: '2026-01-06', starts: '08:00', ends: '16:00', letter: 'J' }] }] }] }],
+    'POST /api/v1/hr/me/notices/n1/seen': [204, null], 'POST /api/v1/hr/me/terms/t1/salary': [200, { salary: { amount: '450.00', currency: 'USD', frequency: 'mois' } }],
+  }
+  pointOfSale('/mon-espace', [], replies)
+  expect(await screen.findByText('lundi 05/01/2026')).toBeTruthy()
+  expect(await screen.findByText('1 créneau, 7 h 30 de travail prévu.')).toBeTruthy()
+  expect(screen.getByText('Paul Kabila')).toBeTruthy()
+  expect(screen.queryByText(/450/)).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Afficher mon salaire' }))
+  expect(await screen.findByText(/450,00.*par mois/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'J’ai vu mon planning' }))
+  await waitFor(() => expect(sentTo('/notices/n1/seen').length).toBe(1))
+  cleanup()
+  pointOfSale('/mon-espace', [], { 'GET /api/v1/hr/me': [200, { employee: null }] })
+  expect(await screen.findByText(/n’est lié à aucun dossier/)).toBeTruthy()
+})

@@ -15,7 +15,14 @@ from django.utils import timezone
 from .. import catalogue
 from ..context import current
 from ..errors_identity import Refused
-from ..models import Establishment, EstablishmentModule, Organisation, OrganisationModule
+from ..manifest import OWN
+from ..models import (
+    Establishment,
+    EstablishmentModule,
+    Membership,
+    Organisation,
+    OrganisationModule,
+)
 from . import audit, events, rights
 
 logger = logging.getLogger(__name__)
@@ -149,6 +156,22 @@ def effective_codes(held, establishment_id, current_situation) -> list[str]:
     ]
 
 
+def _own_menus(held, current_situation) -> dict:
+    """Écrans personnels des modules ouverts dans au moins un établissement. Ils ne demandent
+    aucun rôle, seulement un matricule : la personne est salariée."""
+    found = {}
+    for module in catalogue.MODULES.values():
+        items = [{"label": m.label, "route": m.route} for m in module.menus if m.permission == OWN]
+        if items and any(
+            current_situation.state(pk, module.code) in LIVE for pk in current_situation.places
+        ):
+            found[module.code] = items
+    if not found or held.membership_id is None:
+        return {}
+    known = Membership.objects.filter(pk=held.membership_id).exclude(employee_number="")
+    return found if known.exists() else {}
+
+
 def menus(held, current_situation, establishment_id=None) -> list[dict]:
     """Menu déjà filtré ; un groupe sans entrée visible disparaît (spécifications 6.4)."""
     groups, seen = [], set()  # Un écran partagé, comme les approbations, n'apparaît qu'une fois.
@@ -159,14 +182,19 @@ def menus(held, current_situation, establishment_id=None) -> list[dict]:
     ]
     if core:
         groups.append({"module": catalogue.CORE, "items": core})
+    own = _own_menus(held, current_situation)
     if establishment_id is None:
-        return groups
+        return groups + [{"module": code, "items": items} for code, items in own.items()]
     shared = [catalogue.SHARED_MANIFEST] if catalogue.SHARED_MANIFEST else []
     for module in [*shared, *catalogue.MODULES.values()]:
         items = [
             {"label": m.label, "route": m.route}
             for m in sorted(module.menus, key=lambda m: m.order)
-            if allows(held, m.permission, establishment_id, current_situation)
+            if (
+                module.code in own
+                if m.permission == OWN
+                else allows(held, m.permission, establishment_id, current_situation)
+            )
         ]
         items = [item for item in items if item["route"] not in seen]
         seen |= {item["route"] for item in items}

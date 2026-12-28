@@ -528,6 +528,11 @@ prix et quantité restante jamais négatifs.
 | `hr_socialrule` | Règle sociale validée : pays, valeur, période, source ; **figée**, sauf retrait (`socialrule_frozen`) ; une seule par jour et par société (`hr_social_rule_once`) | → core_legalentity, → core_user |
 | `hr_documenttemplate` | Texte d'un contrat, d'un avenant ou d'une attestation, écrit par l'organisation | |
 | `hr_deadlinenotice` | Alerte d'échéance déjà envoyée, une par palier | |
+| `hr_shiftpattern` | Horaire type d'un établissement : lettre, une ou deux parties | → core_establishment |
+| `hr_staffingneed` | Besoin d'un service : jour, plage, fonction facultative, nombre | → department, → position |
+| `hr_schedule` | Semaine d'un service, par version : brouillon, publié ou remplacé, contrôles passés outre ; un seul brouillon et un seul publié ; **figé une fois publié** (`schedule_frozen`) | → department, → core_user |
+| `hr_shift` | Créneau, avec ou sans personne, renfort et accord ; **figé avec son planning** (`shift_frozen`) ; deux créneaux en vigueur d'une personne ne se chevauchent pas (`hr_shift_once`) | → schedule, → employee, → position, → core_user |
+| `hr_schedulenotice` | Personne touchée par une publication, tardive ou non, et sa confirmation | → schedule, → employee |
 
 ## Migrations
 

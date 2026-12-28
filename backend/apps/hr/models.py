@@ -1,5 +1,5 @@
-"""Tables des ressources humaines : salariés, services, fonctions, affectations, contrats, documents
-et règles sociales (spécifications RH, sections 3 et 13.3).
+"""Tables des ressources humaines : salariés, services, affectations, contrats, documents, planning
+et règles sociales (spécifications RH, sections 3, 4 et 13.3).
 
 Le salarié appartient à l'organisation, pas à un établissement : il y travaille par ses
 affectations. Ses données privées et de paiement sont dans des tables à part, chiffrées (R8).
@@ -461,3 +461,159 @@ class DeadlineNotice(TenantModel):
 
     def __str__(self):
         return f"{self.kind} {self.due_on}"
+
+
+# Planning (section 4).
+
+
+class ShiftPattern(TenantModel):
+    """Horaire courant d'un établissement : matin, nuit, coupure… L'ERP n'en fournit aucun."""
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    name = models.CharField(max_length=40)
+    # Repère imprimé, lisible sans couleur (12.3).
+    letter = models.CharField(max_length=3)
+    # Un tronçon, ou deux pour une coupure : début, fin et pause en minutes.
+    segments = models.JSONField()
+    status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("shift_pattern"),
+            models.UniqueConstraint(
+                "organisation",
+                "establishment",
+                models.functions.Lower("name"),
+                condition=Q(status="actif"),
+                name="hr_shift_pattern_name",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class StaffingNeed(TenantModel):
+    """Nombre de personnes attendues dans un service, un jour, entre deux heures (4.2)."""
+
+    department = models.ForeignKey(Department, on_delete=models.PROTECT, related_name="+")
+    work_date = models.DateField()
+    starts_at = models.TimeField()
+    ends_at = models.TimeField()  # Avant le début : le lendemain.
+    position = models.ForeignKey(
+        Position, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    required = models.PositiveSmallIntegerField()
+
+    class Meta:
+        constraints = [
+            org_id("staffing_need"),
+            models.CheckConstraint(condition=Q(required__gt=0), name="hr_staffing_need_required"),
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "department", "work_date"], name="hr_need_day")
+        ]
+
+    def __str__(self):
+        return f"{self.work_date} {self.required}"
+
+
+class Schedule(TenantModel):
+    """Planning d'un service pour une semaine. Publié, il est figé : un changement prépare une
+    nouvelle version, et l'ancienne reste lisible (RG-PLN-03)."""
+
+    class Status(models.TextChoices):
+        DRAFT = "brouillon"
+        PUBLISHED = "publie"
+        REPLACED = "remplace"
+
+    department = models.ForeignKey(Department, on_delete=models.PROTECT, related_name="+")
+    week = models.DateField()  # Le lundi.
+    number = models.PositiveSmallIntegerField(default=1)
+    status = models.CharField(max_length=20, choices=Status, default=Status.DRAFT)
+    published_at = models.DateTimeField(null=True, blank=True)
+    published_by = person(null=True, blank=True)
+    # Alertes passées outre à la publication, avec leur motif (RG-PLN-06).
+    override_codes = models.JSONField(default=list, blank=True)
+    override_reason = models.CharField(max_length=300, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("schedule"),
+            models.CheckConstraint(condition=Q(week__iso_week_day=1), name="hr_schedule_monday"),
+            models.UniqueConstraint(
+                fields=["organisation", "department", "week", "number"], name="hr_schedule_number"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "department", "week"],
+                condition=Q(status="brouillon"),
+                name="hr_schedule_draft",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "department", "week"],
+                condition=Q(status="publie"),
+                name="hr_schedule_published",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.week} v{self.number}"
+
+
+class Shift(TenantModel):
+    """Créneau : une personne, un jour, un début et une fin. Sans personne, il est à pourvoir.
+
+    Il appartient au jour où il commence, même s'il finit le lendemain (RG-PLN-02). La base refuse
+    deux créneaux en vigueur au même moment pour une personne (RG-PLN-01)."""
+
+    schedule = models.ForeignKey(Schedule, on_delete=models.PROTECT, related_name="shifts")
+    employee = models.ForeignKey(
+        Employee, null=True, blank=True, on_delete=models.PROTECT, related_name="shifts"
+    )
+    position = models.ForeignKey(Position, on_delete=models.PROTECT, related_name="+")
+    work_date = models.DateField()
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    break_minutes = models.PositiveSmallIntegerField(default=0)
+    letter = models.CharField(max_length=3, blank=True)
+    # Vrai tant que sa version est celle qui est publiée.
+    in_force = models.BooleanField(default=False)
+    # Renfort d'un autre service : l'accord de son chef est exigé pour publier (RG-PLN-05).
+    borrowed = models.BooleanField(default=False)
+    agreed_by = person(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("shift"),
+            models.CheckConstraint(
+                condition=Q(ends_at__gt=models.F("starts_at")), name="hr_shift_period"
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "employee", "work_date"], name="hr_shift_person")
+        ]
+
+    def __str__(self):
+        return f"{self.work_date} {self.letter}"
+
+
+class ScheduleNotice(TenantModel):
+    """Personne touchée par une publication ; tardive, elle confirme qu'elle l'a vue (4.4)."""
+
+    schedule = models.ForeignKey(Schedule, on_delete=models.PROTECT, related_name="notices")
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="+")
+    late = models.BooleanField(default=False)
+    seen_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("schedule_notice"),
+            models.UniqueConstraint(
+                fields=["organisation", "schedule", "employee"], name="hr_schedule_notice_once"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.schedule_id} {self.employee_id}"

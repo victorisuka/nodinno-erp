@@ -8,6 +8,7 @@ from apps.core.manifest import (
     ESTABLISHMENT,
     ESTABLISHMENT_LEVEL,
     ORGANISATION_LEVEL,
+    OWN,
     Manifest,
     Menu,
     Setting,
@@ -43,11 +44,17 @@ MANIFEST = Manifest(
             "view create sign terminate view_salary",
             ("view_salary",),
         ),
+        # Planning ; sans « view_all », un chef ne planifie que ses services (RG-PLN-05).
+        *declare(HR, ESTABLISHMENT, "shift", "view plan publish override"),
         *declare(HR, ESTABLISHMENT, "hr_config", "manage"),
     ),
     menus=(
+        # Sans permission : chaque salarié qui a un compte (10.1).
+        Menu("menu.hr.own", "/mon-espace", OWN, 48),
+        Menu("menu.hr.planning", "/planning-equipe", "shift.view", 49),
         Menu("menu.hr.directory", "/salaries", "employee.view", 50),
         Menu("menu.hr.deadlines", "/echeances-rh", "employment_contract.view", 51),
+        Menu("menu.hr.patterns", "/horaires-types", "shift.plan", 62),
         Menu("menu.hr.config", "/reglages-rh", "hr_config.manage", 63),
     ),
     settings=(
@@ -55,5 +62,16 @@ MANIFEST = Manifest(
         _days("hr.alert_first_days", "settings.hrAlertFirst", 60),
         _days("hr.alert_second_days", "settings.hrAlertSecond", 30),
         _days("hr.alert_last_days", "settings.hrAlertLast", 7),
+        # En dessous, la personne confirme qu'elle a vu le changement de son planning (4.4).
+        Setting(
+            "hr.late_change_hours",
+            HR,
+            "settings.hrLateChange",
+            "integer",
+            48,
+            LEVELS,
+            minimum=0,
+            maximum=720,
+        ),
     ),
 )
