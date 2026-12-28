@@ -30,6 +30,7 @@ from . import (
     assignments,
     common,
     contracts,
+    payroll_locks,
     planning,
     publishing,
     scope,
@@ -370,6 +371,7 @@ def enter(rights, *, employee_id, type_id, starts_on, ends_on) -> LeaveRequest:
             publishing.lock_departments(employee.pk, starts_on, ends_on)
         row = _create(employee.pk, type_, starts_on, ends_on)
         assignments.writable(rights, row.department_id, APPROVE)
+        _guard(rights, row, starts_on)
         if finding:
             _grant(row)
     return row
@@ -395,6 +397,12 @@ def _locked(pk, employee_id, expected_version) -> LeaveRequest:
     return LeaveRequest.objects.select_related(
         "employee", "type", "department__establishment", "department__manager"
     ).get(pk=pk)
+
+
+def _guard(rights, row, first) -> None:
+    """Après la clôture de la paie, seul le service RH change une absence (RG-CGE-07)."""
+    entity = planning.employer(row.employee_id, row.department, row.starts_on)
+    payroll_locks.guard(rights, row.department.establishment_id, entity, first, row.ends_on)
 
 
 def _answerable(rights, row) -> None:
@@ -427,6 +435,8 @@ def approve(rights, pk, *, expected_version) -> LeaveRequest:
     with transaction.atomic():
         row = _found(rights, pk, expected_version, lock=True)
         _answerable(rights, row)
+        if row.first_by_id is None:  # Le second accord complète celui du service RH.
+            _guard(rights, row, row.starts_on)
         if row.status == Status.OFFERED:
             raise Refused(
                 "La personne n'a pas encore répondu aux dates proposées.", code="REPONSE_ATTENDUE"
@@ -649,6 +659,8 @@ def cancel(rights, pk, *, expected_version, back_on=None) -> LeaveRequest:
         if back_on and not (granted and row.starts_on < back_on <= row.ends_on):
             raise Refused("Le retour se situe pendant l'absence.", code="DATE_INVALIDE")
         last = row.ends_on
+        if granted:
+            _guard(rights, row, back_on or row.starts_on)
         _shorten(row, back_on - DAY if back_on else None)
         if granted:
             freed = row.starts_on if row.status == Status.CANCELLED else back_on

@@ -1566,6 +1566,37 @@ def _staff(kind):
                 held = rights.for_membership(tenant.membership.pk)
                 values = {"type_id": type_.pk, "starts_on": day, "ends_on": day}
                 return [leaves.enter(held, employee_id=employee.pk, **values).pk]
+            if kind in ("period", "payfile", "rubric", "pay"):
+                from decimal import Decimal
+
+                from apps.hr.services import payroll, payroll_entries, payroll_export
+
+                if kind in ("rubric", "pay"):
+                    rubric = payroll_entries.add_rubric(name="Prime", kind="prime")
+                    if kind == "rubric":
+                        return [rubric.pk]
+                    row = payroll_entries.propose(
+                        rights.for_membership(tenant.membership.pk),
+                        tenant.entity.pk,
+                        tenant.establishment.pk,
+                        employee_id=employee.pk,
+                        rubric_id=rubric.pk,
+                        amount=Decimal(5),
+                        currency="usd",
+                        starts_on=date(2026, 1, 5),
+                        note="Essai",
+                    )
+                    return [row.pk]
+                entity, days = tenant.entity.pk, (date(2026, 1, 1), date(2026, 1, 31))
+                row = payroll.start(entity, starts_on=days[0], ends_on=days[1])
+                if kind == "period":
+                    return [row.pk]
+                payroll.review(entity, row.pk, expected_version=1)
+                payroll.close(entity, row.pk, expected_version=2)
+                made = payroll_export.export(
+                    entity, row.pk, reason="Essai", format="csv", layout="lignes"
+                )
+                return [made.pk]
             if kind == "rule":
                 from apps.hr.services import social
 
@@ -1595,6 +1626,7 @@ def _staff(kind):
     return create
 
 
+NOBODY = "00000000-0000-0000-0000-000000000001"
 CLIENT_ROUTES = {
     "hr-options": (None, {"get": None}),
     "hr-employee-list": (None, {"get": None, "post": None}),
@@ -1704,6 +1736,27 @@ CLIENT_ROUTES = {
     "hr-timesheet-rest": (None, {"post": None}),
     "hr-time-entry-list": (None, {"post": None}),
     "hr-time-as-planned": (None, {"post": None}),
+    "hr-payroll-period-list": (None, {"get": None, "post": None}),
+    "hr-payroll-period": (_staff("period"), {"get": None}),
+    "hr-payroll-period-items": (_staff("period"), {"get": None}),
+    "hr-payroll-review": (_staff("period"), {"post": {"version": 1}}),
+    "hr-payroll-reopen": (_staff("period"), {"post": {"version": 1}}),
+    "hr-payroll-waive": (_staff("period"), {"post": {"employee_id": NOBODY, "reason": "x"}}),
+    "hr-payroll-close": (_staff("period"), {"post": {"version": 1}}),
+    "hr-payroll-export": (
+        _staff("period"),
+        {"post": {"reason": "x", "file_format": "csv", "file_layout": "lignes"}},
+    ),
+    "hr-payroll-export-file": (_staff("payfile"), {"get": None}),
+    "hr-payroll-codes": (None, {"get": None, "put": None}),
+    "hr-payroll-rubric-list": (None, {"get": None, "post": None}),
+    "hr-payroll-rubric": (_staff("rubric"), {"patch": {"version": 1, "name": "x"}}),
+    "hr-payroll-item-list": (None, {"get": None, "post": None}),
+    "hr-payroll-item-options": (None, {"get": None}),
+    "hr-payroll-item-decide": (_staff("pay"), {"post": {"version": 1, "accepted": True}}),
+    "hr-payroll-item-stop": (_staff("pay"), {"post": {"version": 1, "ends_on": "2026-02-01"}}),
+    "hr-payroll-item-cancel": (_staff("pay"), {"post": {"version": 1, "reason": "x"}}),
+    "hr-payroll-item-file": (_staff("pay"), {"get": None}),
     "hr-own-time": (None, {"get": None}),
     "hr-own-dispute": (None, {"post": None}),
     "hr-own-clock-code": (None, {"post": None}),

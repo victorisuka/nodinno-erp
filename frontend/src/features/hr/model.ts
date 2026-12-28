@@ -164,3 +164,37 @@ export function sheetGroup(row: Sheet) {
   return row.codes.length > 0 || row.undecided ? 'look' : 'ready'
 }
 export const sheetKey = (row: Sheet) => ({ employee_id: row.employee_id, department_id: row.department_id, day: row.day })
+
+export type PayrollPeriods = Schemas['PayrollPeriodList']
+export type PayrollPeriod = Schemas['PayrollPeriod']
+export type PayrollDetail = Schemas['PayrollPeriodDetail']
+export type PayrollMissing = Schemas['PayrollMissing']
+export type PayrollPerson = Schemas['PayrollPerson']
+export type PayrollItem = Schemas['PayrollItem']
+export type PayrollExport = Schemas['PayrollExport']
+export type PayrollEntry = Schemas['PayrollEntry']
+export type PayrollEntryOptions = Schemas['PayrollEntryOptions']
+export type PayrollRubric = Schemas['PayrollRubric']
+export type PayrollCodes = Schemas['PayrollCodeList']
+
+export const PERIOD_TONES: Record<NonNullable<PayrollPeriod['status']>, Tone> = { ouverte: 'info', en_controle: 'warning', cloturee: 'good', exportee: 'good' }
+export const ENTRY_TONES: Record<NonNullable<PayrollEntry['status']>, Tone> = { proposee: 'warning', approuvee: 'good', refusee: 'critical', annulee: 'neutral' }
+export const ENTRY_STATUSES = ['proposee', 'approuvee', 'refusee', 'annulee'] as const
+export const RUBRIC_KINDS = ['prime', 'indemnite', 'acompte', 'avance', 'retenue'] as const
+
+/** Dernier jour du mois de cette date : la fin habituelle d'une période de paie. */
+export function monthEnd(day: string) {
+  const [year, month] = day.split('-').map(Number)
+  return `${day.slice(0, 8)}${String(new Date(year, month, 0).getDate()).padStart(2, '0')}`
+}
+
+/** Ce qui manque, par service puis par personne. */
+export function missingByPlace(rows: PayrollMissing[]) {
+  const places = new Map<string, Map<string, PayrollMissing[]>>()
+  for (const row of rows) {
+    const people = places.get(row.department) ?? new Map<string, PayrollMissing[]>()
+    places.set(row.department, people)
+    people.set(row.employee_id, [...(people.get(row.employee_id) ?? []), row])
+  }
+  return [...places].sort(([a], [b]) => a.localeCompare(b, 'fr')).map(([department, people]) => ({ department, people: [...people.values()] }))
+}

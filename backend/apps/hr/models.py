@@ -449,6 +449,8 @@ class DeadlineNotice(TenantModel):
         NO_EXIT = "sans_depart"
         # Service et lundi : feuilles de la semaine passée à valider.
         SHEETS = "feuilles"
+        # Période de paie qui finit dans trois jours.
+        PAYROLL = "paie"
 
     kind = models.CharField(max_length=20, choices=Kind)
     object_id = models.UUIDField()
@@ -788,6 +790,7 @@ class LeaveMovement(TenantModel):
         RETURNED = "rendu"
         ADJUSTMENT = "ajustement"
         REST_WORKED = "repos_travaille"  # Repos à récupérer (RG-PTG-07) ; négatif : repris.
+        SETTLED = "solde_depart"  # Transmis à la paie au départ (RG-CGE-10).
 
     employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="movements")
     counter = models.CharField(max_length=20, choices=Counter)
@@ -1034,3 +1037,244 @@ class TimesheetDay(TenantModel):
 
     def __str__(self):
         return f"{self.work_date} {self.status}"
+
+
+# Éléments variables de paie (section 7). L'ERP transmet des durées, des jours et des montants
+# saisis ; il ne calcule aucun salaire (H8).
+
+
+class PayrollPeriod(TenantModel):
+    """Période de paie d'une société. Elles se suivent sans trou, une seule est en cours, et une
+    période clôturée ne se rouvre pas (RG-EVP-03 et 04)."""
+
+    class Status(models.TextChoices):
+        OPEN = "ouverte"
+        REVIEW = "en_controle"  # La saisie des chefs est fermée.
+        CLOSED = "cloturee"
+        EXPORTED = "exportee"
+
+    legal_entity = models.ForeignKey(LegalEntity, on_delete=models.PROTECT, related_name="+")
+    number = models.PositiveIntegerField()
+    starts_on = models.DateField()
+    ends_on = models.DateField()  # Dernier jour compris.
+    status = models.CharField(max_length=20, choices=Status, default=Status.OPEN)
+    closed_by = person(null=True, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("payroll_period"),
+            models.CheckConstraint(
+                condition=Q(ends_on__gte=models.F("starts_on")), name="hr_payroll_period_dates"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "legal_entity", "number"], name="hr_payroll_period_number"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "legal_entity"],
+                condition=Q(status__in=["ouverte", "en_controle"]),
+                name="hr_payroll_period_live",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.starts_on} {self.ends_on}"
+
+
+class PayrollWaiver(TenantModel):
+    """Clôturer malgré ce qui manque pour une personne, avec un motif (RG-EVP-01)."""
+
+    period = models.ForeignKey(PayrollPeriod, on_delete=models.PROTECT, related_name="waivers")
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="+")
+    reason = models.CharField(max_length=300)
+    created_by = person()
+
+    class Meta:
+        constraints = [
+            org_id("payroll_waiver"),
+            models.UniqueConstraint(
+                fields=["organisation", "period", "employee"], name="hr_payroll_waiver_once"
+            ),
+        ]
+
+    def __str__(self):
+        return self.reason
+
+
+class PayrollRubric(TenantModel):
+    """Prime, indemnité, acompte, avance ou retenue que l'organisation utilise."""
+
+    class Kind(models.TextChoices):
+        BONUS = "prime"
+        ALLOWANCE = "indemnite"
+        ADVANCE = "acompte"
+        LOAN = "avance"
+        DEDUCTION = "retenue"  # Demande une pièce ; sa légalité dépend du pays (7.1).
+
+    name = models.CharField(max_length=80)
+    kind = models.CharField(max_length=20, choices=Kind)
+    status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("payroll_rubric"),
+            models.UniqueConstraint(
+                "organisation",
+                models.functions.Lower("name"),
+                condition=Q(status="actif"),
+                name="hr_payroll_rubric_name",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class PayrollEntry(TenantModel):
+    """Montant saisi pour un salarié, accordé par une autre personne (RG-EVP-05)."""
+
+    class Status(models.TextChoices):
+        PROPOSED = "proposee"
+        APPROVED = "approuvee"
+        REFUSED = "refusee"
+        CANCELLED = "annulee"
+
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="+")
+    legal_entity = models.ForeignKey(LegalEntity, on_delete=models.PROTECT, related_name="+")
+    contract = models.ForeignKey(
+        Contract, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    rubric = models.ForeignKey(PayrollRubric, on_delete=models.PROTECT, related_name="+")
+    amount = models.DecimalField(max_digits=16, decimal_places=2)
+    currency = models.CharField(max_length=3)
+    # Une fois, dans la période de ce jour ; répété, dans chaque période entre les deux dates.
+    starts_on = models.DateField()
+    repeats = models.BooleanField(default=False)
+    ends_on = models.DateField(null=True, blank=True)
+    note = models.CharField(max_length=300)
+    file = models.ForeignKey(
+        StoredFile, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    status = models.CharField(max_length=20, choices=Status, default=Status.PROPOSED)
+    created_by = person()
+    decided_by = person(null=True, blank=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+    answer = models.CharField(max_length=300, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("payroll_entry"),
+            models.CheckConstraint(condition=Q(amount__gt=0), name="hr_payroll_entry_amount"),
+            models.CheckConstraint(
+                condition=Q(ends_on__isnull=True) | Q(ends_on__gte=models.F("starts_on")),
+                name="hr_payroll_entry_dates",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "legal_entity", "status"], name="hr_payroll_entry_state"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.rubric_id} {self.starts_on}"
+
+
+class PayrollItem(TenantModel):
+    """Ligne d'une période clôturée ; elle ne change plus. Une correction est une autre ligne, dans
+    la période suivante, qui dit quelle période elle régularise."""
+
+    class Unit(models.TextChoices):
+        MINUTES = "minutes"
+        DAYS = "jours"
+        AMOUNT = "montant"
+        FACT = "information"  # 1 : a eu lieu ; -1 : ce fait transmis n'a plus lieu.
+
+    class Source(models.TextChoices):
+        SHEET = "feuille"
+        LEAVE = "absence"
+        ENTRY = "saisie"
+        CONTRACT = "contrat"
+
+    period = models.ForeignKey(PayrollPeriod, on_delete=models.PROTECT, related_name="items")
+    # Période du fait ; différente de `period` : une régularisation.
+    fact_period = models.ForeignKey(PayrollPeriod, on_delete=models.PROTECT, related_name="+")
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="+")
+    contract = models.ForeignKey(
+        Contract, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    element = models.CharField(max_length=60)
+    label = models.CharField(max_length=160)
+    unit = models.CharField(max_length=20, choices=Unit)
+    value = models.DecimalField(max_digits=16, decimal_places=2)
+    currency = models.CharField(max_length=3, blank=True)
+    pay = models.CharField(max_length=20, choices=AbsenceType.Pay, blank=True)
+    # Journée, absence, saisie ou contrat d'origine (RG-EVP-02).
+    source = models.CharField(max_length=20, choices=Source)
+    source_ref = models.UUIDField()
+    day = models.DateField()
+
+    class Meta:
+        constraints = [org_id("payroll_item")]
+        indexes = [
+            models.Index(fields=["organisation", "source_ref"], name="hr_payroll_item_source"),
+            models.Index(fields=["organisation", "period", "employee"], name="hr_payroll_item_who"),
+        ]
+
+    def __str__(self):
+        return f"{self.element} {self.value}"
+
+
+class PayrollCode(TenantModel):
+    """Code d'un élément dans le logiciel de paie d'une société (7.3)."""
+
+    legal_entity = models.ForeignKey(LegalEntity, on_delete=models.PROTECT, related_name="+")
+    element = models.CharField(max_length=60)
+    code = models.CharField(max_length=40)
+
+    class Meta:
+        constraints = [
+            org_id("payroll_code"),
+            models.UniqueConstraint(
+                fields=["organisation", "legal_entity", "element"], name="hr_payroll_code_once"
+            ),
+        ]
+
+    def __str__(self):
+        return self.code
+
+
+class PayrollExport(TenantModel):
+    """Fichier remis à la paie : son empreinte reste, même quand le fichier expire (7.3, 10.3)."""
+
+    class Layout(models.TextChoices):
+        LINES = "lignes"
+        COLUMNS = "colonnes"
+
+    period = models.ForeignKey(PayrollPeriod, on_delete=models.PROTECT, related_name="exports")
+    number = models.PositiveIntegerField()
+    format = models.CharField(max_length=10)
+    layout = models.CharField(max_length=20, choices=Layout)
+    reason = models.CharField(max_length=300)
+    with_salary = models.BooleanField(default=False)
+    with_bank = models.BooleanField(default=False)
+    file = models.ForeignKey(
+        StoredFile, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    name = models.CharField(max_length=120)
+    sha256 = models.CharField(max_length=64)
+    created_by = person()
+
+    class Meta:
+        constraints = [
+            org_id("payroll_export"),
+            models.UniqueConstraint(
+                fields=["organisation", "period", "number"], name="hr_payroll_export_number"
+            ),
+        ]
+
+    def __str__(self):
+        return self.name

@@ -8113,6 +8113,340 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hr/payroll-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        get: operations["hr_payroll_codes_retrieve"];
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        put: operations["hr_payroll_codes_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-exports/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        get: operations["hr_payroll_exports_file_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        get: operations["hr_payroll_items_list"];
+        put?: never;
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        post: operations["hr_payroll_items_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-items/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        post: operations["hr_payroll_items_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-items/{id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        post: operations["hr_payroll_items_decide_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-items/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        get: operations["hr_payroll_items_file_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-items/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        post: operations["hr_payroll_items_stop_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-items/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        get: operations["hr_payroll_items_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        get: operations["hr_payroll_periods_overview"];
+        put?: never;
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        post: operations["hr_payroll_periods_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-periods/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        get: operations["hr_payroll_periods_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-periods/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        post: operations["hr_payroll_periods_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-periods/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        post: operations["hr_payroll_periods_export_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-periods/{id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        get: operations["hr_payroll_period_items"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-periods/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        post: operations["hr_payroll_periods_reopen_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-periods/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        post: operations["hr_payroll_periods_review_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-periods/{id}/waive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description La société de l'établissement choisi. Le support n'y accède pas. */
+        post: operations["hr_payroll_periods_waive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-rubrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_payroll_rubrics_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_payroll_rubrics_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-rubrics/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["hr_payroll_rubrics_partial_update"];
+        trace?: never;
+    };
     "/api/v1/hr/positions": {
         parameters: {
             query?: never;
@@ -31114,9 +31448,10 @@ export interface components {
          *     * `rendu` - Returned
          *     * `ajustement` - Adjustment
          *     * `repos_travaille` - Rest Worked
+         *     * `solde_depart` - Settled
          * @enum {string}
          */
-        LeaveMovementKindEnum: "reprise" | "acquisition" | "pris" | "rendu" | "ajustement" | "repos_travaille";
+        LeaveMovementKindEnum: "reprise" | "acquisition" | "pris" | "rendu" | "ajustement" | "repos_travaille" | "solde_depart";
         LeaveOfferInput: {
             version: number;
             /** Format: date */
@@ -34827,6 +35162,12 @@ export interface components {
             days?: number;
             end_of_month?: boolean;
         };
+        PatchedPayrollRubricEditInput: {
+            version?: number;
+            name?: string;
+            /** @default false */
+            archived: boolean;
+        };
         PatchedPlatformOrganisationEdit: {
             name?: string;
             country?: string;
@@ -35573,6 +35914,331 @@ export interface components {
             days: number;
             /** @default false */
             end_of_month: boolean;
+        };
+        PayrollAlert: {
+            code: components["schemas"]["PayrollAlertEnum"];
+            readonly employee: string;
+            detail: string;
+        };
+        /**
+         * @description * `SANS_CONTRAT` - SANS_CONTRAT
+         *     * `PAIE_A_PRECISER` - PAIE_A_PRECISER
+         *     * `SANS_CODE` - SANS_CODE
+         *     * `SOLDE_NEGATIF` - SOLDE_NEGATIF
+         *     * `ABSENCE_SANS_DEMANDE` - ABSENCE_SANS_DEMANDE
+         *     * `JOURNEES_ANCIENNES` - JOURNEES_ANCIENNES
+         * @enum {string}
+         */
+        PayrollAlertEnum: "SANS_CONTRAT" | "PAIE_A_PRECISER" | "SANS_CODE" | "SOLDE_NEGATIF" | "ABSENCE_SANS_DEMANDE" | "JOURNEES_ANCIENNES";
+        PayrollCancelInput: {
+            version: number;
+            reason: string;
+        };
+        PayrollCode: {
+            readonly family: components["schemas"]["PayrollGroupEnum"];
+            element: string;
+            readonly label: string;
+            code: string;
+        };
+        PayrollCodeList: {
+            readonly legal_entity: string;
+            codes: components["schemas"]["PayrollCode"][];
+        };
+        PayrollDecisionInput: {
+            version: number;
+            accepted: boolean;
+            /** @default  */
+            answer: string;
+        };
+        PayrollEntry: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly employee_id: string;
+            employee: string;
+            number: string;
+            rubric: string;
+            kind: components["schemas"]["PayrollRubricKindEnum"];
+            /** Format: decimal */
+            amount: string;
+            currency: string;
+            /** Format: date */
+            starts_on: string;
+            repeats?: boolean;
+            /** Format: date */
+            ends_on?: string | null;
+            note: string;
+            status?: components["schemas"]["PayrollEntryStatusEnum"];
+            answer?: string;
+            readonly author: string;
+            readonly decider: string;
+            readonly has_file: boolean;
+            readonly can_decide: boolean;
+            /** @description L'arrêter ou l'annuler */
+            readonly can_change: boolean;
+            version?: number;
+        };
+        PayrollEntryInput: {
+            /** Format: uuid */
+            employee_id: string;
+            /** Format: uuid */
+            rubric_id: string;
+            /** Format: decimal */
+            amount: string;
+            currency: string;
+            /** Format: date */
+            starts_on: string;
+            /** @default false */
+            repeats: boolean;
+            /** Format: date */
+            ends_on?: string | null;
+            note: string;
+            /**
+             * Format: uri
+             * @description Obligatoire pour une retenue
+             */
+            file?: string | null;
+        };
+        PayrollEntryOptions: {
+            legal_entity: string;
+            /** @description Celle de la société */
+            currency: string;
+            currencies: string[];
+            rubrics: components["schemas"]["PayrollRubric"][];
+            employees: components["schemas"]["PayrollPersonOption"][];
+        };
+        /**
+         * @description * `proposee` - Proposed
+         *     * `approuvee` - Approved
+         *     * `refusee` - Refused
+         *     * `annulee` - Cancelled
+         * @enum {string}
+         */
+        PayrollEntryStatusEnum: "proposee" | "approuvee" | "refusee" | "annulee";
+        PayrollExport: {
+            /** Format: uuid */
+            readonly id: string;
+            number: number;
+            name: string;
+            file_format: components["schemas"]["PayrollFormatEnum"];
+            file_layout: components["schemas"]["PayrollLayoutEnum"];
+            reason: string;
+            with_salary?: boolean;
+            with_bank?: boolean;
+            sha256: string;
+            readonly author: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date */
+            readonly expires_on: string;
+            /** @description Faux : le fichier a expiré */
+            readonly available: boolean;
+        };
+        PayrollExportInput: {
+            reason: string;
+            file_format: components["schemas"]["PayrollFormatEnum"];
+            file_layout: components["schemas"]["PayrollLayoutEnum"];
+            /** @default false */
+            with_salary: boolean;
+            /** @default false */
+            with_bank: boolean;
+        };
+        /**
+         * @description * `csv` - csv
+         *     * `xlsx` - xlsx
+         * @enum {string}
+         */
+        PayrollFormatEnum: "csv" | "xlsx";
+        /**
+         * @description * `heures` - heures
+         *     * `absences` - absences
+         *     * `montants` - montants
+         *     * `contrats` - contrats
+         * @enum {string}
+         */
+        PayrollGroupEnum: "heures" | "absences" | "montants" | "contrats";
+        /** @description Une ligne et son origine (RG-EVP-02). */
+        PayrollItem: {
+            element: string;
+            label: string;
+            unit: components["schemas"]["PayrollUnitEnum"];
+            /** Format: decimal */
+            value: string;
+            currency: string;
+            pay: components["schemas"]["AbsencePayEnum"] | components["schemas"]["BlankEnum"];
+            source: components["schemas"]["PayrollSourceEnum"];
+            /** Format: date */
+            day: string;
+            /**
+             * Format: date
+             * @description Premier jour de la période régularisée ; vide : la période elle-même
+             */
+            readonly fact_starts_on: string | null;
+        };
+        /**
+         * @description * `lignes` - Lines
+         *     * `colonnes` - Columns
+         * @enum {string}
+         */
+        PayrollLayoutEnum: "lignes" | "colonnes";
+        /** @description Total d'un élément pour une personne, à côté de la période précédente. */
+        PayrollLine: {
+            element: string;
+            label: string;
+            unit: components["schemas"]["PayrollUnitEnum"];
+            currency: string;
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            previous: string;
+            /** @description Une partie régularise une période clôturée */
+            late: boolean;
+        };
+        PayrollMissing: {
+            /** Format: uuid */
+            employee_id: string;
+            employee: string;
+            code: components["schemas"]["PayrollMissingEnum"];
+            /** Format: date */
+            day: string;
+            readonly department: string;
+        };
+        /**
+         * @description * `FEUILLE_NON_VALIDEE` - FEUILLE_NON_VALIDEE
+         *     * `POINTAGE_INCOMPLET` - POINTAGE_INCOMPLET
+         *     * `JOURNEE_CONTESTEE` - JOURNEE_CONTESTEE
+         *     * `DEMANDE_EN_ATTENTE` - DEMANDE_EN_ATTENTE
+         *     * `MONTANT_EN_ATTENTE` - MONTANT_EN_ATTENTE
+         * @enum {string}
+         */
+        PayrollMissingEnum: "FEUILLE_NON_VALIDEE" | "POINTAGE_INCOMPLET" | "JOURNEE_CONTESTEE" | "DEMANDE_EN_ATTENTE" | "MONTANT_EN_ATTENTE";
+        PayrollPeriod: {
+            /** Format: uuid */
+            readonly id: string;
+            number: number;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            status?: components["schemas"]["PayrollPeriodStatusEnum"];
+            version?: number;
+            readonly closed_by: string;
+            /** Format: date-time */
+            closed_at?: string | null;
+        };
+        PayrollPeriodDetail: {
+            period: components["schemas"]["PayrollPeriod"];
+            /** Format: date */
+            today: string;
+            missing_items: components["schemas"]["PayrollMissing"][];
+            waivers: components["schemas"]["PayrollWaiver"][];
+            alerts: components["schemas"]["PayrollAlert"][];
+            /** @description Des heures attendent une règle sociale */
+            rules_needed: boolean;
+            people: components["schemas"]["PayrollPerson"][];
+            exports: components["schemas"]["PayrollExport"][];
+            can_export: boolean;
+            can_salary: boolean;
+            can_bank: boolean;
+        };
+        PayrollPeriodInput: {
+            /** Format: date */
+            starts_on?: string | null;
+            /** Format: date */
+            ends_on: string;
+        };
+        PayrollPeriodList: {
+            legal_entity: string;
+            /** Format: date */
+            today: string;
+            /**
+             * Format: date
+             * @description Vide : la première période, au jour choisi
+             */
+            next_starts_on: string | null;
+            /** @description Aucune période n'est en cours */
+            can_open: boolean;
+            can_export: boolean;
+            periods: components["schemas"]["PayrollPeriod"][];
+        };
+        /**
+         * @description * `ouverte` - Open
+         *     * `en_controle` - Review
+         *     * `cloturee` - Closed
+         *     * `exportee` - Exported
+         * @enum {string}
+         */
+        PayrollPeriodStatusEnum: "ouverte" | "en_controle" | "cloturee" | "exportee";
+        PayrollPerson: {
+            /** Format: uuid */
+            employee_id: string;
+            employee: string;
+            number: string;
+            lines: components["schemas"]["PayrollLine"][];
+        };
+        PayrollPersonOption: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            name: string;
+        };
+        PayrollRubric: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            kind: components["schemas"]["PayrollRubricKindEnum"];
+            status?: components["schemas"]["RecordStatusEnum"];
+            version?: number;
+        };
+        PayrollRubricInput: {
+            name: string;
+            kind: components["schemas"]["PayrollRubricKindEnum"];
+        };
+        /**
+         * @description * `prime` - Bonus
+         *     * `indemnite` - Allowance
+         *     * `acompte` - Advance
+         *     * `avance` - Loan
+         *     * `retenue` - Deduction
+         * @enum {string}
+         */
+        PayrollRubricKindEnum: "prime" | "indemnite" | "acompte" | "avance" | "retenue";
+        /**
+         * @description * `feuille` - Sheet
+         *     * `absence` - Leave
+         *     * `saisie` - Entry
+         *     * `contrat` - Contract
+         * @enum {string}
+         */
+        PayrollSourceEnum: "feuille" | "absence" | "saisie" | "contrat";
+        PayrollStopInput: {
+            version: number;
+            /** Format: date */
+            ends_on: string;
+        };
+        /**
+         * @description * `minutes` - Minutes
+         *     * `jours` - Days
+         *     * `montant` - Amount
+         *     * `information` - Fact
+         * @enum {string}
+         */
+        PayrollUnitEnum: "minutes" | "jours" | "montant" | "information";
+        PayrollVersionInput: {
+            version: number;
+        };
+        PayrollWaiver: {
+            /** Format: uuid */
+            employee_id: string;
+            employee: string;
+            reason: string;
+            readonly author: string;
+        };
+        PayrollWaiverInput: {
+            /** Format: uuid */
+            employee_id: string;
+            /** @description Vide : l'exception est retirée */
+            reason: string;
         };
         /**
          * @description * `aucun` - None
@@ -54843,6 +55509,610 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HrOptions"];
+                };
+            };
+        };
+    };
+    hr_payroll_codes_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollCodeList"];
+                };
+            };
+        };
+    };
+    hr_payroll_codes_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCodeList"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollCodeList"];
+                "multipart/form-data": components["schemas"]["PayrollCodeList"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollCodeList"];
+                };
+            };
+        };
+    };
+    hr_payroll_exports_file_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    hr_payroll_items_list: {
+        parameters: {
+            query?: {
+                employee?: string;
+                page?: number;
+                /**
+                 * @description * `proposee` - Proposed
+                 *     * `approuvee` - Approved
+                 *     * `refusee` - Refused
+                 *     * `annulee` - Cancelled
+                 */
+                status?: "proposee" | "approuvee" | "refusee" | "annulee";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollEntry"][];
+                };
+            };
+        };
+    };
+    hr_payroll_items_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PayrollEntryInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollEntry"];
+                };
+            };
+        };
+    };
+    hr_payroll_items_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollCancelInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollCancelInput"];
+                "multipart/form-data": components["schemas"]["PayrollCancelInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollEntry"];
+                };
+            };
+        };
+    };
+    hr_payroll_items_decide_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollDecisionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollDecisionInput"];
+                "multipart/form-data": components["schemas"]["PayrollDecisionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollEntry"];
+                };
+            };
+        };
+    };
+    hr_payroll_items_file_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_payroll_items_stop_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollStopInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollStopInput"];
+                "multipart/form-data": components["schemas"]["PayrollStopInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollEntry"];
+                };
+            };
+        };
+    };
+    hr_payroll_items_options_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollEntryOptions"];
+                };
+            };
+        };
+    };
+    hr_payroll_periods_overview: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollPeriodList"];
+                };
+            };
+        };
+    };
+    hr_payroll_periods_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollPeriodInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollPeriodInput"];
+                "multipart/form-data": components["schemas"]["PayrollPeriodInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollPeriod"];
+                };
+            };
+        };
+    };
+    hr_payroll_periods_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollPeriodDetail"];
+                };
+            };
+        };
+    };
+    hr_payroll_periods_close_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollVersionInput"];
+                "multipart/form-data": components["schemas"]["PayrollVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollPeriod"];
+                };
+            };
+        };
+    };
+    hr_payroll_periods_export_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollExportInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollExportInput"];
+                "multipart/form-data": components["schemas"]["PayrollExportInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollExport"];
+                };
+            };
+        };
+    };
+    hr_payroll_period_items: {
+        parameters: {
+            query?: {
+                employee?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollItem"][];
+                };
+            };
+        };
+    };
+    hr_payroll_periods_reopen_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollVersionInput"];
+                "multipart/form-data": components["schemas"]["PayrollVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollPeriod"];
+                };
+            };
+        };
+    };
+    hr_payroll_periods_review_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollVersionInput"];
+                "multipart/form-data": components["schemas"]["PayrollVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollPeriod"];
+                };
+            };
+        };
+    };
+    hr_payroll_periods_waive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollWaiverInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollWaiverInput"];
+                "multipart/form-data": components["schemas"]["PayrollWaiverInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_payroll_rubrics_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRubric"][];
+                };
+            };
+        };
+    };
+    hr_payroll_rubrics_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollRubricInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PayrollRubricInput"];
+                "multipart/form-data": components["schemas"]["PayrollRubricInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRubric"];
+                };
+            };
+        };
+    };
+    hr_payroll_rubrics_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPayrollRubricEditInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPayrollRubricEditInput"];
+                "multipart/form-data": components["schemas"]["PatchedPayrollRubricEditInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRubric"];
                 };
             };
         };

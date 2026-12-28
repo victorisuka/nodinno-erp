@@ -6,6 +6,7 @@ import { Select } from '@/features/admin/shared'
 import { AbsenceTypes, Holidays } from './AbsenceConfig'
 import { ClockTerminals } from './ClockConfig'
 import type { Department, Option, Position } from './model'
+import { PayrollCodes, PayrollRubrics } from './PayrollConfig'
 import { HrPage } from './shared'
 import { SocialRules, Templates } from './SocialConfig'
 
@@ -20,6 +21,8 @@ export function HrConfigPage() {
       <SocialRules />
       <AbsenceTypes />
       <Holidays />
+      <PayrollRubrics />
+      <PayrollCodes />
       <Templates />
     </HrPage>
   )

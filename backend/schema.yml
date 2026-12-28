@@ -18130,6 +18130,857 @@ paths:
               schema:
                 $ref: '#/components/schemas/HrOptions'
           description: ''
+  /api/v1/hr/payroll-codes:
+    get:
+      operationId: hr_payroll_codes_retrieve
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollCodeList'
+          description: ''
+    put:
+      operationId: hr_payroll_codes_update
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollCodeList'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayrollCodeList'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayrollCodeList'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollCodeList'
+          description: ''
+  /api/v1/hr/payroll-exports/{id}/file:
+    get:
+      operationId: hr_payroll_exports_file_retrieve
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/hr/payroll-items:
+    get:
+      operationId: hr_payroll_items_list
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: employee
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          enum:
+          - proposee
+          - approuvee
+          - refusee
+          - annulee
+          type: string
+          minLength: 1
+        description: |-
+          * `proposee` - Proposed
+          * `approuvee` - Approved
+          * `refusee` - Refused
+          * `annulee` - Cancelled
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PayrollEntry'
+          description: ''
+    post:
+      operationId: hr_payroll_items_create
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayrollEntryInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollEntry'
+          description: ''
+  /api/v1/hr/payroll-items/{id}/cancel:
+    post:
+      operationId: hr_payroll_items_cancel_create
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollCancelInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayrollCancelInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayrollCancelInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollEntry'
+          description: ''
+  /api/v1/hr/payroll-items/{id}/decide:
+    post:
+      operationId: hr_payroll_items_decide_create
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollDecisionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayrollDecisionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayrollDecisionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollEntry'
+          description: ''
+  /api/v1/hr/payroll-items/{id}/file:
+    get:
+      operationId: hr_payroll_items_file_retrieve
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '204':
+          description: No response body
+  /api/v1/hr/payroll-items/{id}/stop:
+    post:
+      operationId: hr_payroll_items_stop_create
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollStopInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayrollStopInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayrollStopInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollEntry'
+          description: ''
+  /api/v1/hr/payroll-items/options:
+    get:
+      operationId: hr_payroll_items_options_retrieve
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollEntryOptions'
+          description: ''
+  /api/v1/hr/payroll-periods:
+    get:
+      operationId: hr_payroll_periods_overview
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollPeriodList'
+          description: ''
+    post:
+      operationId: hr_payroll_periods_create
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollPeriodInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayrollPeriodInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayrollPeriodInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollPeriod'
+          description: ''
+  /api/v1/hr/payroll-periods/{id}:
+    get:
+      operationId: hr_payroll_periods_retrieve
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollPeriodDetail'
+          description: ''
+  /api/v1/hr/payroll-periods/{id}/close:
+    post:
+      operationId: hr_payroll_periods_close_create
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayrollVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayrollVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollPeriod'
+          description: ''
+  /api/v1/hr/payroll-periods/{id}/export:
+    post:
+      operationId: hr_payroll_periods_export_create
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollExportInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayrollExportInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayrollExportInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollExport'
+          description: ''
+  /api/v1/hr/payroll-periods/{id}/items:
+    get:
+      operationId: hr_payroll_period_items
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: employee
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PayrollItem'
+          description: ''
+  /api/v1/hr/payroll-periods/{id}/reopen:
+    post:
+      operationId: hr_payroll_periods_reopen_create
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayrollVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayrollVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollPeriod'
+          description: ''
+  /api/v1/hr/payroll-periods/{id}/review:
+    post:
+      operationId: hr_payroll_periods_review_create
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayrollVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayrollVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollPeriod'
+          description: ''
+  /api/v1/hr/payroll-periods/{id}/waive:
+    post:
+      operationId: hr_payroll_periods_waive_create
+      description: La société de l'établissement choisi. Le support n'y accède pas.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollWaiverInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayrollWaiverInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayrollWaiverInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hr/payroll-rubrics:
+    get:
+      operationId: hr_payroll_rubrics_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PayrollRubric'
+          description: ''
+    post:
+      operationId: hr_payroll_rubrics_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayrollRubricInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayrollRubricInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayrollRubricInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollRubric'
+          description: ''
+  /api/v1/hr/payroll-rubrics/{id}:
+    patch:
+      operationId: hr_payroll_rubrics_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPayrollRubricEditInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPayrollRubricEditInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPayrollRubricEditInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollRubric'
+          description: ''
   /api/v1/hr/positions:
     get:
       operationId: hr_positions_list
@@ -70295,6 +71146,7 @@ components:
       - rendu
       - ajustement
       - repos_travaille
+      - solde_depart
       type: string
       description: |-
         * `reprise` - Opening
@@ -70303,6 +71155,7 @@ components:
         * `rendu` - Returned
         * `ajustement` - Adjustment
         * `repos_travaille` - Rest Worked
+        * `solde_depart` - Settled
     LeaveOfferInput:
       type: object
       properties:
@@ -79283,6 +80136,17 @@ components:
           minimum: 0
         end_of_month:
           type: boolean
+    PatchedPayrollRubricEditInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        name:
+          type: string
+          maxLength: 80
+        archived:
+          type: boolean
+          default: false
     PatchedPlatformOrganisationEdit:
       type: object
       properties:
@@ -81061,6 +81925,756 @@ components:
       required:
       - days
       - name
+    PayrollAlert:
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/PayrollAlertEnum'
+        employee:
+          type: string
+          readOnly: true
+        detail:
+          type: string
+      required:
+      - code
+      - detail
+      - employee
+    PayrollAlertEnum:
+      enum:
+      - SANS_CONTRAT
+      - PAIE_A_PRECISER
+      - SANS_CODE
+      - SOLDE_NEGATIF
+      - ABSENCE_SANS_DEMANDE
+      - JOURNEES_ANCIENNES
+      type: string
+      description: |-
+        * `SANS_CONTRAT` - SANS_CONTRAT
+        * `PAIE_A_PRECISER` - PAIE_A_PRECISER
+        * `SANS_CODE` - SANS_CODE
+        * `SOLDE_NEGATIF` - SOLDE_NEGATIF
+        * `ABSENCE_SANS_DEMANDE` - ABSENCE_SANS_DEMANDE
+        * `JOURNEES_ANCIENNES` - JOURNEES_ANCIENNES
+    PayrollCancelInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
+      - version
+    PayrollCode:
+      type: object
+      properties:
+        family:
+          allOf:
+          - $ref: '#/components/schemas/PayrollGroupEnum'
+          readOnly: true
+        element:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+      required:
+      - code
+      - element
+      - family
+      - label
+    PayrollCodeList:
+      type: object
+      properties:
+        legal_entity:
+          type: string
+          readOnly: true
+        codes:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollCode'
+      required:
+      - codes
+      - legal_entity
+    PayrollDecisionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        accepted:
+          type: boolean
+        answer:
+          type: string
+          default: ''
+          maxLength: 300
+      required:
+      - accepted
+      - version
+    PayrollEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        employee_id:
+          type: string
+          format: uuid
+          readOnly: true
+        employee:
+          type: string
+        number:
+          type: string
+        rubric:
+          type: string
+        kind:
+          $ref: '#/components/schemas/PayrollRubricKindEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+        starts_on:
+          type: string
+          format: date
+        repeats:
+          type: boolean
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        note:
+          type: string
+          maxLength: 300
+        status:
+          $ref: '#/components/schemas/PayrollEntryStatusEnum'
+        answer:
+          type: string
+          maxLength: 300
+        author:
+          type: string
+          readOnly: true
+        decider:
+          type: string
+          readOnly: true
+        has_file:
+          type: boolean
+          readOnly: true
+        can_decide:
+          type: boolean
+          readOnly: true
+        can_change:
+          type: boolean
+          readOnly: true
+          description: L'arrêter ou l'annuler
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - amount
+      - author
+      - can_change
+      - can_decide
+      - currency
+      - decider
+      - employee
+      - employee_id
+      - has_file
+      - id
+      - kind
+      - note
+      - number
+      - rubric
+      - starts_on
+    PayrollEntryInput:
+      type: object
+      properties:
+        employee_id:
+          type: string
+          format: uuid
+        rubric_id:
+          type: string
+          format: uuid
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          pattern: ^[A-Za-z]{3}$
+        starts_on:
+          type: string
+          format: date
+        repeats:
+          type: boolean
+          default: false
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        note:
+          type: string
+          maxLength: 300
+        file:
+          type: string
+          format: uri
+          nullable: true
+          description: Obligatoire pour une retenue
+      required:
+      - amount
+      - currency
+      - employee_id
+      - note
+      - rubric_id
+      - starts_on
+    PayrollEntryOptions:
+      type: object
+      properties:
+        legal_entity:
+          type: string
+        currency:
+          type: string
+          description: Celle de la société
+        currencies:
+          type: array
+          items:
+            type: string
+        rubrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollRubric'
+        employees:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollPersonOption'
+      required:
+      - currencies
+      - currency
+      - employees
+      - legal_entity
+      - rubrics
+    PayrollEntryStatusEnum:
+      enum:
+      - proposee
+      - approuvee
+      - refusee
+      - annulee
+      type: string
+      description: |-
+        * `proposee` - Proposed
+        * `approuvee` - Approved
+        * `refusee` - Refused
+        * `annulee` - Cancelled
+    PayrollExport:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        name:
+          type: string
+          maxLength: 120
+        file_format:
+          $ref: '#/components/schemas/PayrollFormatEnum'
+        file_layout:
+          $ref: '#/components/schemas/PayrollLayoutEnum'
+        reason:
+          type: string
+          maxLength: 300
+        with_salary:
+          type: boolean
+        with_bank:
+          type: boolean
+        sha256:
+          type: string
+          maxLength: 64
+        author:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        expires_on:
+          type: string
+          format: date
+          readOnly: true
+        available:
+          type: boolean
+          readOnly: true
+          description: 'Faux : le fichier a expiré'
+      required:
+      - author
+      - available
+      - created_at
+      - expires_on
+      - file_format
+      - file_layout
+      - id
+      - name
+      - number
+      - reason
+      - sha256
+    PayrollExportInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+        file_format:
+          $ref: '#/components/schemas/PayrollFormatEnum'
+        file_layout:
+          $ref: '#/components/schemas/PayrollLayoutEnum'
+        with_salary:
+          type: boolean
+          default: false
+        with_bank:
+          type: boolean
+          default: false
+      required:
+      - file_format
+      - file_layout
+      - reason
+    PayrollFormatEnum:
+      enum:
+      - csv
+      - xlsx
+      type: string
+      description: |-
+        * `csv` - csv
+        * `xlsx` - xlsx
+    PayrollGroupEnum:
+      enum:
+      - heures
+      - absences
+      - montants
+      - contrats
+      type: string
+      description: |-
+        * `heures` - heures
+        * `absences` - absences
+        * `montants` - montants
+        * `contrats` - contrats
+    PayrollItem:
+      type: object
+      description: Une ligne et son origine (RG-EVP-02).
+      properties:
+        element:
+          type: string
+        label:
+          type: string
+        unit:
+          $ref: '#/components/schemas/PayrollUnitEnum'
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        currency:
+          type: string
+        pay:
+          oneOf:
+          - $ref: '#/components/schemas/AbsencePayEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        source:
+          $ref: '#/components/schemas/PayrollSourceEnum'
+        day:
+          type: string
+          format: date
+        fact_starts_on:
+          type: string
+          format: date
+          nullable: true
+          readOnly: true
+          description: 'Premier jour de la période régularisée ; vide : la période
+            elle-même'
+      required:
+      - currency
+      - day
+      - element
+      - fact_starts_on
+      - label
+      - pay
+      - source
+      - unit
+      - value
+    PayrollLayoutEnum:
+      enum:
+      - lignes
+      - colonnes
+      type: string
+      description: |-
+        * `lignes` - Lines
+        * `colonnes` - Columns
+    PayrollLine:
+      type: object
+      description: Total d'un élément pour une personne, à côté de la période précédente.
+      properties:
+        element:
+          type: string
+        label:
+          type: string
+        unit:
+          $ref: '#/components/schemas/PayrollUnitEnum'
+        currency:
+          type: string
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        previous:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        late:
+          type: boolean
+          description: Une partie régularise une période clôturée
+      required:
+      - currency
+      - element
+      - label
+      - late
+      - previous
+      - total
+      - unit
+    PayrollMissing:
+      type: object
+      properties:
+        employee_id:
+          type: string
+          format: uuid
+        employee:
+          type: string
+        code:
+          $ref: '#/components/schemas/PayrollMissingEnum'
+        day:
+          type: string
+          format: date
+        department:
+          type: string
+          readOnly: true
+      required:
+      - code
+      - day
+      - department
+      - employee
+      - employee_id
+    PayrollMissingEnum:
+      enum:
+      - FEUILLE_NON_VALIDEE
+      - POINTAGE_INCOMPLET
+      - JOURNEE_CONTESTEE
+      - DEMANDE_EN_ATTENTE
+      - MONTANT_EN_ATTENTE
+      type: string
+      description: |-
+        * `FEUILLE_NON_VALIDEE` - FEUILLE_NON_VALIDEE
+        * `POINTAGE_INCOMPLET` - POINTAGE_INCOMPLET
+        * `JOURNEE_CONTESTEE` - JOURNEE_CONTESTEE
+        * `DEMANDE_EN_ATTENTE` - DEMANDE_EN_ATTENTE
+        * `MONTANT_EN_ATTENTE` - MONTANT_EN_ATTENTE
+    PayrollPeriod:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/PayrollPeriodStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        closed_by:
+          type: string
+          readOnly: true
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - closed_by
+      - ends_on
+      - id
+      - number
+      - starts_on
+    PayrollPeriodDetail:
+      type: object
+      properties:
+        period:
+          $ref: '#/components/schemas/PayrollPeriod'
+        today:
+          type: string
+          format: date
+        missing_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollMissing'
+        waivers:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollWaiver'
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollAlert'
+        rules_needed:
+          type: boolean
+          description: Des heures attendent une règle sociale
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollPerson'
+        exports:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollExport'
+        can_export:
+          type: boolean
+        can_salary:
+          type: boolean
+        can_bank:
+          type: boolean
+      required:
+      - alerts
+      - can_bank
+      - can_export
+      - can_salary
+      - exports
+      - missing_items
+      - people
+      - period
+      - rules_needed
+      - today
+      - waivers
+    PayrollPeriodInput:
+      type: object
+      properties:
+        starts_on:
+          type: string
+          format: date
+          nullable: true
+        ends_on:
+          type: string
+          format: date
+      required:
+      - ends_on
+    PayrollPeriodList:
+      type: object
+      properties:
+        legal_entity:
+          type: string
+        today:
+          type: string
+          format: date
+        next_starts_on:
+          type: string
+          format: date
+          nullable: true
+          description: 'Vide : la première période, au jour choisi'
+        can_open:
+          type: boolean
+          description: Aucune période n'est en cours
+        can_export:
+          type: boolean
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollPeriod'
+      required:
+      - can_export
+      - can_open
+      - legal_entity
+      - next_starts_on
+      - periods
+      - today
+    PayrollPeriodStatusEnum:
+      enum:
+      - ouverte
+      - en_controle
+      - cloturee
+      - exportee
+      type: string
+      description: |-
+        * `ouverte` - Open
+        * `en_controle` - Review
+        * `cloturee` - Closed
+        * `exportee` - Exported
+    PayrollPerson:
+      type: object
+      properties:
+        employee_id:
+          type: string
+          format: uuid
+        employee:
+          type: string
+        number:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollLine'
+      required:
+      - employee
+      - employee_id
+      - lines
+      - number
+    PayrollPersonOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        name:
+          type: string
+      required:
+      - id
+      - name
+      - number
+    PayrollRubric:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/PayrollRubricKindEnum'
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - id
+      - kind
+      - name
+    PayrollRubricInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/PayrollRubricKindEnum'
+      required:
+      - kind
+      - name
+    PayrollRubricKindEnum:
+      enum:
+      - prime
+      - indemnite
+      - acompte
+      - avance
+      - retenue
+      type: string
+      description: |-
+        * `prime` - Bonus
+        * `indemnite` - Allowance
+        * `acompte` - Advance
+        * `avance` - Loan
+        * `retenue` - Deduction
+    PayrollSourceEnum:
+      enum:
+      - feuille
+      - absence
+      - saisie
+      - contrat
+      type: string
+      description: |-
+        * `feuille` - Sheet
+        * `absence` - Leave
+        * `saisie` - Entry
+        * `contrat` - Contract
+    PayrollStopInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        ends_on:
+          type: string
+          format: date
+      required:
+      - ends_on
+      - version
+    PayrollUnitEnum:
+      enum:
+      - minutes
+      - jours
+      - montant
+      - information
+      type: string
+      description: |-
+        * `minutes` - Minutes
+        * `jours` - Days
+        * `montant` - Amount
+        * `information` - Fact
+    PayrollVersionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+      required:
+      - version
+    PayrollWaiver:
+      type: object
+      properties:
+        employee_id:
+          type: string
+          format: uuid
+        employee:
+          type: string
+        reason:
+          type: string
+        author:
+          type: string
+          readOnly: true
+      required:
+      - author
+      - employee
+      - employee_id
+      - reason
+    PayrollWaiverInput:
+      type: object
+      properties:
+        employee_id:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          description: 'Vide : l''exception est retirée'
+          maxLength: 300
+      required:
+      - employee_id
+      - reason
     PdfStatusEnum:
       enum:
       - aucun

@@ -103,6 +103,8 @@ import { AbsencesPage } from '@/features/hr/AbsencesPage'
 import { AttendancePage } from '@/features/hr/AttendancePage'
 import { BalancesPage } from '@/features/hr/BalancesPage'
 import { ClockPage } from '@/features/hr/ClockPage'
+import { PayItemsPage } from '@/features/hr/PayItemsPage'
+import { PayrollPage } from '@/features/hr/PayrollPage'
 import { HrConfigPage } from '@/features/hr/ConfigPage'
 import { NewContractPage } from '@/features/hr/ContractForm'
 import { ContractPage } from '@/features/hr/ContractPage'
@@ -385,6 +387,8 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/feuilles-de-temps', TimesheetsPage],
   ['/absences', AbsencesPage],
   ['/compteurs-conges', BalancesPage],
+  ['/primes-retenues', PayItemsPage],
+  ['/periode-paie', PayrollPage],
   ['/budgets', BudgetsPage],
   ['/budgets/:id', BudgetPage],
   ['/prevision-tresorerie', ForecastPage],

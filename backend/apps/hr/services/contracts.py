@@ -25,7 +25,7 @@ from ..models import (
     ListStatus,
     Position,
 )
-from . import common, private, scope, social
+from . import common, payroll_locks, private, scope, social
 
 VIEW, CREATE, SIGN, TERMINATE, SALARY = (
     f"employment_contract.{action}"
@@ -542,6 +542,7 @@ def amend(pk, *, expected_version, effective_on, reason, **values) -> ContractVe
     with transaction.atomic():
         contract = _running(pk, expected_version)
         _effective(contract, effective_on)
+        payroll_locks.refuse_closed(contract.legal_entity_id, effective_on)
         last = terms(contract)
         row = contract.versions.filter(signed_on=None).first() or ContractVersion(
             contract=contract, number=last.number + 1, salary_encrypted=last.salary_encrypted
@@ -588,6 +589,7 @@ def sign_amendment(pk, *, expected_version, signed_on, content=None) -> Contract
         if row is None:
             raise Refused("Aucun avenant n'est en préparation.", code="AVENANT_ABSENT")
         _effective(contract, row.effective_on)
+        payroll_locks.refuse_closed(contract.legal_entity_id, row.effective_on)
         before = terms(contract)
         row.signed_on, row.signed_by_id = signed_on, current().user_id
         row.file = _attach(content, f"avenant-{contract.employee.number}-{row.number}")

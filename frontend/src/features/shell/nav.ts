@@ -82,6 +82,8 @@ const LOOK: Record<string, [IconName, Section?]> = {
   '/feuilles-de-temps': ['checklist', 'staff'],
   '/absences': ['calendar', 'staff'],
   '/compteurs-conges': ['checklist', 'staff'],
+  '/primes-retenues': ['wallet', 'staff'],
+  '/periode-paie': ['document', 'staff'],
   '/salaries': ['group', 'staff'],
   '/echeances-rh': ['hourglass', 'staff'],
   '/horaires-types': ['calendar', 'setup'],

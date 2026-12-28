@@ -294,6 +294,7 @@ RISKY_PAIRS = [
     ("purchase_order.create", "purchase_order.approve"),
     ("supplier.edit_bank", "supplier.approve_bank"),
     ("employee.edit_bank", "employee.approve_bank"),
+    ("payroll_item.create", "payroll_item.approve"),
     ("purchase_order.create", "goods_receipt.create"),
     ("goods_receipt.create", "supplier_invoice.approve"),
 ]
@@ -458,6 +459,7 @@ _DIRECTOR = [
     "shift.override",
     "leave_request.approve",
     "timesheet.validate",
+    "payroll_item.approve",
 ]
 
 _ACCOUNTANT = [
@@ -582,7 +584,8 @@ _ACCOUNTANT = [
 # 64 : planning (Responsable RH, Chef de service, Directeur).
 # 65 : absences (les mêmes) ; compteurs de congé (Responsable RH).
 # 66 : feuilles de temps (les mêmes) ; corriger un pointage (Responsable RH, Chef de service).
-TEMPLATE_VERSION = 66
+# 67 : paie. Le Responsable RH saisit primes et retenues, clôture et exporte ; le Directeur accorde.
+TEMPLATE_VERSION = 67
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -914,6 +917,9 @@ TEMPLATES = {
             "leave_balance.adjust",
             "time_entry.create_manual",
             "timesheet.validate",
+            "payroll_item.create",
+            "payroll_period.close",
+            "payroll_period.export",
             "hr_config.manage",
         ],
     ),

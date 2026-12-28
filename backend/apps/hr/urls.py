@@ -11,6 +11,7 @@ from . import (
     own_leave_views,
     own_time_views,
     own_views,
+    payroll_views,
     planning_views,
     social_views,
     views,
@@ -304,4 +305,88 @@ urlpatterns = [
     path("me/timesheets", own_time_views.OwnTimeView.as_view(), name="hr-own-time"),
     path("me/timesheets/dispute", own_time_views.OwnDisputeView.as_view(), name="hr-own-dispute"),
     path("me/clock-code", own_time_views.OwnClockCodeView.as_view(), name="hr-own-clock-code"),
+    path(
+        "payroll-periods",
+        payroll_views.PayrollPeriodListView.as_view(),
+        name="hr-payroll-period-list",
+    ),
+    path(
+        "payroll-periods/<uuid:pk>",
+        payroll_views.PayrollPeriodDetailView.as_view(),
+        name="hr-payroll-period",
+    ),
+    path(
+        "payroll-periods/<uuid:pk>/items",
+        payroll_views.PayrollPeriodItemView.as_view(),
+        name="hr-payroll-period-items",
+    ),
+    path(
+        "payroll-periods/<uuid:pk>/review",
+        payroll_views.PayrollReviewView.as_view(),
+        name="hr-payroll-review",
+    ),
+    path(
+        "payroll-periods/<uuid:pk>/reopen",
+        payroll_views.PayrollReopenView.as_view(),
+        name="hr-payroll-reopen",
+    ),
+    path(
+        "payroll-periods/<uuid:pk>/waive",
+        payroll_views.PayrollWaiverView.as_view(),
+        name="hr-payroll-waive",
+    ),
+    path(
+        "payroll-periods/<uuid:pk>/close",
+        payroll_views.PayrollCloseView.as_view(),
+        name="hr-payroll-close",
+    ),
+    path(
+        "payroll-periods/<uuid:pk>/export",
+        payroll_views.PayrollExportView.as_view(),
+        name="hr-payroll-export",
+    ),
+    path(
+        "payroll-exports/<uuid:pk>/file",
+        payroll_views.PayrollExportFileView.as_view(),
+        name="hr-payroll-export-file",
+    ),
+    path("payroll-codes", payroll_views.PayrollCodeView.as_view(), name="hr-payroll-codes"),
+    path(
+        "payroll-rubrics",
+        payroll_views.PayrollRubricListView.as_view(),
+        name="hr-payroll-rubric-list",
+    ),
+    path(
+        "payroll-rubrics/<uuid:pk>",
+        payroll_views.PayrollRubricView.as_view(),
+        name="hr-payroll-rubric",
+    ),
+    path(
+        "payroll-items", payroll_views.PayrollEntryListView.as_view(), name="hr-payroll-item-list"
+    ),
+    path(
+        "payroll-items/options",
+        payroll_views.PayrollEntryOptionsView.as_view(),
+        name="hr-payroll-item-options",
+    ),
+    path(
+        "payroll-items/<uuid:pk>/decide",
+        payroll_views.PayrollEntryDecideView.as_view(),
+        name="hr-payroll-item-decide",
+    ),
+    path(
+        "payroll-items/<uuid:pk>/stop",
+        payroll_views.PayrollEntryStopView.as_view(),
+        name="hr-payroll-item-stop",
+    ),
+    path(
+        "payroll-items/<uuid:pk>/cancel",
+        payroll_views.PayrollEntryCancelView.as_view(),
+        name="hr-payroll-item-cancel",
+    ),
+    path(
+        "payroll-items/<uuid:pk>/file",
+        payroll_views.PayrollEntryFileView.as_view(),
+        name="hr-payroll-item-file",
+    ),
 ]

@@ -19,7 +19,7 @@ def _everywhere(act) -> int:
 @shared_task
 def follow_contracts() -> int:
     """Chaque heure ; rejouable sans effet."""
-    from .services import contracts, deadlines, leave_counters
+    from .services import contracts, deadlines, leave_counters, payroll, payroll_export
 
     return _everywhere(
         lambda: (
@@ -27,6 +27,8 @@ def follow_contracts() -> int:
             + deadlines.warn()
             + leave_counters.follow_taken()
             + leave_counters.accrue()
+            + payroll.warn()
+            + payroll_export.expire()
         )
     )
 

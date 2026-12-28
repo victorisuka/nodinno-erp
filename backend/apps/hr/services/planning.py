@@ -164,6 +164,23 @@ class People:
         )
 
 
+def contract_of(people, employee_id, department, day):
+    """Contrat avec la société de cet établissement ; à défaut, celui de la personne mise à
+    disposition (15.1)."""
+    entity = department.establishment.legal_entity_id
+    return min(
+        people.covering(employee_id, day),
+        key=lambda c: (c.legal_entity_id != entity, c.starts_on),
+        default=None,
+    )
+
+
+def employer(employee_id, department, day):
+    """Société dont relève ce service pour cette personne ce jour-là."""
+    contract = contract_of(People([employee_id], day, day), employee_id, department, day)
+    return contract.legal_entity_id if contract else department.establishment.legal_entity_id
+
+
 def covered(need, shifts, tz) -> int:
     """Personnes présentes pendant tout ce créneau : le moment le moins pourvu compte."""
     start, end = span(need.work_date, need.starts_at, need.ends_at, tz)

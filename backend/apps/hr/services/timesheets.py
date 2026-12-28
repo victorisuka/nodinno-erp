@@ -27,7 +27,7 @@ from ..models import (
     TimeEntry,
     TimesheetDay,
 )
-from . import assignments, attendance, common, hours, planning, scope
+from . import assignments, attendance, common, hours, payroll_locks, planning, scope
 
 CORRECT, VALIDATE = "time_entry.create_manual", "timesheet.validate"
 Status, Kind = TimesheetDay.Status, TimeEntry.Kind
@@ -88,6 +88,8 @@ def _sheet(rights, code, *, employee_id, department_id, day, optional=False):
     if department is None:
         raise Department.DoesNotExist
     assignments.writable(rights, department_id, code)
+    entity = planning.employer(employee_id, department, day)
+    payroll_locks.guard(rights, department.establishment_id, entity, day)
     employee = Employee.objects.select_for_update(no_key=True).get(pk=employee_id)
     sheet = attendance.find(employee_id, department_id, day)
     if sheet is None:
@@ -332,7 +334,12 @@ def validate(rights, rows) -> int:
                 raise VersionConflict
             row = _row(sheet)
             row.status, row.figures = Status.VALIDATED, sheet.figures
-            row.contract = _contract(employee, department, key["day"])
+            row.contract = planning.contract_of(
+                planning.People([employee.pk], key["day"], key["day"]),
+                employee.pk,
+                department,
+                key["day"],
+            )
             row.validated_by_id, row.validated_at = current().user_id, timezone.now()
             if row.dispute_note and not row.answer:
                 row.answered_by_id = current().user_id
@@ -373,14 +380,6 @@ def mark_rest(rights, *, employee_id, department_id, day, value, note="") -> Non
         common.changed()
 
 
-def _contract(employee, department, day):
-    """Contrat avec la société de cet établissement ; à défaut, celui de la personne mise à
-    disposition (15.1)."""
-    rows = planning.People([employee.pk], day, day).covering(employee.pk, day)
-    entity = department.establishment.legal_entity_id
-    return min(rows, key=lambda c: (c.legal_entity_id != entity, c.starts_on), default=None)
-
-
 # Contester.
 
 
@@ -391,6 +390,11 @@ def dispute(employee, *, department_id, day, note) -> TimesheetDay:
         row = TimesheetDay.objects.select_for_update().get(
             employee=employee, department_id=department_id, work_date=day
         )
+        if payroll_locks.closed(hours.entity_of(row), day):
+            raise Refused(
+                "Cette période de paie est clôturée : adressez-vous au service RH.",
+                code="PERIODE_CLOTUREE",
+            )
         if row.status != Status.VALIDATED:
             raise Refused("Seule une journée validée se conteste.", code="JOURNEE_NON_VALIDEE")
         if row.dispute_round >= 2:

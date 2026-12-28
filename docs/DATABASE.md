@@ -537,12 +537,19 @@ prix et quantité restante jamais négatifs.
 | `hr_holiday` | Jour férié saisi, pour l'organisation ou un établissement | → core_establishment |
 | `hr_closedperiod` | Congés fermés ou limités, pour un service ou l'établissement | → core_establishment, → department |
 | `hr_leaverequest` | Demande : dates, jours décomptés, premier et second accord, dates proposées, justificatif « reçu le » ; deux absences accordées ne se chevauchent pas (`hr_leave_request_once`) | → employee, → absencetype, → department, → core_user |
-| `hr_leavemovement` | Ligne d'un compteur : reprise, acquisition, pris, rendu, ajustement, repos travaillé ; **immuable** (`leavemovement_frozen`) ; une acquisition par contrat et par mois, une reprise par compteur | → employee, → contract, → leaverequest, → timesheetday, → core_user |
+| `hr_leavemovement` | Ligne d'un compteur : reprise, acquisition, pris, rendu, ajustement, repos travaillé, solde transmis au départ ; **immuable** (`leavemovement_frozen`) ; une acquisition par contrat et par mois, une reprise par compteur | → employee, → contract, → leaverequest, → timesheetday, → core_user |
 | `hr_clockterminal` | Tablette de pointage : empreintes du code d'association et de la clé, clé privée chiffrée, pointages en attente ; lisible par son empreinte avant tout contexte (`by_token`) | → establishment |
 | `hr_clockcode` | Code personnel haché, provisoire ou choisi ; un par salarié | → employee |
 | `hr_clockattempt` | Erreurs de code et blocage, par salarié et par tablette | → employee, → clockterminal |
 | `hr_timeentry` | Pointage ou correction ; **immuable** (`hr_timeentry_frozen`) ; un geste une fois (`idempotency_key`), une ligne remplacée une fois | → employee, → establishment, → clockterminal, → timeentry, → core_user |
 | `hr_timesheetday` | Journée d'un salarié dans un service : décisions, jour de repos déclaré, chiffres et heures réelles figés à la validation, contestation ; le classement n'est pas stocké (décision 0100) ; créée à la première décision | → employee, → department, → contract, → core_user |
+| `hr_payrollperiod` | Période de paie d'une société : numéro, dates, état ; ni chevauchement (`hr_payroll_period_once`) ni deux périodes en cours ; **figée une fois clôturée** (`payrollperiod_frozen`) | → core_legalentity, → core_user |
+| `hr_payrollwaiver` | Personne pour qui la clôture n'attend pas, avec le motif | → payrollperiod, → employee, → core_user |
+| `hr_payrollrubric` | Prime, indemnité, acompte, avance ou retenue ; nom unique parmi les actives | |
+| `hr_payrollentry` | Montant saisi : dates, répétition, pièce, accord ; **figé une fois accordé**, sauf fin et annulation (`payrollentry_frozen`) | → employee, → core_legalentity, → contract, → payrollrubric, → core_storedfile, → core_user |
+| `hr_payrollitem` | Ligne transmise : élément, valeur, unité, origine et période du fait ; **immuable** (`payrollitem_frozen`) | → payrollperiod (deux fois), → employee, → contract |
+| `hr_payrollcode` | Code d'un élément dans le logiciel de paie d'une société | → core_legalentity |
+| `hr_payrollexport` | Export numéroté : motif, options, empreinte ; **figé**, seul le fichier s'efface (`payrollexport_frozen`) | → payrollperiod, → core_storedfile, → core_user |
 
 ## Migrations
 

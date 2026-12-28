@@ -23,6 +23,13 @@ def _days(key, label, default):
     return Setting(key, HR, label, "integer", default, LEVELS, minimum=1, maximum=365)
 
 
+def blockers(establishment_id):
+    """Une période de paie en contrôle empêche la désactivation (9.3)."""
+    from .services import payroll
+
+    return payroll.pending(establishment_id)
+
+
 MANIFEST = Manifest(
     code=HR,
     name="Ressources humaines",
@@ -52,6 +59,9 @@ MANIFEST = Manifest(
         # Pointage : corriger une heure, puis valider une journée ; jamais les siennes.
         *declare(HR, ESTABLISHMENT, "time_entry", "create_manual"),
         *declare(HR, ESTABLISHMENT, "timesheet", "validate"),
+        # Primes et retenues : saisir et accorder sont deux personnes (RG-EVP-05).
+        *declare(HR, ESTABLISHMENT, "payroll_item", "view create approve"),
+        *declare(HR, ESTABLISHMENT, "payroll_period", "close export", ("export",)),
         *declare(HR, ESTABLISHMENT, "hr_config", "manage"),
     ),
     menus=(
@@ -62,6 +72,8 @@ MANIFEST = Manifest(
         Menu("menu.hr.timesheets", "/feuilles-de-temps", "timesheet.validate", 49),
         Menu("menu.hr.leaves", "/absences", "leave_request.approve", 49),
         Menu("menu.hr.balances", "/compteurs-conges", "leave_balance.adjust", 50),
+        Menu("menu.hr.payItems", "/primes-retenues", "payroll_item.view", 50),
+        Menu("menu.hr.payroll", "/periode-paie", "payroll_period.close", 50),
         Menu("menu.hr.directory", "/salaries", "employee.view", 50),
         Menu("menu.hr.deadlines", "/echeances-rh", "employment_contract.view", 51),
         Menu("menu.hr.patterns", "/horaires-types", "shift.plan", 62),
@@ -118,5 +130,17 @@ MANIFEST = Manifest(
         ),
         # La tablette montre la photo du dossier après le code (5.1).
         Setting("hr.clock_photo", HR, "settings.hrClockPhoto", "boolean", False, LEVELS),
+        # Un fichier de paie ne reste pas indéfiniment : l'export se refait (10.3).
+        Setting(
+            "hr.payroll_file_days",
+            HR,
+            "settings.hrPayrollFile",
+            "integer",
+            30,
+            (ORGANISATION_LEVEL,),
+            minimum=1,
+            maximum=365,
+        ),
     ),
+    blockers=blockers,
 )

@@ -332,7 +332,9 @@
       "leaves": "Absences",
       "balances": "Compteurs de congé",
       "attendance": "Présences du jour",
-      "timesheets": "Feuilles de temps"
+      "timesheets": "Feuilles de temps",
+      "payItems": "Primes et retenues",
+      "payroll": "Période de paie"
     }
   },
   "context": {
@@ -534,7 +536,8 @@
     "hrLeaveSecond": "Congés : au-delà de ce nombre de jours, une seconde personne donne aussi son accord",
     "hrLeaveAdvance": "Congés : jours qu’un salarié peut prendre avant de les avoir acquis (0 : interdit)",
     "hrLateTolerance": "Pointage : écart toléré, en minutes, avant de signaler un retard, un départ anticipé ou un dépassement",
-    "hrClockPhoto": "Pointage : montrer la photo du salarié sur la tablette après son code"
+    "hrClockPhoto": "Pointage : montrer la photo du salarié sur la tablette après son code",
+    "hrPayrollFile": "Paie : jours pendant lesquels un fichier exporté reste téléchargeable"
   },
   "sequences": {
     "title": "Numérotation",
@@ -704,7 +707,10 @@
       "employee.dispute_second": "{{name}} conteste une seconde fois ses heures du {{day}} : à vous de trancher.",
       "employee.dispute_corrected": "Votre contestation du {{day}} est prise en compte. Voyez le détail dans « Mon espace ».",
       "employee.dispute_kept": "Vos heures du {{day}} sont maintenues. La réponse est dans « Mon espace ».",
-      "employee.sheets_waiting": "Feuilles de temps à valider : {{department}}, semaine du {{week}} ({{count}})."
+      "employee.sheets_waiting": "Feuilles de temps à valider : {{department}}, semaine du {{week}} ({{count}}).",
+      "employee.pay_asked": "Un élément de paie attend votre accord.",
+      "employee.pay_refused": "Un élément de paie que vous avez saisi a été refusé. Le motif est dans « Primes et retenues ».",
+      "employee.payroll_ending": "La période de paie finit le {{day}} : validez les feuilles de temps et répondez aux absences en attente."
     }
   },
   "organisationStatus": {
@@ -9524,6 +9530,183 @@
       "restOf": "{{action}} : {{day}}",
       "deduce": "Annuler ce choix",
       "deduceHelp": "Sans réponse, un jour de repos est retenu seulement si la personne a travaillé les sept jours : le dernier jour travaillé hors planning, sinon le septième. Si vous l’écartez, un autre jour est retenu ; marquez plutôt le bon."
+    },
+    "payroll": {
+      "help": "Rassembler les heures, les absences et les montants, les contrôler, puis les figer pour la paie. L’ERP ne calcule aucun salaire.",
+      "period": "Période",
+      "named": "Période {{number}}, du {{start}} au {{end}}",
+      "statuses": {
+        "ouverte": "Ouverte",
+        "en_controle": "En contrôle",
+        "cloturee": "Clôturée",
+        "exportee": "Exportée"
+      },
+      "steps": {
+        "ouverte": "les chefs valident leurs feuilles et répondent aux absences.",
+        "en_controle": "la saisie des chefs est fermée ; le service RH corrige et contrôle.",
+        "cloturee": "le contenu est figé ; une erreur se régularise dans la période suivante.",
+        "exportee": "le contenu est figé et remis à la paie ; une erreur se régularise dans la période suivante."
+      },
+      "openNext": "Ouvrir la période suivante",
+      "openFirst": "Ouvrir la première période de paie",
+      "openNextHelp": "Elle commence le lendemain de la précédente ({{entity}}).",
+      "openFirstHelp": "Les suivantes s’enchaîneront sans trou ({{entity}}). Choisissez un premier jour à partir duquel les feuilles de temps sont tenues ici.",
+      "open": "Ouvrir cette période",
+      "first": "Premier jour",
+      "last": "Dernier jour",
+      "startsOn": "Premier jour : {{day}}",
+      "closedBy": "Clôturée par {{name}} le {{day}}.",
+      "notOver": "Le contrôle commence après le {{day}}, dernier jour de la période.",
+      "review": "Passer en contrôle",
+      "reopen": "Rendre la main aux chefs",
+      "close": "Clôturer",
+      "closeForGood": "Clôturer définitivement",
+      "closeWaits": "La clôture attend ce qui manque ci-dessous. Vous pouvez passer outre pour une personne, avec un motif.",
+      "closeConfirm": "Une période clôturée ne se rouvre pas. Ce qui changera ensuite partira dans la période suivante.",
+      "missing": "Ce qui manque",
+      "nothingMissing": "Rien ne manque.",
+      "amounts": "Montants à accorder",
+      "missingCodes": {
+        "FEUILLE_NON_VALIDEE": "Feuille à valider",
+        "POINTAGE_INCOMPLET": "Pointage incomplet",
+        "JOURNEE_CONTESTEE": "Journée contestée",
+        "DEMANDE_EN_ATTENTE": "Absence en attente de réponse",
+        "MONTANT_EN_ATTENTE": "Prime ou retenue à accorder"
+      },
+      "waive": "Passer outre",
+      "waiveNamed": "Passer outre pour {{name}}",
+      "unwaive": "Attendre de nouveau",
+      "unwaiveNamed": "Attendre de nouveau {{name}}",
+      "waiveReason": "Motif",
+      "waiveHelp": "La période se clôturera sans attendre cette personne. Ce qui sera validé plus tard partira dans la période suivante.",
+      "excused": "Passé outre",
+      "excusedBy": "{{name}} : {{reason}}",
+      "alerts": "À vérifier",
+      "rulesNeeded": "Des heures ne sont pas classées : validez les règles manquantes dans les réglages RH, « Profil social ».",
+      "alertCodes": {
+        "SANS_CONTRAT": "aucun contrat signé ne couvre ces éléments.",
+        "PAIE_A_PRECISER": "« {{detail}} » : les réglages RH ne disent pas si cette absence est payée.",
+        "SANS_CODE": "« {{detail}} » n’a pas de code pour le logiciel de paie.",
+        "SOLDE_NEGATIF": "part avec un solde de congé négatif ({{detail}} jours). Aucune retenue n’est créée.",
+        "ABSENCE_SANS_DEMANDE": "absence du {{detail}} sans demande ni constat.",
+        "JOURNEES_ANCIENNES": "Journées de périodes déjà clôturées, pas encore validées : {{detail}}. Elles seront régularisées une fois validées."
+      },
+      "content": "Contenu de la période",
+      "contentLive": "Calculé à l’instant ; il sera figé à la clôture.",
+      "contentClosed": "Figé à la clôture.",
+      "empty": "Aucun élément pour l’instant.",
+      "element": "Élément",
+      "now": "Cette période",
+      "before": "Précédente",
+      "late": "Avec régularisation",
+      "origin": "Origine",
+      "originOf": "Origine des éléments de {{name}}",
+      "days_one": "{{days}} jour",
+      "days_many": "{{days}} jours",
+      "days_other": "{{days}} jours",
+      "yes": "oui",
+      "undone": "annulé",
+      "sources": {
+        "feuille": "feuille de temps",
+        "absence": "absence",
+        "saisie": "montant accordé",
+        "contrat": "contrat"
+      },
+      "regularises": "régularise la période du {{day}}",
+      "export": "Exporter vers la paie",
+      "exportHelp": "Le fichier part des lignes figées. Un nouvel export prend un autre numéro ; le précédent reste consultable jusqu’à son expiration.",
+      "exportNow": "Exporter",
+      "format": "Format",
+      "formats": {
+        "xlsx": "Excel",
+        "csv": "CSV"
+      },
+      "layout": "Disposition",
+      "layouts": {
+        "lignes": "Une ligne par élément",
+        "colonnes": "Une colonne par élément"
+      },
+      "withSalary": "Ajouter le salaire de base",
+      "withBank": "Ajouter le compte de paiement",
+      "exportReason": "Motif de l’export",
+      "exportNamed": "Export n° {{number}}",
+      "exportedBy": "{{name}}, le {{day}} : {{reason}}",
+      "expires": "Téléchargeable jusqu’au {{day}}",
+      "expired": "Fichier expiré",
+      "checksum": "empreinte {{sum}}…",
+      "download": "Télécharger",
+      "downloadNamed": "Télécharger l’export n° {{number}}"
+    },
+    "payItems": {
+      "help": "Chaque montant est saisi par une personne et accordé par une autre. Accordé, il part dans la période de paie de sa date.",
+      "new": "Saisir un montant",
+      "newHelp": "Pour un salarié de {{entity}}.",
+      "status": "État",
+      "all": "Tous",
+      "statuses": {
+        "proposee": "À accorder",
+        "approuvee": "Accordé",
+        "refusee": "Refusé",
+        "annulee": "Annulé"
+      },
+      "none": "Aucun montant.",
+      "noRubric": "Créez d’abord une rubrique dans les réglages RH, « Primes et retenues ».",
+      "rubric": "Rubrique",
+      "kinds": {
+        "prime": "prime",
+        "indemnite": "indemnité",
+        "acompte": "acompte",
+        "avance": "avance à récupérer",
+        "retenue": "retenue"
+      },
+      "amount": "Montant",
+      "currency": "Devise",
+      "on": "Date",
+      "from": "À partir du",
+      "repeats": "Répéter à chaque période de paie",
+      "until": "Jusqu’au (vide : sans fin)",
+      "note": "Objet",
+      "file": "Pièce (PDF ou photo)",
+      "fileOptional": "Pièce (facultatif)",
+      "deductionHelp": "Une retenue n’est légale que dans certains cas : vérifiez le droit du pays avant de l’envoyer.",
+      "send": "Envoyer pour accord",
+      "each": "chaque période à partir du {{start}}",
+      "eachUntil": "chaque période du {{start}} au {{end}}",
+      "by": "Saisi par {{name}}",
+      "agreedBy": "accordé par {{name}}",
+      "refusedBy": "refusé par {{name}}",
+      "agree": "Accorder",
+      "agreeNamed": "Accorder : {{rubric}}, {{name}}",
+      "refuse": "Refuser",
+      "refuseNamed": "Refuser : {{rubric}}, {{name}}",
+      "stop": "Arrêter",
+      "stopNamed": "Arrêter : {{rubric}}, {{name}}",
+      "cancel": "Annuler ce montant",
+      "cancelNamed": "Annuler : {{rubric}}, {{name}}",
+      "lastDay": "Dernier jour",
+      "reason": "Motif",
+      "cancelHelp": "S’il est déjà parti à la paie, une ligne inverse partira dans la période suivante.",
+      "openFile": "Voir la pièce",
+      "openFileNamed": "Voir la pièce : {{rubric}}, {{name}}"
+    },
+    "payCodes": {
+      "rubrics": "Primes et retenues",
+      "rubricsHelp": "Les rubriques que vos services utilisent. L’ERP n’en propose aucune : ce qu’un contrat ou la loi prévoit vous appartient.",
+      "newRubric": "Nouvelle rubrique",
+      "noRubric": "Aucune rubrique.",
+      "kind": "Nature",
+      "codes": "Codes du logiciel de paie",
+      "codesHelp": "Le code de chaque élément dans le logiciel de paie de cette société. Sans code, l’export garde le nom de l’élément.",
+      "edit": "Modifier les codes",
+      "filled_one": "{{entity}} : {{count}} code renseigné sur {{total}}.",
+      "filled_many": "{{entity}} : {{count}} codes renseignés sur {{total}}.",
+      "filled_other": "{{entity}} : {{count}} codes renseignés sur {{total}}.",
+      "families": {
+        "heures": "Heures",
+        "absences": "Absences",
+        "montants": "Primes et retenues",
+        "contrats": "Contrats et départs"
+      }
     }
   }
 }

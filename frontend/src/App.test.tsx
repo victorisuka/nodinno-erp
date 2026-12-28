@@ -5351,3 +5351,85 @@ test('mon espace : une journée validée se conteste, le code se change avec le 
   fireEvent.click(screen.getByRole('button', { name: 'Choisir mon code de pointage' }))
   expect(screen.getByLabelText('Votre mot de passe, pour confirmer')).toBeTruthy()
 })
+
+// Paie.
+
+const payPeriod = { id: 'pp1', number: 1, starts_on: '2026-06-01', ends_on: '2026-06-30', status: 'en_controle', version: 2, closed_by: '', closed_at: null }
+const payLines = [{ element: 'heures_normales', label: 'Heures normales', unit: 'minutes', currency: '', total: '-60.00', previous: '10800.00', late: true }, { element: 'rubrique_r1', label: 'Prime de service', unit: 'montant', currency: 'USD', total: '50.00', previous: '0.00', late: false }]
+const payDetail = {
+  period: payPeriod, today: '2026-07-02', waivers: [], alerts: [{ code: 'SANS_CODE', employee: '', detail: 'Prime de service' }], rules_needed: false, exports: [], can_export: true, can_salary: true, can_bank: false,
+  missing_items: [{ employee_id: 'm1', employee: 'Marie Ilunga', code: 'FEUILLE_NON_VALIDEE', day: '2026-06-08', department: 'Étages' }],
+  people: [{ employee_id: 'm1', employee: 'Marie Ilunga', number: 'S00001', lines: payLines }],
+}
+const payList = { legal_entity: 'Lac SARL', today: '2026-07-02', next_starts_on: '2026-07-01', can_open: false, can_export: true, periods: [payPeriod] }
+
+test('paie : la clôture attend ce qui manque, ou un motif pour la personne', async () => {
+  const live = pointOfSale('/periode-paie', ['payroll_period.close'], {
+    'GET /api/v1/hr/payroll-periods @e1': [200, payList], 'GET /api/v1/hr/payroll-periods/pp1 @e1': [200, payDetail],
+    'POST /api/v1/hr/payroll-periods/pp1/waive @e1': [204, null], 'POST /api/v1/hr/payroll-periods/pp1/close @e1': [200, payPeriod],
+    'GET /api/v1/hr/payroll-periods/pp1/items?employee=m1 @e1': [200, [{ element: 'heures_normales', label: 'Heures normales', unit: 'minutes', value: '-60.00', currency: '', pay: '', source: 'feuille', day: '2026-05-04', fact_starts_on: '2026-05-01' }]],
+  })
+  expect(await screen.findByText('Feuille à valider : 08/06/2026')).toBeTruthy()
+  expect((screen.getByRole('button', { name: 'Clôturer' }) as HTMLButtonElement).disabled).toBe(true)
+  expect(screen.getByText('−1 h 00')).toBeTruthy()
+  expect(screen.getByText('180 h 00')).toBeTruthy()
+  expect(screen.getByText(/n’a pas de code pour le logiciel de paie/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Origine des éléments de Marie Ilunga' }))
+  expect(await screen.findByText(/régularise la période du 01\/05\/2026/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Passer outre pour Marie Ilunga' }))
+  fireEvent.change(screen.getByLabelText('Motif'), { target: { value: 'En congé' } })
+  live['GET /api/v1/hr/payroll-periods/pp1 @e1'] = [200, { ...payDetail, waivers: [{ employee_id: 'm1', employee: 'Marie Ilunga', reason: 'En congé', author: 'Rita Kanku' }] }]
+  fireEvent.click(screen.getByRole('button', { name: 'Passer outre' }))
+  expect(await screen.findByText('Rita Kanku : En congé')).toBeTruthy()
+  expect(lastBody('POST', '/waive')).toEqual({ employee_id: 'm1', reason: 'En congé' })
+  fireEvent.click(screen.getByRole('button', { name: 'Clôturer' }))
+  expect(screen.getByText(/ne se rouvre pas/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Clôturer définitivement' }))
+  await waitFor(() => expect(lastBody('POST', '/pp1/close')).toEqual({ version: 2 }))
+})
+
+test('paie : la première période se choisit, l’export porte un motif et expire', async () => {
+  URL.createObjectURL = () => 'blob:essai'
+  const made = { id: 'x1', number: 1, name: 'paie.xlsx', file_format: 'xlsx', file_layout: 'lignes', reason: 'Paie', with_salary: true, with_bank: false, sha256: 'abcdef0123456789', author: 'Rita Kanku', created_at: '2026-07-02T08:00:00Z', expires_on: '2026-08-01', available: false }
+  const live = pointOfSale('/periode-paie', ['payroll_period.close', 'payroll_period.export'], {
+    'GET /api/v1/hr/payroll-periods @e1': [200, { ...payList, next_starts_on: null, can_open: true, periods: [] }], 'POST /api/v1/hr/payroll-periods @e1': [201, payPeriod],
+    'GET /api/v1/hr/payroll-periods/pp1 @e1': [200, { ...payDetail, period: { ...payPeriod, status: 'exportee', closed_at: '2026-07-02T08:00:00Z', closed_by: 'Rita Kanku' }, missing_items: [], exports: [made] }],
+    'POST /api/v1/hr/payroll-periods/pp1/export @e1': [201, made], 'GET /api/v1/hr/payroll-exports/x1/file @e1': [200, 'x'],
+  })
+  fireEvent.change(await screen.findByLabelText('Premier jour'), { target: { value: '2026-06-01' } })
+  expect((screen.getByLabelText('Dernier jour') as HTMLInputElement).value).toBe('2026-06-30')
+  live['GET /api/v1/hr/payroll-periods @e1'] = [200, { ...payList, periods: [{ ...payPeriod, status: 'exportee' }] }]
+  fireEvent.click(screen.getByRole('button', { name: 'Ouvrir cette période' }))
+  await waitFor(() => expect(lastBody('POST', '/hr/payroll-periods')).toEqual({ starts_on: '2026-06-01', ends_on: '2026-06-30' }))
+  expect(await screen.findByText(/Fichier expiré/)).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /Télécharger/ })).toBeNull()
+  expect(screen.queryByLabelText('Ajouter le compte de paiement')).toBeNull()
+  fireEvent.click(screen.getByLabelText('Ajouter le salaire de base'))
+  fireEvent.change(screen.getByLabelText('Motif de l’export'), { target: { value: 'Paie de juin' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Exporter' }))
+  await waitFor(() => expect(lastBody('POST', '/pp1/export')).toEqual({ reason: 'Paie de juin', file_format: 'xlsx', file_layout: 'lignes', with_salary: true, with_bank: false }))
+})
+
+const payEntry = { id: 'z1', employee_id: 'm1', employee: 'Marie Ilunga', number: 'S00001', rubric: 'Casse', kind: 'retenue', amount: '20.00', currency: 'USD', starts_on: '2026-06-10', repeats: false, ends_on: null, note: 'Vaisselle', status: 'proposee', answer: '', author: 'Rita Kanku', decider: '', has_file: true, can_decide: true, can_change: false, version: 1 }
+
+test('primes et retenues : une retenue demande une pièce, un refus demande un motif', async () => {
+  pointOfSale('/primes-retenues', ['payroll_item.view', 'payroll_item.create'], {
+    'GET /api/v1/hr/payroll-items?page=1&status=proposee @e1': [200, { count: 1, next: null, results: [payEntry] }],
+    'GET /api/v1/hr/payroll-items/options @e1': [200, { legal_entity: 'Lac SARL', currency: 'USD', currencies: ['CDF', 'USD'], rubrics: [{ id: 'r1', name: 'Casse', kind: 'retenue', status: 'actif', version: 1 }], employees: [{ id: 'm1', number: 'S00001', name: 'Marie Ilunga' }] }],
+    'POST /api/v1/hr/payroll-items/z1/decide @e1': [200, payEntry], 'POST /api/v1/hr/payroll-items @e1': [201, payEntry],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: 'Refuser : Casse, Marie Ilunga' }))
+  fireEvent.change(screen.getByLabelText('Motif'), { target: { value: 'Non prévu' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Refuser' }))
+  await waitFor(() => expect(lastBody('POST', '/z1/decide')).toEqual({ version: 1, accepted: false, answer: 'Non prévu' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Saisir un montant' }))
+  expect((await screen.findByLabelText('Pièce (facultatif)') as HTMLInputElement).required).toBe(false)
+  fireEvent.change(screen.getByLabelText('Rubrique'), { target: { value: 'r1' } })
+  expect((screen.getByLabelText('Pièce (PDF ou photo)') as HTMLInputElement).required).toBe(true)
+  expect(screen.getByText(/légale que dans certains cas/)).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Montant'), { target: { value: '1 020,50' } })
+  fireEvent.submit(screen.getByRole('form', { name: 'Saisir un montant' }))
+  await waitFor(() => expect(sentTo('/hr/payroll-items').some((c) => c[1]?.body instanceof FormData)).toBe(true))
+  const form = sentTo('/hr/payroll-items').find((c) => c[1]?.body instanceof FormData)![1]!.body as unknown as FormData
+  expect([form.get('amount'), form.get('repeats'), form.has('file')]).toEqual(['1020.50', 'false', false])
+})
