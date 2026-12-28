@@ -93,7 +93,7 @@ def rule(code, value):
     return social.add(code=code, value=value, valid_from=datetime.date(2000, 1, 1), source="Essai")
 
 
-def sign(site, employee, **values):
+def sign(site, employee, signed_on=None, **values):
     values = {
         "legal_entity_id": site.tenant.entity.pk,
         "kind": "duree_indeterminee",
@@ -104,7 +104,10 @@ def sign(site, employee, **values):
     }
     row = contracts.prepare(employee.pk, site.rights, **values)
     return contracts.sign(
-        row.pk, expected_version=1, signed_on=common_today(), override_reason="Essai"
+        row.pk,
+        expected_version=1,
+        signed_on=signed_on or common_today(),
+        override_reason="Essai",
     )
 
 
@@ -547,3 +550,39 @@ def test_the_printed_sheet_never_says_why(chiefs, api, site, week):
     assert board["shifts"][0]["letter"] == "M"
     sheet = api(site.chief, "get", f"schedules/{schedule.pk}/document")
     assert sheet.content.startswith(b"%PDF")
+
+
+def test_another_person_publishes_the_next_version(desk, site):
+    """La première version garde son auteur ; la suivante a le sien."""
+    first = desk.draft()
+    desk.put(first)
+    desk.publish(first)
+    with acting(site.boss):
+        held = rights.for_membership(site.boss.pk)
+        second = desk.draft()
+        desk.put(second, day=1)
+        desk.publish(second, by=held)
+    first.refresh_from_db()
+    second.refresh_from_db()
+    assert (first.status, second.status) == ("remplace", "publie")
+    assert (first.published_by_id, second.published_by_id) == (
+        site.tenant.user.id,
+        site.boss.user_id,
+    )
+
+
+def test_another_person_moves_a_signed_contract(desk, site):
+    contract = sign(site, desk.maria)
+    kept = rule("min_age", 18)
+    with acting(site.head):
+        contract = contracts.suspend(
+            contract.pk, expected_version=contract.version, starts_on=common.today()
+        )
+        contracts.attach(
+            contract.versions.get().pk,
+            expected_version=contract.versions.get().version,
+            content=b"%PDF-1.4",
+        )
+        social.withdraw(kept.pk)
+    kept.refresh_from_db()
+    assert contract.status == "suspendu" and kept.withdrawn

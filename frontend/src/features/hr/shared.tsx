@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui'
 import { useOrganisation } from '@/features/admin/api'
 import { AdminPage, Select } from '@/features/admin/shared'
 import { showDates } from '@/lib/dates'
-import { CONTRACT_TONES, PHASE_TONES, contractPhase, phase, type ContractRow, type Options, type Place } from './model'
+import { CONTRACT_TONES, PHASE_TONES, contractPhase, days, phase, type ContractRow, type LeaveBalance, type Options, type Place } from './model'
 
 /** Écran des ressources humaines ; sans établissement choisi, il le demande. */
 export function HrPage(props: Parameters<typeof AdminPage>[0]) {
@@ -45,4 +45,22 @@ export function ContractBadge({ row }: { row: Pick<ContractRow, 'status' | 'sign
   const { t } = useTranslation()
   const now = contractPhase(row)
   return <Badge tone={CONTRACT_TONES[now]}>{t(`hr.contract.statuses.${now}`)}</Badge>
+}
+
+/** Les quatre valeurs d'un compteur ; un compteur jamais ouvert n'occupe pas de place. */
+export function Balances({ rows }: { rows: LeaveBalance[] }) {
+  const { t } = useTranslation()
+  const used = rows.filter((r, i) => i === 0 || [r.earned, r.taken, r.waiting].some((v) => Number(v) !== 0))
+  return (
+    <div className="space-y-2">
+      {used.map((r) => (
+        <dl key={r.counter} className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
+          <dt className="font-semibold">{t(`hr.leave.counters.${r.counter}`)}</dt>
+          {(['available', 'earned', 'taken', 'waiting'] as const).map((k) => (
+            <div key={k} className="flex gap-1.5"><dt className="text-neutral-600">{t(`hr.leave.values.${k}`)}</dt><dd className={k === 'available' ? 'font-semibold' : ''}>{days(r[k])}</dd></div>
+          ))}
+        </dl>
+      ))}
+    </div>
+  )
 }

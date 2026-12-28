@@ -617,3 +617,213 @@ class ScheduleNotice(TenantModel):
 
     def __str__(self):
         return f"{self.schedule_id} {self.employee_id}"
+
+
+# Congés et absences (section 6).
+
+
+class Counter(models.TextChoices):
+    """Droit compté en jours ; son solde est la somme de ses mouvements (RG-CGE-01)."""
+
+    ANNUAL = "conge_annuel"
+    RECOVERY = "recuperation"
+
+
+class AbsenceType(TenantModel):
+    """Type d'absence. Ceux qui portent un code viennent de l'ERP et gardent leur sens."""
+
+    class Proof(models.TextChoices):
+        NONE = "aucun"
+        PAPER = "justificatif"
+        MEDICAL = "certificat"
+        AGREEMENT = "accord_ecrit"
+        FINDING = "constat"  # Constaté par le chef : personne ne le demande.
+
+    class Pay(models.TextChoices):
+        UNKNOWN = "a_preciser"
+        FULL = "totalite"
+        PARTIAL = "partie"
+        NONE = "non_paye"
+
+    code = models.CharField(max_length=20, blank=True)
+    name = models.CharField(max_length=60)
+    counter = models.CharField(max_length=20, choices=Counter, blank=True)
+    proof = models.CharField(max_length=20, choices=Proof, default=Proof.NONE)
+    # Le chef lit seulement « absent » et la durée (6.1).
+    discreet = models.BooleanField(default=False)
+    # Soumis aux périodes fermées et au second accord ; jamais une maladie ni un événement familial.
+    limited = models.BooleanField(default=True)
+    max_days = models.PositiveSmallIntegerField(null=True, blank=True)  # Par événement.
+    pay = models.CharField(max_length=20, choices=Pay, default=Pay.UNKNOWN)
+    status = models.CharField(max_length=20, choices=ListStatus, default=ListStatus.ACTIVE)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("absence_type"),
+            models.UniqueConstraint(
+                fields=["organisation", "code"], condition=~Q(code=""), name="hr_absence_type_code"
+            ),
+            models.UniqueConstraint(
+                "organisation",
+                models.functions.Lower("name"),
+                condition=Q(status="actif"),
+                name="hr_absence_type_name",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class Holiday(TenantModel):
+    """Jour férié saisi par le client, pour tous ses établissements ou un seul."""
+
+    establishment = models.ForeignKey(
+        Establishment, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    day = models.DateField()
+    name = models.CharField(max_length=80)
+
+    class Meta:
+        constraints = [
+            org_id("holiday"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "day"],
+                nulls_distinct=False,
+                name="hr_holiday_once",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.day} {self.name}"
+
+
+class ClosedPeriod(TenantModel):
+    """Forte saison : pas de congé, ou un nombre maximal d'absents par service (6.4)."""
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    department = models.ForeignKey(
+        Department, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    starts_on = models.DateField()
+    ends_on = models.DateField(null=True, blank=True)  # Vide : sans fin.
+    max_absent = models.PositiveSmallIntegerField(default=0)  # 0 : aucun congé.
+    reason = models.CharField(max_length=120)
+
+    class Meta:
+        constraints = [
+            org_id("closed_period"),
+            models.CheckConstraint(
+                condition=Q(ends_on__isnull=True) | Q(ends_on__gte=models.F("starts_on")),
+                name="hr_closed_period_dates",
+            ),
+        ]
+
+    def __str__(self):
+        return self.reason
+
+
+class LeaveRequest(TenantModel):
+    """Absence demandée ou constatée. Aucun texte libre du salarié : il pourrait être médical.
+
+    La base refuse deux absences approuvées le même jour pour une personne (RG-CGE-05)."""
+
+    class Status(models.TextChoices):
+        ASKED = "soumise"
+        OFFERED = "a_revoir"  # Le chef propose d'autres dates.
+        APPROVED = "approuvee"
+        REFUSED = "refusee"
+        CANCELLED = "annulee"
+
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="leaves")
+    type = models.ForeignKey(AbsenceType, on_delete=models.PROTECT, related_name="+")
+    # Service au premier jour : son chef répond.
+    department = models.ForeignKey(Department, on_delete=models.PROTECT, related_name="+")
+    starts_on = models.DateField()
+    ends_on = models.DateField()  # Dernier jour compris.
+    days = models.DecimalField(max_digits=5, decimal_places=1)
+    status = models.CharField(max_length=20, choices=Status, default=Status.ASKED)
+    requested_by = person()
+    needs_second = models.BooleanField(default=False)
+    first_by = person(null=True, blank=True)
+    first_at = models.DateTimeField(null=True, blank=True)
+    closed_by = person(null=True, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    answer = models.CharField(max_length=300, blank=True)
+    offered_starts_on = models.DateField(null=True, blank=True)
+    offered_ends_on = models.DateField(null=True, blank=True)
+    # Certificat ou accord : seulement « reçu », et quand (R6).
+    proof_on = models.DateField(null=True, blank=True)
+    cancel_asked = models.BooleanField(default=False)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("leave_request"),
+            models.CheckConstraint(
+                condition=Q(ends_on__gte=models.F("starts_on")), name="hr_leave_request_dates"
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "employee", "starts_on"], name="hr_leave_person")
+        ]
+
+    def __str__(self):
+        return f"{self.starts_on} {self.ends_on}"
+
+
+class LeaveMovement(TenantModel):
+    """Ligne d'un compteur de congé ; elle ne se modifie ni ne s'efface (6.3)."""
+
+    class Kind(models.TextChoices):
+        OPENING = "reprise"
+        ACCRUAL = "acquisition"
+        TAKEN = "pris"
+        RETURNED = "rendu"
+        ADJUSTMENT = "ajustement"
+
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="movements")
+    counter = models.CharField(max_length=20, choices=Counter)
+    kind = models.CharField(max_length=20, choices=Kind)
+    days = models.DecimalField(max_digits=7, decimal_places=2)
+    effective_on = models.DateField()
+    contract = models.ForeignKey(
+        Contract, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    month = models.DateField(null=True, blank=True)  # Premier jour du mois acquis.
+    request = models.ForeignKey(
+        LeaveRequest, null=True, blank=True, on_delete=models.PROTECT, related_name="movements"
+    )
+    reason = models.CharField(max_length=300, blank=True)
+    created_by = person(null=True, blank=True)  # Vide : l'ERP.
+
+    class Meta:
+        constraints = [
+            org_id("leave_movement"),
+            # L'acquisition d'un mois ne se crée qu'une fois par contrat (RG-CGE-02).
+            models.UniqueConstraint(
+                fields=["organisation", "contract", "counter", "month"],
+                condition=Q(kind="acquisition"),
+                name="hr_leave_accrual_once",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "employee", "counter"],
+                condition=Q(kind="reprise"),
+                name="hr_leave_opening_once",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "request"],
+                condition=Q(kind="pris"),
+                name="hr_leave_taken_once",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "employee", "counter", "effective_on"],
+                name="hr_leave_movement_line",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.effective_on} {self.days}"

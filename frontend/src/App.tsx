@@ -99,6 +99,8 @@ import { LaundryReportPage } from '@/features/laundry/ReportPage'
 import { LaundryTicketPage } from '@/features/laundry/TicketPage'
 import { LaundryTicketsPage } from '@/features/laundry/TicketsPage'
 import { UniformsPage } from '@/features/laundry/UniformsPage'
+import { AbsencesPage } from '@/features/hr/AbsencesPage'
+import { BalancesPage } from '@/features/hr/BalancesPage'
 import { HrConfigPage } from '@/features/hr/ConfigPage'
 import { NewContractPage } from '@/features/hr/ContractForm'
 import { ContractPage } from '@/features/hr/ContractPage'
@@ -376,6 +378,8 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/mon-espace', OwnPage],
   ['/planning-equipe', StaffPlanningPage],
   ['/horaires-types', PatternsPage],
+  ['/absences', AbsencesPage],
+  ['/compteurs-conges', BalancesPage],
   ['/budgets', BudgetsPage],
   ['/budgets/:id', BudgetPage],
   ['/prevision-tresorerie', ForecastPage],

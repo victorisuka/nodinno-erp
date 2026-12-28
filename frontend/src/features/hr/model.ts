@@ -101,3 +101,36 @@ export function dayName(day: string, weekday: 'long' | 'short' = 'long') {
 export const hours = (row: { starts: string; ends: string }) => `${row.starts}–${row.ends}`
 
 export const patternText = (p: Pattern) => `${p.letter} · ${p.name} (${p.segments.map(hours).join(', ')})`
+
+export type LeaveBoard = Schemas['LeaveBoard']
+export type LeaveRow = Schemas['LeaveRequest']
+export type LeaveDetail = Schemas['LeaveDetail']
+export type LeaveBalance = Schemas['LeaveBalance']
+export type BalanceList = Schemas['LeaveBalanceList']
+export type BalanceRow = Schemas['LeaveBalanceRow']
+export type Counter = LeaveBalance['counter']
+export type Movement = Schemas['LeaveMovement']
+export type OwnLeave = Schemas['OwnLeave']
+export type OwnLeaveRow = Schemas['OwnLeaveRow']
+export type LeavePreview = Schemas['LeavePreview']
+export type AbsenceSettings = Schemas['AbsenceSettings']
+export type AbsenceType = Schemas['AbsenceType']
+
+export const PAYS = ['a_preciser', 'totalite', 'partie', 'non_paye'] as const
+export const LEAVE_TONES: Record<NonNullable<LeaveRow['status']>, Tone> = { soumise: 'warning', a_revoir: 'info', approuvee: 'good', refusee: 'critical', annulee: 'neutral' }
+
+/** Jours lisibles : « 4,5 », « 6 ». */
+export const days = (value: string | number | null | undefined) => Number(value ?? 0).toLocaleString('fr-FR', { maximumFractionDigits: 2 })
+
+/** Tous les jours du mois qui commence ce jour-là. */
+export function monthDays(month: string) {
+  const [year, number] = month.split('-').map(Number)
+  return Array.from({ length: new Date(year, number, 0).getDate() }, (_, i) => `${month.slice(0, 8)}${String(i + 1).padStart(2, '0')}`)
+}
+
+/** Mois voisin, « 2026-07 ». */
+export function shiftMonth(month: string, step: number) {
+  const [year, number] = month.split('-').map(Number)
+  const next = new Date(year, number - 1 + step, 1)
+  return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`
+}

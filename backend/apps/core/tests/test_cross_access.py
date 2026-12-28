@@ -1547,6 +1547,21 @@ def _staff(kind):
                     ends=time(15),
                 )[0]
                 return [row.pk if kind == "schedule" else shift.pk]
+            if kind in ("leave", "absence_type", "holiday", "closed"):
+                from apps.hr.services import absences, leaves
+
+                day = date(2026, 1, 5)
+                if kind == "holiday":
+                    return [absences.add_holiday(day=day, name="Fête").pk]
+                if kind == "closed":
+                    values = {"starts_on": day, "ends_on": day, "reason": "Saison"}
+                    return [absences.close(tenant.establishment.pk, **values).pk]
+                type_ = absences.types().get(code="formation")
+                if kind == "absence_type":
+                    return [type_.pk]
+                held = rights.for_membership(tenant.membership.pk)
+                values = {"type_id": type_.pk, "starts_on": day, "ends_on": day}
+                return [leaves.enter(held, employee_id=employee.pk, **values).pk]
             if kind == "rule":
                 from apps.hr.services import social
 
@@ -1655,6 +1670,26 @@ CLIENT_ROUTES = {
     "hr-shift-fill": (None, {"post": None}),
     "hr-need-list": (None, {"put": None}),
     "hr-loan-list": (None, {"get": None}),
+    "hr-leave-list": (None, {"get": None, "post": None}),
+    "hr-leave": (_staff("leave"), {"get": None}),
+    "hr-leave-approve": (_staff("leave"), {"post": {"version": 1}}),
+    "hr-leave-refuse": (_staff("leave"), {"post": {"version": 1, "reason": "x"}}),
+    "hr-leave-offer": (_staff("leave"), {"post": {}}),
+    "hr-leave-cancel": (_staff("leave"), {"post": {"version": 1}}),
+    "hr-leave-proof": (_staff("leave"), {"post": {}}),
+    "hr-closed-list": (None, {"post": None}),
+    "hr-closed": (_staff("closed"), {"delete": {}}),
+    "hr-balance-list": (None, {"get": None}),
+    "hr-balance": (_staff("employee"), {"get": None}),
+    "hr-movement-list": (None, {"post": None}),
+    "hr-absence-type-list": (None, {"get": None, "post": None}),
+    "hr-absence-type": (_staff("absence_type"), {"patch": {"version": 1, "name": "x"}}),
+    "hr-holiday-list": (None, {"post": None}),
+    "hr-holiday": (_staff("holiday"), {"delete": {}}),
+    "hr-own-leave": (None, {"get": None, "post": None}),
+    "hr-own-leave-preview": (None, {"post": None}),
+    "hr-own-leave-withdraw": (_staff("leave"), {"post": {"version": 1}}),
+    "hr-own-leave-accept": (_staff("leave"), {"post": {"version": 1}}),
     "hr-loan": (_staff("shift"), {"post": {"accepted": True}}),
     "hr-own": (None, {"get": None}),
     "hr-own-week": (None, {"get": None}),

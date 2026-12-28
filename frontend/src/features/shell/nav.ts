@@ -78,6 +78,8 @@ const LOOK: Record<string, [IconName, Section?]> = {
   '/reglages-linge': ['settings', 'setup'],
   '/mon-espace': ['user', 'staff'],
   '/planning-equipe': ['calendar', 'staff'],
+  '/absences': ['calendar', 'staff'],
+  '/compteurs-conges': ['checklist', 'staff'],
   '/salaries': ['group', 'staff'],
   '/echeances-rh': ['hourglass', 'staff'],
   '/horaires-types': ['calendar', 'setup'],

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Badge, Button, CardTitle, ErrorMessage, Field, Form, Loading } from '@/components/ui'
 import { useHereQuery, useOrgMutation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
+import { AbsenceTypes, Holidays } from './AbsenceConfig'
 import type { Department, Option, Position } from './model'
 import { HrPage } from './shared'
 import { SocialRules, Templates } from './SocialConfig'
@@ -15,6 +16,8 @@ export function HrConfigPage() {
       <Departments />
       <Positions />
       <SocialRules />
+      <AbsenceTypes />
+      <Holidays />
       <Templates />
     </HrPage>
   )

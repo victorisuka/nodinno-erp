@@ -44,6 +44,7 @@ class SocialProposalSerializer(serializers.Serializer):
 
 class SocialTopicSerializer(serializers.Serializer):
     code = serializers.ChoiceField(choices=social.CODES)
+    minimum = serializers.IntegerField()
     maximum = serializers.IntegerField()
     proposal = SocialProposalSerializer(allow_null=True, help_text="Sans effet avant validation")
     rows = SocialRuleSerializer(many=True)

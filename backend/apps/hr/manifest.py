@@ -46,12 +46,17 @@ MANIFEST = Manifest(
         ),
         # Planning ; sans « view_all », un chef ne planifie que ses services (RG-PLN-05).
         *declare(HR, ESTABLISHMENT, "shift", "view plan publish override"),
+        # Sans « view_all », un chef répond pour ses services ; au-delà d'un seuil, second accord.
+        *declare(HR, ESTABLISHMENT, "leave_request", "approve"),
+        *declare(HR, ESTABLISHMENT, "leave_balance", "adjust"),
         *declare(HR, ESTABLISHMENT, "hr_config", "manage"),
     ),
     menus=(
         # Sans permission : chaque salarié qui a un compte (10.1).
         Menu("menu.hr.own", "/mon-espace", OWN, 48),
         Menu("menu.hr.planning", "/planning-equipe", "shift.view", 49),
+        Menu("menu.hr.leaves", "/absences", "leave_request.approve", 49),
+        Menu("menu.hr.balances", "/compteurs-conges", "leave_balance.adjust", 50),
         Menu("menu.hr.directory", "/salaries", "employee.view", 50),
         Menu("menu.hr.deadlines", "/echeances-rh", "employment_contract.view", 51),
         Menu("menu.hr.patterns", "/horaires-types", "shift.plan", 62),
@@ -72,6 +77,28 @@ MANIFEST = Manifest(
             LEVELS,
             minimum=0,
             maximum=720,
+        ),
+        # Au-delà, une seconde personne donne aussi son accord (14.4).
+        Setting(
+            "hr.leave_second_days",
+            HR,
+            "settings.hrLeaveSecond",
+            "integer",
+            5,
+            LEVELS,
+            minimum=0,
+            maximum=365,
+        ),
+        # Jours pris avant d'être acquis (RG-CGE-03) ; 0 : interdit.
+        Setting(
+            "hr.leave_advance_days",
+            HR,
+            "settings.hrLeaveAdvance",
+            "integer",
+            0,
+            LEVELS,
+            minimum=0,
+            maximum=60,
         ),
     ),
 )

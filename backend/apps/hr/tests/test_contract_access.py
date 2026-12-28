@@ -10,7 +10,7 @@ from apps.core.models import AuditLog, Notification, StoredFile
 from apps.hr.models import EmployeeDocument
 from apps.hr.services import common, contracts, deadlines, papers, templates
 
-from .test_contracts import PAY, PDF, fixed, law, marie, prepare, sign
+from .test_contracts import PAY, PDF, fixed, law, marie, prepare, sign, tells_pay
 from .test_employees import refused
 
 pytestmark = pytest.mark.django_db
@@ -34,7 +34,7 @@ def test_from_the_form_to_the_signature(site, law, marie, api):
     }
     made = api(site.head, "post", f"employees/{marie.pk}/contracts", body, status=201)
     path, terms = f"contracts/{made['id']}", made["versions"][0]
-    assert terms["has_salary"] and "450" not in str(made)
+    assert terms["has_salary"] and not tells_pay(made)
     assert api(site.head, "get", f"{path}/check?signed_on={common.today()}") == []
     data = {"version": made["version"], "signed_on": common.today(), "file": upload()}
     signed = api(site.head, "post", f"{path}/sign", data=data)

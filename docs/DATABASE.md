@@ -533,6 +533,11 @@ prix et quantité restante jamais négatifs.
 | `hr_schedule` | Semaine d'un service, par version : brouillon, publié ou remplacé, contrôles passés outre ; un seul brouillon et un seul publié ; **figé une fois publié** (`schedule_frozen`) | → department, → core_user |
 | `hr_shift` | Créneau, avec ou sans personne, renfort et accord ; **figé avec son planning** (`shift_frozen`) ; deux créneaux en vigueur d'une personne ne se chevauchent pas (`hr_shift_once`) | → schedule, → employee, → position, → core_user |
 | `hr_schedulenotice` | Personne touchée par une publication, tardive ou non, et sa confirmation | → schedule, → employee |
+| `hr_absencetype` | Type d'absence, fourni ou ajouté : compteur, jours par événement, justificatif, paie, discrétion | |
+| `hr_holiday` | Jour férié saisi, pour l'organisation ou un établissement | → core_establishment |
+| `hr_closedperiod` | Congés fermés ou limités, pour un service ou l'établissement | → core_establishment, → department |
+| `hr_leaverequest` | Demande : dates, jours décomptés, premier et second accord, dates proposées, justificatif « reçu le » ; deux absences accordées ne se chevauchent pas (`hr_leave_request_once`) | → employee, → absencetype, → department, → core_user |
+| `hr_leavemovement` | Ligne d'un compteur : reprise, acquisition, pris, rendu, ajustement ; **immuable** (`leavemovement_frozen`) ; une acquisition par contrat et par mois, une reprise par compteur | → employee, → contract, → leaverequest, → core_user |
 
 ## Migrations
 

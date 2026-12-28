@@ -89,6 +89,8 @@ export function useOrgMutation<T = void, V = unknown>(
     body?: unknown
     here?: boolean
     headers?: Record<string, string>
+    /** Rien n'est enregistré : les écrans ouverts ne se rechargent pas. */
+    reads?: boolean
   },
   onSuccess?: (data: T) => void,
 ) {
@@ -106,8 +108,8 @@ export function useOrgMutation<T = void, V = unknown>(
         extraHeaders: headers,
       })
     },
-    onSuccess: async (data) => {
-      await queryClient.invalidateQueries({ queryKey: ['org', organisationId] })
+    onSuccess: async (data, values) => {
+      if (!call(values).reads) await queryClient.invalidateQueries({ queryKey: ['org', organisationId] })
       onSuccess?.(data)
     },
   })

@@ -5,6 +5,7 @@ import pytest
 from apps.core.models import AuditLog, User
 from apps.hr.services import accounts, common, papers, planning, private, publishing
 
+from .test_contracts import tells_pay
 from .test_planning import DAY, Board, sign
 
 pytestmark = pytest.mark.django_db
@@ -90,7 +91,7 @@ def test_each_person_reads_only_the_own_file(mine, site):
     seen = mine.call("get", "me")["employee"]
     assert [d["name"] for d in seen["documents"]] == ["Carte"]
     assert [v["id"] for v in seen["contracts"][0]["versions"]] == [str(terms.pk)]
-    assert "450" not in str(seen) and "Rue 5" not in str(seen)
+    assert not tells_pay(seen) and "Rue 5" not in str(seen)
     assert mine.call("get", "me/private")["address"] == "Rue 5"
     assert mine.call("post", f"me/terms/{terms.pk}/salary")["salary"]["amount"] == "450.00"
     assert mine.call("get", f"me/documents/{own.pk}").content.startswith(b"%PDF")

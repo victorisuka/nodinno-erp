@@ -4916,7 +4916,7 @@ test('un service se crée avec son chef, qui doit avoir un compte pour voir son 
   pointOfSale('/reglages-rh', ['hr_config.manage'], {
     'GET /api/v1/hr/departments @e1': [200, [{ id: 's1', name: 'Étages', manager_id: 'm1', manager: 'Marie Ilunga', manager_has_account: false, status: 'actif', version: 1 }]],
     'GET /api/v1/hr/managers @e1': [200, [{ id: 'm1', name: 'Marie Ilunga (S00001)' }]], 'GET /api/v1/hr/positions @e1': [200, []],
-    'POST /api/v1/hr/departments @e1': [201, {}], 'GET /api/v1/hr/social-profile @e1': [200, { country: 'CD', legal_entities: [], rules: [] }], 'GET /api/v1/hr/templates @e1': [200, []],
+    'POST /api/v1/hr/departments @e1': [201, {}], 'GET /api/v1/hr/social-profile @e1': [200, { country: 'CD', legal_entities: [], rules: [] }], 'GET /api/v1/hr/templates @e1': [200, []], 'GET /api/v1/hr/absence-types @e1': [200, { types: [], proposals: [], holidays: [] }],
   })
   expect(await screen.findByText('Sans compte : ne voit pas son équipe')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Nouveau service' }))
@@ -4992,7 +4992,7 @@ test('les échéances séparent ce qui arrive de ce qui manque', async () => {
 test('une règle sociale proposée ne vaut qu’après validation', async () => {
   const profile = { country: 'CD', legal_entities: [], rules: [{ code: 'fixed_term_max_months', maximum: 120, proposal: { value: 24, source: 'Mémoire' }, rows: [] }] }
   pointOfSale('/reglages-rh', ['employee.view', 'hr_config.manage'], {
-    'GET /api/v1/hr/departments @e1': [200, []], 'GET /api/v1/hr/managers @e1': [200, []], 'GET /api/v1/hr/positions @e1': [200, []], 'GET /api/v1/hr/templates @e1': [200, []],
+    'GET /api/v1/hr/departments @e1': [200, []], 'GET /api/v1/hr/managers @e1': [200, []], 'GET /api/v1/hr/positions @e1': [200, []], 'GET /api/v1/hr/templates @e1': [200, []], 'GET /api/v1/hr/absence-types @e1': [200, { types: [], proposals: [], holidays: [] }],
     'GET /api/v1/hr/social-profile @e1': [200, profile], 'POST /api/v1/hr/social-profile @e1': [201, profile],
   })
   expect(await screen.findByText('Aucune règle validée')).toBeTruthy()
@@ -5088,6 +5088,15 @@ test('un horaire coupé se crée en deux parties', async () => {
   expect(posted('/hr/shift-patterns')).toEqual({ name: 'Coupure', letter: 'C', segments: [{ starts: '11:00', ends: '15:00', break_minutes: 0 }, { starts: '18:00', ends: '22:00', break_minutes: 0 }] })
 })
 
+const balance = (available: string, waiting = '0.00') => ({ counter: 'conge_annuel', earned: '13.00', taken: '5.00', waiting, available })
+const ownLeave = { linked: true, today: '2026-01-05', can_delegate: false, balances: [balance('8.00')], types: [{ id: 'a1', name: 'Congé annuel', counter: 'conge_annuel', proof: 'aucun', max_days: null }, { id: 'a2', name: 'Maladie ou accident', counter: '', proof: 'certificat', max_days: null }], requests: [] }
+const askedLeave = {
+  id: 'd1', employee_id: 'm1', employee: 'Marie Ilunga', department: 'Étages', type: 'Congé annuel', counter: 'conge_annuel', starts_on: '2026-01-12', ends_on: '2026-01-16', days: '5.0', status: 'soumise', needs_second: false,
+  first_by: '', answered_by: '', answer: '', offered_starts_on: null, offered_ends_on: null, proof: '', proof_on: null, cancel_asked: false, can_answer: true, can_cancel: true, version: 1,
+}
+const leaveBoard = { month: '2026-01-01', today: '2026-01-05', can_close: false, waiting: [askedLeave], rows: [], holidays: [], closed: [], departments: [{ id: 's1', name: 'Étages' }], types: [], people: [] }
+const leavePath = 'GET /api/v1/hr/leave-requests?month=2026-01-01 @e1'
+
 test('mon espace : ses créneaux, un changement tardif à confirmer, le salaire masqué', async () => {
   const me = {
     name: 'Marie Ilunga', number: 'S00001', phone: '', place: floorsJob, today: '2026-01-05', coming: [{ ...mariesShift, department: 'Étages', establishment: 'Hôtel du Lac' }],
@@ -5097,6 +5106,7 @@ test('mon espace : ses créneaux, un changement tardif à confirmer, le salaire 
   const replies: Record<string, Reply> = {
     'GET /api/v1/hr/me': [200, { employee: me }],
     'GET /api/v1/hr/me/week?week=2026-01-05': [200, { week: '2026-01-05', shifts: [{ ...mariesShift, department: 'Étages', establishment: 'Hôtel du Lac' }], teams: [{ department: 'Étages', establishment: 'Hôtel du Lac', people: [{ name: 'Paul Kabila', shifts: [{ day: '2026-01-06', starts: '08:00', ends: '16:00', letter: 'J' }] }] }] }],
+    'GET /api/v1/hr/me/leave': [200, ownLeave],
     'POST /api/v1/hr/me/notices/n1/seen': [204, null], 'POST /api/v1/hr/me/terms/t1/salary': [200, { salary: { amount: '450.00', currency: 'USD', frequency: 'mois' } }],
   }
   pointOfSale('/mon-espace', [], replies)
@@ -5111,4 +5121,85 @@ test('mon espace : ses créneaux, un changement tardif à confirmer, le salaire 
   cleanup()
   pointOfSale('/mon-espace', [], { 'GET /api/v1/hr/me': [200, { employee: null }] })
   expect(await screen.findByText(/n’est lié à aucun dossier/)).toBeTruthy()
+})
+
+test('mon espace : la demande montre les jours décomptés et le solde avant l’envoi', async () => {
+  const me = { name: 'Marie Ilunga', number: 'S00001', phone: '', place: null, today: '2026-01-05', coming: [], to_confirm: [], documents: [], bank: [], contracts: [] }
+  const replies: Record<string, Reply> = {
+    'GET /api/v1/hr/me': [200, { employee: me }], 'GET /api/v1/hr/me/week?week=2026-01-05': [200, { week: '2026-01-05', shifts: [], teams: [] }], 'GET /api/v1/hr/me/leave': [200, ownLeave],
+    'POST /api/v1/hr/me/leave/preview': [200, { days: '9.0', available: '8.00', left: '-1.00', code: 'SOLDE_INSUFFISANT', message: 'Le solde disponible ne suffit pas.' }],
+    'POST /api/v1/hr/me/leave': [201, { ...askedLeave }],
+  }
+  const live = pointOfSale('/mon-espace', [], replies)
+  fireEvent.click(await screen.findByRole('button', { name: 'Demander une absence' }))
+  fireEvent.change(screen.getByLabelText('Type d’absence'), { target: { value: 'a1' } })
+  fireEvent.change(screen.getByLabelText('Premier jour'), { target: { value: '2026-01-12' } })
+  expect(await screen.findByText('Le solde disponible ne suffit pas.')).toBeTruthy()
+  const send = screen.getByRole('button', { name: 'Envoyer la demande' }) as HTMLButtonElement
+  expect(send.disabled).toBe(true)
+  live['POST /api/v1/hr/me/leave/preview'] = [200, { days: '5.0', available: '8.00', left: '3.00', code: '', message: '' }]
+  fireEvent.change(screen.getByLabelText('Dernier jour (compris)'), { target: { value: '2026-01-16' } })
+  expect(await screen.findByText(/Il vous reste 8 : après cette absence, 3\./)).toBeTruthy()
+  fireEvent.click(send)
+  await waitFor(() => expect(sentTo('/hr/me/leave').some((c) => c[1]?.method === 'POST' && String(c[0]).endsWith('/leave'))).toBe(true))
+  // Une maladie rappelle de ne pas écrire de diagnostic.
+  fireEvent.click(await screen.findByRole('button', { name: 'Demander une absence' }))
+  fireEvent.change(screen.getByLabelText('Type d’absence'), { target: { value: 'a2' } })
+  expect(screen.getByText(/N’écrivez jamais le diagnostic/)).toBeTruthy()
+})
+
+test('absences : le chef voit l’entourage de la demande, accepte, ou refuse avec un motif', async () => {
+  const sick = { ...askedLeave, id: 'd2', employee: 'Paul Kabila', type: '', counter: '', can_answer: false, can_cancel: false }
+  pointOfSale('/absences?mois=2026-01', ['leave_request.approve'], {
+    [leavePath]: [200, { ...leaveBoard, waiting: [askedLeave, sick] }],
+    'GET /api/v1/hr/leave-requests/d1 @e1': [200, { ...askedLeave, balance: balance('3.00', '5.00'), absent: [{ employee: 'Jean Mwamba', starts_on: '2026-01-14', ends_on: '2026-01-15' }], shifts: 4, uncovered: 1 }],
+    'POST /api/v1/hr/leave-requests/d1/approve @e1': [200, askedLeave], 'POST /api/v1/hr/leave-requests/d1/refuse @e1': [200, askedLeave],
+  })
+  expect(await screen.findByText('À traiter (2)')).toBeTruthy()
+  expect(screen.getByText('Paul Kabila').closest('p')?.textContent).toContain('Absent')
+  expect(screen.queryByRole('button', { name: 'Accepter la demande de Paul Kabila' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Détail de l’absence de Marie Ilunga' }))
+  expect(await screen.findByText(/Jean Mwamba \(14\/01\/2026 – 15\/01\/2026\)/)).toBeTruthy()
+  expect(screen.getByText('4 créneaux publiés seront à pourvoir.')).toBeTruthy()
+  expect(screen.getByText('1 besoin du planning ne sera pas couvert.')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Fermer une période' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Refuser la demande de Marie Ilunga' }))
+  fireEvent.change(screen.getByLabelText('Motif, lu par la personne'), { target: { value: 'Groupe attendu' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Refuser' }))
+  await waitFor(() => expect(lastBody('POST', '/refuse')).toEqual({ version: 1, reason: 'Groupe attendu' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Accepter la demande de Marie Ilunga' }))
+  await waitFor(() => expect(lastBody('POST', '/approve')).toEqual({ version: 1 }))
+})
+
+test('absences : le calendrier marque les jours sans motif, une période se ferme', async () => {
+  pointOfSale('/absences?mois=2026-01', ['leave_request.approve', 'employee.view_all'], {
+    [leavePath]: [200, { ...leaveBoard, can_close: true, waiting: [], rows: [{ ...askedLeave, status: 'approuvee', type: '' }], holidays: [{ id: 'h1', establishment_id: null, day: '2026-01-04', name: 'Martyrs' }] }],
+    'POST /api/v1/hr/closed-periods @e1': [201, {}],
+  })
+  const row = (await screen.findByRole('rowheader', { name: 'Marie Ilunga' })).closest('tr')!
+  expect(row.querySelectorAll('abbr')).toHaveLength(5)
+  expect(screen.getByText(/04\/01\/2026 \(Martyrs\)/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Fermer une période' }))
+  fireEvent.change(screen.getByLabelText('Motif (par exemple : haute saison)'), { target: { value: 'Fêtes' } })
+  fireEvent.change(screen.getByLabelText('Premier jour'), { target: { value: '2026-12-20' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  await waitFor(() => expect(lastBody('POST', '/hr/closed-periods')).toEqual({ reason: 'Fêtes', department_id: null, starts_on: '2026-12-20', ends_on: null, max_absent: 0 }))
+})
+
+test('compteurs : une reprise ouvre le compteur, le solde se lit ligne par ligne', async () => {
+  const list = { ready: false, today: '2026-01-05', rows: [{ id: 'm1', number: 'S00001', name: 'Marie Ilunga', balances: [balance('8.00'), { ...balance('0.00'), counter: 'recuperation', earned: '0.00', taken: '0.00' }] }] }
+  const live = {
+    'GET /api/v1/hr/leave-balances @e1': [200, list], 'GET /api/v1/hr/leave-balances/m1?counter=conge_annuel @e1': [200, [{ id: 'x1', kind: 'reprise', effective_on: '2026-01-01', days: '4.50', balance: '4.50', reason: 'Registre', by: 'Rita T' }]],
+    'GET /api/v1/hr/leave-balances/m1?counter=recuperation @e1': [200, []], 'POST /api/v1/hr/leave-movements @e1': [201, []],
+  } as Record<string, Reply>
+  pointOfSale('/compteurs-conges', ['leave_balance.adjust'], live)
+  expect(await screen.findByText(/les congés ne s’acquièrent pas encore/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Mouvements de Marie Ilunga' }))
+  expect(await screen.findByText('+4,5')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Compteur'), { target: { value: 'recuperation' } })
+  fireEvent.click(await screen.findByRole('button', { name: 'Reprendre un solde' }))
+  fireEvent.change(screen.getByLabelText('Jours restants à la reprise'), { target: { value: '2,5' } })
+  fireEvent.change(screen.getByLabelText(/Origine ou motif/), { target: { value: 'Registre 2025' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  await waitFor(() => expect(lastBody('POST', '/hr/leave-movements')).toEqual({ employee_id: 'm1', counter: 'recuperation', kind: 'reprise', days: '2.5', effective_on: '2026-01-05', reason: 'Registre 2025' }))
 })

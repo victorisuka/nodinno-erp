@@ -14113,6 +14113,133 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/v1/hr/absence-types:
+    get:
+      operationId: hr_absence_types_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AbsenceSettings'
+          description: ''
+    post:
+      operationId: hr_absence_types_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AbsenceTypeCreateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AbsenceTypeCreateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AbsenceTypeCreateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AbsenceType'
+          description: ''
+  /api/v1/hr/absence-types/{id}:
+    patch:
+      operationId: hr_absence_types_partial_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAbsenceTypeEditInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAbsenceTypeEditInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAbsenceTypeEditInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AbsenceType'
+          description: ''
   /api/v1/hr/accounts:
     get:
       operationId: hr_accounts_list
@@ -14369,6 +14496,80 @@ paths:
                 items:
                   $ref: '#/components/schemas/PendingBank'
           description: ''
+  /api/v1/hr/closed-periods:
+    post:
+      operationId: hr_closed_periods_create
+      description: 'Fermer une période engage l''établissement : un chef de service
+        la lit seulement.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClosedPeriodInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClosedPeriodInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClosedPeriodInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClosedPeriod'
+          description: ''
+  /api/v1/hr/closed-periods/{id}:
+    delete:
+      operationId: hr_closed_periods_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/hr/contract-options:
     get:
       operationId: hr_contract_options_retrieve
@@ -16242,6 +16443,571 @@ paths:
               schema:
                 $ref: '#/components/schemas/EmployeePrivate'
           description: ''
+  /api/v1/hr/holidays:
+    post:
+      operationId: hr_holidays_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HolidayInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HolidayInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HolidayInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Holiday'
+          description: ''
+  /api/v1/hr/holidays/{id}:
+    delete:
+      operationId: hr_holidays_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hr/leave-balances:
+    get:
+      operationId: hr_leave_balances_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveBalanceList'
+          description: ''
+  /api/v1/hr/leave-balances/{id}:
+    get:
+      operationId: hr_leave_balances_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: counter
+        schema:
+          enum:
+          - conge_annuel
+          - recuperation
+          type: string
+          default: conge_annuel
+          minLength: 1
+        description: |-
+          * `conge_annuel` - Annual
+          * `recuperation` - Recovery
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LeaveMovement'
+          description: ''
+  /api/v1/hr/leave-movements:
+    post:
+      operationId: hr_leave_movements_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveMovementInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LeaveMovementInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LeaveMovementInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LeaveBalance'
+          description: ''
+  /api/v1/hr/leave-requests:
+    get:
+      operationId: hr_leave_board
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: department
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: month
+        schema:
+          type: string
+          format: date
+        description: Un jour du mois ; ce mois sinon
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveBoard'
+          description: ''
+    post:
+      operationId: hr_leave_requests_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveEntryInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LeaveEntryInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LeaveEntryInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequest'
+          description: ''
+  /api/v1/hr/leave-requests/{id}:
+    get:
+      operationId: hr_leave_requests_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveDetail'
+          description: ''
+  /api/v1/hr/leave-requests/{id}/approve:
+    post:
+      operationId: hr_leave_requests_approve_create
+      description: 'Une réponse à une demande : elle existe d''abord pour la personne,
+        puis le corps se lit.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LeaveVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LeaveVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequest'
+          description: ''
+  /api/v1/hr/leave-requests/{id}/cancel:
+    post:
+      operationId: hr_leave_requests_cancel_create
+      description: 'Une réponse à une demande : elle existe d''abord pour la personne,
+        puis le corps se lit.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveCancelInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LeaveCancelInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LeaveCancelInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequest'
+          description: ''
+  /api/v1/hr/leave-requests/{id}/offer:
+    post:
+      operationId: hr_leave_requests_offer_create
+      description: 'Une réponse à une demande : elle existe d''abord pour la personne,
+        puis le corps se lit.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveOfferInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LeaveOfferInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LeaveOfferInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequest'
+          description: ''
+  /api/v1/hr/leave-requests/{id}/proof:
+    post:
+      operationId: hr_leave_requests_proof_create
+      description: 'Une réponse à une demande : elle existe d''abord pour la personne,
+        puis le corps se lit.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveProofInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LeaveProofInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LeaveProofInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequest'
+          description: ''
+  /api/v1/hr/leave-requests/{id}/refuse:
+    post:
+      operationId: hr_leave_requests_refuse_create
+      description: 'Une réponse à une demande : elle existe d''abord pour la personne,
+        puis le corps se lit.'
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveRefuseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LeaveRefuseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LeaveRefuseInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequest'
+          description: ''
   /api/v1/hr/loans:
     get:
       operationId: hr_loans_list
@@ -16414,6 +17180,192 @@ paths:
               schema:
                 type: string
                 format: binary
+          description: ''
+  /api/v1/hr/me/leave:
+    get:
+      operationId: hr_me_leave_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnLeave'
+          description: ''
+    post:
+      operationId: hr_me_leave_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveDatesInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LeaveDatesInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LeaveDatesInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnLeaveRow'
+          description: ''
+  /api/v1/hr/me/leave/{id}/accept:
+    post:
+      operationId: hr_me_leave_accept_create
+      description: « Ces dates me conviennent. »
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LeaveVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LeaveVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnLeaveRow'
+          description: ''
+  /api/v1/hr/me/leave/{id}/withdraw:
+    post:
+      operationId: hr_me_leave_withdraw_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveVersionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LeaveVersionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LeaveVersionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnLeaveRow'
+          description: ''
+  /api/v1/hr/me/leave/preview:
+    post:
+      operationId: hr_me_leave_preview_create
+      description: Jours décomptés et solde restant, avant d'envoyer. N'enregistre
+        rien.
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveDatesInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LeaveDatesInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LeaveDatesInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeavePreview'
           description: ''
   /api/v1/hr/me/notices/{id}/seen:
     post:
@@ -48953,6 +49905,163 @@ paths:
           description: No response body
 components:
   schemas:
+    AbsencePayEnum:
+      enum:
+      - a_preciser
+      - totalite
+      - partie
+      - non_paye
+      type: string
+      description: |-
+        * `a_preciser` - Unknown
+        * `totalite` - Full
+        * `partie` - Partial
+        * `non_paye` - None
+    AbsenceProofEnum:
+      enum:
+      - aucun
+      - justificatif
+      - certificat
+      - accord_ecrit
+      - constat
+      type: string
+      description: |-
+        * `aucun` - None
+        * `justificatif` - Paper
+        * `certificat` - Medical
+        * `accord_ecrit` - Agreement
+        * `constat` - Finding
+    AbsenceProposal:
+      type: object
+      properties:
+        name:
+          type: string
+        max_days:
+          type: integer
+        source:
+          type: string
+      required:
+      - max_days
+      - name
+      - source
+    AbsenceSettings:
+      type: object
+      properties:
+        types:
+          type: array
+          items:
+            $ref: '#/components/schemas/AbsenceType'
+        proposals:
+          type: array
+          items:
+            $ref: '#/components/schemas/AbsenceProposal'
+          description: À vérifier avant de les créer
+        holidays:
+          type: array
+          items:
+            $ref: '#/components/schemas/Holiday'
+      required:
+      - holidays
+      - proposals
+      - types
+    AbsenceType:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        counter:
+          oneOf:
+          - $ref: '#/components/schemas/LeaveCounterEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        proof:
+          $ref: '#/components/schemas/AbsenceProofEnum'
+        discreet:
+          type: boolean
+        limited:
+          type: boolean
+        max_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        pay:
+          $ref: '#/components/schemas/AbsencePayEnum'
+        status:
+          $ref: '#/components/schemas/RecordStatusEnum'
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        built_in:
+          type: boolean
+          readOnly: true
+      required:
+      - built_in
+      - id
+      - name
+    AbsenceTypeCreateInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        max_days:
+          type: integer
+          maximum: 365
+          minimum: 1
+          nullable: true
+        pay:
+          $ref: '#/components/schemas/AbsencePayEnum'
+        family:
+          type: boolean
+          default: false
+          description: 'Événement familial : justificatif, et type caché au chef'
+      required:
+      - name
+    AbsenceTypeOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        counter:
+          oneOf:
+          - $ref: '#/components/schemas/LeaveCounterEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        proof:
+          $ref: '#/components/schemas/AbsenceProofEnum'
+        max_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+      required:
+      - id
+      - name
+    Absent:
+      type: object
+      properties:
+        employee:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+      required:
+      - employee
+      - ends_on
+      - starts_on
     Accept:
       type: object
       properties:
@@ -54665,6 +55774,62 @@ components:
         'on':
           type: string
           format: date
+    ClosedPeriod:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        department:
+          type: string
+          default: ''
+          description: 'Vide : chaque service'
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+        max_absent:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        reason:
+          type: string
+          maxLength: 120
+      required:
+      - id
+      - reason
+      - starts_on
+    ClosedPeriodInput:
+      type: object
+      properties:
+        department_id:
+          type: string
+          format: uuid
+          nullable: true
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+          description: 'Vide : sans fin'
+        max_absent:
+          type: integer
+          maximum: 500
+          minimum: 0
+          default: 0
+        reason:
+          type: string
+          maxLength: 120
+      required:
+      - ends_on
+      - reason
+      - starts_on
     ClosingCheck:
       type: object
       properties:
@@ -64064,6 +65229,45 @@ components:
       description: |-
         * `ok` - ok
         * `unavailable` - unavailable
+    Holiday:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        establishment_id:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+        day:
+          type: string
+          format: date
+        name:
+          type: string
+          maxLength: 80
+      required:
+      - day
+      - establishment_id
+      - id
+      - name
+    HolidayInput:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        name:
+          type: string
+          maxLength: 80
+        here:
+          type: boolean
+          default: false
+          description: Cet établissement seulement
+      required:
+      - day
+      - name
     HotelFigures:
       type: object
       description: Journées clôturées du PMS, telles quelles.
@@ -67444,6 +68648,560 @@ components:
         * `u` - U Shape
         * `banquet` - Banquet
         * `cocktail` - Cocktail
+    LeaveBalance:
+      type: object
+      properties:
+        counter:
+          $ref: '#/components/schemas/LeaveCounterEnum'
+        earned:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+        taken:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+        waiting:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          description: Demandé ou accordé, pas encore pris
+        available:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+      required:
+      - available
+      - counter
+      - earned
+      - taken
+      - waiting
+    LeaveBalanceList:
+      type: object
+      properties:
+        ready:
+          type: boolean
+          description: Une règle d'acquisition est validée aujourd'hui
+        today:
+          type: string
+          format: date
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveBalanceRow'
+      required:
+      - ready
+      - rows
+      - today
+    LeaveBalanceRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        name:
+          type: string
+        balances:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveBalance'
+      required:
+      - balances
+      - id
+      - name
+      - number
+    LeaveBoard:
+      type: object
+      properties:
+        month:
+          type: string
+          format: date
+        today:
+          type: string
+          format: date
+        can_close:
+          type: boolean
+          description: Peut fermer une période
+        waiting:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveRequest'
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveRequest'
+          description: Absences accordées ce mois-ci
+        holidays:
+          type: array
+          items:
+            $ref: '#/components/schemas/Holiday'
+        closed:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClosedPeriod'
+          description: En cours ou à venir
+        departments:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrOption'
+        types:
+          type: array
+          items:
+            $ref: '#/components/schemas/AbsenceTypeOption'
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrOption'
+      required:
+      - can_close
+      - closed
+      - departments
+      - holidays
+      - month
+      - people
+      - rows
+      - today
+      - types
+      - waiting
+    LeaveCancelInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        back_on:
+          type: string
+          format: date
+          nullable: true
+          description: 'Retour anticipé : premier jour de travail'
+      required:
+      - version
+    LeaveCounterEnum:
+      enum:
+      - conge_annuel
+      - recuperation
+      type: string
+      description: |-
+        * `conge_annuel` - Annual
+        * `recuperation` - Recovery
+    LeaveDatesInput:
+      type: object
+      properties:
+        type_id:
+          type: string
+          format: uuid
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+      required:
+      - ends_on
+      - starts_on
+      - type_id
+    LeaveDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        employee_id:
+          type: string
+          format: uuid
+        employee:
+          type: string
+        department:
+          type: string
+        type:
+          type: string
+          description: 'Vide : la personne qui lit n''a pas à le connaître'
+        counter:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        days:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+        status:
+          $ref: '#/components/schemas/LeaveStatusEnum'
+        needs_second:
+          type: boolean
+        first_by:
+          type: string
+          description: Premier accord donné, le second est attendu
+        answered_by:
+          type: string
+        answer:
+          type: string
+        offered_starts_on:
+          type: string
+          format: date
+          nullable: true
+        offered_ends_on:
+          type: string
+          format: date
+          nullable: true
+        proof:
+          description: |-
+            Vide : rien à recevoir
+
+            * `aucun` - None
+            * `justificatif` - Paper
+            * `certificat` - Medical
+            * `accord_ecrit` - Agreement
+            * `constat` - Finding
+          oneOf:
+          - $ref: '#/components/schemas/AbsenceProofEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        proof_on:
+          type: string
+          format: date
+          nullable: true
+          description: Reçu le
+        cancel_asked:
+          type: boolean
+        can_answer:
+          type: boolean
+        can_cancel:
+          type: boolean
+        version:
+          type: integer
+        absent:
+          type: array
+          items:
+            $ref: '#/components/schemas/Absent'
+          description: Absents du même service, sans motif
+        shifts:
+          type: integer
+          description: Créneaux publiés qui seront à pourvoir
+        uncovered:
+          type: integer
+          description: Besoins qui manqueront de monde
+        balance:
+          allOf:
+          - $ref: '#/components/schemas/LeaveBalance'
+          nullable: true
+      required:
+      - absent
+      - answer
+      - answered_by
+      - balance
+      - can_answer
+      - can_cancel
+      - cancel_asked
+      - counter
+      - days
+      - department
+      - employee
+      - employee_id
+      - ends_on
+      - first_by
+      - id
+      - needs_second
+      - offered_ends_on
+      - offered_starts_on
+      - proof
+      - proof_on
+      - shifts
+      - starts_on
+      - status
+      - type
+      - uncovered
+      - version
+    LeaveEntryInput:
+      type: object
+      properties:
+        type_id:
+          type: string
+          format: uuid
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        employee_id:
+          type: string
+          format: uuid
+      required:
+      - employee_id
+      - ends_on
+      - starts_on
+      - type_id
+    LeaveMovement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/LeaveMovementKindEnum'
+        effective_on:
+          type: string
+          format: date
+        days:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+        balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+        reason:
+          type: string
+        by:
+          type: string
+          readOnly: true
+          description: 'Vide : l''ERP'
+      required:
+      - balance
+      - by
+      - days
+      - effective_on
+      - id
+      - kind
+      - reason
+    LeaveMovementInput:
+      type: object
+      properties:
+        employee_id:
+          type: string
+          format: uuid
+        counter:
+          $ref: '#/components/schemas/LeaveCounterEnum'
+        kind:
+          $ref: '#/components/schemas/LeaveMovementInputKindEnum'
+        days:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        effective_on:
+          type: string
+          format: date
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - counter
+      - days
+      - effective_on
+      - employee_id
+      - kind
+      - reason
+    LeaveMovementInputKindEnum:
+      enum:
+      - reprise
+      - ajustement
+      type: string
+      description: |-
+        * `reprise` - reprise
+        * `ajustement` - ajustement
+    LeaveMovementKindEnum:
+      enum:
+      - reprise
+      - acquisition
+      - pris
+      - rendu
+      - ajustement
+      type: string
+      description: |-
+        * `reprise` - Opening
+        * `acquisition` - Accrual
+        * `pris` - Taken
+        * `rendu` - Returned
+        * `ajustement` - Adjustment
+    LeaveOfferInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - ends_on
+      - starts_on
+      - version
+    LeavePreview:
+      type: object
+      properties:
+        days:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          nullable: true
+        available:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+        left:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+        code:
+          type: string
+          description: 'Vide : la demande peut partir'
+        message:
+          type: string
+      required:
+      - available
+      - code
+      - days
+      - left
+      - message
+    LeaveProofInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        received_on:
+          type: string
+          format: date
+      required:
+      - received_on
+      - version
+    LeaveRefuseInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
+      - version
+    LeaveRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        employee_id:
+          type: string
+          format: uuid
+        employee:
+          type: string
+        department:
+          type: string
+        type:
+          type: string
+          description: 'Vide : la personne qui lit n''a pas à le connaître'
+        counter:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        days:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+        status:
+          $ref: '#/components/schemas/LeaveStatusEnum'
+        needs_second:
+          type: boolean
+        first_by:
+          type: string
+          description: Premier accord donné, le second est attendu
+        answered_by:
+          type: string
+        answer:
+          type: string
+        offered_starts_on:
+          type: string
+          format: date
+          nullable: true
+        offered_ends_on:
+          type: string
+          format: date
+          nullable: true
+        proof:
+          description: |-
+            Vide : rien à recevoir
+
+            * `aucun` - None
+            * `justificatif` - Paper
+            * `certificat` - Medical
+            * `accord_ecrit` - Agreement
+            * `constat` - Finding
+          oneOf:
+          - $ref: '#/components/schemas/AbsenceProofEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        proof_on:
+          type: string
+          format: date
+          nullable: true
+          description: Reçu le
+        cancel_asked:
+          type: boolean
+        can_answer:
+          type: boolean
+        can_cancel:
+          type: boolean
+        version:
+          type: integer
+      required:
+      - answer
+      - answered_by
+      - can_answer
+      - can_cancel
+      - cancel_asked
+      - counter
+      - days
+      - department
+      - employee
+      - employee_id
+      - ends_on
+      - first_by
+      - id
+      - needs_second
+      - offered_ends_on
+      - offered_starts_on
+      - proof
+      - proof_on
+      - starts_on
+      - status
+      - type
+      - version
+    LeaveStatusEnum:
+      enum:
+      - soumise
+      - a_revoir
+      - approuvee
+      - refusee
+      - annulee
+      type: string
+      description: |-
+        * `soumise` - Asked
+        * `a_revoir` - Offered
+        * `approuvee` - Approved
+        * `refusee` - Refused
+        * `annulee` - Cancelled
+    LeaveVersionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+      required:
+      - version
     Ledger:
       type: object
       properties:
@@ -74991,6 +76749,89 @@ components:
       - place
       - to_confirm
       - today
+    OwnLeave:
+      type: object
+      properties:
+        linked:
+          type: boolean
+          description: Compte lié à un dossier
+        today:
+          type: string
+          format: date
+        balances:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveBalance'
+        types:
+          type: array
+          items:
+            $ref: '#/components/schemas/AbsenceTypeOption'
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnLeaveRow'
+        can_delegate:
+          type: boolean
+          description: 'Approuve des demandes : peut prêter ce pouvoir pendant son
+            absence'
+      required:
+      - balances
+      - can_delegate
+      - linked
+      - requests
+      - today
+      - types
+    OwnLeaveRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        type:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        days:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+        status:
+          $ref: '#/components/schemas/LeaveStatusEnum'
+        answer:
+          type: string
+          maxLength: 300
+        offered_starts_on:
+          type: string
+          format: date
+          nullable: true
+        offered_ends_on:
+          type: string
+          format: date
+          nullable: true
+        proof:
+          $ref: '#/components/schemas/AbsenceProofEnum'
+        proof_on:
+          type: string
+          format: date
+          nullable: true
+        cancel_asked:
+          type: boolean
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - days
+      - ends_on
+      - id
+      - proof
+      - starts_on
+      - type
     OwnNotice:
       type: object
       properties:
@@ -75361,6 +77202,24 @@ components:
           type: string
       required:
       - provisional_password
+    PatchedAbsenceTypeEditInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        max_days:
+          type: integer
+          maximum: 365
+          minimum: 1
+          nullable: true
+        pay:
+          $ref: '#/components/schemas/AbsencePayEnum'
+        version:
+          type: integer
+        archived:
+          type: boolean
+          default: false
     PatchedAccountEdit:
       type: object
       properties:
@@ -87008,6 +88867,11 @@ components:
       - min_rest_hours
       - weekly_normal_hours
       - daily_worker_max_days
+      - annual_leave_days_per_year
+      - leave_days_per_week
+      - annual_leave_min_months
+      - annual_leave_seniority_years
+      - sickness_suspends_leave
       type: string
       description: |-
         * `min_age` - min_age
@@ -87019,6 +88883,11 @@ components:
         * `min_rest_hours` - min_rest_hours
         * `weekly_normal_hours` - weekly_normal_hours
         * `daily_worker_max_days` - daily_worker_max_days
+        * `annual_leave_days_per_year` - annual_leave_days_per_year
+        * `leave_days_per_week` - leave_days_per_week
+        * `annual_leave_min_months` - annual_leave_min_months
+        * `annual_leave_seniority_years` - annual_leave_seniority_years
+        * `sickness_suspends_leave` - sickness_suspends_leave
     SocialRuleInput:
       type: object
       properties:
@@ -87047,6 +88916,8 @@ components:
       properties:
         code:
           $ref: '#/components/schemas/SocialRuleCodeEnum'
+        minimum:
+          type: integer
         maximum:
           type: integer
         proposal:
@@ -87061,6 +88932,7 @@ components:
       required:
       - code
       - maximum
+      - minimum
       - proposal
       - rows
     Source:

@@ -452,7 +452,7 @@ Notifications : `laundry.discard_waiting`, `laundry.count_ready`, `laundry.batch
 Un inventaire ouvert, une sortie à approuver, un lot parti non clos ou un ticket non remis empêche la désactivation du module.
 Écrans : `/linge` (tableau), `/linge/mouvements`, `/linge/lots`, `/linge/lots/:id`, `/linge/factures`, `/linge/inventaires`, `/linge/inventaires/:id` (téléphone), `/linge/tickets`, `/linge/tickets/:id`, `/linge/uniformes`, `/linge/rapports`, `/linge/tarif`, `/reglages-linge`.
 
-## Ressources humaines (`apps/hr`) — HR-L1 à HR-L3 livrés
+## Ressources humaines (`apps/hr`) — HR-L1 à HR-L4 livrés
 
 Services : `scope` (`employees`, `whole`, `assignments`, `departments` : **toute lecture d'un dossier passe par là**), `employees` (`search`, `create`,
 `update`, `set_archived`, `set_photo`), `assignments` (`add`, `update`, `remove`, `current`, `pick`), `private` (`read`, `write`), `bank` (`propose`, `reveal`,
@@ -461,11 +461,13 @@ Services : `scope` (`employees`, `whole`, `assignments`, `departments` : **toute
 (modèles), `deadlines` (`listing`, `warn`) : décision 0096. Tâche horaire : `follow_contracts`. Événement publié : `hr.employee_hired`.
 `planning` (`prepare`, `add`, `edit`, `remove`, `fill`, `set_needs`, `needs`, `answer`), `planning_checks` (`review`), `publishing` (`publish`, `unseen`), `own`
 (« Mon espace ») : décision 0097. Événement publié : `hr.schedule_published`.
-Permissions : `employee.view/view_all/create/edit/view_private/view_bank/edit_bank/approve_bank`, `hr_config.manage`, `employment_contract.view/create/sign/terminate/view_salary`, `shift.view/plan/publish/override`. « Mon espace » n'en demande aucune. Rôles modèles : `responsable_rh`, `chef_de_service`.
-Notifications : `employee.bank_pending`, `employee.bank_asked`, `employee.bank_changed`, `employee.deadline_essai/terme/document`, `employee.schedule_published/changed/late`, `employee.loan_asked/loan_refused`.
-Paramètres : `hr.alert_first_days` (60), `hr.alert_second_days` (30), `hr.alert_last_days` (7), `hr.late_change_hours` (48).
-Fonctionne sans aucun autre module actif. Écrans : `/salaries`, `/salaries/nouveau`, `/salaries/:id`, `/salaries/:id/contrat`, `/contrats-travail/:id`, `/echeances-rh`, `/reglages-rh`, `/mon-espace`, `/planning-equipe`, `/horaires-types`.
-Lots suivants : L4 congés, L5 pointage, L6 heures, L7 paie (éléments variables), L8 formations et départs, L9 rapports.
+`absences` (types, jours fériés, périodes fermées), `leave_counters` (`balances`, `adjust`, `accrue`, `follow_taken`), `leaves` (`ask`, `enter`, `approve`, `refuse`,
+`offer`, `accept`, `cancel`, `withdraw`), `publishing.release` (créneaux libérés) : décision 0098. Événements publiés : `hr.absence_approved`, `hr.absence_cancelled`.
+Permissions : `employee.view/view_all/create/edit/view_private/view_bank/edit_bank/approve_bank`, `hr_config.manage`, `employment_contract.view/create/sign/terminate/view_salary`, `shift.view/plan/publish/override`, `leave_request.approve`, `leave_balance.adjust`. « Mon espace » n'en demande aucune. Rôles modèles : `responsable_rh`, `chef_de_service`.
+Notifications : `employee.bank_pending`, `employee.bank_asked`, `employee.bank_changed`, `employee.deadline_essai/terme/document`, `employee.schedule_published/changed/late`, `employee.loan_asked/loan_refused`, `employee.leave_asked/second/approved/refused/offered/cancelled/cancel_asked`.
+Paramètres : `hr.alert_first_days` (60), `hr.alert_second_days` (30), `hr.alert_last_days` (7), `hr.late_change_hours` (48), `hr.leave_second_days` (5), `hr.leave_advance_days` (0).
+Fonctionne sans aucun autre module actif. Écrans : `/salaries`, `/salaries/nouveau`, `/salaries/:id`, `/salaries/:id/contrat`, `/contrats-travail/:id`, `/echeances-rh`, `/reglages-rh`, `/mon-espace`, `/planning-equipe`, `/horaires-types`, `/absences`, `/compteurs-conges`.
+Lots suivants : L5 pointage, L6 heures, L7 paie (éléments variables), L8 formations et départs, L9 rapports.
 
 ## Modules métier déclarés (pas encore développés)
 

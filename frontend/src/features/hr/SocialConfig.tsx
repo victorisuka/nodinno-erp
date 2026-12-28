@@ -41,7 +41,7 @@ export function SocialRules() {
               <div className="card">
                 <Form submit={t('hr.social.validate')} pending={add.isPending} error={add.error}
                   onSubmit={(v) => add.mutate({ ...v, code: topic.code, value: Number(v.value), legal_entity_id: v.legal_entity_id || null })}>
-                  <Field name="value" type="number" min={0} max={topic.maximum} label={t('hr.social.value')} defaultValue={topic.proposal?.value} required />
+                  <Field name="value" type="number" min={topic.minimum} max={topic.maximum} label={t('hr.social.value')} defaultValue={topic.proposal?.value} required />
                   <Field name="valid_from" type="date" label={t('hr.social.validFrom')} defaultValue={isoToday()} required />
                   <Field name="source" label={t('hr.social.source')} defaultValue={topic.proposal?.source} maxLength={300} required />
                   <Select name="legal_entity_id" label={t('hr.social.scope')} defaultValue="">

@@ -3,6 +3,7 @@
 import datetime
 
 from django.db import IntegrityError, transaction
+from django.db.models import Max, Q
 from django.utils import timezone
 
 from apps.core.context import current
@@ -10,7 +11,7 @@ from apps.core.errors_identity import Refused
 from apps.core.models import Membership
 from apps.core.services import audit, domain_events, notifications, parameters
 
-from ..models import Employee, Schedule, ScheduleNotice
+from ..models import Department, Employee, Schedule, ScheduleNotice, Shift
 from . import common, planning
 from .planning_checks import ALERT, BLOCK, review
 
@@ -37,6 +38,12 @@ def _late(before, after, now, limit) -> bool:
 def publish(rights, pk, *, expected_version, override_reason="") -> Schedule:
     """Remplace la version en vigueur. Une alerte passée outre garde son auteur et son motif."""
     with transaction.atomic():
+        # Service, planning, puis salariés : toujours dans cet ordre, aussi pour une absence.
+        list(
+            Department.objects.select_for_update()
+            .filter(pk__in=Schedule.objects.filter(pk=pk).values("department_id"))
+            .values_list("pk")
+        )
         row = planning._draft(rights, pk, planning.PUBLISH)
         if row.version != expected_version:
             raise common.VersionConflict
@@ -70,43 +77,125 @@ def publish(rights, pk, *, expected_version, override_reason="") -> Schedule:
             if not reason:
                 raise Refused(alerts[0]["message"], code=alerts[0]["code"])
         codes = sorted({i["code"] for i in alerts})
-        if old:
-            old.shifts.update(in_force=False)
-            old.status = Status.REPLACED
-            old.save()
-        try:
-            with transaction.atomic():
-                row.shifts.update(in_force=True)
-        except IntegrityError:
-            raise Refused(OVERLAP, code="CRENEAU_CHEVAUCHANT") from None
-        row.status, row.published_at = Status.PUBLISHED, timezone.now()
-        row.published_by_id = current().user_id
-        row.override_codes, row.override_reason = codes, reason if codes else ""
-        row.version += 1
-        row.save()
-        audit.record(
-            "schedule.publish",
-            row,
-            after={
-                "week": str(row.week),
-                "number": row.number,
-                "override_codes": codes,
-                "override_reason": row.override_reason,
-            },
-        )
+        _enforce(row, old, codes, reason if codes else "")
         _tell(row, before, after, first=old is None)
-        domain_events.publish(
-            "hr.schedule_published",
-            {
-                "department_id": str(row.department_id),
-                "establishment_id": str(row.department.establishment_id),
-                "week": row.week.isoformat(),
-                "number": row.number,
-            },
-            producer="hr",
-        )
         common.changed()
     return row
+
+
+def _enforce(row, old, codes, reason) -> None:
+    """La version entre en vigueur ; la précédente reste lisible."""
+    if old:
+        old.shifts.update(in_force=False)
+        old.status = Status.REPLACED
+        old.save()
+    try:
+        with transaction.atomic():
+            row.shifts.update(in_force=True)
+    except IntegrityError:
+        raise Refused(OVERLAP, code="CRENEAU_CHEVAUCHANT") from None
+    row.status, row.published_at = Status.PUBLISHED, timezone.now()
+    row.published_by_id = current().user_id
+    row.override_codes, row.override_reason = codes, reason
+    row.version += 1
+    row.save()
+    audit.record(
+        "schedule.publish",
+        row,
+        after={
+            "week": str(row.week),
+            "number": row.number,
+            "override_codes": codes,
+            "override_reason": reason,
+        },
+    )
+    domain_events.publish(
+        "hr.schedule_published",
+        {
+            "department_id": str(row.department_id),
+            "establishment_id": str(row.department.establishment_id),
+            "week": row.week.isoformat(),
+            "number": row.number,
+        },
+        producer="hr",
+    )
+
+
+# Absence approuvée : les créneaux deviennent « à pourvoir » (RG-PLN-07).
+
+
+def _held(employee_id, first, last):
+    """Créneaux d'une personne pendant son absence, dans un brouillon ou une version en vigueur."""
+    return Shift.objects.filter(
+        employee=employee_id, work_date__range=(max(first, common.today()), last)
+    ).exclude(schedule__status=Status.REPLACED)
+
+
+def lock_departments(employee_id, first, last, *more) -> None:
+    """À appeler avant de verrouiller le salarié : même ordre qu'une publication."""
+    rows = _held(employee_id, first, last).values("schedule__department_id")
+    list(
+        Department.objects.select_for_update()
+        .filter(Q(pk__in=rows) | Q(pk__in=more))
+        .order_by("pk")
+        .values_list("pk")
+    )
+
+
+def _copy(shifts, schedule, freed) -> None:
+    for shift in shifts:
+        if shift.pk in freed:
+            shift.employee, shift.borrowed, shift.agreed_by = None, False, None
+        shift.pk, shift._state.adding = None, True
+        shift.schedule, shift.in_force = schedule, False
+        shift.save()
+
+
+def release(employee_id, first, last) -> int:
+    """Libère les créneaux. Un planning publié reçoit une nouvelle version, publiée aussitôt : elle
+    retire seulement une personne, donc rien n'est à contrôler. Un brouillon en cours est gardé."""
+    freed = set(_held(employee_id, first, last).values_list("pk", flat=True))
+    pairs = set(
+        Schedule.objects.filter(shifts__in=freed).values_list("department_id", "week").distinct()
+    )
+    for department_id, week in sorted(pairs, key=str):
+        rows = Schedule.objects.select_for_update().filter(department=department_id, week=week)
+        draft = rows.filter(status=Status.DRAFT).first()
+        old = rows.filter(status=Status.PUBLISHED).select_related("department").first()
+        kept = list(draft.shifts.all()) if draft else []
+        count = 0
+        if old and old.shifts.filter(pk__in=freed).exists():
+            published = list(old.shifts.all())
+            count = sum(shift.pk in freed for shift in published)
+            number = rows.aggregate(last=Max("number"))["last"] + 1
+            if draft:
+                # Un seul brouillon par semaine : il laisse sa place, puis revient après.
+                row = draft
+                row.shifts.all().delete()
+            else:
+                row = Schedule.objects.create(department=old.department, week=week, number=number)
+            _copy(published, row, freed)
+            _enforce(row, old, old.override_codes, old.override_reason)
+            if draft:
+                again = Schedule.objects.create(department=old.department, week=week, number=number)
+                _copy(kept, again, freed)
+        elif draft:
+            count = draft.shifts.filter(pk__in=freed).update(
+                employee=None, borrowed=False, agreed_by=None
+            )
+            planning.touch(draft)
+        manager = (old or draft).department.manager
+        if count and manager and manager.membership_id and manager.pk != employee_id:
+            notifications.notify(
+                manager.membership_id,
+                "employee.shifts_freed",
+                count=count,
+                department=(old or draft).department.name,
+                week=week.isoformat(),
+            )
+    if freed:
+        common.changed()
+    return len(freed)
 
 
 def _tell(row, before, after, *, first) -> None:

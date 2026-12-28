@@ -456,6 +456,7 @@ _DIRECTOR = [
     "shift.view",
     "shift.publish",
     "shift.override",
+    "leave_request.approve",
 ]
 
 _ACCOUNTANT = [
@@ -577,7 +578,9 @@ _ACCOUNTANT = [
 # 62 : ressources humaines. Le Responsable RH (nouveau) tient les dossiers ; le Chef de service
 # (nouveau) voit son équipe ; le Directeur voit l'annuaire et approuve un compte de paiement.
 # 63 : contrats. Le Responsable RH les prépare, les signe et les termine ; le Directeur les lit.
-TEMPLATE_VERSION = 64
+# 64 : planning (Responsable RH, Chef de service, Directeur).
+# 65 : absences (les mêmes) ; compteurs de congé (Responsable RH).
+TEMPLATE_VERSION = 65
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -905,13 +908,22 @@ TEMPLATES = {
             "shift.plan",
             "shift.publish",
             "shift.override",
+            "leave_request.approve",
+            "leave_balance.adjust",
             "hr_config.manage",
         ],
     ),
     # Sans « view_all », il ne voit que les services qu'il dirige.
     "chef_de_service": (
         "Chef de service",
-        ["employee.view", "shift.view", "shift.plan", "shift.publish", "shift.override"],
+        [
+            "employee.view",
+            "shift.view",
+            "shift.plan",
+            "shift.publish",
+            "shift.override",
+            "leave_request.approve",
+        ],
     ),
     # Ni folio ni identité du client (RG-HSK-04).
     "femme_de_chambre": (

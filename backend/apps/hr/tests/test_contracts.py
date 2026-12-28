@@ -1,6 +1,7 @@
 """Contrats : préparation, contrôles, signature figée, avenants, fins (3.3 à 3.6)."""
 
 import datetime
+import re
 from decimal import Decimal
 
 import pytest
@@ -29,6 +30,11 @@ LONG_AGO = D(2000, 1, 1)
 DAY = datetime.timedelta(days=1)
 PDF = b"%PDF-1.4 essai"
 PAY = {"amount": Decimal("450.00"), "currency": "usd", "frequency": "mois"}
+
+
+def tells_pay(found) -> bool:
+    """Le montant de PAY s'y lit ; « 450 » au milieu d'un identifiant aléatoire ne compte pas."""
+    return re.search(r"\b450\b", str(found)) is not None
 
 
 @pytest.fixture
@@ -104,7 +110,8 @@ def test_the_form_refuses_what_makes_no_sense(site, marie):
 def test_a_draft_changes_and_keeps_its_salary_when_not_given(site, marie):
     row = prepare(site, marie, salary=PAY)
     sealed = row.versions.get().salary_encrypted
-    assert "450" not in sealed
+    assert not tells_pay(sealed)
+    assert tells_pay({"amount": "450.00"}) and tells_pay({"amount": 450})
     values = {
         "kind": "duree_indeterminee",
         "starts_on": D(2026, 2, 1),
@@ -117,7 +124,7 @@ def test_a_draft_changes_and_keeps_its_salary_when_not_given(site, marie):
     assert (first.effective_on, first.weekly_hours) == (D(2026, 2, 1), None)
     contracts.update(row.pk, expected_version=2, salary=None, **values)
     assert row.versions.get().salary_encrypted == ""
-    assert "450" not in str(list(AuditLog.objects.values_list("before", "after")))
+    assert not tells_pay(list(AuditLog.objects.values_list("before", "after")))
 
 
 # Contrôles à la signature.

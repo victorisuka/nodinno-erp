@@ -19,6 +19,7 @@ from apps.core.services import audit, modules, notifications
 from ..models import (
     Assignment,
     Employee,
+    LeaveRequest,
     ListStatus,
     Position,
     Schedule,
@@ -106,7 +107,7 @@ class People:
 
     def __init__(self, employee_ids, first, last):
         employee_ids = set(employee_ids)
-        self.contracts, self.assignments = {}, {}
+        self.contracts, self.assignments, self.leaves = {}, {}, {}
         rows = (
             contracts.Contract.objects.filter(employee__in=employee_ids, signed_on__isnull=False)
             .exclude(status=contracts.Status.ABANDONED)
@@ -117,6 +118,14 @@ class People:
         rows = Assignment.objects.filter(employee__in=employee_ids, starts_on__lte=last)
         for row in rows.filter(Q(ends_on__isnull=True) | Q(ends_on__gte=first)):
             self.assignments.setdefault(row.employee_id, []).append(row)
+        rows = LeaveRequest.objects.filter(
+            employee__in=employee_ids,
+            status=LeaveRequest.Status.APPROVED,
+            starts_on__lte=last,
+            ends_on__gte=first,
+        )
+        for row in rows:
+            self.leaves.setdefault(row.employee_id, []).append((row.starts_on, row.ends_on))
 
     def assigned(self, employee_id, day, department_id=None) -> bool:
         return any(
@@ -151,6 +160,7 @@ class People:
             not self.assigned(employee_id, day)
             or (employee_id in self.contracts and not self.covering(employee_id, day))
             or self.suspended(employee_id, day)
+            or any(start <= day <= end for start, end in self.leaves.get(employee_id, ()))
         )
 
 

@@ -5,6 +5,8 @@ from django.urls import path
 from . import (
     config_views,
     contract_views,
+    leave_views,
+    own_leave_views,
     own_views,
     planning_views,
     social_views,
@@ -188,6 +190,50 @@ urlpatterns = [
     path("staffing-needs", planning_views.StaffingNeedView.as_view(), name="hr-need-list"),
     path("loans", planning_views.LoanListView.as_view(), name="hr-loan-list"),
     path("loans/<uuid:pk>", planning_views.LoanAnswerView.as_view(), name="hr-loan"),
+    path("leave-requests", leave_views.LeaveRequestListView.as_view(), name="hr-leave-list"),
+    path("leave-requests/<uuid:pk>", leave_views.LeaveRequestDetailView.as_view(), name="hr-leave"),
+    path(
+        "leave-requests/<uuid:pk>/approve",
+        leave_views.LeaveApproveView.as_view(),
+        name="hr-leave-approve",
+    ),
+    path(
+        "leave-requests/<uuid:pk>/refuse",
+        leave_views.LeaveRefuseView.as_view(),
+        name="hr-leave-refuse",
+    ),
+    path(
+        "leave-requests/<uuid:pk>/offer",
+        leave_views.LeaveOfferView.as_view(),
+        name="hr-leave-offer",
+    ),
+    path(
+        "leave-requests/<uuid:pk>/cancel",
+        leave_views.LeaveCancelView.as_view(),
+        name="hr-leave-cancel",
+    ),
+    path(
+        "leave-requests/<uuid:pk>/proof",
+        leave_views.LeaveProofView.as_view(),
+        name="hr-leave-proof",
+    ),
+    path("closed-periods", leave_views.ClosedPeriodListView.as_view(), name="hr-closed-list"),
+    path(
+        "closed-periods/<uuid:pk>", leave_views.ClosedPeriodDetailView.as_view(), name="hr-closed"
+    ),
+    path("leave-balances", leave_views.LeaveBalanceListView.as_view(), name="hr-balance-list"),
+    path(
+        "leave-balances/<uuid:pk>", leave_views.LeaveBalanceDetailView.as_view(), name="hr-balance"
+    ),
+    path("leave-movements", leave_views.LeaveMovementView.as_view(), name="hr-movement-list"),
+    path("absence-types", leave_views.AbsenceTypeListView.as_view(), name="hr-absence-type-list"),
+    path(
+        "absence-types/<uuid:pk>",
+        leave_views.AbsenceTypeDetailView.as_view(),
+        name="hr-absence-type",
+    ),
+    path("holidays", leave_views.HolidayListView.as_view(), name="hr-holiday-list"),
+    path("holidays/<uuid:pk>", leave_views.HolidayDetailView.as_view(), name="hr-holiday"),
     path("me", own_views.OwnSpaceView.as_view(), name="hr-own"),
     path("me/week", own_views.OwnWeekView.as_view(), name="hr-own-week"),
     path("me/private", own_views.OwnPrivateView.as_view(), name="hr-own-private"),
@@ -195,4 +241,20 @@ urlpatterns = [
     path("me/documents/<uuid:pk>", own_views.OwnDocumentView.as_view(), name="hr-own-document"),
     path("me/terms/<uuid:pk>/file", own_views.OwnTermsFileView.as_view(), name="hr-own-terms-file"),
     path("me/terms/<uuid:pk>/salary", own_views.OwnSalaryView.as_view(), name="hr-own-salary"),
+    path("me/leave", own_leave_views.OwnLeaveView.as_view(), name="hr-own-leave"),
+    path(
+        "me/leave/preview",
+        own_leave_views.OwnLeavePreviewView.as_view(),
+        name="hr-own-leave-preview",
+    ),
+    path(
+        "me/leave/<uuid:pk>/withdraw",
+        own_leave_views.OwnLeaveWithdrawView.as_view(),
+        name="hr-own-leave-withdraw",
+    ),
+    path(
+        "me/leave/<uuid:pk>/accept",
+        own_leave_views.OwnLeaveAcceptView.as_view(),
+        name="hr-own-leave-accept",
+    ),
 ]

@@ -20,6 +20,7 @@ from . import common
 
 STUDY = "Mémoire de droit, Université libre de Kinshasa (source secondaire, à vérifier)"
 WAGES = "WageIndicator, qui cite la loi n° 16/010 de 2016 (source secondaire, à vérifier)"
+LAWYER = "Legavox, article d'avocat, art. 140 à 146 (source secondaire, à vérifier)"
 OVERLAP = "Une règle est déjà validée pour cette période : retirez-la ou choisissez une autre date."
 
 
@@ -29,6 +30,7 @@ class Definition:
 
     maximum: int
     proposals: dict = field(default_factory=dict)
+    minimum: int = 0
 
 
 MIN_AGE = "min_age"
@@ -40,6 +42,11 @@ RENEWALS = "fixed_term_max_renewals"
 REST = "min_rest_hours"
 WEEK = "weekly_normal_hours"
 DAILY = "daily_worker_max_days"
+LEAVE_YEAR = "annual_leave_days_per_year"
+LEAVE_WEEK = "leave_days_per_week"
+LEAVE_SERVICE = "annual_leave_min_months"
+LEAVE_SENIORITY = "annual_leave_seniority_years"
+SICK_IN_LEAVE = "sickness_suspends_leave"
 RULES = {
     MIN_AGE: Definition(30),
     TRIAL: Definition(36),
@@ -50,6 +57,14 @@ RULES = {
     REST: Definition(48, {"CD": (11, "Proposition du projet : aucun texte trouvé, à confirmer")}),
     WEEK: Definition(100, {"CD": (45, WAGES)}),
     DAILY: Definition(62, {"CD": (30, STUDY)}),
+    # Pour la RDC, la source se contredit (12 ou 18 jours) : rien n'est proposé (6.2).
+    LEAVE_YEAR: Definition(60),
+    # 6 : jours ouvrables ; 5 : ouvrés ; 7 : calendaires. Fériés exclus (RG-CGE-04).
+    LEAVE_WEEK: Definition(7, {"CD": (6, LAWYER)}, minimum=5),
+    LEAVE_SERVICE: Definition(24, {"CD": (12, LAWYER)}),
+    # Un jour de plus par tranche de tant d'années de service.
+    LEAVE_SENIORITY: Definition(40, {"CD": (5, LAWYER)}, minimum=1),
+    SICK_IN_LEAVE: Definition(1),
 }
 
 CODES = list(RULES)
@@ -88,6 +103,7 @@ def listing() -> list[dict]:
         found.append(
             {
                 "code": code,
+                "minimum": definition.minimum,
                 "maximum": definition.maximum,
                 "proposal": proposal and {"value": proposal[0], "source": proposal[1]},
                 "rows": grouped.get(code, []),
@@ -101,8 +117,10 @@ def add(*, code, value, valid_from, source, legal_entity_id=None) -> SocialRule:
     definition = RULES.get(code)
     if definition is None:
         raise Refused("Règle inconnue.", code="ELEMENT_INCONNU")
-    if not 0 <= value <= definition.maximum:
-        raise Refused(f"La valeur va de 0 à {definition.maximum}.", code="VALEUR_INVALIDE")
+    if not definition.minimum <= value <= definition.maximum:
+        raise Refused(
+            f"La valeur va de {definition.minimum} à {definition.maximum}.", code="VALEUR_INVALIDE"
+        )
     source = common.needed(source, "Indiquez la source de cette règle.", "SOURCE_OBLIGATOIRE")
     if legal_entity_id and not LegalEntity.objects.filter(pk=legal_entity_id).exists():
         raise Refused("Société inconnue.", code="ELEMENT_INCONNU")

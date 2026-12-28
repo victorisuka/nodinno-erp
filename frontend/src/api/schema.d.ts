@@ -6171,6 +6171,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hr/absence-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_absence_types_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_absence_types_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/absence-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        patch: operations["hr_absence_types_partial_update"];
+        trace?: never;
+    };
     "/api/v1/hr/accounts": {
         parameters: {
             query?: never;
@@ -6301,6 +6360,48 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/closed-periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Fermer une période engage l'établissement : un chef de service la lit seulement. */
+        post: operations["hr_closed_periods_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/closed-periods/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["hr_closed_periods_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -7101,6 +7202,275 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hr/holidays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_holidays_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/holidays/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["hr_holidays_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/leave-balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_leave_balances_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/leave-balances/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_leave_balances_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/leave-movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_leave_movements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/leave-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_leave_board"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_leave_requests_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/leave-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_leave_requests_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/leave-requests/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Une réponse à une demande : elle existe d'abord pour la personne, puis le corps se lit. */
+        post: operations["hr_leave_requests_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/leave-requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Une réponse à une demande : elle existe d'abord pour la personne, puis le corps se lit. */
+        post: operations["hr_leave_requests_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/leave-requests/{id}/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Une réponse à une demande : elle existe d'abord pour la personne, puis le corps se lit. */
+        post: operations["hr_leave_requests_offer_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/leave-requests/{id}/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Une réponse à une demande : elle existe d'abord pour la personne, puis le corps se lit. */
+        post: operations["hr_leave_requests_proof_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/leave-requests/{id}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Une réponse à une demande : elle existe d'abord pour la personne, puis le corps se lit. */
+        post: operations["hr_leave_requests_refuse_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hr/loans": {
         parameters: {
             query?: never;
@@ -7212,6 +7582,99 @@ export interface paths {
         get: operations["hr_me_documents_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/me/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_me_leave_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_me_leave_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/me/leave/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description « Ces dates me conviennent. » */
+        post: operations["hr_me_leave_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/me/leave/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_me_leave_withdraw_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/me/leave/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Jours décomptés et solde restant, avant d'envoyer. N'enregistre rien. */
+        post: operations["hr_me_leave_preview_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -22019,6 +22482,73 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description * `a_preciser` - Unknown
+         *     * `totalite` - Full
+         *     * `partie` - Partial
+         *     * `non_paye` - None
+         * @enum {string}
+         */
+        AbsencePayEnum: "a_preciser" | "totalite" | "partie" | "non_paye";
+        /**
+         * @description * `aucun` - None
+         *     * `justificatif` - Paper
+         *     * `certificat` - Medical
+         *     * `accord_ecrit` - Agreement
+         *     * `constat` - Finding
+         * @enum {string}
+         */
+        AbsenceProofEnum: "aucun" | "justificatif" | "certificat" | "accord_ecrit" | "constat";
+        AbsenceProposal: {
+            name: string;
+            max_days: number;
+            source: string;
+        };
+        AbsenceSettings: {
+            types: components["schemas"]["AbsenceType"][];
+            /** @description À vérifier avant de les créer */
+            proposals: components["schemas"]["AbsenceProposal"][];
+            holidays: components["schemas"]["Holiday"][];
+        };
+        AbsenceType: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            counter?: components["schemas"]["LeaveCounterEnum"] | components["schemas"]["BlankEnum"];
+            proof?: components["schemas"]["AbsenceProofEnum"];
+            discreet?: boolean;
+            limited?: boolean;
+            max_days?: number | null;
+            pay?: components["schemas"]["AbsencePayEnum"];
+            status?: components["schemas"]["RecordStatusEnum"];
+            version?: number;
+            readonly built_in: boolean;
+        };
+        AbsenceTypeCreateInput: {
+            name: string;
+            max_days?: number | null;
+            pay?: components["schemas"]["AbsencePayEnum"];
+            /**
+             * @description Événement familial : justificatif, et type caché au chef
+             * @default false
+             */
+            family: boolean;
+        };
+        AbsenceTypeOption: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            counter?: components["schemas"]["LeaveCounterEnum"] | components["schemas"]["BlankEnum"];
+            proof?: components["schemas"]["AbsenceProofEnum"];
+            max_days?: number | null;
+        };
+        Absent: {
+            employee: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+        };
         Accept: {
             password?: string;
             first_name?: string;
@@ -24433,6 +24963,35 @@ export interface components {
         CloseInput: {
             /** Format: date */
             on?: string;
+        };
+        ClosedPeriod: {
+            /** Format: uuid */
+            readonly id: string;
+            /**
+             * @description Vide : chaque service
+             * @default
+             */
+            department: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on?: string | null;
+            max_absent?: number;
+            reason: string;
+        };
+        ClosedPeriodInput: {
+            /** Format: uuid */
+            department_id?: string | null;
+            /** Format: date */
+            starts_on: string;
+            /**
+             * Format: date
+             * @description Vide : sans fin
+             */
+            ends_on: string | null;
+            /** @default 0 */
+            max_absent: number;
+            reason: string;
         };
         ClosingCheck: {
             step: components["schemas"]["ClosingStepEnum"];
@@ -28271,6 +28830,25 @@ export interface components {
          * @enum {string}
          */
         HealthStatusEnum: "ok" | "unavailable";
+        Holiday: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly establishment_id: string | null;
+            /** Format: date */
+            day: string;
+            name: string;
+        };
+        HolidayInput: {
+            /** Format: date */
+            day: string;
+            name: string;
+            /**
+             * @description Cet établissement seulement
+             * @default false
+             */
+            here: boolean;
+        };
         /** @description Journées clôturées du PMS, telles quelles. */
         HotelFigures: {
             establishment: string;
@@ -29700,6 +30278,262 @@ export interface components {
          * @enum {string}
          */
         LayoutEnum: "theatre" | "classe" | "u" | "banquet" | "cocktail";
+        LeaveBalance: {
+            counter: components["schemas"]["LeaveCounterEnum"];
+            /** Format: decimal */
+            earned: string;
+            /** Format: decimal */
+            taken: string;
+            /**
+             * Format: decimal
+             * @description Demandé ou accordé, pas encore pris
+             */
+            waiting: string;
+            /** Format: decimal */
+            available: string;
+        };
+        LeaveBalanceList: {
+            /** @description Une règle d'acquisition est validée aujourd'hui */
+            ready: boolean;
+            /** Format: date */
+            today: string;
+            rows: components["schemas"]["LeaveBalanceRow"][];
+        };
+        LeaveBalanceRow: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            name: string;
+            balances: components["schemas"]["LeaveBalance"][];
+        };
+        LeaveBoard: {
+            /** Format: date */
+            month: string;
+            /** Format: date */
+            today: string;
+            /** @description Peut fermer une période */
+            can_close: boolean;
+            waiting: components["schemas"]["LeaveRequest"][];
+            /** @description Absences accordées ce mois-ci */
+            rows: components["schemas"]["LeaveRequest"][];
+            holidays: components["schemas"]["Holiday"][];
+            /** @description En cours ou à venir */
+            closed: components["schemas"]["ClosedPeriod"][];
+            departments: components["schemas"]["HrOption"][];
+            types: components["schemas"]["AbsenceTypeOption"][];
+            people: components["schemas"]["HrOption"][];
+        };
+        LeaveCancelInput: {
+            version: number;
+            /**
+             * Format: date
+             * @description Retour anticipé : premier jour de travail
+             */
+            back_on?: string | null;
+        };
+        /**
+         * @description * `conge_annuel` - Annual
+         *     * `recuperation` - Recovery
+         * @enum {string}
+         */
+        LeaveCounterEnum: "conge_annuel" | "recuperation";
+        LeaveDatesInput: {
+            /** Format: uuid */
+            type_id: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+        };
+        LeaveDetail: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            employee_id: string;
+            employee: string;
+            department: string;
+            /** @description Vide : la personne qui lit n'a pas à le connaître */
+            type: string;
+            counter: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            /** Format: decimal */
+            days: string;
+            status: components["schemas"]["LeaveStatusEnum"];
+            needs_second: boolean;
+            /** @description Premier accord donné, le second est attendu */
+            first_by: string;
+            answered_by: string;
+            answer: string;
+            /** Format: date */
+            offered_starts_on: string | null;
+            /** Format: date */
+            offered_ends_on: string | null;
+            /**
+             * @description Vide : rien à recevoir
+             *
+             *     * `aucun` - None
+             *     * `justificatif` - Paper
+             *     * `certificat` - Medical
+             *     * `accord_ecrit` - Agreement
+             *     * `constat` - Finding
+             */
+            proof: components["schemas"]["AbsenceProofEnum"] | components["schemas"]["BlankEnum"];
+            /**
+             * Format: date
+             * @description Reçu le
+             */
+            proof_on: string | null;
+            cancel_asked: boolean;
+            can_answer: boolean;
+            can_cancel: boolean;
+            version: number;
+            /** @description Absents du même service, sans motif */
+            absent: components["schemas"]["Absent"][];
+            /** @description Créneaux publiés qui seront à pourvoir */
+            shifts: number;
+            /** @description Besoins qui manqueront de monde */
+            uncovered: number;
+            balance: components["schemas"]["LeaveBalance"] | null;
+        };
+        LeaveEntryInput: {
+            /** Format: uuid */
+            type_id: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            /** Format: uuid */
+            employee_id: string;
+        };
+        LeaveMovement: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["LeaveMovementKindEnum"];
+            /** Format: date */
+            effective_on: string;
+            /** Format: decimal */
+            days: string;
+            /** Format: decimal */
+            balance: string;
+            reason: string;
+            /** @description Vide : l'ERP */
+            readonly by: string;
+        };
+        LeaveMovementInput: {
+            /** Format: uuid */
+            employee_id: string;
+            counter: components["schemas"]["LeaveCounterEnum"];
+            kind: components["schemas"]["LeaveMovementInputKindEnum"];
+            /** Format: decimal */
+            days: string;
+            /** Format: date */
+            effective_on: string;
+            reason: string;
+        };
+        /**
+         * @description * `reprise` - reprise
+         *     * `ajustement` - ajustement
+         * @enum {string}
+         */
+        LeaveMovementInputKindEnum: "reprise" | "ajustement";
+        /**
+         * @description * `reprise` - Opening
+         *     * `acquisition` - Accrual
+         *     * `pris` - Taken
+         *     * `rendu` - Returned
+         *     * `ajustement` - Adjustment
+         * @enum {string}
+         */
+        LeaveMovementKindEnum: "reprise" | "acquisition" | "pris" | "rendu" | "ajustement";
+        LeaveOfferInput: {
+            version: number;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            reason?: string;
+        };
+        LeavePreview: {
+            /** Format: decimal */
+            days: string | null;
+            /** Format: decimal */
+            available: string | null;
+            /** Format: decimal */
+            left: string | null;
+            /** @description Vide : la demande peut partir */
+            code: string;
+            message: string;
+        };
+        LeaveProofInput: {
+            version: number;
+            /** Format: date */
+            received_on: string;
+        };
+        LeaveRefuseInput: {
+            version: number;
+            reason: string;
+        };
+        LeaveRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            employee_id: string;
+            employee: string;
+            department: string;
+            /** @description Vide : la personne qui lit n'a pas à le connaître */
+            type: string;
+            counter: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            /** Format: decimal */
+            days: string;
+            status: components["schemas"]["LeaveStatusEnum"];
+            needs_second: boolean;
+            /** @description Premier accord donné, le second est attendu */
+            first_by: string;
+            answered_by: string;
+            answer: string;
+            /** Format: date */
+            offered_starts_on: string | null;
+            /** Format: date */
+            offered_ends_on: string | null;
+            /**
+             * @description Vide : rien à recevoir
+             *
+             *     * `aucun` - None
+             *     * `justificatif` - Paper
+             *     * `certificat` - Medical
+             *     * `accord_ecrit` - Agreement
+             *     * `constat` - Finding
+             */
+            proof: components["schemas"]["AbsenceProofEnum"] | components["schemas"]["BlankEnum"];
+            /**
+             * Format: date
+             * @description Reçu le
+             */
+            proof_on: string | null;
+            cancel_asked: boolean;
+            can_answer: boolean;
+            can_cancel: boolean;
+            version: number;
+        };
+        /**
+         * @description * `soumise` - Asked
+         *     * `a_revoir` - Offered
+         *     * `approuvee` - Approved
+         *     * `refusee` - Refused
+         *     * `annulee` - Cancelled
+         * @enum {string}
+         */
+        LeaveStatusEnum: "soumise" | "a_revoir" | "approuvee" | "refusee" | "annulee";
+        LeaveVersionInput: {
+            version: number;
+        };
         Ledger: {
             /** Format: uuid */
             id: string;
@@ -32768,6 +33602,39 @@ export interface components {
             documents: components["schemas"]["OwnDocument"][];
             bank: components["schemas"]["OwnBank"][];
         };
+        OwnLeave: {
+            /** @description Compte lié à un dossier */
+            linked: boolean;
+            /** Format: date */
+            today: string;
+            balances: components["schemas"]["LeaveBalance"][];
+            types: components["schemas"]["AbsenceTypeOption"][];
+            requests: components["schemas"]["OwnLeaveRow"][];
+            /** @description Approuve des demandes : peut prêter ce pouvoir pendant son absence */
+            can_delegate: boolean;
+        };
+        OwnLeaveRow: {
+            /** Format: uuid */
+            readonly id: string;
+            type: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            /** Format: decimal */
+            days: string;
+            status?: components["schemas"]["LeaveStatusEnum"];
+            answer?: string;
+            /** Format: date */
+            offered_starts_on?: string | null;
+            /** Format: date */
+            offered_ends_on?: string | null;
+            proof: components["schemas"]["AbsenceProofEnum"];
+            /** Format: date */
+            proof_on?: string | null;
+            cancel_asked?: boolean;
+            version?: number;
+        };
         OwnNotice: {
             /** Format: uuid */
             id: string;
@@ -32944,6 +33811,14 @@ export interface components {
         };
         Password: {
             provisional_password: string;
+        };
+        PatchedAbsenceTypeEditInput: {
+            name?: string;
+            max_days?: number | null;
+            pay?: components["schemas"]["AbsencePayEnum"];
+            version?: number;
+            /** @default false */
+            archived: boolean;
         };
         PatchedAccountEdit: {
             is_control?: boolean;
@@ -37667,9 +38542,14 @@ export interface components {
          *     * `min_rest_hours` - min_rest_hours
          *     * `weekly_normal_hours` - weekly_normal_hours
          *     * `daily_worker_max_days` - daily_worker_max_days
+         *     * `annual_leave_days_per_year` - annual_leave_days_per_year
+         *     * `leave_days_per_week` - leave_days_per_week
+         *     * `annual_leave_min_months` - annual_leave_min_months
+         *     * `annual_leave_seniority_years` - annual_leave_seniority_years
+         *     * `sickness_suspends_leave` - sickness_suspends_leave
          * @enum {string}
          */
-        SocialRuleCodeEnum: "min_age" | "trial_max_months" | "fixed_term_max_months" | "fixed_term_max_months_separated" | "fixed_term_max_count" | "fixed_term_max_renewals" | "min_rest_hours" | "weekly_normal_hours" | "daily_worker_max_days";
+        SocialRuleCodeEnum: "min_age" | "trial_max_months" | "fixed_term_max_months" | "fixed_term_max_months_separated" | "fixed_term_max_count" | "fixed_term_max_renewals" | "min_rest_hours" | "weekly_normal_hours" | "daily_worker_max_days" | "annual_leave_days_per_year" | "leave_days_per_week" | "annual_leave_min_months" | "annual_leave_seniority_years" | "sickness_suspends_leave";
         SocialRuleInput: {
             code: components["schemas"]["SocialRuleCodeEnum"];
             value: number;
@@ -37681,6 +38561,7 @@ export interface components {
         };
         SocialTopic: {
             code: components["schemas"]["SocialRuleCodeEnum"];
+            minimum: number;
             maximum: number;
             /** @description Sans effet avant validation */
             proposal: components["schemas"]["SocialProposal"] | null;
@@ -50291,6 +51172,86 @@ export interface operations {
             };
         };
     };
+    hr_absence_types_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AbsenceSettings"];
+                };
+            };
+        };
+    };
+    hr_absence_types_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AbsenceTypeCreateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AbsenceTypeCreateInput"];
+                "multipart/form-data": components["schemas"]["AbsenceTypeCreateInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AbsenceType"];
+                };
+            };
+        };
+    };
+    hr_absence_types_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAbsenceTypeEditInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAbsenceTypeEditInput"];
+                "multipart/form-data": components["schemas"]["PatchedAbsenceTypeEditInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AbsenceType"];
+                };
+            };
+        };
+    };
     hr_accounts_list: {
         parameters: {
             query?: never;
@@ -50459,6 +51420,57 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PendingBank"][];
                 };
+            };
+        };
+    };
+    hr_closed_periods_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClosedPeriodInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ClosedPeriodInput"];
+                "multipart/form-data": components["schemas"]["ClosedPeriodInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosedPeriod"];
+                };
+            };
+        };
+    };
+    hr_closed_periods_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -51646,6 +52658,365 @@ export interface operations {
             };
         };
     };
+    hr_holidays_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HolidayInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["HolidayInput"];
+                "multipart/form-data": components["schemas"]["HolidayInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Holiday"];
+                };
+            };
+        };
+    };
+    hr_holidays_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_leave_balances_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveBalanceList"];
+                };
+            };
+        };
+    };
+    hr_leave_balances_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `conge_annuel` - Annual
+                 *     * `recuperation` - Recovery
+                 */
+                counter?: "conge_annuel" | "recuperation";
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveMovement"][];
+                };
+            };
+        };
+    };
+    hr_leave_movements_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveMovementInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LeaveMovementInput"];
+                "multipart/form-data": components["schemas"]["LeaveMovementInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveBalance"][];
+                };
+            };
+        };
+    };
+    hr_leave_board: {
+        parameters: {
+            query?: {
+                department?: string;
+                /** @description Un jour du mois ; ce mois sinon */
+                month?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveBoard"];
+                };
+            };
+        };
+    };
+    hr_leave_requests_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveEntryInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LeaveEntryInput"];
+                "multipart/form-data": components["schemas"]["LeaveEntryInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRequest"];
+                };
+            };
+        };
+    };
+    hr_leave_requests_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveDetail"];
+                };
+            };
+        };
+    };
+    hr_leave_requests_approve_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LeaveVersionInput"];
+                "multipart/form-data": components["schemas"]["LeaveVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRequest"];
+                };
+            };
+        };
+    };
+    hr_leave_requests_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveCancelInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LeaveCancelInput"];
+                "multipart/form-data": components["schemas"]["LeaveCancelInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRequest"];
+                };
+            };
+        };
+    };
+    hr_leave_requests_offer_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveOfferInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LeaveOfferInput"];
+                "multipart/form-data": components["schemas"]["LeaveOfferInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRequest"];
+                };
+            };
+        };
+    };
+    hr_leave_requests_proof_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveProofInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LeaveProofInput"];
+                "multipart/form-data": components["schemas"]["LeaveProofInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRequest"];
+                };
+            };
+        };
+    };
+    hr_leave_requests_refuse_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveRefuseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LeaveRefuseInput"];
+                "multipart/form-data": components["schemas"]["LeaveRefuseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRequest"];
+                };
+            };
+        };
+    };
     hr_loans_list: {
         parameters: {
             query?: never;
@@ -51759,6 +53130,139 @@ export interface operations {
                 };
                 content: {
                     "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    hr_me_leave_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnLeave"];
+                };
+            };
+        };
+    };
+    hr_me_leave_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveDatesInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LeaveDatesInput"];
+                "multipart/form-data": components["schemas"]["LeaveDatesInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnLeaveRow"];
+                };
+            };
+        };
+    };
+    hr_me_leave_accept_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LeaveVersionInput"];
+                "multipart/form-data": components["schemas"]["LeaveVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnLeaveRow"];
+                };
+            };
+        };
+    };
+    hr_me_leave_withdraw_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveVersionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LeaveVersionInput"];
+                "multipart/form-data": components["schemas"]["LeaveVersionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnLeaveRow"];
+                };
+            };
+        };
+    };
+    hr_me_leave_preview_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveDatesInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LeaveDatesInput"];
+                "multipart/form-data": components["schemas"]["LeaveDatesInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeavePreview"];
                 };
             };
         };
