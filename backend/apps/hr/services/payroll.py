@@ -38,6 +38,8 @@ from ..models import (
     Shift,
     TimeEntry,
     TimesheetDay,
+    TipPool,
+    TipShare,
 )
 from . import attendance, common, contracts, hours, leave_counters, payroll_locks, planning
 
@@ -76,6 +78,8 @@ BALANCES = {
     Counter.ANNUAL.value: ("solde_conge_annuel", "Solde de congé annuel au départ"),
     Counter.RECOVERY.value: ("solde_recuperation", "Solde de repos à récupérer au départ"),
 }
+
+TIPS = ("pourboires", "Pourboires")
 
 SHEET, INCOMPLETE, DISPUTED, LEAVE, AMOUNT = MISSING = [
     "FEUILLE_NON_VALIDEE",
@@ -509,6 +513,25 @@ def _amounts(book) -> tuple[list, set]:
     return facts, refs
 
 
+def _tips(book) -> tuple[list, set]:
+    """Parts de pourboires réparties : l'argent est en compte de tiers, la paie reprend la part."""
+    rows = TipShare.objects.filter(
+        legal_entity=book.entity,
+        amount__gt=0,
+        pool__status=TipPool.Status.DISTRIBUTED,
+        pool__ends_on__lte=book.period.ends_on,
+    ).select_related("pool")
+    facts = [
+        Fact(
+            row.employee_id, row.contract_id, *TIPS, Unit.AMOUNT, row.amount, Source.TIPS, row.pk,
+            book.holder(row.pool.ends_on) or book.history[0], row.pool.ends_on,
+            currency=row.pool.currency,
+        )
+        for row in rows
+    ]  # fmt: skip
+    return facts, {row.pk for row in rows}
+
+
 def _spread(book, row) -> list:
     """Périodes d'un montant : une fois, ou chaque période qu'il touche."""
     if row.repeats:
@@ -651,7 +674,7 @@ def content(period) -> Content:
     book, found = Book(period), Content()
     facts, refs, kept = _time(book, found)
     found.items += _changes(book, facts, refs, kept)
-    for part in (_leaves(book, found), _contracts(book, found), _amounts(book)):
+    for part in (_leaves(book, found), _contracts(book, found), _amounts(book), _tips(book)):
         found.items += _changes(book, *part)
     found.missing = _missing(book)
     _more_alerts(book, found)

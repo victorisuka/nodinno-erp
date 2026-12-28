@@ -12,6 +12,7 @@ import { OwnLeaveSection } from './OwnLeave'
 import { OwnTimeSection } from './OwnTime'
 import { PrivateDetails } from './PrivateSection'
 import { ContractBadge } from './shared'
+import { OwnSwaps, SwapForm } from './Swaps'
 
 const dayText = (day: string) => showDates(`${dayName(day)} ${day}`)
 
@@ -29,6 +30,7 @@ export function OwnPage() {
 
 function Space({ me }: { me: OwnFile }) {
   const { t } = useTranslation()
+  const [swapping, setSwapping] = useState('')
   const seen = useOrgMutation<void, string>((id) => ({ path: `hr/me/notices/${id}/seen` }))
   return (
     <>
@@ -45,6 +47,7 @@ function Space({ me }: { me: OwnFile }) {
         </section>
       )}
       <OwnTasks me={me} />
+      <OwnSwaps />
       <section className="space-y-3">
         <CardTitle>{t('hr.own.coming')}</CardTitle>
         {me.coming.length === 0 && <p>{t('hr.own.noShift')}</p>}
@@ -52,7 +55,11 @@ function Space({ me }: { me: OwnFile }) {
           {me.coming.map((s) => (
             <li key={s.id} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
               <p><strong>{dayText(s.day)}</strong><br />{s.letter && `${s.letter} · `}{hours(s)}{s.break_minutes > 0 && ` (${t('hr.patterns.pause', { count: s.break_minutes })})`}</p>
-              <p className="text-sm text-neutral-600">{s.position} · {s.department}, {s.establishment}</p>
+              <span className="flex flex-wrap items-center gap-3">
+                <span className="text-sm text-neutral-600">{s.position} · {s.department}, {s.establishment}</span>
+                <Button aria-label={`${t('hr.swaps.propose')} : ${dayText(s.day)}`} onClick={() => setSwapping(swapping === s.id ? '' : s.id)}>{t(swapping === s.id ? 'common.cancel' : 'hr.swaps.propose')}</Button>
+              </span>
+              {swapping === s.id && <div className="w-full"><SwapForm shift={s} onDone={() => setSwapping('')} /></div>}
             </li>
           ))}
         </ul>
@@ -118,6 +125,14 @@ function OwnRecords({ me }: { me: OwnFile }) {
                 {c.has_file && <DownloadButton path={`hr/me/certificates/${c.id}/file`} label={t('hr.papers.open')} />}
               </li>
             ))}
+          </ul>
+        </section>
+      )}
+      {me.tips.length > 0 && (
+        <section className="space-y-3">
+          <CardTitle>{t('hr.tips.own')}</CardTitle>
+          <ul className="divide-y">
+            {me.tips.map((p, i) => <li key={i} className="flex flex-wrap items-baseline justify-between gap-2 py-3"><p>{p.outlet}<br /><span className="text-sm text-neutral-600">{showDates(t('hr.fromTo', { start: p.starts_on, end: p.ends_on }))}{p.minutes > 0 && ` · ${duration(p.minutes)}`}</span></p><strong>{amount(p.amount, p.currency)}</strong></li>)}
           </ul>
         </section>
       )}

@@ -8444,6 +8444,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hr/me/swaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_me_swaps_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_me_swaps_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/me/swaps/{id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_me_swaps_answer_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/me/swaps/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description À qui proposer ce créneau. */
+        get: operations["hr_me_swaps_options_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hr/me/tasks/{id}": {
         parameters: {
             query?: never;
@@ -9021,6 +9097,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hr/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_reports_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hr/schedules": {
         parameters: {
             query?: never;
@@ -9224,6 +9325,98 @@ export interface paths {
         patch: operations["hr_shift_patterns_partial_update"];
         trace?: never;
     };
+    "/api/v1/hr/shift-swaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_shift_swaps_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/shift-swaps/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_shift_swaps_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/shift-swaps/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Les contrôles du planning, comme si l'échange était validé. */
+        get: operations["hr_shift_swaps_check_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/shift-swaps/{id}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_shift_swaps_refuse_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hr/shifts/{id}": {
         parameters: {
             query?: never;
@@ -9379,6 +9572,92 @@ export interface paths {
         put: operations["hr_staffing_needs_update"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/staffing-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Propositions tirées des prévisions ; le chef les accepte ou non. */
+        get: operations["hr_staffing_proposals_list"];
+        put?: never;
+        /** @description Propositions tirées des prévisions ; le chef les accepte ou non. */
+        post: operations["hr_staffing_proposals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/staffing-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_staffing_rules_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_staffing_rules_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/staffing-rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        put: operations["hr_staffing_rules_update"];
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["hr_staffing_rules_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -9613,6 +9892,199 @@ export interface paths {
          */
         post: operations["hr_timesheets_validate_create"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/tip-pools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_tip_pools_retrieve"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_tip_pools_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/tip-pools/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_tip_pool_read"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["hr_tip_pools_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/tip-pools/{id}/compute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_tip_pools_compute_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/tip-pools/{id}/distribute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_tip_pools_distribute_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/tip-pools/{id}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_tip_pools_document_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/tip-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_tip_rules_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/tip-rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        delete: operations["hr_tip_rules_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -24253,13 +24725,6 @@ export interface components {
             /** @default  */
             moved_from: string;
         };
-        /**
-         * @description * `acquitter` - acquitter
-         *     * `rejouer` - rejouer
-         *     * `ecarter` - ecarter
-         * @enum {string}
-         */
-        ActionEnum: "acquitter" | "rejouer" | "ecarter";
         ActivateInput: {
             /** @default false */
             with_dependencies: boolean;
@@ -26924,10 +27389,17 @@ export interface components {
             notices: components["schemas"]["Notice"][];
         };
         ConflictResolveInput: {
-            action: components["schemas"]["ActionEnum"];
+            action: components["schemas"]["ConflictResolveInputActionEnum"];
             /** @default  */
             reason: string;
         };
+        /**
+         * @description * `acquitter` - acquitter
+         *     * `rejouer` - rejouer
+         *     * `ecarter` - ecarter
+         * @enum {string}
+         */
+        ConflictResolveInputActionEnum: "acquitter" | "rejouer" | "ecarter";
         ConnectInput: {
             /** Format: uuid */
             other_id: string;
@@ -29536,18 +30008,20 @@ export interface components {
          *     * `prestation` - Prestation
          *     * `materiel` - Matériel
          *     * `chambres` - Chambres
+         *     * `personnel` - Personnel demandé
          *     * `consigne` - Consigne
          *     * `etape` - Étape
          * @enum {string}
          */
-        EventSheetEntryKindEnum: "allergie" | "personnes" | "espace" | "prestation" | "materiel" | "chambres" | "consigne" | "etape";
+        EventSheetEntryKindEnum: "allergie" | "personnes" | "espace" | "prestation" | "materiel" | "chambres" | "personnel" | "consigne" | "etape";
         /**
          * @description * `etape` - Step
          *     * `consigne` - Note
          *     * `allergie` - Allergy
+         *     * `personnel` - Staff
          * @enum {string}
          */
-        EventSheetItemKindEnum: "etape" | "consigne" | "allergie";
+        EventSheetItemKindEnum: "etape" | "consigne" | "allergie" | "personnel";
         EventSlot: {
             /** Format: uuid */
             id: string;
@@ -30601,6 +31075,24 @@ export interface components {
             /** Format: uuid */
             ledger_id: string;
         };
+        Headcount: {
+            total: number;
+            rows: components["schemas"]["HeadcountRow"][];
+        };
+        HeadcountRow: {
+            department: string;
+            /**
+             * @description Vide : aucun contrat signé
+             *
+             *     * `duree_indeterminee` - Permanent
+             *     * `duree_determinee` - Fixed
+             *     * `journalier` - Daily
+             *     * `stage` - Trainee
+             *     * `apprentissage` - Apprentice
+             */
+            kind: components["schemas"]["HrContractKindEnum"] | components["schemas"]["BlankEnum"];
+            count: number;
+        };
         Health: {
             status: components["schemas"]["HealthStatusEnum"];
         };
@@ -30697,6 +31189,17 @@ export interface components {
             id: string;
             readonly name: string;
         };
+        HrAbsenceReason: {
+            name: string;
+            minutes: number;
+        };
+        HrAbsences: {
+            /** @description Moins de cinq personnes : aucun motif montré */
+            few: boolean;
+            /** @description Absences sans durée de semaine connue */
+            unknown: number;
+            reasons: components["schemas"]["HrAbsenceReason"][];
+        };
         HrAmendInput: {
             /** Format: uuid */
             position_id: string;
@@ -30738,6 +31241,14 @@ export interface components {
             version: number;
             /** Format: uri */
             file: string;
+        };
+        HrCertificateCount: {
+            position: string;
+            training: string;
+            valable: number;
+            bientot: number;
+            expiree: number;
+            manquante: number;
         };
         HrContract: {
             /** Format: uuid */
@@ -30874,6 +31385,13 @@ export interface components {
             readonly has_file: boolean;
             version?: number;
         };
+        HrCovers: {
+            department: string;
+            covers: number;
+            minutes: number;
+            /** Format: decimal */
+            per_hour: string | null;
+        };
         HrDeadline: {
             kind: components["schemas"]["HrDeadlineKindEnum"];
             /** Format: uuid */
@@ -30943,6 +31461,27 @@ export interface components {
             name: string;
             currency: string;
         };
+        HrLeaveLeftRow: {
+            employee: string;
+            /** Format: decimal */
+            days: string;
+        };
+        HrLeavesLeft: {
+            /** Format: decimal */
+            total: string;
+            rows: components["schemas"]["HrLeaveLeftRow"][];
+        };
+        HrMoves: {
+            arrivals: number;
+            departures: number;
+            /**
+             * Format: decimal
+             * @description Effectif moyen
+             */
+            average: string;
+            /** Format: decimal */
+            rate: string | null;
+        };
         HrOption: {
             /** Format: uuid */
             id: string;
@@ -30955,6 +31494,29 @@ export interface components {
             departments: components["schemas"]["HrDepartmentOption"][];
             positions: components["schemas"]["HrOption"][];
         };
+        HrOvertime: {
+            rows: components["schemas"]["HrOvertimeRow"][];
+            detail: components["schemas"]["HrOvertimeDay"][];
+            /** @description Journées non listées */
+            more: number;
+            /** @description Minutes qu'aucune règle ne classe */
+            unsorted: number;
+        };
+        HrOvertimeDay: {
+            employee: string;
+            department: string;
+            /** Format: date */
+            day: string;
+            minutes: number;
+            note: string;
+        };
+        HrOvertimeRow: {
+            department: string;
+            first: number;
+            second: number;
+            rest: number;
+            holiday: number;
+        };
         HrPosition: {
             /** Format: uuid */
             readonly id: string;
@@ -30966,6 +31528,38 @@ export interface components {
         HrPositionInput: {
             name: string;
             category?: string;
+        };
+        HrReport: {
+            /** Format: date */
+            first: string;
+            /** Format: date */
+            last: string;
+            /**
+             * Format: date
+             * @description Dernier jour des heures : hier au plus tard
+             */
+            until: string;
+            headcount: components["schemas"]["Headcount"];
+            moves: components["schemas"]["HrMoves"];
+            time: components["schemas"]["HrTimeRow"][];
+            absences: components["schemas"]["HrAbsences"];
+            overtime: components["schemas"]["HrOvertime"];
+            rooms: components["schemas"]["HrRooms"] | null;
+            covers: components["schemas"]["HrCovers"][];
+            leaves: components["schemas"]["HrLeavesLeft"];
+            certificates: components["schemas"]["HrCertificateCount"][];
+        };
+        HrRooms: {
+            departures: number;
+            stayovers: number;
+            /** Format: decimal */
+            points: string;
+            minutes: number;
+            /** Format: decimal */
+            per_hour: string | null;
+        };
+        HrRowVersionFilter: {
+            version: number;
         };
         HrSalary: {
             /** Format: decimal */
@@ -31065,6 +31659,22 @@ export interface components {
              */
             ended_on: string | null;
             end_reason?: components["schemas"]["HrEndReasonEnum"] | components["schemas"]["BlankEnum"];
+        };
+        HrTimeRow: {
+            department: string;
+            /** @description Minutes */
+            planned: number;
+            /** @description Minutes validées */
+            worked: number;
+            /** @description Minutes */
+            absent: number;
+            /**
+             * Format: decimal
+             * @description Absentéisme
+             */
+            rate: string | null;
+            /** @description Journées prévues sans validation */
+            unvalidated: number;
         };
         /**
          * @description * `jours` - Days
@@ -34548,12 +35158,58 @@ export interface components {
             id: string;
             name: string;
         };
+        NeedAcceptInput: {
+            /** Format: uuid */
+            department_id: string;
+            /** Format: date */
+            week: string;
+            keys: string[];
+        };
         NeedDayInput: {
             /** Format: uuid */
             department_id: string;
             /** @description Le même besoin */
             days: string[];
             needs: components["schemas"]["NeedRowInput"][];
+        };
+        NeedProposal: {
+            key: string;
+            /** Format: date */
+            day: string;
+            source: components["schemas"]["NeedSourceEnum"];
+            /** Format: time */
+            starts: string;
+            /** Format: time */
+            ends: string;
+            position: string;
+            count: number;
+            /** @description Besoin déjà enregistré */
+            current: number | null;
+            reasons: components["schemas"]["NeedReason"][];
+        };
+        /** @description Ce qui explique un nombre ; chaque prévision remplit ce qui la concerne. */
+        NeedReason: {
+            departures?: number | null;
+            stayovers?: number | null;
+            arrivals?: number | null;
+            /** Format: decimal */
+            points?: string | null;
+            /** @description Couverts */
+            reserved?: number | null;
+            /**
+             * Format: decimal
+             * @description Quatre mêmes jours passés
+             */
+            average?: string | null;
+            /** Format: decimal */
+            capacity?: string | null;
+            /** @default  */
+            outlet: string;
+            /** @default  */
+            event: string;
+            /** @default  */
+            label: string;
+            people?: number | null;
         };
         NeedRowInput: {
             /** Format: time */
@@ -34564,6 +35220,14 @@ export interface components {
             position_id?: string | null;
             required: number;
         };
+        /**
+         * @description * `menage` - Rooms
+         *     * `reception` - Desk
+         *     * `couverts` - Covers
+         *     * `evenements` - Events
+         * @enum {string}
+         */
+        NeedSourceEnum: "menage" | "reception" | "couverts" | "evenements";
         NewRateInput: {
             /** Format: decimal */
             value: string;
@@ -35655,6 +36319,8 @@ export interface components {
             certificates: components["schemas"]["OwnCertificate"][];
             /** @description Matériel à rendre */
             items: components["schemas"]["OwnItem"][];
+            /** @description Parts de pourboires réparties */
+            tips: components["schemas"]["OwnTip"][];
             /** @description Tâches confiées pour une arrivée, un départ */
             tasks: components["schemas"]["OwnTask"][];
         };
@@ -35739,6 +36405,51 @@ export interface components {
             /** @description Vide : compte lié à aucun dossier */
             employee: components["schemas"]["OwnFile"] | null;
         };
+        OwnSwap: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["ShiftSwapStatusEnum"];
+            giver: string;
+            /** @description Vide : proposé à tout le service */
+            taker: string;
+            shift: components["schemas"]["OwnShift"];
+            /** @description Demandé en échange */
+            return_shift: components["schemas"]["OwnShift"] | null;
+            note: string;
+            /** @description Du refus, ou de l'alerte passée outre */
+            reason: string;
+            decided_by: string;
+            /** @description La personne y participe */
+            mine: boolean;
+            version: number;
+            /**
+             * @description « libre » : proposé au service, à prendre
+             *
+             *     * `donne` - Donne
+             *     * `recoit` - Reçoit
+             *     * `libre` - Libre
+             */
+            side: components["schemas"]["OwnSwapSideEnum"];
+        };
+        OwnSwapInput: {
+            /** Format: uuid */
+            shift_id: string;
+            /**
+             * Format: uuid
+             * @description Vide : tout le service
+             */
+            colleague_id?: string | null;
+            /** Format: uuid */
+            return_shift_id?: string | null;
+            note?: string;
+        };
+        /**
+         * @description * `donne` - Donne
+         *     * `recoit` - Reçoit
+         *     * `libre` - Libre
+         * @enum {string}
+         */
+        OwnSwapSideEnum: "donne" | "recoit" | "libre";
         OwnTask: {
             /** Format: uuid */
             id: string;
@@ -35767,6 +36478,17 @@ export interface components {
             /** @description Heures validées, classées */
             hours: components["schemas"]["PersonHours"] | null;
             rates: components["schemas"]["Rates"];
+        };
+        OwnTip: {
+            outlet: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            minutes: number;
+            /** Format: decimal */
+            amount: string;
+            currency: string;
         };
         OwnWeek: {
             /** Format: date */
@@ -37260,9 +37982,10 @@ export interface components {
          *     * `absence` - Leave
          *     * `saisie` - Entry
          *     * `contrat` - Contract
+         *     * `repartition` - Tips
          * @enum {string}
          */
-        PayrollSourceEnum: "feuille" | "absence" | "saisie" | "contrat";
+        PayrollSourceEnum: "feuille" | "absence" | "saisie" | "contrat" | "repartition";
         PayrollStopInput: {
             version: number;
             /** Format: date */
@@ -40904,6 +41627,8 @@ export interface components {
             team: string;
             /** @example 2027-03-10T18:00 */
             starts_at: string | null;
+            /** @example 2027-03-10T18:00 */
+            ends_at: string | null;
             label: string;
             guests: number | null;
         };
@@ -40914,6 +41639,11 @@ export interface components {
             team?: components["schemas"]["EventTeamEnum"] | components["schemas"]["BlankEnum"];
             /** @example 2027-03-10T18:00 */
             starts_at?: string | null;
+            /**
+             * @description Personnel demandé
+             * @example 2027-03-10T18:00
+             */
+            ends_at?: string | null;
             label: string;
             guests?: number | null;
         };
@@ -41035,6 +41765,34 @@ export interface components {
             letter: string;
             segments: components["schemas"]["ShiftPart"][];
         };
+        ShiftSwap: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["ShiftSwapStatusEnum"];
+            giver: string;
+            /** @description Vide : proposé à tout le service */
+            taker: string;
+            shift: components["schemas"]["OwnShift"];
+            /** @description Demandé en échange */
+            return_shift: components["schemas"]["OwnShift"] | null;
+            note: string;
+            /** @description Du refus, ou de l'alerte passée outre */
+            reason: string;
+            decided_by: string;
+            /** @description La personne y participe */
+            mine: boolean;
+            version: number;
+        };
+        /**
+         * @description * `proposee` - Proposed
+         *     * `acceptee` - Accepted
+         *     * `validee` - Approved
+         *     * `refusee` - Refused
+         *     * `retiree` - Withdrawn
+         *     * `expiree` - Expired
+         * @enum {string}
+         */
+        ShiftSwapStatusEnum: "proposee" | "acceptee" | "validee" | "refusee" | "retiree" | "expiree";
         SightingInput: {
             code: string;
             state: components["schemas"]["AssetStateEnum"];
@@ -41429,7 +42187,106 @@ export interface components {
             position: string;
             required: number;
             covered: number;
+            /**
+             * @description Vide : saisi à la main
+             *
+             *     * `menage` - Rooms
+             *     * `reception` - Desk
+             *     * `couverts` - Covers
+             *     * `evenements` - Events
+             */
+            source: components["schemas"]["NeedSourceEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Nombre calculé */
+            suggested: number | null;
         };
+        StaffingRule: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            department_id: string;
+            department: string;
+            source: components["schemas"]["NeedSourceEnum"];
+            /** Format: uuid */
+            outlet_id: string | null;
+            outlet: string;
+            team: components["schemas"]["StaffingTeamEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: uuid */
+            position_id: string | null;
+            /** @default  */
+            position: string;
+            /** Format: decimal */
+            capacity: string | null;
+            /** Format: decimal */
+            departure_points: string | null;
+            /** Format: decimal */
+            stayover_points: string | null;
+            /** Format: time */
+            starts: string | null;
+            /** Format: time */
+            ends: string | null;
+            version: number;
+        };
+        StaffingRuleEditInput: {
+            /** Format: uuid */
+            department_id: string;
+            source: components["schemas"]["NeedSourceEnum"];
+            /** Format: uuid */
+            outlet_id?: string | null;
+            team?: components["schemas"]["StaffingTeamEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: uuid */
+            position_id?: string | null;
+            /**
+             * Format: decimal
+             * @description Par personne et par jour
+             */
+            capacity?: string | null;
+            /** Format: decimal */
+            departure_points?: string | null;
+            /** Format: decimal */
+            stayover_points?: string | null;
+            /** Format: time */
+            starts?: string | null;
+            /** Format: time */
+            ends?: string | null;
+            version: number;
+        };
+        StaffingRuleInput: {
+            /** Format: uuid */
+            department_id: string;
+            source: components["schemas"]["NeedSourceEnum"];
+            /** Format: uuid */
+            outlet_id?: string | null;
+            team?: components["schemas"]["StaffingTeamEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: uuid */
+            position_id?: string | null;
+            /**
+             * Format: decimal
+             * @description Par personne et par jour
+             */
+            capacity?: string | null;
+            /** Format: decimal */
+            departure_points?: string | null;
+            /** Format: decimal */
+            stayover_points?: string | null;
+            /** Format: time */
+            starts?: string | null;
+            /** Format: time */
+            ends?: string | null;
+        };
+        StaffingRules: {
+            rules: components["schemas"]["StaffingRule"][];
+            /** @description Prévisions disponibles : leur module est actif ici */
+            sources: components["schemas"]["NeedSourceEnum"][];
+            outlets: components["schemas"]["HrOption"][];
+        };
+        /**
+         * @description * `salle` - Salle
+         *     * `cuisine` - Cuisine
+         *     * `technique` - Technique
+         *     * `hebergement` - Hébergement
+         * @enum {string}
+         */
+        StaffingTeamEnum: "salle" | "cuisine" | "technique" | "hebergement";
         /** @description Une devise du relevé. */
         Statement: {
             currency: string;
@@ -42709,6 +43566,39 @@ export interface components {
          * @enum {string}
          */
         SupportRequestInputLevelEnum: "lecture" | "ecriture";
+        SwapAnswerInput: {
+            action: components["schemas"]["SwapAnswerInputActionEnum"];
+            version: number;
+        };
+        /**
+         * @description * `accepter` - Accepter
+         *     * `refuser` - Refuser
+         *     * `retirer` - Retirer
+         * @enum {string}
+         */
+        SwapAnswerInputActionEnum: "accepter" | "refuser" | "retirer";
+        SwapApproveInput: {
+            version: number;
+            override_reason?: string;
+        };
+        SwapCheck: {
+            issues: components["schemas"]["PlanningIssue"][];
+        };
+        SwapColleague: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description Ses créneaux échangeables de la semaine */
+            shifts: components["schemas"]["OwnShift"][];
+        };
+        SwapList: {
+            waiting: components["schemas"]["ShiftSwap"][];
+            recent: components["schemas"]["ShiftSwap"][];
+        };
+        SwapRefuseInput: {
+            version: number;
+            reason: string;
+        };
         /**
          * @description * `ouvrir` - Open
          *     * `ligne` - Line
@@ -43469,6 +44359,159 @@ export interface components {
          * @enum {string}
          */
         TimesheetStatusEnum: "ouverte" | "validee" | "contestee";
+        TipDesk: {
+            /** @description Encaissés, pas encore répartis */
+            pending: components["schemas"]["TipPending"][];
+            pools: components["schemas"]["TipPoolRow"][];
+            rules: components["schemas"]["TipRule"][];
+            options: components["schemas"]["TipOptions"];
+        };
+        TipLine: {
+            /** Format: date */
+            day: string;
+            server: string;
+            /**
+             * Format: decimal
+             * @description Négatif : repris au client
+             */
+            amount: string;
+        };
+        TipManualLineInput: {
+            /** Format: date */
+            day: string;
+            /** Format: uuid */
+            employee_id?: string | null;
+            /** Format: decimal */
+            amount: string;
+        };
+        /**
+         * @description * `individuelle` - Own
+         *     * `heures` - Hours
+         *     * `heures_ponderees` - Weighted
+         * @enum {string}
+         */
+        TipMethodEnum: "individuelle" | "heures" | "heures_ponderees";
+        TipOptions: {
+            outlets: components["schemas"]["HrOption"][];
+            departments: components["schemas"]["HrOption"][];
+            positions: components["schemas"]["HrOption"][];
+            people: components["schemas"]["HrOption"][];
+            currencies: string[];
+        };
+        TipPending: {
+            /** Format: uuid */
+            outlet_id: string;
+            outlet: string;
+            currency: string;
+            /** Format: date */
+            first: string;
+            /** Format: date */
+            last: string;
+            /** Format: decimal */
+            amount: string;
+        };
+        TipPool: {
+            /** Format: uuid */
+            id: string;
+            outlet: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            /** Format: decimal */
+            amount: string;
+            currency: string;
+            status: components["schemas"]["TipPoolStatusEnum"];
+            version: number;
+            /** @description Saisi à la main */
+            readonly manual: boolean;
+            readonly methods: string[];
+            readonly created_by: string;
+            readonly distributed_by: string;
+            /** Format: date-time */
+            distributed_at: string | null;
+            /** @description Journées encore sans validation */
+            readonly waiting: number;
+            /** @description La personne y a une part */
+            readonly mine: boolean;
+            readonly shares: components["schemas"]["TipShare"][];
+            readonly lines: components["schemas"]["TipLine"][];
+        };
+        /** @description Avec un point de vente, l'ERP lit ses encaissements ; sinon, les montants sont saisis. */
+        TipPoolInput: {
+            /** Format: uuid */
+            outlet_id?: string | null;
+            label?: string;
+            currency: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            lines?: components["schemas"]["TipManualLineInput"][];
+        };
+        TipPoolRow: {
+            /** Format: uuid */
+            id: string;
+            outlet: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            /** Format: decimal */
+            amount: string;
+            currency: string;
+            status: components["schemas"]["TipPoolStatusEnum"];
+            version: number;
+        };
+        /**
+         * @description * `calculee` - Computed
+         *     * `repartie` - Distributed
+         * @enum {string}
+         */
+        TipPoolStatusEnum: "calculee" | "repartie";
+        TipRule: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            outlet_id: string | null;
+            /** @description Vide : saisis à la main */
+            outlet: string;
+            method: components["schemas"]["TipMethodEnum"];
+            /** Format: date */
+            valid_from: string;
+            readonly departments: string[];
+            weights: components["schemas"]["TipWeight"][];
+        };
+        TipRuleInput: {
+            /** Format: uuid */
+            outlet_id?: string | null;
+            method: components["schemas"]["TipMethodEnum"];
+            /** Format: date */
+            valid_from: string;
+            department_ids?: string[];
+            weights?: components["schemas"]["TipWeightInput"][];
+        };
+        TipShare: {
+            employee: string;
+            minutes: number;
+            /** Format: decimal */
+            parts: string;
+            /** Format: decimal */
+            amount: string;
+        };
+        TipWeight: {
+            /** Format: uuid */
+            position_id: string;
+            position: string;
+            /** Format: decimal */
+            weight: string;
+        };
+        TipWeightInput: {
+            /** Format: uuid */
+            position_id: string;
+            /** Format: decimal */
+            weight: string;
+        };
         TodayEvent: {
             /** Format: uuid */
             id: string;
@@ -57290,6 +58333,105 @@ export interface operations {
             };
         };
     };
+    hr_me_swaps_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnSwap"][];
+                };
+            };
+        };
+    };
+    hr_me_swaps_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnSwapInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OwnSwapInput"];
+                "multipart/form-data": components["schemas"]["OwnSwapInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_me_swaps_answer_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwapAnswerInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SwapAnswerInput"];
+                "multipart/form-data": components["schemas"]["SwapAnswerInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_me_swaps_options_list: {
+        parameters: {
+            query: {
+                /** @description Créneau à proposer */
+                shift: string;
+            };
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwapColleague"][];
+                };
+            };
+        };
+    };
     hr_me_tasks_create: {
         parameters: {
             query?: never;
@@ -58181,6 +59323,32 @@ export interface operations {
             };
         };
     };
+    hr_reports_retrieve: {
+        parameters: {
+            query: {
+                department?: string;
+                first: string;
+                last: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrReport"];
+                };
+            };
+        };
+    };
     hr_schedules_retrieve: {
         parameters: {
             query: {
@@ -58472,6 +59640,110 @@ export interface operations {
             };
         };
     };
+    hr_shift_swaps_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwapList"];
+                };
+            };
+        };
+    };
+    hr_shift_swaps_approve_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwapApproveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SwapApproveInput"];
+                "multipart/form-data": components["schemas"]["SwapApproveInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_shift_swaps_check_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwapCheck"];
+                };
+            };
+        };
+    };
+    hr_shift_swaps_refuse_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwapRefuseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SwapRefuseInput"];
+                "multipart/form-data": components["schemas"]["SwapRefuseInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     hr_shifts_destroy: {
         parameters: {
             query?: never;
@@ -58672,6 +59944,162 @@ export interface operations {
                 "multipart/form-data": components["schemas"]["NeedDayInput"];
             };
         };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_staffing_proposals_list: {
+        parameters: {
+            query: {
+                department: string;
+                /** @description Le lundi */
+                week: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NeedProposal"][];
+                };
+            };
+        };
+    };
+    hr_staffing_proposals_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NeedAcceptInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["NeedAcceptInput"];
+                "multipart/form-data": components["schemas"]["NeedAcceptInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_staffing_rules_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffingRules"];
+                };
+            };
+        };
+    };
+    hr_staffing_rules_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffingRuleInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["StaffingRuleInput"];
+                "multipart/form-data": components["schemas"]["StaffingRuleInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_staffing_rules_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffingRuleEditInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["StaffingRuleEditInput"];
+                "multipart/form-data": components["schemas"]["StaffingRuleEditInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_staffing_rules_destroy: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description No response body */
             204: {
@@ -58948,6 +60376,239 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Validated"];
                 };
+            };
+        };
+    };
+    hr_tip_pools_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipDesk"];
+                };
+            };
+        };
+    };
+    hr_tip_pools_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipPoolInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TipPoolInput"];
+                "multipart/form-data": components["schemas"]["TipPoolInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipPool"];
+                };
+            };
+        };
+    };
+    hr_tip_pool_read: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipPool"];
+                };
+            };
+        };
+    };
+    hr_tip_pools_destroy: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_tip_pools_compute_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HrRowVersionFilter"];
+                "application/x-www-form-urlencoded": components["schemas"]["HrRowVersionFilter"];
+                "multipart/form-data": components["schemas"]["HrRowVersionFilter"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipPool"];
+                };
+            };
+        };
+    };
+    hr_tip_pools_distribute_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HrRowVersionFilter"];
+                "application/x-www-form-urlencoded": components["schemas"]["HrRowVersionFilter"];
+                "multipart/form-data": components["schemas"]["HrRowVersionFilter"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipPool"];
+                };
+            };
+        };
+    };
+    hr_tip_pools_document_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    hr_tip_rules_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipRuleInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TipRuleInput"];
+                "multipart/form-data": components["schemas"]["TipRuleInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_tip_rules_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

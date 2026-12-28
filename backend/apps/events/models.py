@@ -759,12 +759,15 @@ class Sheet(TenantModel):
 
 
 class SheetItem(TenantModel):
-    """Étape du déroulé, consigne ou allergie. Le reste de la fiche vient du dossier."""
+    """Étape du déroulé, consigne, allergie ou personnel demandé.
+
+    Le reste de la fiche vient du dossier."""
 
     class Kind(models.TextChoices):
         STEP = "etape"
         NOTE = "consigne"
         ALLERGY = "allergie"
+        STAFF = "personnel"  # Personnes demandées, entre deux heures.
 
     sheet = models.ForeignKey(Sheet, on_delete=models.CASCADE, related_name="items")
     position = models.PositiveSmallIntegerField()
@@ -774,9 +777,10 @@ class SheetItem(TenantModel):
     # Vide : toutes les équipes.
     team = models.CharField(max_length=20, choices=Team, blank=True)
     starts_at = models.DateTimeField(null=True, blank=True)
+    ends_at = models.DateTimeField(null=True, blank=True)
     # Vide une fois effacé : délai des données de santé, ou client anonymisé.
     label = models.CharField(max_length=500, blank=True)
-    # Personnes concernées par une allergie ; jamais leur nom (16.5).
+    # Personnes concernées par une allergie, jamais leur nom (16.5) ; ou personnel demandé.
     guests = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
@@ -786,9 +790,31 @@ class SheetItem(TenantModel):
                 fields=["organisation", "sheet", "key"], name="events_sheetitem_key"
             ),
             models.CheckConstraint(
-                condition=models.Q(kind="etape", starts_at__isnull=False, guests__isnull=True)
-                | models.Q(kind="consigne", starts_at__isnull=True, guests__isnull=True)
-                | models.Q(kind="allergie", starts_at__isnull=True, guests__gt=0),
+                condition=models.Q(
+                    kind="etape",
+                    starts_at__isnull=False,
+                    ends_at__isnull=True,
+                    guests__isnull=True,
+                )
+                | models.Q(
+                    kind="consigne",
+                    starts_at__isnull=True,
+                    ends_at__isnull=True,
+                    guests__isnull=True,
+                )
+                | models.Q(
+                    kind="allergie", starts_at__isnull=True, ends_at__isnull=True, guests__gt=0
+                )
+                | (
+                    models.Q(
+                        kind="personnel",
+                        starts_at__isnull=False,
+                        ends_at__isnull=False,
+                        ends_at__gt=models.F("starts_at"),
+                        guests__gt=0,
+                    )
+                    & ~models.Q(team="")
+                ),
                 name="events_sheetitem_kind",
             ),
         ]

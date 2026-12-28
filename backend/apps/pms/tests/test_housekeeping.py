@@ -228,3 +228,36 @@ def test_maid_sees_her_tasks_but_no_guest_data(client, h, monkeypatch):
         "/api/v1/pms/housekeeping/board",
     ):
         assert client.get(forbidden, headers=headers).status_code == 403, forbidden
+
+
+# Prévisions offertes aux ressources humaines (spécifications RH, 4.2).
+
+
+def test_the_movements_of_each_day(h):
+    from apps.pms.services import forecasts, reservations
+
+    book(h, offset=0, nights=2)
+    book(h, offset=1, nights=2)
+    gone = book(h, offset=0, nights=2)
+    reservations.cancel(gone.pk, reason="Essai", held=held(h))
+    found = forecasts.movements(h["eid"], h["start"], h["start"] + 3 * DAY)
+    assert [tuple(d.values()) for d in found.values()] == [
+        (1, 0, 0),
+        (1, 0, 1),
+        (0, 1, 1),
+        (0, 1, 0),
+    ]
+
+
+def test_the_rooms_already_done(h, monkeypatch):
+    from apps.pms.services import forecasts
+
+    _, day = scene(h, monkeypatch)
+    HousekeepingTask.objects.create(
+        establishment_id=h["eid"], room=h["rooms"][0], day=day, reason="depart", status="terminee"
+    )
+    HousekeepingTask.objects.create(
+        establishment_id=h["eid"], room=h["rooms"][1], day=day, reason="recouche"
+    )
+    assert forecasts.cleaned(h["eid"], day, day) == {"depart": 1}
+    assert forecasts.cleaned(h["eid"], day - DAY, day - DAY) == {}

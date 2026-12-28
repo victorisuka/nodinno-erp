@@ -474,7 +474,7 @@ prix et quantité restante jamais négatifs.
 | `events_supplement` | Prestation ajoutée au compte, hors devis ; coût, s'il est connu | → booking, → core_user |
 | `events_teammember` | Personne d'une équipe (salle, cuisine, technique, hébergement) d'un établissement | → core_establishment, → core_user |
 | `events_sheet` | Version d'une fiche d'exécution : copie du dossier, équipes concernées ; **figée une fois diffusée** (`events_sheet_frozen`), un seul brouillon et une seule diffusée par dossier | → booking, → core_user |
-| `events_sheetitem` | Étape, consigne ou allergie d'une version ; ensuite, seul son texte peut s'effacer (`events_sheet_item_frozen`) | → sheet |
+| `events_sheetitem` | Étape, consigne, allergie ou personnel demandé d'une version ; ensuite, seul son texte peut s'effacer (`events_sheet_item_frozen`) | → sheet |
 | `events_sheetack` | Lecture d'une version confirmée par une personne pour son équipe | → sheet, → core_user |
 | `events_stepdone` | Étape faite, gardée d'une version à l'autre | → booking, → core_user |
 | `events_lodging` | Contingent demandé à l'hôtel : facturation, date de libération, réponse ; un par dossier | → booking |
@@ -529,7 +529,7 @@ prix et quantité restante jamais négatifs.
 | `hr_documenttemplate` | Texte d'un contrat, d'un avenant ou d'une attestation, écrit par l'organisation | |
 | `hr_deadlinenotice` | Alerte d'échéance déjà envoyée, une par palier | |
 | `hr_shiftpattern` | Horaire type d'un établissement : lettre, une ou deux parties | → core_establishment |
-| `hr_staffingneed` | Besoin d'un service : jour, plage, fonction facultative, nombre | → department, → position |
+| `hr_staffingneed` | Besoin d'un service : jour, plage, fonction facultative, nombre, et la prévision dont il vient (`source`, `suggested`) | → department, → position |
 | `hr_schedule` | Semaine d'un service, par version : brouillon, publié ou remplacé, contrôles passés outre ; un seul brouillon et un seul publié ; **figé une fois publié** (`schedule_frozen`) | → department, → core_user |
 | `hr_shift` | Créneau, avec ou sans personne, renfort et accord ; **figé avec son planning** (`shift_frozen`) ; deux créneaux en vigueur d'une personne ne se chevauchent pas (`hr_shift_once`) | → schedule, → employee, → position, → core_user |
 | `hr_schedulenotice` | Personne touchée par une publication, tardive ou non, et sa confirmation | → schedule, → employee |
@@ -559,6 +559,13 @@ prix et quantité restante jamais négatifs.
 | `hr_journeystep` | Tâche type d'une arrivée ou d'un départ : responsable, décalage en jours | → position, → employee |
 | `hr_journey` | Arrivée ou départ : jour, motif, état, fin d'accès, et de quoi annuler un départ (`restore`) | → employee, → contract, → core_user |
 | `hr_journeytask` | Tâche à faire : responsable, date, clôture ou motif d'abandon | → journey, → employee, → core_user |
+| `hr_staffingrule` | Comment un service déduit son besoin d'une prévision : points, capacité, heures ; point de vente cité sans clé étrangère | → department, → position |
+| `hr_shiftswap` | Échange proposé, accepté, puis validé ; un seul ouvert par créneau | → shift (deux fois), → employee (deux fois), → core_user |
+| `hr_tiprule` | Règle de partage des pourboires d'un lieu à partir d'un jour | → core_establishment, → core_user |
+| `hr_tipruledepartment`, `hr_tipruleweight` | Services qui partagent ; coefficient par fonction | → tiprule, → department ou → position |
+| `hr_tippool` | Pourboires d'une période : calculés, puis répartis et **figés** | → core_establishment, → core_user |
+| `hr_tipline` | Encaissement ou reprise ; un encaissement n'est réparti qu'une fois (`hr_tip_line_once`) | → tippool, → employee |
+| `hr_tipshare` | Part d'une personne, reprise par la paie de la société | → tippool, → employee, → core_legalentity, → contract |
 
 ## Migrations
 

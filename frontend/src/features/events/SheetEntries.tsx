@@ -9,7 +9,7 @@ import { showDates } from '@/lib/dates'
 import { shown, span } from './model'
 import { useBookingAct, type SheetEntry } from './sheet'
 
-const KINDS: SheetEntry['kind'][] = ['allergie', 'personnes', 'espace', 'prestation', 'chambres', 'materiel', 'consigne', 'etape']
+const KINDS: SheetEntry['kind'][] = ['allergie', 'personnes', 'espace', 'prestation', 'chambres', 'materiel', 'personnel', 'consigne', 'etape']
 
 /** Lignes d'une fiche, par nature : les allergies d'abord, toujours. */
 export function SheetEntries({ bookingId, entries, changed, live }: {
@@ -52,6 +52,7 @@ export function EntryText({ row }: { row: SheetEntry }) {
       </span>
     )
   }
+  if (row.kind === 'personnel') return <span><strong>{t('banquets.people', { count: Number(row.quantity) })}</strong> : {row.label}{row.starts_at && row.ends_at && <span className="text-sm text-neutral-600"> ({span(row.starts_at, row.ends_at)})</span>}</span>
   if (row.kind === 'materiel') return <span>{count} × {row.label} <span className="text-sm text-neutral-600">({row.space})</span></span>
   if (row.kind === 'chambres') return <span>{count} × {row.label}{row.on_date && row.to_date && <span className="text-sm text-neutral-600"> ({showDates(row.on_date)} → {showDates(row.to_date)})</span>}</span>
   if (row.kind === 'prestation') return <span>{count} × {row.label} {row.on_date && <span className="text-sm text-neutral-600">({showDates(row.on_date)})</span>}</span>

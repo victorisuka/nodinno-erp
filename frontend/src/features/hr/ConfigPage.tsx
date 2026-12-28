@@ -10,6 +10,7 @@ import type { Department, Option, Position } from './model'
 import { PayrollCodes, PayrollRubrics } from './PayrollConfig'
 import { HrPage } from './shared'
 import { SocialRules, Templates } from './SocialConfig'
+import { StaffingRulesConfig } from './Staffing'
 
 /** E232 : services de l'établissement et fonctions de l'organisation. */
 export function HrConfigPage() {
@@ -24,6 +25,7 @@ export function HrConfigPage() {
       <Holidays />
       <PayrollRubrics />
       <PayrollCodes />
+      <StaffingRulesConfig />
       <JourneyStepsConfig />
       <Templates />
     </HrPage>

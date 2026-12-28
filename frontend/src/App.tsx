@@ -112,11 +112,13 @@ import { DeadlinesPage } from '@/features/hr/DeadlinesPage'
 import { DirectoryPage } from '@/features/hr/DirectoryPage'
 import { EmployeePage } from '@/features/hr/EmployeePage'
 import { JourneyPage, JourneysPage } from '@/features/hr/JourneysPage'
+import { HrReportsPage } from '@/features/hr/HrReportsPage'
 import { NewEmployeePage } from '@/features/hr/NewEmployeePage'
 import { OwnPage } from '@/features/hr/OwnPage'
 import { PatternsPage } from '@/features/hr/PatternsPage'
 import { StaffPlanningPage } from '@/features/hr/PlanningPage'
 import { TimesheetsPage } from '@/features/hr/TimesheetsPage'
+import { TipsPage } from '@/features/hr/TipsPage'
 import { TrainingsPage } from '@/features/hr/TrainingsPage'
 import { BoardPage as TechnicalBoardPage } from '@/features/maintenance/BoardPage'
 import { CostsPage as MaintenanceCostsPage } from '@/features/maintenance/CostsPage'
@@ -383,6 +385,8 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/arrivees-departs', JourneysPage],
   ['/arrivees-departs/:id', JourneyPage],
   ['/formations', TrainingsPage],
+  ['/pourboires', TipsPage],
+  ['/rapports-rh', HrReportsPage],
   ['/echeances-rh', DeadlinesPage],
   ['/reglages-rh', HrConfigPage],
   ['/mon-espace', OwnPage],

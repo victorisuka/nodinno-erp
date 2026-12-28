@@ -216,6 +216,8 @@ def needs(schedule_department, week, shifts) -> list[dict]:
             "position": row.position.name if row.position else "",
             "required": row.required,
             "covered": covered(row, present, tz),
+            "source": row.source,
+            "suggested": row.suggested,
         }
         for row in rows.select_related("position").order_by("work_date", "starts_at")
     ]
@@ -288,6 +290,10 @@ def _position(position_id):
     return row
 
 
+def _slot(need) -> tuple:
+    return need.work_date, need.starts_at, need.ends_at, need.position_id
+
+
 def set_needs(rights, department_id, days, rows) -> None:
     """Remplace le besoin de chacun de ces jours ; vide : plus aucun."""
     with transaction.atomic():
@@ -308,8 +314,12 @@ def set_needs(rights, department_id, days, rows) -> None:
                     required=row["required"],
                 )
             )
-        StaffingNeed.objects.filter(department=department, work_date__in=days).delete()
+        old = StaffingNeed.objects.filter(department=department, work_date__in=days)
+        known = {_slot(row): row for row in old if row.source}
+        old.delete()
         for row in fresh:
+            if _slot(row) in known:  # Le nombre calculé reste à côté de celui du chef.
+                row.source, row.suggested = known[_slot(row)].source, known[_slot(row)].suggested
             row.save()
         after = {"days": sorted({str(day) for day in days}), "needs": len(rows)}
         audit.record("staffing_need.set", department, after=after)

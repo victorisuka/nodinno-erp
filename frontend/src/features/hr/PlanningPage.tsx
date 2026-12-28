@@ -11,6 +11,8 @@ import { cn } from '@/lib/utils'
 import { SCHEDULE_TONES, dayName, hours, isoToday, patternText, type Board, type Loan, type PlanningCheck, type PlanningOptions, type PlanningPerson, type Shift } from './model'
 import { FillForm, NeedsForm, PublishPanel, ShiftForm, type Slot } from './PlanningForms'
 import { HrPage } from './shared'
+import { Proposals } from './Staffing'
+import { SwapsToApprove } from './Swaps'
 
 /** E220 : la semaine d'un service, du brouillon à la publication. */
 export function StaffPlanningPage() {
@@ -34,6 +36,7 @@ export function StaffPlanningPage() {
         </>
       )}>
       {canHere('shift.plan') && <Loans />}
+      {canHere('shift.publish') && <SwapsToApprove />}
       {!chosen && <p>{t('hr.planning.noDepartment')}</p>}
       {chosen && (
         <>
@@ -51,7 +54,7 @@ export function StaffPlanningPage() {
   )
 }
 
-type Panel = Slot | 'fill' | 'needs' | null
+type Panel = Slot | 'fill' | 'needs' | 'proposals' | null
 
 function Week({ department, week, options }: { department: string; week: string; options: PlanningOptions }) {
   const { t } = useTranslation()
@@ -126,6 +129,7 @@ function Week({ department, week, options }: { department: string; week: string;
               </Select>
               <Button onClick={() => setPanel('fill')}>{t('hr.planning.fill')}</Button>
               <Button onClick={() => setPanel('needs')}>{t('hr.planning.needs')}</Button>
+              <Button onClick={() => setPanel('proposals')}>{t('hr.staffing.proposals')}</Button>
             </div>
           )}
           {editing && <p className="text-sm text-neutral-600">{t('hr.planning.placeHelp')}</p>}
@@ -135,6 +139,7 @@ function Week({ department, week, options }: { department: string; week: string;
       )}
       {editing && panel === 'fill' && <FillForm board={board} patterns={patterns} positions={options.positions} onClose={() => setPanel(null)} />}
       {editing && panel === 'needs' && <NeedsForm board={board} days={days} positions={options.positions} onClose={() => setPanel(null)} />}
+      {editing && panel === 'proposals' && <Proposals department={department} week={week} onClose={() => setPanel(null)} />}
       {editing && panel && typeof panel === 'object' && (
         <ShiftForm key={panel.shift ?? `${panel.employee_id}|${panel.day}`} slot={panel} board={board} days={days} patterns={patterns} positions={options.positions} onClose={() => setPanel(null)} />
       )}
@@ -181,7 +186,7 @@ function Grid({ board, days, issues, editing, busy, onAdd, onOpen }: {
     )
   }
   const needs = (day: string) => board.needs.filter((n) => n.day === day).map((n) => (
-    <p key={n.id} className="text-sm">{hours(n)} {n.position} <Badge tone={n.covered < n.required ? 'warning' : 'good'}>{t(n.covered < n.required ? 'hr.planning.short' : 'hr.planning.covered', { covered: n.covered, required: n.required })}</Badge></p>
+    <p key={n.id} className="text-sm">{hours(n)} {n.position}{n.source && ` (${t('hr.staffing.computed')})`} <Badge tone={n.covered < n.required ? 'warning' : 'good'}>{t(n.covered < n.required ? 'hr.planning.short' : 'hr.planning.covered', { covered: n.covered, required: n.required })}</Badge></p>
   ))
   if (board.people.length === 0 && !open) return <p>{t('hr.planning.nobody')}</p>
   return (

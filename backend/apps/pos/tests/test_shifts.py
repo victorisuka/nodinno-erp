@@ -24,7 +24,7 @@ from apps.pos.services.clock import today
 from apps.socle.models import CashSession, Payment
 from apps.socle.services import cash, payments, reconciliation
 
-from .test_bills import ask, boss, pay, served, setting, till, way  # noqa: F401 (fixture)
+from .test_bills import ask, boss, pay, send, served, setting, till, way  # noqa: F401 (fixture)
 from .test_menu import outlet, register
 from .test_orders import add, alpha, begin, waiter  # noqa: F401 (fixture)
 from .test_preparation import cancel, line_of, person, refused
@@ -325,3 +325,40 @@ def test_every_right_and_format_through_the_api(client, pair):
     assert call("get", "pos-report-session", args=args, user=cashier)[0] == 404
     assert call("get", "pos-report-session-pdf", args=args)[1][:4] == b"%PDF"
     assert call("get", "pos-report-session-export", args=args)[1][:2] == b"PK"
+
+
+# Offert aux ressources humaines (spécifications RH, 4.2 et 7.4).
+
+
+def test_the_tips_still_kept(till):  # noqa: F811
+    from apps.pos.services import staffing
+
+    (first,) = ask(served(till, (till.dish, 1)), till)
+    pay(first, till, {"method_id": till.cash.pk, "tip": "2"})
+    eid, now = till.establishment.pk, today(till.establishment.pk)
+    (tip,) = staffing.tips(eid, outlet_id=till.place.pk, first=now, last=now)
+    assert (tip.amount, tip.currency, tip.server, tip.day) == (D(2), "USD", "Test ALPHA", now)
+    assert tip.payment_id == collected().get().pk
+    assert staffing.tips(eid, outlet_id=uuid.uuid4()) == []
+    assert staffing.tips(eid, last=now - timedelta(days=1)) == []
+    assert staffing.taken_back([tip.payment_id]) == set()
+    payments.reverse(tip.payment_id, reason="Erreur", idempotency_key="x")
+    assert staffing.tips(eid) == []
+    assert staffing.taken_back([tip.payment_id]) == {tip.payment_id}
+
+
+def test_the_usual_covers_of_a_day(till):  # noqa: F811
+    from apps.pos.services import staffing
+
+    eid, now = till.establishment.pk, today(till.establishment.pk)
+    week = timedelta(days=7)
+    for weeks, covers in ((1, 10), (2, 21), (5, 90)):
+        order = begin(till, covers=covers)
+        add(order, boss(till), till.dish)
+        pay(ask(send(order, boss(till)), till)[0], till)
+        Order.objects.filter(pk=order.pk).update(business_date=now - weeks * week)
+    assert staffing.served(eid, now - week, now) == {now - week: 10}
+    found = staffing.expected(eid, now, now + week)
+    # Deux des quatre mêmes jours passés ont servi ; le cinquième est trop ancien.
+    assert found[now] == {"reserved": 0, "average": D("15.5")} == found[now + week]
+    assert found[now + timedelta(days=1)]["average"] is None

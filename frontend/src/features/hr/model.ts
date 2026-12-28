@@ -220,3 +220,26 @@ export const JOURNEY_TONES: Record<JourneyRow['status'], Tone> = { annonce: 'inf
 export const JOURNEY_KINDS = ['arrivee', 'depart'] as const
 export const TASK_OWNERS = ['rh', 'chef', 'personne'] as const
 export const ACCESS_ENDS = ['fin_journee', 'immediat'] as const
+
+export type OwnSwap = Schemas['OwnSwap']
+export type ShiftSwap = Schemas['ShiftSwap']
+export type SwapList = Schemas['SwapList']
+export type SwapCheck = Schemas['SwapCheck']
+export type SwapColleague = Schemas['SwapColleague']
+export type OwnShift = Schemas['OwnShift']
+export type NeedProposal = Schemas['NeedProposal']
+export type NeedReason = Schemas['NeedReason']
+export type NeedSource = Schemas['NeedSourceEnum']
+export type StaffingRule = Schemas['StaffingRule']
+export type StaffingRules = Schemas['StaffingRules']
+export type TipDesk = Schemas['TipDesk']
+export type TipPool = Schemas['TipPool']
+export type TipPending = Schemas['TipPending']
+export type HrReport = Schemas['HrReport']
+
+export const SWAP_TONES: Record<ShiftSwap['status'], Tone> = { proposee: 'info', acceptee: 'warning', validee: 'good', refusee: 'critical', retiree: 'neutral', expiree: 'neutral' }
+export const TIP_TONES: Record<TipPool['status'], Tone> = { calculee: 'warning', repartie: 'good' }
+export const TIP_METHODS = ['individuelle', 'heures', 'heures_ponderees'] as const
+export const EVENT_TEAMS = ['salle', 'cuisine', 'technique', 'hebergement'] as const
+/** Ce que la personne a tapé, prêt pour le serveur. */
+export const typedNumber = (value: string) => value.replace(/\s/g, '').replace(',', '.')

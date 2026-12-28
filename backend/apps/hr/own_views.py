@@ -31,6 +31,7 @@ from .services import (
     papers,
     planning,
     private,
+    tips,
     trainings,
 )
 from .training_views import TrainingVersionInput, certificate_file
@@ -100,6 +101,15 @@ class OwnTaskSerializer(serializers.Serializer):
     version = serializers.IntegerField()
 
 
+class OwnTipSerializer(serializers.Serializer):
+    outlet = serializers.CharField(source="pool.outlet_name")
+    starts_on = serializers.DateField(source="pool.starts_on")
+    ends_on = serializers.DateField(source="pool.ends_on")
+    minutes = serializers.IntegerField()
+    amount = serializers.DecimalField(max_digits=16, decimal_places=2)
+    currency = serializers.CharField(source="pool.currency")
+
+
 class OwnFileSerializer(serializers.Serializer):
     name = serializers.CharField()
     number = serializers.CharField(help_text="Matricule")
@@ -113,6 +123,7 @@ class OwnFileSerializer(serializers.Serializer):
     bank = OwnBankSerializer(many=True)
     certificates = OwnCertificateSerializer(many=True)
     items = OwnItemSerializer(many=True, help_text="Matériel à rendre")
+    tips = OwnTipSerializer(many=True, help_text="Parts de pourboires réparties")
     tasks = OwnTaskSerializer(many=True, help_text="Tâches confiées pour une arrivée, un départ")
 
 
@@ -206,6 +217,7 @@ class OwnSpaceView(OwnView):
                 "documents": own.documents(me),
                 "certificates": trainings.of_person(me),
                 "items": me.items.filter(status=IssuedItem.Status.HELD).order_by("issued_on"),
+                "tips": tips.of_person(me)[:12],
                 "tasks": journeys.of_member(me.membership_id),
                 "bank": bank.rows(me).filter(
                     status__in=(EmployeeBank.Status.ACTIVE, EmployeeBank.Status.PENDING)

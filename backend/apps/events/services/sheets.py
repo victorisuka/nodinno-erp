@@ -1,8 +1,9 @@
 """Fiche d'exécution : qui fait quoi, où et quand (10.1).
 
 Ce qui vient du dossier (personnes, espaces, matériel, prestations) se copie à la diffusion ;
-le déroulé, les consignes et les allergies se saisissent. Chaque équipe ne lit que sa partie et
-ne confirme à nouveau que si cette partie change. Aucun prix n'entre dans une fiche.
+le déroulé, le personnel demandé, les consignes et les allergies se saisissent. Chaque équipe ne
+lit que sa partie et ne confirme à nouveau que si cette partie change. Aucun prix n'entre dans une
+fiche.
 """
 
 import datetime
@@ -36,7 +37,7 @@ LOCAL = "%Y-%m-%dT%H:%M"
 TEAMS = tuple(Team.values)
 PUBLISHABLE = (Booking.Status.CONFIRMED, Booking.Status.RUNNING)
 WRITABLE = (*slots.EDITABLE, Booking.Status.RUNNING)
-MARGIN = datetime.timedelta(days=7)
+MARGIN, DAY = datetime.timedelta(days=7), datetime.timedelta(days=1)
 
 # Qui lit quoi. Une allergie est une donnée de santé : seulement qui prépare et qui sert.
 ALLERGY_TEAMS = (Team.KITCHEN, Team.ROOM)
@@ -187,10 +188,12 @@ def _written(items, zone, team) -> dict:
                     item.label,
                     team=item.team,
                     starts_at=item.starts_at and item.starts_at.astimezone(zone).strftime(LOCAL),
+                    ends_at=item.ends_at and item.ends_at.astimezone(zone).strftime(LOCAL),
                     quantity=item.guests and str(item.guests),
                 )
             )
-    found[Kind.STEP].sort(key=lambda e: e["starts_at"])
+    for kind in (Kind.STEP, Kind.STAFF):
+        found[kind].sort(key=lambda e: e["starts_at"])
     return found
 
 
@@ -240,7 +243,8 @@ def part(known, items, zone, team) -> list[dict]:
         )
         for r in known.get("slots", ())
     ]
-    return [*written[Kind.ALLERGY], *general, *own, *written[Kind.NOTE], *written[Kind.STEP]]
+    kinds = (Kind.STAFF, Kind.NOTE, Kind.STEP)
+    return [*written[Kind.ALLERGY], *general, *own, *(e for kind in kinds for e in written[kind])]
 
 
 def changes(before, after) -> list[dict]:
@@ -346,6 +350,23 @@ def view(booking, *, user_id, sees_all) -> dict:
     return result
 
 
+def staff(establishment_id, team, first, last) -> list[SheetItem]:
+    """Service offert aux ressources humaines : personnel demandé à cette équipe, par les fiches
+    diffusées, entre ces deux jours."""
+    start = common.aware(establishment_id, datetime.datetime.combine(first, datetime.time()))
+    end = common.aware(establishment_id, datetime.datetime.combine(last + DAY, datetime.time()))
+    rows = SheetItem.objects.filter(
+        kind=Kind.STAFF,
+        team=team,
+        sheet__status=Status.PUBLISHED,
+        sheet__booking__establishment=establishment_id,
+        sheet__booking__status__in=PUBLISHABLE,
+        starts_at__gte=start,
+        starts_at__lt=end,
+    )
+    return list(rows.select_related("sheet__booking").order_by("starts_at", "position"))
+
+
 def can_prepare(booking) -> bool:
     return booking.status in WRITABLE and deposits.contract(booking) is not None
 
@@ -445,7 +466,7 @@ def create(booking_id, *, user_id=None) -> Sheet:
             rows = [
                 {
                     name: getattr(item, name)
-                    for name in ("key", "kind", "team", "starts_at", "label", "guests")
+                    for name in ("key", "kind", "team", "starts_at", "ends_at", "label", "guests")
                 }
                 for item in _items(last)
                 if item.label
@@ -501,8 +522,8 @@ def _clean(booking, rows, known) -> list[dict]:
     for row in rows:
         kind, key = row["kind"], row.get("key")
         label = common.needed(row.get("label"), "Une ligne n'a pas de texte.", "TEXTE_OBLIGATOIRE")
-        starts_at, guests, team = None, None, row.get("team") or ""
-        if kind == Kind.STEP:
+        starts_at, ends_at, guests, team = None, None, None, row.get("team") or ""
+        if kind in (Kind.STEP, Kind.STAFF):
             if row.get("starts_at") is None:
                 raise Refused(f"« {label} » : donnez une heure.", code="HEURE_OBLIGATOIRE")
             starts_at = common.aware(booking.establishment_id, row["starts_at"])
@@ -510,6 +531,19 @@ def _clean(booking, rows, known) -> list[dict]:
                 raise Refused(
                     f"« {label} » est à plus d'une semaine de l'événement.",
                     code="HEURE_HORS_EVENEMENT",
+                )
+        if kind == Kind.STAFF:
+            guests, ends_at = row.get("guests"), row.get("ends_at")
+            ends_at = ends_at and common.aware(booking.establishment_id, ends_at)
+            if not (guests and team and ends_at):
+                raise Refused(
+                    f"« {label} » : donnez le nombre de personnes, leur équipe et l'heure de fin.",
+                    code="PERSONNEL_INCOMPLET",
+                )
+            if not starts_at < ends_at <= starts_at + DAY:
+                raise Refused(
+                    f"« {label} » : la fin suit le début, dans les 24 heures.",
+                    code="PERSONNEL_INCOMPLET",
                 )
         elif kind == Kind.ALLERGY:
             guests, team = row.get("guests"), ""
@@ -527,6 +561,7 @@ def _clean(booking, rows, known) -> list[dict]:
                 "kind": kind,
                 "team": team,
                 "starts_at": starts_at,
+                "ends_at": ends_at,
                 "label": label,
                 "guests": guests,
             }

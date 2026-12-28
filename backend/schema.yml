@@ -19040,6 +19040,143 @@ paths:
           description: ''
         '204':
           description: No response body
+  /api/v1/hr/me/swaps:
+    get:
+      operationId: hr_me_swaps_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OwnSwap'
+          description: ''
+    post:
+      operationId: hr_me_swaps_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OwnSwapInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OwnSwapInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OwnSwapInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hr/me/swaps/{id}/answer:
+    post:
+      operationId: hr_me_swaps_answer_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SwapAnswerInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SwapAnswerInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SwapAnswerInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hr/me/swaps/options:
+    get:
+      operationId: hr_me_swaps_options_list
+      description: À qui proposer ce créneau.
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: shift
+        schema:
+          type: string
+          format: uuid
+        description: Créneau à proposer
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SwapColleague'
+          description: ''
   /api/v1/hr/me/tasks/{id}:
     post:
       operationId: hr_me_tasks_create
@@ -20308,6 +20445,56 @@ paths:
               schema:
                 $ref: '#/components/schemas/HrPosition'
           description: ''
+  /api/v1/hr/reports:
+    get:
+      operationId: hr_reports_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: department
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: first
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: last
+        schema:
+          type: string
+          format: date
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HrReport'
+          description: ''
   /api/v1/hr/schedules:
     get:
       operationId: hr_schedules_retrieve
@@ -20752,6 +20939,165 @@ paths:
               schema:
                 $ref: '#/components/schemas/ShiftPattern'
           description: ''
+  /api/v1/hr/shift-swaps:
+    get:
+      operationId: hr_shift_swaps_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SwapList'
+          description: ''
+  /api/v1/hr/shift-swaps/{id}/approve:
+    post:
+      operationId: hr_shift_swaps_approve_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SwapApproveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SwapApproveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SwapApproveInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hr/shift-swaps/{id}/check:
+    get:
+      operationId: hr_shift_swaps_check_retrieve
+      description: Les contrôles du planning, comme si l'échange était validé.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SwapCheck'
+          description: ''
+  /api/v1/hr/shift-swaps/{id}/refuse:
+    post:
+      operationId: hr_shift_swaps_refuse_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SwapRefuseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SwapRefuseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SwapRefuseInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/hr/shifts/{id}:
     patch:
       operationId: hr_shifts_partial_update
@@ -21076,6 +21422,239 @@ paths:
             schema:
               $ref: '#/components/schemas/NeedDayInput'
         required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hr/staffing-proposals:
+    get:
+      operationId: hr_staffing_proposals_list
+      description: Propositions tirées des prévisions ; le chef les accepte ou non.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: department
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: week
+        schema:
+          type: string
+          format: date
+        description: Le lundi
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NeedProposal'
+          description: ''
+    post:
+      operationId: hr_staffing_proposals_create
+      description: Propositions tirées des prévisions ; le chef les accepte ou non.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NeedAcceptInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NeedAcceptInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NeedAcceptInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hr/staffing-rules:
+    get:
+      operationId: hr_staffing_rules_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffingRules'
+          description: ''
+    post:
+      operationId: hr_staffing_rules_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffingRuleInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StaffingRuleInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffingRuleInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hr/staffing-rules/{id}:
+    put:
+      operationId: hr_staffing_rules_update
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffingRuleEditInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StaffingRuleEditInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffingRuleEditInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+    delete:
+      operationId: hr_staffing_rules_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: version
+        schema:
+          type: integer
+        required: true
+      tags:
+      - hr
       security:
       - cookieAuth: []
       responses:
@@ -21516,6 +22095,379 @@ paths:
               schema:
                 $ref: '#/components/schemas/Validated'
           description: ''
+  /api/v1/hr/tip-pools:
+    get:
+      operationId: hr_tip_pools_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TipDesk'
+          description: ''
+    post:
+      operationId: hr_tip_pools_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TipPoolInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TipPoolInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TipPoolInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TipPool'
+          description: ''
+  /api/v1/hr/tip-pools/{id}:
+    get:
+      operationId: hr_tip_pool_read
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TipPool'
+          description: ''
+    delete:
+      operationId: hr_tip_pools_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: version
+        schema:
+          type: integer
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hr/tip-pools/{id}/compute:
+    post:
+      operationId: hr_tip_pools_compute_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HrRowVersionFilter'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HrRowVersionFilter'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HrRowVersionFilter'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TipPool'
+          description: ''
+  /api/v1/hr/tip-pools/{id}/distribute:
+    post:
+      operationId: hr_tip_pools_distribute_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HrRowVersionFilter'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HrRowVersionFilter'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HrRowVersionFilter'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TipPool'
+          description: ''
+  /api/v1/hr/tip-pools/{id}/document:
+    get:
+      operationId: hr_tip_pools_document_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/hr/tip-rules:
+    post:
+      operationId: hr_tip_rules_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TipRuleInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TipRuleInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TipRuleInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hr/tip-rules/{id}:
+    delete:
+      operationId: hr_tip_rules_destroy
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/hr/training-options:
     get:
       operationId: hr_training_options_retrieve
@@ -53830,16 +54782,6 @@ components:
           type: string
           default: ''
           maxLength: 60
-    ActionEnum:
-      enum:
-      - acquitter
-      - rejouer
-      - ecarter
-      type: string
-      description: |-
-        * `acquitter` - acquitter
-        * `rejouer` - rejouer
-        * `ecarter` - ecarter
     ActivateInput:
       type: object
       properties:
@@ -60132,13 +61074,23 @@ components:
       type: object
       properties:
         action:
-          $ref: '#/components/schemas/ActionEnum'
+          $ref: '#/components/schemas/ConflictResolveInputActionEnum'
         reason:
           type: string
           default: ''
           maxLength: 300
       required:
       - action
+    ConflictResolveInputActionEnum:
+      enum:
+      - acquitter
+      - rejouer
+      - ecarter
+      type: string
+      description: |-
+        * `acquitter` - acquitter
+        * `rejouer` - rejouer
+        * `ecarter` - ecarter
     ConnectInput:
       type: object
       properties:
@@ -66545,6 +67497,7 @@ components:
       - prestation
       - materiel
       - chambres
+      - personnel
       - consigne
       - etape
       type: string
@@ -66555,6 +67508,7 @@ components:
         * `prestation` - Prestation
         * `materiel` - Matériel
         * `chambres` - Chambres
+        * `personnel` - Personnel demandé
         * `consigne` - Consigne
         * `etape` - Étape
     EventSheetItemKindEnum:
@@ -66562,11 +67516,13 @@ components:
       - etape
       - consigne
       - allergie
+      - personnel
       type: string
       description: |-
         * `etape` - Step
         * `consigne` - Note
         * `allergie` - Allergy
+        * `personnel` - Staff
     EventSlot:
       type: object
       properties:
@@ -69122,6 +70078,41 @@ components:
       required:
       - ledger_id
       - third_party_id
+    Headcount:
+      type: object
+      properties:
+        total:
+          type: integer
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/HeadcountRow'
+      required:
+      - rows
+      - total
+    HeadcountRow:
+      type: object
+      properties:
+        department:
+          type: string
+        kind:
+          description: |-
+            Vide : aucun contrat signé
+
+            * `duree_indeterminee` - Permanent
+            * `duree_determinee` - Fixed
+            * `journalier` - Daily
+            * `stage` - Trainee
+            * `apprentissage` - Apprentice
+          oneOf:
+          - $ref: '#/components/schemas/HrContractKindEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        count:
+          type: integer
+      required:
+      - count
+      - department
+      - kind
     Health:
       type: object
       properties:
@@ -69349,6 +70340,33 @@ components:
       required:
       - id
       - name
+    HrAbsenceReason:
+      type: object
+      properties:
+        name:
+          type: string
+        minutes:
+          type: integer
+      required:
+      - minutes
+      - name
+    HrAbsences:
+      type: object
+      properties:
+        few:
+          type: boolean
+          description: 'Moins de cinq personnes : aucun motif montré'
+        unknown:
+          type: integer
+          description: Absences sans durée de semaine connue
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrAbsenceReason'
+      required:
+      - few
+      - reasons
+      - unknown
     HrAmendInput:
       type: object
       properties:
@@ -69450,6 +70468,28 @@ components:
       required:
       - file
       - version
+    HrCertificateCount:
+      type: object
+      properties:
+        position:
+          type: string
+        training:
+          type: string
+        valable:
+          type: integer
+        bientot:
+          type: integer
+        expiree:
+          type: integer
+        manquante:
+          type: integer
+      required:
+      - bientot
+      - expiree
+      - manquante
+      - position
+      - training
+      - valable
     HrContract:
       type: object
       properties:
@@ -69778,6 +70818,25 @@ components:
       - position
       - position_id
       - signed_by
+    HrCovers:
+      type: object
+      properties:
+        department:
+          type: string
+        covers:
+          type: integer
+        minutes:
+          type: integer
+        per_hour:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - covers
+      - department
+      - minutes
+      - per_hour
     HrDeadline:
       type: object
       properties:
@@ -69929,6 +70988,54 @@ components:
       - currency
       - id
       - name
+    HrLeaveLeftRow:
+      type: object
+      properties:
+        employee:
+          type: string
+        days:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+      required:
+      - days
+      - employee
+    HrLeavesLeft:
+      type: object
+      properties:
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrLeaveLeftRow'
+      required:
+      - rows
+      - total
+    HrMoves:
+      type: object
+      properties:
+        arrivals:
+          type: integer
+        departures:
+          type: integer
+        average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,1})?$
+          description: Effectif moyen
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,4})?$
+          nullable: true
+      required:
+      - arrivals
+      - average
+      - departures
+      - rate
     HrOption:
       type: object
       properties:
@@ -69963,6 +71070,67 @@ components:
       - establishments
       - positions
       - whole
+    HrOvertime:
+      type: object
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrOvertimeRow'
+        detail:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrOvertimeDay'
+        more:
+          type: integer
+          description: Journées non listées
+        unsorted:
+          type: integer
+          description: Minutes qu'aucune règle ne classe
+      required:
+      - detail
+      - more
+      - rows
+      - unsorted
+    HrOvertimeDay:
+      type: object
+      properties:
+        employee:
+          type: string
+        department:
+          type: string
+        day:
+          type: string
+          format: date
+        minutes:
+          type: integer
+        note:
+          type: string
+      required:
+      - day
+      - department
+      - employee
+      - minutes
+      - note
+    HrOvertimeRow:
+      type: object
+      properties:
+        department:
+          type: string
+        first:
+          type: integer
+        second:
+          type: integer
+        rest:
+          type: integer
+        holiday:
+          type: integer
+      required:
+      - department
+      - first
+      - holiday
+      - rest
+      - second
     HrPosition:
       type: object
       properties:
@@ -69996,6 +71164,89 @@ components:
           maxLength: 60
       required:
       - name
+    HrReport:
+      type: object
+      properties:
+        first:
+          type: string
+          format: date
+        last:
+          type: string
+          format: date
+        until:
+          type: string
+          format: date
+          description: 'Dernier jour des heures : hier au plus tard'
+        headcount:
+          $ref: '#/components/schemas/Headcount'
+        moves:
+          $ref: '#/components/schemas/HrMoves'
+        time:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrTimeRow'
+        absences:
+          $ref: '#/components/schemas/HrAbsences'
+        overtime:
+          $ref: '#/components/schemas/HrOvertime'
+        rooms:
+          allOf:
+          - $ref: '#/components/schemas/HrRooms'
+          nullable: true
+        covers:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrCovers'
+        leaves:
+          $ref: '#/components/schemas/HrLeavesLeft'
+        certificates:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrCertificateCount'
+      required:
+      - absences
+      - certificates
+      - covers
+      - first
+      - headcount
+      - last
+      - leaves
+      - moves
+      - overtime
+      - rooms
+      - time
+      - until
+    HrRooms:
+      type: object
+      properties:
+        departures:
+          type: integer
+        stayovers:
+          type: integer
+        points:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        minutes:
+          type: integer
+        per_hour:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - departures
+      - minutes
+      - per_hour
+      - points
+      - stayovers
+    HrRowVersionFilter:
+      type: object
+      properties:
+        version:
+          type: integer
+      required:
+      - version
     HrSalary:
       type: object
       properties:
@@ -70201,6 +71452,36 @@ components:
       required:
       - ended_on
       - version
+    HrTimeRow:
+      type: object
+      properties:
+        department:
+          type: string
+        planned:
+          type: integer
+          description: Minutes
+        worked:
+          type: integer
+          description: Minutes validées
+        absent:
+          type: integer
+          description: Minutes
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,4})?$
+          nullable: true
+          description: Absentéisme
+        unvalidated:
+          type: integer
+          description: Journées prévues sans validation
+      required:
+      - absent
+      - department
+      - planned
+      - rate
+      - unvalidated
+      - worked
     HrTrialUnitEnum:
       enum:
       - jours
@@ -78558,6 +79839,26 @@ components:
       required:
       - id
       - name
+    NeedAcceptInput:
+      type: object
+      properties:
+        department_id:
+          type: string
+          format: uuid
+        week:
+          type: string
+          format: date
+        keys:
+          type: array
+          items:
+            type: string
+            maxLength: 200
+          maxItems: 200
+          minItems: 1
+      required:
+      - department_id
+      - keys
+      - week
     NeedDayInput:
       type: object
       properties:
@@ -78580,6 +79881,90 @@ components:
       - days
       - department_id
       - needs
+    NeedProposal:
+      type: object
+      properties:
+        key:
+          type: string
+        day:
+          type: string
+          format: date
+        source:
+          $ref: '#/components/schemas/NeedSourceEnum'
+        starts:
+          type: string
+          format: time
+        ends:
+          type: string
+          format: time
+        position:
+          type: string
+        count:
+          type: integer
+        current:
+          type: integer
+          nullable: true
+          description: Besoin déjà enregistré
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/NeedReason'
+      required:
+      - count
+      - current
+      - day
+      - ends
+      - key
+      - position
+      - reasons
+      - source
+      - starts
+    NeedReason:
+      type: object
+      description: Ce qui explique un nombre ; chaque prévision remplit ce qui la
+        concerne.
+      properties:
+        departures:
+          type: integer
+          nullable: true
+        stayovers:
+          type: integer
+          nullable: true
+        arrivals:
+          type: integer
+          nullable: true
+        points:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        reserved:
+          type: integer
+          nullable: true
+          description: Couverts
+        average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,1})?$
+          nullable: true
+          description: Quatre mêmes jours passés
+        capacity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        outlet:
+          type: string
+          default: ''
+        event:
+          type: string
+          default: ''
+        label:
+          type: string
+          default: ''
+        people:
+          type: integer
+          nullable: true
     NeedRowInput:
       type: object
       properties:
@@ -78601,6 +79986,18 @@ components:
       - ends
       - required
       - starts
+    NeedSourceEnum:
+      enum:
+      - menage
+      - reception
+      - couverts
+      - evenements
+      type: string
+      description: |-
+        * `menage` - Rooms
+        * `reception` - Desk
+        * `couverts` - Covers
+        * `evenements` - Events
     NewRateInput:
       type: object
       properties:
@@ -81281,6 +82678,11 @@ components:
           items:
             $ref: '#/components/schemas/OwnItem'
           description: Matériel à rendre
+        tips:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnTip'
+          description: Parts de pourboires réparties
         tasks:
           type: array
           items:
@@ -81298,6 +82700,7 @@ components:
       - phone
       - place
       - tasks
+      - tips
       - to_confirm
       - today
     OwnItem:
@@ -81480,6 +82883,90 @@ components:
           description: 'Vide : compte lié à aucun dossier'
       required:
       - employee
+    OwnSwap:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/ShiftSwapStatusEnum'
+        giver:
+          type: string
+        taker:
+          type: string
+          description: 'Vide : proposé à tout le service'
+        shift:
+          $ref: '#/components/schemas/OwnShift'
+        return_shift:
+          allOf:
+          - $ref: '#/components/schemas/OwnShift'
+          nullable: true
+          description: Demandé en échange
+        note:
+          type: string
+        reason:
+          type: string
+          description: Du refus, ou de l'alerte passée outre
+        decided_by:
+          type: string
+        mine:
+          type: boolean
+          description: La personne y participe
+        version:
+          type: integer
+        side:
+          allOf:
+          - $ref: '#/components/schemas/OwnSwapSideEnum'
+          description: |-
+            « libre » : proposé au service, à prendre
+
+            * `donne` - Donne
+            * `recoit` - Reçoit
+            * `libre` - Libre
+      required:
+      - decided_by
+      - giver
+      - id
+      - mine
+      - note
+      - reason
+      - return_shift
+      - shift
+      - side
+      - status
+      - taker
+      - version
+    OwnSwapInput:
+      type: object
+      properties:
+        shift_id:
+          type: string
+          format: uuid
+        colleague_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Vide : tout le service'
+        return_shift_id:
+          type: string
+          format: uuid
+          nullable: true
+        note:
+          type: string
+          maxLength: 300
+      required:
+      - shift_id
+    OwnSwapSideEnum:
+      enum:
+      - donne
+      - recoit
+      - libre
+      type: string
+      description: |-
+        * `donne` - Donne
+        * `recoit` - Reçoit
+        * `libre` - Libre
     OwnTask:
       type: object
       properties:
@@ -81541,6 +83028,32 @@ components:
       - rates
       - rows
       - week
+    OwnTip:
+      type: object
+      properties:
+        outlet:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        minutes:
+          type: integer
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+        currency:
+          type: string
+      required:
+      - amount
+      - currency
+      - ends_on
+      - minutes
+      - outlet
+      - starts_on
     OwnWeek:
       type: object
       properties:
@@ -85018,12 +86531,14 @@ components:
       - absence
       - saisie
       - contrat
+      - repartition
       type: string
       description: |-
         * `feuille` - Sheet
         * `absence` - Leave
         * `saisie` - Entry
         * `contrat` - Contract
+        * `repartition` - Tips
     PayrollStopInput:
       type: object
       properties:
@@ -94086,12 +95601,17 @@ components:
           type: string
           example: 2027-03-10T18:00
           nullable: true
+        ends_at:
+          type: string
+          example: 2027-03-10T18:00
+          nullable: true
         label:
           type: string
         guests:
           type: integer
           nullable: true
       required:
+      - ends_at
       - guests
       - key
       - kind
@@ -94115,6 +95635,11 @@ components:
           type: string
           example: 2027-03-10T18:00
           nullable: true
+        ends_at:
+          type: string
+          example: 2027-03-10T18:00
+          nullable: true
+          description: Personnel demandé
         label:
           type: string
           maxLength: 500
@@ -94412,6 +95937,66 @@ components:
       - letter
       - name
       - segments
+    ShiftSwap:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/ShiftSwapStatusEnum'
+        giver:
+          type: string
+        taker:
+          type: string
+          description: 'Vide : proposé à tout le service'
+        shift:
+          $ref: '#/components/schemas/OwnShift'
+        return_shift:
+          allOf:
+          - $ref: '#/components/schemas/OwnShift'
+          nullable: true
+          description: Demandé en échange
+        note:
+          type: string
+        reason:
+          type: string
+          description: Du refus, ou de l'alerte passée outre
+        decided_by:
+          type: string
+        mine:
+          type: boolean
+          description: La personne y participe
+        version:
+          type: integer
+      required:
+      - decided_by
+      - giver
+      - id
+      - mine
+      - note
+      - reason
+      - return_shift
+      - shift
+      - status
+      - taker
+      - version
+    ShiftSwapStatusEnum:
+      enum:
+      - proposee
+      - acceptee
+      - validee
+      - refusee
+      - retiree
+      - expiree
+      type: string
+      description: |-
+        * `proposee` - Proposed
+        * `acceptee` - Accepted
+        * `validee` - Approved
+        * `refusee` - Refused
+        * `retiree` - Withdrawn
+        * `expiree` - Expired
     SightingInput:
       type: object
       properties:
@@ -95389,6 +96974,21 @@ components:
           type: integer
         covered:
           type: integer
+        source:
+          description: |-
+            Vide : saisi à la main
+
+            * `menage` - Rooms
+            * `reception` - Desk
+            * `couverts` - Covers
+            * `evenements` - Events
+          oneOf:
+          - $ref: '#/components/schemas/NeedSourceEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        suggested:
+          type: integer
+          nullable: true
+          description: Nombre calculé
       required:
       - covered
       - day
@@ -95397,7 +96997,208 @@ components:
       - position
       - position_id
       - required
+      - source
       - starts
+      - suggested
+    StaffingRule:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        department_id:
+          type: string
+          format: uuid
+        department:
+          type: string
+        source:
+          $ref: '#/components/schemas/NeedSourceEnum'
+        outlet_id:
+          type: string
+          format: uuid
+          nullable: true
+        outlet:
+          type: string
+        team:
+          oneOf:
+          - $ref: '#/components/schemas/StaffingTeamEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        position_id:
+          type: string
+          format: uuid
+          nullable: true
+        position:
+          type: string
+          default: ''
+        capacity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        departure_points:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        stayover_points:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        starts:
+          type: string
+          format: time
+          nullable: true
+        ends:
+          type: string
+          format: time
+          nullable: true
+        version:
+          type: integer
+      required:
+      - capacity
+      - department
+      - department_id
+      - departure_points
+      - ends
+      - id
+      - outlet
+      - outlet_id
+      - position_id
+      - source
+      - starts
+      - stayover_points
+      - team
+      - version
+    StaffingRuleEditInput:
+      type: object
+      properties:
+        department_id:
+          type: string
+          format: uuid
+        source:
+          $ref: '#/components/schemas/NeedSourceEnum'
+        outlet_id:
+          type: string
+          format: uuid
+          nullable: true
+        team:
+          oneOf:
+          - $ref: '#/components/schemas/StaffingTeamEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        position_id:
+          type: string
+          format: uuid
+          nullable: true
+        capacity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          description: Par personne et par jour
+        departure_points:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        stayover_points:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        starts:
+          type: string
+          format: time
+          nullable: true
+        ends:
+          type: string
+          format: time
+          nullable: true
+        version:
+          type: integer
+      required:
+      - department_id
+      - source
+      - version
+    StaffingRuleInput:
+      type: object
+      properties:
+        department_id:
+          type: string
+          format: uuid
+        source:
+          $ref: '#/components/schemas/NeedSourceEnum'
+        outlet_id:
+          type: string
+          format: uuid
+          nullable: true
+        team:
+          oneOf:
+          - $ref: '#/components/schemas/StaffingTeamEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        position_id:
+          type: string
+          format: uuid
+          nullable: true
+        capacity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          description: Par personne et par jour
+        departure_points:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        stayover_points:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+        starts:
+          type: string
+          format: time
+          nullable: true
+        ends:
+          type: string
+          format: time
+          nullable: true
+      required:
+      - department_id
+      - source
+    StaffingRules:
+      type: object
+      properties:
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffingRule'
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/NeedSourceEnum'
+          description: 'Prévisions disponibles : leur module est actif ici'
+        outlets:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrOption'
+      required:
+      - outlets
+      - rules
+      - sources
+    StaffingTeamEnum:
+      enum:
+      - salle
+      - cuisine
+      - technique
+      - hebergement
+      type: string
+      description: |-
+        * `salle` - Salle
+        * `cuisine` - Cuisine
+        * `technique` - Technique
+        * `hebergement` - Hébergement
     Statement:
       type: object
       description: Une devise du relevé.
@@ -98509,6 +100310,87 @@ components:
       description: |-
         * `lecture` - lecture
         * `ecriture` - ecriture
+    SwapAnswerInput:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/SwapAnswerInputActionEnum'
+        version:
+          type: integer
+      required:
+      - action
+      - version
+    SwapAnswerInputActionEnum:
+      enum:
+      - accepter
+      - refuser
+      - retirer
+      type: string
+      description: |-
+        * `accepter` - Accepter
+        * `refuser` - Refuser
+        * `retirer` - Retirer
+    SwapApproveInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        override_reason:
+          type: string
+          maxLength: 300
+      required:
+      - version
+    SwapCheck:
+      type: object
+      properties:
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanningIssue'
+      required:
+      - issues
+    SwapColleague:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        shifts:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnShift'
+          description: Ses créneaux échangeables de la semaine
+      required:
+      - id
+      - name
+      - shifts
+    SwapList:
+      type: object
+      properties:
+        waiting:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShiftSwap'
+        recent:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShiftSwap'
+      required:
+      - recent
+      - waiting
+    SwapRefuseInput:
+      type: object
+      properties:
+        version:
+          type: integer
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
+      - version
     SyncOperationKindEnum:
       enum:
       - ouvrir
@@ -100320,6 +102202,387 @@ components:
         * `ouverte` - Open
         * `validee` - Validated
         * `contestee` - Disputed
+    TipDesk:
+      type: object
+      properties:
+        pending:
+          type: array
+          items:
+            $ref: '#/components/schemas/TipPending'
+          description: Encaissés, pas encore répartis
+        pools:
+          type: array
+          items:
+            $ref: '#/components/schemas/TipPoolRow'
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/TipRule'
+        options:
+          $ref: '#/components/schemas/TipOptions'
+      required:
+      - options
+      - pending
+      - pools
+      - rules
+    TipLine:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        server:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+          description: 'Négatif : repris au client'
+      required:
+      - amount
+      - day
+      - server
+    TipManualLineInput:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        employee_id:
+          type: string
+          format: uuid
+          nullable: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - day
+    TipMethodEnum:
+      enum:
+      - individuelle
+      - heures
+      - heures_ponderees
+      type: string
+      description: |-
+        * `individuelle` - Own
+        * `heures` - Hours
+        * `heures_ponderees` - Weighted
+    TipOptions:
+      type: object
+      properties:
+        outlets:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrOption'
+        departments:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrOption'
+        positions:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrOption'
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrOption'
+        currencies:
+          type: array
+          items:
+            type: string
+      required:
+      - currencies
+      - departments
+      - outlets
+      - people
+      - positions
+    TipPending:
+      type: object
+      properties:
+        outlet_id:
+          type: string
+          format: uuid
+        outlet:
+          type: string
+        currency:
+          type: string
+        first:
+          type: string
+          format: date
+        last:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - currency
+      - first
+      - last
+      - outlet
+      - outlet_id
+    TipPool:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        outlet:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+        currency:
+          type: string
+        status:
+          $ref: '#/components/schemas/TipPoolStatusEnum'
+        version:
+          type: integer
+        manual:
+          type: boolean
+          readOnly: true
+          description: Saisi à la main
+        methods:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        created_by:
+          type: string
+          readOnly: true
+        distributed_by:
+          type: string
+          readOnly: true
+        distributed_at:
+          type: string
+          format: date-time
+          nullable: true
+        waiting:
+          type: integer
+          readOnly: true
+          description: Journées encore sans validation
+        mine:
+          type: boolean
+          readOnly: true
+          description: La personne y a une part
+        shares:
+          type: array
+          items:
+            $ref: '#/components/schemas/TipShare'
+          readOnly: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/TipLine'
+          readOnly: true
+      required:
+      - amount
+      - created_by
+      - currency
+      - distributed_at
+      - distributed_by
+      - ends_on
+      - id
+      - lines
+      - manual
+      - methods
+      - mine
+      - outlet
+      - shares
+      - starts_on
+      - status
+      - version
+      - waiting
+    TipPoolInput:
+      type: object
+      description: Avec un point de vente, l'ERP lit ses encaissements ; sinon, les
+        montants sont saisis.
+      properties:
+        outlet_id:
+          type: string
+          format: uuid
+          nullable: true
+        label:
+          type: string
+          maxLength: 100
+        currency:
+          type: string
+          maxLength: 3
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/TipManualLineInput'
+      required:
+      - currency
+      - ends_on
+      - starts_on
+    TipPoolRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        outlet:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+        currency:
+          type: string
+        status:
+          $ref: '#/components/schemas/TipPoolStatusEnum'
+        version:
+          type: integer
+      required:
+      - amount
+      - currency
+      - ends_on
+      - id
+      - outlet
+      - starts_on
+      - status
+      - version
+    TipPoolStatusEnum:
+      enum:
+      - calculee
+      - repartie
+      type: string
+      description: |-
+        * `calculee` - Computed
+        * `repartie` - Distributed
+    TipRule:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        outlet_id:
+          type: string
+          format: uuid
+          nullable: true
+        outlet:
+          type: string
+          description: 'Vide : saisis à la main'
+        method:
+          $ref: '#/components/schemas/TipMethodEnum'
+        valid_from:
+          type: string
+          format: date
+        departments:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        weights:
+          type: array
+          items:
+            $ref: '#/components/schemas/TipWeight'
+      required:
+      - departments
+      - id
+      - method
+      - outlet
+      - outlet_id
+      - valid_from
+      - weights
+    TipRuleInput:
+      type: object
+      properties:
+        outlet_id:
+          type: string
+          format: uuid
+          nullable: true
+        method:
+          $ref: '#/components/schemas/TipMethodEnum'
+        valid_from:
+          type: string
+          format: date
+        department_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+        weights:
+          type: array
+          items:
+            $ref: '#/components/schemas/TipWeightInput'
+      required:
+      - method
+      - valid_from
+    TipShare:
+      type: object
+      properties:
+        employee:
+          type: string
+        minutes:
+          type: integer
+        parts:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - employee
+      - minutes
+      - parts
+    TipWeight:
+      type: object
+      properties:
+        position_id:
+          type: string
+          format: uuid
+        position:
+          type: string
+        weight:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+      required:
+      - position
+      - position_id
+      - weight
+    TipWeightInput:
+      type: object
+      properties:
+        position_id:
+          type: string
+          format: uuid
+        weight:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+      required:
+      - position_id
+      - weight
     TodayEvent:
       type: object
       properties:

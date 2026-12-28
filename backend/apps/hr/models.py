@@ -504,6 +504,67 @@ class ShiftPattern(TenantModel):
         return self.name
 
 
+class NeedSource(models.TextChoices):
+    """Prévisions d'un autre module dont se déduit un besoin (4.2)."""
+
+    ROOMS = "menage"  # Départs et recouches.
+    DESK = "reception"  # Arrivées et départs.
+    COVERS = "couverts"
+    EVENTS = "evenements"  # Personnel demandé sur une fiche diffusée.
+
+
+class StaffingRule(TenantModel):
+    """Comment un service déduit son besoin d'une prévision. Points et capacité se mesurent dans
+    l'hôtel : aucune valeur n'est proposée."""
+
+    department = models.ForeignKey(Department, on_delete=models.PROTECT, related_name="+")
+    source = models.CharField(max_length=20, choices=NeedSource)
+    # Point de vente, cité sans clé étrangère ; vide : tous ceux de l'établissement.
+    outlet_ref = models.UUIDField(null=True, blank=True)
+    outlet_name = models.CharField(max_length=100, blank=True)
+    team = models.CharField(max_length=20, blank=True)  # Équipe de la fiche d'événement.
+    position = models.ForeignKey(
+        Position, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Par personne et par jour : points de ménage, arrivées et départs, ou couverts.
+    capacity = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    departure_points = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
+    stayover_points = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
+    # Heures du besoin proposé ; celles d'un événement viennent de sa fiche.
+    starts_at = models.TimeField(null=True, blank=True)
+    ends_at = models.TimeField(null=True, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("staffing_rule"),
+            models.UniqueConstraint(
+                fields=["organisation", "department", "source", "outlet_ref", "team", "position"],
+                name="hr_staffing_rule_once",
+                nulls_distinct=False,
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(source="evenements", capacity__isnull=True, starts_at__isnull=True)
+                    & ~Q(team="")
+                )
+                | (
+                    ~Q(source="evenements")
+                    & Q(capacity__isnull=False, capacity__gt=0, team="")
+                    & Q(starts_at__isnull=False, ends_at__isnull=False)
+                ),
+                name="hr_staffing_rule_content",
+            ),
+            models.CheckConstraint(
+                condition=~Q(source="menage") | Q(departure_points__gte=0, stayover_points__gte=0),
+                name="hr_staffing_rule_points",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.department_id} {self.source}"
+
+
 class StaffingNeed(TenantModel):
     """Nombre de personnes attendues dans un service, un jour, entre deux heures (4.2)."""
 
@@ -515,6 +576,9 @@ class StaffingNeed(TenantModel):
         Position, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
     required = models.PositiveSmallIntegerField()
+    # Proposition acceptée : d'où elle vient, et ce qu'elle disait. Vide : saisi à la main.
+    source = models.CharField(max_length=20, choices=NeedSource, blank=True)
+    suggested = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:
         constraints = [
@@ -627,6 +691,64 @@ class ScheduleNotice(TenantModel):
 
     def __str__(self):
         return f"{self.schedule_id} {self.employee_id}"
+
+
+class ShiftSwap(TenantModel):
+    """Créneau publié qu'une personne propose à un collègue ou à son service (4.5).
+
+    Il reste à elle jusqu'à la validation du chef. `return_shift` : le créneau qu'elle demande en
+    échange."""
+
+    class Status(models.TextChoices):
+        PROPOSED = "proposee"
+        ACCEPTED = "acceptee"
+        APPROVED = "validee"
+        REFUSED = "refusee"
+        WITHDRAWN = "retiree"
+        EXPIRED = "expiree"
+
+    shift = models.ForeignKey(Shift, on_delete=models.PROTECT, related_name="+")
+    giver = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="+")
+    # Vide : proposé à tout le service, personne n'a encore répondu.
+    taker = models.ForeignKey(
+        Employee, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    return_shift = models.ForeignKey(
+        Shift, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    status = models.CharField(max_length=20, choices=Status, default=Status.PROPOSED)
+    note = models.CharField(max_length=300, blank=True)
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    decided_by = person(null=True, blank=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+    # Motif du refus, ou de l'alerte passée outre.
+    reason = models.CharField(max_length=300, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("shift_swap"),
+            models.UniqueConstraint(
+                fields=["organisation", "shift"],
+                condition=Q(status__in=("proposee", "acceptee")),
+                name="hr_shift_swap_one_open",
+            ),
+            models.CheckConstraint(
+                condition=Q(taker__isnull=True) | ~Q(taker=models.F("giver")),
+                name="hr_shift_swap_two",
+            ),
+            models.CheckConstraint(
+                condition=~Q(status__in=("acceptee", "validee")) | Q(taker__isnull=False),
+                name="hr_shift_swap_taker",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "giver", "status"], name="hr_swap_giver"),
+            models.Index(fields=["organisation", "taker", "status"], name="hr_swap_taker"),
+        ]
+
+    def __str__(self):
+        return f"{self.shift_id} {self.status}"
 
 
 # Congés et absences (section 6).
@@ -1201,6 +1323,7 @@ class PayrollItem(TenantModel):
         LEAVE = "absence"
         ENTRY = "saisie"
         CONTRACT = "contrat"
+        TIPS = "repartition"
 
     period = models.ForeignKey(PayrollPeriod, on_delete=models.PROTECT, related_name="items")
     # Période du fait ; différente de `period` : une régularisation.
@@ -1570,3 +1693,169 @@ class JourneyTask(TenantModel):
 
     def __str__(self):
         return self.label
+
+
+# Pourboires (7.4). L'argent reste en compte de tiers : ici, seulement la part de chacun.
+
+
+class TipMethod(models.TextChoices):
+    OWN = "individuelle"  # Chaque serveur garde les siens ; vaut sans aucune règle.
+    HOURS = "heures"
+    WEIGHTED = "heures_ponderees"
+
+
+class TipRule(TenantModel):
+    """Règle de partage d'un point de vente à partir d'un jour ; elle ne change plus, la suivante
+    la remplace (RG-POU-03)."""
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    outlet_ref = models.UUIDField(null=True, blank=True)  # Vide : pourboires saisis à la main.
+    outlet_name = models.CharField(max_length=100, blank=True)
+    method = models.CharField(max_length=20, choices=TipMethod)
+    valid_from = models.DateField()
+    created_by = person()
+
+    class Meta:
+        constraints = [
+            org_id("tip_rule"),
+            models.UniqueConstraint(
+                fields=["organisation", "establishment", "outlet_ref", "valid_from"],
+                name="hr_tip_rule_once",
+                nulls_distinct=False,
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.method} {self.valid_from}"
+
+
+class TipRuleDepartment(TenantModel):
+    """Service dont les heures validées comptent dans le partage."""
+
+    rule = models.ForeignKey(TipRule, on_delete=models.CASCADE, related_name="departments")
+    department = models.ForeignKey(Department, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        constraints = [
+            org_id("tip_rule_department"),
+            models.UniqueConstraint(
+                fields=["organisation", "rule", "department"], name="hr_tip_rule_department_once"
+            ),
+        ]
+
+    def __str__(self):
+        return str(self.department_id)
+
+
+class TipRuleWeight(TenantModel):
+    rule = models.ForeignKey(TipRule, on_delete=models.CASCADE, related_name="weights")
+    position = models.ForeignKey(Position, on_delete=models.PROTECT, related_name="+")
+    weight = models.DecimalField(max_digits=5, decimal_places=2)  # 0 : ne participe pas.
+
+    class Meta:
+        constraints = [
+            org_id("tip_rule_weight"),
+            models.UniqueConstraint(
+                fields=["organisation", "rule", "position"], name="hr_tip_rule_weight_once"
+            ),
+            models.CheckConstraint(condition=Q(weight__gte=0), name="hr_tip_rule_weight_sign"),
+        ]
+
+    def __str__(self):
+        return f"{self.position_id} {self.weight}"
+
+
+class TipPool(TenantModel):
+    """Pourboires d'un point de vente à répartir pour une période. Réparti, il est figé."""
+
+    class Status(models.TextChoices):
+        COMPUTED = "calculee"
+        DISTRIBUTED = "repartie"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    outlet_ref = models.UUIDField(null=True, blank=True)
+    outlet_name = models.CharField(max_length=100)
+    starts_on = models.DateField()
+    ends_on = models.DateField()
+    amount = models.DecimalField(max_digits=16, decimal_places=2)
+    currency = models.CharField(max_length=3)
+    status = models.CharField(max_length=20, choices=Status, default=Status.COMPUTED)
+    created_by = person()
+    distributed_by = person(null=True, blank=True)
+    distributed_at = models.DateTimeField(null=True, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("tip_pool"),
+            models.CheckConstraint(condition=Q(amount__gt=0), name="hr_tip_pool_amount"),
+            models.CheckConstraint(
+                condition=Q(ends_on__gte=models.F("starts_on")), name="hr_tip_pool_dates"
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "establishment", "ends_on"], name="hr_tip_pool_at")
+        ]
+
+    def __str__(self):
+        return f"{self.outlet_name} {self.starts_on}"
+
+
+class TipLine(TenantModel):
+    """Pourboire encaissé, ou repris au client (négatif). La base refuse de répartir deux fois le
+    même encaissement (RG-POU-02)."""
+
+    pool = models.ForeignKey(TipPool, on_delete=models.CASCADE, related_name="lines")
+    payment_ref = models.UUIDField(null=True, blank=True)  # Vide : saisi à la main.
+    day = models.DateField()
+    employee = models.ForeignKey(
+        Employee, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    server_name = models.CharField(max_length=300, blank=True)
+    amount = models.DecimalField(max_digits=16, decimal_places=2)
+
+    class Meta:
+        constraints = [
+            org_id("tip_line"),
+            models.UniqueConstraint(
+                fields=["organisation", "payment_ref"],
+                condition=Q(amount__gt=0),
+                name="hr_tip_line_once",
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "payment_ref"],
+                condition=Q(amount__lt=0),
+                name="hr_tip_line_back_once",
+            ),
+            models.CheckConstraint(condition=~Q(amount=0), name="hr_tip_line_amount"),
+        ]
+
+    def __str__(self):
+        return f"{self.day} {self.amount}"
+
+
+class TipShare(TenantModel):
+    """Part d'une personne."""
+
+    pool = models.ForeignKey(TipPool, on_delete=models.CASCADE, related_name="shares")
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="+")
+    # Société et contrat dont la paie reprend la part.
+    legal_entity = models.ForeignKey(LegalEntity, on_delete=models.PROTECT, related_name="+")
+    contract = models.ForeignKey(
+        Contract, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    minutes = models.PositiveIntegerField(default=0)
+    parts = models.DecimalField(max_digits=14, decimal_places=4, default=0)  # Heures × coefficient.
+    amount = models.DecimalField(max_digits=16, decimal_places=2)
+
+    class Meta:
+        constraints = [
+            org_id("tip_share"),
+            models.UniqueConstraint(
+                fields=["organisation", "pool", "employee"], name="hr_tip_share_once"
+            ),
+            models.CheckConstraint(condition=Q(amount__gte=0), name="hr_tip_share_amount"),
+        ]
+
+    def __str__(self):
+        return f"{self.employee_id} {self.amount}"

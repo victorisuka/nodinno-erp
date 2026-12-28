@@ -7,7 +7,7 @@ from rest_framework.response import Response
 
 from . import pdf
 from .contract_views import sent
-from .models import ListStatus, Position, Schedule, ShiftPattern
+from .models import ListStatus, NeedSource, Position, Schedule, ShiftPattern
 from .services import planning, planning_checks, publishing
 from .views import (
     HrOptionSerializer,
@@ -101,6 +101,10 @@ class StaffingNeedSerializer(serializers.Serializer):
     position = serializers.CharField()
     required = serializers.IntegerField()
     covered = serializers.IntegerField()
+    source = serializers.ChoiceField(
+        choices=NeedSource.choices, allow_blank=True, help_text="Vide : saisi à la main"
+    )
+    suggested = serializers.IntegerField(allow_null=True, help_text="Nombre calculé")
 
 
 class ScheduleVersionSerializer(serializers.Serializer):

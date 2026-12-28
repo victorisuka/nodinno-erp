@@ -65,6 +65,9 @@ MANIFEST = Manifest(
         # Certificats de la personne : un chef les lit dans ses services, le service RH les tient.
         *declare(HR, ESTABLISHMENT, "training", "view manage"),
         *declare(HR, ESTABLISHMENT, "issued_item", "manage"),
+        # Pourboires : règle, calcul et confirmation ; jamais une répartition où l'on a une part.
+        *declare(HR, ESTABLISHMENT, "tip_pool", "manage"),
+        *declare(HR, ESTABLISHMENT, "hr_report", "view"),
         *declare(HR, ESTABLISHMENT, "hr_config", "manage"),
     ),
     menus=(
@@ -76,11 +79,13 @@ MANIFEST = Manifest(
         Menu("menu.hr.leaves", "/absences", "leave_request.approve", 49),
         Menu("menu.hr.balances", "/compteurs-conges", "leave_balance.adjust", 50),
         Menu("menu.hr.payItems", "/primes-retenues", "payroll_item.view", 50),
+        Menu("menu.hr.tips", "/pourboires", "tip_pool.manage", 50),
         Menu("menu.hr.payroll", "/periode-paie", "payroll_period.close", 50),
         Menu("menu.hr.directory", "/salaries", "employee.view", 50),
         Menu("menu.hr.journeys", "/arrivees-departs", "employee.view", 50),
         Menu("menu.hr.trainings", "/formations", "training.view", 51),
         Menu("menu.hr.deadlines", "/echeances-rh", "employment_contract.view", 51),
+        Menu("menu.hr.reports", "/rapports-rh", "hr_report.view", 51),
         Menu("menu.hr.patterns", "/horaires-types", "shift.plan", 62),
         Menu("menu.hr.config", "/reglages-rh", "hr_config.manage", 63),
     ),

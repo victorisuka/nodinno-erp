@@ -142,13 +142,39 @@ def lock_departments(employee_id, first, last, *more) -> None:
     )
 
 
-def _copy(shifts, schedule, freed) -> None:
+def _copy(shifts, schedule, change) -> None:
     for shift in shifts:
-        if shift.pk in freed:
-            shift.employee, shift.borrowed, shift.agreed_by = None, False, None
+        change(shift)
         shift.pk, shift._state.adding = None, True
         shift.schedule, shift.in_force = schedule, False
         shift.save()
+
+
+def revise(old, change, check=None) -> Schedule:
+    """Nouvelle version d'un planning publié, publiée aussitôt, où `change` a corrigé des créneaux.
+    Un brouillon en cours est gardé, avec le même changement. `check(nouvelle, ancienne)` passe
+    avant l'entrée en vigueur ; elle peut rendre les alertes passées outre et leur motif."""
+    rows = Schedule.objects.filter(department=old.department_id, week=old.week)
+    rows = rows.select_for_update(of=("self",))
+    old = rows.select_related("department__establishment").get(pk=old.pk)
+    draft = rows.filter(status=Status.DRAFT).first()
+    kept = list(draft.shifts.all()) if draft else []
+    known = Schedule.objects.filter(department=old.department_id, week=old.week)
+    number = known.aggregate(last=Max("number"))["last"] + 1
+    if draft:
+        # Un seul brouillon par semaine : il laisse sa place, puis revient après.
+        row = draft
+        row.department = old.department  # Déjà lu, avec son établissement.
+        row.shifts.all().delete()
+    else:
+        row = Schedule.objects.create(department=old.department, week=old.week, number=number)
+    _copy(old.shifts.all(), row, change)
+    overridden = check(row, old) if check else None
+    _enforce(row, old, *(overridden or (old.override_codes, old.override_reason)))
+    if draft:
+        again = Schedule.objects.create(department=old.department, week=old.week, number=number)
+        _copy(kept, again, change)
+    return row
 
 
 def release(employee_id, first, last) -> int:
@@ -158,27 +184,18 @@ def release(employee_id, first, last) -> int:
     pairs = set(
         Schedule.objects.filter(shifts__in=freed).values_list("department_id", "week").distinct()
     )
+
+    def free(shift):
+        if shift.pk in freed:
+            shift.employee, shift.borrowed, shift.agreed_by = None, False, None
+
     for department_id, week in sorted(pairs, key=str):
         rows = Schedule.objects.select_for_update().filter(department=department_id, week=week)
         draft = rows.filter(status=Status.DRAFT).first()
         old = rows.filter(status=Status.PUBLISHED).select_related("department").first()
-        kept = list(draft.shifts.all()) if draft else []
-        count = 0
-        if old and old.shifts.filter(pk__in=freed).exists():
-            published = list(old.shifts.all())
-            count = sum(shift.pk in freed for shift in published)
-            number = rows.aggregate(last=Max("number"))["last"] + 1
-            if draft:
-                # Un seul brouillon par semaine : il laisse sa place, puis revient après.
-                row = draft
-                row.shifts.all().delete()
-            else:
-                row = Schedule.objects.create(department=old.department, week=week, number=number)
-            _copy(published, row, freed)
-            _enforce(row, old, old.override_codes, old.override_reason)
-            if draft:
-                again = Schedule.objects.create(department=old.department, week=week, number=number)
-                _copy(kept, again, freed)
+        count = old.shifts.filter(pk__in=freed).count() if old else 0
+        if count:
+            revise(old, free)
         elif draft:
             count = draft.shifts.filter(pk__in=freed).update(
                 employee=None, borrowed=False, agreed_by=None

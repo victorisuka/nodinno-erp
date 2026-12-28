@@ -101,3 +101,69 @@ def schedule(board: dict) -> bytes:
         leftMargin=edge, rightMargin=edge, topMargin=edge, bottomMargin=edge,
     ).build(story)  # fmt: skip
     return out.getvalue()
+
+
+METHODS = {
+    "individuelle": "chacun garde les siens",
+    "heures": "partage selon les heures validées",
+    "heures_ponderees": "partage selon les heures validées et le coefficient de la fonction",
+}
+
+
+def _figure(value) -> str:
+    return f"{value:f}".replace(".", ",")
+
+
+def tips(pool, shares, methods) -> bytes:
+    """Relevé de répartition des pourboires, à montrer à l'équipe (14.2)."""
+    text = getSampleStyleSheet()["BodyText"].clone("cell", fontSize=10, leading=13)
+    title = text.clone("title", fontName="Helvetica-Bold", fontSize=15, leading=20)
+    head = text.clone("head", fontName="Helvetica-Bold")
+    right = text.clone("right", alignment=2)
+    figure = head.clone("figure", alignment=2)
+    lines = [
+        [Paragraph("Salarié", head)]
+        + [Paragraph(name, figure) for name in ("Heures", "Parts", "Montant")]
+    ]
+    for row in shares:
+        hours, rest = divmod(row.minutes, 60)
+        lines.append(
+            [
+                Paragraph(_plain(str(row.employee)), text),
+                Paragraph(f"{hours} h {rest:02d}" if row.minutes else "–", right),
+                Paragraph(_figure(row.parts.normalize()) if row.parts else "–", right),
+                Paragraph(f"{_figure(row.amount)} {pool.currency}", right),
+            ]
+        )
+    total = f"<b>{_figure(pool.amount)} {pool.currency}</b>"
+    lines.append([Paragraph("<b>Total</b>", text), "", "", Paragraph(total, right)])
+    table = Table(lines, colWidths=[w * mm for w in (76, 28, 28, 38)], repeatRows=1)
+    table.setStyle(
+        TableStyle(
+            [
+                ("LINEBELOW", (0, 0), (-1, -1), 0.5, colors.grey),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]
+        )
+    )
+    state = "CALCUL À CONFIRMER"
+    if pool.distributed_at:
+        state = f"Répartition confirmée le {pool.distributed_at:%d/%m/%Y}"
+    about = [
+        f"{pool.outlet_name}, {pool.establishment.name}",
+        f"Du {pool.starts_on:%d/%m/%Y} au {pool.ends_on:%d/%m/%Y}",
+        "Règle : " + " ; ".join(METHODS[m] for m in methods),
+        state,
+    ]
+    story = [
+        Paragraph("Répartition des pourboires", title),
+        *(Paragraph(_plain(line), text) for line in about),
+        Spacer(1, 5 * mm),
+        table,
+    ]
+    out, edge = io.BytesIO(), 20 * mm
+    SimpleDocTemplate(
+        out, pagesize=A4, title="Répartition des pourboires",
+        leftMargin=edge, rightMargin=edge, topMargin=edge, bottomMargin=edge,
+    ).build(story)  # fmt: skip
+    return out.getvalue()

@@ -34,6 +34,7 @@ ENTRY_KINDS = [
     ("prestation", "Prestation"),
     ("materiel", "Matériel"),
     ("chambres", "Chambres"),
+    ("personnel", "Personnel demandé"),
     ("consigne", "Consigne"),
     ("etape", "Étape"),
 ]
@@ -139,6 +140,7 @@ class SheetItemSerializer(serializers.Serializer):
     kind = serializers.ChoiceField(choices=SheetItem.Kind.choices)
     team = serializers.CharField(allow_blank=True)
     starts_at = LocalMoment(allow_null=True)
+    ends_at = LocalMoment(allow_null=True)
     label = serializers.CharField(allow_blank=True)
     guests = serializers.IntegerField(allow_null=True)
 
@@ -209,6 +211,7 @@ class SheetItemInput(serializers.Serializer):
     kind = serializers.ChoiceField(choices=SheetItem.Kind.choices)
     team = serializers.ChoiceField(choices=Team.choices, required=False, allow_blank=True)
     starts_at = LocalMoment(required=False, allow_null=True)
+    ends_at = LocalMoment(required=False, allow_null=True, help_text="Personnel demandé")
     label = serializers.CharField(max_length=500, allow_blank=True)
     guests = serializers.IntegerField(
         min_value=1, max_value=100_000, required=False, allow_null=True

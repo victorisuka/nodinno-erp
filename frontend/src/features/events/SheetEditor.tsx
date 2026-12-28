@@ -6,10 +6,10 @@ import { Area } from '@/features/maintenance/shared'
 import { LIVE, TEAMS, useBookingAct, type Sheet, type SheetDraft, type SheetItem } from './sheet'
 import { SheetEntries } from './SheetEntries'
 
-type Row = { id: number; key: string | null; kind: SheetItem['kind']; team: string; starts_at: string; label: string; guests: string }
-const KINDS: SheetItem['kind'][] = ['allergie', 'consigne', 'etape']
+type Row = { id: number; key: string | null; kind: SheetItem['kind']; team: string; starts_at: string; ends_at: string; label: string; guests: string }
+const KINDS: SheetItem['kind'][] = ['allergie', 'personnel', 'consigne', 'etape']
 const rowsOf = (draft: SheetDraft): Row[] =>
-  draft.items.map((i, id) => ({ id, key: i.key, kind: i.kind, team: i.team, starts_at: i.starts_at ?? '', label: i.label, guests: i.guests === null ? '' : String(i.guests) }))
+  draft.items.map((i, id) => ({ id, key: i.key, kind: i.kind, team: i.team, starts_at: i.starts_at ?? '', ends_at: i.ends_at ?? '', label: i.label, guests: i.guests === null ? '' : String(i.guests) }))
 
 /** Brouillon de la version suivante : le déroulé, les consignes et les allergies s'y écrivent. */
 export function SheetEditor({ data, draft }: { data: Sheet; draft: SheetDraft }) {
@@ -19,8 +19,8 @@ export function SheetEditor({ data, draft }: { data: Sheet; draft: SheetDraft })
   const act = useBookingAct<Sheet>(data.booking_id)
   const change = (next: Row[]) => { setRows(next); setDirty(true) }
   const set = (id: number, values: Partial<Row>) => change(rows.map((r) => (r.id === id ? { ...r, ...values } : r)))
-  const add = (kind: Row['kind']) => change([...rows, { id: Math.max(-1, ...rows.map((r) => r.id)) + 1, key: null, kind, team: '', starts_at: kind === 'etape' ? (rows.findLast((r) => r.kind === 'etape')?.starts_at ?? `${data.starts_on}T18:00`) : '', label: '', guests: '' }])
-  const items = rows.map((r) => ({ key: r.key, kind: r.kind, team: r.team, starts_at: r.starts_at || null, label: r.label, guests: r.guests ? Number(r.guests) : null }))
+  const add = (kind: Row['kind']) => change([...rows, { id: Math.max(-1, ...rows.map((r) => r.id)) + 1, key: null, kind, team: '', ends_at: '', starts_at: kind === 'etape' || kind === 'personnel' ? (rows.findLast((r) => r.kind === kind)?.starts_at ?? `${data.starts_on}T18:00`) : '', label: '', guests: '' }])
+  const items = rows.map((r) => ({ key: r.key, kind: r.kind, team: r.team, starts_at: r.starts_at || null, ends_at: r.ends_at || null, label: r.label, guests: r.guests ? Number(r.guests) : null }))
   const live = LIVE(data.status)
   return (
     <section className="space-y-5">
@@ -34,16 +34,17 @@ export function SheetEditor({ data, draft }: { data: Sheet; draft: SheetDraft })
               const named = (key: string) => t('banquets.sheet.rowField', { field: t(key), kind: t(`banquets.sheet.one.${kind}`), rank: i + 1 })
               return (
                 <div key={row.id} className="flex flex-wrap items-end gap-3 border-b border-neutral-200 pb-3">
-                  {kind === 'etape' && <Field type="datetime-local" label={named('banquets.sheet.at')} value={row.starts_at} required onChange={(e) => set(row.id, { starts_at: e.target.value })} />}
-                  {kind === 'allergie' && <Field type="number" min={1} label={named('banquets.guests')} value={row.guests} required onChange={(e) => set(row.id, { guests: e.target.value })} />}
+                  {(kind === 'etape' || kind === 'personnel') && <Field type="datetime-local" label={named('banquets.sheet.at')} value={row.starts_at} required onChange={(e) => set(row.id, { starts_at: e.target.value })} />}
+                  {kind === 'personnel' && <Field type="datetime-local" label={named('banquets.sheet.until')} value={row.ends_at} min={row.starts_at} required onChange={(e) => set(row.id, { ends_at: e.target.value })} />}
+                  {(kind === 'allergie' || kind === 'personnel') && <Field type="number" min={1} label={named('banquets.guests')} value={row.guests} required onChange={(e) => set(row.id, { guests: e.target.value })} />}
                   <div className="min-w-64 grow">
                     {kind === 'consigne'
                       ? <Area label={named('banquets.sheet.text')} rows={2} maxLength={500} value={row.label} required onChange={(e) => set(row.id, { label: e.target.value })} />
                       : <Field label={named('banquets.sheet.text')} maxLength={500} value={row.label} required onChange={(e) => set(row.id, { label: e.target.value })} />}
                   </div>
                   {kind !== 'allergie' && (
-                    <Select label={named('banquets.sheet.team')} value={row.team} onChange={(e) => set(row.id, { team: e.target.value })}>
-                      <option value="">{t('banquets.sheet.allTeams')}</option>
+                    <Select label={named('banquets.sheet.team')} value={row.team} required={kind === 'personnel'} onChange={(e) => set(row.id, { team: e.target.value })}>
+                      <option value="">{t(kind === 'personnel' ? 'hr.choose' : 'banquets.sheet.allTeams')}</option>
                       {TEAMS.map((team) => <option key={team} value={team}>{t(`banquets.sheet.teams.${team}`)}</option>)}
                     </Select>
                   )}

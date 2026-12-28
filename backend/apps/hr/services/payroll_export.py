@@ -40,6 +40,7 @@ ORIGINS = {
     Source.LEAVE: ("absence", "absences"),
     Source.ENTRY: ("montant saisi", "montants saisis"),
     Source.CONTRACT: ("contrat", "contrats"),
+    Source.TIPS: ("répartition de pourboires", "répartitions de pourboires"),
 }
 
 
@@ -60,6 +61,7 @@ def elements(entity_id) -> list[dict]:
         for r in rubrics
         if r.status == ListStatus.ACTIVE or r.pk in used
     ]
+    rows.append(("montants", *payroll.TIPS))
     rows += [("contrats", *pair) for pair in payroll.EVENTS.items()]
     rows += [("contrats", *pair) for pair in payroll.BALANCES.values()]
     return [

@@ -461,6 +461,8 @@ _DIRECTOR = [
     "timesheet.validate",
     "payroll_item.approve",
     "training.view",
+    "tip_pool.manage",
+    "hr_report.view",
 ]
 
 _ACCOUNTANT = [
@@ -588,7 +590,8 @@ _ACCOUNTANT = [
 # 67 : paie. Le Responsable RH saisit primes et retenues, clôture et exporte ; le Directeur accorde.
 # 68 : formations et matériel. Le Responsable RH les tient ; un Chef de service lit les certificats
 # de son équipe et remet le matériel.
-TEMPLATE_VERSION = 68
+# 69 : pourboires et rapports RH (Responsable RH, Directeur).
+TEMPLATE_VERSION = 69
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -926,6 +929,8 @@ TEMPLATES = {
             "training.view",
             "training.manage",
             "issued_item.manage",
+            "tip_pool.manage",
+            "hr_report.view",
             "hr_config.manage",
         ],
     ),

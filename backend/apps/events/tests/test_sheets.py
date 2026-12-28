@@ -557,3 +557,26 @@ def test_une_option_n_apparait_pas_dans_les_fiches(party, api):  # noqa: F811
     options.take(other.pk, expected_version=other.version)
     rows = api(party.host)("get", "sheet-list").json()
     assert [r["title"] for r in rows] == ["Mariage"]
+
+
+def test_le_personnel_demande_par_la_fiche(party):
+    want = {"label": "Service en salle", "team": "salle", "guests": 6, "starts_at": at(18)}
+    row = item("personnel", **want, ends_at=at(23))
+    draft(party)
+    for wrong in ({"ends_at": None}, {"guests": None}, {"team": ""}, {"ends_at": at(17)}):
+        refused("PERSONNEL_INCOMPLET", change, party, {**row, **wrong})
+    refused("HEURE_OBLIGATOIRE", change, party, {**row, "starts_at": None})
+    change(party, row)
+    day = at(18).date()
+    after = day + datetime.timedelta(days=1)
+    find = {"establishment_id": party.pk, "team": "salle", "first": day, "last": day}
+    assert sheets.staff(**find) == []  # Un brouillon n'engage personne.
+    publish(party)
+    (found,) = sheets.staff(**find)
+    assert (found.guests, found.label, found.ends_at.hour) == (6, "Service en salle", 23)
+    assert sheets.staff(**{**find, "team": "cuisine"}) == []
+    assert sheets.staff(**{**find, "first": after, "last": after}) == []
+    # La version suivante reprend la demande.
+    again = sheets.create(party.booking.pk, user_id=party.host.user_id)
+    copy = again.items.get(kind="personnel")
+    assert (copy.guests, copy.ends_at.hour) == (6, 23)

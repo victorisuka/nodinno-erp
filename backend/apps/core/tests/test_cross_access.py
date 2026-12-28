@@ -1559,13 +1559,16 @@ def _staff(kind):
                 part = {"starts": time(7), "ends": time(15), "break_minutes": 0}
                 values = {"name": "Matin", "letter": "M", "segments": [part]}
                 return [planning.create_pattern(tenant.establishment.pk, **values).pk]
-            if kind in ("schedule", "shift"):
+            if kind in ("schedule", "shift", "swap", "offer"):
                 from datetime import time
 
                 from apps.hr.services import planning
 
                 held = rights.for_membership(tenant.membership.pk)
-                row = planning.prepare(held, department_id=department.pk, week=date(2026, 1, 5))
+                week = date(2026, 1, 5)
+                if kind == "offer":  # Un créneau à venir, publié, de la personne connectée.
+                    week = planning.monday(date.today()) + timedelta(days=7)
+                row = planning.prepare(held, department_id=department.pk, week=week)
                 shift = planning.add(
                     held,
                     row.pk,
@@ -1575,7 +1578,38 @@ def _staff(kind):
                     starts=time(7),
                     ends=time(15),
                 )[0]
+                if kind == "offer":
+                    from apps.hr.models import Schedule, Shift
+                    from apps.hr.services import accounts
+
+                    accounts.link(
+                        employee.pk, expected_version=1, membership_id=tenant.membership.pk
+                    )
+                    Shift.objects.filter(pk=shift.pk).update(in_force=True)
+                    Schedule.objects.filter(pk=row.pk).update(
+                        status="publie", published_at=datetime.now(UTC)
+                    )
+                    return [shift.pk]
+                if kind == "swap":
+                    from apps.hr.models import ShiftSwap
+
+                    return [ShiftSwap.objects.create(shift=shift, giver=employee).pk]
                 return [row.pk if kind == "schedule" else shift.pk]
+            if kind in ("staffing", "tip_rule", "tip_pool"):
+                from apps.hr.models import StaffingRule, TipPool, TipRule
+
+                day, place = date(2026, 1, 5), tenant.establishment
+                if kind == "staffing":
+                    values = {"team": "salle", "source": "evenements"}
+                    return [StaffingRule.objects.create(department=department, **values).pk]
+                if kind == "tip_rule":
+                    values = {"method": "heures", "valid_from": day}
+                    return [TipRule.objects.create(establishment=place, **values).pk]
+                values = {"starts_on": day, "ends_on": day, "amount": 5, "currency": "USD"}
+                row = TipPool.objects.create(
+                    establishment=place, outlet_name="Bar", created_by=tenant.user, **values
+                )
+                return [row.pk]
             if kind == "clock":
                 from apps.hr.services import clock
 
@@ -1738,6 +1772,30 @@ CLIENT_ROUTES = {
     "hr-shift-fill": (None, {"post": None}),
     "hr-need-list": (None, {"put": None}),
     "hr-loan-list": (None, {"get": None}),
+    "hr-need-proposal-list": (None, {"get": None, "post": None}),
+    "hr-staffing-rule-list": (None, {"get": None, "post": None}),
+    "hr-staffing-rule": (
+        _staff("staffing"),
+        {
+            "put": {"version": 1, "department_id": str(uuid4()), "source": "evenements"},
+            "delete": {},
+        },
+    ),
+    "hr-swap-list": (None, {"get": None}),
+    "hr-swap-check": (_staff("swap"), {"get": None}),
+    "hr-swap-approve": (_staff("swap"), {"post": {"version": 1}}),
+    "hr-swap-refuse": (_staff("swap"), {"post": {"version": 1, "reason": "x"}}),
+    "hr-own-swap-list": (None, {"get": None, "post": None}),
+    "hr-own-swap-options": (None, {"get": None}),
+    "hr-own-swap-answer": (_staff("swap"), {"post": {"version": 1, "action": "accepter"}}),
+    "hr-tip-pool-list": (None, {"get": None, "post": None}),
+    "hr-tip-pool": (_staff("tip_pool"), {"get": None, "delete": {}}),
+    "hr-tip-pool-compute": (_staff("tip_pool"), {"post": {"version": 1}}),
+    "hr-tip-pool-distribute": (_staff("tip_pool"), {"post": {"version": 1}}),
+    "hr-tip-pool-document": (_staff("tip_pool"), {"get": None}),
+    "hr-tip-rule-list": (None, {"post": None}),
+    "hr-tip-rule": (_staff("tip_rule"), {"delete": {}}),
+    "hr-report": (None, {"get": None}),
     "hr-leave-list": (None, {"get": None, "post": None}),
     "hr-leave": (_staff("leave"), {"get": None}),
     "hr-leave-approve": (_staff("leave"), {"post": {"version": 1}}),
@@ -3109,6 +3167,8 @@ CLIENT_ROUTES = {
 # Filtre obligatoire en lecture : l'objet d'une autre organisation y est introuvable aussi.
 FILTERS = {
     "hr-schedule-list": ("department", _staff("department")),
+    "hr-need-proposal-list": ("department", _staff("department")),
+    "hr-own-swap-options": ("shift", _staff("offer")),
     "accounting-matching-list": ("account", _books("account")),
     "accounting-matching-open-lines": ("account", _books("account")),
     "accounting-bank-statement-list": ("journal", _books("bank")),
@@ -3122,6 +3182,8 @@ QUERIES = {
         "announced_on": "2026-01-01",
     },
     "hr-schedule-list": {"week": "2026-01-05"},
+    "hr-need-proposal-list": {"week": "2026-01-05"},
+    "hr-report": {"first": "2026-01-01", "last": "2026-01-31"},
     "events-calendar": {"start": "2090-03-08", "end": "2090-03-08"},
     "events-availability": {"starts_at": "2090-03-08T18:00", "ends_at": "2090-03-08T23:00"},
     "maintenance-planning": {"start": "2026-01-05", "end": "2026-01-11"},

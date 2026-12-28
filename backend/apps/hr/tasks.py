@@ -45,7 +45,8 @@ def follow_contracts() -> int:
 
 @shared_task
 def watch_attendance() -> int:
-    """Toutes les cinq minutes : arrivées et départs qui manquent, feuilles à valider."""
-    from .services import timesheets
+    """Toutes les cinq minutes : arrivées et départs qui manquent, feuilles à valider, échanges
+    dont le créneau a commencé ou changé."""
+    from .services import swaps, timesheets
 
-    return _everywhere(timesheets.warn)
+    return _everywhere(lambda: timesheets.warn() + swaps.expire())
