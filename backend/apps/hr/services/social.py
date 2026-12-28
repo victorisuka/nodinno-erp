@@ -21,6 +21,7 @@ from . import common
 STUDY = "Mémoire de droit, Université libre de Kinshasa (source secondaire, à vérifier)"
 WAGES = "WageIndicator, qui cite la loi n° 16/010 de 2016 (source secondaire, à vérifier)"
 LAWYER = "Legavox, article d'avocat, art. 140 à 146 (source secondaire, à vérifier)"
+OPEN = "à valider seulement si les heures se comptent aussi par jour"
 OVERLAP = "Une règle est déjà validée pour cette période : retirez-la ou choisissez une autre date."
 
 
@@ -47,6 +48,19 @@ LEAVE_WEEK = "leave_days_per_week"
 LEAVE_SERVICE = "annual_leave_min_months"
 LEAVE_SENIORITY = "annual_leave_seniority_years"
 SICK_IN_LEAVE = "sickness_suspends_leave"
+# Classement des heures (5.3) ; les majorations sont en pour cent.
+DAY_HOURS = "daily_normal_hours"
+FIRST_HOURS = "overtime_first_hours"
+FIRST_RATE = "overtime_first_rate"
+NEXT_RATE = "overtime_next_rate"
+REST_RATE = "rest_day_rate"
+HOLIDAY_RATE = "holiday_rate"
+NIGHT_START = "night_starts_at"
+NIGHT_END = "night_ends_at"
+NIGHT_RATE = "night_rate"
+WEEK_CAP = "overtime_week_cap"
+YEAR_CAP = "overtime_year_cap"
+RECOVERY_HOURS = "recovery_hours_per_day"
 RULES = {
     MIN_AGE: Definition(30),
     TRIAL: Definition(36),
@@ -65,9 +79,31 @@ RULES = {
     # Un jour de plus par tranche de tant d'années de service.
     LEAVE_SENIORITY: Definition(40, {"CD": (5, LAWYER)}, minimum=1),
     SICK_IN_LEAVE: Definition(1),
+    DAY_HOURS: Definition(24, {"CD": (8, f"{WAGES} ; {OPEN}")}, minimum=1),
+    FIRST_HOURS: Definition(100, {"CD": (6, WAGES)}),
+    FIRST_RATE: Definition(300, {"CD": (30, WAGES)}),
+    NEXT_RATE: Definition(300, {"CD": (60, WAGES)}),
+    REST_RATE: Definition(300, {"CD": (100, WAGES)}),
+    # Aucun taux propre au jour férié n'a été trouvé pour la RDC (5.3).
+    HOLIDAY_RATE: Definition(300),
+    NIGHT_START: Definition(23, {"CD": (19, WAGES)}),
+    NIGHT_END: Definition(23, {"CD": (5, WAGES)}),
+    NIGHT_RATE: Definition(300, {"CD": (25, WAGES)}),
+    WEEK_CAP: Definition(100, {"CD": (12, WAGES)}),
+    YEAR_CAP: Definition(2000, {"CD": (144, WAGES)}),
+    # Heures travaillées un jour de repos qui donnent un jour à récupérer (RG-PTG-07).
+    RECOVERY_HOURS: Definition(24, minimum=1),
 }
 
 CODES = list(RULES)
+# Ordre et regroupement à l'écran.
+BY_THEME = {
+    "contrats": [MIN_AGE, TRIAL, LENGTH, LENGTH_APART, COUNT, RENEWALS, DAILY],
+    "travail": [WEEK, REST],
+    "heures": CODES[CODES.index(DAY_HOURS) :],
+    "conges": [LEAVE_YEAR, LEAVE_WEEK, LEAVE_SERVICE, LEAVE_SENIORITY, SICK_IN_LEAVE],
+}
+THEMES = list(BY_THEME)
 
 
 def _valid():
@@ -86,6 +122,23 @@ def value(code, *, country, legal_entity_id, day) -> int | None:
     return rows.values_list("value", flat=True).first()
 
 
+class Book:
+    """Toutes les règles du pays lues une fois, pour classer beaucoup de journées."""
+
+    def __init__(self):
+        self.rows = {}
+        rules = _valid().filter(country=country())
+        for row in rules.order_by(F("legal_entity_id").asc(nulls_last=True)):
+            self.rows.setdefault(row.code, []).append(row)
+
+    def get(self, code, legal_entity_id, day) -> int | None:
+        for row in self.rows.get(code, ()):
+            mine = row.legal_entity_id in (None, legal_entity_id)
+            if mine and row.valid_from <= day and (row.valid_to is None or day <= row.valid_to):
+                return row.value
+        return None
+
+
 def country() -> str:
     """Pays de l'organisation : le CORE n'en connaît qu'un par organisation."""
     return Organisation.objects.values_list("country", flat=True).get(pk=current().organisation_id)
@@ -98,11 +151,13 @@ def listing() -> list[dict]:
     for row in rows.order_by("-valid_from", "-created_at"):
         grouped.setdefault(row.code, []).append(row)
     found = []
-    for code, definition in RULES.items():
+    for theme, code in ((theme, code) for theme, codes in BY_THEME.items() for code in codes):
+        definition = RULES[code]
         proposal = definition.proposals.get(here)
         found.append(
             {
                 "code": code,
+                "theme": theme,
                 "minimum": definition.minimum,
                 "maximum": definition.maximum,
                 "proposal": proposal and {"value": proposal[0], "source": proposal[1]},

@@ -4,6 +4,7 @@ import { Badge, Button, CardTitle, ErrorMessage, Field, Form, Loading } from '@/
 import { useOrgMutation, useOrgQuery } from '@/features/admin/api'
 import { addDays, duration, monday } from '@/features/maintenance/model'
 import { showDates } from '@/lib/dates'
+import { OwnHours } from './HoursTable'
 import { SHEET_TONES, dayName, type OwnTime, type Sheet } from './model'
 import { SheetEntries, SheetMarks } from './SheetDetail'
 
@@ -28,6 +29,7 @@ export function OwnTimeSection({ today }: { today: string }) {
         <>
           <p>{mine.rows.length === 0 ? t('hr.time.nothing') : t('hr.time.kept', { time: duration(mine.rows.reduce((sum, r) => sum + r.worked, 0)) })}</p>
           <ul className="divide-y">{mine.rows.map((row) => <Mine key={row.day + row.department_id} row={row} />)}</ul>
+          {mine.hours && <OwnHours person={mine.hours} rates={mine.rates} />}
           <div className="space-y-3 border-t pt-3">
             <p>{t(`hr.code.mine.${mine.code}`)}</p>
             <Button aria-expanded={coding} onClick={() => setCoding(!coding)}>{t(coding ? 'common.cancel' : mine.code === 'aucun' ? 'hr.code.choose' : 'hr.code.change')}</Button>

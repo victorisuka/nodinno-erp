@@ -1700,6 +1700,8 @@ CLIENT_ROUTES = {
     "hr-timesheet-decide": (None, {"post": None}),
     "hr-timesheet-validate": (None, {"post": None}),
     "hr-timesheet-maintain": (None, {"post": None}),
+    "hr-timesheet-hours": (None, {"get": None}),
+    "hr-timesheet-rest": (None, {"post": None}),
     "hr-time-entry-list": (None, {"post": None}),
     "hr-time-as-planned": (None, {"post": None}),
     "hr-own-time": (None, {"get": None}),

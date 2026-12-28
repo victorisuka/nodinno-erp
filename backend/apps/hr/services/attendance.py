@@ -116,6 +116,22 @@ def _without(spans, holes) -> list:
     return spans
 
 
+def _shorten(spans, minutes) -> list:
+    """Retire une pause dont personne n'a pointé l'heure : placée au milieu du temps de présence,
+    elle n'avantage ni les heures du début ni celles de la fin."""
+    left = min(minutes, _length(spans))
+    start, holes = (_length(spans) - left) // 2, []
+    for a, b in sorted(spans):
+        size = _length([(a, b)])
+        if left and start < size:
+            taken = min(left, size - start)
+            holes.append((a + start * MINUTE, a + (start + taken) * MINUTE))
+            left, start = left - taken, 0
+        else:
+            start = max(0, start - size)
+    return _without(spans, holes)
+
+
 def _within(spans, frame) -> list:
     a, b = frame
     return [(max(s, a), min(e, b)) for s, e in spans if max(s, a) < min(e, b)]
@@ -140,6 +156,7 @@ def figures(
     gross = [(p.start, p.end) for p in whole]
     breaks = [(a, b) for p in whole for a, b in p.breaks]
     codes, inside, taken, late, left = set(), 0, 0, 0, 0
+    spans = []  # Ce qui compte, à l'heure réelle : le classement en a besoin (5.3).
     for p in rows:
         if p.start is None:
             codes.add(NO_ENTRY)
@@ -159,6 +176,10 @@ def figures(
         inside += here
         punched = _length(_within(breaks, (start, end)))
         taken += punched or min(planned, here)
+        if rest is not None:
+            spans += there
+        else:
+            spans += _without(there, breaks) if punched else _shorten(there, planned)
         if all(p.end for p in seen):
             gap = int((end - max(p.end for p in seen)) // MINUTE)
             left += gap if gap > tolerance else 0
@@ -167,9 +188,12 @@ def figures(
     outside = _without(own if rest is not None and not shifts else _without(own, breaks), frames)
     starts, ends = {s for s, _ in frames}, {e for _, e in frames}
     before = [o for o in outside if o[1] in starts and o[0] not in ends]
-    early, extra = _length(before), _length(o for o in outside if o not in before)
+    after = [o for o in outside if o not in before]
+    early, extra = _length(before), _length(after)
+    spans += (before if early_ok else []) + (after if extra_ok else [])
     if rest is not None:
         taken = rest
+        spans = _shorten(spans, rest)
     counted = inside + (early if early_ok else 0) + (extra if extra_ok else 0)
     codes |= {LATE} if late else set()
     codes |= {LEFT} if left else set()
@@ -189,6 +213,7 @@ def figures(
         "early": early,
         "extra": extra,
         "codes": [code for code in CODES if code in codes],
+        "spans": [[a.isoformat(), b.isoformat()] for a, b in sorted(spans)],
     }
 
 
@@ -391,19 +416,23 @@ def _sheet(employee, day, found, row, tolerance, away, now) -> Sheet:
     return Sheet(employee, department, day, shifts, rows, values, row, over, away)
 
 
-def of_department(department, first, last, now=None) -> list[Sheet]:
-    """Feuilles d'un service : ceux qui y sont prévus, affectés, ou qui y ont déjà une journée."""
+def staff_of(departments, first, last) -> set:
+    """Ceux qui sont prévus dans ces services, y sont affectés ou y ont déjà une journée."""
     planned = Shift.objects.filter(
-        schedule__department=department,
+        schedule__department__in=departments,
         in_force=True,
         employee__isnull=False,
         work_date__range=(first, last),
     ).values_list("employee", flat=True)
     known = TimesheetDay.objects.filter(
-        department=department, work_date__range=(first, last)
+        department__in=departments, work_date__range=(first, last)
     ).values_list("employee", flat=True)
-    home = Assignment.objects.filter(department=department).values_list("employee", flat=True)
-    rows = read({*planned, *known, *home}, first, last, now)
+    home = Assignment.objects.filter(department__in=departments)
+    return {*planned, *known, *home.values_list("employee", flat=True)}
+
+
+def of_department(department, first, last, now=None) -> list[Sheet]:
+    rows = read(staff_of([department], first, last), first, last, now)
     return [s for s in rows if s.department.pk == department.pk]
 
 

@@ -5,8 +5,9 @@ from rest_framework import serializers
 from rest_framework.response import Response
 
 from .clock_views import TimesheetSerializer, sheet_shown
+from .hours_views import PersonHoursSerializer, RatesSerializer
 from .own_views import OwnView, own_headers
-from .services import attendance, clock, common, planning, timesheets
+from .services import attendance, clock, common, hours, planning, timesheets
 from .views import asked, valid
 
 
@@ -18,6 +19,8 @@ class OwnTimeSerializer(serializers.Serializer):
     week = serializers.DateField()
     code = serializers.ChoiceField(choices=clock.CODE_STATES, help_text="Code de pointage")
     rows = TimesheetSerializer(many=True)
+    hours = PersonHoursSerializer(allow_null=True, help_text="Heures validées, classées")
+    rates = RatesSerializer()
 
 
 class OwnDisputeInput(serializers.Serializer):
@@ -39,11 +42,13 @@ class OwnTimeView(OwnView):
     def get(self, request):
         me, today = self.found(), common.today()
         week = planning.monday(asked(OwnTimeFilter, request).get("week") or today)
-        body = {"week": week, "code": "aucun", "rows": []}
+        body = {"week": week, "code": "aucun", "rows": [], "hours": None, "rates": hours.NO_RATES}
         if me:
             rows = attendance.read([me.pk], week, week + 6 * attendance.DAY)
             shown = sorted((s for s in rows if s.day <= today), key=lambda s: s.day)
             body["rows"] = [sheet_shown(s) for s in shown]
+            body["hours"] = next(iter(hours.of_week([me.pk], week)), None)
+            body["rates"] = hours.rates_of(body["hours"])
             body["code"] = clock.situation(me)
         return Response(OwnTimeSerializer(body).data)
 

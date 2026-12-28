@@ -8,7 +8,7 @@ from apps.core.models import LegalEntity
 
 from .config_views import CONFIG
 from .models import DocumentTemplate, SocialRule
-from .services import social, templates
+from .services import hours, social, templates
 from .views import HrView, headers, named, valid
 
 
@@ -44,6 +44,7 @@ class SocialProposalSerializer(serializers.Serializer):
 
 class SocialTopicSerializer(serializers.Serializer):
     code = serializers.ChoiceField(choices=social.CODES)
+    theme = serializers.ChoiceField(choices=social.THEMES)
     minimum = serializers.IntegerField()
     maximum = serializers.IntegerField()
     proposal = SocialProposalSerializer(allow_null=True, help_text="Sans effet avant validation")
@@ -88,7 +89,7 @@ class SocialProfileView(HrView):
 
     @extend_schema(request=SocialRuleInput, responses={201: SocialProfileSerializer})
     def post(self, request):
-        social.add(**valid(SocialRuleInput, request))
+        hours.adopt(**valid(SocialRuleInput, request))
         return profile(201)
 
 
@@ -98,7 +99,7 @@ class SocialRuleWithdrawView(HrView):
 
     @extend_schema(request=None, responses=SocialProfileSerializer)
     def post(self, request, pk):
-        social.withdraw(pk)
+        hours.withdraw(pk)
         return profile()
 
 

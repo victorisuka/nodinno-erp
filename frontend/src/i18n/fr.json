@@ -698,6 +698,7 @@
       "employee.exit_missing": "{{name}} n’a pas pointé son départ le {{day}}.",
       "employee.exit_missing_own": "Votre départ du {{day}} n’est pas pointé : prévenez votre chef de service.",
       "employee.hours_corrected": "Vos heures du {{day}} ont été corrigées. Le motif est dans « Mon espace ».",
+      "employee.rest_changed": "Le jour de repos du {{day}} a changé. Le motif est dans « Mon espace ».",
       "employee.day_reopened": "Un pointage est arrivé après coup : la journée de {{name}} du {{day}} est à valider de nouveau.",
       "employee.dispute": "{{name}} conteste ses heures du {{day}}.",
       "employee.dispute_second": "{{name}} conteste une seconde fois ses heures du {{day}} : à vous de trancher.",
@@ -8945,7 +8946,7 @@
     "social": {
       "title": "Profil social",
       "titleOf": "Profil social ({{country}})",
-      "help": "Les règles de travail contrôlées à la signature d’un contrat et à la publication d’un planning. L’ERP n’en applique aucune de lui-même : faites-les vérifier par un juriste, puis validez-les.",
+      "help": "Les règles de travail contrôlées à la signature d’un contrat, à la publication d’un planning et au classement des heures. L’ERP n’en applique aucune de lui-même : faites-les vérifier par un juriste, puis validez-les.",
       "unset": "Aucune règle validée",
       "set": "Valider une règle",
       "setNamed": "Valider une règle : {{name}}",
@@ -8973,7 +8974,25 @@
         "leave_days_per_week": "Décompte des congés : 6 pour les jours ouvrables, 5 pour les jours ouvrés, 7 pour les jours calendaires",
         "annual_leave_min_months": "Congé annuel : mois de service avant d’y avoir droit",
         "annual_leave_seniority_years": "Congé annuel : un jour de plus par tranche de tant d’années de service",
-        "sickness_suspends_leave": "Une maladie interrompt un congé en cours (1 : oui, 0 : non)"
+        "sickness_suspends_leave": "Une maladie interrompt un congé en cours (1 : oui, 0 : non)",
+        "daily_normal_hours": "Durée normale du travail par jour (heures) : au-delà, l’heure est supplémentaire. Sans cette règle, seule la semaine compte",
+        "overtime_first_hours": "Heures supplémentaires : longueur de la première tranche (heures par semaine)",
+        "overtime_first_rate": "Heures supplémentaires, première tranche : majoration (%)",
+        "overtime_next_rate": "Heures supplémentaires suivantes : majoration (%)",
+        "rest_day_rate": "Jour de repos travaillé : majoration (%)",
+        "holiday_rate": "Jour férié travaillé : majoration (%)",
+        "night_starts_at": "Nuit : heure de début (0 à 23)",
+        "night_ends_at": "Nuit : heure de fin (0 à 23)",
+        "night_rate": "Heure de nuit : majoration (%)",
+        "overtime_week_cap": "Dépassements : plafond par semaine (heures)",
+        "overtime_year_cap": "Dépassements : plafond par an (heures)",
+        "recovery_hours_per_day": "Repos à récupérer : nombre d’heures d’un jour de repos travaillé qui donnent un jour"
+      },
+      "themes": {
+        "contrats": "Contrats",
+        "travail": "Durée du travail et repos",
+        "heures": "Classement des heures",
+        "conges": "Congés"
       }
     },
     "templates": {
@@ -9238,7 +9257,8 @@
         "acquisition": "Acquisition du mois",
         "pris": "Congé pris",
         "rendu": "Jours rendus",
-        "ajustement": "Correction"
+        "ajustement": "Correction",
+        "repos_travaille": "Repos travaillé, à récupérer"
       },
       "types": "Types d’absence",
       "newType": "Nouveau type",
@@ -9468,6 +9488,42 @@
       "validateAll_one": "Valider cette journée",
       "validateAll_many": "Valider ces {{count}} journées",
       "validateAll_other": "Valider ces {{count}} journées"
+    },
+    "hours": {
+      "title": "Heures validées, par catégorie",
+      "mine": "Heures validées, par catégorie",
+      "help": "Durées seulement : la paie applique les majorations. La nuit s’ajoute aux autres catégories ; elle n’est pas une durée de plus.",
+      "kinds": {
+        "normal": "Normales",
+        "first": "Supp., 1re tranche",
+        "second": "Supp., suite",
+        "rest": "Jour de repos",
+        "holiday": "Jour férié",
+        "unsorted": "À classer",
+        "night": "dont nuit"
+      },
+      "rate": "+{{rate}} %",
+      "noRate": "taux à valider",
+      "none": "Aucune heure validée cette semaine.",
+      "detailOf": "Détail des heures : {{name}}",
+      "waiting_one": "{{count}} journée pas encore validée",
+      "waiting_many": "{{count}} journées pas encore validées",
+      "waiting_other": "{{count}} journées pas encore validées",
+      "outdated_one": "{{count}} journée sans heures exactes : décidez et validez de nouveau",
+      "outdated_many": "{{count}} journées sans heures exactes : décidez et validez de nouveau",
+      "outdated_other": "{{count}} journées sans heures exactes : décidez et validez de nouveau",
+      "refused": "Faites, non accordées : {{time}}",
+      "rules": "Règles à valider dans le profil social : {{rules}}.",
+      "overWeek": "Plafond de la semaine atteint",
+      "overYear": "Plafond de l’année atteint",
+      "restDay": "Jour de repos",
+      "holiday": "Férié : {{name}}",
+      "restNote": "Motif : {{note}}",
+      "isRest": "Marquer comme jour de repos",
+      "notRest": "Pas un jour de repos",
+      "restOf": "{{action}} : {{day}}",
+      "deduce": "Annuler ce choix",
+      "deduceHelp": "Sans réponse, un jour de repos est retenu seulement si la personne a travaillé les sept jours : le dernier jour travaillé hors planning, sinon le septième. Si vous l’écartez, un autre jour est retenu ; marquez plutôt le bon."
     }
   }
 }

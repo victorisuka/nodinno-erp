@@ -333,6 +333,7 @@ SPECTACULAR_SETTINGS = {
         "HrTemplateTargetEnum": "apps.hr.models.DocumentTemplate.Target",
         "HrDeadlineKindEnum": "apps.hr.services.deadlines.KINDS",
         "SocialRuleCodeEnum": "apps.hr.services.social.CODES",
+        "SocialThemeEnum": "apps.hr.services.social.THEMES",
         "ShiftIssueLevelEnum": "apps.hr.services.planning_checks.LEVELS",
         "ScheduleStatusEnum": "apps.hr.models.Schedule.Status",
         "LeaveStatusEnum": "apps.hr.models.LeaveRequest.Status",

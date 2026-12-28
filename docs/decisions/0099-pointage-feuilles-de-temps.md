@@ -61,4 +61,4 @@ Spécifications Ressources humaines, sections 5, 11.3, 14.1 et 15. Suite des dé
 ## Reporté
 
 - Pointage depuis le téléphone (R9). Verrouillage des feuilles à la clôture de la période : lot HR-L7. Classement en heures
-  supplémentaires, de nuit ou de jour férié : lot HR-L6.
+  supplémentaires, de nuit ou de jour férié : décision 0100.

@@ -4990,7 +4990,7 @@ test('les échéances séparent ce qui arrive de ce qui manque', async () => {
 })
 
 test('une règle sociale proposée ne vaut qu’après validation', async () => {
-  const profile = { country: 'CD', legal_entities: [], rules: [{ code: 'fixed_term_max_months', maximum: 120, proposal: { value: 24, source: 'Mémoire' }, rows: [] }] }
+  const profile = { country: 'CD', legal_entities: [], rules: [{ code: 'fixed_term_max_months', theme: 'contrats', minimum: 0, maximum: 120, proposal: { value: 24, source: 'Mémoire' }, rows: [] }] }
   pointOfSale('/reglages-rh', ['employee.view', 'hr_config.manage'], {
     'GET /api/v1/hr/departments @e1': [200, []], 'GET /api/v1/hr/managers @e1': [200, []], 'GET /api/v1/hr/positions @e1': [200, []], 'GET /api/v1/hr/templates @e1': [200, []], 'GET /api/v1/hr/absence-types @e1': [200, { types: [], proposals: [], holidays: [] }], 'GET /api/v1/hr/clock-terminals @e1': [200, []],
     'GET /api/v1/hr/social-profile @e1': [200, profile], 'POST /api/v1/hr/social-profile @e1': [201, profile],
@@ -5106,7 +5106,7 @@ test('mon espace : ses créneaux, un changement tardif à confirmer, le salaire 
   const replies: Record<string, Reply> = {
     'GET /api/v1/hr/me': [200, { employee: me }],
     'GET /api/v1/hr/me/week?week=2026-01-05': [200, { week: '2026-01-05', shifts: [{ ...mariesShift, department: 'Étages', establishment: 'Hôtel du Lac' }], teams: [{ department: 'Étages', establishment: 'Hôtel du Lac', people: [{ name: 'Paul Kabila', shifts: [{ day: '2026-01-06', starts: '08:00', ends: '16:00', letter: 'J' }] }] }] }],
-    'GET /api/v1/hr/me/leave': [200, ownLeave], 'GET /api/v1/hr/me/timesheets?week=2026-01-05': [200, { week: '2026-01-05', code: 'choisi', rows: [] }],
+    'GET /api/v1/hr/me/leave': [200, ownLeave], 'GET /api/v1/hr/me/timesheets?week=2026-01-05': [200, { week: '2026-01-05', code: 'choisi', rows: [], hours: null, rates: hourRates }],
     'POST /api/v1/hr/me/notices/n1/seen': [204, null], 'POST /api/v1/hr/me/terms/t1/salary': [200, { salary: { amount: '450.00', currency: 'USD', frequency: 'mois' } }],
   }
   pointOfSale('/mon-espace', [], replies)
@@ -5126,7 +5126,7 @@ test('mon espace : ses créneaux, un changement tardif à confirmer, le salaire 
 test('mon espace : la demande montre les jours décomptés et le solde avant l’envoi', async () => {
   const me = { name: 'Marie Ilunga', number: 'S00001', phone: '', place: null, today: '2026-01-05', coming: [], to_confirm: [], documents: [], bank: [], contracts: [] }
   const replies: Record<string, Reply> = {
-    'GET /api/v1/hr/me': [200, { employee: me }], 'GET /api/v1/hr/me/week?week=2026-01-05': [200, { week: '2026-01-05', shifts: [], teams: [] }], 'GET /api/v1/hr/me/leave': [200, ownLeave], 'GET /api/v1/hr/me/timesheets?week=2026-01-05': [200, { week: '2026-01-05', code: 'choisi', rows: [] }],
+    'GET /api/v1/hr/me': [200, { employee: me }], 'GET /api/v1/hr/me/week?week=2026-01-05': [200, { week: '2026-01-05', shifts: [], teams: [] }], 'GET /api/v1/hr/me/leave': [200, ownLeave], 'GET /api/v1/hr/me/timesheets?week=2026-01-05': [200, { week: '2026-01-05', code: 'choisi', rows: [], hours: null, rates: hourRates }],
     'POST /api/v1/hr/me/leave/preview': [200, { days: '9.0', available: '8.00', left: '-1.00', code: 'SOLDE_INSUFFISANT', message: 'Le solde disponible ne suffit pas.' }],
     'POST /api/v1/hr/me/leave': [201, { ...askedLeave }],
   }
@@ -5269,12 +5269,43 @@ const dayRow = {
   validated_by: '', dispute_round: 0, dispute_note: '', answer: '', answered_by: '', own: false,
 }
 
+const hourRates = { first: 30, second: 60, rest: 100, holiday: null, night: 25 }
+const noMinutes = { normal: 0, first: 0, second: 0, rest: 0, holiday: 0, unsorted: 0, night: 0 }
+const restDay = { department_id: 'd1', department: 'Étages', day: '2026-01-11', minutes: { ...noMinutes, rest: 240 }, rest_day: true, rest_said: null, rest_note: '', holiday: '', refused: 30, note: 'Non demandé' }
+const classed = {
+  employee_id: 'p1', employee: 'Marie Ilunga', number: 'S00001', totals: { ...noMinutes, normal: 2700, first: 360, second: 120, rest: 240, holiday: 60 }, days: [restDay],
+  refused: 30, waiting: 1, outdated: 0, rules_needed: ['holiday_rate'], over_week: true, over_year: false, own: false,
+}
+
+test('heures classées : les tranches se lisent avec leur taux, le jour de repos se corrige avec un motif', async () => {
+  const week = { week: '2026-01-05', today: '2026-01-12', department_id: 'd1', departments: [{ id: 'd1', name: 'Étages' }] }
+  pointOfSale('/feuilles-de-temps', ['timesheet.validate'], {
+    'GET /api/v1/hr/timesheets @e1': [200, { ...week, can_correct: false, tolerance: 5, rows: [] }],
+    'GET /api/v1/hr/timesheets/hours @e1': [200, { ...week, rates: hourRates, people: [classed, { ...classed, employee_id: 'p4', employee: 'Chloé Mbuyi', own: true }] }],
+    'POST /api/v1/hr/timesheets/rest-day @e1': [204, null],
+  })
+  const line = await screen.findByRole('row', { name: /^Marie Ilunga/ })
+  expect(line.textContent).toContain('Plafond de la semaine atteint')
+  expect(within(line).getAllByRole('cell').slice(0, 5).map((c) => c.textContent)).toEqual(['45 h 00', '6 h 00', '2 h 00', '4 h 00', '1 h 00'])
+  expect(screen.getByRole('columnheader', { name: /^Jour férié/ }).textContent).toContain('taux à valider')
+  expect(screen.getByRole('note').textContent).toContain('Jour férié travaillé')
+  fireEvent.click(screen.getByRole('button', { name: 'Détail des heures : Chloé Mbuyi' }))
+  expect(screen.queryByRole('button', { name: /jour de repos/ })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Détail des heures : Marie Ilunga' }))
+  expect(screen.getByText(/Faites, non accordées : 30 min/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: /^Pas un jour de repos :/ }))
+  fireEvent.change(screen.getByLabelText('Motif, lu par la personne'), { target: { value: 'Échangé' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Pas un jour de repos' }))
+  await waitFor(() => expect(lastBody('POST', '/timesheets/rest-day')).toEqual({ employee_id: 'p1', department_id: 'd1', day: '2026-01-11', value: false, note: 'Échangé' }))
+})
+
 test('feuilles de temps : sans écart, un seul geste ; un dépassement attend une réponse', async () => {
   const over = { ...dayRow, employee_id: 'p2', employee: 'Paul Kabeya', extra: 75, codes: ['DEPASSEMENT'], undecided: true }
   const missing = { ...dayRow, employee_id: 'p3', employee: 'Luc Mbala', worked: 0, codes: ['DEPART_MANQUANT'] }
   const own = { ...dayRow, employee_id: 'p4', employee: 'Chloé Mbuyi', own: true }
   pointOfSale('/feuilles-de-temps', ['timesheet.validate', 'time_entry.create_manual'], {
     'GET /api/v1/hr/timesheets @e1': [200, { week: '2026-01-05', today: '2026-01-07', department_id: 'd1', departments: [{ id: 'd1', name: 'Étages' }], can_correct: true, tolerance: 5, rows: [dayRow, over, missing, own] }],
+    'GET /api/v1/hr/timesheets/hours @e1': [200, { week: '2026-01-05', today: '2026-01-07', department_id: 'd1', departments: [], rates: hourRates, people: [] }],
     'POST /api/v1/hr/timesheets/validate @e1': [200, { count: 1 }], 'POST /api/v1/hr/timesheets/decide @e1': [200, over], 'POST /api/v1/hr/time-entries @e1': [200, missing],
   })
   expect(await screen.findByText('À regarder (2)')).toBeTruthy()
@@ -5308,10 +5339,11 @@ test('mon espace : une journée validée se conteste, le code se change avec le 
   const me = { name: 'Marie Ilunga', number: 'S00001', phone: '', place: null, today: '2026-01-07', coming: [], to_confirm: [], documents: [], bank: [], contracts: [] }
   pointOfSale('/mon-espace', [], {
     'GET /api/v1/hr/me': [200, { employee: me }], 'GET /api/v1/hr/me/week?week=2026-01-05': [200, { week: '2026-01-05', shifts: [], teams: [] }], 'GET /api/v1/hr/me/leave': [200, ownLeave],
-    'GET /api/v1/hr/me/timesheets?week=2026-01-05': [200, { week: '2026-01-05', code: 'aucun', rows: [{ ...dayRow, status: 'validee', validated_by: 'Chloé Mbuyi' }] }],
+    'GET /api/v1/hr/me/timesheets?week=2026-01-05': [200, { week: '2026-01-05', code: 'aucun', rows: [{ ...dayRow, status: 'validee', validated_by: 'Chloé Mbuyi' }], hours: classed, rates: hourRates }],
     'POST /api/v1/hr/me/timesheets/dispute': [204, null], 'POST /api/v1/hr/me/clock-code': [204, null],
   })
   fireEvent.click(await screen.findByRole('button', { name: /^Détail : lundi/ }))
+  expect(screen.getByText('Jour de repos (+100 %)').nextSibling?.textContent).toBe('4 h 00')
   fireEvent.click(screen.getByRole('button', { name: 'Contester cette journée' }))
   fireEvent.change(screen.getByLabelText('Qu’est-ce qui ne va pas ?'), { target: { value: 'Partie à 17 h' } })
   fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }))

@@ -452,7 +452,7 @@ Notifications : `laundry.discard_waiting`, `laundry.count_ready`, `laundry.batch
 Un inventaire ouvert, une sortie à approuver, un lot parti non clos ou un ticket non remis empêche la désactivation du module.
 Écrans : `/linge` (tableau), `/linge/mouvements`, `/linge/lots`, `/linge/lots/:id`, `/linge/factures`, `/linge/inventaires`, `/linge/inventaires/:id` (téléphone), `/linge/tickets`, `/linge/tickets/:id`, `/linge/uniformes`, `/linge/rapports`, `/linge/tarif`, `/reglages-linge`.
 
-## Ressources humaines (`apps/hr`) — HR-L1 à HR-L5 livrés
+## Ressources humaines (`apps/hr`) — HR-L1 à HR-L6 livrés
 
 Services : `scope` (`employees`, `whole`, `assignments`, `departments` : **toute lecture d'un dossier passe par là**), `employees` (`search`, `create`,
 `update`, `set_archived`, `set_photo`), `assignments` (`add`, `update`, `remove`, `current`, `pick`), `private` (`read`, `write`), `bank` (`propose`, `reveal`,
@@ -465,11 +465,12 @@ Services : `scope` (`employees`, `whole`, `assignments`, `departments` : **toute
 `offer`, `accept`, `cancel`, `withdraw`), `publishing.release` (créneaux libérés) : décision 0098. Événements publiés : `hr.absence_approved`, `hr.absence_cancelled`.
 `clock` (tablettes, codes, `verify`, `punch`, `receive`), `attendance` (calcul d'une journée : `read`, `present`, `state` ; n'écrit rien), `timesheets` (`correct`, `as_planned`,
 `decide`, `validate`, `dispute`, `maintain`, `warn`) : décision 0099. Tâche toutes les cinq minutes : `watch_attendance`. Routes publiques `hr/clock…`, par clé d'appareil.
+`hours` (classement des heures validées : `of_week`, `Sorter`, `rates`, `settle` pour le repos à récupérer, `adopt` et `withdraw` d'une règle), `timesheets.mark_rest`, `social.Book` (règles lues une fois) : décision 0100.
 Permissions : `employee.view/view_all/create/edit/view_private/view_bank/edit_bank/approve_bank`, `hr_config.manage`, `employment_contract.view/create/sign/terminate/view_salary`, `shift.view/plan/publish/override`, `leave_request.approve`, `leave_balance.adjust`, `time_entry.create_manual`, `timesheet.validate`. « Mon espace » n'en demande aucune. Rôles modèles : `responsable_rh`, `chef_de_service`.
-Notifications : `employee.bank_pending`, `employee.bank_asked`, `employee.bank_changed`, `employee.deadline_essai/terme/document`, `employee.schedule_published/changed/late`, `employee.loan_asked/loan_refused`, `employee.leave_asked/second/approved/refused/offered/cancelled/cancel_asked`, `employee.clock_elsewhere/refused/missing`, `employee.exit_missing(_own)`, `employee.hours_corrected`, `employee.day_reopened`, `employee.dispute(_second/_corrected/_kept)`, `employee.sheets_waiting`.
+Notifications : `employee.bank_pending`, `employee.bank_asked`, `employee.bank_changed`, `employee.deadline_essai/terme/document`, `employee.schedule_published/changed/late`, `employee.loan_asked/loan_refused`, `employee.leave_asked/second/approved/refused/offered/cancelled/cancel_asked`, `employee.clock_elsewhere/refused/missing`, `employee.exit_missing(_own)`, `employee.hours_corrected`, `employee.rest_changed`, `employee.day_reopened`, `employee.dispute(_second/_corrected/_kept)`, `employee.sheets_waiting`.
 Paramètres : `hr.alert_first_days` (60), `hr.alert_second_days` (30), `hr.alert_last_days` (7), `hr.late_change_hours` (48), `hr.leave_second_days` (5), `hr.leave_advance_days` (0), `hr.late_tolerance_minutes` (5), `hr.clock_photo` (non).
 Fonctionne sans aucun autre module actif. Écrans : `/salaries`, `/salaries/nouveau`, `/salaries/:id`, `/salaries/:id/contrat`, `/contrats-travail/:id`, `/echeances-rh`, `/reglages-rh`, `/mon-espace`, `/planning-equipe`, `/horaires-types`, `/absences`, `/compteurs-conges`, `/presences`, `/feuilles-de-temps`, et `/pointage` (tablette, hors session).
-Lots suivants : L6 heures, L7 paie (éléments variables), L8 formations et départs, L9 rapports.
+Lots suivants : L7 paie (éléments variables), L8 formations et départs, L9 rapports.
 
 ## Modules métier déclarés (pas encore développés)
 

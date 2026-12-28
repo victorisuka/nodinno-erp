@@ -787,6 +787,7 @@ class LeaveMovement(TenantModel):
         TAKEN = "pris"
         RETURNED = "rendu"
         ADJUSTMENT = "ajustement"
+        REST_WORKED = "repos_travaille"  # Repos à récupérer (RG-PTG-07) ; négatif : repris.
 
     employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="movements")
     counter = models.CharField(max_length=20, choices=Counter)
@@ -799,6 +800,9 @@ class LeaveMovement(TenantModel):
     month = models.DateField(null=True, blank=True)  # Premier jour du mois acquis.
     request = models.ForeignKey(
         LeaveRequest, null=True, blank=True, on_delete=models.PROTECT, related_name="movements"
+    )
+    timesheet = models.ForeignKey(
+        "TimesheetDay", null=True, blank=True, on_delete=models.PROTECT, related_name="movements"
     )
     reason = models.CharField(max_length=300, blank=True)
     created_by = person(null=True, blank=True)  # Vide : l'ERP.
@@ -1004,6 +1008,9 @@ class TimesheetDay(TenantModel):
     figures = models.JSONField(default=dict, blank=True)
     validated_by = person(null=True, blank=True)
     validated_at = models.DateTimeField(null=True, blank=True)
+    # Jour de repos travaillé ; vide : l'ERP le déduit de la semaine (5.3).
+    rest_day = models.BooleanField(null=True, blank=True)
+    rest_note = models.CharField(max_length=300, blank=True)
     # Contestation (11.3) : la seconde va au responsable RH.
     dispute_round = models.PositiveSmallIntegerField(default=0)
     dispute_note = models.CharField(max_length=300, blank=True)

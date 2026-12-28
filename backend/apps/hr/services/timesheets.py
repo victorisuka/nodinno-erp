@@ -27,7 +27,7 @@ from ..models import (
     TimeEntry,
     TimesheetDay,
 )
-from . import assignments, attendance, common, planning, scope
+from . import assignments, attendance, common, hours, planning, scope
 
 CORRECT, VALIDATE = "time_entry.create_manual", "timesheet.validate"
 Status, Kind = TimesheetDay.Status, TimeEntry.Kind
@@ -148,6 +148,7 @@ def follow(entry, corrected=None) -> None:
                 name=str(row.employee),
                 day=row.work_date.isoformat(),
             )
+        hours.settle(row.employee_id, row.work_date)
 
 
 # Corriger.
@@ -282,6 +283,7 @@ def decide(
         row.version += 1
         row.save()
         audit.record("timesheet.decide", row, before=before, after=_trace(row))
+        hours.settle(employee.pk, day)
         if (extra_ok is False or break_minutes is not None) and before != _trace(row):
             _tell(employee, "hours_corrected", day)
         common.changed()
@@ -342,8 +344,33 @@ def validate(rights, rows) -> int:
                 row,
                 after={"worked": sheet.figures["worked"], "codes": sheet.figures["codes"]},
             )
+            hours.settle(employee.pk, key["day"])
         common.changed()
     return len(rows)
+
+
+def mark_rest(rights, *, employee_id, department_id, day, value, note="") -> None:
+    """Dire si une journée validée était le jour de repos ; vide : l'ERP le déduit de nouveau."""
+    note = common.text(note)
+    if value is not None and not note:
+        raise Refused("Dites pourquoi en quelques mots.", code="MOTIF_REQUIS")
+    with transaction.atomic():
+        _, employee, sheet = _sheet(
+            rights, VALIDATE, employee_id=employee_id, department_id=department_id, day=day
+        )
+        if sheet.status != Status.VALIDATED:
+            raise Refused("Validez d'abord cette journée.", code="JOURNEE_NON_VALIDEE")
+        row = _row(sheet)
+        before = {"rest_day": row.rest_day, "note": row.rest_note}
+        row.rest_day, row.rest_note = value, note if value is not None else ""
+        row.version += 1
+        row.save()
+        after = {"rest_day": row.rest_day, "note": row.rest_note}
+        audit.record("timesheet.mark_rest", row, before=before, after=after)
+        hours.settle(employee.pk, day)
+        if before != after:
+            _tell(employee, "rest_changed", day)
+        common.changed()
 
 
 def _contract(employee, department, day):

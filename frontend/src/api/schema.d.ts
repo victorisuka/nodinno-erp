@@ -8669,6 +8669,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hr/timesheets/hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_timesheets_hours_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hr/timesheets/maintain": {
         parameters: {
             query?: never;
@@ -8688,6 +8713,31 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["hr_timesheets_maintain_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/timesheets/rest-day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_timesheets_rest_day_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -25418,6 +25468,21 @@ export interface components {
             up_to: string | null;
             steps: string[];
         };
+        /** @description Minutes ; la nuit s'ajoute aux autres catégories sans les remplacer. */
+        Classed: {
+            normal: number;
+            /** @description Supplémentaires, première tranche */
+            first: number;
+            /** @description Supplémentaires, tranche suivante */
+            second: number;
+            /** @description Jour de repos */
+            rest: number;
+            /** @description Jour férié */
+            holiday: number;
+            /** @description Une règle manque */
+            unsorted: number;
+            night: number;
+        };
         CleanlinessInput: {
             state: components["schemas"]["RoomCleanlinessEnum"];
             reason?: string;
@@ -26378,6 +26443,23 @@ export interface components {
          * @enum {string}
          */
         DateFormatEnum: "JJ/MM/AAAA" | "AAAAMMJJ" | "JJMMAA" | "AAAA-MM-JJ";
+        DayHours: {
+            /** Format: uuid */
+            department_id: string;
+            department: string;
+            /** Format: date */
+            day: string;
+            minutes: components["schemas"]["Classed"];
+            rest_day: boolean;
+            /** @description Réponse d'un responsable */
+            rest_said: boolean | null;
+            rest_note: string;
+            /** @description Nom du jour férié */
+            holiday: string;
+            /** @description Faites, non accordées */
+            refused: number;
+            note: string;
+        };
         DayInput: {
             /** Format: date */
             date?: string;
@@ -31031,9 +31113,10 @@ export interface components {
          *     * `pris` - Taken
          *     * `rendu` - Returned
          *     * `ajustement` - Adjustment
+         *     * `repos_travaille` - Rest Worked
          * @enum {string}
          */
-        LeaveMovementKindEnum: "reprise" | "acquisition" | "pris" | "rendu" | "ajustement";
+        LeaveMovementKindEnum: "reprise" | "acquisition" | "pris" | "rendu" | "ajustement" | "repos_travaille";
         LeaveOfferInput: {
             version: number;
             /** Format: date */
@@ -34294,6 +34377,9 @@ export interface components {
              */
             code: components["schemas"]["ClockCodeStateEnum"];
             rows: components["schemas"]["Timesheet"][];
+            /** @description Heures validées, classées */
+            hours: components["schemas"]["PersonHours"] | null;
+            rates: components["schemas"]["Rates"];
         };
         OwnWeek: {
             /** Format: date */
@@ -35595,6 +35681,26 @@ export interface components {
             approves: boolean;
             discounts: boolean;
             offers: boolean;
+        };
+        PersonHours: {
+            /** Format: uuid */
+            employee_id: string;
+            employee: string;
+            number: string;
+            totals: components["schemas"]["Classed"];
+            days: components["schemas"]["DayHours"][];
+            /** @description Minutes faites, non accordées */
+            refused: number;
+            /** @description Journées pas encore validées */
+            waiting: number;
+            /** @description Journées à valider de nouveau */
+            outdated: number;
+            rules_needed: components["schemas"]["SocialRuleCodeEnum"][];
+            /** @description Plafond de la semaine atteint */
+            over_week: boolean;
+            /** @description Plafond de l'année atteint */
+            over_year: boolean;
+            readonly own: boolean;
         };
         PersonName: {
             /** Format: uuid */
@@ -36994,6 +37100,14 @@ export interface components {
             deposit_due_days?: number;
             version?: number;
         };
+        /** @description Majorations validées, en pour cent ; vide : aucune. */
+        Rates: {
+            first: number | null;
+            second: number | null;
+            rest: number | null;
+            holiday: number | null;
+            night: number | null;
+        };
         ReadInput: {
             ids?: string[];
         };
@@ -38035,6 +38149,18 @@ export interface components {
             quantity: number;
             /** @description Encore libres pendant tout le créneau */
             left: number;
+        };
+        RestDayInput: {
+            /** Format: uuid */
+            employee_id: string;
+            /** Format: uuid */
+            department_id: string;
+            /** Format: date */
+            day: string;
+            /** @description Vide : l'ERP le déduit de la semaine */
+            value: boolean | null;
+            /** @default  */
+            note: string;
         };
         Restriction: {
             /** Format: uuid */
@@ -39253,9 +39379,21 @@ export interface components {
          *     * `annual_leave_min_months` - annual_leave_min_months
          *     * `annual_leave_seniority_years` - annual_leave_seniority_years
          *     * `sickness_suspends_leave` - sickness_suspends_leave
+         *     * `daily_normal_hours` - daily_normal_hours
+         *     * `overtime_first_hours` - overtime_first_hours
+         *     * `overtime_first_rate` - overtime_first_rate
+         *     * `overtime_next_rate` - overtime_next_rate
+         *     * `rest_day_rate` - rest_day_rate
+         *     * `holiday_rate` - holiday_rate
+         *     * `night_starts_at` - night_starts_at
+         *     * `night_ends_at` - night_ends_at
+         *     * `night_rate` - night_rate
+         *     * `overtime_week_cap` - overtime_week_cap
+         *     * `overtime_year_cap` - overtime_year_cap
+         *     * `recovery_hours_per_day` - recovery_hours_per_day
          * @enum {string}
          */
-        SocialRuleCodeEnum: "min_age" | "trial_max_months" | "fixed_term_max_months" | "fixed_term_max_months_separated" | "fixed_term_max_count" | "fixed_term_max_renewals" | "min_rest_hours" | "weekly_normal_hours" | "daily_worker_max_days" | "annual_leave_days_per_year" | "leave_days_per_week" | "annual_leave_min_months" | "annual_leave_seniority_years" | "sickness_suspends_leave";
+        SocialRuleCodeEnum: "min_age" | "trial_max_months" | "fixed_term_max_months" | "fixed_term_max_months_separated" | "fixed_term_max_count" | "fixed_term_max_renewals" | "min_rest_hours" | "weekly_normal_hours" | "daily_worker_max_days" | "annual_leave_days_per_year" | "leave_days_per_week" | "annual_leave_min_months" | "annual_leave_seniority_years" | "sickness_suspends_leave" | "daily_normal_hours" | "overtime_first_hours" | "overtime_first_rate" | "overtime_next_rate" | "rest_day_rate" | "holiday_rate" | "night_starts_at" | "night_ends_at" | "night_rate" | "overtime_week_cap" | "overtime_year_cap" | "recovery_hours_per_day";
         SocialRuleInput: {
             code: components["schemas"]["SocialRuleCodeEnum"];
             value: number;
@@ -39265,8 +39403,17 @@ export interface components {
             /** Format: uuid */
             legal_entity_id?: string | null;
         };
+        /**
+         * @description * `contrats` - contrats
+         *     * `travail` - travail
+         *     * `heures` - heures
+         *     * `conges` - conges
+         * @enum {string}
+         */
+        SocialThemeEnum: "contrats" | "travail" | "heures" | "conges";
         SocialTopic: {
             code: components["schemas"]["SocialRuleCodeEnum"];
+            theme: components["schemas"]["SocialThemeEnum"];
             minimum: number;
             maximum: number;
             /** @description Sans effet avant validation */
@@ -42190,6 +42337,17 @@ export interface components {
          * @enum {string}
          */
         WatchKindEnum: "interdit" | "impaye" | "autre";
+        WeekHours: {
+            /** Format: date */
+            week: string;
+            /** Format: date */
+            today: string;
+            /** Format: uuid */
+            department_id: string | null;
+            departments: components["schemas"]["HrOption"][];
+            rates: components["schemas"]["Rates"];
+            people: components["schemas"]["PersonHours"][];
+        };
         WeekSheets: {
             /** Format: date */
             week: string;
@@ -55432,6 +55590,32 @@ export interface operations {
             };
         };
     };
+    hr_timesheets_hours_retrieve: {
+        parameters: {
+            query?: {
+                department?: string;
+                /** @description Cette semaine par défaut */
+                week?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeekHours"];
+                };
+            };
+        };
+    };
     hr_timesheets_maintain_create: {
         parameters: {
             query?: never;
@@ -55457,6 +55641,33 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Timesheet"];
                 };
+            };
+        };
+    };
+    hr_timesheets_rest_day_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestDayInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RestDayInput"];
+                "multipart/form-data": components["schemas"]["RestDayInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

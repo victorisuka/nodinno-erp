@@ -6,6 +6,7 @@ from . import (
     clock_views,
     config_views,
     contract_views,
+    hours_views,
     leave_views,
     own_leave_views,
     own_time_views,
@@ -283,6 +284,8 @@ urlpatterns = [
     ),
     path("attendance/today", clock_views.AttendanceView.as_view(), name="hr-attendance"),
     path("timesheets", clock_views.TimesheetView.as_view(), name="hr-timesheet-list"),
+    path("timesheets/hours", hours_views.WeekHoursView.as_view(), name="hr-timesheet-hours"),
+    path("timesheets/rest-day", hours_views.RestDayView.as_view(), name="hr-timesheet-rest"),
     path(
         "timesheets/decide", clock_views.TimesheetDecisionView.as_view(), name="hr-timesheet-decide"
     ),

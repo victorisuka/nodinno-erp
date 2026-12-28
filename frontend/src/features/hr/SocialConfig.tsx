@@ -21,39 +21,44 @@ export function SocialRules() {
       <p className="text-sm text-neutral-600">{t('hr.social.help')}</p>
       {profile.isPending && <Loading />}
       <ErrorMessage error={profile.error ?? withdraw.error} />
-      <ul className="divide-y">
-        {profile.data?.rules.map((topic) => (
-          <li key={topic.code} className="space-y-3 py-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p><strong>{label(topic)}</strong> {live(topic).length === 0 && <Badge tone="warning">{t('hr.social.unset')}</Badge>}</p>
-              <Button aria-label={t('hr.social.setNamed', { name: label(topic) })} onClick={() => { add.reset(); setEditing(editing === topic.code ? '' : topic.code) }}>{t(editing === topic.code ? 'common.cancel' : 'hr.social.set')}</Button>
-            </div>
-            <ul className="space-y-1 text-sm">
-              {live(topic).map((r) => (
-                <li key={r.id} className="flex flex-wrap items-center gap-2">
-                  <span><strong>{r.value}</strong> · {showDates(r.valid_to ? t('hr.fromTo', { start: r.valid_from, end: r.valid_to }) : t('hr.since', { start: r.valid_from }))} · {r.legal_entity || t('hr.social.everywhere')} · {t('hr.social.validatedBy', { name: r.validated_by, source: r.source })}</span>
-                  <Button aria-label={t('hr.social.withdrawNamed', { name: label(topic) })} disabled={withdraw.isPending} onClick={() => withdraw.mutate(r.id)}>{t('hr.social.withdraw')}</Button>
-                </li>
-              ))}
-            </ul>
-            {live(topic).length === 0 && topic.proposal && <p className="text-sm text-neutral-600">{t('hr.social.proposal', topic.proposal)}</p>}
-            {editing === topic.code && (
-              <div className="card">
-                <Form submit={t('hr.social.validate')} pending={add.isPending} error={add.error}
-                  onSubmit={(v) => add.mutate({ ...v, code: topic.code, value: Number(v.value), legal_entity_id: v.legal_entity_id || null })}>
-                  <Field name="value" type="number" min={topic.minimum} max={topic.maximum} label={t('hr.social.value')} defaultValue={topic.proposal?.value} required />
-                  <Field name="valid_from" type="date" label={t('hr.social.validFrom')} defaultValue={isoToday()} required />
-                  <Field name="source" label={t('hr.social.source')} defaultValue={topic.proposal?.source} maxLength={300} required />
-                  <Select name="legal_entity_id" label={t('hr.social.scope')} defaultValue="">
-                    <option value="">{t('hr.social.everywhere')}</option>
-                    {profile.data.legal_entities.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-                  </Select>
-                </Form>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
+      {profile.data && [...new Set(profile.data.rules.map((r) => r.theme))].map((theme) => (
+        <section key={theme} className="space-y-1">
+          <h3 className="font-medium">{t(`hr.social.themes.${theme}`)}</h3>
+          <ul className="divide-y">
+            {profile.data.rules.filter((topic) => topic.theme === theme).map((topic) => (
+              <li key={topic.code} className="space-y-3 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p><strong>{label(topic)}</strong> {live(topic).length === 0 && <Badge tone="warning">{t('hr.social.unset')}</Badge>}</p>
+                  <Button aria-label={t('hr.social.setNamed', { name: label(topic) })} onClick={() => { add.reset(); setEditing(editing === topic.code ? '' : topic.code) }}>{t(editing === topic.code ? 'common.cancel' : 'hr.social.set')}</Button>
+                </div>
+                <ul className="space-y-1 text-sm">
+                  {live(topic).map((r) => (
+                    <li key={r.id} className="flex flex-wrap items-center gap-2">
+                      <span><strong>{r.value}</strong> · {showDates(r.valid_to ? t('hr.fromTo', { start: r.valid_from, end: r.valid_to }) : t('hr.since', { start: r.valid_from }))} · {r.legal_entity || t('hr.social.everywhere')} · {t('hr.social.validatedBy', { name: r.validated_by, source: r.source })}</span>
+                      <Button aria-label={t('hr.social.withdrawNamed', { name: label(topic) })} disabled={withdraw.isPending} onClick={() => withdraw.mutate(r.id)}>{t('hr.social.withdraw')}</Button>
+                    </li>
+                  ))}
+                </ul>
+                {live(topic).length === 0 && topic.proposal && <p className="text-sm text-neutral-600">{t('hr.social.proposal', topic.proposal)}</p>}
+                {editing === topic.code && (
+                  <div className="card">
+                    <Form submit={t('hr.social.validate')} pending={add.isPending} error={add.error}
+                      onSubmit={(v) => add.mutate({ ...v, code: topic.code, value: Number(v.value), legal_entity_id: v.legal_entity_id || null })}>
+                      <Field name="value" type="number" min={topic.minimum} max={topic.maximum} label={t('hr.social.value')} defaultValue={topic.proposal?.value} required />
+                      <Field name="valid_from" type="date" label={t('hr.social.validFrom')} defaultValue={isoToday()} required />
+                      <Field name="source" label={t('hr.social.source')} defaultValue={topic.proposal?.source} maxLength={300} required />
+                      <Select name="legal_entity_id" label={t('hr.social.scope')} defaultValue="">
+                        <option value="">{t('hr.social.everywhere')}</option>
+                        {profile.data.legal_entities.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+                      </Select>
+                    </Form>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </section>
   )
 }

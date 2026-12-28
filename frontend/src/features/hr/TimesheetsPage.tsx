@@ -7,6 +7,7 @@ import { Select } from '@/features/admin/shared'
 import { addDays, duration } from '@/features/maintenance/model'
 import { showDates } from '@/lib/dates'
 import { SHEET_TONES, dayName, isIncomplete, sheetGroup, sheetKey, type Sheet, type SheetWeek } from './model'
+import { WeekHoursSection } from './HoursTable'
 import { SheetEntries, SheetMarks } from './SheetDetail'
 import { HrPage } from './shared'
 
@@ -59,6 +60,7 @@ export function TimesheetsPage() {
             )
           })}
           <Totals rows={board.rows} />
+          <WeekHoursSection query={query && `?${query}`} />
         </>
       )}
     </HrPage>
