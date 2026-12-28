@@ -1547,6 +1547,10 @@ def _staff(kind):
                     ends=time(15),
                 )[0]
                 return [row.pk if kind == "schedule" else shift.pk]
+            if kind == "clock":
+                from apps.hr.services import clock
+
+                return [clock.create_terminal(tenant.establishment.pk, name="Entrée")[0].pk]
             if kind in ("leave", "absence_type", "holiday", "closed"):
                 from apps.hr.services import absences, leaves
 
@@ -1686,6 +1690,21 @@ CLIENT_ROUTES = {
     "hr-absence-type": (_staff("absence_type"), {"patch": {"version": 1, "name": "x"}}),
     "hr-holiday-list": (None, {"post": None}),
     "hr-holiday": (_staff("holiday"), {"delete": {}}),
+    "hr-terminal-list": (None, {"get": None, "post": None}),
+    "hr-terminal-code": (_staff("clock"), {"post": {}}),
+    "hr-terminal-revoke": (_staff("clock"), {"post": {}}),
+    "hr-employee-clock-code": (_staff("employee"), {"get": None, "post": {}, "delete": {}}),
+    "hr-attendance": (None, {"get": None}),
+    "hr-timesheet-list": (None, {"get": None}),
+    # Le salarié et le service sont dans le corps : testé dans apps/hr/tests/test_clock.py.
+    "hr-timesheet-decide": (None, {"post": None}),
+    "hr-timesheet-validate": (None, {"post": None}),
+    "hr-timesheet-maintain": (None, {"post": None}),
+    "hr-time-entry-list": (None, {"post": None}),
+    "hr-time-as-planned": (None, {"post": None}),
+    "hr-own-time": (None, {"get": None}),
+    "hr-own-dispute": (None, {"post": None}),
+    "hr-own-clock-code": (None, {"post": None}),
     "hr-own-leave": (None, {"get": None, "post": None}),
     "hr-own-leave-preview": (None, {"post": None}),
     "hr-own-leave-withdraw": (_staff("leave"), {"post": {"version": 1}}),
@@ -2964,7 +2983,16 @@ IDENTITY_ROUTES = {
 }
 # None : schéma OpenAPI, exposé en debug seulement.
 # Pré-enregistrement : le client présente un jeton, testé dans apps/pms/tests/test_guests.py.
-PUBLIC_ROUTES = IDENTITY_ROUTES | {"health", "pms-public-pre-registration", None}
+# Tablette de pointage : elle présente sa clé, testée dans apps/hr/tests/test_clock.py.
+CLOCK_ROUTES = {
+    "hr-clock-pair",
+    "hr-clock",
+    "hr-clock-person",
+    "hr-clock-choose",
+    "hr-clock-punch",
+    "hr-clock-sync",
+}
+PUBLIC_ROUTES = IDENTITY_ROUTES | CLOCK_ROUTES | {"health", "pms-public-pre-registration", None}
 
 
 def url_for(name, tenant):

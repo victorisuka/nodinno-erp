@@ -4916,7 +4916,7 @@ test('un service se crée avec son chef, qui doit avoir un compte pour voir son 
   pointOfSale('/reglages-rh', ['hr_config.manage'], {
     'GET /api/v1/hr/departments @e1': [200, [{ id: 's1', name: 'Étages', manager_id: 'm1', manager: 'Marie Ilunga', manager_has_account: false, status: 'actif', version: 1 }]],
     'GET /api/v1/hr/managers @e1': [200, [{ id: 'm1', name: 'Marie Ilunga (S00001)' }]], 'GET /api/v1/hr/positions @e1': [200, []],
-    'POST /api/v1/hr/departments @e1': [201, {}], 'GET /api/v1/hr/social-profile @e1': [200, { country: 'CD', legal_entities: [], rules: [] }], 'GET /api/v1/hr/templates @e1': [200, []], 'GET /api/v1/hr/absence-types @e1': [200, { types: [], proposals: [], holidays: [] }],
+    'POST /api/v1/hr/departments @e1': [201, {}], 'GET /api/v1/hr/social-profile @e1': [200, { country: 'CD', legal_entities: [], rules: [] }], 'GET /api/v1/hr/templates @e1': [200, []], 'GET /api/v1/hr/absence-types @e1': [200, { types: [], proposals: [], holidays: [] }], 'GET /api/v1/hr/clock-terminals @e1': [200, []],
   })
   expect(await screen.findByText('Sans compte : ne voit pas son équipe')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Nouveau service' }))
@@ -4992,7 +4992,7 @@ test('les échéances séparent ce qui arrive de ce qui manque', async () => {
 test('une règle sociale proposée ne vaut qu’après validation', async () => {
   const profile = { country: 'CD', legal_entities: [], rules: [{ code: 'fixed_term_max_months', maximum: 120, proposal: { value: 24, source: 'Mémoire' }, rows: [] }] }
   pointOfSale('/reglages-rh', ['employee.view', 'hr_config.manage'], {
-    'GET /api/v1/hr/departments @e1': [200, []], 'GET /api/v1/hr/managers @e1': [200, []], 'GET /api/v1/hr/positions @e1': [200, []], 'GET /api/v1/hr/templates @e1': [200, []], 'GET /api/v1/hr/absence-types @e1': [200, { types: [], proposals: [], holidays: [] }],
+    'GET /api/v1/hr/departments @e1': [200, []], 'GET /api/v1/hr/managers @e1': [200, []], 'GET /api/v1/hr/positions @e1': [200, []], 'GET /api/v1/hr/templates @e1': [200, []], 'GET /api/v1/hr/absence-types @e1': [200, { types: [], proposals: [], holidays: [] }], 'GET /api/v1/hr/clock-terminals @e1': [200, []],
     'GET /api/v1/hr/social-profile @e1': [200, profile], 'POST /api/v1/hr/social-profile @e1': [201, profile],
   })
   expect(await screen.findByText('Aucune règle validée')).toBeTruthy()
@@ -5106,7 +5106,7 @@ test('mon espace : ses créneaux, un changement tardif à confirmer, le salaire 
   const replies: Record<string, Reply> = {
     'GET /api/v1/hr/me': [200, { employee: me }],
     'GET /api/v1/hr/me/week?week=2026-01-05': [200, { week: '2026-01-05', shifts: [{ ...mariesShift, department: 'Étages', establishment: 'Hôtel du Lac' }], teams: [{ department: 'Étages', establishment: 'Hôtel du Lac', people: [{ name: 'Paul Kabila', shifts: [{ day: '2026-01-06', starts: '08:00', ends: '16:00', letter: 'J' }] }] }] }],
-    'GET /api/v1/hr/me/leave': [200, ownLeave],
+    'GET /api/v1/hr/me/leave': [200, ownLeave], 'GET /api/v1/hr/me/timesheets?week=2026-01-05': [200, { week: '2026-01-05', code: 'choisi', rows: [] }],
     'POST /api/v1/hr/me/notices/n1/seen': [204, null], 'POST /api/v1/hr/me/terms/t1/salary': [200, { salary: { amount: '450.00', currency: 'USD', frequency: 'mois' } }],
   }
   pointOfSale('/mon-espace', [], replies)
@@ -5126,7 +5126,7 @@ test('mon espace : ses créneaux, un changement tardif à confirmer, le salaire 
 test('mon espace : la demande montre les jours décomptés et le solde avant l’envoi', async () => {
   const me = { name: 'Marie Ilunga', number: 'S00001', phone: '', place: null, today: '2026-01-05', coming: [], to_confirm: [], documents: [], bank: [], contracts: [] }
   const replies: Record<string, Reply> = {
-    'GET /api/v1/hr/me': [200, { employee: me }], 'GET /api/v1/hr/me/week?week=2026-01-05': [200, { week: '2026-01-05', shifts: [], teams: [] }], 'GET /api/v1/hr/me/leave': [200, ownLeave],
+    'GET /api/v1/hr/me': [200, { employee: me }], 'GET /api/v1/hr/me/week?week=2026-01-05': [200, { week: '2026-01-05', shifts: [], teams: [] }], 'GET /api/v1/hr/me/leave': [200, ownLeave], 'GET /api/v1/hr/me/timesheets?week=2026-01-05': [200, { week: '2026-01-05', code: 'choisi', rows: [] }],
     'POST /api/v1/hr/me/leave/preview': [200, { days: '9.0', available: '8.00', left: '-1.00', code: 'SOLDE_INSUFFISANT', message: 'Le solde disponible ne suffit pas.' }],
     'POST /api/v1/hr/me/leave': [201, { ...askedLeave }],
   }
@@ -5202,4 +5202,120 @@ test('compteurs : une reprise ouvre le compteur, le solde se lit ligne par ligne
   fireEvent.change(screen.getByLabelText(/Origine ou motif/), { target: { value: 'Registre 2025' } })
   fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
   await waitFor(() => expect(lastBody('POST', '/hr/leave-movements')).toEqual({ employee_id: 'm1', counter: 'recuperation', kind: 'reprise', days: '2.5', effective_on: '2026-01-05', reason: 'Registre 2025' }))
+})
+
+const clockPlace = { name: 'Entrée du personnel', establishment: 'Hôtel du Lac', timezone: 'Africa/Kinshasa', now: '2026-01-05T07:00:00Z', public_key: '' }
+const clockPerson = { must_choose: false, name: 'Marie Ilunga', photo: '', state: 'dehors', since: null, options: ['arrivee'], ticket: 'jeton' }
+
+function typeCode(number: string, code: string) {
+  for (const digit of number) fireEvent.click(screen.getByRole('button', { name: digit }))
+  fireEvent.click(screen.getByRole('button', { name: 'Suivant' }))
+  for (const digit of code) fireEvent.click(screen.getByRole('button', { name: digit }))
+  fireEvent.click(screen.getByRole('button', { name: 'Entrer' }))
+}
+
+test('pointage : la tablette s’associe sans session, puis montre le nom, le bouton attendu et l’heure', async () => {
+  localStorage.clear()
+  open('/pointage', {
+    'POST /api/v1/hr/clock/pair': [200, { ...clockPlace, key: 'clé' }],
+    'GET /api/v1/hr/clock?pending=0': [200, clockPlace],
+    'POST /api/v1/hr/clock/person': [200, clockPerson],
+    'POST /api/v1/hr/clock/entries': [200, { name: 'Marie Ilunga', kind: 'arrivee', at: '2026-01-05T06:58:00Z' }],
+  })
+  fireEvent.change(await screen.findByLabelText('Code d’association'), { target: { value: 'abcd-2345' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Associer cette tablette' }))
+  expect(await screen.findByText('Hôtel du Lac')).toBeTruthy()
+  typeCode('2', '2580')
+  expect(await screen.findByRole('heading', { name: 'Marie Ilunga' })).toBeTruthy()
+  expect(lastBody('POST', '/clock/person')).toEqual({ number: '2', code: '2580' })
+  expect(screen.queryByRole('button', { name: 'Je pars' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'J’arrive' }))
+  expect(await screen.findByText('07:58')).toBeTruthy()
+  expect(lastBody('POST', '/clock/entries')).toMatchObject({ ticket: 'jeton', kind: 'arrivee' })
+  fireEvent.click(screen.getByRole('button', { name: 'Personne suivante' }))
+  expect((screen.getByLabelText('Matricule') as HTMLInputElement).value).toBe('')
+  localStorage.clear()
+})
+
+test('pointage : un code faux se dit sans nommer personne, un code provisoire se remplace', async () => {
+  localStorage.setItem('nodinno.clock.key', 'clé')
+  localStorage.setItem('nodinno.clock.place', JSON.stringify(clockPlace))
+  const replies: Record<string, Reply> = {
+    'GET /api/v1/hr/clock?pending=0': [200, clockPlace],
+    'POST /api/v1/hr/clock/person': [409, { code: 'MATRICULE_OU_CODE', message: 'Matricule ou code incorrect.' }],
+    'POST /api/v1/hr/clock/code': [204, null],
+  }
+  open('/pointage', replies)
+  await screen.findByLabelText('Matricule')
+  typeCode('2', '9999')
+  expect(await screen.findByText('Matricule ou code incorrect.')).toBeTruthy()
+  replies['POST /api/v1/hr/clock/person'] = [200, { ...clockPerson, must_choose: true }]
+  typeCode('2', '482915')
+  fireEvent.change(await screen.findByLabelText('Nouveau code (4 à 8 chiffres)'), { target: { value: '2580' } })
+  fireEvent.change(screen.getByLabelText('Le même code, une seconde fois'), { target: { value: '2581' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Garder ce code' }))
+  expect(await screen.findByText('Les deux codes sont différents.')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Le même code, une seconde fois'), { target: { value: '2580' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Garder ce code' }))
+  expect(await screen.findByRole('button', { name: 'J’arrive' })).toBeTruthy()
+  expect(lastBody('POST', '/clock/code')).toEqual({ number: '2', code: '482915', new_code: '2580' })
+  localStorage.clear()
+})
+
+const dayRow = {
+  employee_id: 'p1', employee: 'Marie Ilunga', number: 'S00001', department_id: 'd1', department: 'Étages', day: '2026-01-05', status: 'ouverte', over: true, away: false,
+  shifts: [{ starts: '08:00', ends: '16:00', break_minutes: 0 }], entries: [{ id: 'n1', kind: 'arrivee', at: '2026-01-05T07:00:00Z', time: '08:00', next_day: false, method: 'terminal', offline: false, drift_minutes: 0, establishment: '', reason: '', author: '', replaced: false }],
+  planned: 480, worked: 480, rest: 0, late: 0, left: 0, early: 0, extra: 0, early_ok: null, extra_ok: null, break_minutes: null, note: '', codes: [] as string[], undecided: false,
+  validated_by: '', dispute_round: 0, dispute_note: '', answer: '', answered_by: '', own: false,
+}
+
+test('feuilles de temps : sans écart, un seul geste ; un dépassement attend une réponse', async () => {
+  const over = { ...dayRow, employee_id: 'p2', employee: 'Paul Kabeya', extra: 75, codes: ['DEPASSEMENT'], undecided: true }
+  const missing = { ...dayRow, employee_id: 'p3', employee: 'Luc Mbala', worked: 0, codes: ['DEPART_MANQUANT'] }
+  const own = { ...dayRow, employee_id: 'p4', employee: 'Chloé Mbuyi', own: true }
+  pointOfSale('/feuilles-de-temps', ['timesheet.validate', 'time_entry.create_manual'], {
+    'GET /api/v1/hr/timesheets @e1': [200, { week: '2026-01-05', today: '2026-01-07', department_id: 'd1', departments: [{ id: 'd1', name: 'Étages' }], can_correct: true, tolerance: 5, rows: [dayRow, over, missing, own] }],
+    'POST /api/v1/hr/timesheets/validate @e1': [200, { count: 1 }], 'POST /api/v1/hr/timesheets/decide @e1': [200, over], 'POST /api/v1/hr/time-entries @e1': [200, missing],
+  })
+  expect(await screen.findByText('À regarder (2)')).toBeTruthy()
+  expect(screen.getByText('Dépassement 1 h 15')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /^Valider : Luc Mbala/ })).toBeNull()
+  // Ses propres heures ne partent jamais avec les autres.
+  fireEvent.click(screen.getByRole('button', { name: 'Valider cette journée' }))
+  await waitFor(() => expect(lastBody('POST', '/timesheets/validate')).toEqual({ rows: [{ employee_id: 'p1', department_id: 'd1', day: '2026-01-05', worked: 480 }] }))
+  fireEvent.click(screen.getByRole('button', { name: 'Ne pas compter 1 h 15' }))
+  fireEvent.change(screen.getByLabelText('Motif, lu par la personne'), { target: { value: 'Non demandé' } })
+  fireEvent.click(screen.getAllByRole('button', { name: 'Ne pas compter 1 h 15' })[1])
+  await waitFor(() => expect(lastBody('POST', '/timesheets/decide')).toMatchObject({ employee_id: 'p2', extra_ok: false, early_ok: null, note: 'Non demandé' }))
+  fireEvent.click(screen.getByRole('button', { name: /^Corriger un pointage : Luc Mbala/ }))
+  fireEvent.change(await screen.findByLabelText('Heure'), { target: { value: '16:00' } })
+  fireEvent.change(screen.getAllByLabelText('Motif, lu par la personne').at(-1)!, { target: { value: 'Oubli' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  await waitFor(() => expect(lastBody('POST', '/time-entries')).toEqual({ employee_id: 'p3', department_id: 'd1', day: '2026-01-05', reason: 'Oubli', replaces_id: null, kind: 'depart', time: '16:00', next_day: false }))
+})
+
+test('présences du jour : les retards se lisent avec le téléphone à appeler', async () => {
+  const person = { employee_id: 'p1', employee: 'Marie Ilunga', phone: '+243 1', state: 'en_retard', shifts: [{ starts: '08:00', ends: '16:00', break_minutes: 0 }], arrived: null, left: null, late: 20 }
+  pointOfSale('/presences', ['timesheet.validate'], {
+    'GET /api/v1/hr/attendance/today @e1': [200, { day: '2026-01-05', now: '08:20', clocking: false, departments: [{ id: 'd1', name: 'Étages', people: [person] }] }],
+  })
+  expect(await screen.findByText('20 min de retard')).toBeTruthy()
+  expect(screen.getByRole('link', { name: '+243 1' })).toBeTruthy()
+  expect(screen.getByText(/Aucune tablette de pointage en service/)).toBeTruthy()
+})
+
+test('mon espace : une journée validée se conteste, le code se change avec le mot de passe', async () => {
+  const me = { name: 'Marie Ilunga', number: 'S00001', phone: '', place: null, today: '2026-01-07', coming: [], to_confirm: [], documents: [], bank: [], contracts: [] }
+  pointOfSale('/mon-espace', [], {
+    'GET /api/v1/hr/me': [200, { employee: me }], 'GET /api/v1/hr/me/week?week=2026-01-05': [200, { week: '2026-01-05', shifts: [], teams: [] }], 'GET /api/v1/hr/me/leave': [200, ownLeave],
+    'GET /api/v1/hr/me/timesheets?week=2026-01-05': [200, { week: '2026-01-05', code: 'aucun', rows: [{ ...dayRow, status: 'validee', validated_by: 'Chloé Mbuyi' }] }],
+    'POST /api/v1/hr/me/timesheets/dispute': [204, null], 'POST /api/v1/hr/me/clock-code': [204, null],
+  })
+  fireEvent.click(await screen.findByRole('button', { name: /^Détail : lundi/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'Contester cette journée' }))
+  fireEvent.change(screen.getByLabelText('Qu’est-ce qui ne va pas ?'), { target: { value: 'Partie à 17 h' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }))
+  await waitFor(() => expect(lastBody('POST', '/dispute')).toEqual({ department_id: 'd1', day: '2026-01-05', note: 'Partie à 17 h' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Choisir mon code de pointage' }))
+  expect(screen.getByLabelText('Votre mot de passe, pour confirmer')).toBeTruthy()
 })

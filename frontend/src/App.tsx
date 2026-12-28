@@ -100,7 +100,9 @@ import { LaundryTicketPage } from '@/features/laundry/TicketPage'
 import { LaundryTicketsPage } from '@/features/laundry/TicketsPage'
 import { UniformsPage } from '@/features/laundry/UniformsPage'
 import { AbsencesPage } from '@/features/hr/AbsencesPage'
+import { AttendancePage } from '@/features/hr/AttendancePage'
 import { BalancesPage } from '@/features/hr/BalancesPage'
+import { ClockPage } from '@/features/hr/ClockPage'
 import { HrConfigPage } from '@/features/hr/ConfigPage'
 import { NewContractPage } from '@/features/hr/ContractForm'
 import { ContractPage } from '@/features/hr/ContractPage'
@@ -111,6 +113,7 @@ import { NewEmployeePage } from '@/features/hr/NewEmployeePage'
 import { OwnPage } from '@/features/hr/OwnPage'
 import { PatternsPage } from '@/features/hr/PatternsPage'
 import { StaffPlanningPage } from '@/features/hr/PlanningPage'
+import { TimesheetsPage } from '@/features/hr/TimesheetsPage'
 import { BoardPage as TechnicalBoardPage } from '@/features/maintenance/BoardPage'
 import { CostsPage as MaintenanceCostsPage } from '@/features/maintenance/CostsPage'
 import { MaintenanceConfigPage } from '@/features/maintenance/ConfigPage'
@@ -378,6 +381,8 @@ const ADMIN_PAGES: [string, () => ReactNode][] = [
   ['/mon-espace', OwnPage],
   ['/planning-equipe', StaffPlanningPage],
   ['/horaires-types', PatternsPage],
+  ['/presences', AttendancePage],
+  ['/feuilles-de-temps', TimesheetsPage],
   ['/absences', AbsencesPage],
   ['/compteurs-conges', BalancesPage],
   ['/budgets', BudgetsPage],
@@ -451,6 +456,7 @@ export default function App() {
       <Route path="/reinitialisation/:token" element={<ResetPasswordPage />} />
       <Route path="/invitation/:token" element={<InvitationPage />} />
       <Route path="/pre-enregistrement/:token" element={<PreRegistrationPage />} />
+      <Route path="/pointage" element={<ClockPage />} />
       <Route path="/" element={<Private render={(me) => <HomePage me={me} />} />} />
       <Route path="/profil" element={<Private render={(me) => <ProfilePage me={me} />} />} />
       {ADMIN_PAGES.map(([path, Screen]) => (

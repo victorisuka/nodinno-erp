@@ -146,6 +146,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.hr.tasks.follow_contracts",
         "schedule": 3600.0,
     },
+    "hr-watch-attendance": {
+        "task": "apps.hr.tasks.watch_attendance",
+        "schedule": 300.0,
+    },
     "laundry-warn-late-batches": {
         "task": "apps.laundry.tasks.warn_late_batches",
         "schedule": 3600.0,
@@ -310,7 +314,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     # Limite par adresse IP des routes publiques d'authentification (EN-SEC-07).
-    "DEFAULT_THROTTLE_RATES": {"auth": "20/min"},
+    "DEFAULT_THROTTLE_RATES": {"auth": "20/min", "clock": "180/min"},
     # Ne pas croire X-Forwarded-For tant qu'aucun proxy de confiance n'est déclaré.
     "NUM_PROXIES": 0,
     "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.DefaultPagination",
@@ -336,6 +340,14 @@ SPECTACULAR_SETTINGS = {
         "LeaveCounterEnum": "apps.hr.models.Counter",
         "AbsenceProofEnum": "apps.hr.models.AbsenceType.Proof",
         "AbsencePayEnum": "apps.hr.models.AbsenceType.Pay",
+        "ClockStateEnum": "apps.hr.services.clock.STATES",
+        "ClockCodeStateEnum": "apps.hr.services.clock.CODE_STATES",
+        "ClockResultEnum": "apps.hr.services.clock.RESULTS",
+        "TimeEntryKindEnum": "apps.hr.models.TimeEntry.Kind",
+        "TimeEntryMethodEnum": "apps.hr.models.TimeEntry.Method",
+        "TimesheetStatusEnum": "apps.hr.models.TimesheetDay.Status",
+        "TimesheetCodeEnum": "apps.hr.services.attendance.CODES",
+        "AttendanceStateEnum": "apps.hr.clock_views.STATES",
         "EmployeeBankKindEnum": "apps.hr.models.EmployeeBank.Kind",
         "TypeEnum": "apps.core.manifest.TYPES",
         "EstablishmentStatusEnum": "apps.core.models.Establishment.Status",

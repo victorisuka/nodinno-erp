@@ -14357,6 +14357,39 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/hr/attendance/today:
+    get:
+      operationId: hr_attendance_today_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attendance'
+          description: ''
   /api/v1/hr/bank-accounts/{id}/confirm:
     post:
       operationId: hr_bank_accounts_confirm_create
@@ -14495,6 +14528,361 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/PendingBank'
+          description: ''
+  /api/v1/hr/clock:
+    get:
+      operationId: hr_clock_retrieve
+      description: 'Appelée à l''ouverture puis chaque minute : la tablette sait si
+        elle est encore déclarée.'
+      parameters:
+      - in: header
+        name: X-Clock-Key
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: pending
+        schema:
+          type: integer
+          maximum: 100000
+          minimum: 0
+        description: Pointages pas encore envoyés
+      tags:
+      - hr
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClockPlace'
+          description: ''
+  /api/v1/hr/clock-terminals:
+    get:
+      operationId: hr_clock_terminals_list
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClockTerminal'
+          description: ''
+    post:
+      operationId: hr_clock_terminals_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClockTerminalInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClockTerminalInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClockTerminalInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PairingCode'
+          description: ''
+  /api/v1/hr/clock-terminals/{id}/code:
+    post:
+      operationId: hr_clock_terminals_code_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PairingCode'
+          description: ''
+  /api/v1/hr/clock-terminals/{id}/revoke:
+    post:
+      operationId: hr_clock_terminals_revoke_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClockRevokeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClockRevokeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClockRevokeInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hr/clock/code:
+    post:
+      operationId: hr_clock_code_create
+      description: 'Ni session ni cookie : la clé de l''appareil suffit et n''ouvre
+        que ces routes.'
+      parameters:
+      - in: header
+        name: X-Clock-Key
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClockChooseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClockChooseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClockChooseInput'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/hr/clock/entries:
+    post:
+      operationId: hr_clock_entries_create
+      description: 'Ni session ni cookie : la clé de l''appareil suffit et n''ouvre
+        que ces routes.'
+      parameters:
+      - in: header
+        name: X-Clock-Key
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PunchInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PunchInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PunchInput'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Punched'
+          description: ''
+  /api/v1/hr/clock/pair:
+    post:
+      operationId: hr_clock_pair_create
+      description: 'Ni session ni cookie : la clé de l''appareil suffit et n''ouvre
+        que ces routes.'
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClockPairInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClockPairInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClockPairInput'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Paired'
+          description: ''
+  /api/v1/hr/clock/person:
+    post:
+      operationId: hr_clock_person_create
+      description: 'Ni session ni cookie : la clé de l''appareil suffit et n''ouvre
+        que ces routes.'
+      parameters:
+      - in: header
+        name: X-Clock-Key
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClockPersonInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClockPersonInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClockPersonInput'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClockPerson'
+          description: ''
+  /api/v1/hr/clock/sync:
+    post:
+      operationId: hr_clock_sync_create
+      description: 'Ni session ni cookie : la clé de l''appareil suffit et n''ouvre
+        que ces routes.'
+      parameters:
+      - in: header
+        name: X-Clock-Key
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClockSyncInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClockSyncInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClockSyncInput'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Synced'
           description: ''
   /api/v1/hr/closed-periods:
     post:
@@ -16021,6 +16409,102 @@ paths:
               schema:
                 $ref: '#/components/schemas/EmployeeBankList'
           description: ''
+  /api/v1/hr/employees/{id}/clock-code:
+    get:
+      operationId: hr_employees_clock_code_retrieve
+      description: |-
+        Code provisoire remis à la personne ; le code qu'elle choisit ensuite n'est connu que
+        d'elle.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClockCodeState'
+          description: ''
+    post:
+      operationId: hr_employees_clock_code_create
+      description: |-
+        Code provisoire remis à la personne ; le code qu'elle choisit ensuite n'est connu que
+        d'elle.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PairingCode'
+          description: ''
+    delete:
+      operationId: hr_employees_clock_code_destroy
+      description: |-
+        Code provisoire remis à la personne ; le code qu'elle choisit ensuite n'est connu que
+        d'elle.
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/hr/employees/{id}/contracts:
     get:
       operationId: hr_employees_contracts_list
@@ -17146,6 +17630,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/OwnSpace'
           description: ''
+  /api/v1/hr/me/clock-code:
+    post:
+      operationId: hr_me_clock_code_create
+      description: 'Le mot de passe est redemandé : un écran laissé ouvert ne change
+        pas un code.'
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OwnClockCodeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OwnClockCodeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OwnClockCodeInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/hr/me/documents/{id}:
     get:
       operationId: hr_me_documents_retrieve
@@ -17479,6 +17993,76 @@ paths:
               schema:
                 $ref: '#/components/schemas/HrSalaryShown'
           description: ''
+  /api/v1/hr/me/timesheets:
+    get:
+      operationId: hr_me_timesheets_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: week
+        schema:
+          type: string
+          format: date
+        description: Cette semaine par défaut
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnTime'
+          description: ''
+  /api/v1/hr/me/timesheets/dispute:
+    post:
+      operationId: hr_me_timesheets_dispute_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OwnDisputeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OwnDisputeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OwnDisputeInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/hr/me/week:
     get:
       operationId: hr_me_week_retrieve
@@ -18529,6 +19113,275 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/HrTemplate'
+          description: ''
+  /api/v1/hr/time-entries:
+    post:
+      operationId: hr_time_entries_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorrectionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CorrectionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CorrectionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Timesheet'
+          description: ''
+  /api/v1/hr/time-entries/as-planned:
+    post:
+      operationId: hr_time_entries_as_planned_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AsPlannedInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AsPlannedInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AsPlannedInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Timesheet'
+          description: ''
+  /api/v1/hr/timesheets:
+    get:
+      operationId: hr_timesheets_retrieve
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: department
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: week
+        schema:
+          type: string
+          format: date
+        description: Cette semaine par défaut
+      tags:
+      - hr
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeekSheets'
+          description: ''
+  /api/v1/hr/timesheets/decide:
+    post:
+      operationId: hr_timesheets_decide_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SheetDecisionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SheetDecisionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SheetDecisionInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Timesheet'
+          description: ''
+  /api/v1/hr/timesheets/maintain:
+    post:
+      operationId: hr_timesheets_maintain_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaintainInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MaintainInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MaintainInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Timesheet'
+          description: ''
+  /api/v1/hr/timesheets/validate:
+    post:
+      operationId: hr_timesheets_validate_create
+      description: |-
+        Base de toute route cliente : une transaction et une organisation par requête.
+
+        `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+        refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+
+        `module` désigne le module métier d'une route d'établissement : l'en-tête
+        X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+      parameters:
+      - in: header
+        name: X-Establishment-Id
+        schema:
+          type: string
+        required: true
+      - in: header
+        name: X-Organisation-Id
+        schema:
+          type: string
+        required: true
+      tags:
+      - hr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ValidateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ValidateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ValidateInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Validated'
           description: ''
   /api/v1/inventory/batches:
     get:
@@ -51390,6 +52243,26 @@ components:
         force:
           type: boolean
           default: false
+    AsPlannedInput:
+      type: object
+      properties:
+        employee_id:
+          type: string
+          format: uuid
+        department_id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - day
+      - department_id
+      - employee_id
+      - reason
     Asset:
       type: object
       properties:
@@ -52472,6 +53345,45 @@ components:
           format: uuid
       required:
       - reservation_id
+    Attendance:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        now:
+          type: string
+          format: time
+        clocking:
+          type: boolean
+          description: Une tablette est en service ici
+        departments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresentTeam'
+      required:
+      - clocking
+      - day
+      - departments
+      - now
+    AttendanceStateEnum:
+      enum:
+      - attendu
+      - en_retard
+      - present
+      - en_pause
+      - parti
+      - non_venu
+      - absent
+      type: string
+      description: |-
+        * `attendu` - attendu
+        * `en_retard` - en_retard
+        * `present` - present
+        * `en_pause` - en_pause
+        * `parti` - parti
+        * `non_venu` - non_venu
+        * `absent` - absent
     AudienceEnum:
       enum:
       - tous
@@ -55768,6 +56680,188 @@ components:
       - id
       - label
       - reference
+    ClockChooseInput:
+      type: object
+      properties:
+        number:
+          type: string
+          description: Matricule
+          maxLength: 30
+        code:
+          type: string
+          maxLength: 8
+        new_code:
+          type: string
+          maxLength: 8
+      required:
+      - code
+      - new_code
+      - number
+    ClockCodeState:
+      type: object
+      properties:
+        state:
+          $ref: '#/components/schemas/ClockCodeStateEnum'
+      required:
+      - state
+    ClockCodeStateEnum:
+      enum:
+      - aucun
+      - provisoire
+      - expire
+      - choisi
+      type: string
+      description: |-
+        * `aucun` - aucun
+        * `provisoire` - provisoire
+        * `expire` - expire
+        * `choisi` - choisi
+    ClockPairInput:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 20
+      required:
+      - code
+    ClockPerson:
+      type: object
+      properties:
+        must_choose:
+          type: boolean
+          description: 'Code provisoire : la personne choisit le sien'
+        name:
+          type: string
+        photo:
+          type: string
+          description: 'Vide, ou image en data:'
+        state:
+          $ref: '#/components/schemas/ClockStateEnum'
+        since:
+          type: string
+          format: date-time
+          nullable: true
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimeEntryKindEnum'
+          description: Le premier est attendu
+        ticket:
+          type: string
+      required:
+      - must_choose
+      - name
+      - options
+      - photo
+      - since
+      - state
+      - ticket
+    ClockPersonInput:
+      type: object
+      properties:
+        number:
+          type: string
+          description: Matricule
+          maxLength: 30
+        code:
+          type: string
+          maxLength: 8
+      required:
+      - code
+      - number
+    ClockPlace:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Nom de la tablette
+        establishment:
+          type: string
+        timezone:
+          type: string
+        now:
+          type: string
+          format: date-time
+        public_key:
+          type: string
+          description: Chiffre un pointage fait sans réseau
+      required:
+      - establishment
+      - name
+      - now
+      - public_key
+      - timezone
+    ClockResultEnum:
+      enum:
+      - recu
+      - refuse
+      - attend
+      type: string
+      description: |-
+        * `recu` - recu
+        * `refuse` - refuse
+        * `attend` - attend
+    ClockRevokeInput:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+    ClockStateEnum:
+      enum:
+      - dehors
+      - present
+      - pause
+      type: string
+      description: |-
+        * `dehors` - dehors
+        * `present` - present
+        * `pause` - pause
+    ClockSyncInput:
+      type: object
+      properties:
+        sent_at:
+          type: string
+          format: date-time
+          description: Heure de l'appareil à l'envoi
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/SealedEntryInput'
+      required:
+      - entries
+      - sent_at
+    ClockTerminal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        status:
+          $ref: '#/components/schemas/TerminalStatusEnum'
+        last_seen_at:
+          type: string
+          format: date-time
+          nullable: true
+        pending_entries:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - id
+      - name
+    ClockTerminalInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+      required:
+      - name
     CloseInput:
       type: object
       properties:
@@ -56914,6 +58008,40 @@ components:
       required:
       - plan_id
       - source_id
+    CorrectionInput:
+      type: object
+      properties:
+        employee_id:
+          type: string
+          format: uuid
+        department_id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        kind:
+          $ref: '#/components/schemas/TimeEntryKindEnum'
+        time:
+          type: string
+          format: time
+          nullable: true
+        next_day:
+          type: boolean
+          default: false
+        replaces_id:
+          type: string
+          format: uuid
+          nullable: true
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - day
+      - department_id
+      - employee_id
+      - kind
+      - reason
     CostAllocation:
       type: object
       properties:
@@ -72131,6 +73259,26 @@ components:
       required:
       - id
       - supplier
+    MaintainInput:
+      type: object
+      properties:
+        employee_id:
+          type: string
+          format: uuid
+        department_id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        answer:
+          type: string
+          maxLength: 300
+      required:
+      - answer
+      - day
+      - department_id
+      - employee_id
     MaintenanceArchiveInput:
       type: object
       properties:
@@ -76627,6 +77775,18 @@ components:
       - hint
       - kind
       - status
+    OwnClockCodeInput:
+      type: object
+      properties:
+        password:
+          type: string
+          maxLength: 200
+        code:
+          type: string
+          maxLength: 8
+      required:
+      - code
+      - password
     OwnContract:
       type: object
       properties:
@@ -76675,6 +77835,22 @@ components:
       - position
       - starts_on
       - versions
+    OwnDisputeInput:
+      type: object
+      properties:
+        department_id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 300
+      required:
+      - day
+      - department_id
+      - note
     OwnDocument:
       type: object
       properties:
@@ -76911,6 +78087,30 @@ components:
           description: 'Vide : compte lié à aucun dossier'
       required:
       - employee
+    OwnTime:
+      type: object
+      properties:
+        week:
+          type: string
+          format: date
+        code:
+          allOf:
+          - $ref: '#/components/schemas/ClockCodeStateEnum'
+          description: |-
+            Code de pointage
+
+            * `aucun` - aucun
+            * `provisoire` - provisoire
+            * `expire` - expire
+            * `choisi` - choisi
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/Timesheet'
+      required:
+      - code
+      - rows
+      - week
     OwnWeek:
       type: object
       properties:
@@ -77044,6 +78244,44 @@ components:
           maxLength: 20
       required:
       - code
+    Paired:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Nom de la tablette
+        establishment:
+          type: string
+        timezone:
+          type: string
+        now:
+          type: string
+          format: date-time
+        public_key:
+          type: string
+          description: Chiffre un pointage fait sans réseau
+        key:
+          type: string
+          description: Clé de l'appareil, montrée une seule fois
+      required:
+      - establishment
+      - key
+      - name
+      - now
+      - public_key
+      - timezone
+    PairingCode:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Montré une seule fois
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - code
+      - expires_at
     PartDepartment:
       type: object
       properties:
@@ -80330,6 +81568,21 @@ components:
         * `jour` - Day
         * `semaine` - Week
         * `mois` - Month
+    Planned:
+      type: object
+      properties:
+        starts:
+          type: string
+          format: time
+        ends:
+          type: string
+          format: time
+        break_minutes:
+          type: integer
+      required:
+      - break_minutes
+      - ends
+      - starts
     PlannedLine:
       type: object
       properties:
@@ -81751,6 +83004,58 @@ components:
       - station_id
       - station_name
       - table_number
+    Present:
+      type: object
+      properties:
+        employee_id:
+          type: string
+          format: uuid
+        employee:
+          type: string
+        phone:
+          type: string
+        state:
+          $ref: '#/components/schemas/AttendanceStateEnum'
+        shifts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Planned'
+        arrived:
+          type: string
+          format: time
+          nullable: true
+        left:
+          type: string
+          format: time
+          nullable: true
+        late:
+          type: integer
+          description: Minutes
+      required:
+      - arrived
+      - employee
+      - employee_id
+      - late
+      - left
+      - phone
+      - shifts
+      - state
+    PresentTeam:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/Present'
+      required:
+      - id
+      - name
+      - people
     PriceChange:
       type: object
       description: Prix d'une unité de stock, dans la devise de l'établissement.
@@ -81993,6 +83298,48 @@ components:
       - hotel
       - room_type
       - submitted
+    PunchInput:
+      type: object
+      properties:
+        ticket:
+          type: string
+          maxLength: 500
+        kind:
+          $ref: '#/components/schemas/PunchInputKindEnum'
+        id:
+          type: string
+          format: uuid
+          description: 'Donné par l''appareil : un renvoi ne compte qu''une fois'
+      required:
+      - id
+      - kind
+      - ticket
+    PunchInputKindEnum:
+      enum:
+      - arrivee
+      - pause
+      - reprise
+      - depart
+      type: string
+      description: |-
+        * `arrivee` - arrivee
+        * `pause` - pause
+        * `reprise` - reprise
+        * `depart` - depart
+    Punched:
+      type: object
+      properties:
+        name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/TimeEntryKindEnum'
+        at:
+          type: string
+          format: date-time
+      required:
+      - at
+      - kind
+      - name
     PurchaseBoard:
       type: object
       properties:
@@ -87764,6 +89111,18 @@ components:
           format: uuid
       required:
       - period_id
+    SealedEntryInput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        sealed:
+          type: string
+          maxLength: 600
+      required:
+      - id
+      - sealed
     Seals:
       type: object
       properties:
@@ -88295,6 +89654,37 @@ components:
       - after
       - before
       - change
+    SheetDecisionInput:
+      type: object
+      properties:
+        employee_id:
+          type: string
+          format: uuid
+        department_id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        early_ok:
+          type: boolean
+          nullable: true
+        extra_ok:
+          type: boolean
+          nullable: true
+        break_minutes:
+          type: integer
+          maximum: 720
+          minimum: 0
+          nullable: true
+        note:
+          type: string
+          default: ''
+          maxLength: 300
+      required:
+      - day
+      - department_id
+      - employee_id
     SheetDraft:
       type: object
       properties:
@@ -92727,6 +94117,17 @@ components:
         * `appliquee` - Applied
         * `bloquee` - Blocked
         * `ecartee` - Discarded
+    Synced:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/ClockResultEnum'
+      required:
+      - id
+      - status
     TabCharge:
       type: object
       properties:
@@ -94262,6 +95663,77 @@ components:
       - quantity
       - short_name
       - unread
+    TimeEntryKindEnum:
+      enum:
+      - arrivee
+      - pause
+      - reprise
+      - depart
+      - annulation
+      type: string
+      description: |-
+        * `arrivee` - Arrival
+        * `pause` - Pause
+        * `reprise` - Resume
+        * `depart` - Departure
+        * `annulation` - Cancel
+    TimeEntryMethodEnum:
+      enum:
+      - terminal
+      - manuel
+      type: string
+      description: |-
+        * `terminal` - Terminal
+        * `manuel` - Manual
+    TimeEntryShown:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/TimeEntryKindEnum'
+        at:
+          type: string
+          format: date-time
+        time:
+          type: string
+          format: time
+          description: À l'heure de l'établissement
+        next_day:
+          type: boolean
+          description: Le lendemain du jour de travail
+        method:
+          $ref: '#/components/schemas/TimeEntryMethodEnum'
+        offline:
+          type: boolean
+        drift_minutes:
+          type: integer
+          description: Écart d'horloge à vérifier, sinon 0
+        establishment:
+          type: string
+          description: 'Vide : l''établissement du service'
+        reason:
+          type: string
+        author:
+          type: string
+          description: 'Vide : la personne elle-même'
+        replaced:
+          type: boolean
+          description: Ne compte plus, reste affiché
+      required:
+      - at
+      - author
+      - drift_minutes
+      - establishment
+      - id
+      - kind
+      - method
+      - next_day
+      - offline
+      - reason
+      - replaced
+      - time
     TimeSupplementInput:
       type: object
       properties:
@@ -94273,6 +95745,155 @@ components:
           nullable: true
       required:
       - which
+    Timesheet:
+      type: object
+      properties:
+        employee_id:
+          type: string
+          format: uuid
+        employee:
+          type: string
+        number:
+          type: string
+        department_id:
+          type: string
+          format: uuid
+        department:
+          type: string
+        day:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/TimesheetStatusEnum'
+        over:
+          type: boolean
+          description: La journée est terminée
+        away:
+          type: boolean
+          description: Absence accordée
+        shifts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Planned'
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimeEntryShown'
+        planned:
+          type: integer
+          description: Minutes prévues, pause déduite
+        worked:
+          type: integer
+          description: Minutes retenues
+        rest:
+          type: integer
+          description: Minutes de pause déduites
+        late:
+          type: integer
+        left:
+          type: integer
+          description: Départ anticipé, en minutes
+        early:
+          type: integer
+          description: Avant le créneau, en minutes
+        extra:
+          type: integer
+          description: Hors du créneau, en minutes
+        early_ok:
+          type: boolean
+          nullable: true
+        extra_ok:
+          type: boolean
+          nullable: true
+        break_minutes:
+          type: integer
+          nullable: true
+          description: Pause décidée
+        note:
+          type: string
+        codes:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimesheetCodeEnum'
+        undecided:
+          type: boolean
+          description: Une réponse est attendue avant de valider
+        validated_by:
+          type: string
+        dispute_round:
+          type: integer
+        dispute_note:
+          type: string
+        answer:
+          type: string
+        answered_by:
+          type: string
+        own:
+          type: boolean
+          description: 'Ses propres heures : personne ne se valide'
+      required:
+      - answer
+      - answered_by
+      - away
+      - break_minutes
+      - codes
+      - day
+      - department
+      - department_id
+      - dispute_note
+      - dispute_round
+      - early
+      - early_ok
+      - employee
+      - employee_id
+      - entries
+      - extra
+      - extra_ok
+      - late
+      - left
+      - note
+      - number
+      - over
+      - own
+      - planned
+      - rest
+      - shifts
+      - status
+      - undecided
+      - validated_by
+      - worked
+    TimesheetCodeEnum:
+      enum:
+      - DEPART_MANQUANT
+      - ARRIVEE_MANQUANTE
+      - ABSENCE_SANS_DEMANDE
+      - SANS_CRENEAU
+      - RETARD
+      - DEPART_ANTICIPE
+      - DEPASSEMENT
+      - AUTRE_ETABLISSEMENT
+      - HORLOGE
+      type: string
+      description: |-
+        * `DEPART_MANQUANT` - DEPART_MANQUANT
+        * `ARRIVEE_MANQUANTE` - ARRIVEE_MANQUANTE
+        * `ABSENCE_SANS_DEMANDE` - ABSENCE_SANS_DEMANDE
+        * `SANS_CRENEAU` - SANS_CRENEAU
+        * `RETARD` - RETARD
+        * `DEPART_ANTICIPE` - DEPART_ANTICIPE
+        * `DEPASSEMENT` - DEPASSEMENT
+        * `AUTRE_ETABLISSEMENT` - AUTRE_ETABLISSEMENT
+        * `HORLOGE` - HORLOGE
+    TimesheetStatusEnum:
+      enum:
+      - ouverte
+      - validee
+      - contestee
+      type: string
+      description: |-
+        * `ouverte` - Open
+        * `validee` - Validated
+        * `contestee` - Disputed
     TodayEvent:
       type: object
       properties:
@@ -95426,6 +97047,42 @@ components:
         * `active` - active
         * `suspendue` - suspendue
         * `revoquee` - revoquee
+    ValidateDayInput:
+      type: object
+      properties:
+        employee_id:
+          type: string
+          format: uuid
+        department_id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        worked:
+          type: integer
+          description: Minutes montrées à l'écran
+      required:
+      - day
+      - department_id
+      - employee_id
+      - worked
+    ValidateInput:
+      type: object
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidateDayInput'
+      required:
+      - rows
+    Validated:
+      type: object
+      properties:
+        count:
+          type: integer
+      required:
+      - count
     Version:
       type: object
       properties:
@@ -95745,6 +97402,39 @@ components:
         * `interdit` - Banned
         * `impaye` - Unpaid
         * `autre` - Other
+    WeekSheets:
+      type: object
+      properties:
+        week:
+          type: string
+          format: date
+        today:
+          type: string
+          format: date
+        department_id:
+          type: string
+          format: uuid
+          nullable: true
+        departments:
+          type: array
+          items:
+            $ref: '#/components/schemas/HrOption'
+        can_correct:
+          type: boolean
+        tolerance:
+          type: integer
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/Timesheet'
+      required:
+      - can_correct
+      - department_id
+      - departments
+      - rows
+      - today
+      - tolerance
+      - week
     WhichEnum:
       enum:
       - early_check_in

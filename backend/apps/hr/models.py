@@ -444,6 +444,11 @@ class DeadlineNotice(TenantModel):
         TRIAL = "essai"
         TERM = "terme"
         DOCUMENT = "document"
+        # Pointage : personne et jour ; `days` porte la minute du jour où commence le créneau.
+        NO_SHOW = "non_pointe"
+        NO_EXIT = "sans_depart"
+        # Service et lundi : feuilles de la semaine passée à valider.
+        SHEETS = "feuilles"
 
     kind = models.CharField(max_length=20, choices=Kind)
     object_id = models.UUIDField()
@@ -827,3 +832,198 @@ class LeaveMovement(TenantModel):
 
     def __str__(self):
         return f"{self.effective_on} {self.days}"
+
+
+# Pointage et feuilles de temps (section 5).
+
+
+class ClockTerminal(TenantModel):
+    """Tablette de l'entrée du personnel. Aucune session n'y est ouverte : sa clé l'identifie, et
+    n'ouvre que le pointage (5.1). La base ne garde que des empreintes."""
+
+    class Status(models.TextChoices):
+        PENDING = "a_associer"
+        ACTIVE = "actif"
+        REVOKED = "revoque"
+
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    name = models.CharField(max_length=60)
+    status = models.CharField(max_length=20, choices=Status, default=Status.PENDING)
+    pairing_hash = models.CharField(max_length=64, blank=True)
+    pairing_expires_at = models.DateTimeField(null=True, blank=True)
+    key_hash = models.CharField(max_length=64, blank=True)
+    # Ouvre ce que la tablette a chiffré sans réseau ; elle-même ne peut pas le relire (15.1).
+    private_key_encrypted = models.TextField(blank=True)
+    last_seen_at = models.DateTimeField(null=True, blank=True)
+    pending_entries = models.PositiveIntegerField(default=0)  # Annoncés, pas encore reçus.
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("clock_terminal"),
+            models.UniqueConstraint(
+                "organisation",
+                "establishment",
+                models.functions.Lower("name"),
+                condition=~Q(status="revoque"),
+                name="hr_clock_terminal_name",
+            ),
+            models.UniqueConstraint(
+                fields=["key_hash"], condition=Q(key_hash__gt=""), name="hr_clock_terminal_key"
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class ClockCode(TenantModel):
+    """Code personnel : il ne sert qu'à pointer. Provisoire, il se change au premier usage."""
+
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="+")
+    code_hash = models.CharField(max_length=200)
+    provisional_until = models.DateTimeField(null=True, blank=True)
+    set_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            org_id("clock_code"),
+            models.UniqueConstraint(
+                fields=["organisation", "employee"], name="hr_clock_code_person"
+            ),
+        ]
+
+    def __str__(self):
+        return str(self.employee_id)
+
+
+class ClockAttempt(TenantModel):
+    """Codes faux d'une personne sur une tablette : cinq la bloquent là cinq minutes (15.3)."""
+
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="+")
+    terminal = models.ForeignKey(ClockTerminal, on_delete=models.PROTECT, related_name="+")
+    failed_count = models.PositiveSmallIntegerField(default=0)
+    locked_until = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            org_id("clock_attempt"),
+            models.UniqueConstraint(
+                fields=["organisation", "employee", "terminal"], name="hr_clock_attempt_once"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.employee_id} {self.failed_count}"
+
+
+class TimeEntry(TenantModel):
+    """Pointage. Il ne se modifie ni ne s'efface : une correction est une ligne de plus, qui peut
+    en remplacer une autre et porte son auteur et son motif (RG-PTG-01 et 04)."""
+
+    class Kind(models.TextChoices):
+        ARRIVAL = "arrivee"
+        PAUSE = "pause"
+        RESUME = "reprise"
+        DEPARTURE = "depart"
+        CANCEL = "annulation"  # Écarte la ligne remplacée, sans rien mettre à sa place.
+
+    class Method(models.TextChoices):
+        TERMINAL = "terminal"
+        MANUAL = "manuel"
+
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="time_entries")
+    establishment = models.ForeignKey(Establishment, on_delete=models.PROTECT, related_name="+")
+    kind = models.CharField(max_length=20, choices=Kind)
+    method = models.CharField(max_length=20, choices=Method)
+    at = models.DateTimeField()  # Heure retenue ; hors ligne, celle de l'appareil corrigée.
+    received_at = models.DateTimeField()  # Heure du serveur.
+    device_at = models.DateTimeField(null=True, blank=True)
+    # Écart entre les deux horloges, mesuré à l'envoi.
+    drift_seconds = models.IntegerField(default=0)
+    offline = models.BooleanField(default=False)
+    terminal = models.ForeignKey(
+        ClockTerminal, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    replaces = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="corrections"
+    )
+    reason = models.CharField(max_length=300, blank=True)
+    created_by = person(null=True, blank=True)  # Vide : pointé par la personne.
+    # Donnée par l'appareil : un envoi répété ne crée qu'un pointage.
+    idempotency_key = models.UUIDField()
+
+    class Meta:
+        constraints = [
+            org_id("time_entry"),
+            models.UniqueConstraint(
+                fields=["organisation", "idempotency_key"], name="hr_time_entry_once"
+            ),
+            models.UniqueConstraint(
+                fields=["organisation", "replaces"],
+                condition=Q(replaces__isnull=False),
+                name="hr_time_entry_replaced_once",
+            ),
+            models.CheckConstraint(
+                condition=~Q(method="manuel") | (Q(created_by__isnull=False) & ~Q(reason="")),
+                name="hr_time_entry_signed",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["organisation", "employee", "at"], name="hr_time_entry_line")
+        ]
+
+    def __str__(self):
+        return f"{self.kind} {self.at}"
+
+
+class TimesheetDay(TenantModel):
+    """Journée d'une personne dans un service : décisions du chef, puis heures retenues.
+
+    Tant qu'elle n'est pas validée, les heures se calculent depuis les pointages et le planning ;
+    validée, elle garde ce qui a été accordé (5.2)."""
+
+    class Status(models.TextChoices):
+        OPEN = "ouverte"
+        VALIDATED = "validee"
+        DISPUTED = "contestee"
+
+    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="+")
+    department = models.ForeignKey(Department, on_delete=models.PROTECT, related_name="+")
+    contract = models.ForeignKey(
+        Contract, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    work_date = models.DateField()  # Jour où commence le créneau (H9).
+    status = models.CharField(max_length=20, choices=Status, default=Status.OPEN)
+    # Décisions ; vide : rien n'est encore décidé.
+    early_ok = models.BooleanField(null=True, blank=True)
+    extra_ok = models.BooleanField(null=True, blank=True)
+    break_minutes = models.PositiveSmallIntegerField(null=True, blank=True)
+    note = models.CharField(max_length=300, blank=True)
+    # Heures retenues à la validation.
+    figures = models.JSONField(default=dict, blank=True)
+    validated_by = person(null=True, blank=True)
+    validated_at = models.DateTimeField(null=True, blank=True)
+    # Contestation (11.3) : la seconde va au responsable RH.
+    dispute_round = models.PositiveSmallIntegerField(default=0)
+    dispute_note = models.CharField(max_length=300, blank=True)
+    answer = models.CharField(max_length=300, blank=True)
+    answered_by = person(null=True, blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            org_id("timesheet_day"),
+            models.UniqueConstraint(
+                fields=["organisation", "employee", "department", "work_date"],
+                name="hr_timesheet_day_once",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["organisation", "department", "work_date"], name="hr_timesheet_week"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.work_date} {self.status}"

@@ -6281,6 +6281,31 @@ export interface paths {
         patch: operations["hr_assignments_partial_update"];
         trace?: never;
     };
+    "/api/v1/hr/attendance/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_attendance_today_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hr/bank-accounts/{id}/confirm": {
         parameters: {
             query?: never;
@@ -6359,6 +6384,192 @@ export interface paths {
         get: operations["hr_bank_accounts_pending_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/clock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Appelée à l'ouverture puis chaque minute : la tablette sait si elle est encore déclarée. */
+        get: operations["hr_clock_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/clock-terminals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_clock_terminals_list"];
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_clock_terminals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/clock-terminals/{id}/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_clock_terminals_code_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/clock-terminals/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_clock_terminals_revoke_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/clock/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ni session ni cookie : la clé de l'appareil suffit et n'ouvre que ces routes. */
+        post: operations["hr_clock_code_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/clock/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ni session ni cookie : la clé de l'appareil suffit et n'ouvre que ces routes. */
+        post: operations["hr_clock_entries_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/clock/pair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ni session ni cookie : la clé de l'appareil suffit et n'ouvre que ces routes. */
+        post: operations["hr_clock_pair_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/clock/person": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ni session ni cookie : la clé de l'appareil suffit et n'ouvre que ces routes. */
+        post: operations["hr_clock_person_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/clock/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ni session ni cookie : la clé de l'appareil suffit et n'ouvre que ces routes. */
+        post: operations["hr_clock_sync_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7048,6 +7259,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hr/employees/{id}/clock-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Code provisoire remis à la personne ; le code qu'elle choisit ensuite n'est connu que
+         *     d'elle.
+         */
+        get: operations["hr_employees_clock_code_retrieve"];
+        put?: never;
+        /**
+         * @description Code provisoire remis à la personne ; le code qu'elle choisit ensuite n'est connu que
+         *     d'elle.
+         */
+        post: operations["hr_employees_clock_code_create"];
+        /**
+         * @description Code provisoire remis à la personne ; le code qu'elle choisit ensuite n'est connu que
+         *     d'elle.
+         */
+        delete: operations["hr_employees_clock_code_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hr/employees/{id}/contracts": {
         parameters: {
             query?: never;
@@ -7563,6 +7802,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hr/me/clock-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Le mot de passe est redemandé : un écran laissé ouvert ne change pas un code. */
+        post: operations["hr_me_clock_code_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hr/me/documents/{id}": {
         parameters: {
             query?: never;
@@ -7751,6 +8007,56 @@ export interface paths {
          *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
          */
         post: operations["hr_me_terms_salary_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/me/timesheets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_me_timesheets_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/me/timesheets/dispute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_me_timesheets_dispute_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8257,6 +8563,156 @@ export interface paths {
          */
         put: operations["hr_templates_update"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/time-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_time_entries_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/time-entries/as-planned": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_time_entries_as_planned_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/timesheets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        get: operations["hr_timesheets_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/timesheets/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_timesheets_decide_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/timesheets/maintain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_timesheets_maintain_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/timesheets/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Base de toute route cliente : une transaction et une organisation par requête.
+         *
+         *     `required` associe à chaque méthode HTTP sa permission. Une méthode sans déclaration est
+         *     refusée. La valeur None n'exige que l'adhésion (contexte de la personne elle-même).
+         *
+         *     `module` désigne le module métier d'une route d'établissement : l'en-tête
+         *     X-Establishment-Id devient obligatoire et l'état du module est contrôlé (6.5).
+         */
+        post: operations["hr_timesheets_validate_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -23128,6 +23584,15 @@ export interface components {
             /** @default false */
             force: boolean;
         };
+        AsPlannedInput: {
+            /** Format: uuid */
+            employee_id: string;
+            /** Format: uuid */
+            department_id: string;
+            /** Format: date */
+            day: string;
+            reason: string;
+        };
         Asset: {
             /** Format: uuid */
             id: string;
@@ -23607,6 +24072,26 @@ export interface components {
             /** Format: uuid */
             reservation_id: string;
         };
+        Attendance: {
+            /** Format: date */
+            day: string;
+            /** Format: time */
+            now: string;
+            /** @description Une tablette est en service ici */
+            clocking: boolean;
+            departments: components["schemas"]["PresentTeam"][];
+        };
+        /**
+         * @description * `attendu` - attendu
+         *     * `en_retard` - en_retard
+         *     * `present` - present
+         *     * `en_pause` - en_pause
+         *     * `parti` - parti
+         *     * `non_venu` - non_venu
+         *     * `absent` - absent
+         * @enum {string}
+         */
+        AttendanceStateEnum: "attendu" | "en_retard" | "present" | "en_pause" | "parti" | "non_venu" | "absent";
         /**
          * @description * `tous` - All
          *     * `categorie` - Category
@@ -24960,6 +25445,91 @@ export interface components {
             /** @description Reste, devise du relevé */
             readonly amount: string;
         };
+        ClockChooseInput: {
+            /** @description Matricule */
+            number: string;
+            code: string;
+            new_code: string;
+        };
+        ClockCodeState: {
+            state: components["schemas"]["ClockCodeStateEnum"];
+        };
+        /**
+         * @description * `aucun` - aucun
+         *     * `provisoire` - provisoire
+         *     * `expire` - expire
+         *     * `choisi` - choisi
+         * @enum {string}
+         */
+        ClockCodeStateEnum: "aucun" | "provisoire" | "expire" | "choisi";
+        ClockPairInput: {
+            code: string;
+        };
+        ClockPerson: {
+            /** @description Code provisoire : la personne choisit le sien */
+            must_choose: boolean;
+            name: string;
+            /** @description Vide, ou image en data: */
+            photo: string;
+            state: components["schemas"]["ClockStateEnum"];
+            /** Format: date-time */
+            since: string | null;
+            /** @description Le premier est attendu */
+            options: components["schemas"]["TimeEntryKindEnum"][];
+            ticket: string;
+        };
+        ClockPersonInput: {
+            /** @description Matricule */
+            number: string;
+            code: string;
+        };
+        ClockPlace: {
+            /** @description Nom de la tablette */
+            name: string;
+            establishment: string;
+            timezone: string;
+            /** Format: date-time */
+            now: string;
+            /** @description Chiffre un pointage fait sans réseau */
+            public_key: string;
+        };
+        /**
+         * @description * `recu` - recu
+         *     * `refuse` - refuse
+         *     * `attend` - attend
+         * @enum {string}
+         */
+        ClockResultEnum: "recu" | "refuse" | "attend";
+        ClockRevokeInput: {
+            reason?: string;
+        };
+        /**
+         * @description * `dehors` - dehors
+         *     * `present` - present
+         *     * `pause` - pause
+         * @enum {string}
+         */
+        ClockStateEnum: "dehors" | "present" | "pause";
+        ClockSyncInput: {
+            /**
+             * Format: date-time
+             * @description Heure de l'appareil à l'envoi
+             */
+            sent_at: string;
+            entries: components["schemas"]["SealedEntryInput"][];
+        };
+        ClockTerminal: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            status?: components["schemas"]["TerminalStatusEnum"];
+            /** Format: date-time */
+            last_seen_at?: string | null;
+            pending_entries?: number;
+        };
+        ClockTerminalInput: {
+            name: string;
+        };
         CloseInput: {
             /** Format: date */
             on?: string;
@@ -25424,6 +25994,22 @@ export interface components {
             override_reason?: string;
             /** @default false */
             accept_over_limit: boolean;
+        };
+        CorrectionInput: {
+            /** Format: uuid */
+            employee_id: string;
+            /** Format: uuid */
+            department_id: string;
+            /** Format: date */
+            day: string;
+            kind: components["schemas"]["TimeEntryKindEnum"];
+            /** Format: time */
+            time?: string | null;
+            /** @default false */
+            next_day: boolean;
+            /** Format: uuid */
+            replaces_id?: string | null;
+            reason: string;
         };
         CostAllocation: {
             /** Format: uuid */
@@ -31746,6 +32332,15 @@ export interface components {
             id: string;
             supplier: string;
         };
+        MaintainInput: {
+            /** Format: uuid */
+            employee_id: string;
+            /** Format: uuid */
+            department_id: string;
+            /** Format: date */
+            day: string;
+            answer: string;
+        };
         MaintenanceArchiveInput: {
             version: number;
             archived: boolean;
@@ -33557,6 +34152,10 @@ export interface components {
             hint: string;
             status: components["schemas"]["SupplierBankStatusEnum"];
         };
+        OwnClockCodeInput: {
+            password: string;
+            code: string;
+        };
         OwnContract: {
             /** Format: uuid */
             readonly id: string;
@@ -33575,6 +34174,13 @@ export interface components {
             end_reason?: components["schemas"]["HrEndReasonEnum"] | components["schemas"]["BlankEnum"];
             /** @description Conditions signées */
             readonly versions: components["schemas"]["HrContractVersion"][];
+        };
+        OwnDisputeInput: {
+            /** Format: uuid */
+            department_id: string;
+            /** Format: date */
+            day: string;
+            note: string;
         };
         OwnDocument: {
             /** Format: uuid */
@@ -33675,6 +34281,20 @@ export interface components {
             /** @description Vide : compte lié à aucun dossier */
             employee: components["schemas"]["OwnFile"] | null;
         };
+        OwnTime: {
+            /** Format: date */
+            week: string;
+            /**
+             * @description Code de pointage
+             *
+             *     * `aucun` - aucun
+             *     * `provisoire` - provisoire
+             *     * `expire` - expire
+             *     * `choisi` - choisi
+             */
+            code: components["schemas"]["ClockCodeStateEnum"];
+            rows: components["schemas"]["Timesheet"][];
+        };
         OwnWeek: {
             /** Format: date */
             week: string;
@@ -33736,6 +34356,24 @@ export interface components {
         };
         PairInput: {
             code: string;
+        };
+        Paired: {
+            /** @description Nom de la tablette */
+            name: string;
+            establishment: string;
+            timezone: string;
+            /** Format: date-time */
+            now: string;
+            /** @description Chiffre un pointage fait sans réseau */
+            public_key: string;
+            /** @description Clé de l'appareil, montrée une seule fois */
+            key: string;
+        };
+        PairingCode: {
+            /** @description Montré une seule fois */
+            code: string;
+            /** Format: date-time */
+            expires_at: string;
         };
         PartDepartment: {
             /** Format: uuid */
@@ -35118,6 +35756,13 @@ export interface components {
          * @enum {string}
          */
         PlanUnitEnum: "jour" | "semaine" | "mois";
+        Planned: {
+            /** Format: time */
+            starts: string;
+            /** Format: time */
+            ends: string;
+            break_minutes: number;
+        };
         PlannedLine: {
             label: string;
             unit: string;
@@ -35631,6 +36276,26 @@ export interface components {
             moved_from?: string;
             readonly lines: components["schemas"]["TicketLine"][];
         };
+        Present: {
+            /** Format: uuid */
+            employee_id: string;
+            employee: string;
+            phone: string;
+            state: components["schemas"]["AttendanceStateEnum"];
+            shifts: components["schemas"]["Planned"][];
+            /** Format: time */
+            arrived: string | null;
+            /** Format: time */
+            left: string | null;
+            /** @description Minutes */
+            late: number;
+        };
+        PresentTeam: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            people: components["schemas"]["Present"][];
+        };
         /** @description Prix d'une unité de stock, dans la devise de l'établissement. */
         PriceChange: {
             /** Format: uuid */
@@ -35729,6 +36394,29 @@ export interface components {
             departure: string;
             room_type: string;
             submitted: boolean;
+        };
+        PunchInput: {
+            ticket: string;
+            kind: components["schemas"]["PunchInputKindEnum"];
+            /**
+             * Format: uuid
+             * @description Donné par l'appareil : un renvoi ne compte qu'une fois
+             */
+            id: string;
+        };
+        /**
+         * @description * `arrivee` - arrivee
+         *     * `pause` - pause
+         *     * `reprise` - reprise
+         *     * `depart` - depart
+         * @enum {string}
+         */
+        PunchInputKindEnum: "arrivee" | "pause" | "reprise" | "depart";
+        Punched: {
+            name: string;
+            kind: components["schemas"]["TimeEntryKindEnum"];
+            /** Format: date-time */
+            at: string;
         };
         PurchaseBoard: {
             /** Format: date */
@@ -38111,6 +38799,11 @@ export interface components {
             /** Format: uuid */
             period_id: string;
         };
+        SealedEntryInput: {
+            /** Format: uuid */
+            id: string;
+            sealed: string;
+        };
         Seals: {
             deadline: components["schemas"]["SealDeadline"] | null;
             pending: components["schemas"]["BookSeal"] | null;
@@ -38313,6 +39006,19 @@ export interface components {
             change: components["schemas"]["EventSheetChangeEnum"];
             before: components["schemas"]["SheetEntry"] | null;
             after: components["schemas"]["SheetEntry"] | null;
+        };
+        SheetDecisionInput: {
+            /** Format: uuid */
+            employee_id: string;
+            /** Format: uuid */
+            department_id: string;
+            /** Format: date */
+            day: string;
+            early_ok?: boolean | null;
+            extra_ok?: boolean | null;
+            break_minutes?: number | null;
+            /** @default  */
+            note: string;
         };
         SheetDraft: {
             number: number;
@@ -40118,6 +40824,11 @@ export interface components {
          * @enum {string}
          */
         SyncOperationStatusEnum: "appliquee" | "bloquee" | "ecartee";
+        Synced: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["ClockResultEnum"];
+        };
         TabCharge: {
             /** Format: uuid */
             id: string;
@@ -40739,11 +41450,117 @@ export interface components {
             }[];
             unread: components["schemas"]["TicketCancellation"][];
         };
+        /**
+         * @description * `arrivee` - Arrival
+         *     * `pause` - Pause
+         *     * `reprise` - Resume
+         *     * `depart` - Departure
+         *     * `annulation` - Cancel
+         * @enum {string}
+         */
+        TimeEntryKindEnum: "arrivee" | "pause" | "reprise" | "depart" | "annulation";
+        /**
+         * @description * `terminal` - Terminal
+         *     * `manuel` - Manual
+         * @enum {string}
+         */
+        TimeEntryMethodEnum: "terminal" | "manuel";
+        TimeEntryShown: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["TimeEntryKindEnum"];
+            /** Format: date-time */
+            at: string;
+            /**
+             * Format: time
+             * @description À l'heure de l'établissement
+             */
+            time: string;
+            /** @description Le lendemain du jour de travail */
+            next_day: boolean;
+            method: components["schemas"]["TimeEntryMethodEnum"];
+            offline: boolean;
+            /** @description Écart d'horloge à vérifier, sinon 0 */
+            drift_minutes: number;
+            /** @description Vide : l'établissement du service */
+            establishment: string;
+            reason: string;
+            /** @description Vide : la personne elle-même */
+            author: string;
+            /** @description Ne compte plus, reste affiché */
+            replaced: boolean;
+        };
         TimeSupplementInput: {
             which: components["schemas"]["WhichEnum"];
             /** Format: uuid */
             folio_id?: string | null;
         };
+        Timesheet: {
+            /** Format: uuid */
+            employee_id: string;
+            employee: string;
+            number: string;
+            /** Format: uuid */
+            department_id: string;
+            department: string;
+            /** Format: date */
+            day: string;
+            status: components["schemas"]["TimesheetStatusEnum"];
+            /** @description La journée est terminée */
+            over: boolean;
+            /** @description Absence accordée */
+            away: boolean;
+            shifts: components["schemas"]["Planned"][];
+            entries: components["schemas"]["TimeEntryShown"][];
+            /** @description Minutes prévues, pause déduite */
+            planned: number;
+            /** @description Minutes retenues */
+            worked: number;
+            /** @description Minutes de pause déduites */
+            rest: number;
+            late: number;
+            /** @description Départ anticipé, en minutes */
+            left: number;
+            /** @description Avant le créneau, en minutes */
+            early: number;
+            /** @description Hors du créneau, en minutes */
+            extra: number;
+            early_ok: boolean | null;
+            extra_ok: boolean | null;
+            /** @description Pause décidée */
+            break_minutes: number | null;
+            note: string;
+            codes: components["schemas"]["TimesheetCodeEnum"][];
+            /** @description Une réponse est attendue avant de valider */
+            undecided: boolean;
+            validated_by: string;
+            dispute_round: number;
+            dispute_note: string;
+            answer: string;
+            answered_by: string;
+            /** @description Ses propres heures : personne ne se valide */
+            own: boolean;
+        };
+        /**
+         * @description * `DEPART_MANQUANT` - DEPART_MANQUANT
+         *     * `ARRIVEE_MANQUANTE` - ARRIVEE_MANQUANTE
+         *     * `ABSENCE_SANS_DEMANDE` - ABSENCE_SANS_DEMANDE
+         *     * `SANS_CRENEAU` - SANS_CRENEAU
+         *     * `RETARD` - RETARD
+         *     * `DEPART_ANTICIPE` - DEPART_ANTICIPE
+         *     * `DEPASSEMENT` - DEPASSEMENT
+         *     * `AUTRE_ETABLISSEMENT` - AUTRE_ETABLISSEMENT
+         *     * `HORLOGE` - HORLOGE
+         * @enum {string}
+         */
+        TimesheetCodeEnum: "DEPART_MANQUANT" | "ARRIVEE_MANQUANTE" | "ABSENCE_SANS_DEMANDE" | "SANS_CRENEAU" | "RETARD" | "DEPART_ANTICIPE" | "DEPASSEMENT" | "AUTRE_ETABLISSEMENT" | "HORLOGE";
+        /**
+         * @description * `ouverte` - Open
+         *     * `validee` - Validated
+         *     * `contestee` - Disputed
+         * @enum {string}
+         */
+        TimesheetStatusEnum: "ouverte" | "validee" | "contestee";
         TodayEvent: {
             /** Format: uuid */
             id: string;
@@ -41222,6 +42039,22 @@ export interface components {
          * @enum {string}
          */
         UserStatusEnum: "invitee" | "active" | "suspendue" | "revoquee";
+        ValidateDayInput: {
+            /** Format: uuid */
+            employee_id: string;
+            /** Format: uuid */
+            department_id: string;
+            /** Format: date */
+            day: string;
+            /** @description Minutes montrées à l'écran */
+            worked: number;
+        };
+        ValidateInput: {
+            rows: components["schemas"]["ValidateDayInput"][];
+        };
+        Validated: {
+            count: number;
+        };
         Version: {
             version: number;
         };
@@ -41357,6 +42190,18 @@ export interface components {
          * @enum {string}
          */
         WatchKindEnum: "interdit" | "impaye" | "autre";
+        WeekSheets: {
+            /** Format: date */
+            week: string;
+            /** Format: date */
+            today: string;
+            /** Format: uuid */
+            department_id: string | null;
+            departments: components["schemas"]["HrOption"][];
+            can_correct: boolean;
+            tolerance: number;
+            rows: components["schemas"]["Timesheet"][];
+        };
         /**
          * @description * `early_check_in` - early_check_in
          *     * `late_check_out` - late_check_out
@@ -51329,6 +52174,28 @@ export interface operations {
             };
         };
     };
+    hr_attendance_today_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Attendance"];
+                };
+            };
+        };
+    };
     hr_bank_accounts_confirm_create: {
         parameters: {
             query?: never;
@@ -51419,6 +52286,265 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PendingBank"][];
+                };
+            };
+        };
+    };
+    hr_clock_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Pointages pas encore envoyés */
+                pending?: number;
+            };
+            header: {
+                "X-Clock-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockPlace"];
+                };
+            };
+        };
+    };
+    hr_clock_terminals_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockTerminal"][];
+                };
+            };
+        };
+    };
+    hr_clock_terminals_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockTerminalInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ClockTerminalInput"];
+                "multipart/form-data": components["schemas"]["ClockTerminalInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PairingCode"];
+                };
+            };
+        };
+    };
+    hr_clock_terminals_code_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PairingCode"];
+                };
+            };
+        };
+    };
+    hr_clock_terminals_revoke_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ClockRevokeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ClockRevokeInput"];
+                "multipart/form-data": components["schemas"]["ClockRevokeInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_clock_code_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Clock-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockChooseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ClockChooseInput"];
+                "multipart/form-data": components["schemas"]["ClockChooseInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    hr_clock_entries_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Clock-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PunchInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PunchInput"];
+                "multipart/form-data": components["schemas"]["PunchInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Punched"];
+                };
+            };
+        };
+    };
+    hr_clock_pair_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockPairInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ClockPairInput"];
+                "multipart/form-data": components["schemas"]["ClockPairInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Paired"];
+                };
+            };
+        };
+    };
+    hr_clock_person_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Clock-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockPersonInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ClockPersonInput"];
+                "multipart/form-data": components["schemas"]["ClockPersonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockPerson"];
+                };
+            };
+        };
+    };
+    hr_clock_sync_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Clock-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockSyncInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ClockSyncInput"];
+                "multipart/form-data": components["schemas"]["ClockSyncInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Synced"][];
                 };
             };
         };
@@ -52386,6 +53512,77 @@ export interface operations {
             };
         };
     };
+    hr_employees_clock_code_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockCodeState"];
+                };
+            };
+        };
+    };
+    hr_employees_clock_code_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PairingCode"];
+                };
+            };
+        };
+    };
+    hr_employees_clock_code_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     hr_employees_contracts_list: {
         parameters: {
             query?: never;
@@ -53111,6 +54308,32 @@ export interface operations {
             };
         };
     };
+    hr_me_clock_code_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnClockCodeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OwnClockCodeInput"];
+                "multipart/form-data": components["schemas"]["OwnClockCodeInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     hr_me_documents_retrieve: {
         parameters: {
             query?: never;
@@ -53367,6 +54590,56 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HrSalaryShown"];
                 };
+            };
+        };
+    };
+    hr_me_timesheets_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Cette semaine par défaut */
+                week?: string;
+            };
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnTime"];
+                };
+            };
+        };
+    };
+    hr_me_timesheets_dispute_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnDisputeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OwnDisputeInput"];
+                "multipart/form-data": components["schemas"]["OwnDisputeInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -54045,6 +55318,172 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HrTemplate"][];
+                };
+            };
+        };
+    };
+    hr_time_entries_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CorrectionInput"];
+                "multipart/form-data": components["schemas"]["CorrectionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Timesheet"];
+                };
+            };
+        };
+    };
+    hr_time_entries_as_planned_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AsPlannedInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AsPlannedInput"];
+                "multipart/form-data": components["schemas"]["AsPlannedInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Timesheet"];
+                };
+            };
+        };
+    };
+    hr_timesheets_retrieve: {
+        parameters: {
+            query?: {
+                department?: string;
+                /** @description Cette semaine par défaut */
+                week?: string;
+            };
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeekSheets"];
+                };
+            };
+        };
+    };
+    hr_timesheets_decide_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SheetDecisionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SheetDecisionInput"];
+                "multipart/form-data": components["schemas"]["SheetDecisionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Timesheet"];
+                };
+            };
+        };
+    };
+    hr_timesheets_maintain_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintainInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["MaintainInput"];
+                "multipart/form-data": components["schemas"]["MaintainInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Timesheet"];
+                };
+            };
+        };
+    };
+    hr_timesheets_validate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Establishment-Id": string;
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ValidateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ValidateInput"];
+                "multipart/form-data": components["schemas"]["ValidateInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Validated"];
                 };
             };
         };

@@ -3,10 +3,12 @@
 from django.urls import path
 
 from . import (
+    clock_views,
     config_views,
     contract_views,
     leave_views,
     own_leave_views,
+    own_time_views,
     own_views,
     planning_views,
     social_views,
@@ -257,4 +259,46 @@ urlpatterns = [
         own_leave_views.OwnLeaveAcceptView.as_view(),
         name="hr-own-leave-accept",
     ),
+    path("clock/pair", clock_views.ClockPairView.as_view(), name="hr-clock-pair"),
+    path("clock", clock_views.ClockStateView.as_view(), name="hr-clock"),
+    path("clock/person", clock_views.ClockPersonView.as_view(), name="hr-clock-person"),
+    path("clock/code", clock_views.ClockChooseView.as_view(), name="hr-clock-choose"),
+    path("clock/entries", clock_views.ClockPunchView.as_view(), name="hr-clock-punch"),
+    path("clock/sync", clock_views.ClockSyncView.as_view(), name="hr-clock-sync"),
+    path("clock-terminals", clock_views.ClockTerminalListView.as_view(), name="hr-terminal-list"),
+    path(
+        "clock-terminals/<uuid:pk>/code",
+        clock_views.ClockTerminalCodeView.as_view(),
+        name="hr-terminal-code",
+    ),
+    path(
+        "clock-terminals/<uuid:pk>/revoke",
+        clock_views.ClockTerminalRevokeView.as_view(),
+        name="hr-terminal-revoke",
+    ),
+    path(
+        "employees/<uuid:pk>/clock-code",
+        clock_views.EmployeeClockCodeView.as_view(),
+        name="hr-employee-clock-code",
+    ),
+    path("attendance/today", clock_views.AttendanceView.as_view(), name="hr-attendance"),
+    path("timesheets", clock_views.TimesheetView.as_view(), name="hr-timesheet-list"),
+    path(
+        "timesheets/decide", clock_views.TimesheetDecisionView.as_view(), name="hr-timesheet-decide"
+    ),
+    path(
+        "timesheets/validate",
+        clock_views.TimesheetValidateView.as_view(),
+        name="hr-timesheet-validate",
+    ),
+    path(
+        "timesheets/maintain",
+        clock_views.TimesheetMaintainView.as_view(),
+        name="hr-timesheet-maintain",
+    ),
+    path("time-entries", clock_views.TimeCorrectionView.as_view(), name="hr-time-entry-list"),
+    path("time-entries/as-planned", clock_views.AsPlannedView.as_view(), name="hr-time-as-planned"),
+    path("me/timesheets", own_time_views.OwnTimeView.as_view(), name="hr-own-time"),
+    path("me/timesheets/dispute", own_time_views.OwnDisputeView.as_view(), name="hr-own-dispute"),
+    path("me/clock-code", own_time_views.OwnClockCodeView.as_view(), name="hr-own-clock-code"),
 ]

@@ -9,6 +9,7 @@ import { amount } from '@/features/socle/billing'
 import { showDates } from '@/lib/dates'
 import { dayName, hours, type OwnFile, type OwnSpace, type OwnWeek, type PrivateData, type Salary, type Terms } from './model'
 import { OwnLeaveSection } from './OwnLeave'
+import { OwnTimeSection } from './OwnTime'
 import { PrivateDetails } from './PrivateSection'
 import { ContractBadge } from './shared'
 
@@ -55,6 +56,7 @@ function Space({ me }: { me: OwnFile }) {
           ))}
         </ul>
       </section>
+      <OwnTimeSection today={me.today} />
       <OwnLeaveSection />
       <Weekly today={me.today} />
       <Contracts me={me} />

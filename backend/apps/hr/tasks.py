@@ -1,21 +1,39 @@
-"""Tâche planifiée des ressources humaines : contrats, échéances et compteurs de congé."""
+"""Tâches planifiées des ressources humaines : contrats, échéances, congés et pointage."""
 
 from celery import shared_task
 
 
-@shared_task
-def follow_contracts() -> int:
-    """Chaque heure ; rejouable sans effet."""
+def _everywhere(act) -> int:
     from apps.core.context import platform_context, tenant_context
     from apps.core.models import Organisation
-
-    from .services import contracts, deadlines, leave_counters
 
     with platform_context(None):
         organisation_ids = list(Organisation.objects.values_list("id", flat=True))
     count = 0
     for organisation_id in organisation_ids:
         with tenant_context(organisation_id=organisation_id):
-            count += contracts.follow() + deadlines.warn()
-            count += leave_counters.follow_taken() + leave_counters.accrue()
+            count += act()
     return count
+
+
+@shared_task
+def follow_contracts() -> int:
+    """Chaque heure ; rejouable sans effet."""
+    from .services import contracts, deadlines, leave_counters
+
+    return _everywhere(
+        lambda: (
+            contracts.follow()
+            + deadlines.warn()
+            + leave_counters.follow_taken()
+            + leave_counters.accrue()
+        )
+    )
+
+
+@shared_task
+def watch_attendance() -> int:
+    """Toutes les cinq minutes : arrivées et départs qui manquent, feuilles à valider."""
+    from .services import timesheets
+
+    return _everywhere(timesheets.warn)

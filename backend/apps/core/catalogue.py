@@ -457,6 +457,7 @@ _DIRECTOR = [
     "shift.publish",
     "shift.override",
     "leave_request.approve",
+    "timesheet.validate",
 ]
 
 _ACCOUNTANT = [
@@ -580,7 +581,8 @@ _ACCOUNTANT = [
 # 63 : contrats. Le Responsable RH les prépare, les signe et les termine ; le Directeur les lit.
 # 64 : planning (Responsable RH, Chef de service, Directeur).
 # 65 : absences (les mêmes) ; compteurs de congé (Responsable RH).
-TEMPLATE_VERSION = 65
+# 66 : feuilles de temps (les mêmes) ; corriger un pointage (Responsable RH, Chef de service).
+TEMPLATE_VERSION = 66
 
 # Rôles modèles d'une personne extérieure : leur affectation porte une date de fin.
 TIME_LIMITED = {"expert_comptable"}
@@ -910,6 +912,8 @@ TEMPLATES = {
             "shift.override",
             "leave_request.approve",
             "leave_balance.adjust",
+            "time_entry.create_manual",
+            "timesheet.validate",
             "hr_config.manage",
         ],
     ),
@@ -923,6 +927,8 @@ TEMPLATES = {
             "shift.publish",
             "shift.override",
             "leave_request.approve",
+            "time_entry.create_manual",
+            "timesheet.validate",
         ],
     ),
     # Ni folio ni identité du client (RG-HSK-04).

@@ -134,3 +134,30 @@ export function shiftMonth(month: string, step: number) {
   const next = new Date(year, number - 1 + step, 1)
   return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`
 }
+
+export type Sheet = Schemas['Timesheet']
+export type SheetWeek = Schemas['WeekSheets']
+export type SheetCode = Sheet['codes'][number]
+export type EntryKind = Sheet['entries'][number]['kind']
+export type AttendanceBoard = Schemas['Attendance']
+export type OwnTime = Schemas['OwnTime']
+export type ClockTerminal = Schemas['ClockTerminal']
+export type PairingCode = Schemas['PairingCode']
+export type ClockPlace = Schemas['ClockPlace']
+export type ClockPerson = Schemas['ClockPerson']
+
+export const SHEET_TONES: Record<Sheet['status'], Tone> = { ouverte: 'neutral', validee: 'good', contestee: 'critical' }
+export const PRESENCE_TONES: Record<AttendanceBoard['departments'][number]['people'][number]['state'], Tone> = {
+  attendu: 'neutral', en_retard: 'critical', present: 'good', en_pause: 'info', parti: 'neutral', non_venu: 'critical', absent: 'neutral',
+}
+/** Un pointage manque : la journée ne se valide pas avant d'être complétée. */
+export const isIncomplete = (row: Sheet) => row.codes.includes('DEPART_MANQUANT') || row.codes.includes('ARRIVEE_MANQUANTE')
+
+/** Où ranger une journée : à regarder d'abord, à valider d'un geste, en cours, ou faite. */
+export function sheetGroup(row: Sheet) {
+  if (row.status === 'contestee') return 'look'
+  if (row.status === 'validee') return 'done'
+  if (!row.over) return 'running'
+  return row.codes.length > 0 || row.undecided ? 'look' : 'ready'
+}
+export const sheetKey = (row: Sheet) => ({ employee_id: row.employee_id, department_id: row.department_id, day: row.day })

@@ -12,7 +12,7 @@ from . import assignments, common, contracts, scope
 Kind = DeadlineNotice.Kind
 SETTINGS = ("hr.alert_first_days", "hr.alert_second_days", "hr.alert_last_days")
 UNSIGNED, NONE = "version_signee", "sans_contrat"
-KINDS = [*Kind.values, UNSIGNED, NONE]
+KINDS = [Kind.TRIAL.value, Kind.TERM.value, Kind.DOCUMENT.value, UNSIGNED, NONE]
 
 
 def steps(establishment_id) -> list[int]:

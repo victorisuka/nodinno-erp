@@ -49,12 +49,17 @@ MANIFEST = Manifest(
         # Sans « view_all », un chef répond pour ses services ; au-delà d'un seuil, second accord.
         *declare(HR, ESTABLISHMENT, "leave_request", "approve"),
         *declare(HR, ESTABLISHMENT, "leave_balance", "adjust"),
+        # Pointage : corriger une heure, puis valider une journée ; jamais les siennes.
+        *declare(HR, ESTABLISHMENT, "time_entry", "create_manual"),
+        *declare(HR, ESTABLISHMENT, "timesheet", "validate"),
         *declare(HR, ESTABLISHMENT, "hr_config", "manage"),
     ),
     menus=(
         # Sans permission : chaque salarié qui a un compte (10.1).
         Menu("menu.hr.own", "/mon-espace", OWN, 48),
         Menu("menu.hr.planning", "/planning-equipe", "shift.view", 49),
+        Menu("menu.hr.attendance", "/presences", "timesheet.validate", 49),
+        Menu("menu.hr.timesheets", "/feuilles-de-temps", "timesheet.validate", 49),
         Menu("menu.hr.leaves", "/absences", "leave_request.approve", 49),
         Menu("menu.hr.balances", "/compteurs-conges", "leave_balance.adjust", 50),
         Menu("menu.hr.directory", "/salaries", "employee.view", 50),
@@ -100,5 +105,18 @@ MANIFEST = Manifest(
             minimum=0,
             maximum=60,
         ),
+        # En dessous, ni retard ni dépassement signalé (5.2).
+        Setting(
+            "hr.late_tolerance_minutes",
+            HR,
+            "settings.hrLateTolerance",
+            "integer",
+            5,
+            LEVELS,
+            minimum=0,
+            maximum=60,
+        ),
+        # La tablette montre la photo du dossier après le code (5.1).
+        Setting("hr.clock_photo", HR, "settings.hrClockPhoto", "boolean", False, LEVELS),
     ),
 )

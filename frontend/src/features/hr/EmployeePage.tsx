@@ -7,6 +7,7 @@ import { useHereQuery, useOrganisation, useOrgMutation } from '@/features/admin/
 import { Select } from '@/features/admin/shared'
 import { FileButton, Picture } from '@/features/maintenance/shared'
 import { BankSection } from './BankSection'
+import { ClockCodeSection } from './ClockConfig'
 import { ContractsSection, DocumentsSection } from './FileSections'
 import { PrivateSection } from './PrivateSection'
 import { fullName, isoToday, phase, useOptions, type Account, type Assignment, type Employee } from './model'
@@ -33,6 +34,7 @@ export function EmployeePage() {
           {canHere('employee.view_private') && <PrivateSection employee={row} editable={editable} />}
           {(['view_bank', 'edit_bank', 'approve_bank'] as const).some((x) => canHere(`employee.${x}`)) && <BankSection employee={row} editable={open} />}
           {row.whole && canHere('employee.edit') && <AccountSection row={row} editable={editable} />}
+          {canHere('employee.edit') && <ClockCodeSection employeeId={row.id} editable={editable} />}
           {canHere('employee.edit') && <ArchiveSection row={row} />}
         </>
       )}

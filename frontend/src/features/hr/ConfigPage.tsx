@@ -4,6 +4,7 @@ import { Badge, Button, CardTitle, ErrorMessage, Field, Form, Loading } from '@/
 import { useHereQuery, useOrgMutation } from '@/features/admin/api'
 import { Select } from '@/features/admin/shared'
 import { AbsenceTypes, Holidays } from './AbsenceConfig'
+import { ClockTerminals } from './ClockConfig'
 import type { Department, Option, Position } from './model'
 import { HrPage } from './shared'
 import { SocialRules, Templates } from './SocialConfig'
@@ -15,6 +16,7 @@ export function HrConfigPage() {
     <HrPage title={t('menu.hr.config')} subtitle={t('hr.config.help')}>
       <Departments />
       <Positions />
+      <ClockTerminals />
       <SocialRules />
       <AbsenceTypes />
       <Holidays />
